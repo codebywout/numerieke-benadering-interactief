@@ -19,7 +19,7 @@ const COURSE = {
       { id: 'h3', num: '3', title: 'Benaderen van functies' },
       { id: 'h4', num: '4', title: 'Benadering door middel van veeltermen' },
       { id: 'h5', num: '5', title: 'Benaderen door middel van splinefuncties' },
-      { num: '6', title: 'Discrete benadering op basis van meetdata' },
+      { id: 'h6', num: '6', title: 'Discrete benadering op basis van meetdata' },
       { num: '7', title: 'Regularisatietechnieken' } ] },
     { title: 'Deel II · Data, grafen en eigenwaarden', chapters: [
       { num: '8', title: 'Grafen en eigenwaarden in datawetenschappen' },
