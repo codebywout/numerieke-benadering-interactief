@@ -65,7 +65,31 @@ $$A_1=\begin{bmatrix}99/29&1/29\\1/29&17/29\end{bmatrix}\approx\begin{bmatrix}3.
     };
     ui.select(c, 'Geval', [{ v: '1', t: 'Voorbeeld 9.7: H uit 9.6, ℓ = 1' }, { v: '2', t: 'H uit 9.6, ℓ = 2' }, { v: '99', t: 'Voorbeeld 9.9 (5×5), ℓ = 2' }], v => setup(v));
     setup('1');
-    add(root, B('samenvatting', ': één stap in drie eigenschappen', tex`$$A^{(k)}=Q^{(k)*}A^{(k-1)}Q^{(k)},\qquad Q^{(k)}=Q_1Q_2 \tag{9.18}$$<ul>
+    add(root, B('voorbeeld', ': een impliciete stap met de hand (3×3, ℓ = 1)', tex`<p>Neem de symmetrische tridiagonale (dus Hessenberg-)matrix en de verschuiving \(\rho=a_{33}=2\):</p>
+$$A=\begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}.$$
+<h4>1. De eerste kolom</h4>
+<p>\(x=(A-\rho I)e_1\) is de eerste kolom van \(A-2I\), dus \(x=[2\ \ 1\ \ 0]^T\). Enkel de eerste twee componenten zijn niet nul, dus de eerste reflectie werkt op rijen en kolommen 1–2.</p>
+<h4>2. Eerste reflectie en de uitstulping</h4>
+<p>Householder op \([2\ \ 1]^T\) (norm \(\sqrt5\)) geeft \(P_1=-\tfrac{1}{\sqrt5}\begin{bmatrix}2&1\\1&-2\end{bmatrix}\). Met \(Q_1=\operatorname{diag}(P_1,1)\):</p>
+$$Q_1^*AQ_1=\begin{bmatrix}4.6&-0.2&-0.4472\\-0.2&2.4&0.8944\\-0.4472&0.8944&2\end{bmatrix}.$$
+<p>Het element \((3,1)=-1/\sqrt5\approx-0.4472\) is de <b>uitstulping</b>: de matrix is geen Hessenberg-matrix meer.</p>
+<h4>3. De uitstulping wegjagen</h4>
+<p>Een tweede reflectie op rijen en kolommen 2–3 maakt \((3,1)\) nul. Ze gebruikt \([-0.2\ \ {-0.4472}]^T\), met norm \(\sqrt{6}/5\approx0.4899\):</p>
+$$A^{(1)}=\begin{bmatrix}4.6&0.4899&0\\0.4899&2.7333&0.7454\\0&0.7454&1.6667\end{bmatrix}.$$
+<p>Bij een \(3\times3\) matrix verdwijnt de uitstulping na één extra reflectie onderaan de matrix. Bij grotere \(m\) schuift ze telkens één plaats op.</p>
+<h4>4. Controle met de expliciete stap</h4>
+<p>Reken je \(A-2I=QR\) en \(RQ+2I\) uit, dan krijg je exact dezelfde matrix (op tekens na), zoals de stelling van de impliciete \(Q\) voorspelt: beide \(Q\)'s hebben eerste kolom \(\pm\tfrac{1}{\sqrt5}[2\ \ 1\ \ 0]^T\). Het spoor blijft \(9\).</p>
+<h4>5. Verder itereren</h4>
+<p>Neem telkens \(\rho=a_{33}\). Dan krijg je:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>stap</th><th>|a₃₂|</th><th>a₃₃</th></tr></thead><tbody>
+<tr><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>1</td><td>7.5·10⁻¹</td><td>1.6666666667</td></tr>
+<tr><td>2</td><td>2.7·10⁻¹</td><td>1.3116076971</td></tr>
+<tr><td>3</td><td>7.2·10⁻³</td><td>1.2679789831</td></tr>
+<tr><td>4</td><td>1.2·10⁻⁷</td><td>1.2679491924</td></tr>
+<tr><td>5</td><td>6·10⁻²²</td><td>1.2679491924</td></tr></tbody></table></div>
+<p>Zodra de verschuiving goed is, wordt \(|a_{32}|\) per stap ruwweg tot de derde macht verheven (symmetrisch: kubisch). De afgesplitste eigenwaarde is \(3-\sqrt3\approx1.2679491924\).</p>`));
+    add(root, B('samenvatting', ': één stap in drie eigenschappen', tex`$$\begin{aligned}A^{(k)}&=Q^{(k)*}A^{(k-1)}Q^{(k)},\\ Q^{(k)}&=Q_1Q_2\end{aligned} \tag{9.18}$$<ul>
 <li>\(A^{(k)}\) is gelijkvormig met \(A^{(k-1)}\): dezelfde eigenwaarden.</li><li>\(A^{(k)}\) is opnieuw Hessenberg.</li>
 <li>De eerste kolom van \(Q^{(k)}\) is \(Q_1(Q_2e_1)=Q_1e_1=x\), dus (op een schaalfactor na) \(p^{(k)}(A^{(k-1)})e_1\).</li></ul>
 <p>\(p^{(k)}(A^{(k-1)})\) zelf wordt nooit berekend, enkel de eerste kolom ervan. Daarom heet het algoritme <em>impliciet</em> verschoven.</p>`));

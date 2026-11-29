@@ -11,19 +11,19 @@
 lessons.push({
   id: 'h9-afsplitsen', title: 'Afsplitsen van eigenwaarden', lead: 'Waarom het werkt, en het volledige algoritme aan het werk.',
   build(root) {
-    add(root, B('stelling', '9.2.5', tex`<p>Zij Hessenberg-matrices \(A^{(k)},A^{(k-1)}\) en unitaire \(Q^{(k)}\) die voldoen aan (9.18), met eerste kolom van \(Q^{(k)}\) gelijk aan \(p^{(k)}(A^{(k-1)})e_1\), en alle subdiagonaalelementen van \(A^{(k)}\) verschillend van nul. Dan</p>$$\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=p^{(k)}(A^{(k-1)})\langle e_1,\dots,e_j\rangle,\qquad\forall j.$$`, 'relatie met deelruimte-iteratie'));
+    add(root, B('stelling', '9.2.5', tex`<p>Zij Hessenberg-matrices \(A^{(k)},A^{(k-1)}\) en unitaire \(Q^{(k)}\) die voldoen aan (9.18), met eerste kolom van \(Q^{(k)}\) gelijk aan \(p^{(k)}(A^{(k-1)})e_1\), en alle subdiagonaalelementen van \(A^{(k)}\) verschillend van nul. Dan</p>$$\begin{aligned}&\langle q_1^{(k)},\dots,q_j^{(k)}\rangle\&=p^{(k)}(A^{(k-1)})\langle e_1,\dots,e_j\rangle\end{aligned}$$<p>voor alle \(j\).</p>`, 'relatie met deelruimte-iteratie'));
     add(root, P(tex`<p><b>(1)</b> \(A^{(k-1)}Q^{(k)}=Q^{(k)}A^{(k)}\) met \(A^{(k)}\) Hessenberg (niet-nul subdiagonaal) is een volledige Arnoldi-recursie voor \(A^{(k-1)}\) met startvector \(q_1^{(k)}\). Dus \(\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=\mathcal{K}_j(A^{(k-1)},q_1^{(k)})\).</p>
 <p><b>(2)</b> Omdat \(A^{(k-1)}\) commuteert met \(p^{(k)}(A^{(k-1)})\): \(\mathcal{K}_j(A^{(k-1)},p^{(k)}(A^{(k-1)})e_1)=p^{(k)}(A^{(k-1)})\,\mathcal{K}_j(A^{(k-1)},e_1)\).</p>
 <p><b>(3)</b> Voor een Hessenberg-matrix met niet-nul subdiagonaal schuift elke vermenigvuldiging één plaats naar beneden: \(\mathcal{K}_j(A^{(k-1)},e_1)=\langle e_1,\dots,e_j\rangle\).</p>`));
     add(root, tex`<div class="prose"><p>Na \(k\) stappen is \(A^{(k)}=\widehat Q^{(k)*}A^{(0)}\widehat Q^{(k)}\) met \(\widehat Q^{(k)}=Q^{(1)}\cdots Q^{(k)}\), en herhaald toepassen van de stelling geeft</p>
-$$\langle\hat q_1^{(k)},\dots,\hat q_j^{(k)}\rangle=p^{(k)}(A^{(0)})\cdots p^{(2)}(A^{(0)})\,p^{(1)}(A^{(0)})\langle e_1,\dots,e_j\rangle.$$
+$$\begin{aligned}&\langle\hat q_1^{(k)},\dots,\hat q_j^{(k)}\rangle\\&\quad=p^{(k)}(A^{(0)})\cdots p^{(1)}(A^{(0)})\,\langle e_1,\dots,e_j\rangle.\end{aligned}$$
 <p>Vergelijk met (9.16): het QR-algoritme voert <b>impliciet deelruimte-iteratie uit op heel \(\mathbb{C}^m\)</b>, met verschuivingen die per stap mogen veranderen. Zijn de verschuivingen goed, dan wordt \(A^{(k)}\) snel blok-bovendriehoeks (Stelling 9.2.4) en splitst rechtsonder een blok af.</p>
 <p><b>Keuze van de verschuivingen:</b> de eigenwaarden van het \(\ell\times\ell\) blok rechtsonder. Bijna geconvergeerd betekent bijna blokdriehoeks, dus dat blok bevat goede schattingen, die elke stap beter worden. Ook zonder goede beginschattingen leidt deze keuze voor \(\ell=1\) of \(2\) bijna altijd tot afsplitsen.</p></div>`);
     add(root, tex`<div class="prose"><h2>Waarom gaat precies \(a_{m,m-1}\) naar nul?</h2>
 <p>Neem \(j=m-\ell\): de ruimte van de eerste \(m-\ell\) kolommen convergeert naar een invariante deelruimte. Volgens Stelling 9.2.4 wordt het blok linksonder van \(A^{(k)}\) dan nul. Omdat de matrix Hessenberg is, staat er in dat blok maar één element dat niet al nul is: \(a_{m-\ell+1,m-\ell}\). Voor \(\ell=1\) is dat \(a_{m,m-1}\), het element dat je in de demo hieronder ziet dalen.</p>
 <h2>Waarom is de convergentie kwadratisch?</h2>
 <p>De factor per stap is \(|p(\lambda_m)/p(\lambda_{m-1})|\), en dat is \(|\lambda_m-\rho|/|\lambda_{m-1}-\rho|\). Met \(\rho=a_{mm}\) wordt de schatting elke stap beter, dus ook de factor wordt elke stap kleiner. Concreet voor een \(2\times2\) blok:</p>
-$$\begin{bmatrix}a&b\\\varepsilon&d\end{bmatrix},\quad\rho=d\qquad\Longrightarrow\qquad|\varepsilon_{\text{nieuw}}|\approx\frac{|b|}{(a-d)^2}\,\varepsilon^2 .$$
+$$\begin{bmatrix}a&b\\\varepsilon&d\end{bmatrix},\quad\rho=d\quad\Longrightarrow$$ $$|\varepsilon_{\text{nieuw}}|\approx\frac{|b|}{(a-d)^2}\,\varepsilon^2 .$$
 <p>De fout wordt dus <b>gekwadrateerd</b>: het aantal juiste cijfers verdubbelt per stap. Numerieke controle met \(a=3\), \(b=1\), \(d=1\): \(\varepsilon=10^{-1}\) geeft \(2.49\cdot10^{-3}\) en \(\varepsilon=10^{-2}\) geeft \(2.50\cdot10^{-5}\), precies \(\varepsilon^2/4\). Voor een symmetrische matrix is de convergentie zelfs kubisch (buiten de leerstof).</p>
 <p><b>Waarom vergelijken met \(\varepsilon\|A\|_F\)?</b> Een element zo klein als de afrondingsfout op de matrix verandert de eigenwaarden niet merkbaar, dus mag je het nul maken.</p></div>`);
     const alg = ui.algo('Algoritme 9 · afsplitsen van eigenwaarden', ['input Hessenberg-matrix A⁽⁰⁾, ℓ < m, tolerantie ε > 0', 'for k = 1, 2, … do', '    bepaal A⁽ᵏ⁾ = [aᵢⱼ] uit A⁽ᵏ⁻¹⁾ via één QR-stap', '    if |a₂₁| < ε‖A‖F ∨ |a₃₂| < ε‖A‖F ∨ … ∨ |aₘ,ₘ₋₁| < ε‖A‖F then', '        break', '    end if', 'end for']);
@@ -83,7 +83,7 @@ $$\begin{bmatrix}a&b\\\varepsilon&d\end{bmatrix},\quad\rho=d\qquad\Longrightarro
 <p>In Voorbeeld 9.9 splitst de eerste keer toch maar <em>één</em> eigenwaarde (4) af, ondanks \(\ell=2\). De twee verschuivingen zijn eigenwaarden van een reëel \(2\times2\) blok: beide reëel of een complex paar. \(A\) heeft maar één reële eigenwaarde, dus twee reële verschuivingen kunnen nooit twee eigenwaarden tegelijk goed benaderen.</p></div>`);
     add(root, B('opmerking', '9.4', tex`<p>Stelling 9.2.5 vereist dat alle subdiagonaalelementen van \(A^{(k)}\) niet nul zijn. Is dat niet zo, dan is \(A^{(k)}\) al blokdriehoeks en splits je meteen op.</p>`));
     add(root, B('samenvatting', ': de truc van ℓ = 2', tex`<p>Neem als verschuivingen de twee eigenwaarden \(\rho_1,\rho_2\) van het \(2\times2\) blok rechtsonder. Zijn ze complex, dan zijn ze elkaars toegevoegde, en dan heeft</p>
-$$p(z)=(z-\rho_1)(z-\rho_2)=z^2-sz+t,$$
+$$\begin{aligned}p(z)&=(z-\rho_1)(z-\rho_2)\\&=z^2-sz+t,\end{aligned}$$
 <p>met \(s=\rho_1+\rho_2\) (het spoor van het blok) en \(t=\rho_1\rho_2\) (de determinant van het blok), <b>reële</b> coëfficiënten. Dan is ook \(x=p(A)e_1\) reëel en hoef je nooit complex te rekenen. Voor een Hessenberg-matrix heeft \(x\) maar drie niet-nul componenten:</p>
 $$\begin{aligned}x_1&=h_{11}^2+h_{12}h_{21}-sh_{11}+t,\\x_2&=h_{21}(h_{11}+h_{22}-s),\\x_3&=h_{21}h_{32}.\end{aligned}$$`));
     add(root, B('voorbeeld', ': ℓ = 1 faalt, ℓ = 2 werkt', tex`$$H=\begin{bmatrix}2&1&1\\1&1&-2\\0&1&1\end{bmatrix},\qquad\lambda\in\{2.5747,\ \ 0.7126\pm1.3500\,i\}.$$
@@ -105,6 +105,27 @@ $$\begin{gathered}3.19\cdot10^{-1},\quad 2.73\cdot10^{-1},\quad -8.9\cdot10^{-3}
 <li>Na 4 stappen op dat blok: \(3.0000\) splitst af. Ga verder met het \(2\times2\) blok.</li>
 <li>Na 1 stap op het \(2\times2\) blok is de subdiagonaal \(\approx10^{-15}\): de laatste twee eigenwaarden \(5\) en \(1\) staan op de diagonaal.</li></ol>
 <p>Spectrum \(\{1,2,3,5\}\), in totaal \(6+4+1=11\) goedkope QR-stappen.</p>`));
+    add(root, tex`<div class="prose"><h2>Het volledige algoritme in één overzicht</h2>
+<p>Alle stukken van §9.2 samen. Zo ziet het algoritme eruit dat achter MATLAB's <span class="mono">eig</span> zit (voor een reële matrix, met \(\ell=2\)):</p></div>`);
+    root.appendChild(ui.algo('Impliciet verschoven QR-algoritme met afsplitsen (schets)', [
+      'H = Q₀* A Q₀                         (Householder, Algoritme 8: ~10/3 m³)',
+      'n = m                                (actieve blokgrootte)',
+      'while n > 2 do',
+      '    kies ρ, ρ̄ = eigenwaarden van H(n−1:n, n−1:n)',
+      '    x = (H² − sH + tI) e₁   met s = ρ+ρ̄, t = ρρ̄   (3 niet-nullen)',
+      '    reflecteer met x, jaag de uitstulping weg      (O(n²))',
+      '    if |h(n,n−1)| klein then n = n − 1             (1×1 blok af)',
+      '    elseif |h(n−1,n−2)| klein then n = n − 2       (2×2 blok af)',
+      'end while',
+      'lees de eigenwaarden af uit de 1×1 en 2×2 diagonaalblokken',
+    ]));
+    add(root, B('opmerking', ': wanneer is een subdiagonaalelement "klein"?', tex`<p>In de praktijk zet je \(h_{j+1,j}\) op nul zodra</p>
+$$|h_{j+1,j}|\le\varepsilon_{\text{mach}}\,\big(|h_{jj}|+|h_{j+1,j+1}|\big).$$
+<p>Die fout is van dezelfde grootte als de afrondingsfouten die je toch al maakt, dus je verandert de eigenwaarden niet meer dan de rest van de berekening. Dit criterium staat niet letterlijk in de cursus, maar het is de gebruikelijke keuze. Ook een subdiagonaalelement <em>middenin</em> mag klein worden: dan valt de matrix in twee onafhankelijke Hessenberg-blokken uiteen, die je elk apart verder behandelt.</p>`));
+    add(root, B('samenvatting', ': rekenkost van alle eigenwaarden', tex`<ul><li>Hessenberg-reductie: \(\sim\frac{10}{3}m^3\), één keer.</li>
+<li>Eén impliciete QR-stap op een Hessenberg-matrix: \(\mathcal{O}(m^2)\) (bij een tridiagonale matrix zelfs \(\mathcal{O}(m)\)).</li>
+<li>Door de kwadratische (of kubische) convergentie volstaan gemiddeld maar enkele stappen per eigenwaarde, dus \(\mathcal{O}(m)\) stappen in totaal.</li></ul>
+<p>Samen is dat \(\mathcal{O}(m^3)\): even duur als een paar QR-factorisaties van \(A\). Zonder Hessenberg-vorm zou elke stap al \(\mathcal{O}(m^3)\) kosten.</p>`));
     add(root, tex`<h2>Slotbeschouwingen</h2><div class="prose"><ul>
 <li><b>Rekenkost:</b> één iteratie kost \(\sim6(\ell+1)m^2\) bewerkingen, tegenover \(\sim\frac{10}{3}m^3\) voor de Hessenberg-reductie. Er zijn weinig iteraties per eigenwaarde nodig en de blokken worden kleiner. In de praktijk gedraagt het algoritme zich als een <b>directe methode met kost \(\mathcal{O}(m^3)\)</b>, hoewel het een iteratieve component heeft.</li>
 <li><b>Eigenvectoren:</b> eens (blok-)bovendriehoeks, vind je de eigenvectoren efficiënt (de eigenvectormatrix is dan ook bovendriehoeks), en pas je alle orthogonale transformaties in omgekeerde volgorde toe. Dan volstaat het niet Algoritme 9 enkel op een deelmatrix uit te voeren: de transformatie moet op de volledige matrix gebeuren, inclusief de niet-diagonale blokken.</li></ul></div>`);
