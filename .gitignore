@@ -1,0 +1,6 @@
+# gebouwde site: wordt door GitHub Actions opnieuw gemaakt
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
