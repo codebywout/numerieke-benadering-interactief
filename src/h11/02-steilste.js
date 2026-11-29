@@ -34,9 +34,9 @@ $$\begin{aligned}&f\bigl(x^{(k-1)}+\alpha p^{(k)}\bigr)\\&\quad\le f\bigl(x^{(k-
 <h4>1. α = 1</h4><p>Punt \(-3\), \(f=9\not\le5.4\): verwerpen.</p>
 <h4>2. α = ½</h4><p>Punt \(0\), \(f=0\le7.2\): aanvaarden.</p>
 <p><b>Besluit.</b> Eén backtrackingstap vindt het minimum. Met een vaste \(\alpha=1\) spring je eeuwig tussen \(3\) en \(-3\).</p>`));
-    add(root, B('voorbeeld', ': een strengere γ', tex`<p><b>Gegeven.</b> Zelfde situatie, \(\gamma=\tfrac12\). Armijo: \(f(3-6\alpha)\le9-9\alpha\).</p>
-<p>\(\alpha=1\): \(9\not\le0\). \(\alpha=\tfrac12\): \(0\le4.5\), aanvaard.</p>
-<p><b>Besluit.</b> Dezelfde stap, maar de toegelaten bovengrens ligt lager (4.5 in plaats van 7.2). Bij een niet-kwadratische \(f\) kan een grotere \(\gamma\) wel extra backtracking vragen.</p>`));
+    add(root, B('voorbeeld', ': een strengere γ', tex`<p><b>Gegeven.</b> Zelfde situatie, \(\gamma=\tfrac12\). Armijo: \(f(3-6\alpha)\le9+6\cdot\alpha\cdot\tfrac12\cdot(-6)=9-18\alpha\).</p>
+<p>\(\alpha=1\): \(9\not\le-9\). \(\alpha=\tfrac12\): \(0\le0\), net aanvaard.</p>
+<p><b>Besluit.</b> Dezelfde stap, maar de toegelaten bovengrens ligt veel lager (0 in plaats van 7.2): \(\alpha=\tfrac12\) haalt de voorwaarde met gelijkheid. Bij een kwadratische \(f\) is \(\gamma=\tfrac12\) precies de grens waarbij de exacte minimaliserende stap nog aanvaard wordt. Bij een niet-kwadratische \(f\) kan een grotere \(\gamma\) wel extra backtracking vragen.</p>`));
 
     const d2 = ui.demo(root, 'Armijo', 'Backtracking langs één lijn',
       tex`\(F(\alpha)=f(x+\alpha p)\) langs de zoekrichting, de raaklijn (stippel) en de Armijo-rechte met helling \(\gamma F'(0)\) (rood). De probeersels \(\alpha=1,q,q^2,\dots\) staan als punten; het eerste onder de rode rechte wordt aanvaard.`);

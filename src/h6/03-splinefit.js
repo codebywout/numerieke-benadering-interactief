@@ -12,7 +12,7 @@ lessons.push({
 <li>de <b>coëfficiënten</b> in de gekozen voorstelling (B-splines).</li></ul>
 <h2>Kleinste kwadraten met vaste knooppunten</h2>
 <p>Met gegeven knooppunten zoeken we \(s\) die</p>
-$$\sum_{r=1}^Nw_r\bigl(f_r-s(x_r)\bigr)^2 \tag{6.7}$$
+$$\sum_{r=1}^Nw_r\bigl(f_r-s(x_r)\bigr)^2 \tag{6.21}$$
 <p>minimaliseert. In de B-splinevoorstelling \(s=\sum_{i=-k}^{n-1}c_iN_{i,k+1}\) is dat het normaalstelsel \(Gc=b\) van orde \(n+k\), met</p>
 $$g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r),$$
 $$b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r .$$
@@ -20,7 +20,7 @@ $$b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r .$$
     add(root, B('stelling', ': Schoenberg–Whitney', tex`<p>\(G\) is regulier (dus SPD) als er meetpunten \(u_{-k}\lt u_{-k+1}\lt\dots\lt u_{n-1}\) uit \(\{x_1,\dots,x_N\}\) bestaan met</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,\dots,n-1 .$$
 <p>In woorden: je kan aan elke B-spline een eigen meetpunt binnen zijn drager toewijzen, in volgorde.</p>`));
-    add(root, B('intuitie', ': waarom dat nodig is', tex`<p>Ligt er geen enkel meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline in alle \(x_r\) nul: de kolom van \(A\) is nul, en \(c_j\) kan alles zijn zonder dat (6.7) verandert. Dan is \(G\) singulier. Schoenberg–Whitney vraagt iets meer: niet alleen minstens één punt per drager, maar genoeg verschillende punten om alle B-splines tegelijk te "zien".</p>`));
+    add(root, B('intuitie', ': waarom dat nodig is', tex`<p>Ligt er geen enkel meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline in alle \(x_r\) nul: de kolom van \(A\) is nul, en \(c_j\) kan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier. Schoenberg–Whitney vraagt iets meer: niet alleen minstens één punt per drager, maar genoeg verschillende punten om alle B-splines tegelijk te "zien".</p>`));
     add(root, tex`<div class="prose"><p>Omdat \(N_{i,k+1}N_{j,k+1}\equiv0\) als hun dragers niet overlappen, is</p>
 $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k :$$
 <p>\(G\) is een <b>bandmatrix</b> (\(2k+1\) diagonalen), op te lossen met Cholesky voor bandmatrices.</p></div>`);
@@ -35,9 +35,9 @@ $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k :$$
 
     add(root, tex`<div class="prose"><h2>Als overgedetermineerd stelsel</h2>
 <p>Het normaalstelsel is</p>
-$$A^TWAc=A^TWf,\qquad W=D^2=\operatorname{diag}(w_r), \tag{6.8}$$
+$$A^TWAc=A^TWf,\qquad W=D^2=\operatorname{diag}(w_r), \tag{6.26}$$
 <p>met \(A_{r,i}=N_{i,k+1}(x_r)\), een \(N\times(n+k)\)-matrix. Het hoort bij het overgedetermineerde stelsel \(DAc=Df\):</p>
-$$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,N. \tag{6.9}$$
+$$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,N. \tag{6.27}$$
 <p>Stabieler dan de normaalvergelijkingen is QR op \(DA\) (Givens of Householder), en de structuur van \(A\) helpt:</p>
 <ol><li>rij \(r\) heeft hoogstens \(k+1\) niet-nul elementen, in opeenvolgende kolommen (\(k\) als \(x_r\) een knooppunt is);</li>
 <li>met stijgende \(x_r\) schuift het eerste niet-nul element van een rij nooit naar links.</li></ol>
@@ -49,7 +49,7 @@ $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,
     add(root, B('opmerking', ': knooppunten kiezen', tex`<ul><li>Te weinig knooppunten in een gebied: de spline volgt de data daar niet. Te veel: hij volgt de ruis. Figuur 6.1 (en de demo) toont hoeveel de ligging uitmaakt.</li>
 <li>Samenvallende knooppunten zijn een voordeel als de functie een knik of sprong heeft: \(l\) samenvallende knooppunten geven een sprong in de afgeleide van orde \(k+1-l\).</li>
 <li>Meestal zijn er veel minder knooppunten dan meetpunten: dat is ook <b>gegevensreductie</b>.</li>
-<li>Knooppunten mee optimaliseren maakt (6.7) een <b>niet-lineair</b> probleem met veel lokale minima en zadelpunten, en met de beperking \(t_0\le t_1\le\dots\le t_n\). Dat vraagt veel rekentijd en goede startwaarden.</li></ul>`));
+<li>Knooppunten mee optimaliseren maakt (6.21) een <b>niet-lineair</b> probleem met veel lokale minima en zadelpunten, en met de beperking \(t_0\le t_1\le\dots\le t_n\). Dat vraagt veel rekentijd en goede startwaarden.</li></ul>`));
 
     const d = ui.demo(root, 'Figuur 6.1, interactief', 'Knooppunten tellen en plaatsen',
       tex`Dertig meetpunten met ruis van een functie met een steile overgang. We fitten een kubische spline (geklemde rij: viervoudige randknooppunten) met \(m\) inwendige knooppunten, equidistant of verdicht rond de overgang. Daaronder het patroon van niet-nul elementen van \(A\) (getransponeerd).`);

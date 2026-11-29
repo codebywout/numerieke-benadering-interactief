@@ -134,7 +134,7 @@ $$\begin{aligned}B_{kl}&=c_kd_l\sum_{i=0}^{m-1}\sum_{j=0}^{n-1}A_{ij}\\&\qquad\c
     { t: 'reken', q: tex`<p>Bereken de Haar-coëfficiënten (gemiddelde en drie details, gedeeld door 4) van het blok met rijen \((10,6)\) en \((4,0)\).</p>`,
       a: tex`<p>Gemiddelde \(20/4=5\); horizontaal \(((10+4)-(6+0))/4=2\); verticaal \(((10+6)-(4+0))/4=3\); diagonaal \(((10+0)-(6+4))/4=0\). Controle linksboven: \(5+2+3+0=10\).</p>` },
     { t: 'begrip', q: tex`<p>Hoeveel coëfficiënten beschrijven een \(512\times512\)-beeld na drie Haar-stappen op lage resolutie, en hoeveel details zijn er?</p>`,
-      a: tex`<p>\(64\times64=4096\) gemiddelden; de overige \(512^2-4096=258048\) coëfficiënten zijn details (\(3/4\) daarvan van het fijnste niveau).</p>` },
+      a: tex`<p>\(64\times64=4096\) gemiddelden; de overige \(512^2-4096=258048\) coëfficiënten zijn details (ruim drie vierde daarvan, \(196608\), van het fijnste niveau).</p>` },
     { t: 'begrip', q: tex`<p>Waarom comprimeert de DCT een foto doorgaans beter dan een lage-rangbenadering?</p>`,
       a: tex`<p>Een rang-\(k\)-benadering is een som van \(k\) uitwendige producten, dus van "strepenpatronen"; schuine randen en cirkels hebben veel termen nodig. Foto's zijn grotendeels glad, en gladde functies hebben snel dalende cosinuscoëfficiënten: met weinig DCT-coëfficiënten vang je bijna alle energie.</p>` },
     { t: 'examen', q: tex`<p>Leg uit hoe een wavelettransformatie een beeld volgens resolutie ontbindt, en hoe je daarmee een beeld progressief kan doorsturen.</p>`,

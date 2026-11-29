@@ -14,15 +14,15 @@ $$(\varphi_{k,l},\varphi_{u,v})=\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x
 <p>Met \(\varphi_{k,l}=x^ky^l\) is dat stelsel opnieuw zeer slecht geconditioneerd, en bovendien groot: \((m+1)(n+1)\) onbekenden.</p>
 <h2>Orthogonale veeltermen in twee veranderlijken</h2>
 <p>Neem producten van eendimensionale discreet orthogonale veeltermen:</p>
-$$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.10}$$
+$$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
 <p>met \(\sum_iw_i^{(1)}p_kp_u(x_i)=0\) (\(k\ne u\)) en \(\sum_jw_j^{(2)}q_lq_v(y_j)=0\) (\(l\ne v\)). Omdat het gewicht separabel is, splitst de dubbele som:</p>
 $$\begin{aligned}(\varphi_{k,l},\varphi_{u,v})={}&\Bigl(\sum_iw_i^{(1)}p_k(x_i)p_u(x_i)\Bigr)\\&\cdot\Bigl(\sum_jw_j^{(2)}q_l(y_j)q_v(y_j)\Bigr),\end{aligned}$$
 <p>en dat is nul tenzij \(k=u\) én \(l=v\). Dus</p>
-$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y), \tag{6.11}$$
-$$a_{k,l}=\frac{\sum_i\sum_jw_i^{(1)}w_j^{(2)}f_{i,j}\,p_k(x_i)\,q_l(y_j)}{\|p_k\|^2\,\|q_l\|^2}. \tag{6.12}$$
+$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y), \tag{6.35}$$
+$$a_{k,l}=\frac{\sum_i\sum_jw_i^{(1)}w_j^{(2)}f_{i,j}\,p_k(x_i)\,q_l(y_j)}{\|p_k\|^2\,\|q_l\|^2}. \tag{6.36}$$
 <p>De \(p_k\) en \(q_l\) vind je met Forsythe.</p></div>`);
     add(root, tex`<div class="prose"><h2>Herhaalde eendimensionale benadering</h2>
-<p>(6.12) vraagt \((m+1)(n+1)\) dubbele sommen van \(MN\) termen. Herschik:</p>
+<p>(6.36) vraagt \((m+1)(n+1)\) dubbele sommen van \(MN\) termen. Herschik:</p>
 $$a_{k,l}=\frac{\sum_jw_j^{(2)}\,b_{k,j}\,q_l(y_j)}{\|q_l\|^2},\qquad b_{k,j}=\frac{\sum_iw_i^{(1)}f_{i,j}\,p_k(x_i)}{\|p_k\|^2}.$$
 <ol><li>Voor elke \(j\): fit de rij \(f_{1,j},\dots,f_{M,j}\) (een doorsnede evenwijdig met de \(x\)-as) met een veelterm \(g_j(x)=\sum_kb_{k,j}p_k(x)\) van graad \(m\). Dat zijn \(N\) eendimensionale fits.</li>
 <li>Voor elke \(k\): fit de rij \(b_{k,1},\dots,b_{k,N}\) als functie van \(y\) met \(h_k(y)=\sum_la_{k,l}q_l(y)\) van graad \(n\). Dat zijn \(m+1\) eendimensionale fits.</li></ol>
@@ -35,7 +35,7 @@ $$a_{k,l}=\frac{\sum_jw_j^{(2)}\,b_{k,j}\,q_l(y_j)}{\|q_l\|^2},\qquad b_{k,j}=\f
 <h4>3. Stap 2: langs y</h4>
 <p>\((b_{0,0},b_{0,1})=(2,3)\): \(a_{0,0}=\tfrac52\), \(a_{0,1}=\dfrac{-1+\tfrac32}{1/2}=1\). \((b_{1,0},b_{1,1})=(2,2)\): \(a_{1,0}=2\), \(a_{1,1}=0\).</p>
 <h4>4. Resultaat</h4>
-<p>\(z=\tfrac52+2(x-\tfrac12)+(y-\tfrac12)\) \(=1+2x+y\), en \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.12) vind je dezelfde \(a_{k,l}\).</p>`));
+<p>\(z=\tfrac52+2(x-\tfrac12)+(y-\tfrac12)\) \(=1+2x+y\), en \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde \(a_{k,l}\).</p>`));
 
     const d = ui.demo(root, 'Figuur 6.5, interactief', 'Een oppervlak benaderen met herhaalde 1D-fits',
       tex`\(41\times41\) roosterpunten op \([-1,1]^2\) met ruis. Herhaalde Forsythe met graad \(m\) in \(x\) en \(y\). Van links naar rechts: de data, de benadering en het residu (rood positief, blauw negatief).`);
@@ -74,7 +74,7 @@ $$a_{k,l}=\frac{\sum_jw_j^{(2)}\,b_{k,j}\,q_l(y_j)}{\|q_l\|^2},\qquad b_{k,j}=\f
 <ol><li>\(s\) op elke deelrechthoek \([\lambda_i,\lambda_{i+1}]\times[\mu_j,\mu_{j+1}]\) een veelterm is van graad \(k\) in \(x\) en \(l\) in \(y\);</li>
 <li>alle partiële afgeleiden \(\dfrac{\partial^{i+j}s}{\partial x^i\partial y^j}\) met \(0\le i\lt k\), \(0\le j\lt l\) continu zijn op \(R\).</li></ol>`));
     add(root, tex`<div class="prose"><p>Meestal neemt men \(k=l=3\): <b>bikubische</b> splines. De dimensie is \((g+k)(h+l)\). Met \(k\) extra knooppunten aan elke kant in \(x\) en \(l\) in \(y\) is elke spline een combinatie van producten van eendimensionale B-splines:</p>
-$$s(x,y)=\sum_{i=-k}^{g-1}\sum_{j=-l}^{h-1}c_{i,j}\,N_{i,k+1}^\lambda(x)\,N_{j,l+1}^\mu(y). \tag{6.13}$$
+$$s(x,y)=\sum_{i=-k}^{g-1}\sum_{j=-l}^{h-1}c_{i,j}\,N_{i,k+1}^\lambda(x)\,N_{j,l+1}^\mu(y). \tag{6.39}$$
 <p><b>Evalueren</b> in \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\) gaat ook herhaald eendimensionaal:</p>
 $$s(x,y)=\sum_{i=r-k}^ra_iN_{i,k+1}^\lambda(x),\qquad a_i=\sum_{j=s-l}^sc_{i,j}N_{j,l+1}^\mu(y):$$
 <p>eerst \(k+1\) de Boor-tabellen in \(y\) voor de \(a_i\), dan één in \(x\). Ook tweedimensionale splinebenadering kan als herhaalde eendimensionale benadering.</p></div>`);
@@ -90,14 +90,14 @@ $$s(x,y)=\sum_{i=r-k}^ra_iN_{i,k+1}^\lambda(x),\qquad a_i=\sum_{j=s-l}^sc_{i,j}N
       why: 'Op een rechthoekig rooster loopt de dubbele som over alle (i, j) onafhankelijk, en met wᵢⱼ = wᵢ⁽¹⁾wⱼ⁽²⁾ valt ze uiteen in een som over i maal een som over j. Op verspreide punten lukt dat niet.' });
   },
   kern: [
-    tex`Rechthoekig rooster + separabel gewicht: \(\varphi_{k,l}=p_k(x)q_l(y)\) is orthogonaal, \(a_{k,l}\) volgt uit (6.12).`,
+    tex`Rechthoekig rooster + separabel gewicht: \(\varphi_{k,l}=p_k(x)q_l(y)\) is orthogonaal, \(a_{k,l}\) volgt uit (6.36).`,
     tex`Herhaalde 1D: eerst \(N\) fits langs \(x\) (coëfficiënten \(b_{k,j}\)), dan \(m+1\) fits langs \(y\).`,
     tex`Tensorproduct-spline: dimensie \((g+k)(h+l)\), basis \(N_i^\lambda(x)N_j^\mu(y)\); evalueren met \(k+1\) de Boor-tabellen in \(y\) en één in \(x\).`,
   ],
   oefen: [
     { t: 'reken', q: tex`<p>Fit \(z=a+bx+cy\) (dus \(m=n=1\) zonder \(xy\)-term) aan het \(2\times2\)-rooster met \(f=\begin{bmatrix}0&1\\1&3\end{bmatrix}\). Wat is \(a_{1,1}\) in de volle fit met \(m=n=1\)?</p>`,
       a: tex`<p>\(a_{0,0}=\tfrac54\); \(a_{1,0}=\dfrac{-\tfrac12(0+1)+\tfrac12(1+3)}{1}\) \(=\tfrac32\); \(a_{0,1}=\dfrac{-\tfrac12(0+1)+\tfrac12(1+3)}1\) \(=\tfrac32\); \(a_{1,1}=\dfrac{\tfrac14(0-1-1+3)}{1/4}=1\). De volle fit is exact: \(z=xy+x+y\). Zonder \(xy\)-term: \(z=\tfrac54+\tfrac32(x-\tfrac12)+\tfrac32(y-\tfrac12)\) \(=-\tfrac14+\tfrac32x+\tfrac32y\).</p>` },
-    { t: 'begrip', q: tex`<p>Hoeveel eendimensionale fits doe je voor een benadering van graad \(m\) in \(x\) en \(n\) in \(y\) op een \(M\times N\)-rooster? Vergelijk het rekenwerk met (6.12) rechtstreeks.</p>`,
+    { t: 'begrip', q: tex`<p>Hoeveel eendimensionale fits doe je voor een benadering van graad \(m\) in \(x\) en \(n\) in \(y\) op een \(M\times N\)-rooster? Vergelijk het rekenwerk met (6.36) rechtstreeks.</p>`,
       a: tex`<p>\(N\) fits van lengte \(M\) (elk \(m+1\) coëfficiënten): \(O(NMm)\); dan \(m+1\) fits van lengte \(N\): \(O(mNn)\). Rechtstreeks: \((m+1)(n+1)\) sommen van \(MN\) termen, \(O(mnMN)\).</p>` },
     { t: 'examen', q: tex`<p>Toon aan dat \(p_k(x)q_l(y)\) orthogonaal is voor het discrete scalair product op een rechthoekig rooster met separabel gewicht, en leid het algoritme van de herhaalde eendimensionale benadering af.</p>`,
       a: tex`<p>Splits de dubbele som in een product (zie hierboven); die is nul tenzij \(k=u\) en \(l=v\). Dan \(a_{k,l}=\sum_jw_j^{(2)}q_l(y_j)\) \(\cdot\bigl[\sum_iw_i^{(1)}f_{ij}p_k(x_i)/\|p_k\|^2\bigr]\) \(/\|q_l\|^2\): de binnenste haak is de 1D-coëfficiënt \(b_{k,j}\) van rij \(j\); de buitenste som is een 1D-fit van \(b_{k,\cdot}\) in \(y\).</p>` },

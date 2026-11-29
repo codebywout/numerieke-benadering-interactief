@@ -19,7 +19,7 @@ $$(f,g)=\sum_{i=1}^Nw_if_ig_i,\qquad w_i\gt0. \tag{6.1}$$
 
     add(root, tex`<div class="prose"><h2>Het normaalstelsel</h2>
 <p>De \(x_i\) worden foutloos verondersteld; de \(f_i\) kunnen meetfouten bevatten. We zoeken de veelterm \(y_n\) van graad \(n\) (met \(n\lt N-1\)) die</p>
-$$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2 \tag{6.2}$$
+$$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2 \tag{6.3}$$
 <p>minimaliseert. Het normaalstelsel hangt af van de basis:</p>
 <ul><li><b>Monomen</b> \(1,x,\dots,x^n\): een volle, meestal slecht geconditioneerde matrix; bij een andere graad moet je bijna alles herrekenen.</li>
 <li><b>Continue orthogonale veeltermen</b>, bv. Legendre: \(g_{kl}=\sum_iw_iP_k(x_i)P_l(x_i)\) is niet diagonaal (ze zijn orthogonaal voor de integraal, niet voor de som), maar bij goed gespreide punten in \([-1,1]\) wel sterk diagonaaldominant en redelijk geconditioneerd.</li>
@@ -43,11 +43,13 @@ $$\begin{bmatrix}4&6&14\\6&14&36\\14&36&98\end{bmatrix}\begin{bmatrix}c_0\\c_1\\
 <p><b>Besluit.</b> Hier gaat de kleinste-kwadratenparabool door alle vier de punten, omdat de data toevallig op een parabool liggen. (De cursus schrijft "\(N=n+1\)", maar hier is \(N=4\) en \(n+1=3\): het is geen interpolatieprobleem.) Al bij \(3\times3\) zijn de getallen in \(G\) sterk uiteenlopend.</p>`));
 
     add(root, tex`<div class="prose"><h2>Een overgedetermineerd stelsel</h2>
-<p>Je kan (6.2) ook zien als het "zo goed mogelijk" oplossen van \(y_n(x_i)=f_i\), \(i=1,\dots,N\). In de monomiale basis is dat</p>
+<p>Je kan (6.3) ook zien als het "zo goed mogelijk" oplossen van \(y_n(x_i)=f_i\), \(i=1,\dots,N\). In de monomiale basis is dat</p>
 $$\begin{bmatrix}1&x_1&\cdots&x_1^n\\\vdots&\vdots&&\vdots\\1&x_N&\cdots&x_N^n\end{bmatrix}\begin{bmatrix}c_0\\\vdots\\c_n\end{bmatrix}=\begin{bmatrix}f_1\\\vdots\\f_N\end{bmatrix},\quad\text{kort }Ac=f,$$
 <p>met meer vergelijkingen dan onbekenden. Minimaliseer</p>
-$$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2. \tag{6.3}$$
-<p>Met \(D=\operatorname{diag}(\sqrt{w_i})\) is \(\|D(Ac-f)\|_2^2=\sum w_i(y_n(x_i)-f_i)^2\): precies (6.2). De oplossing voldoet aan \(A^TWAc=A^TWf\) met \(W=D^2\), het klassieke normaalstelsel. Stabieler is QR op \(DA\) (hoofdstuk 2, §2.4).</p></div>`);
+$$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2. \tag{6.8}$$
+<p>Met \(D=\operatorname{diag}(\sqrt{w_i})\) is \(\|D(Ac-f)\|_2^2=\sum w_i(y_n(x_i)-f_i)^2\): precies (6.3). De oplossing voldoet aan het klassieke normaalstelsel</p>
+$$A^TWAc=A^TWf\qquad\text{met }W=D^2. \tag{6.10}$$
+<p>Stabieler is QR op \(DA\) (hoofdstuk 2, §2.4).</p></div>`);
     add(root, B('voorbeeld', ': een 3 × 2-stelsel', tex`<p><b>Gegeven.</b> \(A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\), \(f=(1,3,3)^T\), \(W=I\).</p>
 <h4>1. Normaalstelsel</h4>
 <p>\(A^TA=\begin{bmatrix}3&3\\3&5\end{bmatrix}\), \(A^Tf=(7,9)^T\). Dus \(2c_1=2\), \(c_1=1\), \(c_0=\tfrac43\).</p>

@@ -11,7 +11,7 @@
 lessons.push({
   id: 'h9-afsplitsen', title: 'Afsplitsen van eigenwaarden', lead: 'Waarom het werkt, en het volledige algoritme aan het werk.',
   build(root) {
-    add(root, B('stelling', '9.2.5', tex`<p>Zij Hessenberg-matrices \(A^{(k)},A^{(k-1)}\) en unitaire \(Q^{(k)}\) die voldoen aan (9.18), met eerste kolom van \(Q^{(k)}\) gelijk aan \(p^{(k)}(A^{(k-1)})e_1\), en alle subdiagonaalelementen van \(A^{(k)}\) verschillend van nul. Dan</p>$$\begin{aligned}&\langle q_1^{(k)},\dots,q_j^{(k)}\rangle\&=p^{(k)}(A^{(k-1)})\langle e_1,\dots,e_j\rangle\end{aligned}$$<p>voor alle \(j\).</p>`, 'relatie met deelruimte-iteratie'));
+    add(root, B('stelling', '9.2.5', tex`<p>Zij Hessenberg-matrices \(A^{(k)},A^{(k-1)}\) en unitaire \(Q^{(k)}\) die voldoen aan (9.18), met eerste kolom van \(Q^{(k)}\) gelijk aan \(p^{(k)}(A^{(k-1)})e_1\), en alle subdiagonaalelementen van \(A^{(k)}\) verschillend van nul. Dan</p>$$\begin{aligned}&\langle q_1^{(k)},\dots,q_j^{(k)}\rangle\\&=p^{(k)}(A^{(k-1)})\langle e_1,\dots,e_j\rangle\end{aligned}$$<p>voor alle \(j\).</p>`, 'relatie met deelruimte-iteratie'));
     add(root, P(tex`<p><b>(1)</b> \(A^{(k-1)}Q^{(k)}=Q^{(k)}A^{(k)}\) met \(A^{(k)}\) Hessenberg (niet-nul subdiagonaal) is een volledige Arnoldi-recursie voor \(A^{(k-1)}\) met startvector \(q_1^{(k)}\). Dus \(\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=\mathcal{K}_j(A^{(k-1)},q_1^{(k)})\).</p>
 <p><b>(2)</b> Omdat \(A^{(k-1)}\) commuteert met \(p^{(k)}(A^{(k-1)})\): \(\mathcal{K}_j(A^{(k-1)},p^{(k)}(A^{(k-1)})e_1)=p^{(k)}(A^{(k-1)})\,\mathcal{K}_j(A^{(k-1)},e_1)\).</p>
 <p><b>(3)</b> Voor een Hessenberg-matrix met niet-nul subdiagonaal schuift elke vermenigvuldiging één plaats naar beneden: \(\mathcal{K}_j(A^{(k-1)},e_1)=\langle e_1,\dots,e_j\rangle\).</p>`));

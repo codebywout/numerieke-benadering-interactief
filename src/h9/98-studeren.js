@@ -244,7 +244,7 @@ $$\begin{aligned}(A-\sigma I)Q_k={}&Q_k(H_k-\sigma I)\\&+h_{k+1,k}q_{k+1}e_k^T .
       tex`\(h_{k+1,k}=0\) betekent \(AQ_k=Q_kH_k\): de Krylov-ruimte \(\mathcal{K}_k\) is \(A\)-invariant.`,
       tex`Dan zijn <b>alle</b> \(k\) Ritz-waarden exacte eigenwaarden van \(A\). Afbreken is goed nieuws.`,
       tex`Het gebeurt enkel als \(b\) in een invariante deelruimte van dimensie \(k\) ligt: \(b\) heeft componenten langs eigenvectoren bij slechts \(k\) verschillende eigenwaarden. Voor een willekeurige \(b\) is de kans nul.`,
-      tex`Een meervoudige eigenwaarde vind je met één \(b\) maar één keer. De andere eigenwaarden heb je een nieuwe startvector nodig.`,
+      tex`Een meervoudige eigenwaarde vind je met één \(b\) maar één keer. Voor de overige eigenvectoren bij die eigenwaarde heb je een nieuwe startvector nodig.`,
     ],
     oefen: [
       { t: 'reken', q: tex`<p>\(A=\operatorname{diag}(1,2,3,4)\), \(b=[1\ 0\ 1\ 0]^T\). Na hoeveel stappen breekt Arnoldi af? Reken het na en geef de Ritz-waarden.</p>`,

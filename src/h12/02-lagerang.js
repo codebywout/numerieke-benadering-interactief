@@ -63,7 +63,7 @@ $$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_
 $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$</div>`);
     add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>Voor de spectrale en de Frobenius-norm geldt</p>
 $$\|A_k^{\mathrm{swo}}-A\|=\min_{B\in\mathcal M_k(m,n)}\|B-A\|.$$`));
-    add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum c_i^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
+    add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum|c_i|^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
 $$\begin{aligned}\|B-A\|_2&\ge\|Aw\|_2=\Bigl\|\sum_{i=1}^{k+1}c_i\sigma_iu_i\Bigr\|_2\\&\ge\sigma_{k+1}\Bigl\|\sum_{i=1}^{k+1}c_iu_i\Bigr\|_2=\sigma_{k+1},\end{aligned}$$
 <p>door de orthonormaliteit van de \(u_i\). Met (12.7): \(B\) is niet beter dan \(A_k^{\mathrm{swo}}\).</p>
 <p><b>Frobenius-norm.</b> Noteer \(\sigma_i(\cdot)\) voor de \(i\)-de singuliere waarde en \((\cdot)_\ell^{\mathrm{swo}}\) voor de afgeknotte SVD van rang \(\ell\). Pas het spectrale resultaat toe op \(A-B\): voor \(i\ge2\) is</p>

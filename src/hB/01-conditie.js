@@ -49,7 +49,7 @@ $$K=\frac{\|A\|_2\,\|A^+(Ax)\|_2}{\|Ax\|_2}\le\|A\|_2\,\|A^+\|_2=\kappa(A),$$
 <p>met het <b>conditiegetal van de matrix</b></p>
 $$\kappa(A):=\|A\|_2\,\|A^+\|_2=\frac{\sigma_1}{\sigma_n}.$$
 <p>Voor \(m=n\) is \(\kappa(A)=\|A\|_2\|A^{-1}\|_2\).</p></div>`);
-    add(root, B('voorbeeld', ': κ₂(diag(4, 0.02)) = 200', tex`<p><b>Gegeven.</b> \(A=\operatorname{diag}(4,\,0.02)\).</p>
+    add(root, B('voorbeeld', ': conditiegetal van diag(4, 0.02) is 200', tex`<p><b>Gegeven.</b> \(A=\operatorname{diag}(4,\,0.02)\).</p>
 <p>De singuliere waarden van een diagonaalmatrix zijn de absolute waarden van de diagonaalelementen: \(\kappa_2(A)=4/0.02=200\). Een relatieve storing van \(10^{-6}\) op \(b\) kan de oplossing van \(Ax=b\) relatief met ongeveer \(2\cdot10^{-4}\) verstoren.</p>
 <p>Orthogonale en unitaire matrices hebben alle \(\sigma_i=1\), dus \(\kappa=1\).</p>
 <p><b>Besluit.</b> Voor een diagonaalmatrix is \(\kappa_2=\max|d_i|/\min|d_i|\).</p>`));

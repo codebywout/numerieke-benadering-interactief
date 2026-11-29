@@ -543,7 +543,7 @@ mjx-container[display="true"] { margin: .9em 0 !important; }
 
 /* stappen in een uitgewerkt voorbeeld */
 .voorbeeld h4 {
-  font: 650 13px var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ok);
+  font: 650 14px var(--font-display); letter-spacing: .01em; color: var(--ok); /* geen hoofdletters: f(x) mag geen F(X) worden */
   margin: 20px 0 8px; padding-top: 14px; border-top: 1px dashed var(--line);
 }
 .voorbeeld .box-title + h4, .voorbeeld > h4:first-child { border-top: 0; padding-top: 0; margin-top: 4px; }

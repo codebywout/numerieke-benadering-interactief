@@ -124,7 +124,7 @@ $$\begin{aligned}&\|e^{(k)}\|_A^2\\&=\min_{p\in N_k}\bigl\|X\operatorname{diag}\
 <h3>Voorbeeld 11.1 en voorconditionering</h3>
 <p>Neem \(m=1000\) en</p>
 $$b_i=1,\qquad A_{ij}=\begin{cases}\dfrac{m-|i-j|}4,&i\ne j,\\[0.3em]m+2i,&i=j.\end{cases} \tag{11.19}$$
-<p>Steilste afdaling (Algoritme 12 met \(p^{(k)}=r^{(k)}\) op lijn 10) convergeert zeer traag; CG zeer snel (zie de demo). Merk op dat de \(A\)-norm van de fout monotoon daalt, maar niet als stopcriterium kan dienen: ze hangt af van \(x^*\).</p>
+<p>Steilste afdaling (Algoritme 12 met \(p^{(k)}=r^{(k)}\) in lijn 9, lijn 10 in de cursus) convergeert zeer traag; CG zeer snel (zie de demo). Merk op dat de \(A\)-norm van de fout monotoon daalt, maar niet als stopcriterium kan dienen: ze hangt af van \(x^*\).</p>
 <p>Voor elke inverteerbare \(D\) is het stelsel</p>
 $$(D^{-1}AD^{-T})\,y=D^{-1}b,\qquad x=D^{-T}y,$$
 <p>equivalent met (11.3), en \(D^{-1}AD^{-T}>0\). Zijn producten met \(D^{-1}\) en \(D^{-T}\) goedkoop, dan kan je CG daarop toepassen. Zijn de eigenwaarden van \(D^{-1}AD^{-T}\) beter geclusterd, dan convergeert het sneller. \(D\) heet een <b>preconditioner</b>. In <b>Voorbeeld 11.2</b> is de diagonaal van \(A\) groot tegenover de rest, dus liggen de meeste eigenwaarden dicht bij de diagonaalelementen. Met \(D_{ii}=\sqrt{A_{ii}}\) wordt de diagonaal 1, en verwacht je een grote cluster rond 1.</p></div>`);

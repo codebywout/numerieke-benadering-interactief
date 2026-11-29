@@ -30,7 +30,7 @@ $$P_k(x)=\frac{2k-1}k\,x\,P_{k-1}(x)-\frac{k-1}k\,P_{k-2}(x), \tag{4.32}$$
 $$\begin{aligned}\int_{-1}^1|x|P_4\,\mathrm dx&=\tfrac14\int_0^1(35x^5-30x^3+3x)\,\mathrm dx\\&=\tfrac14\bigl(\tfrac{35}6-\tfrac{15}2+\tfrac32\bigr)=-\tfrac1{24},\end{aligned}$$
 <p>en \(\|P_4\|^2=\tfrac29\), dus \(a_4=-\tfrac3{16}\).</p>
 <p><b>Besluit.</b> \(|x|\approx\tfrac12+\tfrac58P_2(x)-\tfrac3{16}P_4(x)\). In \(x=0\) geeft graad 2 de waarde \(\tfrac3{16}\ne0\): een kleinste-kwadratenbenadering interpoleert niet in elk punt.</p>`));
-    add(root, B('voorbeeld', ': β₃ in de normalisatie P(1) = 1', tex`<p><b>Gegeven.</b> (4.32) met \(k=3\): \(P_3=\tfrac53xP_2-\tfrac23P_1\).</p>
+    add(root, B('voorbeeld', ': de coëfficiënt β₃ in de normalisatie P(1) = 1', tex`<p><b>Gegeven.</b> (4.32) met \(k=3\): \(P_3=\tfrac53xP_2-\tfrac23P_1\).</p>
 <h4>1. Aflezen</h4>
 <p>In de vorm \(\lambda_3\bigl(xP_2-\beta_3P_1\bigr)\) is \(\lambda_3=\tfrac53\) en \(\lambda_3\beta_3=\tfrac23\), dus \(\beta_3=\tfrac25\), niet de monische \(\tfrac4{15}\). Dat klopt: de klassieke \(P_2\) is \(\tfrac32\) keer de monische, en \(\tfrac32\cdot\tfrac4{15}=\tfrac25\).</p>
 <h4>2. Wat als je de monische waarde neemt?</h4>

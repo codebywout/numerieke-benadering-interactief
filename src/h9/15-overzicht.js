@@ -50,6 +50,5 @@ lessons.push({
     ui.quiz(root, { q: 'Welke uitspraak over het impliciet verschoven QR-algoritme is juist?',
       opts: ['Het berekent in elke stap expliciet \\(p(A^{(k-1)})\\).', 'Het voert impliciet deelruimte-iteratie uit met \\(p(A)\\) op de volledige ruimte, en buit de Hessenberg-vorm uit om elke stap \\(\\mathcal{O}(m^2)\\) te houden.', 'Het is een directe methode die na \\(m\\) stappen exact eindigt.'], correct: 1,
       why: 'Enkel \\(p(A)e_1\\) wordt berekend (\\(\\ell+1\\) elementen). Stelling 9.2.5 toont de equivalentie met deelruimte-iteratie. Het gedraagt zich in de praktijk als een \\(\\mathcal{O}(m^3)\\) methode, maar door Stelling 9.0.1 kan het geen echt directe methode zijn.' });
-    add(root, '<p class="prose muted">Dit was het laatste stuk van hoofdstuk 9. De andere hoofdstukken worden later toegevoegd.</p>');
   },
 });

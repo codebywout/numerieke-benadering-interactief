@@ -7,7 +7,7 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose"><h2>De orthogonale veeltermen</h2>
 <p>Discreet orthogonale veeltermen \(p_0,p_1,\dots\) van opeenvolgende graad hebben alle eigenschappen van §4.2, met het scalair product (6.1). In het bijzonder voldoen ze aan de drietermsrecursie</p>
-$$\begin{aligned}p_{-1}&\equiv0,\qquad p_0\equiv\lambda_0,\\p_k&=\lambda_k\bigl((x-\alpha_k)p_{k-1}-\beta_kp_{k-2}\bigr),\quad k\ge1,\end{aligned} \tag{6.4}$$
+$$\begin{aligned}p_{-1}&\equiv0,\qquad p_0\equiv\lambda_0,\\p_k&=\lambda_k\bigl((x-\alpha_k)p_{k-1}-\beta_kp_{k-2}\bigr),\quad k\ge1,\end{aligned} \tag{6.11}$$
 <p>met</p>
 $$\alpha_k=\frac{\sum_iw_ix_i\,p_{k-1}(x_i)^2}{\sum_iw_i\,p_{k-1}(x_i)^2},$$
 $$\beta_k=\frac{\sum_iw_ix_i\,p_{k-1}(x_i)\,p_{k-2}(x_i)}{\sum_iw_i\,p_{k-2}(x_i)^2}.$$
@@ -30,7 +30,7 @@ $$\beta_k=\frac{\sum_iw_ix_i\,p_{k-1}(x_i)\,p_{k-2}(x_i)}{\sum_iw_i\,p_{k-2}(x_i
 
     add(root, tex`<div class="prose"><h2>De benadering</h2>
 <p>Volgens (4.7) is</p>
-$$y_n(x)=\sum_{k=0}^na_kp_k(x),\qquad a_k=\frac{\sum_iw_i\,p_k(x_i)\,f_i}{\sum_iw_i\,p_k(x_i)^2}. \tag{6.5}$$
+$$y_n(x)=\sum_{k=0}^na_kp_k(x),\qquad a_k=\frac{\sum_iw_i\,p_k(x_i)\,f_i}{\sum_iw_i\,p_k(x_i)^2}. \tag{6.13}$$
 <p>De teller is nieuw, de noemer is die van \(\alpha_{k+1}\): drie sommen per graad. Voor grote \(k\) worden de \(p_k(x_i)\) groot en wisselend van teken, zodat fouten op de \(f_i\) zich sterk voortplanten. Daarom gebruikt men</p>
 $$a_k=\frac{\sum_iw_i\,p_k(x_i)\,r_{k-1,i}}{\sum_iw_i\,p_k(x_i)^2},\qquad r_{k-1,i}=f_i-\sum_{j=0}^{k-1}a_jp_j(x_i).$$
 <p>Wiskundig is dat hetzelfde (\(p_k\) staat loodrecht op \(p_0,\dots,p_{k-1}\)), maar het residu \(r_{k-1}\) wordt kleiner met \(k\), en daarmee ook de afrondingsfouten. Het is de discrete tegenhanger van gewijzigde Gram-Schmidt.</p></div>`);
@@ -46,7 +46,7 @@ $$a_k=\frac{\sum_iw_i\,p_k(x_i)\,r_{k-1,i}}{\sum_iw_i\,p_k(x_i)^2},\qquad r_{k-1
 <h4>Terug naar monomen</h4>
 <p>\(y_2=\tfrac32-\tfrac12\bigl((x-\tfrac32)^2-\tfrac54\bigr)\) \(=1+\tfrac32x-\tfrac12x^2\). ✓</p>
 <p><b>Besluit.</b> \(a_1=0\) omdat de data symmetrisch liggen rond \(\tfrac32\) en \(p_1\) daar antisymmetrisch is.</p>`));
-    add(root, B('opmerking', ': waarden bewaren, geen coëfficiënten', tex`<p>Je zou elke \(p_k\) als \(b_{k0}+b_{k1}x+\dots+b_{kk}x^k\) (6.6) kunnen opslaan. Maar de formules hebben enkel de <b>waarden</b> \(p_k(x_i)\) nodig, en de \(b_{kj}\) worden groot en geven instabiliteit. Forsythe bewaart daarom de vectoren \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) en berekent</p>
+    add(root, B('opmerking', ': waarden bewaren, geen coëfficiënten', tex`<p>Je zou elke \(p_k\) als \(b_{k0}+b_{k1}x+\dots+b_{kk}x^k\) (6.15) kunnen opslaan. Maar de formules hebben enkel de <b>waarden</b> \(p_k(x_i)\) nodig, en de \(b_{kj}\) worden groot en geven instabiliteit. Forsythe bewaart daarom de vectoren \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) en berekent</p>
 $$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)\,p_{k-1}(x_i)-\beta_k\,p_{k-2}(x_i)\bigr)$$
 <p>voor \(i=1,\dots,N\),</p>
 <p>waarna \(p_{k-2}(x_i)\) overschreven mag worden. Evalueren in een nieuw punt doe je met Smith (§4.3.2) uit \(a_k,\alpha_k,\beta_k\). Dat spaart tijd en is stabieler.</p>`));

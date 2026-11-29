@@ -30,7 +30,7 @@ $$\beta_k=\frac{\int_a^bw(x)\,x\,\varphi_{k-1}(x)\,\varphi_{k-2}(x)\,\mathrm dx}
 <li>Voor <b>monische</b> veeltermen is \(x\varphi_{k-2}=\varphi_{k-1}+\)(lagere graad), dus \((x\varphi_{k-1},\varphi_{k-2})=(\varphi_{k-1},x\varphi_{k-2})\) \(=(\varphi_{k-1},\varphi_{k-1})\) en
 $$\beta_k=\frac{\|\varphi_{k-1}\|^2}{\|\varphi_{k-2}\|^2}\gt0 .$$</li></ul>`));
     add(root, B('intuitie', ': welke coëfficiënten wegvallen', tex`<p>\(b_l\) is evenredig met \((\varphi_{k-1},x\varphi_l)\), en \(x\varphi_l\) heeft graad \(l+1\). Zodra die graad kleiner is dan \(k-1\) is het scalair product nul. Voor \(k=3\) verdwijnt alleen \(b_0\); voor \(k=4\) verdwijnen \(b_0\) en \(b_1\). Hoe hoger \(k\), hoe meer Gram-Schmidt-projecties je gratis overslaat.</p>`));
-    add(root, B('voorbeeld', ': α₂ en β₂, monisch op [−1, 1]', tex`<p><b>Gegeven.</b> \(\varphi_0=1\), \(\varphi_1=x\), \(w\equiv1\), monisch (\(\lambda_k=1\)).</p>
+    add(root, B('voorbeeld', ': de coëfficiënten α₂ en β₂, monisch op [−1, 1]', tex`<p><b>Gegeven.</b> \(\varphi_0=1\), \(\varphi_1=x\), \(w\equiv1\), monisch (\(\lambda_k=1\)).</p>
 <h4>Uitwerking</h4>
 $$\alpha_2=\frac{(x\cdot x,x)}{(x,x)}=\frac{\int_{-1}^1x^3\,\mathrm dx}{2/3}=0,$$
 $$\beta_2=\frac{(x\cdot x,1)}{(1,1)}=\frac{2/3}2=\frac13 .$$

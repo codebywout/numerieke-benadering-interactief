@@ -158,8 +158,12 @@ const ui = {
   box(type, title, body, sub = '') {
     const names = { stelling: 'Stelling', definitie: 'Definitie', intuitie: 'Intuïtie', samenvatting: 'Samengevat', opmerking: 'Opmerking', voorbeeld: 'Uitgewerkt voorbeeld', letop: 'Let op' };
     let head = title ? `${names[type] && !title.startsWith(names[type]) ? names[type] + ' ' : ''}${title}` : names[type];
+    const cap = q => /^\p{L}\p{Ll}/u.test(q) ? q.charAt(0).toUpperCase() + q.slice(1) : q; /* 'x²', 'κ₂', 'eˣ' niet kapitaliseren */
+    const num = title && /^\s*([\d.]+):\s*(.+)$/.exec(title);
     if (title && title.startsWith(':')) { // "Intuïtie: waarom …" → badge "Intuïtie" + vraag ernaast
-      const q = title.slice(1).trim(); head = names[type]; sub = q.charAt(0).toUpperCase() + q.slice(1);
+      head = names[type]; sub = cap(title.slice(1).trim());
+    } else if (num && names[type]) { // " 4.4: eˣ benaderen …" → badge "Uitgewerkt voorbeeld 4.4" + titel ernaast (geen hoofdletters in de formule)
+      head = names[type] + ' ' + num[1]; sub = cap(num[2]);
     }
     const ttl = `<span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
     if (type === 'voorbeeld') // uitgewerkte voorbeelden: standaard ingeklapt, klik op de kop om te openen

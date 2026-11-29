@@ -94,6 +94,6 @@ $$\begin{aligned}N_{i,k+1}'(x)&=-k\,(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(
     { t: 'begrip', q: tex`<p>Waarom is de partitie van de eenheid nuttig als je een spline \(\sum c_iN_{i,k+1}\) gebruikt om een kromme te ontwerpen?</p>`,
       a: tex`<p>Omdat de \(N_{i,k+1}\) positief zijn en optellen tot 1, is \(s(x)\) een gewogen gemiddelde van de coëfficiënten die in \(x\) meetellen: \(s\) ligt tussen hun minimum en maximum, en een coëfficiënt wijzigen verandert \(s\) enkel lokaal.</p>` },
     { t: 'examen', q: tex`<p>Bewijs de recursiebetrekking voor gewone B-splines en leid die voor genormaliseerde B-splines af.</p>`,
-      a: tex`<p>Zie het bewijs van Eigenschap 5.3: Leibniz op \((t-x)_+^{k-1}\cdot(t-x)\) laat twee termen over, \(\Delta^{k+1}(t-x)_+^{k-1}\cdot(t_{i+k+1}-x)\) \(+M_{i,k}\); de eerste herschrijf je met de definitie van gedeelde differentie als \(\frac{M_{i+1,k}-M_{i,k}}{t_{i+k+1}-t_i}(t_{i+k+1}-x)\). Daarna \(N=(t_{i+k+1}-t_i)M\) invullen.</p>` },
+      a: tex`<p>Zie het bewijs van Stelling 5.3: Leibniz op \((t-x)_+^{k-1}\cdot(t-x)\) laat twee termen over, \(\Delta^{k+1}(t-x)_+^{k-1}\cdot(t_{i+k+1}-x)\) \(+M_{i,k}\); de eerste herschrijf je met de definitie van gedeelde differentie als \(\frac{M_{i+1,k}-M_{i,k}}{t_{i+k+1}-t_i}(t_{i+k+1}-x)\). Daarna \(N=(t_{i+k+1}-t_i)M\) invullen.</p>` },
   ],
 });

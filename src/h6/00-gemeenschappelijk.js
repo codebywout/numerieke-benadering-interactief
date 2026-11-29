@@ -23,7 +23,7 @@ function forsythe(xs, w, n) {
   }
   return { P, alpha, beta, nrm, dot };
 }
-/* coëfficiënten a_k: klassiek (6.5) of via het residu (betere variant) */
+/* coëfficiënten a_k: klassiek (6.13) of via het residu (betere variant) */
 function forsytheFit(xs, f, w, n, viaResidu = true) {
   const F = forsythe(xs, w, n), a = [], r = f.slice();
   for (let k = 0; k <= n; k++) {
