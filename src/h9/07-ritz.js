@@ -16,10 +16,28 @@ $$\begin{aligned}&Q_kQ_k^*(A-\lambda I)Q_ky=0\\ \iff\ &Q_k\big(Q_k^*AQ_ky-\lambd
 <p>Vermenigvuldig (9.8) links met \(Q_k^*\). Omdat \(Q_k^*Q_k=I\) en \(Q_k^*q_{k+1}=0\) valt de laatste term weg:</p>
 $$Q_k^*AQ_k=H_k.$$</div>`);
     add(root, B('samenvatting', '', tex`<p>In stap \(k\) van Algoritme 6 vind je eigenwaardenbenaderingen voor \(A\in\mathbb{C}^{m\times m}\) als de eigenwaarden van de kleine matrix \(H_k\in\mathbb{C}^{k\times k}\), waarvan je de elementen al hebt uit Gram-Schmidt. Die eigenwaarden heten <b>Ritz-waarden</b>. Bovendien is \(H_k\) het linkerbovenblok van \(H_{k+1}\): per iteratie komt er een rij en een kolom bij.</p>`));
+    add(root, B('intuitie', ': het is drie keer hetzelfde idee', tex`<p>De voorwaarde "residu loodrecht op de zoekruimte" ken je al. Bij het Rayleigh-quotiënt is \(r(x)\) precies het getal \(\theta\) waarvoor \(Ax-\theta x\perp x\). Bij deelruimte-iteratie haalde je de eigenwaarden uit \(Q_k^*AQ_k\). Arnoldi doet hetzelfde met de Krylov-ruimte als zoekruimte, en krijgt de kleine matrix \(Q_k^*AQ_k=H_k\) gratis. De vectoren \(Q_ky\), met \(y\) een eigenvector van \(H_k\), heten <b>Ritz-vectoren</b>: dat zijn de bijhorende benaderingen van eigenvectoren.</p>`));
+    add(root, tex`<div class="prose"><h2>Een goedkope convergentietest</h2>
+<p>Hoe weet je of een Ritz-waarde al goed is, zonder de echte eigenwaarden te kennen? Neem \(H_ky=\theta y\) met \(\|y\|_2=1\) en \(x=Q_ky\). Met (9.8):</p>
+$$Ax-\theta x=AQ_ky-\theta Q_ky=Q_kH_ky+h_{k+1,k}\,q_{k+1}e_k^Ty-\theta Q_ky=h_{k+1,k}\,y_k\,q_{k+1},$$
+<p>want \(Q_kH_ky=\theta Q_ky\) valt weg tegen de laatste term. Omdat \(\|q_{k+1}\|_2=1\):</p>
+$$\|Ax-\theta x\|_2=|h_{k+1,k}|\cdot|y_k|,$$
+<p>met \(y_k\) het <em>laatste</em> element van \(y\). Zo ken je het residu van elk Ritz-paar zonder één extra matrix-vectorproduct met de grote matrix \(A\). (Dit staat niet letterlijk in de cursus, maar volgt rechtstreeks uit (9.8).)</p></div>`);
+    add(root, B('voorbeeld', ': Ritz-waarden van diag(1, 2, 3, 4) met de hand', tex`<p>We gaan verder met het handvoorbeeld uit de vorige stap: \(A=\operatorname{diag}(1,2,3,4)\), \(b=[1\ 1\ 1\ 1]^T\).</p>
+<h4>\(k=1\)</h4><p>\(H_1=[2.5]\). De enige Ritz-waarde is \(2.5\): het gemiddelde van het spectrum, want het is het Rayleigh-quotiënt van \(b\).</p>
+<h4>\(k=2\)</h4>
+<p>\(H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix}\). Een matrix van de vorm \(\begin{bmatrix}a&c\\c&a\end{bmatrix}\) heeft eigenwaarden \(a\pm c\) met eigenvectoren \(\tfrac{1}{\sqrt2}[1\ \ \pm1]^T\), dus</p>
+$$\theta=2.5\pm\tfrac{\sqrt5}{2}\approx1.382\ \text{ en }\ 3.618.$$
+<p><b>Residu:</b> voor beide is \(|y_2|=1/\sqrt2\), dus \(\|Ax-\theta x\|_2=h_{32}\,|y_2|\) \(=\tfrac{2}{\sqrt5}\cdot\tfrac{1}{\sqrt2}\approx0.632\). Rechtstreeks nagerekend geeft dat inderdaad \(0.632\).</p>
+<h4>Verder (numeriek)</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th>k</th><th>Ritz-waarden</th><th>h₍ₖ₊₁,ₖ₎</th></tr></thead><tbody>
+<tr><td>1</td><td>2.5</td><td>1.1180</td></tr><tr><td>2</td><td>1.382, 3.618</td><td>0.8944</td></tr>
+<tr><td>3</td><td>1.068, 2.5, 3.932</td><td>0.6708</td></tr><tr><td>4</td><td>1, 2, 3, 4 (exact)</td><td>0</td></tr></tbody></table></div>
+<p>Bij \(k=4\) is \(\mathcal{K}_4=\mathbb{R}^4\) en zijn de Ritz-waarden exact. Kijk hoe de <b>buitenste</b> Ritz-waarden het snelst naar de buitenste eigenwaarden \(1\) en \(4\) gaan. Bij een symmetrische matrix liggen de Ritz-waarden altijd binnen \([\lambda_{\min},\lambda_{\max}]\) en naderen ze de uiterste eigenwaarden van binnenuit.</p>`));
     add(root, tex`<h2>Voorbeeld 9.3</h2><div class="prose">$$A=\operatorname{diag}(0,\,0.01,\,0.02,\dots,1.99,\,2,\,2.5,\,3)\in\mathbb{R}^{203\times203}$$<p>met \(b\) de vector met alle elementen 1. Een dichte cluster in \([0,2]\) en twee geïsoleerde eigenwaarden.</p></div>`);
     const d = ui.demo(root, 'Voorbeeld 9.3', 'Ritz-waarden bij stijgende k');
     const R = getRitz93();
-    const book = [null, [null, null, 1.0172414], [null, 0.4630208, 1.6737321], [0.2879595, 1.2830703, 2.2281918], [0.8569504, 1.6886660, 2.8191520], [1.2853930, 1.8716956, 2.9569284], [1.6377214, 2.1094416, 2.9863859], [1.8084728, 2.3914197, 2.9974232], [1.8782509, 2.4814854, 2.9997497], [1.9163200, 2.4971726, 2.9999807], [1.9397762, 2.4995774, 2.9999986]];
+    const book =[null, [null, null, 1.0172414], [null, 0.4630208, 1.6737321], [0.2879595, 1.2830703, 2.2281918], [0.8569504, 1.6886660, 2.8191520], [1.2853930, 1.8716956, 2.9569284], [1.6377214, 2.1094416, 2.9863859], [1.8084728, 2.3914197, 2.9974232], [1.8782509, 2.4814854, 2.9997497], [1.9163200, 2.4971726, 2.9999807], [1.9397762, 2.4995774, 2.9999986]];
     const nl = add(d, '<div></div>'), tb = add(d, '<div class="scroll-x"></div>');
     ui.stepper(d, R.K, i => {
       const k = i + 1, rz = R.sets[k];

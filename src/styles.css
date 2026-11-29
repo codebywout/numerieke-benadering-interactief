@@ -279,7 +279,7 @@ details.proof > div { border-left: 2px solid var(--line); padding: 4px 0 4px 16p
 
 /* ---------- tabellen ---------- */
 table.data { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: max-content; min-width: 100%; }
-table.data th { font: 600 12px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+table.data th { font: 600 12px var(--font-display); letter-spacing: .02em; color: var(--muted); text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); }
 table.data td { font-family: var(--font-mono); text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--surface-2); white-space: nowrap; }
 table.data tr.new td { background: var(--accent-soft); }
 table.data td .ok { color: var(--ok); }
@@ -436,6 +436,14 @@ details.sb-all[open] > summary::after { content: "−"; }
 .samenvatting .lbl { background: var(--muted); color: var(--surface); }
 .opmerking { border-left-width: 3px; padding-left: 16px; }
 .opmerking .lbl { background: var(--hot-soft); color: var(--hot); }
+/* uitgewerkt voorbeeld: rekenwerk stap voor stap; let op: valkuilen */
+.voorbeeld { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; max-width: 80ch; }
+.voorbeeld .lbl { background: var(--ok-soft); color: var(--ok); }
+.voorbeeld h4 { font: 600 14.5px var(--font-display); margin: 16px 0 4px; }
+.voorbeeld table.data { margin: 8px 0; }
+.letop { background: var(--hot-soft); border-left: 3px solid var(--hot); border-radius: 0 var(--radius) var(--radius) 0; }
+.letop .lbl { background: var(--hot); color: var(--surface); }
+.box ul, .box ol { padding-left: 1.3em; }
 .box-title { color: inherit; }
 
 /* bewijs: knop met pijltje */

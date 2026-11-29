@@ -63,6 +63,35 @@ $$\mathcal{K}_k(A,b)=\langle b, Ab, A^2b,\dots,A^{k-1}b\rangle. \tag{9.7}$$
     add(root, tex`<h2>De recursiebetrekking</h2><div class="prose"><p>Herschrijf regels 3–9 als uitdrukking voor \(Aq_j\): voor \(j=1\) is \(Aq_1=q_1h_{11}+q_2h_{21}\), voor \(j=2\) is \(Aq_2=q_1h_{12}+q_2h_{22}+q_3h_{32}\), en zo verder. Verzameld in matrices:</p>
 $$AQ_k=Q_kH_k+q_{k+1}e_k^T\,h_{k+1,k} \tag{9.8}$$
 <p>met \(Q_k=[q_1\cdots q_k]\in\mathbb{C}^{m\times k}\), \(e_k=[0\cdots0\ 1]^T\) en \(H_k\in\mathbb{C}^{k\times k}\) een <b>Hessenberg-matrix</b> (nullen onder de eerste subdiagonaal). Kolom \(j\) van (9.8) is precies de uitdrukking voor \(Aq_j\); de laatste term is het stuk van de laatste kolom dat buiten \(\mathcal{K}_k\) valt.</p></div>`);
+    add(root, tex`<p class="prose">In code is het handig om de \((k+1)\times k\) matrix \(\underline H_k\) op te slaan: \(H_k\) met de rij \([0\ \cdots\ 0\ \ h_{k+1,k}]\) eronder. Dan schrijf je (9.8) compact als \(AQ_k=Q_{k+1}\underline H_k\).</p>`);
+    add(root, B('voorbeeld', ': Arnoldi met de hand op diag(1, 2, 3, 4)', tex`<p>\(A=\operatorname{diag}(1,2,3,4)\), \(b=[1\ 1\ 1\ 1]^T\). De eigenwaarden zijn \(1,2,3,4\). We volgen Algoritme 6 regel per regel.</p>
+<h4>Stap \(j=1\)</h4>
+$$\begin{aligned}
+&\text{regel 1:} & q_1&=b/\|b\|_2=\tfrac12[1\ 1\ 1\ 1]^T\\
+&\text{regel 3:} & v_1&=Aq_1=\tfrac12[1\ 2\ 3\ 4]^T\\
+&\text{regel 5:} & h_{11}&=q_1^Tv_1=\tfrac14(1+2+3+4)=2.5\\
+&\text{regel 6:} & v_1&\leftarrow v_1-2.5\,q_1=\tfrac14[-3\ {-1}\ 1\ 3]^T\\
+&\text{regel 8:} & h_{21}&=\|v_1\|_2=\tfrac14\sqrt{9+1+1+9}=\tfrac{\sqrt5}{2}\approx1.1180\\
+&\text{regel 9:} & q_2&=v_1/h_{21}=\tfrac{1}{\sqrt{20}}[-3\ {-1}\ 1\ 3]^T
+\end{aligned}$$
+<p>Bij regel 3 vermenigvuldigt de diagonaalmatrix gewoon elke component apart. Bij regel 6 trek je \(2.5\cdot\tfrac12=1.25\) af van elke component van \(\tfrac12[1\ 2\ 3\ 4]^T\).</p>
+<h4>Stap \(j=2\)</h4>
+$$\begin{aligned}
+&\text{regel 3:} & v_2&=Aq_2=\tfrac{1}{\sqrt{20}}[-3\ {-2}\ 3\ 12]^T\\
+&\text{regel 5, }i=1: & h_{12}&=q_1^Tv_2=\tfrac{1}{2\sqrt{20}}(-3-2+3+12)=\tfrac{\sqrt5}{2}\\
+&\text{regel 5, }i=2: & h_{22}&=q_2^Tv_2=\tfrac{1}{20}(9+2+3+36)=2.5
+\end{aligned}$$
+<p>Merk op: \(h_{12}=h_{21}\), een gevolg van de symmetrie van \(A\). Regel 6 haalt beide componenten weg. Zet alles op noemer \(\sqrt{20}\) (gebruik \(\tfrac{\sqrt5}{2}\cdot\tfrac12=\tfrac{2.5}{\sqrt{20}}\)):</p>
+$$\begin{aligned}v_2&=\tfrac{1}{\sqrt{20}}\Big([-3\ {-2}\ 3\ 12]-2.5\,[1\ 1\ 1\ 1]-2.5\,[-3\ {-1}\ 1\ 3]\Big)^T\\&=\tfrac{1}{\sqrt{20}}[2\ \ {-2}\ \ {-2}\ \ 2]^T.\end{aligned}$$
+$$\begin{aligned}
+&\text{regel 8:} & h_{32}&=\|v_2\|_2=\tfrac{4}{\sqrt{20}}=\tfrac{2}{\sqrt5}\approx0.8944\\
+&\text{regel 9:} & q_3&=\tfrac12[1\ {-1}\ {-1}\ 1]^T
+\end{aligned}$$
+<h4>Resultaat na twee stappen</h4>
+$$\underline H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\\0&2/\sqrt5\end{bmatrix},\qquad H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix}.$$
+<p>Controle van (9.8), kolom 1:</p>
+$$\begin{aligned}h_{11}q_1+h_{21}q_2&=2.5\cdot\tfrac12[1\ 1\ 1\ 1]^T+\tfrac{\sqrt5}{2}\cdot\tfrac{1}{\sqrt{20}}[-3\ {-1}\ 1\ 3]^T\\&=\tfrac54[1\ 1\ 1\ 1]^T+\tfrac14[-3\ {-1}\ 1\ 3]^T=\tfrac12[1\ 2\ 3\ 4]^T=Aq_1.\end{aligned}$$
+<p>Klopt. In de volgende stap halen we eigenwaarden uit \(H_2\).</p>`));
     ui.quiz(root, { q: 'Waarom staan er nullen onder de subdiagonaal van \\(H_k\\)?',
       opts: ['Omdat \\(A\\) zelf Hessenberg is.', 'Omdat \\(Aq_j\\) in \\(\\mathcal{K}_{j+1}=\\langle q_1,\\dots,q_{j+1}\\rangle\\) ligt, en dus geen component heeft volgens \\(q_{j+2},q_{j+3},\\dots\\)', 'Omdat we ze expliciet op nul zetten.'], correct: 1,
       why: 'Als \\(q_j\\in\\mathcal{K}_j\\), dan \\(Aq_j\\in\\mathcal{K}_{j+1}\\). In de kolom van \\(Aq_j\\) kunnen dus enkel \\(h_{1j},\\dots,h_{j+1,j}\\) verschillend van nul zijn.' });

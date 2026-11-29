@@ -134,9 +134,9 @@ const ui = {
     return Promise.resolve();
   },
 
-  /* type: stelling | definitie | intuitie | samenvatting | opmerking */
+  /* type: stelling | definitie | intuitie | samenvatting | opmerking | voorbeeld | letop */
   box(type, title, body, sub = '') {
-    const names = { stelling: 'Stelling', definitie: 'Definitie', intuitie: 'Intuïtie', samenvatting: 'Samengevat', opmerking: 'Opmerking' };
+    const names = { stelling: 'Stelling', definitie: 'Definitie', intuitie: 'Intuïtie', samenvatting: 'Samengevat', opmerking: 'Opmerking', voorbeeld: 'Uitgewerkt voorbeeld', letop: 'Let op' };
     let head = title ? `${names[type] && !title.startsWith(names[type]) ? names[type] + ' ' : ''}${title}` : names[type];
     if (title && title.startsWith(':')) { // "Intuïtie: waarom …" → badge "Intuïtie" + vraag ernaast
       const q = title.slice(1).trim(); head = names[type]; sub = q.charAt(0).toUpperCase() + q.slice(1);
