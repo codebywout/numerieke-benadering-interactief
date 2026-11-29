@@ -295,7 +295,7 @@ const ui = {
 
   /* Meerkeuzevraag met uitleg */
   quiz(parent, { q, opts, correct, why }) {
-    const node = el(`<div class="quiz"><div class="q-tag">Test jezelf</div><div class="q">${q}</div><div class="opts"></div><div class="why" hidden></div></div>`);
+    const node = el(`<div class="quiz"><div class="q-tag">Snelle check</div><div class="q">${q}</div><div class="opts"></div><div class="why" hidden></div></div>`);
     const box = $('.opts', node), w = $('.why', node);
     opts.forEach((o, i) => {
       const b = el(`<button class="opt" type="button">${o}</button>`);
@@ -309,6 +309,19 @@ const ui = {
     });
     parent.appendChild(node);
     return node;
+  },
+
+  /* Studiehulp per les: leerdoelen bovenaan, kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
+  studyTop(root, lesson) {
+    if (!lesson.doelen) return;
+    root.insertAdjacentHTML('beforeend', `<div class="box doelen"><div class="box-title"><span class="lbl">Leerdoelen</span><span class="sub">Na deze stap kan je</span></div><ul>${lesson.doelen.map(d => `<li>${d}</li>`).join('')}</ul></div>`);
+  },
+  studyBottom(root, lesson) {
+    if (lesson.kern) root.insertAdjacentHTML('beforeend', `<h2>Kort samengevat</h2><div class="box kern"><ol class="kern-list">${lesson.kern.map(k => `<li>${k}</li>`).join('')}</ol></div>`);
+    if (!lesson.oefen) return;
+    const tags = { begrip: 'Begrip', reken: 'Rekenen', examen: 'Examenstijl' };
+    root.insertAdjacentHTML('beforeend', `<h2>Test jezelf</h2><p class="prose oef-intro">Probeer elke vraag eerst zelf op papier. Open daarna de uitgewerkte oplossing.</p>
+      <ol class="oefen">${lesson.oefen.map((o, i) => `<li class="oef"><div class="oef-head"><span class="oef-nr">${i + 1}</span><span class="oef-tag ${o.t}">${tags[o.t] || o.t}</span></div><div class="oef-q">${o.q}</div><details class="oef-a"><summary><span class="chev" aria-hidden="true"></span>Toon oplossing</summary><div>${o.a}</div></details></li>`).join('')}</ol>`);
   },
 
   /* Stappenspeler: knoppen ◀ ▶, schuifbalk, afspelen. onShow(i) tekent stap i. */
@@ -482,7 +495,7 @@ const App = {
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
-    try { lesson.build(body); ui.autoTerms(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    try { ui.studyTop(body, lesson); lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen
     const h2s = $$(':scope > h2, :scope > .prose > h2', body);
     if (h2s.length >= 2) {

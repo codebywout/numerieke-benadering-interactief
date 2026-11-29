@@ -563,3 +563,38 @@ details.proof > div p { margin: 0 0 .8em; }
   .box { padding: 14px 14px 14px 16px; margin: 20px 0; }
   .lesson h2 { font-size: 21.5px; margin-top: 42px; }
 }
+
+/* ---------- studiehulp: leerdoelen, kernpunten, oefenvragen ---------- */
+.doelen { --bx: var(--accent); --bx-soft: var(--accent-soft); background: var(--surface); margin-top: 4px; }
+.doelen ul { margin: 0; padding-left: 1.2em; }
+.doelen li { margin: .25em 0; }
+.kern { --bx: var(--ok); --bx-soft: var(--ok-soft); }
+.kern-list { margin: 0; padding-left: 1.5em; }
+.kern-list li { margin: .45em 0; padding-left: .2em; }
+.kern-list li::marker { font: 650 .9em var(--font-display); color: var(--ok); }
+.oef-intro { color: var(--muted); font-size: 15.5px; margin-top: -4px; }
+.oefen { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 14px; max-width: 80ch; }
+.oef { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 12px;
+  box-shadow: 0 1px 2px rgba(15, 25, 45, .04); }
+.oef-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.oef-nr { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface-2);
+  font: 650 13px var(--font-display); color: var(--ink); }
+.oef-tag { font: 700 11px var(--font-display); letter-spacing: .07em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; }
+.oef-tag.begrip { background: var(--accent-soft); color: var(--accent); }
+.oef-tag.reken { background: var(--warm-soft); color: var(--warm); }
+.oef-tag.examen { background: var(--hot-soft); color: var(--hot); }
+.oef-q > :first-child { margin-top: 0; } .oef-q > :last-child { margin-bottom: 6px; }
+.oef-q p, .oef-a p { margin: 0 0 .7em; }
+.oef-a { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
+.oef-a > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  font: 600 14px var(--font-display); color: var(--accent); padding: 2px 0; }
+.oef-a > summary::-webkit-details-marker { display: none; }
+.oef-a .chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.oef-a[open] .chev { transform: rotate(45deg); }
+.oef-a > div { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface)); }
+.oef-a > div > :last-child { margin-bottom: 0; }
+.oef-a ul, .oef-a ol { padding-left: 1.3em; margin: .3em 0 .7em; }
+@media (max-width: 600px) { .oef { padding: 12px 14px 10px; } .oef-a > div { padding: 10px 12px; } }
+.oefen { grid-template-columns: minmax(0, 1fr); }
+.oef, .oef-q, .oef-a, .oef-a > div { min-width: 0; }
+.oef-a > div { overflow-x: auto; }
