@@ -2,7 +2,6 @@
    Hoofdstuk 9 · studiehulp per les
    Fragment: build.js plakt alle bestanden uit src/h9/ in volgorde aan
    elkaar binnen één functie. Per les:
-     doelen: leerdoelen (bovenaan de les)
      kern:   samenvatting in genummerde kernpunten (onderaan)
      oefen:  "Test jezelf"-vragen met uitgewerkte oplossing (onderaan);
              t = 'begrip' | 'reken' | 'examen'
@@ -13,12 +12,6 @@ const STUDIE = {
 
   /* ------------------------------------------------------------------ */
   'h9-start': {
-    doelen: [
-      tex`uitleggen wanneer je de methodes van §9.1 gebruikt (enkele eigenwaarden van een grote matrix) en wanneer die van §9.2 (alle eigenwaarden van een kleinere matrix);`,
-      tex`de rekenkost van een matrix-vectorproduct \(Ax\) vergelijken met die van een QR-factorisatie;`,
-      tex`uitleggen waarom elk eigenwaardenalgoritme iteratief is (Stelling 9.0.1);`,
-      tex`de notatie \(A=XDX^{-1}\) en de ordening \(|\lambda_1|\ge\dots\ge|\lambda_m|\) gebruiken.`,
-    ],
     kern: [
       tex`<b>Grote, vaak ijle matrix, enkele eigenwaarden</b> (§9.1): gebruik enkel matrix-vectorproducten \(Ax\). De matrix zelf wordt nooit aangepast.`,
       tex`<b>Kleinere matrix (tot ongeveer \(m=10^3\)), alle eigenwaarden</b> (§9.2): het impliciet verschoven QR-algoritme. Het lost ook het kleine eigenwaardenprobleem op dat in §9.1 overblijft.`,
@@ -47,12 +40,6 @@ $$X^{-1}=\tfrac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}.$$
 
   /* ------------------------------------------------------------------ */
   'h9-veeltermen': {
-    doelen: [
-      tex`\(p(A)\) uitrekenen voor een gegeven veelterm \(p\);`,
-      tex`afleiden dat \(p(A)v=p(\lambda)v\) en dat \(p(A)=X\,p(D)\,X^{-1}\);`,
-      tex`voorspellen welke eigenwaarde dominant wordt onder \(A^k\), \(A^{-1}\) of \((\sigma I-A)^{-1}\);`,
-      tex`Cayley–Hamilton gebruiken, bijvoorbeeld om \(A^{-1}\) of een hoge macht van \(A\) te schrijven als veelterm in \(A\).`,
-    ],
     kern: [
       tex`\(p(A)=c_0I+c_1A+\dots+c_nA^n\). Is \(Av=\lambda v\), dan is \(p(A)v=p(\lambda)v\): zelfde eigenvector, eigenwaarde \(p(\lambda)\).`,
       tex`Voor diagonaliseerbare \(A\): \(p(A)=X\,p(D)\,X^{-1}\) (9.3). Ook \(A^{-1}\) en \((\sigma I-A)^{-1}\) hebben dezelfde eigenvectoren, met eigenwaarden \(1/\lambda_i\) en \(1/(\sigma-\lambda_i)\).`,
@@ -81,12 +68,6 @@ $$\begin{aligned}A^3&=A\cdot A^2=2A^2+3A\\&=2(2A+3I)+3A\\&=7A+6I=\begin{bmatrix}
 
   /* ------------------------------------------------------------------ */
   'h9-machten': {
-    doelen: [
-      tex`de methode van de machten met de hand uitvoeren, met normalisatie in de 2-norm of op de eerste component;`,
-      tex`met de ontbinding \(x^{(0)}=\sum c_ix_i\) verklaren waarom en hoe snel de methode convergeert;`,
-      tex`het aantal nodige stappen schatten uit \(|\lambda_2/\lambda_1|\);`,
-      tex`de valkuilen herkennen: \(c_1=0\), \(|\lambda_1|=|\lambda_2|\) en een negatieve \(\lambda_1\).`,
-    ],
     kern: [
       tex`\(x^{(k)}\) is \(A^kx^{(0)}\), genormaliseerd. Als \(|\lambda_1|>|\lambda_2|\) en \(c_1\neq0\), convergeert de <em>richting</em> naar \(x_1\).`,
       tex`Convergentie is <b>lineair</b> met factor \(|\lambda_2/\lambda_1|\). Voor \(d\) decimalen heb je ongeveer \(d/(-\log_{10}|\lambda_2/\lambda_1|)\) stappen nodig.`,
@@ -117,12 +98,6 @@ $$\begin{aligned}r(x)-\lambda_1&=\frac{\varepsilon^2\,(y^TAy-\lambda_1)}{1+\vare
 
   /* ------------------------------------------------------------------ */
   'h9-varianten': {
-    doelen: [
-      tex`inverse iteratie (met verschuiving) uitvoeren en de convergentiefactor voorspellen;`,
-      tex`een verschuiving \(\sigma\) kiezen om een gewenste eigenwaarde te vinden;`,
-      tex`uitleggen waarom je een stelsel oplost in plaats van te inverteren, en wat dat kost;`,
-      tex`Rayleigh-quotiënt-iteratie beschrijven en haar snelle convergentie verklaren.`,
-    ],
     kern: [
       tex`<b>Inverse iteratie</b> = methode van de machten op \(A^{-1}\): vindt de kleinste \(|\lambda|\), factor \(|\lambda_m/\lambda_{m-1}|\).`,
       tex`<b>Met verschuiving</b> \((\sigma I-A)^{-1}\): vindt de eigenwaarde dichtst bij \(\sigma\). De factor is de kleinste afstand gedeeld door de tweede kleinste afstand tot \(\sigma\).`,
@@ -154,12 +129,6 @@ $$\begin{aligned}p^{(1)}&=\frac{1}{-0.36}\begin{bmatrix}0.8&1\\1&0.8\end{bmatrix
 
   /* ------------------------------------------------------------------ */
   'h9-deelruimte': {
-    doelen: [
-      tex`één stap van deelruimte-iteratie (9.5) met de hand uitvoeren;`,
-      tex`uitleggen waarom je een QR-factorisatie gebruikt in plaats van kolom per kolom te normaliseren;`,
-      tex`de convergentievoorwaarde \(|\lambda_n|>|\lambda_{n+1}|\) en de convergentiefactoren geven;`,
-      tex`uitleggen waarom de kolommen niet altijd naar eigenvectoren convergeren, maar de ruimte wel.`,
-    ],
     kern: [
       tex`\(P_k=AQ_{k-1}\), \(Q_kR_k=P_k\) (9.5): de methode van de machten op \(n\) vectoren tegelijk, met QR om ze orthonormaal te houden.`,
       tex`Als \(|\lambda_n|>|\lambda_{n+1}|\): \(\langle q_1^{(k)},\dots,q_n^{(k)}\rangle\to\langle x_1,\dots,x_n\rangle\) (9.6), met factor \(|\lambda_{n+1}/\lambda_n|\).`,
@@ -191,12 +160,6 @@ $$\begin{aligned}&\langle q_1^{(k)},\dots,q_j^{(k)}\rangle\\&\quad=A\,\langle q_
 
   /* ------------------------------------------------------------------ */
   'h9-krylov': {
-    doelen: [
-      tex`de Krylov-ruimte \(\mathcal{K}_k(A,b)\) definiëren en als verzameling \(\{p(A)b\}\) schrijven;`,
-      tex`uitleggen waarom de natuurlijke basis \(b,Ab,\dots\) numeriek slecht is;`,
-      tex`Arnoldi met de hand uitvoeren en \(H_k\) opbouwen;`,
-      tex`de recursie (9.8) opschrijven en er \(Q_k^*AQ_k=H_k\) uit afleiden.`,
-    ],
     kern: [
       tex`\(\mathcal{K}_k(A,b)=\langle b,Ab,\dots,A^{k-1}b\rangle\) (Definitie 9.1.1). Anders gezegd: alle vectoren \(p(A)b\) met \(\deg p\le k-1\).`,
       tex`De natuurlijke basis is bijna parallel (methode van de machten!) en dus slecht geconditioneerd.`,
@@ -225,11 +188,6 @@ $$\begin{aligned}Q_k^*AQ_k={}&Q_k^*Q_kH_k\\&+h_{k+1,k}\,(Q_k^*q_{k+1})\,e_k^T .\
 
   /* ------------------------------------------------------------------ */
   'h9-ritz': {
-    doelen: [
-      tex`Ritz-waarden berekenen als eigenwaarden van \(H_k\);`,
-      tex`met de goedkope residutest \(|h_{k+1,k}|\,|y_k|\) beoordelen of een Ritz-waarde al goed is;`,
-      tex`het verband leggen tussen Ritz-waarden, het Rayleigh-quotiënt en de methode van de machten.`,
-    ],
     kern: [
       tex`<b>Ritz-waarden</b> = eigenwaarden van \(H_k=Q_k^*AQ_k\): een klein \(k\times k\) probleem dat eigenwaarden van \(A\) benadert.`,
       tex`\(H_k\) groeit met één rij en kolom per stap. De elementen komen gratis uit Gram-Schmidt.`,
@@ -255,11 +213,6 @@ $$\begin{aligned}Q_k^*AQ_k={}&Q_k^*Q_kH_k\\&+h_{k+1,k}\,(Q_k^*q_{k+1})\,e_k^T .\
 
   /* ------------------------------------------------------------------ */
   'h9-convergentie': {
-    doelen: [
-      tex`Stelling 9.1.2 (invariantie voor verschuivingen) formuleren en bewijzen;`,
-      tex`Stelling 9.1.3 (minimalisatie van \(\|p(A)b\|_2\)) formuleren en interpreteren;`,
-      tex`met het veeltermbeeld uitleggen waarom extreme, geïsoleerde eigenwaarden eerst convergeren.`,
-    ],
     kern: [
       tex`<b>Stelling 9.1.2:</b> \(\mathcal{K}_k(A-\sigma I,b)=\mathcal{K}_k(A,b)\). Arnoldi op \(A-\sigma I\) geeft dezelfde \(q_j\) en Ritz-waarden verschoven met \(\sigma\). Beide uiteinden van het spectrum zijn dus gelijkwaardig.`,
       tex`<b>Stelling 9.1.3:</b> de karakteristieke veelterm van \(H_k\) minimaliseert \(\|p(A)b\|_2\) over alle monische \(p\) van graad \(k\). De Ritz-waarden zijn de nulpunten van die optimale \(p\).`,
@@ -287,11 +240,6 @@ $$\begin{aligned}(A-\sigma I)Q_k={}&Q_k(H_k-\sigma I)\\&+h_{k+1,k}q_{k+1}e_k^T .
 
   /* ------------------------------------------------------------------ */
   'h9-afbreken': {
-    doelen: [
-      tex`uitleggen wat er gebeurt als \(h_{k+1,k}=0\);`,
-      tex`aantonen dat de Ritz-waarden dan exacte eigenwaarden zijn;`,
-      tex`voorspellen na hoeveel stappen Arnoldi afbreekt voor een gegeven \(b\).`,
-    ],
     kern: [
       tex`\(h_{k+1,k}=0\) betekent \(AQ_k=Q_kH_k\): de Krylov-ruimte \(\mathcal{K}_k\) is \(A\)-invariant.`,
       tex`Dan zijn <b>alle</b> \(k\) Ritz-waarden exacte eigenwaarden van \(A\). Afbreken is goed nieuws.`,
@@ -312,11 +260,6 @@ $$\begin{aligned}(A-\sigma I)Q_k={}&Q_k(H_k-\sigma I)\\&+h_{k+1,k}q_{k+1}e_k^T .
 
   /* ------------------------------------------------------------------ */
   'h9-lanczos': {
-    doelen: [
-      tex`uitleggen waarom \(H_k\) tridiagonaal is als \(A=A^*\);`,
-      tex`de drietermsrecursie opschrijven en de kost per stap vergelijken met Arnoldi;`,
-      tex`het verlies van orthogonaliteit en de spookeigenwaarden verklaren.`,
-    ],
     kern: [
       tex`\(A=A^*\) geeft \(H_k=Q_k^*AQ_k\) Hermitiaans. Hermitiaans én Hessenberg betekent <b>tridiagonaal</b>, met een reële diagonaal.`,
       tex`<b>Drietermsrecursie:</b> \(Aq_j\) is een combinatie van enkel \(q_{j-1}\), \(q_j\) en \(q_{j+1}\): $$\begin{aligned}Aq_j={}&h_{j-1,j}\,q_{j-1}+h_{jj}\,q_j\\&+h_{j+1,j}\,q_{j+1},\end{aligned}$$ met \(h_{j-1,j}=\overline{h_{j,j-1}}\).`,
@@ -337,12 +280,6 @@ $$\begin{aligned}(A-\sigma I)Q_k={}&Q_k(H_k-\sigma I)\\&+h_{k+1,k}q_{k+1}e_k^T .
 
   /* ------------------------------------------------------------------ */
   'h9-qr-opstap': {
-    doelen: [
-      tex`één stap van het eenvoudige QR-algoritme met de hand uitvoeren;`,
-      tex`aantonen dat elke stap een gelijkvormigheidstransformatie is;`,
-      tex`het verband met deelruimte-iteratie uitleggen en de convergentiefactoren geven;`,
-      tex`de drie problemen noemen die de volgende stappen oplossen.`,
-    ],
     kern: [
       tex`\(A_k=Q_kR_k\), \(A_{k+1}=R_kQ_k=Q_k^*A_kQ_k\): gelijkvormig, dus dezelfde eigenwaarden.`,
       tex`Onder voorwaarden convergeert \(A_k\) naar bovendriehoeks (Schur-vorm), met de eigenwaarden op de diagonaal. \(|a_{j+1,j}|\) krimpt met \(|\lambda_{j+1}/\lambda_j|\).`,
@@ -363,11 +300,6 @@ $$A_1=R_0Q_0=\begin{bmatrix}2.8&0.6\\0.6&1.2\end{bmatrix}.$$
 
   /* ------------------------------------------------------------------ */
   'h9-hessenberg': {
-    doelen: [
-      tex`een Householder-reflectie opstellen die een vector op een veelvoud van \(e_1\) spiegelt;`,
-      tex`een kleine matrix met de hand tot Hessenberg-vorm herleiden;`,
-      tex`uitleggen waarom je niet tot bovendriehoeks kan gaan en wat de reductie kost.`,
-    ],
     kern: [
       tex`QR-algoritme in twee fasen: <b>direct</b> naar Hessenberg (\(m-2\) Householder-reflecties), daarna <b>iteratief</b> naar (blok)bovendriehoeks.`,
       tex`Elke reflectie werkt tweezijdig: \(Q^*AQ\) is gelijkvormig met \(A\). De rechtse vermenigvuldiging raakt kolom \(j\) niet, dus de nieuwe nullen blijven staan.`,
@@ -393,11 +325,6 @@ $$H=\begin{bmatrix}2&-0.6&0.8\\-5&2.44&0.08\\0&-0.92&-0.44\end{bmatrix}.$$
 
   /* ------------------------------------------------------------------ */
   'h9-verschuivingen': {
-    doelen: [
-      tex`(9.15) en (9.16) uitleggen als deelruimte-iteratie met \(p(A)\) op alle geneste ruimten;`,
-      tex`voor gegeven eigenwaarden en verschuivingen voorspellen wat afsplitst en met welke factor;`,
-      tex`Stelling 9.2.4 formuleren en bewijzen.`,
-    ],
     kern: [
       tex`\(P_k=p(A)Q_{k-1}\), \(Q_kR_k=P_k\) met \(p(z)=\prod_{i=1}^\ell(z-\rho_i)\) en \(n=m\): deelruimte-iteratie voor alle dimensies tegelijk (9.16).`,
       tex`Orden \(|p(\lambda_1)|\ge\dots\ge|p(\lambda_m)|\). De laatste \(\ell\), de eigenwaarden dichtst bij de verschuivingen, splitsen rechtsonder af.`,
@@ -417,11 +344,6 @@ $$H=\begin{bmatrix}2&-0.6&0.8\\-5&2.44&0.08\\0&-0.92&-0.44\end{bmatrix}.$$
 
   /* ------------------------------------------------------------------ */
   'h9-qr-stap': {
-    doelen: [
-      tex`een expliciet verschoven QR-stap uitvoeren;`,
-      tex`de eerste kolom \(x=p(A)e_1\) berekenen voor \(\ell=1\) en \(\ell=2\);`,
-      tex`bulge chasing uitleggen en verklaren waarom het resultaat gelijk is aan de expliciete stap (impliciete \(Q\)).`,
-    ],
     kern: [
       tex`<b>Expliciet</b> (\(\ell=1\)): \(A-\rho I=QR\), \(A'=RQ+\rho I=Q^*AQ\).`,
       tex`<b>Impliciete \(Q\):</b> bij een Hessenberg-matrix met niet-nul subdiagonaal ligt \(Q\) (op tekens na) vast door zijn eerste kolom.`,
@@ -445,12 +367,6 @@ $$\begin{aligned}x&=\begin{bmatrix}7\\6\\6\end{bmatrix}-5\begin{bmatrix}1\\3\\0\
 
   /* ------------------------------------------------------------------ */
   'h9-afsplitsen': {
-    doelen: [
-      tex`Stelling 9.2.5 formuleren en het verband met deelruimte-iteratie uitleggen;`,
-      tex`verklaren waarom \(a_{m,m-1}\) kwadratisch naar nul gaat;`,
-      tex`uitleggen waarom \(\ell=2\) nodig is voor complex toegevoegde eigenwaarden van een reële matrix;`,
-      tex`beschrijven hoe het algoritme na afsplitsen verdergaat.`,
-    ],
     kern: [
       tex`<b>Stelling 9.2.5:</b> de impliciete stap doet deelruimte-iteratie met \(p(A^{(k-1)})\) op alle \(\langle e_1,\dots,e_j\rangle\) tegelijk.`,
       tex`Verschuivingen = eigenwaarden van het \(\ell\times\ell\) blok rechtsonder. Dan gaat \(a_{m-\ell+1,m-\ell}\to0\).`,
@@ -473,10 +389,6 @@ $$\begin{aligned}x&=\begin{bmatrix}7\\6\\6\end{bmatrix}-5\begin{bmatrix}1\\3\\0\
 
   /* ------------------------------------------------------------------ */
   'h9-overzicht': {
-    doelen: [
-      tex`voor een concreet probleem de juiste methode kiezen en die keuze verantwoorden;`,
-      tex`alle methodes zien als varianten van één idee: de methode van de machten met een veelterm (of rationale functie) van \(A\) op een deelruimte.`,
-    ],
     kern: [
       tex`<b>Enkele eigenwaarden, grote ijle matrix:</b> Arnoldi (Lanczos als \(A=A^*\)), met herstarts. Extreme en geïsoleerde eigenwaarden komen eerst.`,
       tex`<b>Eigenwaarde bij een gekende schatting \(\sigma\):</b> inverse iteratie met verschuiving of Rayleigh-quotiënt-iteratie (één factorisatie per \(\sigma\)).`,

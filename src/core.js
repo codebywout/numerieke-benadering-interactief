@@ -311,11 +311,7 @@ const ui = {
     return node;
   },
 
-  /* Studiehulp per les: leerdoelen bovenaan, kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
-  studyTop(root, lesson) {
-    if (!lesson.doelen) return;
-    root.insertAdjacentHTML('beforeend', `<div class="box doelen"><div class="box-title"><span class="lbl">Leerdoelen</span><span class="sub">Na deze stap kan je</span></div><ul>${lesson.doelen.map(d => `<li>${d}</li>`).join('')}</ul></div>`);
-  },
+  /* Studiehulp per les: kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
   studyBottom(root, lesson) {
     if (lesson.kern) root.insertAdjacentHTML('beforeend', `<h2>Kort samengevat</h2><div class="box kern"><ol class="kern-list">${lesson.kern.map(k => `<li>${k}</li>`).join('')}</ol></div>`);
     if (!lesson.oefen) return;
@@ -495,7 +491,7 @@ const App = {
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
-    try { ui.studyTop(body, lesson); lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen
     const h2s = $$(':scope > h2, :scope > .prose > h2', body);
     if (h2s.length >= 2) {
