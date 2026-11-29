@@ -632,3 +632,29 @@ button.box-title.fold-head:focus-visible { outline: 2px solid var(--accent); out
 .fold-btns button:hover { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 600px) { .fold-btn .fold-txt { display: none; } .fold-btn { padding: 7px 9px; } .voorbeeld .fold-hint .fold-txt { font-size: 12.5px; } }
 .voorbeeld .fold-head .sub { flex: 1 1 18ch; }
+
+/* ---------- Ronde 5: rustiger startpagina, compacte demokop op gsm, nettere navigatie ---------- */
+.home-part { font: 600 12px var(--font-display); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 34px 0 0; padding: 0; border: 0; }
+.home-part::before { display: none; }
+.home-part + .feats { margin-top: 12px; }
+.feat { gap: 10px; }
+.feat-badge { color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); }
+.feat-badge.done { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.feat-ttl { font-size: 20px; text-wrap: balance; }
+.feat-desc { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.feat-foot { margin-top: auto; }
+
+/* demokop: label en titel links, knoppen rechts op dezelfde hoogte */
+.demo-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 4px; align-items: center; }
+.demo-head .tag { grid-column: 1; grid-row: 1; justify-self: start; }
+.demo-head .t { grid-column: 1; grid-row: 2; text-wrap: balance; }
+.demo-head .info-btn { grid-column: 2; grid-row: 1 / 3; }
+.demo-head .fold-btn { grid-column: 3; grid-row: 1 / 3; margin-left: 0; }
+.demo.folded .demo-head { cursor: pointer; }
+.demo.folded:hover { border-color: var(--accent); }
+
+/* vorige/volgende: geen afbrekingen midden in een woord */
+.pager a { hyphens: manual; overflow-wrap: break-word; text-wrap: balance; flex: 1 1 0; max-width: none; }
+.pager a small { overflow-wrap: normal; }
+@media (max-width: 600px) { .pager a { font-size: 15px; } }
+@media (max-width: 600px) { .voorbeeld .fold-hint .fold-txt { display: none; } .voorbeeld .fold-hint { padding: 4px; } }

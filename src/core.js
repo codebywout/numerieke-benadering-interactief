@@ -134,19 +134,24 @@ const ui = {
     }
     return Promise.resolve();
   },
-  /* Te brede displayformules (op gsm) iets kleiner zetten zodat ze passen; tot 70 %.
+  /* Te brede displayformules (op gsm) kleiner zetten zodat ze passen; tot 60 %, daaronder scrollen.
      Een ResizeObserver herberekent dit zodra een ingeklapt blok zichtbaar wordt of de breedte wijzigt. */
   fitMath(node) {
-    if (!window.ResizeObserver) return;
-    if (!ui._fitRO) ui._fitRO = new ResizeObserver(entries => entries.forEach(e => {
-      const m = e.target, w = m.clientWidth;
-      if (!w || m._fitW === w) return;
-      m._fitW = w;
-      const cur = parseFloat(m.style.fontSize) || 100, natural = m.scrollWidth * 100 / cur;
-      const r = w / natural, pct = r >= 1 ? 100 : r >= 0.7 ? Math.floor(r * 98) : 100;
+    const fit = m => {
+      const w = m.clientWidth; if (!w) return;
+      const cur = parseFloat(m.style.fontSize) || 100;
+      if (!m._nat || cur === 100) m._nat = m.scrollWidth * 100 / cur; /* natuurlijke breedte, gemeten op 100 % */
+      const r = w / m._nat, pct = r >= 1 ? 100 : Math.max(60, Math.floor(r * 98));
       if (Math.abs(pct - cur) >= 1) m.style.fontSize = pct === 100 ? '' : pct + '%';
-    }));
-    node.querySelectorAll('mjx-container[display="true"]').forEach(m => ui._fitRO.observe(m));
+    };
+    const ms = [...node.querySelectorAll('mjx-container[display="true"]')];
+    if (window.ResizeObserver) {
+      if (!ui._fitRO) ui._fitRO = new ResizeObserver(entries => entries.forEach(e => { const m = e.target; if (m.clientWidth && m._fitW !== m.clientWidth) { m._fitW = m.clientWidth; fit(m); } }));
+      ms.forEach(m => ui._fitRO.observe(m));
+    }
+    /* de MathJax-lettertypen laden asynchroon: breedtes veranderen nog even na het zetten */
+    [250, 1200, 3000].forEach(t => setTimeout(() => ms.forEach(m => m.isConnected && fit(m)), t));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ms.forEach(m => m.isConnected && fit(m)));
   },
 
   /* type: stelling | definitie | intuitie | samenvatting | opmerking | voorbeeld | letop */
@@ -486,27 +491,27 @@ const App = {
     // beschikbare hoofdstukken groot, de rest compact per deel
     let feat = '', parts = '';
     COURSE.parts.forEach(p => {
-      let items = '';
+      let items = '', cards = '';
       p.chapters.forEach(c => {
         const ch = c.id && CHAPTERS[c.id];
         if (ch) {
           const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
           const nxt = ls.find(l => !this.done[l.id]) || ls[0];
-          feat += `<a class="feat" href="#${nxt.id}">
-            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span><span class="feat-badge">beschikbaar</span></div>
+          cards += `<a class="feat" href="#${nxt.id}">
+            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span><span class="feat-badge ${nd === ls.length ? 'done' : ''}">${nd === ls.length ? 'afgerond' : ls.length + ' stappen'}</span></div>
             <div class="feat-ttl">${c.title}</div>
-            <div class="feat-desc">${ls.length} stappen met live demo's en testvragen</div>
+            <div class="feat-desc">${ls.map(l => l.title).join(' · ')}</div>
             <div class="sb-prog"><div style="width:${100 * nd / ls.length}%"></div></div>
             <div class="feat-foot"><span>${nd} van ${ls.length} afgerond</span><span class="feat-go">${nd ? 'Verder met stap ' + (ls.indexOf(nxt) + 1) : 'Begin'} →</span></div></a>`;
           items += `<li class="avail"><span class="num">${c.num}</span><a href="#${nxt.id}">${c.title}</a></li>`;
         } else items += `<li><span class="num">${c.num}</span><span>${c.title}</span></li>`;
       });
       parts += `<div class="toc-part"><div class="part-title">${p.title}</div><ul>${items}</ul></div>`;
+      if (cards) feat += `<h2 class="home-part">${p.title}</h2><div class="feats">${cards}</div>`;
     });
     main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
       <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p></div>
-      <div class="feats">${feat}</div>
-      <h2 class="home-h2">Alle hoofdstukken</h2><div class="toc-parts">${parts}</div>
+      ${feat}
       <p class="muted small" style="margin-top:28px">Je voortgang wordt bewaard in deze browser. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>`;
     this.renderSidebar(null);
     $('#topnav').innerHTML = '';

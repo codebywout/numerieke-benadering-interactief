@@ -47,7 +47,7 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
 <p>De eerste rijen van \(R\) wegen dus het zwaarst. Behoud er \(k\):</p>
 $$A_k^{\mathrm{qr}}=Q_kR_kP^T,$$
 <p>met \(Q_k\) de eerste \(k\) kolommen van \(Q\) en \(R_k\) de eerste \(k\) rijen van \(R\). \(P\) sla je niet als matrix op: een lijst van verwisselde indices volstaat.</p></div>`);
-    add(root, ui.algo('QR met kolomverwisselingen (Gram–Schmidt-vorm)', [
+    root.appendChild(ui.algo('QR met kolomverwisselingen (Gram–Schmidt-vorm)', [
       'c_l := a_l,  l = 1..n',
       'voor j = 1..k',
       '   p := argmax_{l ≥ j} ‖c_l‖₂ ;  verwissel c_j ↔ c_p  (en noteer in P)',
