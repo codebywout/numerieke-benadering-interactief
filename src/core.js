@@ -15,7 +15,7 @@ const COURSE = {
   parts: [
     { title: 'Inleiding', chapters: [{ num: '1', id: 'h1', title: 'Inleiding' }] },
     { title: 'Deel I · Lineaire benaderingsproblemen', chapters: [
-      { num: '2', title: 'Benadering van vectoren' },
+      { id: 'h2', num: '2', title: 'Benadering van vectoren' },
       { num: '3', title: 'Benaderen van functies' },
       { num: '4', title: 'Benadering door middel van veeltermen' },
       { num: '5', title: 'Benaderen door middel van splinefuncties' },
