@@ -319,7 +319,8 @@ svg.plot .axis { stroke: var(--muted); stroke-width: 1; }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .pager a { text-decoration: none; display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 48%; min-width: 0; }
 .pager a:hover { border-color: var(--accent); }
-.pager a small { color: var(--muted); font-size: 12.5px; }
+.pager a small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.pager a { overflow-wrap: anywhere; hyphens: auto; }
 .pager a.next { margin-left: auto; text-align: right; }
 
 /* ---------- startpagina ---------- */

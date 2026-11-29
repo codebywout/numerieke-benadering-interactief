@@ -13,7 +13,7 @@ const COURSE = {
   title: 'Numerieke benadering met toepassing in de datawetenschappen',
   short: 'Numerieke benadering',
   parts: [
-    { title: 'Inleiding', chapters: [{ num: '1', title: 'Inleiding' }] },
+    { title: 'Inleiding', chapters: [{ num: '1', id: 'h1', title: 'Inleiding' }] },
     { title: 'Deel I · Lineaire benaderingsproblemen', chapters: [
       { num: '2', title: 'Benadering van vectoren' },
       { num: '3', title: 'Benaderen van functies' },
@@ -129,9 +129,23 @@ const fmtC = (z, d = 4) => z.im === 0 || Math.abs(z.im) < 1e-12 ? fmt(z.re, d, '
 const ui = {
   typeset(node) {
     if (window.MathJax && MathJax.typesetPromise) {
-      return MathJax.typesetPromise([node]).catch(() => {});
+      return MathJax.typesetPromise([node]).then(() => ui.fitMath(node)).catch(() => {});
     }
     return Promise.resolve();
+  },
+  /* Te brede displayformules (op gsm) iets kleiner zetten zodat ze passen; tot 70 %.
+     Een ResizeObserver herberekent dit zodra een ingeklapt blok zichtbaar wordt of de breedte wijzigt. */
+  fitMath(node) {
+    if (!window.ResizeObserver) return;
+    if (!ui._fitRO) ui._fitRO = new ResizeObserver(entries => entries.forEach(e => {
+      const m = e.target, w = m.clientWidth;
+      if (!w || m._fitW === w) return;
+      m._fitW = w;
+      const cur = parseFloat(m.style.fontSize) || 100, natural = m.scrollWidth * 100 / cur;
+      const r = w / natural, pct = r >= 1 ? 100 : r >= 0.7 ? Math.floor(r * 98) : 100;
+      if (Math.abs(pct - cur) >= 1) m.style.fontSize = pct === 100 ? '' : pct + '%';
+    }));
+    node.querySelectorAll('mjx-container[display="true"]').forEach(m => ui._fitRO.observe(m));
   },
 
   /* type: stelling | definitie | intuitie | samenvatting | opmerking | voorbeeld | letop */

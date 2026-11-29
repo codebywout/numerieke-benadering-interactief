@@ -257,7 +257,14 @@ const LA = (() => {
     return alpha.length ? p1 : 1;
   }
 
-  return { zeros, eye, clone, dot, norm, scale, axpy, matvec, matmul, T, col, fro, sub, solve, qr, eig2, eigSym,
+  /* Kleinste kwadraten min ||A x - b||_2 via QR (Gram-Schmidt met herorthogonalisatie) */
+  function lstsq(A, b) {
+    const { Q, R } = qr(A), n = R.length, y = T(Q).map(q => dot(q, b)), x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let j = i + 1; j < n; j++) s -= R[i][j] * x[j]; x[i] = s / (R[i][i] || 1e-300); }
+    return x;
+  }
+
+  return { zeros, eye, clone, dot, norm, scale, axpy, matvec, matmul, T, col, fro, sub, solve, qr, lstsq, eig2, eigSym,
     house, houseLeft, houseRight, hessenbergSteps, implicitQRStep, qrAlgorithm, arnoldi, charPolyTri, chooseShift };
 })();
 if (typeof module !== 'undefined') module.exports = LA;

@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const CHAPTERS = ['h9', 'h10'];
+const CHAPTERS = ['h1', 'h9', 'h10'];
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 
@@ -28,6 +28,7 @@ function chapterScript(dir) {
 
 const scripts = [
   '/* ---- linalg.js ---- */\n' + read('linalg.js'),
+  '/* ---- num.js ---- */\n' + read('num.js'),
   '/* ---- core.js ---- */\n' + read('core.js'),
   ...CHAPTERS.map(chapterScript),
   'App.init();',
