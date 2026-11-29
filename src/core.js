@@ -29,7 +29,7 @@ const COURSE = {
       { id: 'h11', num: '11', title: 'Optimalisatie-algoritmes' },
       { id: 'h12', num: '12', title: 'IJle representaties en benaderingen' } ] },
     { title: 'Deel IV · Appendices', chapters: [
-      { num: 'A', title: 'Vectoren en matrices' },
+      { id: 'hA', num: 'A', title: 'Vectoren en matrices' },
       { num: 'B', title: 'Conditie en stabiliteit' } ] },
   ],
 };
@@ -99,6 +99,7 @@ const TERM_WORDS = {
 
 const CHAPTERS = {};
 function registerChapter(ch) { CHAPTERS[ch.id] = ch; }
+const chapLabel = n => (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
 
 /* ---------------------------------------------------------------------
    Kleine hulpfuncties
@@ -460,7 +461,7 @@ const App = {
     const found = currentId ? this.findLesson(currentId) : null;
     if (found) {
       const ch = found.ch, ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-      h += `<div class="sb-chap"><div class="sb-eyebrow">Hoofdstuk ${ch.num}</div><div class="sb-title">${ch.title}</div>
+      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div>
         <div class="sb-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${ls.length}" aria-valuenow="${nd}"><div style="width:${100 * nd / ls.length}%"></div></div>
         <div class="sb-meta">${nd} van ${ls.length} stappen afgerond</div></div>
         <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.done[l.id] ? 'done' : ''}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${this.done[l.id] && l.id !== currentId ? '✓' : i + 1}</span><span class="steptitle">${l.title}</span></a></li>`).join('')}</ol>`;
@@ -492,7 +493,7 @@ const App = {
           const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
           const nxt = ls.find(l => !this.done[l.id]) || ls[0];
           feat += `<a class="feat" href="#${nxt.id}">
-            <div class="feat-top"><span class="feat-num">Hoofdstuk ${c.num}</span><span class="feat-badge">beschikbaar</span></div>
+            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span><span class="feat-badge">beschikbaar</span></div>
             <div class="feat-ttl">${c.title}</div>
             <div class="feat-desc">${ls.length} stappen met live demo's en testvragen</div>
             <div class="sb-prog"><div style="width:${100 * nd / ls.length}%"></div></div>
@@ -517,7 +518,7 @@ const App = {
     const { ch, lesson, index } = found, ls = ch.lessons, main = $('#content');
     main.innerHTML = '';
     const segs = ls.map((l, i) => `<a href="#${l.id}" class="seg ${i === index ? 'current' : this.done[l.id] ? 'done' : ''}" title="Stap ${i + 1}: ${l.title.replace(/"/g, '&quot;')}" aria-label="Stap ${i + 1}: ${l.title.replace(/"/g, '&quot;')}"></a>`).join('');
-    const head = el(`<header class="lesson-head"><div class="eyebrow">Hoofdstuk ${ch.num} · Stap ${index + 1} van ${ls.length}</div>
+    const head = el(`<header class="lesson-head"><div class="eyebrow">${chapLabel(ch.num)} · Stap ${index + 1} van ${ls.length}</div>
       <nav class="segbar" aria-label="Stappen van dit hoofdstuk">${segs}</nav>
       <h1>${lesson.title}</h1>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
     main.appendChild(head);
