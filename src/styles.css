@@ -499,3 +499,67 @@ details.proof > div { margin-top: 12px; border-left: 2px solid var(--accent-soft
 .menu-btn { white-space: nowrap; }
 @media (max-width: 560px) { .brand span { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* =====================================================================
+   Ronde 4: rustiger leesritme en één consistente kaderstijl
+   ===================================================================== */
+body { line-height: 1.65; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+.prose p, .box p { margin: 0 0 .85em; }
+.prose > :last-child { margin-bottom: 0; }
+.prose ul, .prose ol { padding-left: 1.35em; margin: .4em 0 1em; }
+.prose li, .box li { margin: .3em 0; }
+.prose li::marker, .box li::marker { color: var(--accent); }
+.prose ol > li::marker, .box ol > li::marker { font: 600 .9em var(--font-display); }
+b, strong { font-weight: 650; }
+.lesson h2 { font-size: 24px; letter-spacing: -.005em; line-height: 1.25; margin-bottom: 12px; }
+.lesson h3 { font-size: 18.5px; color: var(--ink); margin-top: 32px; }
+.lead { line-height: 1.5; }
+mjx-container[display="true"] { margin: .9em 0 !important; }
+.box mjx-container[display="true"] { margin: .7em 0 !important; }
+
+/* kaders: zelfde vorm voor elk type, kleur via --bx */
+.box {
+  --bx: var(--accent); --bx-soft: var(--accent-soft);
+  position: relative; max-width: 76ch; margin: 24px 0; padding: 16px 20px 16px 22px;
+  border: 1px solid color-mix(in srgb, var(--bx) 22%, var(--line));
+  border-left: 4px solid var(--bx);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bx-soft) 38%, var(--surface));
+}
+.stelling { --bx: var(--accent); --bx-soft: var(--accent-soft); }
+.definitie { --bx: var(--ok); --bx-soft: var(--ok-soft); }
+.intuitie { --bx: var(--warm); --bx-soft: var(--warm-soft); }
+.samenvatting { --bx: var(--muted); --bx-soft: var(--surface-2); }
+.opmerking { --bx: color-mix(in srgb, var(--muted) 70%, var(--accent)); --bx-soft: var(--surface-2); background: var(--surface); }
+.letop { --bx: var(--hot); --bx-soft: var(--hot-soft); }
+.voorbeeld { --bx: var(--ok); --bx-soft: var(--ok-soft); background: var(--surface); max-width: 80ch;
+  box-shadow: 0 1px 2px rgba(15, 25, 45, .04), 0 6px 18px rgba(15, 25, 45, .04); }
+.box-title { margin-bottom: 10px; }
+.box-title .lbl { background: var(--bx); color: var(--surface); }
+.opmerking .box-title .lbl, .voorbeeld .box-title .lbl { background: var(--bx-soft); color: var(--bx); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bx) 30%, transparent); }
+.samenvatting .box-title .lbl { background: var(--muted); }
+.box-title .sub { font: 600 15px var(--font-body); }
+
+/* stappen in een uitgewerkt voorbeeld */
+.voorbeeld h4 {
+  font: 650 13px var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ok);
+  margin: 20px 0 8px; padding-top: 14px; border-top: 1px dashed var(--line);
+}
+.voorbeeld .box-title + h4, .voorbeeld > h4:first-child { border-top: 0; padding-top: 0; margin-top: 4px; }
+.voorbeeld h4 mjx-container { color: inherit; }
+
+/* tabellen: zebra en rustige kop */
+table.data th { background: var(--surface-2); border-bottom: 1px solid var(--line); padding: 7px 10px; }
+table.data th:first-child { border-top-left-radius: 6px; } table.data th:last-child { border-top-right-radius: 6px; }
+table.data tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+table.data tr.new td { background: var(--accent-soft); }
+.scroll-x { margin: 10px 0 14px; -webkit-overflow-scrolling: touch; }
+
+/* bewijs-inhoud in dezelfde ritmiek */
+details.proof > div p { margin: 0 0 .8em; }
+
+@media (max-width: 600px) {
+  body { font-size: 16.5px; }
+  .box { padding: 14px 14px 14px 16px; margin: 20px 0; }
+  .lesson h2 { font-size: 21.5px; margin-top: 42px; }
+}

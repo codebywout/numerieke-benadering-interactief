@@ -21,8 +21,8 @@ $$P_k=A\,Q_{k-1},\qquad Q_kR_k=P_k,\qquad k=1,2,3,\dots \tag{9.5}$$</div>`);
 <tr><td>stap 2</td><td>normaliseren</td><td>normaliseren én orthogonaliseren: \(Q_kR_k=P_k\)</td></tr>
 <tr><td>limiet</td><td>\(\langle x_1\rangle\)</td><td>\(\langle x_1,\dots,x_n\rangle\)</td></tr>
 <tr><td>factor</td><td>\(|\lambda_2|/|\lambda_1|\)</td><td>\(|\lambda_{n+1}|/|\lambda_n|\)</td></tr>
-<tr><td>eigenwaarde</td><td>Rayleigh-quotiënt \(x^*Ax\) (\(1\times1\))</td><td>eigenwaarden van \(Q_k^*AQ_k\) (\(n\times n\))</td></tr></tbody></table></div>
-<p class="prose"><b>Kost per iteratie:</b> \(n\) matrix-vectorproducten (\(\sim2m^2n\) bewerkingen bij een volle matrix, veel minder bij een ijle) plus een QR-factorisatie van een \(m\times n\) matrix (\(\sim2mn^2\)).</p>`);
+<tr><td>eigenwaarde</td><td>Rayleigh-quotiënt \(x^*Ax\) \((1\times1)\)</td><td>eigenwaarden van \(Q_k^*AQ_k\) \((n\times n)\)</td></tr></tbody></table></div>
+<p class="prose"><b>Kost per iteratie:</b> \(n\) matrix-vectorproducten (\(\sim2m^2n\) bewerkingen bij een volle matrix, veel minder bij een ijle) plus een QR-factorisatie van een \(m\times n\) matrix \((\sim2mn^2)\).</p>`);
     add(root, tex`<div class="prose"><p>Als \(|\lambda_n| \gt |\lambda_{n+1}|\), dan geldt voor bijna alle startvectoren</p>
 $$\lim_{k\to\infty}\langle q_1^{(k)},\dots,q_n^{(k)}\rangle=\langle x_1,\dots,x_n\rangle, \tag{9.6}$$
 <p>met convergentiefactor \(|\lambda_{n+1}|/|\lambda_n|\).</p></div>`);

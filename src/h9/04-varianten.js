@@ -23,7 +23,7 @@ lessons.push({
 <tr><td>inverse iteratie met verschuiving</td><td>\((\sigma I-A)^{-1}\)</td><td>\(\lambda\) dichtst bij \(\sigma\)</td><td>\(\dfrac{|\sigma-\lambda_{\text{dichtst}}|}{|\sigma-\lambda_{\text{tweede dichtst}}|}\)</td></tr>
 <tr><td>Rayleigh-quotiënt-iteratie</td><td>\((\sigma_kI-A)^{-1}\), \(\sigma_k=r(x^{(k-1)})\)</td><td>hangt af van de start</td><td>kubisch (asymptotisch)</td></tr></tbody></table></div>
 <p class="prose">Waarom is de factor bij inverse iteratie met verschuiving zo? De eigenwaarden van \((\sigma I-A)^{-1}\) zijn \(1/(\sigma-\lambda_i)\). De grootste in modulus hoort bij de kleinste \(|\sigma-\lambda_i|\), de tweede grootste bij de tweede kleinste. Hun verhouding is \(\frac{1/|\sigma-\lambda_{\text{tweede}}|}{1/|\sigma-\lambda_{\text{dichtst}}|}\), en dat is de factor in de tabel.</p>`);
-    add(root, B('opmerking', ': nooit een inverse berekenen', tex`<p>Je berekent \((\sigma I-A)^{-1}\) nooit expliciet. In elke stap los je het stelsel \((\sigma I-A)\,p^{(k)}=x^{(k-1)}\) op. Bij een vaste \(\sigma\) maak je één keer een LU-factorisatie (\(\sim\frac23m^3\)) en kost elke stap daarna maar twee driehoeksstelsels (\(\sim2m^2\)). Bij Rayleigh-quotiënt-iteratie verandert \(\sigma\) elke stap, dus moet je elke stap opnieuw factoriseren. Dat is duurder per stap, maar er zijn veel minder stappen nodig.</p>`));
+    add(root, B('opmerking', ': nooit een inverse berekenen', tex`<p>Je berekent \((\sigma I-A)^{-1}\) nooit expliciet. In elke stap los je het stelsel \((\sigma I-A)\,p^{(k)}=x^{(k-1)}\) op. Bij een vaste \(\sigma\) maak je één keer een LU-factorisatie \((\sim\frac23m^3)\) en kost elke stap daarna maar twee driehoeksstelsels \((\sim2m^2)\). Bij Rayleigh-quotiënt-iteratie verandert \(\sigma\) elke stap, dus moet je elke stap opnieuw factoriseren. Dat is duurder per stap, maar er zijn veel minder stappen nodig.</p>`));
     add(root, B('voorbeeld', ': inverse iteratie met verschuiving met de hand', tex`<p>Weer \(A=\begin{bmatrix}2&1\\1&2\end{bmatrix}\) (eigenwaarden 3 en 1), \(x^{(0)}=[1\ \ 0]^T\). We zoeken de <em>kleinste</em> eigenwaarde, en kiezen \(\sigma=0.9\) als ruwe schatting.</p>
 <p><b>Verwachting.</b> Afstanden tot \(\sigma\): \(|0.9-1|=0.1\) en \(|0.9-3|=2.1\). Factor voor de vector \(0.1/2.1\approx0.048\); omdat \(A\) symmetrisch is, wordt de fout op het Rayleigh-quotiënt per stap ongeveer \(0.048^2\approx0.0023\) keer kleiner.</p>
 <h4>Stap 1: los \((\sigma I-A)p^{(1)}=x^{(0)}\) op</h4>
@@ -37,13 +37,13 @@ $$x^{(1)}=\frac{p^{(1)}}{\|p^{(1)}\|_2}=\begin{bmatrix}-0.7399\\0.6727\end{bmatr
 <tr><td>2</td><td>[0.708708, −0.705502]</td><td>1.0000102837</td><td>1.0·10⁻⁵</td></tr>
 <tr><td>3</td><td>[−0.707183, 0.707030]</td><td>1.0000000233</td><td>2.3·10⁻⁸</td></tr>
 <tr><td>4</td><td>[0.707110, −0.707103]</td><td>1.0000000001</td><td>5.3·10⁻¹¹</td></tr></tbody></table></div>
-<p>De fout wordt per stap ongeveer \(440\) keer kleiner (\(1/0.0023\)). Het teken van \(x^{(k)}\) wisselt elke stap, want \(\frac{1}{\sigma-\lambda}=\frac{1}{0.9-1}=-10\) is negatief: de richting convergeert, de vector klapt om.</p>
+<p>De fout wordt per stap ongeveer \(440\) keer kleiner \((1/0.0023)\). Het teken van \(x^{(k)}\) wisselt elke stap, want \(\frac{1}{\sigma-\lambda}=\frac{1}{0.9-1}=-10\) is negatief: de richting convergeert, de vector klapt om.</p>
 <h4>Ter vergelijking: Rayleigh-quotiënt-iteratie</h4>
 <p>Start met \(x^{(0)}\propto[1\ \ 0.2]^T\), dus \(\sigma_1=r(x^{(0)})=2.3846\). Nu wordt \(\sigma\) elke stap vervangen door het nieuwe Rayleigh-quotiënt:</p>
 <div class="scroll-x"><table class="data"><thead><tr><th>k</th><th>σₖ</th><th>fout |r − 3| na stap k</th></tr></thead><tbody>
 <tr><td>1</td><td>2.384615</td><td>1.6·10⁻¹</td></tr><tr><td>2</td><td>2.838588</td><td>1.4·10⁻³</td></tr>
 <tr><td>3</td><td>2.998648</td><td>6.2·10⁻¹⁰</td></tr><tr><td>4</td><td>3.000000</td><td>machineprecisie</td></tr></tbody></table></div>
-<p>Het aantal juiste cijfers verdrievoudigt ongeveer per stap (\(10^{-3}\to10^{-10}\)): kubische convergentie. Merk ook op dat de methode hier \(\lambda=3\) vindt, de eigenwaarde waar de start het dichtst bij lag.</p>`));
+<p>Het aantal juiste cijfers verdrievoudigt ongeveer per stap \((10^{-3}\to10^{-10})\): kubische convergentie. Merk ook op dat de methode hier \(\lambda=3\) vindt, de eigenwaarde waar de start het dichtst bij lag.</p>`));
     const d = ui.demo(root, 'Vergelijking', 'Vier varianten op Voorbeeld 9.1');
     ui.info(d, 'Factor van inverse iteratie met verschuiving: |σ − dichtste λ| / |σ − tweede dichtste λ|. Schuif σ dicht bij een eigenwaarde en de factor zakt naar nul. Rayleigh-quotiënt-iteratie past σ zelf aan en heeft maar enkele stappen nodig.');
     const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');

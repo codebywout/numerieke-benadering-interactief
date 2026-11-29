@@ -43,12 +43,12 @@ lessons.push({
     ui.info(d, 'De getallen van Voorbeeld 9.6 komen exact overeen met de cursus (op de zesde decimaal na).');
     add(root, B('intuitie', ': waarom niet meteen bovendriehoeks?', tex`<p>Met \(Q_{1,m}^*\) zou je in kolom 1 <em>alles</em> onder de diagonaal nul kunnen maken. Maar de rechtse vermenigvuldiging met \(Q_{1,m}\) mengt dan kolom 1 met de rest, en de nullen gaan weer verloren. Door de subdiagonaal te sparen raakt de rechtse vermenigvuldiging kolom 1 niet aan. Hessenberg is het beste wat je met eindig veel tweezijdige transformaties haalt.</p>`));
     add(root, tex`<div class="prose"><p><b>Rekenkost</b> van Algoritme 8: \(\sim\frac{10}{3}m^3\) als enkel \(H\) nodig is, \(\sim\frac{16}{3}m^3\) als ook \(Q\) expliciet moet (regels 14–20).</p></div>`);
-    add(root, B('opmerking', '9.3', tex`<p>\(H\) kan ook bekomen worden met \(m\) iteraties van Arnoldi: \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler. De situatie is analoog aan die bij QR-factorisatie: alles nodig → Householder (of Givens); slechts een klein deel nodig (\(k\ll m\)) → Gram-Schmidt, hier dus Arnoldi.</p>`));
+    add(root, B('opmerking', '9.3', tex`<p>\(H\) kan ook bekomen worden met \(m\) iteraties van Arnoldi: \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler. De situatie is analoog aan die bij QR-factorisatie: alles nodig → Householder (of Givens); slechts een klein deel nodig \((k\ll m)\) → Gram-Schmidt, hier dus Arnoldi.</p>`));
     add(root, B('samenvatting', ': herhaling Householder-reflectie (§2.3.4)', tex`<p>Voor een vector \(x\in\mathbb{R}^n\) is</p>
 $$v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1,\qquad P=I-2\frac{vv^T}{v^Tv}$$
 <p>geeft</p>
 $$Px=-\operatorname{sign}(x_1)\|x\|_2\,e_1 .$$
-<p>\(P\) is symmetrisch en orthogonaal (\(P=P^T=P^{-1}\)): een spiegeling. Het teken \(\operatorname{sign}(x_1)\) vermijdt een gevaarlijke aftrekking bij \(v_1\). Je vormt \(P\) nooit expliciet: \(Py=y-2\frac{v^Ty}{v^Tv}v\) kost maar \(\mathcal{O}(n)\) per vector. Algoritme 8 normaliseert \(v\) eerst, zodat de formule \(y-2(v^*y)v\) wordt (regels 8 en 11).</p>`));
+<p>\(P\) is symmetrisch en orthogonaal \((P=P^T=P^{-1})\): een spiegeling. Het teken \(\operatorname{sign}(x_1)\) vermijdt een gevaarlijke aftrekking bij \(v_1\). Je vormt \(P\) nooit expliciet: \(Py=y-2\frac{v^Ty}{v^Tv}v\) kost maar \(\mathcal{O}(n)\) per vector. Algoritme 8 normaliseert \(v\) eerst, zodat de formule \(y-2(v^*y)v\) wordt (regels 8 en 11).</p>`));
     add(root, B('voorbeeld', ': Hessenberg-reductie van een 3×3 matrix met de hand', tex`$$A=\begin{bmatrix}1&2&3\\3&1&2\\4&2&1\end{bmatrix}.$$
 <p>Bij \(m=3\) is er maar één reflectie nodig: in kolom 1 moet enkel \(a_{31}=4\) weg.</p>
 <h4>Stap 1: de reflectie</h4>

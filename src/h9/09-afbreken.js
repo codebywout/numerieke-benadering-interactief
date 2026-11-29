@@ -11,7 +11,7 @@
 lessons.push({
   id: 'h9-afbreken', title: 'Afbreken van de iteratie', lead: 'Wat als h_{k+1,k} = 0? Dan heb je exacte eigenwaarden gevonden.',
   build(root) {
-    add(root, tex`<div class="prose"><p>Stel \(h_{21}\neq0,\dots,h_{k,k-1}\neq0\) maar \(h_{k+1,k}=0\) met \(k \lt m\). Dan kan je in regel 9 niet delen: <b>prematuur afbreken</b>. De laatste term van (9.8) valt weg, \(AQ_k=Q_kH_k\): elke \(Aq_j\) ligt weer in \(\langle q_1,\dots,q_k\rangle\). Dus \(\mathcal{K}_k(A,b)\) is een <b>\(A\)-invariante deelruimte</b> (\(A\mathcal{D}\subseteq\mathcal{D}\)).</p>
+    add(root, tex`<div class="prose"><p>Stel \(h_{21}\neq0,\dots,h_{k,k-1}\neq0\) maar \(h_{k+1,k}=0\) met \(k \lt m\). Dan kan je in regel 9 niet delen: <b>prematuur afbreken</b>. De laatste term van (9.8) valt weg, \(AQ_k=Q_kH_k\): elke \(Aq_j\) ligt weer in \(\langle q_1,\dots,q_k\rangle\). Dus \(\mathcal{K}_k(A,b)\) is een <b>\(A\)-invariante deelruimte</b> \((A\mathcal{D}\subseteq\mathcal{D})\).</p>
 <ul><li>Elke \(A\)-invariante deelruimte wordt opgespannen door eigenvectoren (en eventueel hoofdvectoren). Met \(A\) diagonaliseerbaar: $$\mathcal{K}_k(A,b)=\langle v_1,\dots,v_k\rangle \tag{9.9}$$ met \(v_i\) eigenvectoren, en de bijhorende eigenwaarden zijn precies de Ritz-waarden.</li>
 <li>Omdat \(b\in\mathcal{K}_k\): \(b=\sum_{i=1}^kd_iv_i\). Afbreken kan dus <em>enkel</em> als \(b\) maar componenten heeft volgens \(k \lt m\) eigenvectoren. Bij een willekeurige startvector is die kans nul.</li></ul>
 <p>Afbreken is dus <b>goed nieuws</b>: de Ritz-waarden die je op dat moment hebt, zijn exacte eigenwaarden. Het nadeel is enkel dat je met deze \(b\) de andere eigenwaarden nooit te zien krijgt.</p></div>`);

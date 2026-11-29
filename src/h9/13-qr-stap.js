@@ -12,12 +12,12 @@ lessons.push({
   id: 'h9-qr-stap', title: 'Eén stap van het impliciet verschoven QR-algoritme', lead: 'Maak een uitstulping, en jaag ze langs de diagonaal naar buiten.',
   build(root) {
     add(root, tex`<div class="prose"><p>De cursus geeft meteen de <em>impliciete</em> stap. Die is veel makkelijker te begrijpen als je eerst de <em>expliciete</em> versie kent, die wiskundig hetzelfde resultaat geeft.</p>
-<h2>Eerst: de expliciet verschoven QR-stap (\(\ell=1\))</h2>
+<h2>Eerst: de expliciet verschoven QR-stap \((\ell=1)\)</h2>
 <p>Gegeven \(A^{(k-1)}\) en een verschuiving \(\rho\):</p>
 $$A^{(k-1)}-\rho I=QR,\qquad A^{(k)}=RQ+\rho I .$$
 <ul><li><b>Gelijkvormig:</b> \(R=Q^*(A^{(k-1)}-\rho I)\), dus \(RQ+\rho I=Q^*A^{(k-1)}Q-\rho Q^*Q+\rho I\), en dat is \(Q^*A^{(k-1)}Q\).</li>
 <li><b>Eerste kolom van \(Q\):</b> uit \((A^{(k-1)}-\rho I)e_1=QRe_1=r_{11}\,q_1\) volgt dat \(q_1\) evenredig is met \(p(A^{(k-1)})e_1\), met \(p(z)=z-\rho\).</li>
-<li><b>Hessenberg blijft Hessenberg:</b> kolom \(j\) van \(Q\) is een combinatie van de eerste \(j\) kolommen van de Hessenberg-matrix \(A^{(k-1)}-\rho I\), dus \(Q\) is Hessenberg. En bovendriehoeks maal Hessenberg (\(RQ\)) is weer Hessenberg.</li></ul></div>`);
+<li><b>Hessenberg blijft Hessenberg:</b> kolom \(j\) van \(Q\) is een combinatie van de eerste \(j\) kolommen van de Hessenberg-matrix \(A^{(k-1)}-\rho I\), dus \(Q\) is Hessenberg. En bovendriehoeks maal Hessenberg \((RQ)\) is weer Hessenberg.</li></ul></div>`);
     add(root, B('voorbeeld', ': één QR-stap op een 2×2 matrix, met en zonder verschuiving', tex`<p>\(A=\begin{bmatrix}3&1\\1&1\end{bmatrix}\), met eigenwaarden \(2\pm\sqrt2\approx3.4142\) en \(0.5858\).</p>
 <h4>Zonder verschuiving</h4>
 <p>Kolom 1 heeft lengte \(\sqrt{3^2+1^2}=\sqrt{10}\). Gram-Schmidt geeft</p>
@@ -34,7 +34,7 @@ $$A_1=\begin{bmatrix}99/29&1/29\\1/29&17/29\end{bmatrix}\approx\begin{bmatrix}3.
 <h2>De impliciete stap</h2></div>`);
     add(root, tex`<div class="prose"><p>Gegeven: Hessenberg-matrix \(A^{(k-1)}\). Gevraagd: een gelijkvormige Hessenberg-matrix \(A^{(k)}\).</p><ol>
 <li><b>Verschuivingen</b> \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\) en \(p^{(k)}(z)=\prod(z-\rho_i^{(k)})\).</li>
-<li><b>De vector</b> \(x=\gamma\,p^{(k)}(A^{(k-1)})e_1\) met \(\|x\|_2=1\). Goedkoop: door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen niet nul (\(\tilde x\)).</li>
+<li><b>De vector</b> \(x=\gamma\,p^{(k)}(A^{(k-1)})e_1\) met \(\|x\|_2=1\). Goedkoop: door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen niet nul \((\tilde x)\).</li>
 <li><b>Eerste Householder</b> \(Q_{1,\ell+1}\) met \(Q_{1,\ell+1}^*\tilde x=e_1\), ingebed in \(Q_1\). Bereken \(Q_1^*A^{(k-1)}Q_1\): dat verstoort de Hessenberg-vorm met een <b>uitstulping (bulge)</b>.</li>
 <li><b>Bulge chasing:</b> \(Q_2=Q_{2,\ell+2}Q_{3,\ell+3}\cdots Q_{m-1,m}\) (tweede index hoogstens \(m\)) herstelt kolom per kolom de Hessenberg-vorm. Elke reflectie duwt de bulge één plaats verder. \(Q_2\) raakt de eerste rij niet: \(Q_2e_1=e_1\).</li></ol></div>`);
     const d = ui.demo(root, 'Voorbeeld 9.7', 'Bulge chasing');
