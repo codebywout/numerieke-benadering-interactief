@@ -18,7 +18,7 @@ const COURSE = {
       { id: 'h2', num: '2', title: 'Benadering van vectoren' },
       { id: 'h3', num: '3', title: 'Benaderen van functies' },
       { id: 'h4', num: '4', title: 'Benadering door middel van veeltermen' },
-      { num: '5', title: 'Benaderen door middel van splinefuncties' },
+      { id: 'h5', num: '5', title: 'Benaderen door middel van splinefuncties' },
       { num: '6', title: 'Discrete benadering op basis van meetdata' },
       { num: '7', title: 'Regularisatietechnieken' } ] },
     { title: 'Deel II · Data, grafen en eigenwaarden', chapters: [
@@ -413,7 +413,9 @@ const ui = {
     const node = el(`<label for="${id}">${label} <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output></output></label>`);
     parent.appendChild(node);
     const inp = $('input', node), out = $('output', node);
-    const upd = () => { out.textContent = f ? f(+inp.value) : inp.value; onInput(+inp.value); };
+    const show = () => { out.textContent = f ? f(+inp.value) : inp.value; };
+    const upd = () => { show(); onInput(+inp.value); };
+    show();
     inp.addEventListener('input', upd);
     node.init = upd;
     return node;
