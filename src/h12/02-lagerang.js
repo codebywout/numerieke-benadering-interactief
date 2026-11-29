@@ -1,0 +1,144 @@
+/* =====================================================================
+   Hoofdstuk 12 · stap 2: Lage-rangbenaderingen (§12.2)
+   ===================================================================== */
+/* QR met kolomverwisselingen, met na elke stap de fout van de rang-k benadering:
+   de restkolommen vormen precies A P − Q_k R_k */
+function qrErrorCurve(A, K) {
+  const m = A.length, n = A[0].length, C = Array.from({ length: n }, (_, j) => A.map(r => r[j])), rdiag = [], fro2 = [], two = [];
+  for (let j = 0; j < K; j++) {
+    let best = j, bn = -1;
+    for (let l = j; l < n; l++) { const v = dotv(C[l], C[l]); if (v > bn) { bn = v; best = l; } }
+    [C[j], C[best]] = [C[best], C[j]];
+    const r = Math.sqrt(bn); rdiag.push(r); const q = C[j].map(v => (r > 0 ? v / r : 0));
+    for (let l = j + 1; l < n; l++) { const h = dotv(q, C[l]); for (let i = 0; i < m; i++) C[l][i] -= h * q[i]; }
+    let f = 0; for (let l = j + 1; l < n; l++) f += dotv(C[l], C[l]);
+    fro2.push(Math.sqrt(f));
+    const E = Array.from({ length: m }, (_, i) => C.slice(j + 1).map(c => c[i]));
+    two.push(E[0].length ? norm2(E, 30) : 0);
+  }
+  return { rdiag, fro: fro2, two };
+}
+let H12IMG = null;
+function h12Image() {
+  if (H12IMG) return H12IMG;
+  const A = makeImage(96), S = svdJacobi(A), F = qrPivot(A, 40), Q = qrErrorCurve(A, 40), nA = fro(A), n2 = S.s[0];
+  const sfro = S.s.map((_, k) => Math.sqrt(S.s.slice(k + 1).reduce((t, v) => t + v * v, 0)));
+  H12IMG = { A, S, F, Q, nA, n2, sfro };
+  return H12IMG;
+}
+
+lessons.push({
+  id: 'h12-lagerang', title: 'Lage-rangbenaderingen',
+  lead: 'Benader een matrix door een matrix van rang hoogstens k. De QR-factorisatie met kolomverwisselingen geeft een goedkope benadering; de afgeknotte SVD geeft de beste, zowel in de 2-norm als in de Frobenius-norm (Eckart–Young–Mirsky).',
+  build(root) {
+    add(root, tex`<div class="prose"><h2>Het probleem</h2>
+<p>Gegeven \(A\in\mathbb C^{m\times n}\) van rang \(r\). Zoek een benadering in</p>
+$$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\qquad k\lt r,$$
+<p>met een kleine fout \(\|B-A\|\). Twee redenen maken dit nuttig. Een rang-\(k\) matrix is \(B=XY^*\) met \(X\in\mathbb C^{m\times k}\) en \(Y\in\mathbb C^{n\times k}\): bij \(k\ll\min(m,n)\) win je veel geheugen en rekenwerk. En veel data (beelden, aanbevelingssystemen, oplossingen van PDV's) zijn in wezen laag-dimensionaal.</p>
+<p>De theorie van hoofdstukken 2 en 3 (beste benadering in een deelruimte) is hier <b>niet</b> bruikbaar: \(\mathcal M_k(m,n)\) is geen deelruimte.</p></div>`);
+    add(root, B('voorbeeld', ': 𝓜₁ is niet gesloten onder optelling', tex`<p>\(B_1=e_1e_1^T\) (enkel een 1 linksboven) en \(B_2=e_2e_2^T\) (enkel een 1 rechtsonder) hebben rang 1, dus liggen in \(\mathcal M_1(2,2)\). Maar \(B_1+B_2=I_2\) heeft rang 2.</p>
+<p><b>Besluit.</b> Er is geen orthogonale projectie op \(\mathcal M_k\) in de zin van hoofdstuk 3; we hebben een eigen argument nodig.</p>`));
+
+    add(root, tex`<div class="prose"><h2>Via QR met kolomverwisselingen</h2>
+<p>Breid de QR-algoritmen (Householder of Gram–Schmidt) uit: bepaal vóór stap \(j\) de 2-norm van elke kolom van de resterende deelmatrix (rijen en kolommen \(j\) tot het einde) en verwissel de grootste naar positie \(j\). Orthogonale transformaties bewaren normen, dus \(|r_{jj}|\) is de norm van de grootste restkolom. Met \(P\) het product van alle permutaties:</p>
+$$AP=QR,\quad\text{of}\quad A=QRP^T, \tag{12.4}$$
+<p>met \(Q\) unitair, \(R\) bovendriehoeks, en</p>
+$$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
+<p>De eerste rijen van \(R\) wegen dus het zwaarst. Behoud er \(k\):</p>
+$$A_k^{\mathrm{qr}}=Q_kR_kP^T,$$
+<p>met \(Q_k\) de eerste \(k\) kolommen van \(Q\) en \(R_k\) de eerste \(k\) rijen van \(R\). \(P\) sla je niet als matrix op: een lijst van verwisselde indices volstaat.</p></div>`);
+    add(root, ui.algo('QR met kolomverwisselingen (Gram–Schmidt-vorm)', [
+      'c_l := a_l,  l = 1..n',
+      'voor j = 1..k',
+      '   p := argmax_{l ≥ j} ‖c_l‖₂ ;  verwissel c_j ↔ c_p  (en noteer in P)',
+      '   r_jj := ‖c_j‖₂ ;  q_j := c_j / r_jj',
+      '   voor l = j+1..n:  r_jl := q_jᵀ c_l ;  c_l := c_l − r_jl q_j',
+      'A P − Q_k R_k = [0 … 0  c_{k+1} … c_n]  (de restkolommen)',
+    ]));
+
+    add(root, tex`<div class="prose"><h2>Via de SVD</h2>
+<p>Hou de \(k\) grootste singuliere waarden:</p>
+$$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*\\&=\sum_{i=1}^k\sigma_iu_iv_i^*.\end{aligned} \tag{12.6}$$
+<p>De fout \(A_k^{\mathrm{swo}}-A=\sum_{i=k+1}^r\sigma_i(-u_i)v_i^*\) is zelf in SVD-vorm, dus</p>
+$$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$</div>`);
+    add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>Voor de spectrale en de Frobenius-norm geldt</p>
+$$\|A_k^{\mathrm{swo}}-A\|=\min_{B\in\mathcal M_k(m,n)}\|B-A\|.$$`));
+    add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum c_i^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
+$$\begin{aligned}\|B-A\|_2&\ge\|Aw\|_2=\Bigl\|\sum_{i=1}^{k+1}c_i\sigma_iu_i\Bigr\|_2\\&\ge\sigma_{k+1}\Bigl\|\sum_{i=1}^{k+1}c_iu_i\Bigr\|_2=\sigma_{k+1},\end{aligned}$$
+<p>door de orthonormaliteit van de \(u_i\). Met (12.7): \(B\) is niet beter dan \(A_k^{\mathrm{swo}}\).</p>
+<p><b>Frobenius-norm.</b> Noteer \(\sigma_i(\cdot)\) voor de \(i\)-de singuliere waarde en \((\cdot)_\ell^{\mathrm{swo}}\) voor de afgeknotte SVD van rang \(\ell\). Pas het spectrale resultaat toe op \(A-B\): voor \(i\ge2\) is</p>
+$$\begin{aligned}\sigma_i(B-A)&=\bigl\|(A-B)-(A-B)_{i-1}^{\mathrm{swo}}\bigr\|_2\\&=\bigl\|A-\underbrace{\bigl(B+(A-B)_{i-1}^{\mathrm{swo}}\bigr)}_{\text{rang}\le i+k-1}\bigr\|_2\\&\ge\sigma_{k+i}(A),\end{aligned}$$
+<p>en ook \(\sigma_1(B-A)=\|B-A\|_2\ge\sigma_{k+1}(A)\). Met \(p=\min(m,n)\):</p>
+$$\begin{aligned}\|B-A\|_F^2&=\sum_{i=1}^p\sigma_i(B-A)^2\ge\sum_{i=1}^{p-k}\sigma_i(B-A)^2\\&\ge\sum_{i=1}^{p-k}\sigma_{k+i}(A)^2=\|A_k^{\mathrm{swo}}-A\|_F^2.\end{aligned}$$`));
+    add(root, tex`<div class="prose"><p>Gevolg: \(\|A_k^{\mathrm{swo}}-A\|\le\|A_k^{\mathrm{qr}}-A\|\) in beide normen. Maar \(A_k^{\mathrm{qr}}\) is merkelijk goedkoper: \(k\) stappen Gram–Schmidt kosten \(\mathcal O(mnk)\), een volledige SVD \(\mathcal O(mn\min(m,n))\).</p></div>`);
+
+    add(root, B('voorbeeld', ': afkappen en de twee foutnormen', tex`<p><b>Gegeven.</b> Singuliere waarden \(5,3,1\).</p>
+<h4>Fouten volgens (12.7)</h4>
+<p>\(k=1\): \(\|A-A_1\|_2=3\) en \(\|A-A_1\|_F=\sqrt{9+1}=\sqrt{10}\).</p>
+<p>\(k=2\): \(\|A-A_2\|_2=1=\|A-A_2\|_F\).</p>
+<h4>Energie</h4>
+<p>\(\|A\|_F^2=25+9+1=35\). Rang 1 bewaart \(25/35=5/7\approx71\%\), rang 2 \(34/35\approx97\%\).</p>
+<p><b>Besluit.</b> Wil je minstens 95% van de Frobenius-energie, dan kies je \(k=2\). Geen enkele matrix van rang hoogstens \(k\) doet beter.</p>`));
+    add(root, B('voorbeeld', ': QR met kolomverwisselingen tegenover SVD', tex`<p><b>Gegeven.</b> Een \(3\times2\)-matrix met kolommen \(a_1=(1,0,0)^T\) en \(a_2=(1,10^{-2},0)^T\).</p>
+<h4>QR met kolomverwisselingen, k = 1</h4>
+<p>\(\|a_2\|>\|a_1\|\), dus \(a_2\) komt vooraan: \(q_1=a_2/\|a_2\|\). De rest van \(a_1\) na projectie is \(a_1-(q_1^Ta_1)q_1\), met kwadraat \(1-1/1.0001\), dus norm \(\approx0.0100\). Dat is de fout van \(A_1^{\mathrm{qr}}\) (één restkolom: 2-norm = Frobenius-norm).</p>
+<h4>SVD, k = 1</h4>
+<p>\(A^TA\) heeft rijen \((1,1)\) en \((1,1.0001)\): \(\sigma_1^2+\sigma_2^2=2.0001\) en \(\sigma_1^2\sigma_2^2=\det=10^{-4}\). Dus \(\sigma_2^2\approx10^{-4}/2.0001\), \(\sigma_2\approx0.00707\), en \(\|A-A_1^{\mathrm{swo}}\|=\sigma_2\).</p>
+<p><b>Besluit.</b> De QR-fout is een factor \(\sqrt2\) groter. QR met pivotering kiest één bestaande kolom als richting; de SVD kiest de beste richting, hier tussen de twee bijna evenwijdige kolommen in. SVD is optimaal, QR is goedkoper en vaak goed genoeg.</p>`));
+    add(root, B('voorbeeld', ': geheugenwinst', tex`<p><b>Gegeven.</b> \(A\in\mathbb R^{512\times512}\), benaderd door \(U_k\Sigma_kV_k^T\) met \(k=20\).</p>
+<p>Volledig: \(512^2=262144\) getallen. Factoren: \(512\cdot20+20+20\cdot512=20500\) getallen, een factor \(\approx12.8\) minder.</p>
+<p><b>Besluit.</b> In het algemeen \(k(m+n+1)\) in plaats van \(mn\).</p>`));
+
+    add(root, tex`<div class="prose"><h2>Voorbeeld 12.1: een grijswaardenbeeld</h2>
+<p>Een beeld van \(512\times512\) pixels is een matrix \(A\) met elementen tussen 0 (zwart) en 255 (wit), elk één byte. De cursus berekent een QR met kolomverwisselingen en een SVD, en vergelijkt de relatieve fouten</p>
+$$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\tilde A_k^{\mathrm{swo}}-A\|}{\|A\|},\\&\|\cdot\|=\|\cdot\|_F\text{ en }\|\cdot\|_2,\end{aligned} \tag{12.8}$$
+<p>waarbij de tilde betekent dat elk element afgerond is naar een geheel getal tussen 0 en 255. Zowel \(|r_{ii}|\) als \(\sigma_i\) dalen sterk: dat is het compressiepotentieel. Voor dezelfde rang is de SVD-fout kleiner, zoals de stelling voorspelt; met \(k=20\) is het beeld al goed herkenbaar. De demo doet hetzelfde met een eigen beeld van \(96\times96\) pixels.</p></div>`);
+
+    const d = ui.demo(root, 'Voorbeeld 12.1', 'Een beeld comprimeren met SVD en met QR',
+      tex`Kies de rang \(k\). Je ziet het origineel, \(\tilde A_k^{\mathrm{swo}}\) en \(\tilde A_k^{\mathrm{qr}}\) (afgerond op 0..255), en de relatieve fouten (12.8) als functie van \(k\), zonder afronding.`);
+    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
+    let k = 10;
+    const draw = () => {
+      const I = h12Image(), n = 96;
+      const As = clamp255(lowRank(I.S, k)), Aq = clamp255(qrApprox(I.F, k, n, n));
+      const diff = (X) => fro(X.map((r, i) => r.map((v, j) => v - I.A[i][j]))) / I.nA;
+      const ks = [...Array(40).keys()].map(i => i + 1);
+      out.innerHTML = `<div class="split"><div>${imgTag(I.A, 'origineel', 170)}<p class="caption">origineel (96×96)</p></div><div>${imgTag(As, 'SVD-benadering', 170)}<p class="caption">SVD, rang ${k}</p></div><div>${imgTag(Aq, 'QR-benadering', 170)}<p class="caption">QR met pivot, rang ${k}</p></div></div>`
+        + `<div class="split"><div>${ui.plot({ x: [1, 40], y: [1e-3, 1], ylog: true, xlabel: 'k', ylabel: 'relatieve fout', height: 210,
+          series: [{ pts: ks.map(j => [j, Math.max(1e-3, I.Q.fro[j - 1] / I.nA)]), color: 'var(--hot)', width: 2, label: 'QR, Frobenius' },
+            { pts: ks.map(j => [j, Math.max(1e-3, I.Q.two[j - 1] / I.n2)]), color: 'var(--warm)', dash: '4 3', label: 'QR, 2-norm' },
+            { pts: ks.map(j => [j, Math.max(1e-3, I.sfro[j - 1] / I.nA)]), color: 'var(--accent)', width: 2, label: 'SVD, Frobenius' },
+            { pts: ks.map(j => [j, Math.max(1e-3, I.S.s[j] / I.n2)]), color: 'var(--ok)', dash: '4 3', label: 'SVD, 2-norm' },
+            { pts: [[k, 1e-3], [k, 1]], color: 'var(--muted)', width: 1 }] })}</div>`
+        + `<div>${ui.plot({ x: [1, 96], y: [1e-1, 1e5], ylog: true, xlabel: 'i', height: 210,
+          series: [{ pts: I.S.s.map((s, i) => [i + 1, Math.max(0.1, s)]), color: 'var(--accent)', width: 2, label: 'σᵢ' },
+            { pts: I.Q.rdiag.map((r, i) => [i + 1, Math.max(0.1, r)]), color: 'var(--hot)', marker: true, r: 2, label: '|rᵢᵢ| (eerste 40)' }] })}</div></div>`
+        + `<div class="readout"><span class="chip good"><b>SVD: ‖Ã−A‖_F/‖A‖_F</b>${nl(diff(As), 4)}</span><span class="chip"><b>QR: ‖Ã−A‖_F/‖A‖_F</b>${nl(diff(Aq), 4)}</span><span class="chip"><b>σ_{k+1}/σ₁</b>${nl(I.S.s[k] / I.n2, 4)}</span><span class="chip"><b>opslag</b>${k * (2 * n + 1)} i.p.v. ${n * n} (${nl(n * n / (k * (2 * n + 1)), 1)}×)</span></div>`;
+    };
+    ui.slider(c, { label: 'rang k', min: 1, max: 40, step: 1, value: k, fmt: v => v }, v => { k = v; draw(); });
+    draw();
+    ui.info(d, 'De gestippelde 2-norm-curve van de SVD is precies σ_{k+1}/σ₁ (12.7); geen enkele rang-k matrix doet beter (Eckart–Young). De QR-curves liggen er steeds boven, maar volgen hetzelfde verloop: |rᵢᵢ| daalt ongeveer zoals σᵢ. Bij rang 1 zie je enkel horizontale en verticale strepen: een uitwendig product u vᵀ. De opslagwinst k(m+n+1) tegenover mn is pas groot als k klein is.');
+
+    ui.quiz(root, { q: 'Een matrix heeft singuliere waarden 6, 2, 2, 1. Wat is ‖A − A₂‖_F voor de beste rang-2 benadering?',
+      opts: ['√5', '2', '3', '√45'], correct: 0,
+      why: 'Volgens (12.7) is ‖A − A₂‖_F = √(σ₃² + σ₄²) = √(4 + 1) = √5, en ‖A − A₂‖₂ = σ₃ = 2.' });
+  },
+  kern: [
+    tex`\(\mathcal M_k=\{B:\operatorname{rang}B\le k\}\) is geen deelruimte; rang-\(k\) betekent \(B=XY^*\), opslag \(k(m+n)\).`,
+    tex`QR met kolomverwisselingen: \(AP=QR\) (12.4) met \(|r_{11}|\ge|r_{22}|\ge\dots\) (12.5); \(A_k^{\mathrm{qr}}=Q_kR_kP^T\).`,
+    tex`Afgeknotte SVD \(A_k^{\mathrm{swo}}=\sum_{i\le k}\sigma_iu_iv_i^*\) (12.6): fout \(\sigma_{k+1}\) in 2-norm, \(\sqrt{\sum_{i>k}\sigma_i^2}\) in F-norm (12.7).`,
+    tex`Eckart–Young–Mirsky: \(A_k^{\mathrm{swo}}\) is optimaal in beide normen; QR is goedkoper maar niet optimaal.`,
+  ],
+  oefen: [
+    { t: 'reken', q: tex`<p>Een matrix heeft singuliere waarden \(4,2,2,1\). Bereken \(\|A-A_2\|_2\), \(\|A-A_2\|_F\) en het aandeel energie van rang 2.</p>`,
+      a: tex`<p>\(\|A-A_2\|_2=\sigma_3=2\), \(\|A-A_2\|_F=\sqrt{4+1}=\sqrt5\). Energie \(\|A\|_F^2=16+4+4+1=25\); rang 2 bewaart \(20/25=80\%\).</p>` },
+    { t: 'reken', q: tex`<p>Hoeveel getallen kost een rang-10-benadering van een \(1000\times200\)-matrix, en hoeveel de volledige matrix?</p>`,
+      a: tex`<p>\(k(m+n+1)=10\cdot1201=12010\) tegenover \(mn=200000\): ongeveer 16.7 keer minder.</p>` },
+    { t: 'begrip', q: tex`<p>Toon met een voorbeeld aan dat \(\mathcal M_1(2,2)\) geen deelruimte is. Waarom is dat belangrijk?</p>`,
+      a: tex`<p>\(e_1e_1^T+e_2e_2^T=I_2\) heeft rang 2. Omdat het geen deelruimte is, kan je de beste benadering niet vinden met de orthogonale projectie en normaalvergelijkingen van hoofdstuk 3; Eckart–Young heeft een eigen bewijs nodig.</p>` },
+    { t: 'begrip', q: tex`<p>Waarom geldt bij QR met kolomverwisselingen \(|r_{11}|\ge|r_{22}|\)?</p>`,
+      a: tex`<p>\(|r_{22}|\) is de norm van de grootste restkolom na stap 1. Die restkolommen zijn projecties van de oorspronkelijke kolommen, dus hun norm is hoogstens de oorspronkelijke norm, en die is hoogstens de norm van de gekozen eerste kolom, \(|r_{11}|\).</p>` },
+    { t: 'examen', q: tex`<p>Formuleer en bewijs de stelling van Eckart–Young–Mirsky voor de spectrale norm.</p>`,
+      a: tex`<p>Zie de stelling en het bewijs hierboven: kies \(w\in\langle v_1..v_{k+1}\rangle\cap\mathcal N(Y^*)\) van norm 1 (de dimensies tellen op tot meer dan \(n\)); dan is \(\|B-A\|_2\ge\|Aw\|_2\ge\sigma_{k+1}\) \(=\|A_k^{\mathrm{swo}}-A\|_2\).</p>` },
+  ],
+});

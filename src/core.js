@@ -27,7 +27,7 @@ const COURSE = {
     { title: 'Deel III · Niet-lineaire benaderingsproblemen', chapters: [
       { num: '10', id: 'h10', title: 'Niet-lineaire benaderingsproblemen' },
       { id: 'h11', num: '11', title: 'Optimalisatie-algoritmes' },
-      { num: '12', title: 'IJle representaties en benaderingen' } ] },
+      { id: 'h12', num: '12', title: 'IJle representaties en benaderingen' } ] },
     { title: 'Deel IV · Appendices', chapters: [
       { num: 'A', title: 'Vectoren en matrices' },
       { num: 'B', title: 'Conditie en stabiliteit' } ] },
