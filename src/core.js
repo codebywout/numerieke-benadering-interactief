@@ -25,7 +25,7 @@ const COURSE = {
       { num: '8', title: 'Grafen en eigenwaarden in datawetenschappen' },
       { num: '9', title: 'Eigenwaardenalgoritmes', id: 'h9' } ] },
     { title: 'Deel III · Niet-lineaire benaderingsproblemen', chapters: [
-      { num: '10', title: 'Niet-lineaire benaderingsproblemen' },
+      { num: '10', id: 'h10', title: 'Niet-lineaire benaderingsproblemen' },
       { num: '11', title: 'Optimalisatie-algoritmes' },
       { num: '12', title: 'IJle representaties en benaderingen' } ] },
     { title: 'Deel IV · Appendices', chapters: [

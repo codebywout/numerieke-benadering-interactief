@@ -11,7 +11,7 @@
 <script>
   window.MathJax = {
     tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']], tags: 'none' },
-    svg: { fontCache: 'global' },
+    svg: { fontCache: 'global', displayAlign: window.innerWidth < 600 ? 'left' : 'center' },
     options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'select', 'option'] },
     startup: {
       pageReady: () => MathJax.startup.defaultPageReady().then(() => {
