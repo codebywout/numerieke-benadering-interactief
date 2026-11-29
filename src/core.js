@@ -22,7 +22,7 @@ const COURSE = {
       { id: 'h6', num: '6', title: 'Discrete benadering op basis van meetdata' },
       { id: 'h7', num: '7', title: 'Regularisatietechnieken' } ] },
     { title: 'Deel II · Data, grafen en eigenwaarden', chapters: [
-      { num: '8', title: 'Grafen en eigenwaarden in datawetenschappen' },
+      { id: 'h8', num: '8', title: 'Grafen en eigenwaarden in datawetenschappen' },
       { num: '9', title: 'Eigenwaardenalgoritmes', id: 'h9' } ] },
     { title: 'Deel III · Niet-lineaire benaderingsproblemen', chapters: [
       { num: '10', id: 'h10', title: 'Niet-lineaire benaderingsproblemen' },
