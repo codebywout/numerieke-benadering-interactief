@@ -30,7 +30,7 @@ const COURSE = {
       { id: 'h12', num: '12', title: 'IJle representaties en benaderingen' } ] },
     { title: 'Deel IV · Appendices', chapters: [
       { id: 'hA', num: 'A', title: 'Vectoren en matrices' },
-      { num: 'B', title: 'Conditie en stabiliteit' } ] },
+      { id: 'hB', num: 'B', title: 'Conditie en stabiliteit' } ] },
   ],
 };
 
