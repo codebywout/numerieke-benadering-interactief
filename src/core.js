@@ -17,7 +17,7 @@ const COURSE = {
     { title: 'Deel I · Lineaire benaderingsproblemen', chapters: [
       { id: 'h2', num: '2', title: 'Benadering van vectoren' },
       { id: 'h3', num: '3', title: 'Benaderen van functies' },
-      { num: '4', title: 'Benadering door middel van veeltermen' },
+      { id: 'h4', num: '4', title: 'Benadering door middel van veeltermen' },
       { num: '5', title: 'Benaderen door middel van splinefuncties' },
       { num: '6', title: 'Discrete benadering op basis van meetdata' },
       { num: '7', title: 'Regularisatietechnieken' } ] },
