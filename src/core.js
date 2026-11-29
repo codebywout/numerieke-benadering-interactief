@@ -141,7 +141,10 @@ const ui = {
     if (title && title.startsWith(':')) { // "Intuïtie: waarom …" → badge "Intuïtie" + vraag ernaast
       const q = title.slice(1).trim(); head = names[type]; sub = q.charAt(0).toUpperCase() + q.slice(1);
     }
-    return `<div class="box ${type}"><div class="box-title"><span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</div>${body}</div>`;
+    const ttl = `<span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
+    if (type === 'voorbeeld') // uitgewerkte voorbeelden: standaard ingeklapt, klik op de kop om te openen
+      return `<div class="box ${type} foldable folded"><button type="button" class="box-title fold-head" aria-expanded="false">${ttl}<span class="fold-hint"><span class="fold-txt">Toon uitwerking</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
+    return `<div class="box ${type}"><div class="box-title">${ttl}</div>${body}</div>`;
   },
 
   proof(body, label = 'Bewijs') {
@@ -151,7 +154,7 @@ const ui = {
   /* Demo-paneel: geeft het body-element terug waarin de demo zichzelf opbouwt.
      info (optioneel): uitleg die verborgen zit achter een ?-knop rechts in de kop. */
   demo(parent, tag, title, info) {
-    const d = el(`<section class="demo"><div class="demo-head"><span class="tag">${tag}</span><span class="t">${title}</span></div><div class="demo-body"></div></section>`);
+    const d = el(`<section class="demo foldable"><div class="demo-head fold-head" aria-expanded="true"><span class="tag">${tag}</span><span class="t">${title}</span><button type="button" class="fold-btn" aria-label="In- of uitklappen"><span class="fold-txt">Inklappen</span><span class="chev" aria-hidden="true"></span></button></div><div class="demo-body fold-body"></div></section>`);
     parent.appendChild(d);
     const body = $('.demo-body', d);
     if (info) ui.info(body, info);
@@ -163,7 +166,7 @@ const ui = {
     const sec = body.closest('.demo'); let btn = $('.info-btn', sec);
     if (!btn) {
       btn = el('<button class="info-btn" type="button" aria-label="Uitleg bij deze demo">?<span class="tip" hidden></span></button>');
-      $('.demo-head', sec).appendChild(btn);
+      $('.demo-head', sec).insertBefore(btn, $('.fold-btn', sec));
     }
     $('.tip', btn).insertAdjacentHTML('beforeend', `<p>${html}</p>`);
   },
@@ -312,6 +315,28 @@ const ui = {
   },
 
   /* Studiehulp per les: kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
+  /* In- en uitklappen van uitgewerkte voorbeelden en demo's, plus knoppen "alles open/dicht". */
+  folding(root) {
+    const set = (f, open) => {
+      f.classList.toggle('folded', !open);
+      $('.fold-head', f).setAttribute('aria-expanded', open);
+      const t = $('.fold-txt', f);
+      if (t) t.textContent = f.classList.contains('demo') ? (open ? 'Inklappen' : 'Uitklappen') : (open ? 'Verbergen' : 'Toon uitwerking');
+    };
+    root.addEventListener('click', e => {
+      const h = e.target.closest('.fold-head'); if (!h || e.target.closest('.info-btn')) return;
+      const f = h.closest('.foldable'); set(f, f.classList.contains('folded'));
+    });
+    const fs = $$('.foldable', root); if (!fs.length) return;
+    const nV = fs.filter(f => f.classList.contains('voorbeeld')).length, nD = fs.length - nV;
+    const parts = [];
+    if (nV) parts.push(nV === 1 ? '1 uitgewerkt voorbeeld' : `${nV} uitgewerkte voorbeelden`);
+    if (nD) parts.push(nD === 1 ? '1 interactief voorbeeld' : `${nD} interactieve voorbeelden`);
+    const bar = el(`<div class="fold-bar"><span class="fold-count">${parts.join(' · ')}</span><span class="fold-btns"><button type="button" data-open="1">Alles uitklappen</button><button type="button" data-open="0">Alles inklappen</button></span></div>`);
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fs.forEach(f => set(f, b.dataset.open === '1')); });
+    root.insertBefore(bar, root.firstChild);
+  },
+
   studyBottom(root, lesson) {
     if (lesson.kern) root.insertAdjacentHTML('beforeend', `<h2>Kort samengevat</h2><div class="box kern"><ol class="kern-list">${lesson.kern.map(k => `<li>${k}</li>`).join('')}</ol></div>`);
     if (!lesson.oefen) return;
@@ -491,7 +516,7 @@ const App = {
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
-    try { lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); ui.folding(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen
     const h2s = $$(':scope > h2, :scope > .prose > h2', body);
     if (h2s.length >= 2) {

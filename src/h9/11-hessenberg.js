@@ -45,7 +45,9 @@ lessons.push({
     add(root, tex`<div class="prose"><p><b>Rekenkost</b> van Algoritme 8: \(\sim\frac{10}{3}m^3\) als enkel \(H\) nodig is, \(\sim\frac{16}{3}m^3\) als ook \(Q\) expliciet moet (regels 14–20).</p></div>`);
     add(root, B('opmerking', '9.3', tex`<p>\(H\) kan ook bekomen worden met \(m\) iteraties van Arnoldi: \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler. De situatie is analoog aan die bij QR-factorisatie: alles nodig → Householder (of Givens); slechts een klein deel nodig \((k\ll m)\) → Gram-Schmidt, hier dus Arnoldi.</p>`));
     add(root, B('samenvatting', ': herhaling Householder-reflectie (§2.3.4)', tex`<p>Voor een vector \(x\in\mathbb{R}^n\) is</p>
-$$v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1,\qquad P=I-2\frac{vv^T}{v^Tv}$$
+$$v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1,$$
+<p>en</p>
+$$P=I-2\frac{vv^T}{v^Tv}$$
 <p>geeft</p>
 $$Px=-\operatorname{sign}(x_1)\|x\|_2\,e_1 .$$
 <p>\(P\) is symmetrisch en orthogonaal \((P=P^T=P^{-1})\): een spiegeling. Het teken \(\operatorname{sign}(x_1)\) vermijdt een gevaarlijke aftrekking bij \(v_1\). Je vormt \(P\) nooit expliciet: \(Py=y-2\frac{v^Ty}{v^Tv}v\) kost maar \(\mathcal{O}(n)\) per vector. Algoritme 8 normaliseert \(v\) eerst, zodat de formule \(y-2(v^*y)v\) wordt (regels 8 en 11).</p>`));
