@@ -168,7 +168,7 @@ const ui = {
   /* Demo-paneel: geeft het body-element terug waarin de demo zichzelf opbouwt.
      info (optioneel): uitleg die verborgen zit achter een ?-knop rechts in de kop. */
   demo(parent, tag, title, info) {
-    const d = el(`<section class="demo foldable"><div class="demo-head fold-head" aria-expanded="true"><span class="tag">${tag}</span><span class="t">${title}</span><button type="button" class="fold-btn" aria-label="In- of uitklappen"><span class="fold-txt">Inklappen</span><span class="chev" aria-hidden="true"></span></button></div><div class="demo-body fold-body"></div></section>`);
+    const d = el(`<section class="demo foldable folded"><div class="demo-head fold-head" aria-expanded="false"><span class="tag">${tag}</span><span class="t">${title}</span><button type="button" class="fold-btn" aria-label="In- of uitklappen"><span class="fold-txt">Uitklappen</span><span class="chev" aria-hidden="true"></span></button></div><div class="demo-body fold-body"></div></section>`);
     parent.appendChild(d);
     const body = $('.demo-body', d);
     if (info) ui.info(body, info);
@@ -329,7 +329,7 @@ const ui = {
   },
 
   /* Studiehulp per les: kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
-  /* In- en uitklappen van uitgewerkte voorbeelden en demo's, plus knoppen "alles open/dicht". */
+  /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
     const set = (f, open) => {
       f.classList.toggle('folded', !open);
@@ -341,14 +341,6 @@ const ui = {
       const h = e.target.closest('.fold-head'); if (!h || e.target.closest('.info-btn')) return;
       const f = h.closest('.foldable'); set(f, f.classList.contains('folded'));
     });
-    const fs = $$('.foldable', root); if (!fs.length) return;
-    const nV = fs.filter(f => f.classList.contains('voorbeeld')).length, nD = fs.length - nV;
-    const parts = [];
-    if (nV) parts.push(nV === 1 ? '1 uitgewerkt voorbeeld' : `${nV} uitgewerkte voorbeelden`);
-    if (nD) parts.push(nD === 1 ? '1 interactief voorbeeld' : `${nD} interactieve voorbeelden`);
-    const bar = el(`<div class="fold-bar"><span class="fold-count">${parts.join(' · ')}</span><span class="fold-btns"><button type="button" data-open="1">Alles uitklappen</button><button type="button" data-open="0">Alles inklappen</button></span></div>`);
-    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fs.forEach(f => set(f, b.dataset.open === '1')); });
-    root.insertBefore(bar, root.firstChild);
   },
 
   studyBottom(root, lesson) {
