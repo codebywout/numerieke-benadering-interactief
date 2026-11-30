@@ -429,15 +429,5 @@ $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
         tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4), want de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
       ),
     );
-    ui.quiz(root, {
-      q: "Waarom zoekt PageRank een eigenvector van Âᵀ en niet van Â?",
-      opts: [
-        "Omdat Â niet vierkant is",
-        "Omdat de rechter-eigenvector van Â bij 1 altijd 𝟙 is",
-        "Omdat Âᵀ symmetrisch is",
-      ],
-      correct: 1,
-      why: "Â is rij-stochastisch, dus Â𝟙 = 𝟙 voor elk web, en die vector bevat geen informatie. Volgens (8.2) is Πᵀ ≈ ΠᵀA. De score komt binnen langs de kolommen, dus is Π een linker-eigenvector van Â.",
-    });
   },
 });
