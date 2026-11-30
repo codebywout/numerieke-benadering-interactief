@@ -59,7 +59,12 @@ $$A=\begin{bmatrix}0&1&0&1&0&0&0&0\\1&0&1&1&0&0&0&0\\0&1&0&1&1&0&0&0\\1&1&1&0&0&
 <h2>Lussen tellen</h2>
 <p>Een eerste maat voor hoe centraal knoop \(i\) is, is het aantal bogen dat vanuit die knoop vertrekt. Omdat \(A\) binair en symmetrisch is, kan je dat aantal herschrijven als</p>
 $$\sum_{j=1}^NA_{ij}=\sum_{j=1}^NA_{ij}^2=\sum_{j=1}^NA_{ij}A_{ji}=(AA)_{ii}. \tag{8.5}$$
-<p>Je kan dat aantal ook lezen als het aantal <b>lussen van lengte 2</b> die in knoop \(i\) starten, bijvoorbeeld van \(i\) naar een buur \(j\) en terug. Een lus van lengte \(n\) is een rij knopen \((i,k_1,\dots,k_{n-1},i)\) waarin opeenvolgende knopen door een boog verbonden zijn. Uitdrukking (8.5) laat zich zo veralgemenen.</p></div>`,
+<p>Je kan dat aantal ook lezen als het aantal <b>lussen van lengte 2</b> die in knoop \(i\) starten, bijvoorbeeld van \(i\) naar een buur \(j\) en terug. Een lus van lengte \(n\) is een rij knopen \((i,k_1,\dots,k_{n-1},i)\) waarin opeenvolgende knopen door een boog verbonden zijn.</p>
+<p>Pas dat toe op knoop 5 van Voorbeeld 8.3. In rij 5 van \(A\) staat een 1 in de kolommen 3, 6, 7 en 8, dus enkel die termen van (8.5) tellen mee. Elke term is een lus van knoop 5 naar een buur en terug.</p>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: G83.pos, edges: G83.E, w: 240, h: 170, r: () => 14, fill: (i) => (i === 4 ? "var(--hot)" : "var(--accent)"), edgeStyle: (i, j) => (i === 4 || j === 4 ? "stroke:var(--hot);stroke-width:2.6" : "stroke:var(--muted);stroke-width:1.4"), aria: "lussen van lengte 2 vanuit knoop 5" })}</figure><div class="pr-txt pr-mid">
+$$\begin{aligned}(A^2)_{55}&=\sum_{j=1}^8A_{5j}A_{j5}\\&=A_{53}A_{35}+A_{56}A_{65}+A_{57}A_{75}+A_{58}A_{85}\\&=1+1+1+1=4\end{aligned}$$
+<p>De vier lussen zijn \((5,3,5)\), \((5,6,5)\), \((5,7,5)\) en \((5,8,5)\).</p></div></div>
+<p>Zo vind je voor alle knopen samen \(\operatorname{diag}(A^2)=(2,3,3,3,4,1,1,1)\), precies het aantal buren van elke knoop. Uitdrukking (8.5) laat zich zo veralgemenen.</p></div>`,
     );
     add(
       root,
