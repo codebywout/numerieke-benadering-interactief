@@ -20,7 +20,7 @@ $$\frac{|\sigma-\lambda_{\text{dichtst}}|}{|\sigma-\lambda_{\text{tweede dichtst
 <h2>Een voorbeeld</h2>
 <p>Neem opnieuw de matrix hieronder, met eigenwaarden 3 en 1, en de startvector \(x^{(0)}=[1\ \ 0]^T\). We zoeken de kleinste eigenwaarde, met \(\sigma=0.9\) als ruwe schatting. De afstanden tot \(\sigma\) zijn \(0.1\) en \(2.1\), dus de vector convergeert met factor \(0.1/2.1\approx0.048\). In de eerste stap los je een stelsel op.</p>
 $$A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad\begin{bmatrix}-1.1&-1\\-1&-1.1\end{bmatrix}p^{(1)}=\begin{bmatrix}1\\0\end{bmatrix}$$
-<p>Dat geeft \(p^{(1)}=[-5.2381\ \ 4.7619]^T\) en na normalisatie \(x^{(1)}=[-0.7399\ \ 0.6727]^T\). Die vector wijst al bijna in de richting \([-1\ \ 1]^T\), de eigenvector bij \(\lambda=1\).</p>
+<p>Dat geeft \(p^{(1)}=[-5.2381\ \ 4.7619]^T\) en na normalisatie \(x^{(1)}=[-0.7399\ \ 0.6727]^T\). De eigenvector bij \(\lambda=1\) is \([-1\ \ 1]^T\), of na normalisatie \([-0.7071\ \ 0.7071]^T\). Vergelijk je \(x^{(1)}\) met die genormaliseerde vector, dan zie je dat ze maar ongeveer \(3^\circ\) van elkaar verschillen. Na één stap zit de richting dus al dicht bij de eigenvector, en de tabel toont dat ze daarna snel convergeert.</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(x^{(k)}\)</th><th>\(r(x^{(k)})\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>[−0.739940, 0.672673]</td><td>1.0045248869</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>[0.708708, −0.705502]</td><td>1.0000102837</td></tr>
