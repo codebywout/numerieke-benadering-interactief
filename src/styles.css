@@ -758,3 +758,5 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 }
 .pr-verdict { padding: 9px 12px; border-radius: 8px; background: var(--hot-soft); border-left: 3px solid var(--hot); font-size: 15px; }
 .pr-verdict b { color: var(--hot); }
+.pr-case.pr-plain { border: 0; padding: 0; background: none; }
+.pr-mid { align-self: center; }

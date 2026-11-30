@@ -28,10 +28,8 @@ $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\tex
 <p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's:</p>
 $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$
 <p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
-    add(root, B('voorbeeld', ': een Markov-matrix op drie pagina\'s', tex`<p><b>Gegeven.</b> Links \(1\to2\), \(2\to1\), \(2\to3\), \(3\to1\).</p>
-<p>Pagina 1 heeft één link (kans 1), pagina 2 twee (elk \(\tfrac12\)), pagina 3 één:</p>
-$$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}.$$
-<p><b>Besluit.</b> Elke rij met minstens één link is een kansverdeling (som 1). Een nulrij, zoals rij 2 van (8.1), breekt die interpretatie.</p>`));
+    add(root, B('voorbeeld', ': een Markov-matrix op drie pagina\'s', tex`<div class="pr-case pr-plain"><figure class="pr-fig">${drawGraph({ pos: [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], edges: [[0, 1], [1, 0], [1, 2], [2, 0]], directed: true, w: 200, h: 130, r: () => 14, aria: 'webgraaf met drie pagina\'s' })}</figure><div class="pr-txt pr-mid">
+$$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}$$</div></div>`));
 
     add(root, tex`<div class="prose"><h2>De scores</h2>
 <p>Welke score \(r(P_i)\ge0\) moet elke pagina nu krijgen? Het idee is dat een link werkt als een stem. Een pagina is belangrijk als veel andere pagina's naar haar verwijzen, maar niet elke stem weegt even zwaar. Een link vanaf een pagina die zelf een hoge score heeft, telt meer. En omdat een pagina haar stem verdeelt over al haar links, is een link vanaf een pagina met weinig uitgaande links meer waard dan een link vanaf een pagina die naar honderd andere verwijst.</p>
