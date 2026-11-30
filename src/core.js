@@ -59,7 +59,7 @@ const GLOSSARY = {
   gramschmidt: { t: 'Gram-Schmidt', d: String.raw`Vectoren één voor één orthonormaal maken. Trek van elke nieuwe vector zijn componenten volgens de vorige basisvectoren af, en normaliseer wat overblijft (hoofdstuk 2).` },
   krylov: { t: 'Krylov-ruimte', d: String.raw`\(\mathcal{K}_k(A,b)=\langle b,Ab,\dots,A^{k-1}b\rangle\), alle combinaties van de vectoren die de methode van de machten in \(k\) stappen maakt.` },
   ritz: { t: 'Ritz-waarden', d: String.raw`De eigenwaarden van de kleine matrix \(H_k\) uit Arnoldi. Ze benaderen eigenwaarden van \(A\), en worden beter naarmate \(k\) groeit.` },
-  hessenberg: { t: 'Hessenberg-matrix', d: String.raw`Een matrix met nullen onder de eerste subdiagonaal (\(h_{ij}=0\) als \(i\gt j+1\)). Bijna bovendriehoeks: er staat maar één diagonaal extra onder de hoofddiagonaal.` },
+  hessenberg: { t: 'Hessenberg-matrix', d: String.raw`Een matrix met nullen onder de eerste subdiagonaal (\(h_{ij}=0\) als \(i\gt j+1\)). Ze is bijna bovendriehoeks, want er staat maar één diagonaal extra onder de hoofddiagonaal.` },
   subdiagonaal: { t: 'subdiagonaal', d: String.raw`De diagonaal net onder de hoofddiagonaal, met de elementen \(a_{21},a_{32},\dots,a_{m,m-1}\).` },
   householder: { t: 'Householder-reflectie', d: String.raw`Een spiegeling \(I-2vv^*\) (met \(\|v\|_2=1\)) die een gekozen vector afbeeldt op een veelvoud van \(e_1\). Zo maak je in één keer een hele kolom nullen (hoofdstuk 2).` },
   gelijkvormig: { t: 'gelijkvormig', d: String.raw`\(B=S^{-1}AS\) is gelijkvormig met \(A\). Gelijkvormige matrices hebben dezelfde eigenwaarden. Met \(S=Q\) unitair wordt dat \(B=Q^*AQ\).` },

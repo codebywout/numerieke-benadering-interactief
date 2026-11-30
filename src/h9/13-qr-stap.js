@@ -1,114 +1,57 @@
 /* =====================================================================
-   Hoofdstuk 9 · stap 13: Eén QR-stap: bulge chasing
-   Fragment: build.js plakt alle bestanden uit src/h9/ in volgorde aan
-   elkaar binnen één functie. Gedeelde hulpmiddelen en cursusvoorbeelden
-   staan in 00-gemeenschappelijk.js.
+   Hoofdstuk 9 · stap 13: Eén iteratiestap van het QR-algoritme (§9.2.2.2)
    ===================================================================== */
 
-/* =================================================================
-   13. Eén QR-stap: bulge chasing
-   ================================================================= */
 lessons.push({
-  id: 'h9-qr-stap', title: 'Eén stap van het impliciet verschoven QR-algoritme', lead: 'Maak een uitstulping, en jaag ze langs de diagonaal naar buiten.',
+  id: "h9-qr-stap",
+  title: "Eén stap van het impliciet verschoven QR-algoritme",
+  lead: "Hoe zet je één stap van het QR-algoritme? Een eerste reflectie verstoort de Hessenberg-vorm met een uitstulping, en volgende reflecties duwen die uitstulping langs de diagonaal naar buiten.",
   build(root) {
-    add(root, tex`<div class="prose"><p>De cursus geeft meteen de <em>impliciete</em> stap. Die is veel makkelijker te begrijpen als je eerst de <em>expliciete</em> versie kent, die wiskundig hetzelfde resultaat geeft.</p>
-<h2>Eerst: de expliciet verschoven QR-stap \((\ell=1)\)</h2>
-<p>Gegeven \(A^{(k-1)}\) en een verschuiving \(\rho\):</p>
-$$A^{(k-1)}-\rho I=QR,\qquad A^{(k)}=RQ+\rho I .$$
-<ul><li><b>Gelijkvormig:</b> \(R=Q^*(A^{(k-1)}-\rho I)\), dus \(RQ+\rho I=Q^*A^{(k-1)}Q-\rho Q^*Q+\rho I\), en dat is \(Q^*A^{(k-1)}Q\).</li>
-<li><b>Eerste kolom van \(Q\):</b> uit \((A^{(k-1)}-\rho I)e_1=QRe_1=r_{11}\,q_1\) volgt dat \(q_1\) evenredig is met \(p(A^{(k-1)})e_1\), met \(p(z)=z-\rho\).</li>
-<li><b>Hessenberg blijft Hessenberg:</b> kolom \(j\) van \(Q\) is een combinatie van de eerste \(j\) kolommen van de Hessenberg-matrix \(A^{(k-1)}-\rho I\), dus \(Q\) is Hessenberg. En bovendriehoeks maal Hessenberg \((RQ)\) is weer Hessenberg.</li></ul></div>`);
-    add(root, B('voorbeeld', ': één QR-stap op een 2×2 matrix, met en zonder verschuiving', tex`<p>\(A=\begin{bmatrix}3&1\\1&1\end{bmatrix}\), met eigenwaarden \(2\pm\sqrt2\approx3.4142\) en \(0.5858\).</p>
-<h4>Zonder verschuiving</h4>
-<p>Kolom 1 heeft lengte \(\sqrt{3^2+1^2}=\sqrt{10}\). Gram-Schmidt geeft</p>
-$$Q=\frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix},\qquad R=Q^TA=\begin{bmatrix}\sqrt{10}&4/\sqrt{10}\\0&\sqrt{10}/5\end{bmatrix},$$
-$$A_1=RQ=\begin{bmatrix}17/5&1/5\\1/5&3/5\end{bmatrix}.$$
-<p>Het subdiagonaalelement daalt van \(1\) naar \(1/5=0.2\), ongeveer de factor \(\lambda_2/\lambda_1=0.17\).</p>
-<h4>Met verschuiving \(\rho=1/2\)</h4>
-<p>Nu factoriseer je \(A-\tfrac12I=\begin{bmatrix}2.5&1\\1&0.5\end{bmatrix}=QR\) en bereken je \(RQ+\tfrac12I\):</p>
-$$A_1=\begin{bmatrix}99/29&1/29\\1/29&17/29\end{bmatrix}\approx\begin{bmatrix}3.4138&0.0345\\0.0345&0.5862\end{bmatrix}.$$
-<p>Het subdiagonaalelement daalt van \(1\) naar \(1/29\approx0.034\): zes keer beter dan zonder verschuiving, omdat \(\rho=0.5\) dicht bij \(0.5858\) ligt. De diagonaal zit al dicht bij de eigenwaarden. (Afhankelijk van de tekenconventie van de QR-factorisatie kan het teken van de buitendiagonaal verschillen.)</p>`));
-    add(root, B('stelling', ': de stelling van de impliciete Q (informeel)', tex`<p>Als \(Q^*AQ=H\) een Hessenberg-matrix is met alle subdiagonaalelementen verschillend van nul, dan liggen \(Q\) en \(H\) (op tekens van de kolommen na) volledig vast door de <b>eerste kolom</b> van \(Q\).</p>`, 'niet letterlijk in de cursus, maar het verklaart waarom de cursus zo werkt'));
-    add(root, tex`<div class="prose"><p><b>Waarom?</b> Lees \(AQ=QH\) kolom per kolom: \(Aq_j=h_{1j}q_1+\dots+h_{j+1,j}q_{j+1}\). Dat is precies de Arnoldi-recursie (9.8), en Arnoldi met startvector \(q_1\) bepaalt alle volgende \(q_j\) en \(h_{ij}\) eenduidig.</p>
-<p><b>Gevolg.</b> Om de QR-stap uit te voeren, volstaat het een orthogonale \(Q\) te vinden met (1) de juiste eerste kolom, evenredig met \(p(A^{(k-1)})e_1\), en (2) een Hessenberg-matrix \(Q^*A^{(k-1)}Q\) als resultaat. <em>Hoe</em> je die \(Q\) bouwt, maakt niet uit. Dat is precies wat de impliciete stap doet, zonder ooit \(\rho I\) af te trekken of (bij complexe verschuivingen) complex te rekenen.</p>
-<h2>De impliciete stap</h2></div>`);
-    add(root, tex`<div class="prose"><p>Gegeven: Hessenberg-matrix \(A^{(k-1)}\). Gevraagd: een gelijkvormige Hessenberg-matrix \(A^{(k)}\).</p><ol>
-<li><b>Verschuivingen</b> \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\) en \(p^{(k)}(z)=\prod(z-\rho_i^{(k)})\).</li>
-<li><b>De vector</b> \(x=\gamma\,p^{(k)}(A^{(k-1)})e_1\) met \(\|x\|_2=1\). Goedkoop: door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen niet nul \((\tilde x)\).</li>
-<li><b>Eerste Householder</b> \(Q_{1,\ell+1}\) met \(Q_{1,\ell+1}^*\tilde x=e_1\), ingebed in \(Q_1\). Bereken \(Q_1^*A^{(k-1)}Q_1\): dat verstoort de Hessenberg-vorm met een <b>uitstulping (bulge)</b>.</li>
-<li><b>Bulge chasing:</b> \(Q_2=Q_{2,\ell+2}Q_{3,\ell+3}\cdots Q_{m-1,m}\) (tweede index hoogstens \(m\)) herstelt kolom per kolom de Hessenberg-vorm. Elke reflectie duwt de bulge één plaats verder. \(Q_2\) raakt de eerste rij niet: \(Q_2e_1=e_1\).</li></ol></div>`);
-    const d = ui.demo(root, 'Voorbeeld 9.7', 'Bulge chasing');
-    ui.info(d, 'Rood: de bulge (niet-nul elementen onder de subdiagonaal). Blauw: elementen die in deze stap veranderd zijn. De eerste kolom van Q<sup>(1)</sup> is ±x. De tekens kunnen verschillen van de cursus door een andere tekenconventie bij de reflecties; de matrices zijn dezelfde op tekens van rijen en kolommen na.');
-    const c = add(d, '<div class="controls"></div>'), view = add(d, '<div></div>'), holder = add(d, '<div></div>');
-    let res, st;
-    const setup = (which) => {
-      const M = which === '99' ? A99 : H96, ell = which === '2' || which === '99' ? 2 : 1;
-      res = LA.implicitQRStep(M, 0, M.length - 1, ell);
-      if (st) st.remove();
-      st = ui.stepper(holder, res.frames.length, i => {
-        const f = res.frames[i], prev = res.frames[Math.max(0, i - 1)].H;
-        const cls = (r, cc, v) => {
-          if (r > cc + 1 && Math.abs(v) > 1e-12) return 'bulge';
-          if (i > 0 && Math.abs(v - prev[r][cc]) > 1e-10) return 'chg';
-          return '';
-        };
-        const shifts = res.shift.shifts.map(z => fmtC(z, 6)).join(' en ');
-        let note;
-        if (i === 0) note = `Start: Hessenberg-matrix A<sup>(0)</sup>. Verschuiving(en) uit het ${res.shift.ell}×${res.shift.ell} blok rechtsonder: ${shifts}. x = p(A)e₁ genormaliseerd heeft ${res.shift.ell + 1} niet-nul elementen.`;
-        else if (i === 1) note = `Na Q₁*A Q₁: de Hessenberg-vorm is verstoord. Rood = bulge (niet-nul onder de subdiagonaal).`;
-        else if (i < res.frames.length - 1) note = `Na ${f.note}: kolom ${f.col + 1} is hersteld, maar de bulge is één plaats naar rechtsonder geschoven.`;
-        else note = 'De bulge is onderaan uit de matrix geduwd: A<sup>(1)</sup> is weer Hessenberg en gelijkvormig met A<sup>(0)</sup>.';
-        view.innerHTML = `<p style="margin-top:0"><b>${note}</b></p>${ui.matrix(f.H, { d: 6, cls })}
-          ${i === 0 ? `<div style="margin-top:8px">${ui.matrix(res.x.map(v => [v]), { d: 6, label: 'x =' })}</div>` : ''}
-          ${i === res.frames.length - 1 ? `<div style="margin-top:8px">${ui.matrix(res.Qb, { d: 6, label: 'Q<sup>(1)</sup> =' })}</div>` : ''}`;
-      }, { speed: 1300 });
-    };
-    ui.select(c, 'Geval', [{ v: '1', t: 'Voorbeeld 9.7: H uit 9.6, ℓ = 1' }, { v: '2', t: 'H uit 9.6, ℓ = 2' }, { v: '99', t: 'Voorbeeld 9.9 (5×5), ℓ = 2' }], v => setup(v));
-    setup('1');
-    add(root, B('voorbeeld', ': een impliciete stap met de hand (3×3, ℓ = 1)', tex`<p>Neem de symmetrische tridiagonale (dus Hessenberg-)matrix en de verschuiving \(\rho=a_{33}=2\):</p>
-$$A=\begin{bmatrix}4&1&0\\1&3&1\\0&1&2\end{bmatrix}.$$
-<h4>1. De eerste kolom</h4>
-<p>\(x=(A-\rho I)e_1\) is de eerste kolom van \(A-2I\), dus \(x=[2\ \ 1\ \ 0]^T\). Enkel de eerste twee componenten zijn niet nul, dus de eerste reflectie werkt op rijen en kolommen 1–2.</p>
-<h4>2. Eerste reflectie en de uitstulping</h4>
-<p>Householder op \([2\ \ 1]^T\) (norm \(\sqrt5\)) geeft \(P_1=-\tfrac{1}{\sqrt5}\begin{bmatrix}2&1\\1&-2\end{bmatrix}\). Met \(Q_1=\operatorname{diag}(P_1,1)\):</p>
-$$Q_1^*AQ_1=\begin{bmatrix}4.6&-0.2&-0.4472\\-0.2&2.4&0.8944\\-0.4472&0.8944&2\end{bmatrix}.$$
-<p>Het element \((3,1)=-1/\sqrt5\approx-0.4472\) is de <b>uitstulping</b>: de matrix is geen Hessenberg-matrix meer.</p>
-<h4>3. De uitstulping wegjagen</h4>
-<p>Een tweede reflectie op rijen en kolommen 2–3 maakt \((3,1)\) nul. Ze gebruikt \([-0.2\ \ {-0.4472}]^T\), met norm \(\sqrt{6}/5\approx0.4899\):</p>
-$$A^{(1)}=\begin{bmatrix}4.6&0.4899&0\\0.4899&2.7333&0.7454\\0&0.7454&1.6667\end{bmatrix}.$$
-<p>Bij een \(3\times3\) matrix verdwijnt de uitstulping na één extra reflectie onderaan de matrix. Bij grotere \(m\) schuift ze telkens één plaats op.</p>
-<h4>4. Controle met de expliciete stap</h4>
-<p>Reken je \(A-2I=QR\) en \(RQ+2I\) uit, dan krijg je exact dezelfde matrix (op tekens na), zoals de stelling van de impliciete \(Q\) voorspelt: beide \(Q\)'s hebben eerste kolom \(\pm\tfrac{1}{\sqrt5}[2\ \ 1\ \ 0]^T\). Het spoor blijft \(9\).</p>
-<h4>5. Verder itereren</h4>
-<p>Neem telkens \(\rho=a_{33}\). Dan krijg je:</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>stap</th><th>|a₃₂|</th><th>a₃₃</th></tr></thead><tbody>
-<tr><td>0</td><td>1</td><td>2</td></tr>
-<tr><td>1</td><td>7.5·10⁻¹</td><td>1.6666666667</td></tr>
-<tr><td>2</td><td>2.7·10⁻¹</td><td>1.3116076971</td></tr>
-<tr><td>3</td><td>7.2·10⁻³</td><td>1.2679789831</td></tr>
-<tr><td>4</td><td>1.2·10⁻⁷</td><td>1.2679491924</td></tr>
-<tr><td>5</td><td>6·10⁻²²</td><td>1.2679491924</td></tr></tbody></table></div>
-<p>Zodra de verschuiving goed is, wordt \(|a_{32}|\) per stap ruwweg tot de derde macht verheven (symmetrisch: kubisch). De afgesplitste eigenwaarde is \(3-\sqrt3\approx1.2679491924\).</p>`));
-    add(root, B('samenvatting', ': één stap in drie eigenschappen', tex`$$\begin{aligned}A^{(k)}&=Q^{(k)*}A^{(k-1)}Q^{(k)},\\ Q^{(k)}&=Q_1Q_2\end{aligned} \tag{9.18}$$<ul>
-<li>\(A^{(k)}\) is gelijkvormig met \(A^{(k-1)}\): dezelfde eigenwaarden.</li><li>\(A^{(k)}\) is opnieuw Hessenberg.</li>
-<li>De eerste kolom van \(Q^{(k)}\) is \(Q_1(Q_2e_1)=Q_1e_1=x\), dus (op een schaalfactor na) \(p^{(k)}(A^{(k-1)})e_1\).</li></ul>
-<p>\(p^{(k)}(A^{(k-1)})\) zelf wordt nooit berekend, enkel de eerste kolom ervan. Daarom heet het algoritme <em>impliciet</em> verschoven.</p>`));
-    add(root, B('voorbeeld', ': Voorbeeld 9.7 uitgelegd', tex`<p>Start met \(A^{(0)}=H\) uit Voorbeeld 9.6, \(\ell=1\) en \(\rho=h_{44}=2.375984\) (het element rechtsonder).</p>
-<h4>1. De eerste kolom</h4>
-<p>Omdat \(H\) Hessenberg is, heeft \((H-\rho I)e_1\) maar twee niet-nul elementen: de eerste kolom van \(H\) met \(\rho\) afgetrokken van het diagonaalelement.</p>
-$$(H-\rho I)e_1=\begin{bmatrix}h_{11}-\rho\\h_{21}\\0\\0\end{bmatrix}=\begin{bmatrix}0.978830\\-7.225218\\0\\0\end{bmatrix},$$
-$$x=\frac{(H-\rho I)e_1}{\|(H-\rho I)e_1\|_2}=\begin{bmatrix}0.134248\\-0.990948\\0\\0\end{bmatrix}.$$
-<h4>2. Eerste reflectie en de bulge</h4>
-<p>\(Q_1\) werkt enkel op rij en kolom 1 en 2, en heeft \(x\) als eerste kolom. In \(Q_1^TA^{(0)}Q_1\) verschijnt op positie \((3,1)\) een element met grootte \(1.162\): de bulge (het teken hangt af van de tekenconventie). De rechtse vermenigvuldiging mengt kolom 1 en 2, en kolom 2 had wél een element in rij 3.</p>
-<h4>3. Jagen</h4>
-<p>\(Q_{2,3}\) maakt \((3,1)\) nul, maar de rechtse vermenigvuldiging vult \((4,2)\) met een element van grootte \(0.112\): de bulge is één plaats opgeschoven. \(Q_{3,4}\) maakt \((4,2)\) nul, en nu valt de bulge onderaan uit de matrix. Resultaat:</p>
-$$A^{(1)}=\begin{bmatrix}3.570562&1.856928&3.475144&9.117955\\1.922590&2.660293&-2.508172&-0.519385\\0&-0.112785&2.430241&0.143359\\0&0&0.318757&2.338905\end{bmatrix}.$$
-<h4>Controle met de expliciete stap</h4>
-<p>Bereken je \(H-\rho I=QR\) en \(RQ+\rho I\) rechtstreeks, dan vind je dezelfde matrix, op het teken van enkele buitendiagonaalelementen na (andere tekenkeuze voor de kolommen van \(Q\)). Dat is de stelling van de impliciete \(Q\) aan het werk.</p>
-<h4>Rekenkost</h4>
-<p>Elke reflectie werkt op \(\ell+1\) rijen en kolommen, dus \(\mathcal{O}(\ell m)\) werk, en er zijn ongeveer \(m\) reflecties: \(\sim6(\ell+1)m^2\) per iteratie, tegenover \(\mathcal{O}(m^3)\) voor een volle QR-factorisatie.</p>`));
-    ui.quiz(root, { q: 'Hoeveel elementen van \\(x=p(A)e_1\\) zijn niet nul als \\(A\\) Hessenberg is en \\(\\ell=2\\)?',
-      opts: ['2', '3', 'alle \\(m\\)'], correct: 1,
-      why: 'Elke vermenigvuldiging met een Hessenberg-matrix schuift de niet-nul elementen één plaats naar beneden: \\(e_1\\to\\) 2 elementen \\(\\to\\) 3 elementen. In het algemeen \\(\\ell+1\\).' });
+    add(
+      root,
+      tex`<div class="prose"><h2>De eerste reflectie</h2>
+<p>Gegeven een Hessenberg-matrix \(A^{(k-1)}\), berekenen we een nieuwe Hessenberg-matrix \(A^{(k)}\). We veronderstellen dat \(m\gt\ell\). Kies \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), en definieer \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Bereken eerst</p>
+$$x=\gamma\,\big(A^{(k-1)}-\rho_1^{(k)}I\big)\big(A^{(k-1)}-\rho_2^{(k)}I\big)\cdots\big(A^{(k-1)}-\rho_\ell^{(k)}I\big)\,e_1 ,$$
+<p>met \(e_1\) de eerste eenheidsvector en \(\gamma\gt0\) een schaalfactor zodat \(\|x\|_2=1\). Door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Die vormen een vector \(\tilde x\in\mathbb C^{\ell+1}\). Bepaal een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) zodat \(Q_{1,\ell+1}^*\tilde x=e_1\), en stel</p>
+$$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}.$$
+<p>Bereken dan de matrix \(Q_1^*A^{(k-1)}Q_1\), die gelijkvormig is met \(A^{(k-1)}\). De matrix \(Q_1^*\) combineert de eerste \(\ell+1\) rijen, en \(Q_1\) de eerste \(\ell+1\) kolommen. Voor \(m\gt\ell+1\) zijn daardoor in het algemeen alle elementen van het blok met de eerste \(\ell+2\) rijen en kolommen verschillend van nul. Dat verstoort de Hessenberg-structuur.</p>
+<h2>De uitstulping wegwerken</h2>
+<p>Een tweede unitaire transformatie \(Q_2\) herstelt de Hessenberg-structuur, zodat</p>
+$$A^{(k)}=Q_2^*Q_1^*A^{(k-1)}Q_1Q_2 .$$
+<p>Je kan \(Q_2\) kiezen als een reeks Householder-transformaties.</p>
+$$Q_2=Q_{2,\ell+2}\,Q_{3,\ell+3}\,Q_{4,\ell+4}\cdots Q_{m-1,m}$$
+<p>Daarbij lees je elke tweede index als het minimum van die index en \(m\). De transformatie \(Q_{2,\ell+2}\) maakt nullen in de eerste kolom, \(Q_{3,\ell+3}\) in de tweede kolom, enzovoort. Omdat \(Q_2\) de eerste rij niet aanraakt, is \(Q_2e_1=e_1\).</p>
+<h2>De eerste kolom van \(Q^{(k)}\)</h2>
+<p>Stel \(Q^{(k)}=Q_1Q_2\). Dan is</p>
+$$\begin{aligned}Q^{(k)}e_1=Q_1(Q_2e_1)=Q_1e_1&=\begin{bmatrix}Q_{1,\ell+1}e_1\\0\\\vdots\\0\end{bmatrix}=\begin{bmatrix}\tilde x\\0\\\vdots\\0\end{bmatrix}\\&=x=\gamma\,p^{(k)}(A^{(k-1)})\,e_1 .\end{aligned}$$
+<p>De eerste kolom van \(Q^{(k)}\) is dus, op de schaalfactor na, gelijk aan \(p^{(k)}(A^{(k-1)})e_1\).</p>
+<h2>Samengevat</h2>
+<p>We hebben de Hessenberg-matrix \(A^{(k-1)}\) omgevormd tot</p>
+$$A^{(k)}={Q^{(k)}}^*A^{(k-1)}Q^{(k)} . \tag{9.18}$$
+<p>Die matrix is gelijkvormig met \(A^{(k-1)}\) en heeft dus dezelfde eigenwaarden. Ze is ook een Hessenberg-matrix. En de eerste kolom van \(Q^{(k)}\) is gelijk aan \(p^{(k)}(A^{(k-1)})e_1\).</p>
+<h2>Voorbeeld 9.7</h2>
+<p>We gaan verder met Voorbeeld 9.6. Stel \(A^{(0)}=H\), en kies \(\ell=1\) met als verschuiving het element rechtsonder, \(H_{44}\).</p>
+$$p^{(1)}(z)=z-H_{44}=z-2.375984$$
+<p>Dan is \(x\) de genormaliseerde eerste kolom van \(H-2.375984\,I\). Na de eerste reflectie zie je een element verschijnen op positie \((3,1)\), onder de subdiagonaal.</p>
+$$x=\begin{bmatrix}0.134248\\-0.990948\\0\\0\end{bmatrix},$$
+$$Q_1^TA^{(0)}Q_1=\begin{bmatrix}3.570562&-7.195990&-6.413080&-2.398342\\-1.531702&2.168478&-0.635257&-1.741772\\1.162000&0.157421&2.884976&1.726883\\0&0&0.185358&2.375984\end{bmatrix}$$
+<p>De Hessenberg-structuur is verloren. Een Householder-transformatie maakt opnieuw een nul in de eerste kolom.</p>
+$$Q_{2,3}^TQ_1^TA^{(0)}Q_1Q_{2,3}=\begin{bmatrix}3.570562&1.856928&-9.458419&-2.398342\\1.922591&2.660293&0.805711&2.431362\\0&0.013032&2.393162&0.323070\\0&0.112029&0.147672&2.375984\end{bmatrix}$$
+<p>Daardoor ben je wel een nul in de tweede kolom kwijt, op positie \((4,2)\). De uitstulping, of <b>bulge</b>, is dus een plaats opgeschoven langs de diagonaal. Een tweede Householder-transformatie werkt ze weg. Met \(Q_2=Q_{2,3}Q_{3,4}\) is dan \(A^{(1)}=Q_2^TQ_1^TA^{(0)}Q_1Q_2\).</p>
+$$A^{(1)}=\begin{bmatrix}3.570562&1.856928&3.475144&9.117955\\1.922590&2.660293&-2.508172&-0.519385\\0&-0.112785&2.430241&0.143359\\0&0&0.318757&2.338905\end{bmatrix}$$
+<p>De totale transformatie is</p>
+$$Q^{(1)}=Q_1Q_2=\begin{bmatrix}0.134248&0.789475&0.069202&0.594910\\-0.990948&0.106953&0.009375&0.080595\\0&0.604393&-0.092052&-0.791351\\0&0&-0.993302&0.115544\end{bmatrix},$$
+<p>en haar eerste kolom is inderdaad \(x\).</p></div>`,
+    );
+    ui.quiz(root, {
+      q: "Waarom zijn bij \\(\\ell=1\\) enkel de eerste twee elementen van \\(x=\\gamma(A^{(k-1)}-\\rho I)e_1\\) verschillend van nul?",
+      opts: [
+        "Omdat \\(\\rho\\) een eigenwaarde is",
+        "Omdat de eerste kolom van een Hessenberg-matrix enkel elementen heeft op de eerste twee rijen",
+        "Omdat \\(x\\) genormaliseerd is",
+      ],
+      correct: 1,
+      why: "\\((A-\\rho I)e_1\\) is de eerste kolom van \\(A-\\rho I\\). Bij een Hessenberg-matrix staan daar nullen vanaf de derde rij. Elke extra factor schuift dat één rij op, zodat er \\(\\ell+1\\) elementen overblijven.",
+    });
   },
 });
