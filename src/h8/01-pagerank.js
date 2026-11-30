@@ -119,50 +119,6 @@ const prFigX = (pos, E, virt, tele, fill, leg = "") => {
 const prStep = (Ah, p) =>
   p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
-/* staven per pagina voor enkele iteraties Π_k (lichter = vroeger) */
-function prConv(G, alpha, ks) {
-  const Ah = googleMatrix(G.n, G.E, alpha);
-  let p = new Array(G.n).fill(1 / G.n);
-  const hist = [p];
-  for (let i = 0; i < Math.max(...ks); i++) {
-    p = prStep(Ah, p);
-    hist.push(p);
-  }
-  const W = 640,
-    H = 220,
-    mb = 22,
-    mt = 22,
-    gw = (W - 20) / G.n,
-    bw = Math.min(22, (gw - 14) / ks.length),
-    mx = Math.max(...ks.map((k) => Math.max(...hist[k])));
-  const op = ks.map((_, i) => (0.25 + (0.75 * i) / (ks.length - 1)).toFixed(2));
-  let s = `<figure class="pr-conv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="scores per pagina na enkele stappen">`;
-  s += `<line x1="10" x2="${W - 10}" y1="${H - mb}" y2="${H - mb}" style="stroke:var(--line)"/>`;
-  for (let j = 0; j < G.n; j++) {
-    const x0 = 10 + j * gw + (gw - bw * ks.length) / 2;
-    ks.forEach((k, i) => {
-      const v = hist[k][j],
-        h = ((H - mb - mt) * v) / mx,
-        x = x0 + i * bw;
-      s += `<rect x="${(x + 1).toFixed(1)}" y="${(H - mb - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:var(--accent);opacity:${op[i]}"/>`;
-    });
-    const top = Math.max(...ks.map((k) => hist[k][j])),
-      last = hist[ks[ks.length - 1]][j];
-    s += `<text x="${(10 + j * gw + gw / 2).toFixed(1)}" y="${(H - mb - ((H - mb - mt) * top) / mx - 5).toFixed(1)}" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--accent)">${last.toFixed(3)}</text>`;
-    s += `<text x="${(10 + j * gw + gw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--muted)">pagina ${j + 1}</text>`;
-  }
-  s +=
-    '</svg><figcaption class="pr-leg pr-legs">' +
-    ks
-      .map(
-        (k, i) =>
-          `<b class="pr-li"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--accent);opacity:${op[i]}"/></svg>\\(\\Pi_{${k}}\\)</b>`,
-      )
-      .join("") +
-    "</figcaption></figure>";
-  return s;
-}
-
 lessons.push({
   id: "h8-pagerank",
   title: "PageRank",
@@ -474,16 +430,7 @@ $$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0&0\\1&0&0&0\\
       tex`<div class="prose"><h2>De scores berekenen</h2>
 <p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
 $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
-<h3>Waarom bestaat er een oplossing?</h3>
-<p>Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\). Dus is \(1\) een eigenwaarde van \(\hat A\). Maar (8.4) gaat over \(\hat A^T\). De brug is dat een matrix en haar getransponeerde dezelfde karakteristieke veelterm hebben, omdat de determinant niet verandert bij transponeren.</p>
-$$\det(\hat A^T-\lambda I)=\det\big((\hat A-\lambda I)^T\big)=\det(\hat A-\lambda I).$$
-<p>Dus is \(1\) ook een eigenwaarde van \(\hat A^T\), met dezelfde multipliciteit, en volgens de stelling is ze enkelvoudig en dominant. De oplossing van (8.4) is daarom uniek op een schaalfactor na, en je kiest ze met \(\Pi\ge0\) en som 1.</p>
-<h3>De methode van de machten</h3>
-<p>Omdat \(1\) de dominante eigenwaarde is, vind je \(\Pi\) met de <b>methode van de machten</b> uit §9.1.1. Start met de uniforme verdeling en vermenigvuldig telkens met \(\hat A^T\).</p>
-$$\Pi_0=\tfrac1N\mathbf 1,\qquad\Pi_{k+1}=\hat A^T\Pi_k.$$
-<p>Normaliseren is niet nodig, want \(\hat A^T\) behoudt de som, zodat elke \(\Pi_k\) een kansverdeling blijft. Voor Voorbeeld 8.1 met \(\alpha=0.1\) zie je de scores na enkele stappen al op hun plaats vallen.</p>
-${prConv(PR_GRAPHS.vb81, 0.1, [0, 1, 3, 40])}
-<p>De pagina's 4, 5 en 6 groeien, want wie in die groep belandt, raakt er enkel uit door te teleporteren. De pagina's 1, 2 en 3 krimpen tot een kleine rest.</p>
+<p>Waarom heeft (8.4) een oplossing? Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\) en is 1 een eigenwaarde van \(\hat A\). Een matrix en haar getransponeerde hebben altijd dezelfde eigenwaarden, dus is 1 ook een eigenwaarde van \(\hat A^T\). Volgens de stelling is ze enkelvoudig, zodat er precies één oplossing \(\Pi\ge0\) met som 1 is. Die bereken je met de methode van de machten.</p>
 <h3>Van scores naar zoekresultaat</h3>
 <p>De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf. Zoek je in Voorbeeld 8.1 op twee termen, met term 1 op de pagina's 1, 4 en 6 en term 2 op de pagina's 1 en 3, dan zijn de pagina's 1, 3, 4 en 6 relevant. De zoekmachine toont ze volgens \(\Pi\), dus eerst pagina 4, dan 6, 3 en 1.</p></div>`,
     );
