@@ -89,14 +89,13 @@ $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
       const fig2 = drawGraph({ pos: P, edges: [...tele, ...G.E, ...virt], directed: true, w: 240, h: 190, r: () => 14,
         noArrow: (i, j) => tele.some(([a, b]) => a === i && b === j),
         edgeStyle: (i, j) => (tele.some(([a, b]) => a === i && b === j) ? DOT : 'stroke:var(--muted);stroke-width:1.4'), aria: 'webgraaf met teleportatie' });
-      add(root, B('voorbeeld', ' 8.1: de twee aanpassingen', tex`<p><b>Gegeven.</b> \(A\) uit (8.1), \(N=6\), \(\alpha=0.1\).</p>
-<h4>1. Dangling node</h4>
+      add(root, tex`<div class="prose"><p>Zo ziet dat eruit voor Voorbeeld 8.1. De eerste aanpassing geeft pagina 2 virtuele links naar alle zes pagina's, zodat rij 2 van \(\tilde A\) overal \(\tfrac16\) bevat:</p>
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig1}${prLegs(prLegL(DASH, 'virtuele link'))}</figure><div class="pr-txt pr-mid">
 $$\tilde A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\\frac16&\frac16&\frac16&\frac16&\frac16&\frac16\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}$$</div></div>
-<h4>2. Teleportatie</h4>
+<p>Neem nu \(\alpha=0.1\). Elk element van \(\tilde A\) wordt dan \(0.9\) keer zichzelf plus \(\tfrac{0.1}6=\tfrac1{60}\): een \(\tfrac12\) wordt \(\tfrac{28}{60}\) en een nul wordt \(\tfrac1{60}\). In de graaf is nu elk paar pagina's verbonden, de oranje paren enkel via teleportatie:</p>
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, 'enkel via teleportatie'))}</figure><div class="pr-txt pr-mid">
 $$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatrix}1&28&28&1&1&1\\10&10&10&10&10&10\\19&19&1&1&19&1\\1&1&1&1&28&28\\1&1&1&28&1&28\\1&1&1&55&1&1\end{bmatrix}$$</div></div>
-<p><b>Besluit.</b> Alle elementen van \(\hat A\) zijn positief: elke pagina bereikt elke andere in één klik, dus \(\hat A\) is irreduceerbaar. De scores volgen in Voorbeeld 8.2.</p>`));
+<p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik: \(\hat A\) is irreduceerbaar.</p></div>`);
     }
     add(root, tex`<div class="prose">
 <p>Kijk nog eens naar de drie webben hierboven. Bij de pagina zonder links wordt rij 2 van \(\tilde A\) gelijk aan \((\tfrac12,\tfrac12)\), en dan is \(\Pi=(\tfrac13,\tfrac23)\) de unieke oplossing met som 1. Bij de gesloten groep en bij de twee losse groepen zorgt teleportatie ervoor dat de surfer overal kan komen. Pagina 1 krijgt dan een kleine maar positieve score (precies \(\alpha/3\), want enkel teleportatie brengt de surfer daar), en de twee losse paren krijgen elk precies de helft, zodat \(\Pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)\). Dat dit altijd lukt, zegt de volgende stelling.</p></div>`);
@@ -122,7 +121,7 @@ $$\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1,$$
 <h4>4. Rechts of links?</h4>
 <p>\(\hat A\mathbf 1=(\tfrac14+\tfrac34,\ \tfrac12+\tfrac12)^T=\mathbf 1\): elke rij-stochastische matrix heeft de <b>rechter</b>-eigenvector \(\mathbf 1\) bij \(\lambda=1\). Die zegt niets. De scores zitten in de eigenvector van \(\hat A^T\), de <b>linker</b>-eigenvector van \(\hat A\).</p>
 <p><b>Besluit.</b> Pagina 2 krijgt de enige echte link en de hoogste score.</p>`));
-    add(root, B('voorbeeld', ' 8.2: de zes pagina\'s', tex`<p><b>Gegeven.</b> \(\hat A\) uit Voorbeeld 8.1 hierboven (\(\alpha=0.1\)).</p>
+    add(root, B('voorbeeld', ' 8.2: de zes pagina\'s', tex`<p><b>Gegeven.</b> \(\hat A\) van Voorbeeld 8.1, zoals hierboven opgebouwd (\(\alpha=0.1\)).</p>
 <h4>1. PageRank-vector</h4>
 <p>De eigenvector van \(\hat A^T\) bij eigenwaarde 1, met som 1:</p>
 $$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
