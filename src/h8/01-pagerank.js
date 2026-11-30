@@ -162,54 +162,6 @@ function prConv(G, alpha, ks) {
     "</figcaption></figure>";
   return s;
 }
-/* fout ‖Πₖ − Π‖₁ op log-schaal, met |λ₂|ᵏ en (1 − α)ᵏ */
-function prErr(G, alpha, l2) {
-  const Ah = googleMatrix(G.n, G.E, alpha);
-  let pi = new Array(G.n).fill(1 / G.n);
-  for (let i = 0; i < 600; i++) pi = prStep(Ah, pi);
-  let p = new Array(G.n).fill(1 / G.n);
-  const err = [];
-  for (let k = 0; k <= 40; k++) {
-    err.push([
-      k,
-      Math.max(
-        p.reduce((s, v, j) => s + Math.abs(v - pi[j]), 0),
-        1e-16,
-      ),
-    ]);
-    p = prStep(Ah, p);
-  }
-  const e0 = err[0][1];
-  return ui.plot({
-    x: [0, 40],
-    y: [1e-10, 2],
-    ylog: true,
-    xlabel: "k",
-    ylabel: "‖Πₖ − Π‖₁",
-    height: 200,
-    series: [
-      {
-        pts: err.map(([k]) => [k, e0 * (1 - alpha) ** k]),
-        color: "var(--hot)",
-        dash: "4 3",
-        label: `(1 − α)ᵏ = 0.9ᵏ`,
-      },
-      {
-        pts: err.map(([k]) => [k, e0 * l2 ** k]),
-        color: "var(--ok)",
-        dash: "6 4",
-        label: `|λ₂|ᵏ = ${l2}ᵏ`,
-      },
-      {
-        pts: err,
-        color: "var(--accent)",
-        marker: true,
-        r: 2.5,
-        label: "fout ‖Πₖ − Π‖₁",
-      },
-    ],
-  });
-}
 
 lessons.push({
   id: "h8-pagerank",
@@ -526,44 +478,12 @@ $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
 <p>Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\). Dus is \(1\) een eigenwaarde van \(\hat A\). Maar (8.4) gaat over \(\hat A^T\). De brug is dat een matrix en haar getransponeerde dezelfde karakteristieke veelterm hebben, omdat de determinant niet verandert bij transponeren.</p>
 $$\det(\hat A^T-\lambda I)=\det\big((\hat A-\lambda I)^T\big)=\det(\hat A-\lambda I).$$
 <p>Dus is \(1\) ook een eigenwaarde van \(\hat A^T\), met dezelfde multipliciteit, en volgens de stelling is ze enkelvoudig en dominant. De oplossing van (8.4) is daarom uniek op een schaalfactor na, en je kiest ze met \(\Pi\ge0\) en som 1.</p>
-<h3>Waarom \(\hat A^T\) en niet \(\hat A\)?</h3>
-<p>De eigenwaarden zijn gelijk, de eigen<i>vectoren</i> niet. Neem één link \(1\to2\), met \(N=2\) en \(\alpha=\tfrac12\). Rij 2 wordt eerst \((\tfrac12,\tfrac12)\), en na teleportatie heeft \(\hat A\) de rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Beide eigenvectoren bij \(\lambda=1\) zijn eenvoudig na te gaan.</p>
-<div class="pr-case pr-plain pr-big">${prFigX(
-        [
-          [0.1, 0.5],
-          [0.9, 0.5],
-        ],
-        [[0, 1]],
-        [[1, 0]],
-        [],
-        () => "var(--accent)",
-        prLegs(prLegL(PR_DASH, "virtuele link")),
-      )}<div class="pr-txt pr-mid">
-$$\begin{aligned}\hat A\,\mathbf 1&=\begin{bmatrix}\frac14&\frac34\\\frac12&\frac12\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}\\\hat A^T\Pi&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac25\\\frac35\end{bmatrix}=\begin{bmatrix}\frac25\\\frac35\end{bmatrix}\end{aligned}$$</div></div>
-<p>De vector \(\mathbf 1\) van \(\hat A\) vind je bij elk web terug en zegt dus niets. De vector van \(\hat A^T\) bevat de scores, en pagina 2 krijgt de enige echte link en ook de hoogste score.</p>
 <h3>De methode van de machten</h3>
 <p>Omdat \(1\) de dominante eigenwaarde is, vind je \(\Pi\) met de <b>methode van de machten</b> uit §9.1.1. Start met de uniforme verdeling en vermenigvuldig telkens met \(\hat A^T\).</p>
 $$\Pi_0=\tfrac1N\mathbf 1,\qquad\Pi_{k+1}=\hat A^T\Pi_k.$$
 <p>Normaliseren is niet nodig, want \(\hat A^T\) behoudt de som, zodat elke \(\Pi_k\) een kansverdeling blijft. Voor Voorbeeld 8.1 met \(\alpha=0.1\) zie je de scores na enkele stappen al op hun plaats vallen.</p>
 ${prConv(PR_GRAPHS.vb81, 0.1, [0, 1, 3, 40])}
 <p>De pagina's 4, 5 en 6 groeien, want wie in die groep belandt, raakt er enkel uit door te teleporteren. De pagina's 1, 2 en 3 krimpen tot een kleine rest.</p>
-<h3>Zonder de volle matrix</h3>
-<p>Met miljarden pagina's noemt men (8.4) wel "het grootste eigenwaardeprobleem ter wereld". De volle matrix \(\hat A\) vorm je dan nooit, want die heeft geen enkele nul. Splits \(\tilde A\) in de echte links en de nulrijen, en noem \(\mathbf d\) de vector met een 1 op elke pagina zonder links. Omdat \(\mathbf 1^T\Pi_k=1\), is</p>
-$$\Pi_{k+1}=\underbrace{(1-\alpha)A^T\Pi_k}_{\text{echte links}}+\underbrace{\frac{1-\alpha}N(\mathbf d^T\Pi_k)\,\mathbf 1}_{\text{dangling nodes}}+\underbrace{\frac\alpha N\mathbf 1}_{\text{teleportatie}}.$$
-<p>Enkel de eerste term is een matrix-vectorproduct, met de ijle linkmatrix \(A\). De andere twee tellen bij elke pagina hetzelfde getal op. Voor de eerste stap van Voorbeeld 8.1 bevat \(A^T\Pi_0=\tfrac16A^T\mathbf 1\) de kolomsommen van \(A\), en is \(\mathbf d^T\Pi_0=\Pi_{0,2}=\tfrac16\).</p>
-$$\begin{aligned}\Pi_1&=\frac{0.9}6\begin{bmatrix}\tfrac13\\\tfrac56\\\tfrac12\\\tfrac32\\\tfrac56\\1\end{bmatrix}+\frac{0.9}6\cdot\frac16\,\mathbf 1+\frac{0.1}6\,\mathbf 1\\&=\begin{bmatrix}0.050\\0.125\\0.075\\0.225\\0.125\\0.150\end{bmatrix}+0.042\,\mathbf 1=\begin{bmatrix}0.092\\0.167\\0.117\\0.267\\0.167\\0.192\end{bmatrix}.\end{aligned}$$
-<p>Een stap kost dus ongeveer evenveel als het aantal links, hoe groot het web ook is.</p>
-<h3>Hoe snel?</h3>
-<p>De fout krimpt per stap met de factor \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). In Voorbeeld 8.1 is \(|\lambda_2|\approx0.61\), ruim onder de grens \(0.9\).</p>
-${prErr(PR_GRAPHS.vb81, 0.1, 0.61)}
-<p>Een grotere \(\alpha\) convergeert sneller, maar maakt de scores ook gelijker. De tabel hieronder toont dat voor Voorbeeld 8.1, met een fout van \(10^{-8}\) als stopcriterium.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(\alpha\)</th><th>\(|\lambda_2|\)</th><th>stappen</th><th>\(\Pi_4\) (hoogste)</th><th>\(\Pi_1\) (laagste)</th></tr></thead><tbody>
-<tr><td>0.05</td><td>0.64</td><td>42</td><td>0.406</td><td>0.020</td></tr>
-<tr><td>0.15</td><td>0.58</td><td>33</td><td>0.349</td><td>0.052</td></tr>
-<tr><td>0.5</td><td>0.34</td><td>16</td><td>0.239</td><td>0.116</td></tr>
-<tr><td>0.85</td><td>0.10</td><td>7</td><td>0.184</td><td>0.154</td></tr>
-</tbody></table></div>
-<p>De volgorde blijft hier telkens 4, 6, 5, 2, 3, 1, maar het verschil tussen de pagina's smelt weg. In het uiterste geval \(\alpha=1\) is \(\Pi=\mathbf 1/N\) en speelt de linkstructuur geen rol meer. Google gebruikte oorspronkelijk \(\alpha=0.15\).</p>
 <h3>Van scores naar zoekresultaat</h3>
 <p>De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf. Zoek je in Voorbeeld 8.1 op twee termen, met term 1 op de pagina's 1, 4 en 6 en term 2 op de pagina's 1 en 3, dan zijn de pagina's 1, 3, 4 en 6 relevant. De zoekmachine toont ze volgens \(\Pi\), dus eerst pagina 4, dan 6, 3 en 1.</p></div>`,
     );
@@ -726,9 +646,9 @@ $$\begin{aligned}\hat A^T\Pi=\Pi&\iff\frac1{15}\begin{bmatrix}1&7&5\\13&1&5\\1&7
     },
     {
       t: "reken",
-      q: tex`<p>Neem het 2×2-web uit "Waarom \(\hat A^T\) en niet \(\hat A\)?", met rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Doe twee stappen van de methode van de machten vanaf \(\Pi_0=(\tfrac12,\tfrac12)\). Met welke factor krimpt de fout?</p>`,
+      q: tex`<p>Neem één link \(1\to2\), met \(N=2\) en \(\alpha=\tfrac12\). Na beide aanpassingen heeft \(\hat A\) de rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Doe twee stappen van de methode van de machten vanaf \(\Pi_0=(\tfrac12,\tfrac12)\). Met welke factor krimpt de fout?</p>`,
       a: tex`$$\begin{aligned}\Pi_1&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac12\\\frac12\end{bmatrix}=\begin{bmatrix}\frac38\\\frac58\end{bmatrix},\\\Pi_2&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac38\\\frac58\end{bmatrix}=\begin{bmatrix}\frac{13}{32}\\\frac{19}{32}\end{bmatrix}.\end{aligned}$$
-<p>Vergelijk de eerste component met \(\Pi_1^\ast=\tfrac25\). De fouten zijn \(\tfrac1{10}\), \(-\tfrac1{40}\) en \(\tfrac1{160}\). Elke stap vermenigvuldigt de fout met \(-\tfrac14\), precies de tweede eigenwaarde \(\lambda_2\). Dat is ruim onder de grens \(1-\alpha=\tfrac12\).</p>`,
+<p>Vergelijk de eerste component met \(\Pi_1^\ast=\tfrac25\). De fouten zijn \(\tfrac1{10}\), \(-\tfrac1{40}\) en \(\tfrac1{160}\). Elke stap vermenigvuldigt de fout met \(-\tfrac14\), precies de tweede eigenwaarde \(\lambda_2\).</p>`,
     },
     {
       t: "begrip",
@@ -737,13 +657,13 @@ $$\begin{aligned}\hat A^T\Pi=\Pi&\iff\frac1{15}\begin{bmatrix}1&7&5\\13&1&5\\1&7
     },
     {
       t: "begrip",
-      q: tex`<p>Wat gebeurt er met de scores en met de convergentie als \(\alpha\to1\)? En als \(\alpha\to0\)?</p>`,
-      a: tex`<ul><li>Bij \(\alpha=1\) is \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\), dus \(\Pi=\mathbf 1/N\) voor elk web. De links tellen niet meer mee, en de methode van de machten convergeert in één stap (\(\lambda_2=0\)).</li><li>Als \(\alpha\to0\), volgen de scores enkel de links, maar de grens \(|\lambda_2|\le1-\alpha\) nadert 1 en de convergentie wordt traag. In Voorbeeld 8.1 zakken de scores van de pagina's 1, 2 en 3 dan naar 0.</li></ul>`,
+      q: tex`<p>Wat gebeurt er met de scores als \(\alpha\to1\)? En als \(\alpha\to0\)?</p>`,
+      a: tex`<ul><li>Bij \(\alpha=1\) is \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\), dus \(\Pi=\mathbf 1/N\) voor elk web. De links tellen niet meer mee.</li><li>Als \(\alpha\to0\), volgen de scores enkel de links. In Voorbeeld 8.1 zakken de scores van de pagina's 1, 2 en 3 dan naar 0.</li></ul>`,
     },
     {
       t: "examen",
       q: tex`<p>Beschrijf het PageRank-algoritme. Bespreek de matrix, de twee aanpassingen en hun reden, het eigenwaardeprobleem en hoe je het oplost.</p>`,
-      a: tex`<ol><li><b>Matrix.</b> \(A_{ij}=1/N_i\) bij een link \(i\to j\). De principes (8.2) geven \(A^T\Pi\approx\Pi\).</li><li><b>Dangling nodes.</b> Vervang nulrijen door \(\tfrac1N\mathbf 1^T\). Dan is \(\tilde A\) rij-stochastisch.</li><li><b>Teleportatie.</b> \(\hat A=(1-\alpha)\tilde A+\tfrac\alpha N\mathbf 1\mathbf 1^T\) is irreduceerbaar.</li><li><b>Eigenwaardeprobleem.</b> Volgens Stelling 8.1.1 is 1 dominant en enkelvoudig, met een eigenvector \(\ge0\) van \(\hat A^T\). Los \(\hat A^T\Pi=\Pi\) (8.4) op.</li><li><b>Oplossen.</b> Gebruik de methode van de machten zonder \(\hat A\) te vormen, met \(\Pi_{k+1}=(1-\alpha)A^T\Pi_k\) \(+\tfrac{1-\alpha}N(\mathbf d^T\Pi_k)\mathbf 1+\tfrac\alpha N\mathbf 1\). Ze convergeert met factor \(|\lambda_2|\le1-\alpha\).</li></ol>`,
+      a: tex`<ol><li><b>Matrix.</b> \(A_{ij}=1/N_i\) bij een link \(i\to j\). De principes (8.2) geven \(A^T\Pi\approx\Pi\).</li><li><b>Dangling nodes.</b> Vervang nulrijen door \(\tfrac1N\mathbf 1^T\). Dan is \(\tilde A\) rij-stochastisch.</li><li><b>Teleportatie.</b> \(\hat A=(1-\alpha)\tilde A+\tfrac\alpha N\mathbf 1\mathbf 1^T\) is irreduceerbaar.</li><li><b>Eigenwaardeprobleem.</b> Volgens Stelling 8.1.1 is 1 dominant en enkelvoudig, met een eigenvector \(\ge0\) van \(\hat A^T\). Los \(\hat A^T\Pi=\Pi\) (8.4) op.</li><li><b>Oplossen.</b> \(\Pi\) is de dominante eigenvector van \(\hat A^T\), dus gebruik (varianten van) de methode van de machten.</li></ol>`,
     },
   ],
 });
