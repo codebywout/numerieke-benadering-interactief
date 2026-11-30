@@ -29,8 +29,19 @@ $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\tex
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf van Voorbeeld 8.1' })}</figure><div class="pr-txt pr-mid">
 $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$</div></div>
 <p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
-    add(root, B('voorbeeld', ': een Markov-matrix op drie pagina\'s', tex`<div class="pr-case pr-plain"><figure class="pr-fig">${drawGraph({ pos: [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], edges: [[0, 1], [1, 0], [1, 2], [2, 0]], directed: true, w: 200, h: 130, r: () => 14, aria: 'webgraaf met drie pagina\'s' })}</figure><div class="pr-txt pr-mid">
-$$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}$$</div></div>`));
+    {
+      const mk = (lbl, pos, E, M, fill) => `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => 'var(--accent)'), aria: 'webgraaf' })}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
+      add(root, B('voorbeeld', ': van graaf naar Markov-matrix', [
+        mk('a. Drie pagina\'s', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2], [2, 0]],
+          tex`\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}`),
+        mk('b. Een kring', [[0.1, 0.12], [0.9, 0.12], [0.9, 0.88], [0.1, 0.88]], [[0, 1], [1, 2], [2, 3], [3, 0]],
+          tex`\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\\1&0&0&0\end{bmatrix}`),
+        mk('c. Een ster', [[0.85, 0.5], [0.1, 0.02], [0.1, 0.5], [0.1, 0.98]], [[0, 1], [0, 2], [0, 3], [1, 0], [2, 0], [3, 0]],
+          tex`\begin{bmatrix}0&\frac13&\frac13&\frac13\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}`),
+        mk('d. Met een pagina zonder links', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [0, 2], [1, 2]],
+          tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`, i => (i === 2 ? 'var(--hot)' : 'var(--accent)')),
+      ].join('')));
+    }
 
     add(root, tex`<div class="prose"><h2>De scores</h2>
 <p>Welke score \(r(P_i)\ge0\) moet elke pagina nu krijgen? Het idee is dat een link werkt als een stem. Een pagina is belangrijk als veel andere pagina's naar haar verwijzen, maar niet elke stem weegt even zwaar. Een link vanaf een pagina die zelf een hoge score heeft, telt meer. En omdat een pagina haar stem verdeelt over al haar links, is een link vanaf een pagina met weinig uitgaande links meer waard dan een link vanaf een pagina die naar honderd andere verwijst.</p>

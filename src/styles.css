@@ -770,3 +770,6 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 @media (max-width: 640px) { .pr-case > .pr-verdict { margin: 4px -14px -14px; padding: 14px; gap: 12px; } }
 .pr-case.pr-big { grid-template-columns: 250px minmax(0, 1fr); margin: 8px 0 18px; }
 @media (max-width: 640px) { .pr-case.pr-big { grid-template-columns: minmax(0, 1fr); } }
+.pr-item + .pr-item { border-top: 1px dashed var(--line); padding-top: 16px; margin-top: 16px; }
+.pr-lbl { font: 650 13px var(--font-display); color: var(--muted); letter-spacing: .02em; }
+.pr-item mjx-container[display="true"] { margin: 6px 0 0; }
