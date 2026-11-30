@@ -31,12 +31,17 @@ $$p(A)=A^2-A=\begin{bmatrix}3&3\\3&3\end{bmatrix}.$$
 <p>Nu is \(p(A)x_1=[6\ \ 6]^T=6\,x_1\) en \(p(A)x_2=0\,x_2\). De eigenvectoren blijven dezelfde, en de eigenwaarden zijn \(p(3)=6\) en \(p(1)=0\), zoals (9.3) voorspelt.</p>
 <p>De karakteristieke veelterm is \(p_A(z)=(z-2)^2-1=z^2-4z+3\). Vul je \(A\) in, dan vind je inderdaad de nulmatrix.</p>
 $$p_A(A)=\begin{bmatrix}5&4\\4&5\end{bmatrix}-\begin{bmatrix}8&4\\4&8\end{bmatrix}+\begin{bmatrix}3&0\\0&3\end{bmatrix}=\begin{bmatrix}0&0\\0&0\end{bmatrix}$$
-<h2>Een veelterm als filter</h2>
-<p>In de rest van het hoofdstuk pas je \(p(A)\) meestal toe op een vector. Schrijf die vector als combinatie van eigenvectoren, \(b=\sum_{i=1}^m c_ix_i\). Elke \(x_i\) wordt met \(p(\lambda_i)\) vermenigvuldigd, dus</p>
-$$p(A)\,b=\sum_{i=1}^m c_i\,p(\lambda_i)\,x_i .$$
-<p>De component langs \(x_i\) blijft dus groot als \(|p(\lambda_i)|\) groot is, en verdwijnt als \(p(\lambda_i)=0\). In het voorbeeld is \(b=[1\ \ 0]^T=\tfrac12x_1+\tfrac12x_2\). Met \(p(z)=z-1\) verdwijnt de component bij \(\lambda_2=1\) in één keer.</p>
-$$(A-I)\,b=\tfrac12(3-1)\,x_1+\tfrac12(1-1)\,x_2=x_1$$
-<p>Met \(p(z)=z^3\) krimpt die component enkel. Na drie stappen is de verhouding tot de component langs \(x_1\) gezakt van \(1\) naar \((\lambda_2/\lambda_1)^3=\tfrac1{27}\). Dat is precies wat de methode van de machten doet.</p></div>`,
+<h2>Wat doet \(p(A)\) met een vector?</h2>
+<p>In de rest van het hoofdstuk pas je \(p(A)\) meestal toe op een vector \(b\). Denk aan \(b\) als een mengsel van eigenvectoren. Elke eigenvector \(x_i\) zit erin met een eigen hoeveelheid \(c_i\).</p>
+$$b=c_1x_1+c_2x_2+\dots+c_mx_m$$
+<p>Volgens (9.3) vermenigvuldigt \(p(A)\) elke eigenvector \(x_i\) met het getal \(p(\lambda_i)\). De richtingen blijven dus dezelfde, maar elke hoeveelheid \(c_i\) krijgt een eigen factor.</p>
+$$p(A)\,b=c_1\,p(\lambda_1)\,x_1+c_2\,p(\lambda_2)\,x_2+\dots+c_m\,p(\lambda_m)\,x_m$$
+<p>Met de keuze van \(p\) bepaal je dus welke eigenvectoren in het mengsel sterker worden en welke zwakker. Is \(|p(\lambda_i)|\) groot, dan wordt \(x_i\) sterker. Is \(p(\lambda_i)=0\), dan verdwijnt \(x_i\) helemaal uit het mengsel. Daarom noemt men \(p\) soms een <b>filter</b>, zoals een filter die bepaalde tonen uit muziek haalt en andere laat doorklinken.</p>
+<p>In het voorbeeld is \(b=[1\ \ 0]^T=\tfrac12x_1+\tfrac12x_2\), dus beide eigenvectoren zitten er even sterk in. De tabel toont wat twee veeltermen met dat mengsel doen.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">veelterm</th><th>factor op \(x_1\), \(p(3)\)</th><th>factor op \(x_2\), \(p(1)\)</th><th>resultaat \(p(A)b\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(p(z)=z-1\)</td><td>\(2\)</td><td>\(0\)</td><td>\(x_1\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(p(z)=z^3\)</td><td>\(27\)</td><td>\(1\)</td><td>\(\tfrac{27}2x_1+\tfrac12x_2\)</td></tr></tbody></table></div>
+<p>Met \(p(z)=z-1\) verdwijnt \(x_2\) in één keer, want die veelterm is nul in \(\lambda_2=1\). Met \(p(z)=z^3\) blijft \(x_2\) erin, maar wordt \(x_1\) 27 keer sterker. De verhouding tussen beide is gezakt van \(1\) naar \(\tfrac1{27}=(\lambda_2/\lambda_1)^3\). Dat is precies wat de methode van de machten doet. Ook de andere algoritmes in dit hoofdstuk werken zo. Ze kiezen telkens een veelterm die de gewenste eigenvectoren versterkt en de andere wegdrukt.</p></div>`,
     );
     ui.quiz(root, {
       q: "\\(A\\) heeft eigenwaarden \\(1\\), \\(2\\) en \\(5\\), en \\(b=x_1+x_2+x_3\\). Welke vector is \\((A-I)(A-2I)\\,b\\)?",
