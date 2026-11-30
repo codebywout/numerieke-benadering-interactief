@@ -42,7 +42,7 @@ $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\fr
 <p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
     {
       const mk = (lbl, pos, E, M, fill, leg = '') => `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => 'var(--accent)'), aria: 'webgraaf' })}${leg}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
-      add(root, B('voorbeeld', ': van graaf naar Markov-matrix', [
+      add(root, '<div class="prose"><p>Hieronder staan nog enkele voorbeelden: telkens een klein web en zijn Markov-matrix.</p>' + [
         mk('a. Drie pagina\'s', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2], [2, 0]],
           tex`\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}`),
         mk('b. Een kring', [[0.1, 0.12], [0.9, 0.12], [0.9, 0.88], [0.1, 0.88]], [[0, 1], [1, 2], [2, 3], [3, 0]],
@@ -51,7 +51,7 @@ $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\fr
           tex`\begin{bmatrix}0&\frac13&\frac13&\frac13\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}`),
         mk('d. Met een pagina zonder links', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [0, 2], [1, 2]],
           tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`, i => (i === 2 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links')),
-      ].join('')));
+      ].join('') + '</div>');
     }
 
     add(root, tex`<div class="prose"><h2>De scores</h2>
