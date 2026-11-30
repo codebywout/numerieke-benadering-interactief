@@ -120,9 +120,33 @@ $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <h2>De relaxatie</h2>
 <p>Een praktische aanpak vereenvoudigt (8.7). We laten toe dat de \(x_i\) reële getallen zijn, en vervangen de eis \(x\in\{-1,1\}^N\) door \(\|x\|_2^2=x_1^2+\dots+x_N^2=N\). Dat geeft</p>
 $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$
-<p>Waarom precies \(\|x\|_2^2=N\)? Elke vector met elementen \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\). Alle partitievectoren van (8.7) liggen dus op de bol met straal \(\sqrt N\). De relaxatie houdt die bol en de voorwaarde \(\mathbf 1^Tx=0\), maar laat nu ook alle punten op de bol toe die geen hoekpunt zijn.</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig"><svg viewBox="0 0 220 220" style="width:100%;max-width:240px;display:block;margin:0 auto" role="img" aria-label="relaxatie voor N = 2"><line x1="10" y1="110" x2="210" y2="110" style="stroke:var(--line)"/><line x1="110" y1="10" x2="110" y2="210" style="stroke:var(--line)"/><text x="206" y="124" text-anchor="end" style="font-size:12px;fill:var(--muted)">x₁</text><text x="118" y="20" style="font-size:12px;fill:var(--muted)">x₂</text><rect x="60" y="60" width="100" height="100" style="fill:none;stroke:var(--muted);stroke-dasharray:3 3"/><circle cx="110" cy="110" r="70.7" style="fill:none;stroke:var(--accent);stroke-width:2.2"/><line x1="30" y1="30" x2="190" y2="190" style="stroke:var(--warm);stroke-width:2"/><circle cx="160" cy="60" r="6" style="fill:var(--muted)"/><circle cx="60" cy="160" r="6" style="fill:var(--muted)"/><circle cx="160" cy="160" r="7" style="fill:var(--hot)"/><circle cx="60" cy="60" r="7" style="fill:var(--hot)"/><text x="168" y="176" style="font-size:11px;fill:var(--ink)">(1,−1)</text><text x="16" y="52" style="font-size:11px;fill:var(--ink)">(−1,1)</text></svg><figcaption class="pr-leg pr-legs"><b class="pr-li"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" style="fill:var(--hot)"/></svg>toegelaten in (8.7)</b>${prLegL("stroke:var(--accent);stroke-width:2.2", "\\(\\|x\\|_2^2=2\\)")}${prLegL("stroke:var(--warm);stroke-width:2", "\\(x_1+x_2=0\\)")}</figcaption></figure><div class="pr-txt pr-mid"><p>Voor \(N=2\) zie je dat in het vlak. De vier vectoren met elementen \(\pm1\) zijn de hoekpunten van het vierkant, en ze liggen allemaal op de cirkel \(\|x\|_2^2=2\). Enkel \((1,-1)\) en \((-1,1)\) liggen ook op de rechte \(x_1+x_2=0\), dus enkel die twee zijn gebalanceerd. Voor \(N=2\) vallen beide problemen nog samen, want de cirkel snijdt de rechte precies in die twee punten. Voor grotere \(N\) snijdt het vlak \(\mathbf 1^Tx=0\) de bol in een hele kromme van punten, en de partitievectoren zijn daar maar enkele losse punten van.</p></div></div>
-<p>Zo wordt een zoektocht over \(\tfrac12\binom N{N/2}\) losse punten een minimum over een gladde bol. Dat minimum vind je met een eigenvector, zoals de volgende stelling zegt.</p></div>`,
+<p>Waarom precies \(\|x\|_2^2=N\)? Elke vector met elementen \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\). Elke partitievector van (8.7) voldoet dus ook aan de voorwaarden van (8.8). Omgekeerd mag (8.8) veel meer, want nu zijn ook vectoren als \((1.3,\ 0.5,\ -0.5,\ -1.3)\) toegelaten. Het minimum van (8.8) is daarom nooit groter dan dat van (8.7).</p>
+<p>Bekijk dat voor het pad van vier knopen. Daar zijn er maar drie gebalanceerde partities, en de relaxatie vindt een vierde vector die nog lager uitkomt.</p>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({
+        pos: [
+          [0.05, 0.5],
+          [0.35, 0.5],
+          [0.65, 0.5],
+          [0.95, 0.5],
+        ],
+        edges: [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+        ],
+        w: 220,
+        h: 90,
+        r: (i) => 8 + 6 * [1.307, 0.541, 0.541, 1.307][i],
+        fill: (i) => (i < 2 ? "var(--accent)" : "var(--warm)"),
+        aria: "pad van vier knopen",
+      })}<figcaption class="pr-leg">grootte volgt \(|x_i|\) van de relaxatie</figcaption></figure><div class="pr-txt pr-mid">
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(x\)</th><th>\(\tfrac14x^TLx\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\((1,1,-1,-1)\)</td><td>\(1\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\((1,-1,-1,1)\)</td><td>\(2\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\((1,-1,1,-1)\)</td><td>\(3\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">relaxatie \(\approx(1.31,\ 0.54,\ {-}0.54,\ {-}1.31)\)</td><td>\(2-\sqrt2\approx0.586\)</td></tr></tbody></table></div></div></div>
+<p>De relaxatie geeft een kleinere waarde, want ze heeft meer vrijheid. Haar vector is geen partitie, maar hij heeft wel al de vorm van de beste partitie. De twee linkse knopen zijn positief en de twee rechtse negatief, en de knopen naast de doorgeknipte boog liggen het dichtst bij nul.</p>
+<p>Het grote voordeel is dat (8.8) geen zoektocht over \(\tfrac12\binom N{N/2}\) losse punten meer is. Schrijf \(x\) in de eigenvectoren van \(L\), dan kost elke eigenvector \(v_i\) precies \(\tfrac14\lambda_i\) per eenheid gewicht. De richting \(v_N=\mathbf 1/\sqrt N\) is verboden door \(\mathbf 1^Tx=0\), dus is \(v_{N-1}\) de goedkoopste richting die overblijft. Dat zegt de volgende stelling.</p></div>`,
     );
     add(
       root,
