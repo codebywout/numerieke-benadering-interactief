@@ -97,13 +97,20 @@ $$x_i=\begin{cases}1,&i\in K_1,\\-1,&i\in K_2.\end{cases}$$
 <div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, [1, 1, 1, 1, 1, -1, -1, -1, -1, -1], { w: 240, h: 180 })}<div class="pr-txt pr-mid">
 $$\begin{aligned}x&=(1,1,1,1,1,-1,-1,-1,-1,-1)^T\\\mathbf 1^Tx&=5-5=0\\\#(B_x)&=7\end{aligned}$$</div></div>
 <p>Twee even grote delen betekent evenveel elementen \(+1\) als \(-1\), dus \(\mathbf 1^Tx=0\). Deze partitie is gebalanceerd, maar knipt zeven bogen door. Dat kan beter.</p>
-<p>Om het aantal doorgeknipte bogen te tellen, gebruiken we \(L\). Elke boog \((i,j)\in B\) levert in \(x^TLx\) twee keer de bijdrage \(-x_ix_j+x_i^2\), want de \(-1\) staat zowel op plaats \((i,j)\) als op plaats \((j,i)\), en de graad op de diagonaal telt elke boog één keer per eindpunt. Omdat \(x_i^2=1\), hangt die bijdrage enkel af van de vraag of de boog doorgeknipt wordt.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">boog \((i,j)\)</th><th>\(x_ix_j\)</th><th>\(-x_ix_j+x_i^2\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">binnen \(K_1\) of binnen \(K_2\)</td><td>\(1\)</td><td>\(0\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">tussen \(K_1\) en \(K_2\)</td><td>\(-1\)</td><td>\(2\)</td></tr></tbody></table></div>
-<p>Enkel de doorgeknipte bogen tellen dus mee, elk met 2. In formules wordt dat</p>
+<p>Om het aantal doorgeknipte bogen te tellen, gebruiken we \(L=D-A\). Dan is \(x^TLx=x^TDx-x^TAx\), en beide stukken kan je per boog uitschrijven.</p>
+<p>Het eerste stuk komt van de diagonaal. Een boog \((i,j)\) verhoogt de graad van zijn twee eindpunten \(i\) en \(j\) elk met 1. Tel je \(g(k)x_k^2\) op over alle knopen, dan levert elke boog dus \(x_i^2+x_j^2\).</p>
+$$x^TDx=\sum_{k=1}^Ng(k)\,x_k^2=\sum_{(i,j)\in B}\bigl(x_i^2+x_j^2\bigr)$$
+<p>Het tweede stuk komt van \(A\). Een boog \((i,j)\) staat twee keer in \(A\), op plaats \((i,j)\) en op plaats \((j,i)\). Hij levert dus twee keer \(x_ix_j\).</p>
+$$x^TAx=\sum_{i=1}^N\sum_{j=1}^NA_{ij}x_ix_j=\sum_{(i,j)\in B}2x_ix_j$$
+<p>Trek je beide stukken van elkaar af, dan levert elke boog een kwadraat.</p>
+$$x^TLx=\sum_{(i,j)\in B}\bigl(x_i^2-2x_ix_j+x_j^2\bigr)=\sum_{(i,j)\in B}(x_i-x_j)^2$$
+<p>Voor een partitievector is dat kwadraat heel eenvoudig.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">boog \((i,j)\)</th><th>\(x_i-x_j\)</th><th>\((x_i-x_j)^2\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">binnen \(K_1\) of binnen \(K_2\)</td><td>\(0\)</td><td>\(0\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">tussen \(K_1\) en \(K_2\)</td><td>\(\pm2\)</td><td>\(4\)</td></tr></tbody></table></div>
+<p>Enkel de doorgeknipte bogen tellen dus mee, elk met 4, zodat \(\tfrac14x^TLx=\#(B_x)\). De cursus schrijft dezelfde berekening met \((x_i-x_j)^2=2(-x_ix_j+x_i^2)\), want \(x_i^2=x_j^2=1\), en komt zo tot hetzelfde resultaat.</p>
 $$\begin{aligned}\tfrac14x^TLx&=\tfrac14\sum_{i=1}^N\sum_{j=1}^NL_{ij}x_ix_j=\tfrac12\sum_{(i,j)\in B}\bigl(-x_ix_j+x_i^2\bigr)\\&=\tfrac12\sum_{(i,j)\in B_x}\bigl(-x_ix_j+x_i^2\bigr)=\tfrac12\sum_{(i,j)\in B_x}2=\#(B_x).\end{aligned}$$
-<p>Voor de partitie hierboven geeft dat \(\tfrac14x^TLx=\tfrac12\cdot7\cdot2=7\), precies het aantal rode bogen.</p>
+<p>Voor de partitie hierboven geeft dat \(\tfrac14x^TLx=\tfrac14\cdot7\cdot4=7\), precies het aantal rode bogen.</p>
 <p>De beste gebalanceerde partitie is dus de oplossing van</p>
 $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <p>Het moeilijke is de eis \(x\in\{-1,1\}^N\), die het probleem discreet maakt. Er zijn \(\tfrac12\binom N{N/2}\) manieren om \(N\) knopen in twee even grote groepen te verdelen, en dat aantal explodeert.</p>
