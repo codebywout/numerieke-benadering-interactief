@@ -26,7 +26,8 @@ lessons.push({
 $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
 <p>Je kan die matrix lezen als het gedrag van een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans, en rij \(i\) van \(A\) bevat dus precies de kansen om met één klik op elke andere pagina te belanden. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
 <p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's:</p>
-$$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf van Voorbeeld 8.1' })}</figure><div class="pr-txt pr-mid">
+$$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$</div></div>
 <p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
     add(root, B('voorbeeld', ': een Markov-matrix op drie pagina\'s', tex`<div class="pr-case pr-plain"><figure class="pr-fig">${drawGraph({ pos: [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], edges: [[0, 1], [1, 0], [1, 2], [2, 0]], directed: true, w: 200, h: 130, r: () => 14, aria: 'webgraaf met drie pagina\'s' })}</figure><div class="pr-txt pr-mid">
 $$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}$$</div></div>`));

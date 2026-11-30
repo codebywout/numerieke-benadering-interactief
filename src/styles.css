@@ -768,3 +768,5 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-vt { font: 700 17px var(--font-display); color: var(--hot); margin: 3px 0 4px; }
 .pr-verdict p { margin: 0; }
 @media (max-width: 640px) { .pr-case > .pr-verdict { margin: 4px -14px -14px; padding: 14px; gap: 12px; } }
+.pr-case.pr-big { grid-template-columns: 250px minmax(0, 1fr); margin: 8px 0 18px; }
+@media (max-width: 640px) { .pr-case.pr-big { grid-template-columns: minmax(0, 1fr); } }
