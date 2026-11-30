@@ -790,3 +790,7 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .prose + .prose { margin-top: 1em; }
 
 .pr-item + p { margin-top: 16px; }
+
+/* statische figuur (grafiek) in doorlopende tekst */
+.fig-plot { margin: 12px 0 16px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.fig-plot figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }

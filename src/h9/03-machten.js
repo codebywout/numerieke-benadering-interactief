@@ -58,30 +58,30 @@ $$p^{(1)}=\begin{bmatrix}3.5\\5\\5\end{bmatrix},\qquad x^{(1)}=\frac1{3.5}\,p^{(
 ${VB91.map((r) => `<tr><td style="text-align:left;font-family:inherit">${r.k}</td><td>1.0</td><td>${r.x[1].toFixed(9)}</td><td>${r.x[2].toFixed(9)}</td><td>${r.k ? VB91[r.k - 1].mu.toFixed(9) : ""}</td></tr>`).join("")}
 </tbody></table></div>
 <p>De eigenwaarden van de matrix zijn \(\lambda_1=5.060943046\), \(\lambda_2=-0.862636908\) en \(\lambda_3=0.801693862\). De convergentie naar \(\lambda_1\) is lineair, met factor \(|\lambda_2/\lambda_1|=0.17\). Per stap win je dus ongeveer \(0.77\) juiste decimalen. De figuur toont de fout op de schatting op een logaritmische schaal.</p>
-${ui.plot({
-  x: [1, 14],
-  y: [1e-10, 10],
-  ylog: true,
-  xlabel: "i",
-  ylabel: "fout op λ₁",
-  height: 200,
-  series: [
-    {
-      pts: VB91.slice(0, 13).map((r) => [
-        r.k + 1,
-        Math.max(Math.abs(r.mu - L91[0]), 1e-16),
-      ]),
-      marker: true,
-      label: "fout",
-    },
-    {
-      pts: [1, 14].map((k) => [k, 1.56 * 0.17 ** (k - 1)]),
-      color: "var(--muted)",
-      dash: "5 4",
-      label: "0.17ⁱ",
-    },
-  ],
-})}</div>`,
+<figure class="fig-plot">${ui.plot({
+        x: [1, 14],
+        y: [1e-10, 10],
+        ylog: true,
+        xlabel: "i",
+        ylabel: "fout op λ₁",
+        height: 200,
+        series: [
+          {
+            pts: VB91.slice(0, 13).map((r) => [
+              r.k + 1,
+              Math.max(Math.abs(r.mu - L91[0]), 1e-16),
+            ]),
+            marker: true,
+            label: "fout",
+          },
+          {
+            pts: [1, 14].map((k) => [k, 1.56 * 0.17 ** (k - 1)]),
+            color: "var(--muted)",
+            dash: "5 4",
+            label: "0.17ⁱ",
+          },
+        ],
+      })}<figcaption>De fout op de geschatte eigenwaarde daalt ongeveer als \(0.17^i\).</figcaption></figure></div>`,
     );
     add(
       root,

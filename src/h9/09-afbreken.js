@@ -1,58 +1,45 @@
 /* =====================================================================
-   Hoofdstuk 9 · stap 9: Afbreken
-   Fragment: build.js plakt alle bestanden uit src/h9/ in volgorde aan
-   elkaar binnen één functie. Gedeelde hulpmiddelen en cursusvoorbeelden
-   staan in 00-gemeenschappelijk.js.
+   Hoofdstuk 9 · stap 9: Afbreken van de iteratie (§9.1.3.3)
    ===================================================================== */
 
-/* =================================================================
-   9. Afbreken
-   ================================================================= */
 lessons.push({
-  id: 'h9-afbreken', title: 'Afbreken van de iteratie', lead: 'Wat als h_{k+1,k} = 0? Dan heb je exacte eigenwaarden gevonden.',
+  id: "h9-afbreken",
+  title: "Afbreken van de iteratie",
+  lead: "Wat als \\(h_{k+1,k}=0\\) en Arnoldi niet verder kan? Dan is de Krylov-ruimte invariant, en zijn de Ritz-waarden exacte eigenwaarden.",
   build(root) {
-    add(root, tex`<div class="prose"><p>Stel \(h_{21}\neq0,\dots,h_{k,k-1}\neq0\) maar \(h_{k+1,k}=0\) met \(k \lt m\). Dan kan je in regel 9 niet delen: <b>prematuur afbreken</b>. De laatste term van (9.8) valt weg, \(AQ_k=Q_kH_k\): elke \(Aq_j\) ligt weer in \(\langle q_1,\dots,q_k\rangle\). Dus \(\mathcal{K}_k(A,b)\) is een <b>\(A\)-invariante deelruimte</b> \((A\mathcal{D}\subseteq\mathcal{D})\).</p>
-<ul><li>Elke \(A\)-invariante deelruimte wordt opgespannen door eigenvectoren (en eventueel hoofdvectoren). Met \(A\) diagonaliseerbaar: $$\mathcal{K}_k(A,b)=\langle v_1,\dots,v_k\rangle \tag{9.9}$$ met \(v_i\) eigenvectoren, en de bijhorende eigenwaarden zijn precies de Ritz-waarden.</li>
-<li>Omdat \(b\in\mathcal{K}_k\): \(b=\sum_{i=1}^kd_iv_i\). Afbreken kan dus <em>enkel</em> als \(b\) maar componenten heeft volgens \(k \lt m\) eigenvectoren. Bij een willekeurige startvector is die kans nul.</li></ul>
-<p>Afbreken is dus <b>goed nieuws</b>: de Ritz-waarden die je op dat moment hebt, zijn exacte eigenwaarden. Het nadeel is enkel dat je met deze \(b\) de andere eigenwaarden nooit te zien krijgt.</p></div>`);
-    add(root, B('voorbeeld', ': afbreken na twee stappen met de hand', tex`<p>Neem weer \(A=\operatorname{diag}(1,2,3,4)\), maar nu \(b=[1\ 1\ 0\ 0]^T\). Deze \(b\) heeft enkel componenten langs de eigenvectoren \(e_1\) en \(e_2\).</p>
-<h4>Stap \(j=1\)</h4>
-<p>\(q_1=\tfrac{1}{\sqrt2}[1\ 1\ 0\ 0]^T\), \(v_1=Aq_1=\tfrac{1}{\sqrt2}[1\ 2\ 0\ 0]^T\), \(h_{11}=\tfrac12(1+2)=1.5\).<br>
-\(v_1-1.5\,q_1=\tfrac{1}{\sqrt2}[-0.5\ \ 0.5\ \ 0\ \ 0]^T\), dus \(h_{21}=0.5\) en \(q_2=\tfrac{1}{\sqrt2}[-1\ 1\ 0\ 0]^T\).</p>
-<h4>Stap \(j=2\)</h4>
-<p>\(v_2=Aq_2=\tfrac{1}{\sqrt2}[-1\ 2\ 0\ 0]^T\), \(h_{12}=\tfrac12(-1+2)=0.5\), \(h_{22}=\tfrac12(1+2)=1.5\).</p>
-$$v_2-0.5\,q_1-1.5\,q_2=\tfrac{1}{\sqrt2}\big[-1-0.5+1.5\ \ \ 2-0.5-1.5\ \ \ 0\ \ \ 0\big]^T=0,$$
-<p>dus \(h_{32}=0\): <b>afbreken</b>.</p>
-<h4>Besluit</h4>
-$$H_2=\begin{bmatrix}1.5&0.5\\0.5&1.5\end{bmatrix}\quad\Longrightarrow\quad\theta=1.5\pm0.5=1\ \text{ en }\ 2.$$
-<p>Exact de eigenwaarden 1 en 2. De Krylov-ruimte \(\mathcal{K}_2=\langle e_1,e_2\rangle\) is \(A\)-invariant. De eigenwaarden 3 en 4 ziet Arnoldi met deze \(b\) nooit. In het experiment hieronder kan je dit zelf narekenen voor andere keuzes.</p>`));
-    const d = ui.demo(root, 'Experiment', 'Kies welke eigenvectoren in b zitten');
-    add(d, tex`<p class="small">\(A=\operatorname{diag}(1,2,\dots,8)\), dus de eigenvectoren zijn \(e_1,\dots,e_8\). Vink aan welke componenten van \(b\) niet nul zijn.</p>`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const sel = new Set([2, 4, 7]);
-    for (let i = 1; i <= 8; i++) {
-      const id = 'bk' + i;
-      const lab = el(`<label for="${id}"><input type="checkbox" id="${id}" ${sel.has(i) ? 'checked' : ''}> e<sub>${i}</sub></label>`);
-      $('input', lab).addEventListener('change', e => { e.target.checked ? sel.add(i) : sel.delete(i); draw(); });
-      c.appendChild(lab);
-    }
-    const dd = [1, 2, 3, 4, 5, 6, 7, 8];
-    const draw = () => {
-      if (!sel.size) { out.innerHTML = '<p class="caption">Kies minstens één component.</p>'; return; }
-      const b = dd.map((_, i) => sel.has(i + 1) ? 1 + 0.3 * i : 0);
-      const { H, breakdown } = LA.arnoldi(diagOp(dd), b, 8);
-      const k = breakdown > 0 ? breakdown : 8;
-      const Hk = H.slice(0, k).map(r => r.slice(0, k));
-      const T = Hk.map((r, i) => r.map((v, j) => (v + Hk[j][i]) / 2));
-      const ev = LA.eigSym(T);
-      const hs = []; for (let j = 0; j < k; j++) hs.push(H[j + 1][j]);
-      out.innerHTML = `<div class="readout">${hs.map((h, j) => `<span class="chip ${h < 1e-10 ? 'hot' : ''}"><b>h${j + 2},${j + 1}</b>${h < 1e-10 ? '0 (afbreken)' : h.toFixed(4)}</span>`).join('')}</div>
-        <div class="split" style="margin-top:10px"><div>${ui.matrix(Hk, { d: 3, label: `H<sub>${k}</sub> =`, cls: (i, j, v) => Math.abs(v) < 1e-12 ? 'zero' : '' })}</div>
-        <div><p style="margin-top:0"><b>Ritz-waarden:</b> ${ev.map(v => v.toFixed(6)).join(', ')}</p><p class="caption">${k < 8 ? `De iteratie breekt af na k = ${k} stappen: precies het aantal gekozen componenten. De Ritz-waarden zijn exact de eigenwaarden ${[...sel].sort((a2, b2) => a2 - b2).join(', ')}.` : 'Alle componenten aanwezig: geen premature afbraak; na m = 8 stappen is de Krylov-ruimte heel ℂ⁸.'}</p></div></div>`;
-    };
-    draw();
-    ui.quiz(root, { q: 'Arnoldi breekt af na 3 stappen bij een \\(1000\\times1000\\) matrix. Wat weet je?',
-      opts: ['Het algoritme is mislukt; herstart met een andere \\(b\\).', 'De 3 Ritz-waarden zijn exacte eigenwaarden van \\(A\\), en \\(b\\) ligt in de ruimte van 3 eigenvectoren.', 'De matrix heeft maar 3 verschillende eigenwaarden.'], correct: 1,
-      why: '\\(\\mathcal{K}_3\\) is dan \\(A\\)-invariant en wordt opgespannen door 3 eigenvectoren (9.9). Wil je nog andere eigenwaarden, dan heb je wel een startvector met andere componenten nodig.' });
+    add(
+      root,
+      tex`<div class="prose"><h2>Prematuur afbreken</h2>
+<p>Stel dat bij Algoritme 6 blijkt dat</p>
+$$h_{21}\neq0,\quad h_{32}\neq0,\quad\dots,\quad h_{k,k-1}\neq0,\quad h_{k+1,k}=0,$$
+<p>met \(k\lt m\). Dan kan je in regel 9 niet delen, en kan de iteratie niet verder. Dat heet <b>prematuur afbreken</b> van de Arnoldi-iteratie. De laatste term van (9.8) valt weg, zodat \(AQ_k=Q_kH_k\). Voluit is dat</p>
+$$\begin{aligned}Aq_1&=h_{11}q_1+h_{21}q_2,\\&\ \ \vdots\\Aq_{k-1}&=h_{1,k-1}q_1+h_{2,k-1}q_2+\dots+h_{k,k-1}q_k,\\Aq_k&=h_{1k}q_1+h_{2k}q_2+\dots+h_{kk}q_k .\end{aligned}$$
+<p>Elke \(Aq_j\) ligt dus opnieuw in \(\langle q_1,\dots,q_k\rangle\). De ruimte \(\mathcal K_k(A,b)\) is daarom een \(A\)-invariante deelruimte van \(\mathbb C^m\). Een deelruimte \(\mathcal D\) heet <b>\(A\)-invariant</b> als \(A\mathcal D\subseteq\mathcal D\).</p>
+<h2>Wat je dan weet</h2>
+<p>Men kan aantonen dat elke \(A\)-invariante deelruimte opgespannen wordt door eigenvectoren en eventueel hoofdvectoren van \(A\). We veronderstellen dat \(A\) diagonaliseerbaar is. Prematuur afbreken betekent dan dat</p>
+$$\mathcal K_k(A,b)=\langle v_1,\dots,v_k\rangle , \tag{9.9}$$
+<p>met \(v_1,\dots,v_k\) eigenvectoren van \(A\). Je kan nagaan dat de bijhorende eigenwaarden samenvallen met de Ritz-waarden. Afbreken is dus goed nieuws, want de Ritz-waarden zijn op dat moment exact.</p>
+<p>Uit (9.9), en omdat \(q_1\) een veelvoud is van \(b\), volgt</p>
+$$b=\sum_{i=1}^kd_iv_i,\qquad d_i\in\mathbb C .$$
+<p>Prematuur afbreken kan dus enkel als de startvector \(b\) maar componenten heeft volgens een beperkt aantal eigenvectoren van \(A\). Bij een willekeurig gekozen startvector is de kans daarop nul.</p>
+<h2>Een voorbeeld</h2>
+<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\), maar nu met \(b=[1\ 1\ 0\ 0]^T\). Deze startvector heeft enkel componenten langs de eigenvectoren \(e_1\) en \(e_2\).</p>
+<p>In de eerste stap is \(q_1=\tfrac1{\sqrt2}[1\ 1\ 0\ 0]^T\) en \(Aq_1=\tfrac1{\sqrt2}[1\ 2\ 0\ 0]^T\), dus \(h_{11}=1.5\). Na het aftrekken blijft \(\tfrac1{\sqrt2}[-0.5\ \ 0.5\ \ 0\ \ 0]^T\) over, zodat \(h_{21}=0.5\) en \(q_2=\tfrac1{\sqrt2}[-1\ 1\ 0\ 0]^T\).</p>
+<p>In de tweede stap is \(Aq_2=\tfrac1{\sqrt2}[-1\ 2\ 0\ 0]^T\), met \(h_{12}=0.5\) en \(h_{22}=1.5\). Na het aftrekken blijft er niets over.</p>
+$$\begin{aligned}Aq_2-0.5\,q_1-1.5\,q_2&=\tfrac1{\sqrt2}\big[-1-0.5+1.5\ \ \ \ 2-0.5-1.5\ \ \ \ 0\ \ \ \ 0\big]^T\\&=0\end{aligned}$$
+<p>Dus is \(h_{32}=0\), en de iteratie breekt af. De Ritz-waarden zijn de eigenwaarden van</p>
+$$H_2=\begin{bmatrix}1.5&0.5\\0.5&1.5\end{bmatrix},\qquad\theta=1.5\pm0.5=1\ \text{ en }\ 2 .$$
+<p>Dat zijn exact de eigenwaarden 1 en 2, en \(\mathcal K_2=\langle e_1,e_2\rangle\) is \(A\)-invariant. De eigenwaarden 3 en 4 vindt Arnoldi met deze startvector nooit.</p></div>`,
+    );
+    ui.quiz(root, {
+      q: "Arnoldi breekt af na 3 stappen bij een \\(1000\\times1000\\) matrix. Wat weet je dan?",
+      opts: [
+        "Het algoritme is mislukt en je moet herstarten met een andere \\(b\\)",
+        "De 3 Ritz-waarden zijn exacte eigenwaarden van \\(A\\), en \\(b\\) ligt in de ruimte van 3 eigenvectoren",
+        "De matrix heeft maar 3 verschillende eigenwaarden",
+      ],
+      correct: 1,
+      why: "\\(\\mathcal K_3\\) is dan \\(A\\)-invariant en wordt opgespannen door 3 eigenvectoren, zoals in (9.9).",
+    });
   },
 });
