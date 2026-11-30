@@ -119,6 +119,98 @@ const prFigX = (pos, E, virt, tele, fill, leg = "") => {
 const prStep = (Ah, p) =>
   p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
+/* staven per pagina voor enkele iteraties Π_k (lichter = vroeger) */
+function prConv(G, alpha, ks) {
+  const Ah = googleMatrix(G.n, G.E, alpha);
+  let p = new Array(G.n).fill(1 / G.n);
+  const hist = [p];
+  for (let i = 0; i < Math.max(...ks); i++) {
+    p = prStep(Ah, p);
+    hist.push(p);
+  }
+  const W = 640,
+    H = 220,
+    mb = 22,
+    mt = 22,
+    gw = (W - 20) / G.n,
+    bw = Math.min(22, (gw - 14) / ks.length),
+    mx = Math.max(...ks.map((k) => Math.max(...hist[k])));
+  const op = ks.map((_, i) => (0.25 + (0.75 * i) / (ks.length - 1)).toFixed(2));
+  let s = `<figure class="pr-conv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="scores per pagina na enkele stappen">`;
+  s += `<line x1="10" x2="${W - 10}" y1="${H - mb}" y2="${H - mb}" style="stroke:var(--line)"/>`;
+  for (let j = 0; j < G.n; j++) {
+    const x0 = 10 + j * gw + (gw - bw * ks.length) / 2;
+    ks.forEach((k, i) => {
+      const v = hist[k][j],
+        h = ((H - mb - mt) * v) / mx,
+        x = x0 + i * bw;
+      s += `<rect x="${(x + 1).toFixed(1)}" y="${(H - mb - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:var(--accent);opacity:${op[i]}"/>`;
+    });
+    const top = Math.max(...ks.map((k) => hist[k][j])),
+      last = hist[ks[ks.length - 1]][j];
+    s += `<text x="${(10 + j * gw + gw / 2).toFixed(1)}" y="${(H - mb - ((H - mb - mt) * top) / mx - 5).toFixed(1)}" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:var(--accent)">${last.toFixed(3)}</text>`;
+    s += `<text x="${(10 + j * gw + gw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--muted)">pagina ${j + 1}</text>`;
+  }
+  s +=
+    '</svg><figcaption class="pr-leg pr-legs">' +
+    ks
+      .map(
+        (k, i) =>
+          `<b class="pr-li"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" style="fill:var(--accent);opacity:${op[i]}"/></svg>\\(\\Pi_{${k}}\\)</b>`,
+      )
+      .join("") +
+    "</figcaption></figure>";
+  return s;
+}
+/* fout ‖Πₖ − Π‖₁ op log-schaal, met |λ₂|ᵏ en (1 − α)ᵏ */
+function prErr(G, alpha, l2) {
+  const Ah = googleMatrix(G.n, G.E, alpha);
+  let pi = new Array(G.n).fill(1 / G.n);
+  for (let i = 0; i < 600; i++) pi = prStep(Ah, pi);
+  let p = new Array(G.n).fill(1 / G.n);
+  const err = [];
+  for (let k = 0; k <= 40; k++) {
+    err.push([
+      k,
+      Math.max(
+        p.reduce((s, v, j) => s + Math.abs(v - pi[j]), 0),
+        1e-16,
+      ),
+    ]);
+    p = prStep(Ah, p);
+  }
+  const e0 = err[0][1];
+  return ui.plot({
+    x: [0, 40],
+    y: [1e-10, 2],
+    ylog: true,
+    xlabel: "k",
+    ylabel: "‖Πₖ − Π‖₁",
+    height: 200,
+    series: [
+      {
+        pts: err.map(([k]) => [k, e0 * (1 - alpha) ** k]),
+        color: "var(--hot)",
+        dash: "4 3",
+        label: `(1 − α)ᵏ = 0.9ᵏ`,
+      },
+      {
+        pts: err.map(([k]) => [k, e0 * l2 ** k]),
+        color: "var(--ok)",
+        dash: "6 4",
+        label: `|λ₂|ᵏ = ${l2}ᵏ`,
+      },
+      {
+        pts: err,
+        color: "var(--accent)",
+        marker: true,
+        r: 2.5,
+        label: "fout ‖Πₖ − Π‖₁",
+      },
+    ],
+  });
+}
+
 lessons.push({
   id: "h8-pagerank",
   title: "PageRank",
@@ -452,15 +544,28 @@ $$\begin{aligned}\hat A\,\mathbf 1&=\begin{bmatrix}\frac14&\frac34\\\frac12&\fra
 <h3>De methode van de machten</h3>
 <p>Omdat \(1\) de dominante eigenwaarde is, vind je \(\Pi\) met de <b>methode van de machten</b> uit §9.1.1. Start met de uniforme verdeling en vermenigvuldig telkens met \(\hat A^T\):</p>
 $$\Pi_0=\tfrac1N\mathbf 1,\qquad\Pi_{k+1}=\hat A^T\Pi_k.$$
-<p>Normaliseren is niet nodig, want \(\hat A^T\) behoudt de som: elke \(\Pi_k\) blijft een kansverdeling. Voor Voorbeeld 8.1 met \(\alpha=0.1\) geeft dat:</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(k\)</th><th>\(P_1\)</th><th>\(P_2\)</th><th>\(P_3\)</th><th>\(P_4\)</th><th>\(P_5\)</th><th>\(P_6\)</th><th>\(\|\Pi_k-\Pi\|_1\)</th></tr></thead><tbody><tr><td>0</td><td>0.167</td><td>0.167</td><td>0.167</td><td>0.167</td><td>0.167</td><td>0.167</td><td>\(7.3\cdot10^{-1}\)</td></tr><tr><td>1</td><td>0.092</td><td>0.167</td><td>0.117</td><td>0.267</td><td>0.167</td><td>0.192</td><td>\(4.8\cdot10^{-1}\)</td></tr><tr><td>2</td><td>0.077</td><td>0.118</td><td>0.083</td><td>0.289</td><td>0.197</td><td>0.237</td><td>\(2.9\cdot10^{-1}\)</td></tr><tr><td>5</td><td>0.046</td><td>0.069</td><td>0.051</td><td>0.360</td><td>0.200</td><td>0.274</td><td>\(6.6\cdot10^{-2}\)</td></tr><tr><td>10</td><td>0.038</td><td>0.055</td><td>0.042</td><td>0.374</td><td>0.206</td><td>0.285</td><td>\(5.6\cdot10^{-3}\)</td></tr><tr><td>20</td><td>0.037</td><td>0.054</td><td>0.042</td><td>0.375</td><td>0.206</td><td>0.286</td><td>\(4.0\cdot10^{-5}\)</td></tr><tr><td>40</td><td>0.037</td><td>0.054</td><td>0.042</td><td>0.375</td><td>0.206</td><td>0.286</td><td>\(2.0\cdot10^{-9}\)</td></tr></tbody></table></div>
-<p>Na een tiental stappen liggen de eerste drie decimalen vast. De scores van de pagina's 4, 5 en 6 groeien, want wie in die groep belandt, raakt er enkel uit door te teleporteren.</p>
+<p>Normaliseren is niet nodig, want \(\hat A^T\) behoudt de som: elke \(\Pi_k\) blijft een kansverdeling. Voor Voorbeeld 8.1 met \(\alpha=0.1\) zie je de scores na enkele stappen al op hun plaats vallen:</p>
+${prConv(PR_GRAPHS.vb81, 0.1, [0, 1, 3, 40])}
+<p>De pagina's 4, 5 en 6 groeien, want wie in die groep belandt, raakt er enkel uit door te teleporteren. De pagina's 1, 2 en 3 krimpen tot een kleine rest.</p>
 <h3>Zonder de volle matrix</h3>
-<p>Met miljarden pagina's noemt men (8.4) wel "het grootste eigenwaardeprobleem ter wereld". De volle matrix \(\hat A\) vorm je dan nooit, want die heeft geen enkele nul. Gebruik dat \(\mathbf 1^T\Pi_k=1\), en splits \(\tilde A\) in de echte links en de nulrijen. Noem \(\mathbf d\) de vector met een 1 op elke pagina zonder links. Dan is</p>
+<p>Met miljarden pagina's noemt men (8.4) wel "het grootste eigenwaardeprobleem ter wereld". De volle matrix \(\hat A\) vorm je dan nooit, want die heeft geen enkele nul. Splits \(\tilde A\) in de echte links en de nulrijen, en noem \(\mathbf d\) de vector met een 1 op elke pagina zonder links. Omdat \(\mathbf 1^T\Pi_k=1\), is</p>
 $$\Pi_{k+1}=\underbrace{(1-\alpha)A^T\Pi_k}_{\text{echte links}}+\underbrace{\frac{1-\alpha}N(\mathbf d^T\Pi_k)\,\mathbf 1}_{\text{dangling nodes}}+\underbrace{\frac\alpha N\mathbf 1}_{\text{teleportatie}}.$$
-<p>Enkel de eerste term is een matrix-vectorproduct, met de ijle linkmatrix \(A\). De andere twee tellen bij elke pagina hetzelfde getal op. Een stap kost dus ongeveer evenveel als het aantal links.</p>
+<p>Enkel de eerste term is een matrix-vectorproduct, met de ijle linkmatrix \(A\). De andere twee tellen bij elke pagina hetzelfde getal op. Voor de eerste stap van Voorbeeld 8.1 bevat \(A^T\Pi_0=\tfrac16A^T\mathbf 1\) de kolomsommen van \(A\), en is \(\mathbf d^T\Pi_0=\Pi_{0,2}=\tfrac16\):</p>
+$$\begin{aligned}\Pi_1&=\frac{0.9}6\begin{bmatrix}\tfrac13\\\tfrac56\\\tfrac12\\\tfrac32\\\tfrac56\\1\end{bmatrix}+\frac{0.9}6\cdot\frac16\,\mathbf 1+\frac{0.1}6\,\mathbf 1\\&=\begin{bmatrix}0.050\\0.125\\0.075\\0.225\\0.125\\0.150\end{bmatrix}+0.042\,\mathbf 1=\begin{bmatrix}0.092\\0.167\\0.117\\0.267\\0.167\\0.192\end{bmatrix}.\end{aligned}$$
+<p>Een stap kost dus ongeveer evenveel als het aantal links, hoe groot het web ook is.</p>
 <h3>Hoe snel?</h3>
-<p>De fout krimpt per stap met de factor \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). In Voorbeeld 8.1 is \(|\lambda_2|\approx0.61\), ruim onder de grens \(0.9\): in de tabel daalt de fout van stap 5 naar stap 10 met \(0.61^5\approx0.08\). Een grotere \(\alpha\) convergeert dus sneller, maar verandert ook de ranking meer. In het uiterste geval \(\alpha=1\) speelt de linkstructuur geen rol meer. Google gebruikte oorspronkelijk \(\alpha=0.15\): voor een fout van \(10^{-8}\) volstaan dan ongeveer \(\log10^{-8}/\log0.85\approx113\) stappen, hoe groot het web ook is.</p></div>`,
+<p>De fout krimpt per stap met de factor \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). In Voorbeeld 8.1 is \(|\lambda_2|\approx0.61\), ruim onder de grens \(0.9\):</p>
+${prErr(PR_GRAPHS.vb81, 0.1, 0.61)}
+<p>Een grotere \(\alpha\) convergeert sneller, maar maakt de scores ook gelijker. Voor Voorbeeld 8.1, met een fout van \(10^{-8}\) als stopcriterium:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>\(\alpha\)</th><th>\(|\lambda_2|\)</th><th>stappen</th><th>\(\Pi_4\) (hoogste)</th><th>\(\Pi_1\) (laagste)</th></tr></thead><tbody>
+<tr><td>0.05</td><td>0.64</td><td>42</td><td>0.406</td><td>0.020</td></tr>
+<tr><td>0.15</td><td>0.58</td><td>33</td><td>0.349</td><td>0.052</td></tr>
+<tr><td>0.5</td><td>0.34</td><td>16</td><td>0.239</td><td>0.116</td></tr>
+<tr><td>0.85</td><td>0.10</td><td>7</td><td>0.184</td><td>0.154</td></tr>
+</tbody></table></div>
+<p>De volgorde blijft hier telkens 4, 6, 5, 2, 3, 1, maar het verschil tussen de pagina's smelt weg. In het uiterste geval \(\alpha=1\) is \(\Pi=\mathbf 1/N\) en speelt de linkstructuur geen rol meer. Google gebruikte oorspronkelijk \(\alpha=0.15\).</p>
+<h3>Van scores naar zoekresultaat</h3>
+<p>De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf. Zoek je in Voorbeeld 8.1 op twee termen, met term 1 op de pagina's 1, 4 en 6 en term 2 op de pagina's 1 en 3, dan zijn de pagina's 1, 3, 4 en 6 relevant. De zoekmachine toont ze volgens \(\Pi\): eerst pagina 4, dan 6, 3 en 1.</p></div>`,
     );
     add(
       root,
@@ -473,36 +578,11 @@ $$\Pi_{k+1}=\underbrace{(1-\alpha)A^T\Pi_k}_{\text{echte links}}+\underbrace{\fr
     add(
       root,
       B(
-        "voorbeeld",
-        " 8.2: de zes pagina's",
-        tex`<p><b>Gegeven.</b> \(\hat A\) van Voorbeeld 8.1, zoals hierboven opgebouwd (\(\alpha=0.1\)).</p>
-<h4>1. PageRank-vector</h4>
-<p>De eigenvector van \(\hat A^T\) bij eigenwaarde 1, met som 1:</p>
-$$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
-<h4>2. Een zoekopdracht</h4>
-<p>Term 1 staat op pagina's 1, 4, 6; term 2 op 1, 3. Volgens \(\Pi\) toont de zoekmachine: pagina 4, 6, 3, 1.</p>
-<p><b>Besluit.</b> Pagina's 4, 5, 6 verwijzen enkel naar elkaar: wie daar binnenkomt, raakt er enkel uit door te teleporteren. Ze krijgen samen 87% van de score.</p>`,
-      ),
-    );
-    add(
-      root,
-      B(
         "letop",
         ": eigenvector van Âᵀ",
         tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4): de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
       ),
     );
-    add(
-      root,
-      B(
-        "voorbeeld",
-        ": zuivere teleportatie",
-        tex`<p><b>Gegeven.</b> \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\) (\(\alpha=1\), geen links).</p>
-<p>\(\hat A^T=\hat A\) en \(\Pi=\mathbf 1/N\) voldoet. \(\hat A\) heeft rang 1, dus alle andere eigenwaarden zijn 0: de methode van de machten convergeert in één stap.</p>
-<p><b>Besluit.</b> Zonder netwerkstructuur is de ranking uniform.</p>`,
-      ),
-    );
-
     const d = ui.demo(
       root,
       "PageRank",
@@ -606,7 +686,7 @@ $$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
     draw();
     ui.info(
       d,
-      "Bij Voorbeeld 8.1 en α = 0.1 krijg je de vector van Voorbeeld 8.2. Zet α op 0: pagina's 1, 2, 3 krijgen score 0, want wie in {4, 5, 6} belandt, komt er nooit meer uit. De rode lijn (1 − α)ᵏ is een bovengrens voor de convergentiesnelheid; de echte |λ₂| kan kleiner zijn. Bij de ster met α = 0 springt de surfer eeuwig heen en weer: de fout daalt niet (periodieke keten, |λ₂| = 1).",
+      "Bij Voorbeeld 8.1 en α = 0.1 krijg je de scores uit de tekst hierboven. Zet α op 0: pagina's 1, 2, 3 krijgen score 0, want wie in {4, 5, 6} belandt, komt er nooit meer uit. De rode lijn (1 − α)ᵏ is een bovengrens voor de convergentiesnelheid; de echte |λ₂| kan kleiner zijn. Bij de ster met α = 0 springt de surfer eeuwig heen en weer: de fout daalt niet (periodieke keten, |λ₂| = 1).",
     );
     ui.quiz(root, {
       q: "Waarom zoekt PageRank een eigenvector van Âᵀ en niet van Â?",

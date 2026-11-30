@@ -788,3 +788,6 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .lesson .box, .lesson details.proof, .lesson .quiz, .lesson .voorbeeld, .lesson .oefen, .lesson li.oef, .lesson .pr-cases, .lesson .demo { max-width: none; }
 /* twee tekstblokken na elkaar krijgen dezelfde witruimte als twee alinea's */
 .prose + .prose { margin-top: 1em; }
+
+.pr-conv { margin: 10px 0 14px; padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.pr-conv > svg { width: 100%; display: block; }
