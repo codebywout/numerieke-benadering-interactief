@@ -27,7 +27,9 @@ $$A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad\begin{bmatrix}-1.1&-1\\-1&-1.1\e
 <tr><td style="text-align:left;font-family:inherit">3</td><td>[−0.707183, 0.707030]</td><td>1.0000000233</td></tr>
 <tr><td style="text-align:left;font-family:inherit">4</td><td>[0.707110, −0.707103]</td><td>1.0000000001</td></tr></tbody></table></div>
 <p>Het teken van \(x^{(k)}\) wisselt elke stap, want \(1/(0.9-1)=-10\) is negatief. De richting convergeert wel.</p>
-<p>Bij Rayleigh-quotiënt-iteratie met startvector \(x^{(0)}\propto[1\ \ 0.2]^T\) is de eerste verschuiving \(\sigma_1=r(x^{(0)})=2.3846\). Die ligt het dichtst bij \(\lambda=3\), en daar convergeert de methode naartoe. Het aantal juiste cijfers verdrievoudigt ongeveer per stap.</p>
+<p>Bij Rayleigh-quotiënt-iteratie kiezen we een andere startvector, \(x^{(0)}\propto[1\ \ 0.2]^T\). Het teken \(\propto\) betekent evenredig met. De lengte maakt niet uit, want het Rayleigh-quotiënt verandert niet als je \(x\) met een getal vermenigvuldigt. Met \([1\ \ 0]^T\) zou \(r(x^{(0)})=2\) zijn, precies in het midden tussen de eigenwaarden 1 en 3. Dan ligt geen van beide dichter bij de verschuiving. De kleine component \(0.2\) breekt die gelijkstand. De eerste verschuiving is dan</p>
+$$\sigma_1=r(x^{(0)})=\frac{2+2\cdot1\cdot0.2+2\cdot0.2^2}{1+0.2^2}=\frac{2.48}{1.04}=2.3846 .$$
+<p>Die ligt het dichtst bij \(\lambda=3\), en daar convergeert de methode naartoe. Het aantal juiste cijfers verdrievoudigt ongeveer per stap.</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(\sigma_k\)</th><th>fout op de eigenwaarde na stap \(k\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>2.384615</td><td>\(1.6\cdot10^{-1}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>2.838588</td><td>\(1.4\cdot10^{-3}\)</td></tr>
