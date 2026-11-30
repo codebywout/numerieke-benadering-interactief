@@ -74,17 +74,6 @@ const PR_GRAPHS = {
     ],
   },
 };
-/* Â uit de lijst van links (rij i = uitgaande links van pagina i) */
-function googleMatrix(n, E, alpha) {
-  const A = Array.from({ length: n }, () => new Array(n).fill(0));
-  E.forEach(([i, j]) => {
-    A[i][j] = 1;
-  });
-  return A.map((r) => {
-    const s = r.reduce((a, b) => a + b, 0);
-    return r.map((v) => (1 - alpha) * (s ? v / s : 1 / n) + alpha / n);
-  });
-}
 /* kleine legende onder een graaf: gekleurd bolletje + betekenis */
 const prLeg = (c, t) =>
   `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
@@ -116,8 +105,6 @@ const prFigX = (pos, E, virt, tele, fill, leg = "") => {
     aria: "webgraaf",
   })}${leg}</figure>`;
 };
-const prStep = (Ah, p) =>
-  p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
 lessons.push({
   id: "h8-pagerank",
@@ -437,123 +424,10 @@ $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
     add(
       root,
       B(
-        "opmerking",
-        " 8.1",
-        tex`<p>Zie \(\hat A\) als transitiematrix van een Markovketen. Dan is \(\Pi\), genormaliseerd met de 1-norm, een <b>stationaire verdeling</b>, een kansverdeling over de knopen die niet verandert in de (discrete) tijd. \(\Pi_i\) is de fractie van de tijd die een eindeloos surfende gebruiker op pagina \(i\) doorbrengt.</p>`,
-      ),
-    );
-    add(
-      root,
-      B(
         "letop",
         ": eigenvector van Âᵀ",
         tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4), want de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
       ),
-    );
-    const d = ui.demo(
-      root,
-      "PageRank",
-      "De methode van de machten op Âᵀ",
-      tex`Start met \(\Pi_0=\mathbf 1/N\) en herhaal \(\Pi_{k+1}=\hat A^T\Pi_k\). De oppervlakte van elke knoop is evenredig met zijn score. Met \(\alpha=0\) zie je waarom teleportatie nodig is.`,
-    );
-    const c = add(d, '<div class="controls"></div>'),
-      out = add(d, "<div></div>");
-    let g = "vb81",
-      alpha = 0.1,
-      k = 3;
-    const draw = () => {
-      const G = PR_GRAPHS[g],
-        Ah = googleMatrix(G.n, G.E, alpha);
-      let p = new Array(G.n).fill(1 / G.n);
-      const hist = [p];
-      for (let i = 0; i < 400; i++) {
-        p = prStep(Ah, p);
-        hist.push(p);
-      }
-      const pi = hist[400],
-        pk = hist[Math.min(k, 400)];
-      const err = hist.slice(0, 41).map((q, i) => [
-        i,
-        Math.max(
-          q.reduce((s, v, j) => s + Math.abs(v - pi[j]), 0),
-          1e-16,
-        ),
-      ]);
-      const order = pi.map((v, i) => i).sort((a, b) => pi[b] - pi[a]);
-      out.innerHTML =
-        `<div class="split"><div>${drawGraph({ pos: G.pos, edges: G.E, directed: true, r: (i) => 9 + 40 * Math.sqrt(pk[i]), aria: "webgraaf" })}<p class="caption">knoopgrootte ∝ √Π${SUBk(k)}</p></div>` +
-        `<div>${bars(pk, { max: Math.max(...pi, ...pk), aria: "scores" })}<p class="caption">Π${SUBk(k)} per pagina</p></div></div>` +
-        ui.plot({
-          x: [0, 40],
-          y: [1e-16, 2],
-          ylog: true,
-          xlabel: "k",
-          ylabel: "‖Πₖ − Π‖₁",
-          height: 170,
-          series: [
-            {
-              pts: err,
-              color: "var(--accent)",
-              marker: true,
-              r: 2,
-              label: "fout",
-            },
-            {
-              pts: err.map(([i]) => [i, Math.max((1 - alpha) ** i, 1e-16)]),
-              color: "var(--hot)",
-              dash: "4 3",
-              label: "(1 − α)ᵏ",
-            },
-            {
-              pts: [
-                [k, 1e-16],
-                [k, 2],
-              ],
-              color: "var(--muted)",
-              dash: "2 4",
-            },
-          ],
-        }) +
-        `<div class="readout"><span class="chip"><b>ranking</b>${order.map((i) => i + 1).join(" › ")}</span><span class="chip"><b>Π</b>(${pi.map((v) => nl(v, 3)).join(", ")})</span></div>`;
-    };
-    const SUBk = (n) => String(n).replace(/\d/g, (q) => "₀₁₂₃₄₅₆₇₈₉"[q]);
-    ui.select(
-      c,
-      "graaf",
-      Object.keys(PR_GRAPHS).map((v) => ({ v, t: PR_GRAPHS[v].t })),
-      (v) => {
-        g = v;
-        draw();
-      },
-      "vb81",
-    );
-    ui.slider(
-      c,
-      {
-        label: "teleportatie α",
-        min: 0,
-        max: 0.6,
-        step: 0.01,
-        value: 0.1,
-        fmt: (v) => nl(v, 2),
-      },
-      (v) => {
-        alpha = v;
-        draw();
-      },
-    );
-    ui.slider(
-      c,
-      { label: "iteratie k", min: 0, max: 40, step: 1, value: 3 },
-      (v) => {
-        k = v;
-        draw();
-      },
-    );
-    draw();
-    ui.info(
-      d,
-      "Bij Voorbeeld 8.1 en α = 0.1 krijg je de scores uit de tekst hierboven. Met α = 0 krijgen de pagina's 1, 2 en 3 score 0, want wie in {4, 5, 6} belandt, komt er nooit meer uit. De rode lijn (1 − α)ᵏ is een bovengrens voor de convergentiesnelheid; de echte |λ₂| kan kleiner zijn. Bij de ster met α = 0 springt de surfer eeuwig heen en weer en daalt de fout niet (periodieke keten, |λ₂| = 1).",
     );
     ui.quiz(root, {
       q: "Waarom zoekt PageRank een eigenvector van Âᵀ en niet van Â?",
