@@ -118,10 +118,10 @@ $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <tr><td>\(\tfrac12\binom N{N/2}\)</td><td>\(6.4\cdot10^3\)</td><td>\(3.0\cdot10^8\)</td><td>\(9.2\cdot10^{17}\)</td><td>\(1.2\cdot10^{37}\)</td><td>\(2.9\cdot10^{75}\)</td><td>\(2.4\cdot10^{152}\)</td></tr></tbody></table></div>
 <p>Alles proberen gaat dus niet voor grote \(N\).</p>
 <h2>De relaxatie</h2>
-<p>Een praktische aanpak vereenvoudigt (8.7). We laten toe dat de \(x_i\) reële getallen zijn, en vervangen de eis \(x\in\{-1,1\}^N\) door \(\|x\|_2^2=x_1^2+\dots+x_N^2=N\). Dat geeft</p>
+<p>Het probleem (8.7) is moeilijk omdat elke \(x_i\) enkel \(1\) of \(-1\) mag zijn. Daarom versoepelen we die eis. De \(x_i\) mogen nu elk reëel getal zijn, maar de lengte van \(x\) ligt vast. Een vector met enkel \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\), dus eisen we \(\|x\|_2^2=N\). Zo krijg je de <b>relaxatie</b></p>
 $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$
-<p>Waarom precies \(\|x\|_2^2=N\)? Elke vector met elementen \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\). Elke partitievector van (8.7) voldoet dus ook aan de voorwaarden van (8.8). Omgekeerd mag (8.8) veel meer, want nu zijn ook vectoren als \((1.3,\ 0.5,\ -0.5,\ -1.3)\) toegelaten. Het minimum van (8.8) is daarom nooit groter dan dat van (8.7).</p>
-<p>Bekijk dat voor het pad van vier knopen. Daar zijn er maar drie gebalanceerde partities, en de relaxatie vindt een vierde vector die nog lager uitkomt.</p>
+<p>Elke partitievector voldoet ook aan de voorwaarden van (8.8). Maar (8.8) laat meer vectoren toe, zoals \((1.3,\ 0.5,\ {-}0.5,\ {-}1.3)\). Het minimum van (8.8) is dus nooit groter dan het minimum van (8.7).</p>
+<p>Een klein voorbeeld maakt dat concreet. Het pad van vier knopen heeft drie gebalanceerde partities. Ze knippen 1, 2 of 3 bogen door. De relaxatie vindt een vector die nog lager uitkomt.</p>
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({
         pos: [
           [0.05, 0.5],
@@ -145,8 +145,10 @@ $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \ta
 <tr><td style="text-align:left;font-family:inherit">\((1,-1,-1,1)\)</td><td>\(2\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\((1,-1,1,-1)\)</td><td>\(3\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">relaxatie \(\approx(1.31,\ 0.54,\ {-}0.54,\ {-}1.31)\)</td><td>\(2-\sqrt2\approx0.586\)</td></tr></tbody></table></div></div></div>
-<p>De relaxatie geeft een kleinere waarde, want ze heeft meer vrijheid. Haar vector is geen partitie, maar hij heeft wel al de vorm van de beste partitie. De twee linkse knopen zijn positief en de twee rechtse negatief, en de knopen naast de doorgeknipte boog liggen het dichtst bij nul.</p>
-<p>Het grote voordeel is dat (8.8) geen zoektocht over \(\tfrac12\binom N{N/2}\) losse punten meer is. Schrijf \(x\) in de eigenvectoren van \(L\), dan kost elke eigenvector \(v_i\) precies \(\tfrac14\lambda_i\) per eenheid gewicht. De richting \(v_N=\mathbf 1/\sqrt N\) is verboden door \(\mathbf 1^Tx=0\), dus is \(v_{N-1}\) de goedkoopste richting die overblijft. Dat zegt de volgende stelling.</p></div>`,
+<p>Die vector is geen partitie, want zijn elementen zijn geen \(\pm1\). Toch wijst hij de beste partitie al aan. De twee linkse knopen zijn positief en de twee rechtse negatief. Splits je volgens het teken, dan krijg je \((1,1,-1,-1)\), de partitie met maar één doorgeknipte boog.</p>
+<p>Hoe vind je die vector in het algemeen? Schrijf \(x\) als combinatie van de eigenvectoren van \(L\), dus \(x=c_1v_1+\dots+c_Nv_N\). Omdat de \(v_i\) orthonormaal zijn, is</p>
+$$\tfrac14x^TLx=\tfrac14\left(\lambda_1c_1^2+\dots+\lambda_Nc_N^2\right),\qquad\|x\|_2^2=c_1^2+\dots+c_N^2=N.$$
+<p>Je verdeelt dus een totaal gewicht \(N\) over de eigenvectoren, en elke eenheid gewicht op \(v_i\) kost \(\tfrac14\lambda_i\). De goedkoopste is \(v_N\), want \(\lambda_N=0\). Maar \(v_N\) is evenredig met \(\mathbf 1\) en is dus verboden door \(\mathbf 1^Tx=0\). De goedkoopste eigenvector die overblijft, is \(v_{N-1}\). Dat zegt de volgende stelling.</p></div>`,
     );
     add(
       root,
