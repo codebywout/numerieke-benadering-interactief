@@ -186,12 +186,6 @@ $$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
       opts: ['Omdat Â niet vierkant is', 'Omdat de rechter-eigenvector van Â bij 1 altijd 𝟙 is', 'Omdat Âᵀ symmetrisch is'], correct: 1,
       why: 'Â is rij-stochastisch, dus Â𝟙 = 𝟙 voor elk web: die vector bevat geen informatie. (8.2) zegt Πᵀ ≈ ΠᵀA: de score komt binnen langs de kolommen, dus is Π een linker-eigenvector van Â.' });
   },
-  kern: [
-    tex`\(A_{ij}=1/N_i\) als \(P_i\to P_j\); scores \(\Pi\) met \(A^T\Pi\approx\Pi\) (8.3).`,
-    tex`\(\tilde A\): nulrijen \(\to\tfrac1N\mathbf 1^T\) (rij-stochastisch); \(\hat A=(1-\alpha)\tilde A+\tfrac\alpha N\mathbf 1\mathbf 1^T\) (irreduceerbaar).`,
-    tex`Stelling 8.1.1: dominante eigenwaarde 1, enkelvoudig, eigenvector \(\ge0\). Los \(\hat A^T\Pi=\Pi\) (8.4) op met de methode van de machten.`,
-    tex`Genormaliseerde \(\Pi\) = stationaire verdeling van de Markovketen.`,
-  ],
   oefen: [
     { t: 'reken', q: tex`<div class="pr-case pr-plain">${prFigX([[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2]], [], [], i => (i === 2 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links'))}<div class="pr-txt pr-mid"><p>Bouw voor dit web \(A\), \(\tilde A\) en \(\hat A\) met \(\alpha=\tfrac15\). Los daarna \(\hat A^T\Pi=\Pi\) op met \(\Pi_1+\Pi_2+\Pi_3=1\).</p></div></div>`,
       a: tex`<p>Pagina 1 linkt naar 2, pagina 2 naar 1 en 3, pagina 3 nergens naar. Rij 3 van \(\tilde A\) wordt \(\tfrac13\mathbf 1^T\), en \(\hat A=\tfrac45\tilde A+\tfrac1{15}\mathbf 1\mathbf 1^T\):</p>
