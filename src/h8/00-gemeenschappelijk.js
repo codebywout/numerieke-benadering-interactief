@@ -47,7 +47,7 @@ function drawGraph(o) {
     if (o.directed) {
       const twin = o.edges.some(([p, q]) => p === j && q === i), off = twin ? 5 : 0, nx = -dy / L * off, ny = dx / L * off;
       x1 += dx / L * r(i) + nx; y1 += dy / L * r(i) + ny; x2 -= dx / L * (r(j) + 2) - nx; y2 -= dy / L * (r(j) + 2) - ny;
-      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}" marker-end="url(#${mid})"/>`;
+      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}"${o.noArrow && o.noArrow(i, j) ? '' : ` marker-end="url(#${mid})"`}/>`;
     } else s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}"/>`;
   });
   o.pos.forEach((p, i) => {

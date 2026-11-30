@@ -16,6 +16,8 @@ function googleMatrix(n, E, alpha) {
 }
 /* kleine legende onder een graaf: gekleurd bolletje + betekenis */
 const prLeg = (c, t) => `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
+const prLegL = (st, t) => `<b class="pr-li"><svg width="22" height="6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" style="${st}"/></svg>${t}</b>`;
+const prLegs = (...xs) => `<figcaption class="pr-leg pr-legs">${xs.join('')}</figcaption>`;
 const prStep = (Ah, p) => p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
 lessons.push({
@@ -74,6 +76,29 @@ $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&
 <p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
 $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
 <p>Dat komt neer op virtuele links met een klein gewicht tussen elk paar pagina's: bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, maar is nu ook <b>irreduceerbaar</b>. Dat betekent dat de bijhorende graaf <b>sterk geconnecteerd</b> is: elke knoop kan elke andere bereiken als je de richting van de pijlen volgt. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok.</p>
+</div>`);
+    {
+      const G = PR_GRAPHS.vb81, P = G.pos;
+      const virt = [0, 2, 3, 4, 5].map(j => [1, j]);
+      const tele = [];
+      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (![...G.E, ...virt].some(([a, b]) => (a === i && b === j) || (a === j && b === i))) tele.push([i, j]);
+      const DASH = 'stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3';
+      const DOT = 'stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8';
+      const fig1 = drawGraph({ pos: P, edges: [...G.E, ...virt], directed: true, w: 240, h: 190, r: () => 14,
+        edgeStyle: (i, j) => (i === 1 ? DASH : 'stroke:var(--muted);stroke-width:1.4'), fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf met virtuele links vanuit pagina 2' });
+      const fig2 = drawGraph({ pos: P, edges: [...tele, ...G.E, ...virt], directed: true, w: 240, h: 190, r: () => 14,
+        noArrow: (i, j) => tele.some(([a, b]) => a === i && b === j),
+        edgeStyle: (i, j) => (tele.some(([a, b]) => a === i && b === j) ? DOT : 'stroke:var(--muted);stroke-width:1.4'), aria: 'webgraaf met teleportatie' });
+      add(root, B('voorbeeld', ' 8.1: de twee aanpassingen', tex`<p><b>Gegeven.</b> \(A\) uit (8.1), \(N=6\), \(\alpha=0.1\).</p>
+<h4>1. Dangling node</h4>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig1}${prLegs(prLegL(DASH, 'virtuele link'))}</figure><div class="pr-txt pr-mid">
+$$\tilde A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\\frac16&\frac16&\frac16&\frac16&\frac16&\frac16\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}$$</div></div>
+<h4>2. Teleportatie</h4>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, 'enkel via teleportatie'))}</figure><div class="pr-txt pr-mid">
+$$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatrix}1&28&28&1&1&1\\10&10&10&10&10&10\\19&19&1&1&19&1\\1&1&1&1&28&28\\1&1&1&28&1&28\\1&1&1&55&1&1\end{bmatrix}$$</div></div>
+<p><b>Besluit.</b> Alle elementen van \(\hat A\) zijn positief: elke pagina bereikt elke andere in één klik, dus \(\hat A\) is irreduceerbaar. De scores volgen in Voorbeeld 8.2.</p>`));
+    }
+    add(root, tex`<div class="prose">
 <p>Kijk nog eens naar de drie webben hierboven. Bij de pagina zonder links wordt rij 2 van \(\tilde A\) gelijk aan \((\tfrac12,\tfrac12)\), en dan is \(\Pi=(\tfrac13,\tfrac23)\) de unieke oplossing met som 1. Bij de gesloten groep en bij de twee losse groepen zorgt teleportatie ervoor dat de surfer overal kan komen. Pagina 1 krijgt dan een kleine maar positieve score (precies \(\alpha/3\), want enkel teleportatie brengt de surfer daar), en de twee losse paren krijgen elk precies de helft, zodat \(\Pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)\). Dat dit altijd lukt, zegt de volgende stelling.</p></div>`);
     add(root, B('stelling', ' 8.1.1', tex`<p>Als \(\hat A\) een irreduceerbare rij-stochastische matrix is, dan is de dominante eigenwaarde enkelvoudig en gelijk aan 1. De bijhorende eigenvector van \(\hat A^T\) kan zo gekozen worden dat alle elementen \(\ge0\) zijn.</p>`));
     add(root, tex`<div class="prose"><h2>De scores berekenen</h2>
@@ -97,15 +122,11 @@ $$\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1,$$
 <h4>4. Rechts of links?</h4>
 <p>\(\hat A\mathbf 1=(\tfrac14+\tfrac34,\ \tfrac12+\tfrac12)^T=\mathbf 1\): elke rij-stochastische matrix heeft de <b>rechter</b>-eigenvector \(\mathbf 1\) bij \(\lambda=1\). Die zegt niets. De scores zitten in de eigenvector van \(\hat A^T\), de <b>linker</b>-eigenvector van \(\hat A\).</p>
 <p><b>Besluit.</b> Pagina 2 krijgt de enige echte link en de hoogste score.</p>`));
-    add(root, B('voorbeeld', ' 8.2: de zes pagina\'s', tex`<p><b>Gegeven.</b> \(A\) uit (8.1), \(\alpha=0.1\), \(N=6\).</p>
-<h4>1. Dangling node</h4>
-<p>Rij 2 van \(\tilde A\) wordt \((\tfrac16,\dots,\tfrac16)\); de andere rijen blijven.</p>
-<h4>2. Eén element met de hand</h4>
-<p>\(\hat A_{12}=(1-\alpha)\tilde A_{12}+\dfrac\alpha N\) \(=0.9\cdot\tfrac12+\tfrac{0.1}6\) \(=\tfrac{27}{60}+\tfrac1{60}=\tfrac7{15}\). Een nul van \(\tilde A\) wordt \(\tfrac{\alpha}{N}=\tfrac1{60}\); een \(\tfrac13\) wordt \(\tfrac{18}{60}+\tfrac1{60}=\tfrac{19}{60}\); de 1 in rij 6 wordt \(\tfrac{54}{60}+\tfrac1{60}=\tfrac{11}{12}\).</p>
-<h4>3. PageRank-vector</h4>
+    add(root, B('voorbeeld', ' 8.2: de zes pagina\'s', tex`<p><b>Gegeven.</b> \(\hat A\) uit Voorbeeld 8.1 hierboven (\(\alpha=0.1\)).</p>
+<h4>1. PageRank-vector</h4>
 <p>De eigenvector van \(\hat A^T\) bij eigenwaarde 1, met som 1:</p>
 $$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
-<h4>4. Een zoekopdracht</h4>
+<h4>2. Een zoekopdracht</h4>
 <p>Term 1 staat op pagina's 1, 4, 6; term 2 op 1, 3. Volgens \(\Pi\) toont de zoekmachine: pagina 4, 6, 3, 1.</p>
 <p><b>Besluit.</b> Pagina's 4, 5, 6 verwijzen enkel naar elkaar: wie daar binnenkomt, raakt er enkel uit door te teleporteren. Ze krijgen samen 87% van de score.</p>`));
     add(root, B('letop', ': eigenvector van Âᵀ', tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4): de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`));
