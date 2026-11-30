@@ -119,7 +119,10 @@ $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <p>Alles proberen gaat dus niet voor grote \(N\).</p>
 <h2>De relaxatie</h2>
 <p>Een praktische aanpak vereenvoudigt (8.7). We laten toe dat de \(x_i\) reële getallen zijn, en vervangen de eis \(x\in\{-1,1\}^N\) door \(\|x\|_2^2=x_1^2+\dots+x_N^2=N\). Dat geeft</p>
-$$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$</div>`,
+$$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$
+<p>Waarom precies \(\|x\|_2^2=N\)? Elke vector met elementen \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\). Alle partitievectoren van (8.7) liggen dus op de bol met straal \(\sqrt N\). De relaxatie houdt die bol en de voorwaarde \(\mathbf 1^Tx=0\), maar laat nu ook alle punten op de bol toe die geen hoekpunt zijn.</p>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig"><svg viewBox="0 0 220 220" style="width:100%;max-width:240px;display:block;margin:0 auto" role="img" aria-label="relaxatie voor N = 2"><line x1="10" y1="110" x2="210" y2="110" style="stroke:var(--line)"/><line x1="110" y1="10" x2="110" y2="210" style="stroke:var(--line)"/><text x="206" y="124" text-anchor="end" style="font-size:12px;fill:var(--muted)">x₁</text><text x="118" y="20" style="font-size:12px;fill:var(--muted)">x₂</text><rect x="60" y="60" width="100" height="100" style="fill:none;stroke:var(--muted);stroke-dasharray:3 3"/><circle cx="110" cy="110" r="70.7" style="fill:none;stroke:var(--accent);stroke-width:2.2"/><line x1="30" y1="30" x2="190" y2="190" style="stroke:var(--warm);stroke-width:2"/><circle cx="160" cy="60" r="6" style="fill:var(--muted)"/><circle cx="60" cy="160" r="6" style="fill:var(--muted)"/><circle cx="160" cy="160" r="7" style="fill:var(--hot)"/><circle cx="60" cy="60" r="7" style="fill:var(--hot)"/><text x="168" y="176" style="font-size:11px;fill:var(--ink)">(1,−1)</text><text x="16" y="52" style="font-size:11px;fill:var(--ink)">(−1,1)</text></svg><figcaption class="pr-leg pr-legs"><b class="pr-li"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" style="fill:var(--hot)"/></svg>toegelaten in (8.7)</b>${prLegL("stroke:var(--accent);stroke-width:2.2", "\\(\\|x\\|_2^2=2\\)")}${prLegL("stroke:var(--warm);stroke-width:2", "\\(x_1+x_2=0\\)")}</figcaption></figure><div class="pr-txt pr-mid"><p>Voor \(N=2\) zie je dat in het vlak. De vier vectoren met elementen \(\pm1\) zijn de hoekpunten van het vierkant, en ze liggen allemaal op de cirkel \(\|x\|_2^2=2\). Enkel \((1,-1)\) en \((-1,1)\) liggen ook op de rechte \(x_1+x_2=0\), dus enkel die twee zijn gebalanceerd. Voor \(N=2\) vallen beide problemen nog samen, want de cirkel snijdt de rechte precies in die twee punten. Voor grotere \(N\) snijdt het vlak \(\mathbf 1^Tx=0\) de bol in een hele kromme van punten, en de partitievectoren zijn daar maar enkele losse punten van.</p></div></div>
+<p>Zo wordt een zoektocht over \(\tfrac12\binom N{N/2}\) losse punten een minimum over een gladde bol. Dat minimum vind je met een eigenvector, zoals de volgende stelling zegt.</p></div>`,
     );
     add(
       root,
@@ -139,6 +142,9 @@ $$\min_{y\in\mathbb R^N}\tfrac14\sum_{i=1}^N\lambda_iy_i^2,\qquad\|y\|_2^2=N,\qu
     add(
       root,
       tex`<div class="prose"><h2>Het algoritme</h2>
+<p>Voor Voorbeeld 8.4 is de oplossing van (8.8) gelijk aan</p>
+$$\begin{aligned}x=\sqrt{10}\,v_9\approx(&1.13,\ 0.63,\ {-}0.66,\ {-}0.92,\ {-}1.48,\\&{-}1.38,\ {-}0.20,\ 0.61,\ 1.13,\ 1.13)^T,\end{aligned}$$
+<p>met minimum \(\tfrac{10}4\lambda_9\approx1.128\). Die vector ligt op de bol en voldoet aan \(\mathbf 1^Tx=0\), maar zijn elementen zijn geen \(\pm1\). Het minimum is ook geen geheel getal, en dus geen echt aantal bogen.</p>
 <p>Door de relaxatie gaat het binaire karakter van \(x\) verloren, want de elementen van \(v_{N-1}\) zijn in het algemeen niet even groot. Daarom maken we de partitie op basis van het teken van die elementen. Het algoritme heeft twee stappen.</p>
 <ol><li>Bereken de eigenvector \(v_{N-1}\) bij de <b>tweede-kleinste</b> eigenwaarde van \(L\).</li>
 <li>Partitioneer de graaf volgens het <b>teken</b> van de elementen van \(v_{N-1}\).</li></ol>
