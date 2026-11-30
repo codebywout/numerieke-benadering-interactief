@@ -743,3 +743,16 @@ details.proof.in-th[open] > summary { color: var(--muted); }
   .box.nt { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 14px; } .nt-ico { display: none; }
   .nt-head { margin-top: 0; }
 }
+
+/* kleine voorbeeldgrafen naast de tekst (PageRank: waarom geen gelijkheid) */
+.pr-cases { display: grid; gap: 14px; max-width: 80ch; margin: 6px 0 26px; }
+.pr-case { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px 22px; align-items: start;
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; background: var(--surface); }
+.pr-fig { margin: 0; padding: 8px 6px 6px; border-radius: 10px; background: var(--surface-2); }
+.pr-fig figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
+.pr-txt h3 { font: 650 16px var(--font-display); margin: 2px 0 8px; color: var(--ink); }
+.pr-txt p { margin: 0 0 .7em; } .pr-txt > :last-child { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .pr-case { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
+  .pr-fig { max-width: 260px; justify-self: center; width: 100%; }
+}
