@@ -28,9 +28,18 @@ $$\lim_{k\to\infty}\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=\langle x_1,\dots,x_
 <p>Waarom is dat zo? Bij Gram-Schmidt is de eerste kolom van \(Q_k\) gewoon de eerste kolom van \(P_k\), genormaliseerd. Die hangt dus enkel af van \(q_1^{(k-1)}\), en niet van de andere kolommen. Dan is \(q_1^{(k)}=Aq_1^{(k-1)}/\|Aq_1^{(k-1)}\|\), precies de methode van de machten. Zo hangen de eerste twee kolommen enkel af van de eerste twee kolommen van de vorige stap, enzovoort.</p>
 <p>Voor \(j=1\) zegt de limiet dat de richting van \(q_1^{(k)}\) naar die van \(x_1\) gaat. Na een eindig aantal stappen is \(q_1^{(k)}\) dus niet gelijk aan \(x_1\), maar wel steeds dichter bij \(\pm x_1/\|x_1\|_2\). Voor \(j\ge2\) zegt de limiet iets over de ruimte, niet over de vectoren apart. De tweede kolom \(q_2^{(k)}\) gaat dus niet naar \(x_2\). Ze blijft loodrecht op \(q_1^{(k)}\), en meestal staat \(x_2\) niet loodrecht op \(x_1\). Samen spannen \(q_1^{(k)}\) en \(q_2^{(k)}\) wel steeds beter dezelfde ruimte op als \(x_1\) en \(x_2\). Voorbeeld 9.2 hieronder toont dat.</p>
 <h2>De eigenwaarden</h2>
-<p>De \(n\) dominante eigenwaarden benader je in stap \(k\) met de eigenwaarden van de kleine matrix \(Q_k^*AQ_k\in\mathbb C^{n\times n}\). Stel dat de iteratie geconvergeerd is, en dat \(Q\in\mathbb C^{m\times n}\) voldoet aan \(\mathcal R(Q)=\langle x_1,\dots,x_n\rangle\). Elke \(x_i\) is dan van de vorm \(x_i=Qy_i\), met \(y_i\in\mathbb C^n\), en \(AQy_i=\lambda_iQy_i\). Vermenigvuldig links met \(Q^*\). Omdat \(Q^*Q=I_n\), vind je</p>
-$$Q^*AQ\,y=\lambda y .$$
-<p>Los je dat kleine eigenwaardenprobleem op, dan vind je de dominante eigenwaarden van \(A\), en de eigenvectoren via \(x_i=Qy_i\). Voor dat kleine probleem kan je het algoritme van §9.2 gebruiken. Ook van inverse iteratie, eventueel met verschuiving, bestaan er deelruimte-varianten.</p>
+<p>Uiteindelijk zoeken we eigenparen van \(A\), dus getallen \(\lambda\) en vectoren \(x\) met</p>
+$$Ax=\lambda x .$$
+<p>Dat probleem rechtstreeks oplossen gaat niet, want \(A\) is \(m\times m\) en \(m\) is heel groot. Deelruimte-iteratie geeft ons wel een matrix \(Q_k\in\mathbb C^{m\times n}\) met \(n\) orthonormale kolommen, die bijna dezelfde ruimte opspannen als de eigenvectoren \(x_1,\dots,x_n\). Daarmee herleiden we het grote probleem tot een klein probleem van \(n\times n\).</p>
+<p>Stel dat de iteratie geconvergeerd is, en noem de matrix gewoon \(Q\). Dan is \(\mathcal R(Q)=\langle x_1,\dots,x_n\rangle\). De eigenvectoren zijn zelf niet de kolommen van \(Q\), maar wel combinaties ervan. Elke \(x_i\) is dus van de vorm \(x_i=Qy_i\), waarbij \(y_i\in\mathbb C^n\) de coëfficiënten van die combinatie bevat. Vul dat in in \(Ax_i=\lambda_ix_i\).</p>
+$$AQy_i=\lambda_iQy_i$$
+<p>Vermenigvuldig beide leden links met \(Q^*\). De kolommen van \(Q\) zijn orthonormaal, dus \(Q^*Q=I_n\), en rechts blijft \(\lambda_iy_i\) over.</p>
+$$(Q^*AQ)\,y_i=\lambda_i\,y_i$$
+<p>In plaats van \(Ax=\lambda x\) met een matrix van \(m\times m\) los je dus het kleine eigenwaardenprobleem</p>
+$$Q^*AQ\,y=\lambda y$$
+<p>op, met een matrix van \(n\times n\). De afleiding toont dat elke dominante eigenwaarde \(\lambda_1,\dots,\lambda_n\) van \(A\) een eigenwaarde is van \(Q^*AQ\). Die kleine matrix heeft precies \(n\) eigenwaarden, dus het zijn er precies deze. De eigenwaarden van \(Q^*AQ\) zijn dus de dominante eigenwaarden van \(A\). De eigenvectoren van \(A\) vind je daarna terug via \(x_i=Qy_i\). Voor \(n=1\) is \(Q^*AQ=q^*Aq\) gewoon het Rayleigh-quotiënt van de methode van de machten.</p>
+<p>Is de iteratie nog niet geconvergeerd, dan liggen de \(x_i\) niet helemaal in \(\mathcal R(Q_k)\). De eigenwaarden van \(Q_k^*AQ_k\) zijn dan benaderingen van de dominante eigenwaarden, en ze worden beter naarmate de deelruimte convergeert.</p>
+<p>Voor het kleine eigenwaardenprobleem kan je het algoritme van §9.2 gebruiken. Ook van inverse iteratie, eventueel met verschuiving, bestaan er deelruimte-varianten.</p>
 <h2>Voorbeeld 9.2</h2>
 <p>We nemen de matrix hieronder. Haar eigenwaarden zijn \(5\), \(1\) en \(0.1\), met eigenvectoren</p>
 $$A=\begin{bmatrix}-22.2&-19.2&-11.6\\-19.6&-14.6&-9.8\\83.8&67.8&42.9\end{bmatrix},$$
