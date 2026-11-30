@@ -109,7 +109,7 @@ const prFigX = (pos, E, virt, tele, fill, leg = "") => {
 lessons.push({
   id: "h8-pagerank",
   title: "PageRank",
-  lead: 'Welke webpagina is belangrijk? Schrijf het web als een matrix van kansen, maak die een beetje "zachter", en de scores zijn de eigenvector bij eigenwaarde 1. De methode van de machten berekent hem.',
+  lead: "Hoe bepaalt een zoekmachine welke pagina's belangrijk zijn? PageRank schrijft het web als een matrix van overgangskansen, past die op twee punten aan en vindt de scores als eigenvector bij eigenwaarde 1.",
   build(root) {
     add(
       root,
