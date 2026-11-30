@@ -16,9 +16,17 @@ $$p(A)=c_0I_m+c_1A+c_2A^2+\cdots+c_nA^n.$$
 <h2>De eigenwaarden van \(p(A)\)</h2>
 <p>Gebruik de eigenwaardenontbinding (9.1). In een macht van \(A\) valt telkens \(X^{-1}X=I\) weg tussen twee factoren.</p>
 $$A^2=XD\underbrace{X^{-1}X}_{I}DX^{-1}=XD^2X^{-1}$$
-<p>Zo is ook \(A^k=XD^kX^{-1}\). Een macht van een diagonaalmatrix neem je element per element, dus \(D^k=\operatorname{diag}(\lambda_1^k,\dots,\lambda_m^k)\). Tel je de termen op met de coëfficiënten \(c_i\), dan krijg je</p>
-$$p(A)=X\,p(D)\,X^{-1},\qquad p(D)=\operatorname{diag}\big(p(\lambda_1),\dots,p(\lambda_m)\big). \tag{9.3}$$
-<p>De eigenwaarden van \(p(A)\) zijn dus \(p(\lambda_1),\dots,p(\lambda_m)\), en de eigenvectoren zijn dezelfde als die van \(A\). Dat resultaat heet het <b>spectral mapping theorem</b>. Het geldt ook als \(A\) niet diagonaliseerbaar is, en voor algemenere functies zoals de matrixexponentiële uit §8.2.</p>
+<p>Zo is ook \(A^k=XD^kX^{-1}\) voor elke macht \(k\). Ook de constante term past in die vorm, want \(I=XX^{-1}=XD^0X^{-1}\). Vul je dat in in \(p(A)\), dan staat \(X\) links en \(X^{-1}\) rechts in elke term. Je kan ze dus buiten haakjes brengen.</p>
+$$\begin{aligned}p(A)&=c_0I+c_1A+c_2A^2+\dots+c_nA^n\\&=c_0XX^{-1}+c_1XDX^{-1}\\&\quad+c_2XD^2X^{-1}+\dots+c_nXD^nX^{-1}\\&=X\big(c_0I+c_1D+c_2D^2+\dots+c_nD^n\big)X^{-1}\end{aligned}$$
+<p>Een macht van een diagonaalmatrix neem je element per element, dus \(D^k=\operatorname{diag}(\lambda_1^k,\dots,\lambda_m^k)\). Tussen de haakjes tel je dus diagonaalmatrices op. Het resultaat is opnieuw diagonaal, en op plaats \(i\) staat</p>
+$$c_0+c_1\lambda_i+c_2\lambda_i^2+\dots+c_n\lambda_i^n=p(\lambda_i).$$
+<p>Voor een \(2\times2\) matrix ziet dat er zo uit.</p>
+$$\begin{aligned}&c_0\begin{bmatrix}1&0\\0&1\end{bmatrix}+c_1\begin{bmatrix}\lambda_1&0\\0&\lambda_2\end{bmatrix}+c_2\begin{bmatrix}\lambda_1^2&0\\0&\lambda_2^2\end{bmatrix}\\&=\begin{bmatrix}c_0+c_1\lambda_1+c_2\lambda_1^2&0\\0&c_0+c_1\lambda_2+c_2\lambda_2^2\end{bmatrix}\\&=\begin{bmatrix}p(\lambda_1)&0\\0&p(\lambda_2)\end{bmatrix}\end{aligned}$$
+<p>Zo krijg je</p>
+$$\begin{aligned}p(A)&=X\,p(D)\,X^{-1},\\p(D)&=\operatorname{diag}\big(p(\lambda_1),\dots,p(\lambda_m)\big).\end{aligned} \tag{9.3}$$
+<p>Dat is opnieuw een eigenwaardenontbinding. Vermenigvuldig (9.3) rechts met \(X\), dan krijg je \(p(A)X=X\,p(D)\). Kolom \(i\) van het linkerlid is \(p(A)x_i\). Kolom \(i\) van het rechterlid is \(x_i\) maal het diagonaalelement \(p(\lambda_i)\). Dus is</p>
+$$p(A)\,x_i=p(\lambda_i)\,x_i,\qquad i=1,\dots,m.$$
+<p>Elke eigenvector \(x_i\) van \(A\) is dus ook een eigenvector van \(p(A)\), met eigenwaarde \(p(\lambda_i)\). De eigenwaarden van \(p(A)\) zijn \(p(\lambda_1),\dots,p(\lambda_m)\). Dat resultaat heet het <b>spectral mapping theorem</b>. Het geldt ook als \(A\) niet diagonaliseerbaar is, en voor algemenere functies zoals de matrixexponentiële uit §8.2.</p>
 <h2>De stelling van Cayley-Hamilton</h2>
 <p>Neem voor \(p\) de karakteristieke veelterm \(p_A(z)=\det(zI-A)\). Elke eigenwaarde is een nulpunt, dus \(p_A(\lambda_i)=0\) voor alle \(i\). Volgens (9.3) is dan \(p_A(D)=0\), en dus</p>
 $$p_A(A)=0.$$
