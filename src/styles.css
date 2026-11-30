@@ -783,3 +783,8 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-case > .pr-verdict.pr-ok { border-top-color: color-mix(in srgb, var(--ok) 30%, var(--line)); background: color-mix(in srgb, var(--ok-soft) 75%, var(--surface)); }
 .pr-ok .pr-vico { background: var(--ok); }
 .pr-ok .pr-vt { color: var(--ok); }
+
+/* Ronde 8: kaarten (kaders, voorbeelden, demo's, quiz, oefeningen) zijn overal even breed: de volle lesbreedte */
+.lesson .box, .lesson details.proof, .lesson .quiz, .lesson .voorbeeld, .lesson .oefen, .lesson li.oef, .lesson .pr-cases, .lesson .demo { max-width: none; }
+/* twee tekstblokken na elkaar krijgen dezelfde witruimte als twee alinea's */
+.prose + .prose { margin-top: 1em; }

@@ -78,6 +78,7 @@ $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Oneindig veel oplossingen.</div><p>Ook met som 1 voldoen zowel \((\tfrac14,\tfrac14,\tfrac14,\tfrac14)\) als \((\tfrac12,\tfrac12,0,0)\) en \((0,0,\tfrac12,\tfrac12)\). Niets legt vast welk paar belangrijker is: de eigenwaarde 1 is dubbel.</p></div></div></div>
 </div>`);
     add(root, tex`<div class="prose">
+<h2>Twee aanpassingen</h2>
 <p>Voorbeeld 8.1 heeft de eerste twee problemen tegelijk. Rij 2 is nul, en de pagina's 4, 5 en 6 vormen een gesloten groep, zodat de pagina's 1, 2 en 3 uiteindelijk score nul zouden krijgen. PageRank lost alle drie de problemen op met twee kleine aanpassingen van \(A\).</p>
 <p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat: de surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>.</p>
 <p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
@@ -105,7 +106,8 @@ $$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatri
 <p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik: \(\hat A\) is irreduceerbaar.</p></div>`);
     }
     add(root, tex`<div class="prose">
-<p>Kijk nog eens naar de drie webben hierboven, nu met de aanpassingen. Met \(\mathbf 1^T\Pi=1\) is \(\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1\).</p></div>`);
+<h3>De drie webben opnieuw</h3>
+<p>Neem nu de drie webben van hierboven, met de aanpassingen. Met \(\mathbf 1^T\Pi=1\) is \(\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1\).</p></div>`);
     add(root, tex`<div class="pr-cases">
 <div class="pr-case">${prFigX([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], [[1, 0]], [], i => 'var(--accent)', prLegs(prLegL(PR_DASH, 'virtuele link')))}<div class="pr-txt">
 <h3>1. Een pagina zonder links</h3>
