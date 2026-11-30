@@ -14,6 +14,8 @@ function googleMatrix(n, E, alpha) {
   E.forEach(([i, j]) => { A[i][j] = 1; });
   return A.map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(v => (1 - alpha) * (s ? v / s : 1 / n) + alpha / n); });
 }
+/* kleine legende onder een graaf: gekleurd bolletje + betekenis */
+const prLeg = (c, t) => `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
 const prStep = (Ah, p) => p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
 lessons.push({
@@ -26,11 +28,11 @@ lessons.push({
 $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
 <p>Je kan die matrix lezen als het gedrag van een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans, en rij \(i\) van \(A\) bevat dus precies de kansen om met één klik op elke andere pagina te belanden. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
 <p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's:</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf van Voorbeeld 8.1' })}</figure><div class="pr-txt pr-mid">
-$$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$</div></div>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf van Voorbeeld 8.1' })}${prLeg('var(--hot)', 'geen uitgaande links')}</figure><div class="pr-txt pr-mid">
+$$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix} \tag{8.1}$$</div></div>
 <p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
     {
-      const mk = (lbl, pos, E, M, fill) => `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => 'var(--accent)'), aria: 'webgraaf' })}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
+      const mk = (lbl, pos, E, M, fill, leg = '') => `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => 'var(--accent)'), aria: 'webgraaf' })}${leg}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
       add(root, B('voorbeeld', ': van graaf naar Markov-matrix', [
         mk('a. Drie pagina\'s', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2], [2, 0]],
           tex`\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}`),
@@ -39,7 +41,7 @@ $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\fr
         mk('c. Een ster', [[0.85, 0.5], [0.1, 0.02], [0.1, 0.5], [0.1, 0.98]], [[0, 1], [0, 2], [0, 3], [1, 0], [2, 0], [3, 0]],
           tex`\begin{bmatrix}0&\frac13&\frac13&\frac13\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}`),
         mk('d. Met een pagina zonder links', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [0, 2], [1, 2]],
-          tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`, i => (i === 2 ? 'var(--hot)' : 'var(--accent)')),
+          tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`, i => (i === 2 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links')),
       ].join('')));
     }
 
@@ -51,17 +53,17 @@ $$r(P_i)\approx\sum_{j\in B_i}\frac{r(P_j)}{N_j},\qquad i=1,\dots,N. \tag{8.2}$$
 $$A^T\Pi\approx\Pi. \tag{8.3}$$
 <p>Waarom staat hier \(\approx\) en geen gelijkheid? Elke score hangt af van de andere scores, dus (8.3) is een stelsel van \(N\) vergelijkingen waarin alle onbekenden met elkaar verweven zijn. Lees elke vergelijking van \(A^T\Pi=\Pi\) als een balans: links staat wat pagina \(i\) via haar inkomende links ontvangt, rechts haar eigen score. Omdat we de scores ook willen normaliseren, zoeken we een oplossing van die balans met \(\Pi_1+\dots+\Pi_N=1\).</p>
 <p>Voor een willekeurig web kan dat op drie manieren mislopen: zo'n oplossing bestaat niet, ze bestaat maar geeft sommige pagina's onterecht score 0, of er zijn er oneindig veel. De drie kleine webben hieronder tonen elk één van die problemen.</p></div>`);
-    const prFig = (pos, E, fill) => `<figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill, aria: 'webgraaf' })}</figure>`;
+    const prFig = (pos, E, fill, leg = '') => `<figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill, aria: 'webgraaf' })}${leg}</figure>`;
     add(root, tex`<div class="pr-cases">
-<div class="pr-case">${prFig([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], i => (i === 1 ? 'var(--hot)' : 'var(--accent)'))}<div class="pr-txt">
+<div class="pr-case">${prFig([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links'))}<div class="pr-txt">
 <h3>1. Een pagina zonder links: geen oplossing</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1\\0&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0&0\\1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0\\\Pi_1\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\Pi_1=\Pi_2=0.\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Enkel de nulvector.</div><p>Een oplossing met \(\Pi_1+\Pi_2=1\) bestaat niet: de score die pagina 2 ontvangt, geeft ze aan niemand door.</p></div></div></div>
-<div class="pr-case">${prFig([[0.08, 0.5], [0.55, 0.12], [0.92, 0.88]], [[0, 1], [1, 2], [2, 1]], i => (i === 0 ? 'var(--muted)' : 'var(--accent)'))}<div class="pr-txt">
+<div class="pr-case">${prFig([[0.08, 0.5], [0.55, 0.12], [0.92, 0.88]], [[0, 1], [1, 2], [2, 1]], i => (i === 0 ? 'var(--muted)' : 'var(--accent)'), prLeg('var(--muted)', 'score 0'))}<div class="pr-txt">
 <h3>2. Een gesloten groep: score 0 voor pagina 1</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0\\0&0&1\\0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\begin{bmatrix}0&0&0\\1&0&1\\0&1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\begin{bmatrix}0\\\Pi_1+\Pi_3\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\Pi=(0,c,c).\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Uniek, maar onbruikbaar.</div><p>Met som 1 is \(\Pi=(0,\tfrac12,\tfrac12)\): pagina 1 krijgt score 0. De pagina's 2 en 3 vormen een <b>gesloten groep</b>: wie erin zit, raakt er niet meer uit.</p></div></div></div>
-<div class="pr-case">${prFig([[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [2, 3], [3, 2]], i => (i < 2 ? 'var(--accent)' : 'var(--warm)'))}<div class="pr-txt">
+<div class="pr-case">${prFig([[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [2, 3], [3, 2]], i => (i < 2 ? 'var(--accent)' : 'var(--warm)'), prLeg('var(--warm)', 'tweede groep'))}<div class="pr-txt">
 <h3>3. Twee losse groepen: oneindig veel oplossingen</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\begin{bmatrix}\Pi_2\\\Pi_1\\\Pi_4\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\Pi=(a,a,b,b).\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Oneindig veel oplossingen.</div><p>Ook met som 1 voldoen zowel \((\tfrac14,\tfrac14,\tfrac14,\tfrac14)\) als \((\tfrac12,\tfrac12,0,0)\) en \((0,0,\tfrac12,\tfrac12)\). Niets legt vast welk paar belangrijker is: de eigenwaarde 1 is dubbel.</p></div></div></div>

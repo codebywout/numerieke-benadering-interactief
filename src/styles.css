@@ -773,3 +773,5 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-item + .pr-item { border-top: 1px dashed var(--line); padding-top: 16px; margin-top: 16px; }
 .pr-lbl { font: 650 13px var(--font-display); color: var(--muted); letter-spacing: .02em; }
 .pr-item mjx-container[display="true"] { margin: 6px 0 0; }
+.pr-leg { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.pr-leg span { width: 10px; height: 10px; border-radius: 50%; flex: none; }
