@@ -756,3 +756,5 @@ details.proof.in-th[open] > summary { color: var(--muted); }
   .pr-case { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
   .pr-fig { max-width: 260px; justify-self: center; width: 100%; }
 }
+.pr-verdict { padding: 9px 12px; border-radius: 8px; background: var(--hot-soft); border-left: 3px solid var(--hot); font-size: 15px; }
+.pr-verdict b { color: var(--hot); }
