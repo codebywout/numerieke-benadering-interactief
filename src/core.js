@@ -165,7 +165,21 @@ const ui = {
     } else if (num && names[type]) { // " 4.4: eˣ benaderen …" → badge "Uitgewerkt voorbeeld 4.4" + titel ernaast (geen hoofdletters in de formule)
       head = names[type] + ' ' + num[1]; sub = cap(num[2]);
     }
+    { // "Opmerking 2.5, rangdeficiënte A" als titel: nummer naar het label, rest als titel
+      const dup = names[type] && sub && new RegExp('^' + names[type] + '\\s+([\\d.]+)[,:]?\\s*(.*)$', 'i').exec(sub);
+      if (dup && head === names[type]) { head = names[type] + ' ' + dup[1]; sub = cap(dup[2]); }
+    }
     const ttl = `<span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
+    const ico = {
+      stelling: '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
+      definitie: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+      opmerking: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/>',
+    };
+    const svg = t => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[t]}</svg>`;
+    if (type === 'stelling' || type === 'definitie') // kaart: kop met icoon, label en titel; een volgend bewijs schuift erin (ui.folding)
+      return `<div class="box ${type} th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg(type)}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
+    if (type === 'opmerking') // notitie: icoon links, label en tekst rechts
+      return `<div class="box ${type} nt"><span class="nt-ico" aria-hidden="true">${svg(type)}</span><div class="nt-main"><div class="nt-head"><span class="nt-eyebrow">${head}</span>${sub ? `<span class="nt-sub">${cap(sub)}</span>` : ''}</div>${body}</div></div>`;
     if (type === 'voorbeeld') // uitgewerkte voorbeelden: standaard ingeklapt, klik op de kop om te openen
       return `<div class="box ${type} foldable folded"><button type="button" class="ex-head fold-head" aria-expanded="false"><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="ex-ttl"><span class="ex-eyebrow">${head}</span>${sub ? `<span class="ex-sub">${sub}</span>` : ''}</span><span class="fold-hint"><span class="fold-txt">Toon uitwerking</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
     return `<div class="box ${type}"><div class="box-title">${ttl}</div>${body}</div>`;
@@ -199,7 +213,7 @@ const ui = {
      uitlegballon. Slaat formules, titels, demo's, quizzen en bestaande begrippen over. */
   autoTerms(root) {
     const used = new Set($$('.term', root).map(t => t.dataset.key));
-    const skip = 'h1,h2,h3,.demo,.quiz,.algo,.box-title,a,button,summary,.term,table.data,mjx-container,code,.pager';
+    const skip = 'h1,h2,h3,.demo,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
     const list = [];
     Object.entries(TERM_WORDS).forEach(([k, ws]) => ws.forEach(w => list.push([k, w])));
     list.sort((a, b) => b[1].length - a[1].length);
@@ -342,6 +356,8 @@ const ui = {
   /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
     $$('.voorbeeld > .fold-body', root).forEach(b => ui.shapeExample(b));
+    // een bewijs dat direct op een stelling volgt, hoort onderaan in dezelfde kaart
+    $$('.box.th', root).forEach(t => { const n = t.nextElementSibling; if (n && n.matches('details.proof')) { n.classList.add('in-th'); t.appendChild(n); } });
     const set = (f, open) => {
       f.classList.toggle('folded', !open);
       $('.fold-head', f).setAttribute('aria-expanded', open);
