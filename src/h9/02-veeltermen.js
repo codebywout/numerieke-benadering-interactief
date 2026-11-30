@@ -28,7 +28,7 @@ $$p_A(A)=0.$$
 $$A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad A^2=\begin{bmatrix}5&4\\4&5\end{bmatrix}$$
 <p>Voor \(p(z)=z^2-z\) is</p>
 $$p(A)=A^2-A=\begin{bmatrix}3&3\\3&3\end{bmatrix}.$$
-<p>Nu is \(p(A)x_1=[6\ \ 6]^T=6\,x_1\) en \(p(A)x_2=0\). De eigenvectoren blijven dezelfde, en de eigenwaarden zijn \(p(3)=6\) en \(p(1)=0\), zoals (9.3) voorspelt.</p>
+<p>Nu is \(p(A)x_1=[6\ \ 6]^T=6\,x_1\) en \(p(A)x_2=0\,x_2\). De eigenvectoren blijven dezelfde, en de eigenwaarden zijn \(p(3)=6\) en \(p(1)=0\), zoals (9.3) voorspelt.</p>
 <p>De karakteristieke veelterm is \(p_A(z)=(z-2)^2-1=z^2-4z+3\). Vul je \(A\) in, dan vind je inderdaad de nulmatrix.</p>
 $$p_A(A)=\begin{bmatrix}5&4\\4&5\end{bmatrix}-\begin{bmatrix}8&4\\4&8\end{bmatrix}+\begin{bmatrix}3&0\\0&3\end{bmatrix}=\begin{bmatrix}0&0\\0&0\end{bmatrix}$$
 <h2>Een veelterm als filter</h2>
