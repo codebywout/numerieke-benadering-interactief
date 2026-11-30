@@ -91,9 +91,19 @@ $$L=\begin{bmatrix}3&-1&0&0&0&0&0&0&-1&-1\\-1&4&-1&0&0&0&0&-1&0&-1\\0&-1&3&-1&0&
 $$0=\lambda_N\lt\lambda_{N-1}\le\lambda_{N-2}\le\dots\le\lambda_1.$$
 <p>De derde eigenschap suggereert al dat \(\lambda_{N-1}\) iets zegt over de connectiviteit van de graaf. Hoe kleiner \(\lambda_{N-1}\), hoe dichter de graaf bij twee losse stukken ligt en hoe gemakkelijker hij in twee te delen is. Dat maken we nu precies.</p>
 <h2>Een partitie als vector</h2>
-<p>We delen de knopen op in twee disjuncte delen \(K_1\) en \(K_2\), met \(K_1\cup K_2=K\). Zo'n partitie stellen we voor met een vector \(x\), met \(x_i=1\) als \(i\in K_1\) en \(x_i=-1\) als \(i\in K_2\). Twee even grote delen betekent dan \(\mathbf 1^Tx=0\).</p>
-<p>Noem \(B_x\subseteq B\) de bogen tussen een knoop van \(K_1\) en een knoop van \(K_2\). Een boog binnen één deel heeft \(x_i=x_j\) en draagt niets bij, een boog over de snede heeft \(x_ix_j=-1\). Daaruit volgt</p>
+<p>We willen de knopen opdelen in twee disjuncte delen \(K_1\) en \(K_2\), met \(K_1\cup K_2=K\). Zo'n partitie schrijven we als een vector \(x\) met één element per knoop. Dat element is \(+1\) als de knoop in \(K_1\) zit en \(-1\) als hij in \(K_2\) zit.</p>
+$$x_i=\begin{cases}1,&i\in K_1,\\-1,&i\in K_2.\end{cases}$$
+<p>Neem in Voorbeeld 8.4 bijvoorbeeld de knopen 1 tot en met 5 als \(K_1\) en de knopen 6 tot en met 10 als \(K_2\). De bogen die van \(K_1\) naar \(K_2\) lopen, worden doorgeknipt. Die bogen noemen we \(B_x\subseteq B\).</p>
+<div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, [1, 1, 1, 1, 1, -1, -1, -1, -1, -1], { w: 240, h: 180 })}<div class="pr-txt pr-mid">
+$$\begin{aligned}x&=(1,1,1,1,1,-1,-1,-1,-1,-1)^T\\\mathbf 1^Tx&=5-5=0\\\#(B_x)&=7\end{aligned}$$</div></div>
+<p>Twee even grote delen betekent evenveel elementen \(+1\) als \(-1\), dus \(\mathbf 1^Tx=0\). Deze partitie is gebalanceerd, maar knipt zeven bogen door. Dat kan beter.</p>
+<p>Om het aantal doorgeknipte bogen te tellen, gebruiken we \(L\). Elke boog \((i,j)\in B\) levert in \(x^TLx\) twee keer de bijdrage \(-x_ix_j+x_i^2\), want de \(-1\) staat zowel op plaats \((i,j)\) als op plaats \((j,i)\), en de graad op de diagonaal telt elke boog één keer per eindpunt. Omdat \(x_i^2=1\), hangt die bijdrage enkel af van de vraag of de boog doorgeknipt wordt.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">boog \((i,j)\)</th><th>\(x_ix_j\)</th><th>\(-x_ix_j+x_i^2\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">binnen \(K_1\) of binnen \(K_2\)</td><td>\(1\)</td><td>\(0\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">tussen \(K_1\) en \(K_2\)</td><td>\(-1\)</td><td>\(2\)</td></tr></tbody></table></div>
+<p>Enkel de doorgeknipte bogen tellen dus mee, elk met 2. In formules wordt dat</p>
 $$\begin{aligned}\tfrac14x^TLx&=\tfrac14\sum_{i=1}^N\sum_{j=1}^NL_{ij}x_ix_j=\tfrac12\sum_{(i,j)\in B}\bigl(-x_ix_j+x_i^2\bigr)\\&=\tfrac12\sum_{(i,j)\in B_x}\bigl(-x_ix_j+x_i^2\bigr)=\tfrac12\sum_{(i,j)\in B_x}2=\#(B_x).\end{aligned}$$
+<p>Voor de partitie hierboven geeft dat \(\tfrac14x^TLx=\tfrac12\cdot7\cdot2=7\), precies het aantal rode bogen.</p>
 <p>De beste gebalanceerde partitie is dus de oplossing van</p>
 $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <p>Het moeilijke is de eis \(x\in\{-1,1\}^N\), die het probleem discreet maakt. Er zijn \(\tfrac12\binom N{N/2}\) manieren om \(N\) knopen in twee even grote groepen te verdelen, en dat aantal explodeert.</p>
