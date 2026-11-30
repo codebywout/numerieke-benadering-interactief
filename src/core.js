@@ -37,8 +37,8 @@ const COURSE = {
 /* Woordenlijst voor de uitlegballonnen (ui.term). LaTeX mag, met \( \). */
 const GLOSSARY = {
   eigenwaarde: { t: 'eigenwaarde', d: String.raw`Een getal \(\lambda\) waarvoor er een vector \(x\neq 0\) bestaat met \(Ax=\lambda x\). De matrix rekt die vector enkel uit (of krimpt of keert hem om) met factor \(\lambda\), zonder zijn richting te veranderen.` },
-  eigenvector: { t: 'eigenvector', d: String.raw`Een vector \(x\neq 0\) met \(Ax=\lambda x\): een richting die \(A\) niet verandert, alleen de lengte.` },
-  matvec: { t: 'matrix-vectorproduct', d: String.raw`Het product \(Ax\) van de matrix met één vector. Elke rij van \(A\) wordt met \(x\) vermenigvuldigd: ongeveer \(2m^2\) bewerkingen voor een volle \(m\times m\) matrix.` },
+  eigenvector: { t: 'eigenvector', d: String.raw`Een vector \(x\neq 0\) met \(Ax=\lambda x\). Het is een richting die \(A\) niet verandert, alleen de lengte.` },
+  matvec: { t: 'matrix-vectorproduct', d: String.raw`Het product \(Ax\) van de matrix met één vector. Elke rij van \(A\) wordt met \(x\) vermenigvuldigd, wat ongeveer \(2m^2\) bewerkingen kost voor een volle \(m\times m\) matrix.` },
   orthogonaal: { t: 'orthogonale transformatie', d: String.raw`Vermenigvuldigen met een matrix \(Q\) waarvoor \(Q^*Q=I\), zoals een rotatie of spiegeling. Lengtes en hoeken blijven behouden, en \(Q^*AQ\) heeft dezelfde eigenwaarden als \(A\).` },
   qr: { t: 'QR-factorisatie', d: String.raw`Een matrix schrijven als \(A=QR\) met \(Q\) orthogonaal en \(R\) bovendriehoeks (hoofdstuk 2). Kost ongeveer \(4m^3\) bewerkingen voor een volle \(m\times m\) matrix.` },
   ijl: { t: 'ijle matrix', d: String.raw`Een matrix waarvan bijna alle elementen nul zijn. Je bewaart alleen de niet-nullen, en \(Ax\) kost dan ongeveer 2 bewerkingen per niet-nul element.` },
