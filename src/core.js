@@ -410,7 +410,6 @@ const ui = {
   },
 
   studyBottom(root, lesson) {
-    if (lesson.kern) root.insertAdjacentHTML('beforeend', `<h2>Kort samengevat</h2><div class="box kern"><ol class="kern-list">${lesson.kern.map(k => `<li>${k}</li>`).join('')}</ol></div>`);
     if (!lesson.oefen) return;
     const tags = { begrip: 'Begrip', reken: 'Rekenen', examen: 'Examenstijl' };
     root.insertAdjacentHTML('beforeend', `<h2>Test jezelf</h2><p class="prose oef-intro">Probeer elke vraag eerst zelf op papier. Open daarna de uitgewerkte oplossing.</p>
