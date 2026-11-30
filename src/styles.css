@@ -760,3 +760,11 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-verdict b { color: var(--hot); }
 .pr-case.pr-plain { border: 0; padding: 0; background: none; }
 .pr-mid { align-self: center; }
+/* besluit van een voorbeeldweb: voetbalk over de volle kaartbreedte */
+.pr-case > .pr-verdict { grid-column: 1 / -1; display: flex; gap: 14px; align-items: flex-start; margin: 12px -20px -16px; padding: 16px 20px;
+  border: 0; border-top: 1px solid color-mix(in srgb, var(--hot) 30%, var(--line)); border-radius: 0 0 14px 14px;
+  background: color-mix(in srgb, var(--hot-soft) 75%, var(--surface)); font-size: 15.5px; }
+.pr-vico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--hot); color: var(--surface); font: 800 16px var(--font-display); }
+.pr-vt { font: 700 17px var(--font-display); color: var(--hot); margin: 3px 0 4px; }
+.pr-verdict p { margin: 0; }
+@media (max-width: 640px) { .pr-case > .pr-verdict { margin: 4px -14px -14px; padding: 14px; gap: 12px; } }

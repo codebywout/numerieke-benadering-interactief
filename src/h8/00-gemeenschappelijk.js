@@ -38,15 +38,16 @@ const laplacian = A => A.map((r, i) => r.map((v, j) => (i === j ? r.reduce((s, x
 function drawGraph(o) {
   const W = o.w || 320, H = o.h || 240, pad = 22, X = p => pad + p[0] * (W - 2 * pad), Y = p => pad + p[1] * (H - 2 * pad);
   const r = i => (o.r ? o.r(i) : 13);
+  const mid = 'h8ah' + (drawGraph.n = (drawGraph.n || 0) + 1); // eigen id per tekening: een marker in een ingeklapt kader tekent niet
   let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W + 60}px;display:block;margin:0 auto" role="img" aria-label="${o.aria || 'graaf'}">`;
-  if (o.directed) s += `<defs><marker id="h8ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`;
+  if (o.directed) s += `<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`;
   o.edges.forEach(([i, j]) => {
     const a = o.pos[i], b = o.pos[j]; let x1 = X(a), y1 = Y(a), x2 = X(b), y2 = Y(b);
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, st = o.edgeStyle ? o.edgeStyle(i, j) : 'stroke:var(--muted);stroke-width:1.4';
     if (o.directed) {
       const twin = o.edges.some(([p, q]) => p === j && q === i), off = twin ? 5 : 0, nx = -dy / L * off, ny = dx / L * off;
       x1 += dx / L * r(i) + nx; y1 += dy / L * r(i) + ny; x2 -= dx / L * (r(j) + 2) - nx; y2 -= dy / L * (r(j) + 2) - ny;
-      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}" marker-end="url(#h8ah)"/>`;
+      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}" marker-end="url(#${mid})"/>`;
     } else s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}"/>`;
   });
   o.pos.forEach((p, i) => {
