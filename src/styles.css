@@ -789,3 +789,4 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 /* twee tekstblokken na elkaar krijgen dezelfde witruimte als twee alinea's */
 .prose + .prose { margin-top: 1em; }
 
+.pr-item + p { margin-top: 16px; }
