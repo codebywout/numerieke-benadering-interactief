@@ -41,7 +41,10 @@ $$p(A)\,b=c_1\,p(\lambda_1)\,x_1+c_2\,p(\lambda_2)\,x_2+\dots+c_m\,p(\lambda_m)\
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">veelterm</th><th>factor op \(x_1\), \(p(3)\)</th><th>factor op \(x_2\), \(p(1)\)</th><th>resultaat \(p(A)b\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(p(z)=z-1\)</td><td>\(2\)</td><td>\(0\)</td><td>\(x_1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(p(z)=z^3\)</td><td>\(27\)</td><td>\(1\)</td><td>\(\tfrac{27}2x_1+\tfrac12x_2\)</td></tr></tbody></table></div>
-<p>Met \(p(z)=z-1\) verdwijnt \(x_2\) in één keer, want die veelterm is nul in \(\lambda_2=1\). Met \(p(z)=z^3\) blijft \(x_2\) erin, maar wordt \(x_1\) 27 keer sterker. De verhouding tussen beide is gezakt van \(1\) naar \(\tfrac1{27}=(\lambda_2/\lambda_1)^3\). Dat is precies wat de methode van de machten doet. Ook de andere algoritmes in dit hoofdstuk werken zo. Ze kiezen telkens een veelterm die de gewenste eigenvectoren versterkt en de andere wegdrukt.</p></div>`,
+<p>Met \(p(z)=z-1\) verdwijnt \(x_2\) in één keer, want die veelterm is nul in \(\lambda_2=1\). Met \(p(z)=z^3\) blijft \(x_2\) erin, maar wordt \(x_1\) 27 keer sterker. De verhouding tussen beide is gezakt van \(1\) naar \(\tfrac1{27}=(\lambda_2/\lambda_1)^3\). Dat is precies wat de methode van de machten doet.</p>
+<p>Waarom kiest de methode van de machten dan niet gewoon \(p(z)=z-1\)? Die veelterm haalt \(x_2\) enkel weg omdat je weet dat \(\lambda_2=1\). Bij een echte matrix ken je de eigenwaarden niet. Met \(m\) eigenwaarden zou je bovendien alle \(m-1\) andere moeten kennen om \(x_1\) alleen over te houden.</p>
+$$p(z)=(z-\lambda_2)(z-\lambda_3)\cdots(z-\lambda_m)$$
+<p>De methode van de machten kiest daarom \(p(z)=z^k\). Die veelterm heeft geen kennis van de eigenwaarden nodig. Hij versterkt vanzelf de eigenvector met de grootste \(|\lambda|\), maar wel geleidelijk, met factor \(|\lambda_2/\lambda_1|\) per stap. De latere algoritmes gebruiken wel nulpunten, maar dan op schattingen van de eigenwaarden. Hoe beter de schatting, hoe sterker de bijhorende eigenvector wegvalt.</p></div>`,
     );
     ui.quiz(root, {
       q: "\\(A\\) heeft eigenwaarden \\(1\\), \\(2\\) en \\(5\\), en \\(b=x_1+x_2+x_3\\). Welke vector is \\((A-I)(A-2I)\\,b\\)?",
