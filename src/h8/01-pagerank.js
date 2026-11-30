@@ -2,129 +2,432 @@
    Hoofdstuk 8 · stap 1: PageRank (§8.1)
    ===================================================================== */
 const PR_GRAPHS = {
-  vb81: { t: 'Voorbeeld 8.1 (6 pagina\'s)', n: 6, E: [[0, 1], [0, 2], [2, 0], [2, 1], [2, 4], [3, 4], [3, 5], [4, 3], [4, 5], [5, 3]],
-    pos: [[0.05, 0.25], [0.4, 0.02], [0.18, 0.95], [0.95, 0.55], [0.6, 0.98], [0.8, 0.05]] },
-  drie: { t: 'Drie pagina\'s', n: 3, E: [[0, 1], [1, 0], [1, 2], [2, 0]], pos: [[0.1, 0.5], [0.9, 0.15], [0.9, 0.85]] },
-  dangl: { t: 'Drie pagina\'s, 3 dangling', n: 3, E: [[0, 1], [1, 0], [1, 2]], pos: [[0.1, 0.5], [0.9, 0.15], [0.9, 0.85]] },
-  ster: { t: 'Ster: alles wijst naar 1', n: 5, E: [[1, 0], [2, 0], [3, 0], [4, 0], [0, 1]], pos: [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] },
+  vb81: {
+    t: "Voorbeeld 8.1 (6 pagina's)",
+    n: 6,
+    E: [
+      [0, 1],
+      [0, 2],
+      [2, 0],
+      [2, 1],
+      [2, 4],
+      [3, 4],
+      [3, 5],
+      [4, 3],
+      [4, 5],
+      [5, 3],
+    ],
+    pos: [
+      [0.05, 0.25],
+      [0.4, 0.02],
+      [0.18, 0.95],
+      [0.95, 0.55],
+      [0.6, 0.98],
+      [0.8, 0.05],
+    ],
+  },
+  drie: {
+    t: "Drie pagina's",
+    n: 3,
+    E: [
+      [0, 1],
+      [1, 0],
+      [1, 2],
+      [2, 0],
+    ],
+    pos: [
+      [0.1, 0.5],
+      [0.9, 0.15],
+      [0.9, 0.85],
+    ],
+  },
+  dangl: {
+    t: "Drie pagina's, 3 dangling",
+    n: 3,
+    E: [
+      [0, 1],
+      [1, 0],
+      [1, 2],
+    ],
+    pos: [
+      [0.1, 0.5],
+      [0.9, 0.15],
+      [0.9, 0.85],
+    ],
+  },
+  ster: {
+    t: "Ster: alles wijst naar 1",
+    n: 5,
+    E: [
+      [1, 0],
+      [2, 0],
+      [3, 0],
+      [4, 0],
+      [0, 1],
+    ],
+    pos: [
+      [0.5, 0.5],
+      [0.1, 0.1],
+      [0.9, 0.1],
+      [0.9, 0.9],
+      [0.1, 0.9],
+    ],
+  },
 };
 /* Â uit de lijst van links (rij i = uitgaande links van pagina i) */
 function googleMatrix(n, E, alpha) {
   const A = Array.from({ length: n }, () => new Array(n).fill(0));
-  E.forEach(([i, j]) => { A[i][j] = 1; });
-  return A.map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(v => (1 - alpha) * (s ? v / s : 1 / n) + alpha / n); });
+  E.forEach(([i, j]) => {
+    A[i][j] = 1;
+  });
+  return A.map((r) => {
+    const s = r.reduce((a, b) => a + b, 0);
+    return r.map((v) => (1 - alpha) * (s ? v / s : 1 / n) + alpha / n);
+  });
 }
 /* kleine legende onder een graaf: gekleurd bolletje + betekenis */
-const prLeg = (c, t) => `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
-const prLegL = (st, t) => `<b class="pr-li"><svg width="22" height="6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" style="${st}"/></svg>${t}</b>`;
-const prLegs = (...xs) => `<figcaption class="pr-leg pr-legs">${xs.join('')}</figcaption>`;
-const PR_DASH = 'stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3';
-const PR_DOT = 'stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8';
-const prFigX = (pos, E, virt, tele, fill, leg = '') => {
-  const isT = (i, j) => tele.some(([a, b]) => a === i && b === j), isV = (i, j) => virt.some(([a, b]) => a === i && b === j);
-  return `<figure class="pr-fig">${drawGraph({ pos, edges: [...tele, ...E, ...virt], directed: true, w: 200, h: 130, r: () => 14, fill, noArrow: isT,
-    edgeStyle: (i, j) => (isT(i, j) ? PR_DOT : isV(i, j) ? PR_DASH : 'stroke:var(--muted);stroke-width:1.4'), aria: 'webgraaf' })}${leg}</figure>`;
+const prLeg = (c, t) =>
+  `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
+const prLegL = (st, t) =>
+  `<b class="pr-li"><svg width="22" height="6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" style="${st}"/></svg>${t}</b>`;
+const prLegs = (...xs) =>
+  `<figcaption class="pr-leg pr-legs">${xs.join("")}</figcaption>`;
+const PR_DASH = "stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3";
+const PR_DOT =
+  "stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8";
+const prFigX = (pos, E, virt, tele, fill, leg = "") => {
+  const isT = (i, j) => tele.some(([a, b]) => a === i && b === j),
+    isV = (i, j) => virt.some(([a, b]) => a === i && b === j);
+  return `<figure class="pr-fig">${drawGraph({
+    pos,
+    edges: [...tele, ...E, ...virt],
+    directed: true,
+    w: 200,
+    h: 130,
+    r: () => 14,
+    fill,
+    noArrow: isT,
+    edgeStyle: (i, j) =>
+      isT(i, j)
+        ? PR_DOT
+        : isV(i, j)
+          ? PR_DASH
+          : "stroke:var(--muted);stroke-width:1.4",
+    aria: "webgraaf",
+  })}${leg}</figure>`;
 };
-const prStep = (Ah, p) => p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
+const prStep = (Ah, p) =>
+  p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
 lessons.push({
-  id: 'h8-pagerank', title: 'PageRank',
+  id: "h8-pagerank",
+  title: "PageRank",
   lead: 'Welke webpagina is belangrijk? Schrijf het web als een matrix van kansen, maak die een beetje "zachter", en de scores zijn de eigenvector bij eigenwaarde 1. De methode van de machten berekent hem.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het web als matrix</h2>
+    add(
+      root,
+      tex`<div class="prose"><h2>Het web als matrix</h2>
 <p>Typ je een zoekopdracht in, dan vindt een zoekmachine al snel duizenden pagina's die de juiste woorden bevatten. De echte vraag is in welke volgorde ze die toont. PageRank beantwoordt die vraag zonder naar de inhoud van de pagina's te kijken: het gebruikt enkel de manier waarop ze naar elkaar verwijzen.</p>
 <p>Crawlers brengen dat netwerk van links in kaart, en we schrijven het als een gerichte graaf. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Bevat \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>
 $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
 <p>Je kan die matrix lezen als het gedrag van een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans, en rij \(i\) van \(A\) bevat dus precies de kansen om met één klik op elke andere pagina te belanden. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
 <p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's:</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf van Voorbeeld 8.1' })}${prLeg('var(--hot)', 'geen uitgaande links')}</figure><div class="pr-txt pr-mid">
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: (i) => (i === 1 ? "var(--hot)" : "var(--accent)"), aria: "webgraaf van Voorbeeld 8.1" })}${prLeg("var(--hot)", "geen uitgaande links")}</figure><div class="pr-txt pr-mid">
 $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix} \tag{8.1}$$</div></div>
-<p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
+<p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`,
+    );
     {
-      const mk = (lbl, pos, E, M, fill, leg = '') => `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => 'var(--accent)'), aria: 'webgraaf' })}${leg}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
-      add(root, '<div class="prose"><p>Hieronder staan nog enkele voorbeelden: telkens een klein web en zijn Markov-matrix.</p>' + [
-        mk('a. Drie pagina\'s', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2], [2, 0]],
-          tex`\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}`),
-        mk('b. Een kring', [[0.1, 0.12], [0.9, 0.12], [0.9, 0.88], [0.1, 0.88]], [[0, 1], [1, 2], [2, 3], [3, 0]],
-          tex`\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\\1&0&0&0\end{bmatrix}`),
-        mk('c. Een ster', [[0.85, 0.5], [0.1, 0.02], [0.1, 0.5], [0.1, 0.98]], [[0, 1], [0, 2], [0, 3], [1, 0], [2, 0], [3, 0]],
-          tex`\begin{bmatrix}0&\frac13&\frac13&\frac13\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}`),
-        mk('d. Met een pagina zonder links', [[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [0, 2], [1, 2]],
-          tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`, i => (i === 2 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links')),
-      ].join('') + '</div>');
+      const mk = (lbl, pos, E, M, fill, leg = "") =>
+        `<div class="pr-case pr-plain pr-item"><figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill: fill || (() => "var(--accent)"), aria: "webgraaf" })}${leg}</figure><div class="pr-txt pr-mid"><div class="pr-lbl">${lbl}</div>$$A=${M}$$</div></div>`;
+      add(
+        root,
+        '<div class="prose"><p>Hieronder staan nog enkele voorbeelden: telkens een klein web en zijn Markov-matrix.</p>' +
+          [
+            mk(
+              "a. Drie pagina's",
+              [
+                [0.1, 0.5],
+                [0.9, 0.12],
+                [0.9, 0.88],
+              ],
+              [
+                [0, 1],
+                [1, 0],
+                [1, 2],
+                [2, 0],
+              ],
+              tex`\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}`,
+            ),
+            mk(
+              "b. Een kring",
+              [
+                [0.1, 0.12],
+                [0.9, 0.12],
+                [0.9, 0.88],
+                [0.1, 0.88],
+              ],
+              [
+                [0, 1],
+                [1, 2],
+                [2, 3],
+                [3, 0],
+              ],
+              tex`\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\\1&0&0&0\end{bmatrix}`,
+            ),
+            mk(
+              "c. Een ster",
+              [
+                [0.85, 0.5],
+                [0.1, 0.02],
+                [0.1, 0.5],
+                [0.1, 0.98],
+              ],
+              [
+                [0, 1],
+                [0, 2],
+                [0, 3],
+                [1, 0],
+                [2, 0],
+                [3, 0],
+              ],
+              tex`\begin{bmatrix}0&\frac13&\frac13&\frac13\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}`,
+            ),
+            mk(
+              "d. Met een pagina zonder links",
+              [
+                [0.1, 0.5],
+                [0.9, 0.12],
+                [0.9, 0.88],
+              ],
+              [
+                [0, 1],
+                [0, 2],
+                [1, 2],
+              ],
+              tex`\begin{bmatrix}0&\frac12&\frac12\\0&0&1\\0&0&0\end{bmatrix}`,
+              (i) => (i === 2 ? "var(--hot)" : "var(--accent)"),
+              prLeg("var(--hot)", "geen uitgaande links"),
+            ),
+          ].join("") +
+          "</div>",
+      );
     }
 
-    add(root, tex`<div class="prose"><h2>De scores</h2>
+    add(
+      root,
+      tex`<div class="prose"><h2>De scores</h2>
 <p>Welke score \(r(P_i)\ge0\) moet elke pagina nu krijgen? Het idee is dat een link werkt als een stem. Een pagina is belangrijk als veel andere pagina's naar haar verwijzen, maar niet elke stem weegt even zwaar. Een link vanaf een pagina die zelf een hoge score heeft, telt meer. En omdat een pagina haar stem verdeelt over al haar links, is een link vanaf een pagina met weinig uitgaande links meer waard dan een link vanaf een pagina die naar honderd andere verwijst.</p>
 <p>Schrijf \(B_i\) voor de verzameling pagina's die naar \(P_i\) verwijzen. Die drie principes samen geven</p>
 $$r(P_i)\approx\sum_{j\in B_i}\frac{r(P_j)}{N_j},\qquad i=1,\dots,N. \tag{8.2}$$
 <p>Elke pagina geeft haar score dus in gelijke delen door aan de pagina's waarnaar ze verwijst. Verzamel je de scores in de <b>PageRank-vector</b> \(\Pi=[r(P_1)\ \cdots\ r(P_N)]^T\), dan is het rechterlid van (8.2) precies component \(i\) van \(A^T\Pi\). Zo wordt (8.2)</p>
 $$A^T\Pi\approx\Pi. \tag{8.3}$$
 <p>Waarom staat hier \(\approx\) en geen gelijkheid? Elke score hangt af van de andere scores, dus (8.3) is een stelsel van \(N\) vergelijkingen waarin alle onbekenden met elkaar verweven zijn. Lees elke vergelijking van \(A^T\Pi=\Pi\) als een balans: links staat wat pagina \(i\) via haar inkomende links ontvangt, rechts haar eigen score. Omdat we de scores ook willen normaliseren, zoeken we een oplossing van die balans met \(\Pi_1+\dots+\Pi_N=1\).</p>
-<p>Voor een willekeurig web kan dat op drie manieren mislopen: zo'n oplossing bestaat niet, ze bestaat maar geeft sommige pagina's onterecht score 0, of er zijn er oneindig veel. De drie kleine webben hieronder tonen elk één van die problemen.</p></div>`);
-    const prFig = (pos, E, fill, leg = '') => `<figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill, aria: 'webgraaf' })}${leg}</figure>`;
-    add(root, tex`<div class="pr-cases">
-<div class="pr-case">${prFig([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links'))}<div class="pr-txt">
+<p>Voor een willekeurig web kan dat op drie manieren mislopen: zo'n oplossing bestaat niet, ze bestaat maar geeft sommige pagina's onterecht score 0, of er zijn er oneindig veel. De drie kleine webben hieronder tonen elk één van die problemen.</p></div>`,
+    );
+    const prFig = (pos, E, fill, leg = "") =>
+      `<figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill, aria: "webgraaf" })}${leg}</figure>`;
+    add(
+      root,
+      tex`<div class="pr-cases">
+<div class="pr-case">${prFig(
+        [
+          [0.1, 0.5],
+          [0.9, 0.5],
+        ],
+        [[0, 1]],
+        (i) => (i === 1 ? "var(--hot)" : "var(--accent)"),
+        prLeg("var(--hot)", "geen uitgaande links"),
+      )}<div class="pr-txt">
 <h3>1. Een pagina zonder links: geen oplossing</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1\\0&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0&0\\1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0\\\Pi_1\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\Pi_1=\Pi_2=0.\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Enkel de nulvector.</div><p>Een oplossing met \(\Pi_1+\Pi_2=1\) bestaat niet: de score die pagina 2 ontvangt, geeft ze aan niemand door.</p></div></div></div>
-<div class="pr-case">${prFig([[0.08, 0.5], [0.55, 0.12], [0.92, 0.88]], [[0, 1], [1, 2], [2, 1]], i => (i === 0 ? 'var(--muted)' : 'var(--accent)'), prLeg('var(--muted)', 'score 0'))}<div class="pr-txt">
+<div class="pr-case">${prFig(
+        [
+          [0.08, 0.5],
+          [0.55, 0.12],
+          [0.92, 0.88],
+        ],
+        [
+          [0, 1],
+          [1, 2],
+          [2, 1],
+        ],
+        (i) => (i === 0 ? "var(--muted)" : "var(--accent)"),
+        prLeg("var(--muted)", "score 0"),
+      )}<div class="pr-txt">
 <h3>2. Een gesloten groep: score 0 voor pagina 1</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0\\0&0&1\\0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\begin{bmatrix}0&0&0\\1&0&1\\0&1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\begin{bmatrix}0\\\Pi_1+\Pi_3\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff\Pi=(0,c,c).\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Uniek, maar onbruikbaar.</div><p>Met som 1 is \(\Pi=(0,\tfrac12,\tfrac12)\): pagina 1 krijgt score 0. De pagina's 2 en 3 vormen een <b>gesloten groep</b>: wie erin zit, raakt er niet meer uit.</p></div></div></div>
-<div class="pr-case">${prFig([[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [2, 3], [3, 2]], i => (i < 2 ? 'var(--accent)' : 'var(--warm)'), prLeg('var(--warm)', 'tweede groep'))}<div class="pr-txt">
+<div class="pr-case">${prFig(
+        [
+          [0.1, 0.12],
+          [0.1, 0.88],
+          [0.9, 0.12],
+          [0.9, 0.88],
+        ],
+        [
+          [0, 1],
+          [1, 0],
+          [2, 3],
+          [3, 2],
+        ],
+        (i) => (i < 2 ? "var(--accent)" : "var(--warm)"),
+        prLeg("var(--warm)", "tweede groep"),
+      )}<div class="pr-txt">
 <h3>3. Twee losse groepen: oneindig veel oplossingen</h3>
 $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\begin{bmatrix}\Pi_2\\\Pi_1\\\Pi_4\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\Pi=(a,a,b,b).\end{aligned}$$
 </div><div class="pr-verdict"><span class="pr-vico" aria-hidden="true">!</span><div><div class="pr-vt">Oneindig veel oplossingen.</div><p>Ook met som 1 voldoen zowel \((\tfrac14,\tfrac14,\tfrac14,\tfrac14)\) als \((\tfrac12,\tfrac12,0,0)\) en \((0,0,\tfrac12,\tfrac12)\). Niets legt vast welk paar belangrijker is: de eigenwaarde 1 is dubbel.</p></div></div></div>
-</div>`);
-    add(root, tex`<div class="prose">
+</div>`,
+    );
+    add(
+      root,
+      tex`<div class="prose">
 <h2>Twee aanpassingen</h2>
 <p>Voorbeeld 8.1 heeft de eerste twee problemen tegelijk. Rij 2 is nul, en de pagina's 4, 5 en 6 vormen een gesloten groep, zodat de pagina's 1, 2 en 3 uiteindelijk score nul zouden krijgen. PageRank lost alle drie de problemen op met twee kleine aanpassingen van \(A\).</p>
 <p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat: de surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>.</p>
 <p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
 $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
 <p>Dat komt neer op virtuele links met een klein gewicht tussen elk paar pagina's: bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, maar is nu ook <b>irreduceerbaar</b>. Dat betekent dat de bijhorende graaf <b>sterk geconnecteerd</b> is: elke knoop kan elke andere bereiken als je de richting van de pijlen volgt. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok.</p>
-</div>`);
+</div>`,
+    );
     {
-      const G = PR_GRAPHS.vb81, P = G.pos;
-      const virt = [0, 2, 3, 4, 5].map(j => [1, j]);
+      const G = PR_GRAPHS.vb81,
+        P = G.pos;
+      const virt = [0, 2, 3, 4, 5].map((j) => [1, j]);
       const tele = [];
-      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (![...G.E, ...virt].some(([a, b]) => (a === i && b === j) || (a === j && b === i))) tele.push([i, j]);
-      const DASH = 'stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3';
-      const DOT = 'stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8';
-      const fig1 = drawGraph({ pos: P, edges: [...G.E, ...virt], directed: true, w: 240, h: 190, r: () => 14,
-        edgeStyle: (i, j) => (i === 1 ? DASH : 'stroke:var(--muted);stroke-width:1.4'), fill: i => (i === 1 ? 'var(--hot)' : 'var(--accent)'), aria: 'webgraaf met virtuele links vanuit pagina 2' });
-      const fig2 = drawGraph({ pos: P, edges: [...tele, ...G.E, ...virt], directed: true, w: 240, h: 190, r: () => 14,
+      for (let i = 0; i < 6; i++)
+        for (let j = i + 1; j < 6; j++)
+          if (
+            ![...G.E, ...virt].some(
+              ([a, b]) => (a === i && b === j) || (a === j && b === i),
+            )
+          )
+            tele.push([i, j]);
+      const DASH = "stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3";
+      const DOT =
+        "stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8";
+      const fig1 = drawGraph({
+        pos: P,
+        edges: [...G.E, ...virt],
+        directed: true,
+        w: 240,
+        h: 190,
+        r: () => 14,
+        edgeStyle: (i, j) =>
+          i === 1 ? DASH : "stroke:var(--muted);stroke-width:1.4",
+        fill: (i) => (i === 1 ? "var(--hot)" : "var(--accent)"),
+        aria: "webgraaf met virtuele links vanuit pagina 2",
+      });
+      const fig2 = drawGraph({
+        pos: P,
+        edges: [...tele, ...G.E, ...virt],
+        directed: true,
+        w: 240,
+        h: 190,
+        r: () => 14,
         noArrow: (i, j) => tele.some(([a, b]) => a === i && b === j),
-        edgeStyle: (i, j) => (tele.some(([a, b]) => a === i && b === j) ? DOT : 'stroke:var(--muted);stroke-width:1.4'), aria: 'webgraaf met teleportatie' });
-      add(root, tex`<div class="prose"><p>Zo ziet dat eruit voor Voorbeeld 8.1. De eerste aanpassing geeft pagina 2 virtuele links naar alle zes pagina's, zodat rij 2 van \(\tilde A\) overal \(\tfrac16\) bevat:</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig1}${prLegs(prLegL(DASH, 'virtuele link'))}</figure><div class="pr-txt pr-mid">
+        edgeStyle: (i, j) =>
+          tele.some(([a, b]) => a === i && b === j)
+            ? DOT
+            : "stroke:var(--muted);stroke-width:1.4",
+        aria: "webgraaf met teleportatie",
+      });
+      add(
+        root,
+        tex`<div class="prose"><p>Zo ziet dat eruit voor Voorbeeld 8.1. De eerste aanpassing geeft pagina 2 virtuele links naar alle zes pagina's, zodat rij 2 van \(\tilde A\) overal \(\tfrac16\) bevat:</p>
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig1}${prLegs(prLegL(DASH, "virtuele link"))}</figure><div class="pr-txt pr-mid">
 $$\tilde A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\\frac16&\frac16&\frac16&\frac16&\frac16&\frac16\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}$$</div></div>
 <p>Neem nu \(\alpha=0.1\). Elk element van \(\tilde A\) wordt dan \(0.9\) keer zichzelf plus \(\tfrac{0.1}6=\tfrac1{60}\): een \(\tfrac12\) wordt \(\tfrac{28}{60}\) en een nul wordt \(\tfrac1{60}\). In de graaf is nu elk paar pagina's verbonden, de oranje paren enkel via teleportatie:</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, 'enkel via teleportatie'))}</figure><div class="pr-txt pr-mid">
+<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, "enkel via teleportatie"))}</figure><div class="pr-txt pr-mid">
 $$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatrix}1&28&28&1&1&1\\10&10&10&10&10&10\\19&19&1&1&19&1\\1&1&1&1&28&28\\1&1&1&28&1&28\\1&1&1&55&1&1\end{bmatrix}$$</div></div>
-<p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik: \(\hat A\) is irreduceerbaar.</p></div>`);
+<p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik: \(\hat A\) is irreduceerbaar.</p></div>`,
+      );
     }
-    add(root, tex`<div class="prose">
+    add(
+      root,
+      tex`<div class="prose">
 <h3>De drie webben opnieuw</h3>
-<p>Neem nu de drie webben van hierboven, met de aanpassingen. Met \(\mathbf 1^T\Pi=1\) is \(\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1\).</p></div>`);
-    add(root, tex`<div class="pr-cases">
-<div class="pr-case">${prFigX([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], [[1, 0]], [], i => 'var(--accent)', prLegs(prLegL(PR_DASH, 'virtuele link')))}<div class="pr-txt">
+<p>Neem nu de drie webben van hierboven, met de aanpassingen. Met \(\Pi_1+\dots+\Pi_N=1\) is \(\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1\).</p></div>`,
+    );
+    add(
+      root,
+      tex`<div class="pr-cases">
+<div class="pr-case">${prFigX(
+        [
+          [0.1, 0.5],
+          [0.9, 0.5],
+        ],
+        [[0, 1]],
+        [[1, 0]],
+        [],
+        (i) => "var(--accent)",
+        prLegs(prLegL(PR_DASH, "virtuele link")),
+      )}<div class="pr-txt">
 <h3>1. Een pagina zonder links</h3>
 $$\begin{aligned}\tilde A^T\Pi=\Pi&\iff\begin{bmatrix}0&1\\\frac12&\frac12\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0&\frac12\\1&\frac12\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}\frac12\Pi_2\\\Pi_1+\frac12\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\Pi_2=2\Pi_1.\end{aligned}$$
 </div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Uniek.</div><p>Met som 1 is \(\Pi=(\tfrac13,\tfrac23)\). De eerste aanpassing volstaat hier al: pagina 2 geeft haar score nu door.</p></div></div></div>
-<div class="pr-case">${prFigX([[0.08, 0.5], [0.55, 0.12], [0.92, 0.88]], [[0, 1], [1, 2], [2, 1]], [], [[0, 2]], i => 'var(--accent)', prLegs(prLegL(PR_DOT, 'enkel via teleportatie')))}<div class="pr-txt">
+<div class="pr-case">${prFigX(
+        [
+          [0.08, 0.5],
+          [0.55, 0.12],
+          [0.92, 0.88],
+        ],
+        [
+          [0, 1],
+          [1, 2],
+          [2, 1],
+        ],
+        [],
+        [[0, 2]],
+        (i) => "var(--accent)",
+        prLegs(prLegL(PR_DOT, "enkel via teleportatie")),
+      )}<div class="pr-txt">
 <h3>2. Een gesloten groep</h3>
 $$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0\\0&0&1\\0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}+\frac\alpha3\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff(1-\alpha)\begin{bmatrix}0\\\Pi_1+\Pi_3\\\Pi_2\end{bmatrix}+\frac\alpha3\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\implies\Pi_1=\frac\alpha3.\end{aligned}$$
 </div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Pagina 1 krijgt een positieve score.</div><p>Enkel teleportatie brengt de surfer naar pagina 1, dus \(\Pi_1=\alpha/3\). Met \(\alpha=0.1\) is \(\Pi\approx(0.033,\ 0.491,\ 0.475)\).</p></div></div></div>
-<div class="pr-case">${prFigX([[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [2, 3], [3, 2]], [], [[0, 2], [0, 3], [1, 2], [1, 3]], i => 'var(--accent)', prLegs(prLegL(PR_DOT, 'enkel via teleportatie')))}<div class="pr-txt">
+<div class="pr-case">${prFigX(
+        [
+          [0.1, 0.12],
+          [0.1, 0.88],
+          [0.9, 0.12],
+          [0.9, 0.88],
+        ],
+        [
+          [0, 1],
+          [1, 0],
+          [2, 3],
+          [3, 2],
+        ],
+        [],
+        [
+          [0, 2],
+          [0, 3],
+          [1, 2],
+          [1, 3],
+        ],
+        (i) => "var(--accent)",
+        prLegs(prLegL(PR_DOT, "enkel via teleportatie")),
+      )}<div class="pr-txt">
 <h3>3. Twee losse groepen</h3>
 $$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}+\frac\alpha4\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff(1-\alpha)\begin{bmatrix}\Pi_2\\\Pi_1\\\Pi_4\\\Pi_3\end{bmatrix}+\frac\alpha4\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\Pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14).\end{aligned}$$
 </div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Uniek.</div><p>Uit de eerste twee rijen volgt \(\Pi_1-\Pi_2=-(1-\alpha)(\Pi_1-\Pi_2)\), dus \(\Pi_1=\Pi_2\), en dan \(\alpha\Pi_1=\tfrac\alpha4\). Zo ook voor \(\Pi_3,\Pi_4\): elke groep krijgt de helft.</p></div></div></div>
-</div>`);
-    add(root, tex`<div class="prose"><p>Dat dit altijd lukt, zegt de volgende stelling.</p></div>`);
-    add(root, B('stelling', ' 8.1.1', tex`<p>Als \(\hat A\) een irreduceerbare rij-stochastische matrix is, dan is de dominante eigenwaarde enkelvoudig en gelijk aan 1. De bijhorende eigenvector van \(\hat A^T\) kan zo gekozen worden dat alle elementen \(\ge0\) zijn.</p>`));
-    add(root, tex`<div class="prose"><h2>De scores berekenen</h2>
+</div>`,
+    );
+    add(
+      root,
+      tex`<div class="prose"><p>Dat dit altijd lukt, zegt de volgende stelling.</p></div>`,
+    );
+    add(
+      root,
+      B(
+        "stelling",
+        " 8.1.1",
+        tex`<p>Als \(\hat A\) een irreduceerbare rij-stochastische matrix is, dan is de dominante eigenwaarde enkelvoudig en gelijk aan 1. De bijhorende eigenvector van \(\hat A^T\) kan zo gekozen worden dat alle elementen \(\ge0\) zijn.</p>`,
+      ),
+    );
+    add(
+      root,
+      tex`<div class="prose"><h2>De scores berekenen</h2>
 <p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
 $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
 <h3>Waarom bestaat er een oplossing?</h3>
@@ -133,7 +436,17 @@ $$\det(\hat A^T-\lambda I)=\det\big((\hat A-\lambda I)^T\big)=\det(\hat A-\lambd
 <p>Dus is \(1\) ook een eigenwaarde van \(\hat A^T\), met dezelfde multipliciteit, en volgens de stelling is ze enkelvoudig en dominant. De oplossing van (8.4) is daarom uniek op een schaalfactor na, en je kiest ze met \(\Pi\ge0\) en som 1.</p>
 <h3>Waarom \(\hat A^T\) en niet \(\hat A\)?</h3>
 <p>De eigenwaarden zijn gelijk, de eigen<i>vectoren</i> niet. Neem één link \(1\to2\), met \(N=2\) en \(\alpha=\tfrac12\). Rij 2 wordt eerst \((\tfrac12,\tfrac12)\), en na teleportatie heeft \(\hat A\) de rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Beide eigenvectoren bij \(\lambda=1\) zijn eenvoudig na te gaan:</p>
-<div class="pr-case pr-plain pr-big">${prFigX([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], [[1, 0]], [], () => 'var(--accent)', prLegs(prLegL(PR_DASH, 'virtuele link')))}<div class="pr-txt pr-mid">
+<div class="pr-case pr-plain pr-big">${prFigX(
+        [
+          [0.1, 0.5],
+          [0.9, 0.5],
+        ],
+        [[0, 1]],
+        [[1, 0]],
+        [],
+        () => "var(--accent)",
+        prLegs(prLegL(PR_DASH, "virtuele link")),
+      )}<div class="pr-txt pr-mid">
 $$\begin{aligned}\hat A\,\mathbf 1&=\begin{bmatrix}\frac14&\frac34\\\frac12&\frac12\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}\\\hat A^T\Pi&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac25\\\frac35\end{bmatrix}=\begin{bmatrix}\frac25\\\frac35\end{bmatrix}\end{aligned}$$</div></div>
 <p>De vector \(\mathbf 1\) van \(\hat A\) vind je bij elk web terug en zegt dus niets. De vector van \(\hat A^T\) bevat de scores: pagina 2 krijgt de enige echte link en ook de hoogste score.</p>
 <h3>De methode van de machten</h3>
@@ -147,62 +460,210 @@ $$\Pi_0=\tfrac1N\mathbf 1,\qquad\Pi_{k+1}=\hat A^T\Pi_k.$$
 $$\Pi_{k+1}=\underbrace{(1-\alpha)A^T\Pi_k}_{\text{echte links}}+\underbrace{\frac{1-\alpha}N(\mathbf d^T\Pi_k)\,\mathbf 1}_{\text{dangling nodes}}+\underbrace{\frac\alpha N\mathbf 1}_{\text{teleportatie}}.$$
 <p>Enkel de eerste term is een matrix-vectorproduct, met de ijle linkmatrix \(A\). De andere twee tellen bij elke pagina hetzelfde getal op. Een stap kost dus ongeveer evenveel als het aantal links.</p>
 <h3>Hoe snel?</h3>
-<p>De fout krimpt per stap met de factor \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). In Voorbeeld 8.1 is \(|\lambda_2|\approx0.61\), ruim onder de grens \(0.9\): in de tabel daalt de fout van stap 5 naar stap 10 met \(0.61^5\approx0.08\). Een grotere \(\alpha\) convergeert dus sneller, maar verandert ook de ranking meer. In het uiterste geval \(\alpha=1\) speelt de linkstructuur geen rol meer. Google gebruikte oorspronkelijk \(\alpha=0.15\): voor een fout van \(10^{-8}\) volstaan dan ongeveer \(\log10^{-8}/\log0.85\approx113\) stappen, hoe groot het web ook is.</p></div>`);
-    add(root, B('opmerking', ' 8.1', tex`<p>Zie \(\hat A\) als transitiematrix van een Markovketen. Dan is \(\Pi\), genormaliseerd met de 1-norm, een <b>stationaire verdeling</b>: een kansverdeling over de knopen die niet verandert in de (discrete) tijd. \(\Pi_i\) is de fractie van de tijd die een eindeloos surfende gebruiker op pagina \(i\) doorbrengt.</p>`));
-    add(root, B('voorbeeld', ' 8.2: de zes pagina\'s', tex`<p><b>Gegeven.</b> \(\hat A\) van Voorbeeld 8.1, zoals hierboven opgebouwd (\(\alpha=0.1\)).</p>
+<p>De fout krimpt per stap met de factor \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). In Voorbeeld 8.1 is \(|\lambda_2|\approx0.61\), ruim onder de grens \(0.9\): in de tabel daalt de fout van stap 5 naar stap 10 met \(0.61^5\approx0.08\). Een grotere \(\alpha\) convergeert dus sneller, maar verandert ook de ranking meer. In het uiterste geval \(\alpha=1\) speelt de linkstructuur geen rol meer. Google gebruikte oorspronkelijk \(\alpha=0.15\): voor een fout van \(10^{-8}\) volstaan dan ongeveer \(\log10^{-8}/\log0.85\approx113\) stappen, hoe groot het web ook is.</p></div>`,
+    );
+    add(
+      root,
+      B(
+        "opmerking",
+        " 8.1",
+        tex`<p>Zie \(\hat A\) als transitiematrix van een Markovketen. Dan is \(\Pi\), genormaliseerd met de 1-norm, een <b>stationaire verdeling</b>: een kansverdeling over de knopen die niet verandert in de (discrete) tijd. \(\Pi_i\) is de fractie van de tijd die een eindeloos surfende gebruiker op pagina \(i\) doorbrengt.</p>`,
+      ),
+    );
+    add(
+      root,
+      B(
+        "voorbeeld",
+        " 8.2: de zes pagina's",
+        tex`<p><b>Gegeven.</b> \(\hat A\) van Voorbeeld 8.1, zoals hierboven opgebouwd (\(\alpha=0.1\)).</p>
 <h4>1. PageRank-vector</h4>
 <p>De eigenvector van \(\hat A^T\) bij eigenwaarde 1, met som 1:</p>
 $$\Pi\approx(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
 <h4>2. Een zoekopdracht</h4>
 <p>Term 1 staat op pagina's 1, 4, 6; term 2 op 1, 3. Volgens \(\Pi\) toont de zoekmachine: pagina 4, 6, 3, 1.</p>
-<p><b>Besluit.</b> Pagina's 4, 5, 6 verwijzen enkel naar elkaar: wie daar binnenkomt, raakt er enkel uit door te teleporteren. Ze krijgen samen 87% van de score.</p>`));
-    add(root, B('letop', ': eigenvector van Âᵀ', tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4): de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`));
-    add(root, B('voorbeeld', ': zuivere teleportatie', tex`<p><b>Gegeven.</b> \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\) (\(\alpha=1\), geen links).</p>
+<p><b>Besluit.</b> Pagina's 4, 5, 6 verwijzen enkel naar elkaar: wie daar binnenkomt, raakt er enkel uit door te teleporteren. Ze krijgen samen 87% van de score.</p>`,
+      ),
+    );
+    add(
+      root,
+      B(
+        "letop",
+        ": eigenvector van Âᵀ",
+        tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4): de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
+      ),
+    );
+    add(
+      root,
+      B(
+        "voorbeeld",
+        ": zuivere teleportatie",
+        tex`<p><b>Gegeven.</b> \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\) (\(\alpha=1\), geen links).</p>
 <p>\(\hat A^T=\hat A\) en \(\Pi=\mathbf 1/N\) voldoet. \(\hat A\) heeft rang 1, dus alle andere eigenwaarden zijn 0: de methode van de machten convergeert in één stap.</p>
-<p><b>Besluit.</b> Zonder netwerkstructuur is de ranking uniform.</p>`));
+<p><b>Besluit.</b> Zonder netwerkstructuur is de ranking uniform.</p>`,
+      ),
+    );
 
-    const d = ui.demo(root, 'PageRank', 'De methode van de machten op Âᵀ',
-      tex`Start met \(\Pi_0=\mathbf 1/N\) en herhaal \(\Pi_{k+1}=\hat A^T\Pi_k\). De oppervlakte van elke knoop is evenredig met zijn score. Met \(\alpha=0\) zie je waarom teleportatie nodig is.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let g = 'vb81', alpha = 0.1, k = 3;
+    const d = ui.demo(
+      root,
+      "PageRank",
+      "De methode van de machten op Âᵀ",
+      tex`Start met \(\Pi_0=\mathbf 1/N\) en herhaal \(\Pi_{k+1}=\hat A^T\Pi_k\). De oppervlakte van elke knoop is evenredig met zijn score. Met \(\alpha=0\) zie je waarom teleportatie nodig is.`,
+    );
+    const c = add(d, '<div class="controls"></div>'),
+      out = add(d, "<div></div>");
+    let g = "vb81",
+      alpha = 0.1,
+      k = 3;
     const draw = () => {
-      const G = PR_GRAPHS[g], Ah = googleMatrix(G.n, G.E, alpha);
-      let p = new Array(G.n).fill(1 / G.n); const hist = [p];
-      for (let i = 0; i < 400; i++) { p = prStep(Ah, p); hist.push(p); }
-      const pi = hist[400], pk = hist[Math.min(k, 400)];
-      const err = hist.slice(0, 41).map((q, i) => [i, Math.max(q.reduce((s, v, j) => s + Math.abs(v - pi[j]), 0), 1e-16)]);
+      const G = PR_GRAPHS[g],
+        Ah = googleMatrix(G.n, G.E, alpha);
+      let p = new Array(G.n).fill(1 / G.n);
+      const hist = [p];
+      for (let i = 0; i < 400; i++) {
+        p = prStep(Ah, p);
+        hist.push(p);
+      }
+      const pi = hist[400],
+        pk = hist[Math.min(k, 400)];
+      const err = hist.slice(0, 41).map((q, i) => [
+        i,
+        Math.max(
+          q.reduce((s, v, j) => s + Math.abs(v - pi[j]), 0),
+          1e-16,
+        ),
+      ]);
       const order = pi.map((v, i) => i).sort((a, b) => pi[b] - pi[a]);
-      out.innerHTML = `<div class="split"><div>${drawGraph({ pos: G.pos, edges: G.E, directed: true, r: i => 9 + 40 * Math.sqrt(pk[i]), aria: 'webgraaf' })}<p class="caption">knoopgrootte ∝ √Π${SUBk(k)}</p></div>`
-        + `<div>${bars(pk, { max: Math.max(...pi, ...pk), aria: 'scores' })}<p class="caption">Π${SUBk(k)} per pagina</p></div></div>`
-        + ui.plot({ x: [0, 40], y: [1e-16, 2], ylog: true, xlabel: 'k', ylabel: '‖Πₖ − Π‖₁', height: 170,
-          series: [{ pts: err, color: 'var(--accent)', marker: true, r: 2, label: 'fout' }, { pts: err.map(([i]) => [i, Math.max((1 - alpha) ** i, 1e-16)]), color: 'var(--hot)', dash: '4 3', label: '(1 − α)ᵏ' }, { pts: [[k, 1e-16], [k, 2]], color: 'var(--muted)', dash: '2 4' }] })
-        + `<div class="readout"><span class="chip"><b>ranking</b>${order.map(i => i + 1).join(' › ')}</span><span class="chip"><b>Π</b>(${pi.map(v => nl(v, 3)).join(', ')})</span></div>`;
+      out.innerHTML =
+        `<div class="split"><div>${drawGraph({ pos: G.pos, edges: G.E, directed: true, r: (i) => 9 + 40 * Math.sqrt(pk[i]), aria: "webgraaf" })}<p class="caption">knoopgrootte ∝ √Π${SUBk(k)}</p></div>` +
+        `<div>${bars(pk, { max: Math.max(...pi, ...pk), aria: "scores" })}<p class="caption">Π${SUBk(k)} per pagina</p></div></div>` +
+        ui.plot({
+          x: [0, 40],
+          y: [1e-16, 2],
+          ylog: true,
+          xlabel: "k",
+          ylabel: "‖Πₖ − Π‖₁",
+          height: 170,
+          series: [
+            {
+              pts: err,
+              color: "var(--accent)",
+              marker: true,
+              r: 2,
+              label: "fout",
+            },
+            {
+              pts: err.map(([i]) => [i, Math.max((1 - alpha) ** i, 1e-16)]),
+              color: "var(--hot)",
+              dash: "4 3",
+              label: "(1 − α)ᵏ",
+            },
+            {
+              pts: [
+                [k, 1e-16],
+                [k, 2],
+              ],
+              color: "var(--muted)",
+              dash: "2 4",
+            },
+          ],
+        }) +
+        `<div class="readout"><span class="chip"><b>ranking</b>${order.map((i) => i + 1).join(" › ")}</span><span class="chip"><b>Π</b>(${pi.map((v) => nl(v, 3)).join(", ")})</span></div>`;
     };
-    const SUBk = n => String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q]);
-    ui.select(c, 'graaf', Object.keys(PR_GRAPHS).map(v => ({ v, t: PR_GRAPHS[v].t })), v => { g = v; draw(); }, 'vb81');
-    ui.slider(c, { label: 'teleportatie α', min: 0, max: 0.6, step: 0.01, value: 0.1, fmt: v => nl(v, 2) }, v => { alpha = v; draw(); });
-    ui.slider(c, { label: 'iteratie k', min: 0, max: 40, step: 1, value: 3 }, v => { k = v; draw(); });
+    const SUBk = (n) => String(n).replace(/\d/g, (q) => "₀₁₂₃₄₅₆₇₈₉"[q]);
+    ui.select(
+      c,
+      "graaf",
+      Object.keys(PR_GRAPHS).map((v) => ({ v, t: PR_GRAPHS[v].t })),
+      (v) => {
+        g = v;
+        draw();
+      },
+      "vb81",
+    );
+    ui.slider(
+      c,
+      {
+        label: "teleportatie α",
+        min: 0,
+        max: 0.6,
+        step: 0.01,
+        value: 0.1,
+        fmt: (v) => nl(v, 2),
+      },
+      (v) => {
+        alpha = v;
+        draw();
+      },
+    );
+    ui.slider(
+      c,
+      { label: "iteratie k", min: 0, max: 40, step: 1, value: 3 },
+      (v) => {
+        k = v;
+        draw();
+      },
+    );
     draw();
-    ui.info(d, 'Bij Voorbeeld 8.1 en α = 0.1 krijg je de vector van Voorbeeld 8.2. Zet α op 0: pagina\'s 1, 2, 3 krijgen score 0, want wie in {4, 5, 6} belandt, komt er nooit meer uit. De rode lijn (1 − α)ᵏ is een bovengrens voor de convergentiesnelheid; de echte |λ₂| kan kleiner zijn. Bij de ster met α = 0 springt de surfer eeuwig heen en weer: de fout daalt niet (periodieke keten, |λ₂| = 1).');
-    ui.quiz(root, { q: 'Waarom zoekt PageRank een eigenvector van Âᵀ en niet van Â?',
-      opts: ['Omdat Â niet vierkant is', 'Omdat de rechter-eigenvector van Â bij 1 altijd 𝟙 is', 'Omdat Âᵀ symmetrisch is'], correct: 1,
-      why: 'Â is rij-stochastisch, dus Â𝟙 = 𝟙 voor elk web: die vector bevat geen informatie. (8.2) zegt Πᵀ ≈ ΠᵀA: de score komt binnen langs de kolommen, dus is Π een linker-eigenvector van Â.' });
+    ui.info(
+      d,
+      "Bij Voorbeeld 8.1 en α = 0.1 krijg je de vector van Voorbeeld 8.2. Zet α op 0: pagina's 1, 2, 3 krijgen score 0, want wie in {4, 5, 6} belandt, komt er nooit meer uit. De rode lijn (1 − α)ᵏ is een bovengrens voor de convergentiesnelheid; de echte |λ₂| kan kleiner zijn. Bij de ster met α = 0 springt de surfer eeuwig heen en weer: de fout daalt niet (periodieke keten, |λ₂| = 1).",
+    );
+    ui.quiz(root, {
+      q: "Waarom zoekt PageRank een eigenvector van Âᵀ en niet van Â?",
+      opts: [
+        "Omdat Â niet vierkant is",
+        "Omdat de rechter-eigenvector van Â bij 1 altijd 𝟙 is",
+        "Omdat Âᵀ symmetrisch is",
+      ],
+      correct: 1,
+      why: "Â is rij-stochastisch, dus Â𝟙 = 𝟙 voor elk web: die vector bevat geen informatie. (8.2) zegt Πᵀ ≈ ΠᵀA: de score komt binnen langs de kolommen, dus is Π een linker-eigenvector van Â.",
+    });
   },
   oefen: [
-    { t: 'reken', q: tex`<div class="pr-case pr-plain">${prFigX([[0.1, 0.5], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [1, 2]], [], [], i => (i === 2 ? 'var(--hot)' : 'var(--accent)'), prLeg('var(--hot)', 'geen uitgaande links'))}<div class="pr-txt pr-mid"><p>Bouw voor dit web \(A\), \(\tilde A\) en \(\hat A\) met \(\alpha=\tfrac15\). Los daarna \(\hat A^T\Pi=\Pi\) op met \(\Pi_1+\Pi_2+\Pi_3=1\).</p></div></div>`,
+    {
+      t: "reken",
+      q: tex`<div class="pr-case pr-plain">${prFigX(
+        [
+          [0.1, 0.5],
+          [0.9, 0.12],
+          [0.9, 0.88],
+        ],
+        [
+          [0, 1],
+          [1, 0],
+          [1, 2],
+        ],
+        [],
+        [],
+        (i) => (i === 2 ? "var(--hot)" : "var(--accent)"),
+        prLeg("var(--hot)", "geen uitgaande links"),
+      )}<div class="pr-txt pr-mid"><p>Bouw voor dit web \(A\), \(\tilde A\) en \(\hat A\) met \(\alpha=\tfrac15\). Los daarna \(\hat A^T\Pi=\Pi\) op met \(\Pi_1+\Pi_2+\Pi_3=1\).</p></div></div>`,
       a: tex`<p>Pagina 1 linkt naar 2, pagina 2 naar 1 en 3, pagina 3 nergens naar. Rij 3 van \(\tilde A\) wordt \(\tfrac13\mathbf 1^T\), en \(\hat A=\tfrac45\tilde A+\tfrac1{15}\mathbf 1\mathbf 1^T\):</p>
 $$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\0&0&0\end{bmatrix},\quad\tilde A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\\frac13&\frac13&\frac13\end{bmatrix}$$
 $$\hat A=\frac1{15}\begin{bmatrix}1&13&1\\7&1&7\\5&5&5\end{bmatrix}.$$
 $$\begin{aligned}\hat A^T\Pi=\Pi&\iff\frac1{15}\begin{bmatrix}1&7&5\\13&1&5\\1&7&5\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\implies\Pi_1=\Pi_3\ \text{ en }\ 13\Pi_1+\Pi_2+5\Pi_3=15\Pi_2\\&\iff\Pi_2=\tfrac97\Pi_1.\end{aligned}$$
-<p>Met som 1 is \(\tfrac{23}7\Pi_1=1\), dus \(\Pi=(\tfrac7{23},\tfrac9{23},\tfrac7{23})\) \(\approx(0.304,\ 0.391,\ 0.304)\). Pagina 2 krijgt twee binnenkomende links en wint.</p>` },
-    { t: 'reken', q: tex`<p>Neem het 2×2-web uit "Waarom \(\hat A^T\) en niet \(\hat A\)?", met rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Doe twee stappen van de methode van de machten vanaf \(\Pi_0=(\tfrac12,\tfrac12)\). Met welke factor krimpt de fout?</p>`,
+<p>Met som 1 is \(\tfrac{23}7\Pi_1=1\), dus \(\Pi=(\tfrac7{23},\tfrac9{23},\tfrac7{23})\) \(\approx(0.304,\ 0.391,\ 0.304)\). Pagina 2 krijgt twee binnenkomende links en wint.</p>`,
+    },
+    {
+      t: "reken",
+      q: tex`<p>Neem het 2×2-web uit "Waarom \(\hat A^T\) en niet \(\hat A\)?", met rijen \((\tfrac14,\tfrac34)\) en \((\tfrac12,\tfrac12)\). Doe twee stappen van de methode van de machten vanaf \(\Pi_0=(\tfrac12,\tfrac12)\). Met welke factor krimpt de fout?</p>`,
       a: tex`$$\begin{aligned}\Pi_1&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac12\\\frac12\end{bmatrix}=\begin{bmatrix}\frac38\\\frac58\end{bmatrix},\\\Pi_2&=\begin{bmatrix}\frac14&\frac12\\\frac34&\frac12\end{bmatrix}\begin{bmatrix}\frac38\\\frac58\end{bmatrix}=\begin{bmatrix}\frac{13}{32}\\\frac{19}{32}\end{bmatrix}.\end{aligned}$$
-<p>Vergelijk de eerste component met \(\Pi_1^\ast=\tfrac25\): de fouten zijn \(\tfrac1{10}\), \(-\tfrac1{40}\) en \(\tfrac1{160}\). Elke stap vermenigvuldigt de fout met \(-\tfrac14\), precies de tweede eigenwaarde \(\lambda_2\). Dat is ruim onder de grens \(1-\alpha=\tfrac12\).</p>` },
-    { t: 'begrip', q: tex`<p>Wat loopt er mis als je (8.3) met \(A\) zelf, zonder aanpassingen, oplost voor Voorbeeld 8.1? En wat lost elke aanpassing op?</p>`,
-      a: tex`<ul><li>Rij 2 is nul, dus \(A\) is niet stochastisch en er hoeft geen eigenwaarde 1 te zijn. Dat lost \(\tilde A\) op: elke rijsom wordt 1.</li><li>Ook \(\tilde A\) is nog reduceerbaar: \(\{4,5,6\}\) is een gesloten groep, zodat de pagina's 1, 2 en 3 score 0 krijgen. Dat lost \(\hat A\) op: alle elementen zijn positief, dus \(\hat A\) is irreduceerbaar en de positieve oplossing is uniek.</li></ul>` },
-    { t: 'begrip', q: tex`<p>Wat gebeurt er met de scores en met de convergentie als \(\alpha\to1\)? En als \(\alpha\to0\)?</p>`,
-      a: tex`<ul><li>\(\alpha=1\): \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\), dus \(\Pi=\mathbf 1/N\) voor elk web. De links tellen niet meer mee, en de methode van de machten convergeert in één stap (\(\lambda_2=0\)).</li><li>\(\alpha\to0\): de scores volgen enkel de links, maar de grens \(|\lambda_2|\le1-\alpha\) nadert 1 en de convergentie wordt traag. In Voorbeeld 8.1 zakken de scores van de pagina's 1, 2 en 3 dan naar 0.</li></ul>` },
-    { t: 'examen', q: tex`<p>Beschrijf het PageRank-algoritme: de matrix, de twee aanpassingen en hun reden, het eigenwaardeprobleem en hoe je het oplost.</p>`,
-      a: tex`<ol><li><b>Matrix.</b> \(A_{ij}=1/N_i\) bij een link \(i\to j\). De principes (8.2) geven \(A^T\Pi\approx\Pi\).</li><li><b>Dangling nodes.</b> Vervang nulrijen door \(\tfrac1N\mathbf 1^T\): \(\tilde A\) is rij-stochastisch.</li><li><b>Teleportatie.</b> \(\hat A=(1-\alpha)\tilde A+\tfrac\alpha N\mathbf 1\mathbf 1^T\) is irreduceerbaar.</li><li><b>Eigenwaardeprobleem.</b> Volgens Stelling 8.1.1 is 1 dominant en enkelvoudig, met een eigenvector \(\ge0\) van \(\hat A^T\). Los \(\hat A^T\Pi=\Pi\) (8.4) op.</li><li><b>Oplossen.</b> Gebruik de methode van de machten zonder \(\hat A\) te vormen: \(\Pi_{k+1}=(1-\alpha)A^T\Pi_k\) \(+\tfrac{1-\alpha}N(\mathbf d^T\Pi_k)\mathbf 1+\tfrac\alpha N\mathbf 1\). Ze convergeert met factor \(|\lambda_2|\le1-\alpha\).</li></ol>` },
+<p>Vergelijk de eerste component met \(\Pi_1^\ast=\tfrac25\): de fouten zijn \(\tfrac1{10}\), \(-\tfrac1{40}\) en \(\tfrac1{160}\). Elke stap vermenigvuldigt de fout met \(-\tfrac14\), precies de tweede eigenwaarde \(\lambda_2\). Dat is ruim onder de grens \(1-\alpha=\tfrac12\).</p>`,
+    },
+    {
+      t: "begrip",
+      q: tex`<p>Wat loopt er mis als je (8.3) met \(A\) zelf, zonder aanpassingen, oplost voor Voorbeeld 8.1? En wat lost elke aanpassing op?</p>`,
+      a: tex`<ul><li>Rij 2 is nul, dus \(A\) is niet stochastisch en er hoeft geen eigenwaarde 1 te zijn. Dat lost \(\tilde A\) op: elke rijsom wordt 1.</li><li>Ook \(\tilde A\) is nog reduceerbaar: \(\{4,5,6\}\) is een gesloten groep, zodat de pagina's 1, 2 en 3 score 0 krijgen. Dat lost \(\hat A\) op: alle elementen zijn positief, dus \(\hat A\) is irreduceerbaar en de positieve oplossing is uniek.</li></ul>`,
+    },
+    {
+      t: "begrip",
+      q: tex`<p>Wat gebeurt er met de scores en met de convergentie als \(\alpha\to1\)? En als \(\alpha\to0\)?</p>`,
+      a: tex`<ul><li>\(\alpha=1\): \(\hat A=\tfrac1N\mathbf 1\mathbf 1^T\), dus \(\Pi=\mathbf 1/N\) voor elk web. De links tellen niet meer mee, en de methode van de machten convergeert in één stap (\(\lambda_2=0\)).</li><li>\(\alpha\to0\): de scores volgen enkel de links, maar de grens \(|\lambda_2|\le1-\alpha\) nadert 1 en de convergentie wordt traag. In Voorbeeld 8.1 zakken de scores van de pagina's 1, 2 en 3 dan naar 0.</li></ul>`,
+    },
+    {
+      t: "examen",
+      q: tex`<p>Beschrijf het PageRank-algoritme: de matrix, de twee aanpassingen en hun reden, het eigenwaardeprobleem en hoe je het oplost.</p>`,
+      a: tex`<ol><li><b>Matrix.</b> \(A_{ij}=1/N_i\) bij een link \(i\to j\). De principes (8.2) geven \(A^T\Pi\approx\Pi\).</li><li><b>Dangling nodes.</b> Vervang nulrijen door \(\tfrac1N\mathbf 1^T\): \(\tilde A\) is rij-stochastisch.</li><li><b>Teleportatie.</b> \(\hat A=(1-\alpha)\tilde A+\tfrac\alpha N\mathbf 1\mathbf 1^T\) is irreduceerbaar.</li><li><b>Eigenwaardeprobleem.</b> Volgens Stelling 8.1.1 is 1 dominant en enkelvoudig, met een eigenvector \(\ge0\) van \(\hat A^T\). Los \(\hat A^T\Pi=\Pi\) (8.4) op.</li><li><b>Oplossen.</b> Gebruik de methode van de machten zonder \(\hat A\) te vormen: \(\Pi_{k+1}=(1-\alpha)A^T\Pi_k\) \(+\tfrac{1-\alpha}N(\mathbf d^T\Pi_k)\mathbf 1+\tfrac\alpha N\mathbf 1\). Ze convergeert met factor \(|\lambda_2|\le1-\alpha\).</li></ol>`,
+    },
   ],
 });
