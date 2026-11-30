@@ -18,6 +18,13 @@ function googleMatrix(n, E, alpha) {
 const prLeg = (c, t) => `<figcaption class="pr-leg"><span style="background:${c}"></span>${t}</figcaption>`;
 const prLegL = (st, t) => `<b class="pr-li"><svg width="22" height="6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" style="${st}"/></svg>${t}</b>`;
 const prLegs = (...xs) => `<figcaption class="pr-leg pr-legs">${xs.join('')}</figcaption>`;
+const PR_DASH = 'stroke:var(--hot);stroke-width:1.4;stroke-dasharray:4 3';
+const PR_DOT = 'stroke:var(--warm);stroke-width:1.1;stroke-dasharray:1.5 3;opacity:.8';
+const prFigX = (pos, E, virt, tele, fill, leg = '') => {
+  const isT = (i, j) => tele.some(([a, b]) => a === i && b === j), isV = (i, j) => virt.some(([a, b]) => a === i && b === j);
+  return `<figure class="pr-fig">${drawGraph({ pos, edges: [...tele, ...E, ...virt], directed: true, w: 200, h: 130, r: () => 14, fill, noArrow: isT,
+    edgeStyle: (i, j) => (isT(i, j) ? PR_DOT : isV(i, j) ? PR_DASH : 'stroke:var(--muted);stroke-width:1.4'), aria: 'webgraaf' })}${leg}</figure>`;
+};
 const prStep = (Ah, p) => p.map((_, j) => Ah.reduce((s, r, i) => s + r[j] * p[i], 0)); // Âᵀp
 
 lessons.push({
@@ -98,7 +105,22 @@ $$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatri
 <p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik: \(\hat A\) is irreduceerbaar.</p></div>`);
     }
     add(root, tex`<div class="prose">
-<p>Kijk nog eens naar de drie webben hierboven. Bij de pagina zonder links wordt rij 2 van \(\tilde A\) gelijk aan \((\tfrac12,\tfrac12)\), en dan is \(\Pi=(\tfrac13,\tfrac23)\) de unieke oplossing met som 1. Bij de gesloten groep en bij de twee losse groepen zorgt teleportatie ervoor dat de surfer overal kan komen. Pagina 1 krijgt dan een kleine maar positieve score (precies \(\alpha/3\), want enkel teleportatie brengt de surfer daar), en de twee losse paren krijgen elk precies de helft, zodat \(\Pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)\). Dat dit altijd lukt, zegt de volgende stelling.</p></div>`);
+<p>Kijk nog eens naar de drie webben hierboven, nu met de aanpassingen. Met \(\mathbf 1^T\Pi=1\) is \(\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1\).</p></div>`);
+    add(root, tex`<div class="pr-cases">
+<div class="pr-case">${prFigX([[0.1, 0.5], [0.9, 0.5]], [[0, 1]], [[1, 0]], [], i => 'var(--accent)', prLegs(prLegL(PR_DASH, 'virtuele link')))}<div class="pr-txt">
+<h3>1. Een pagina zonder links</h3>
+$$\begin{aligned}\tilde A^T\Pi=\Pi&\iff\begin{bmatrix}0&1\\\frac12&\frac12\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}0&\frac12\\1&\frac12\end{bmatrix}\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\begin{bmatrix}\frac12\Pi_2\\\Pi_1+\frac12\Pi_2\end{bmatrix}=\begin{bmatrix}\Pi_1\\\Pi_2\end{bmatrix}\\&\iff\Pi_2=2\Pi_1.\end{aligned}$$
+</div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Uniek.</div><p>Met som 1 is \(\Pi=(\tfrac13,\tfrac23)\). De eerste aanpassing volstaat hier al: pagina 2 geeft haar score nu door.</p></div></div></div>
+<div class="pr-case">${prFigX([[0.08, 0.5], [0.55, 0.12], [0.92, 0.88]], [[0, 1], [1, 2], [2, 1]], [], [[0, 2]], i => 'var(--accent)', prLegs(prLegL(PR_DOT, 'enkel via teleportatie')))}<div class="pr-txt">
+<h3>2. Een gesloten groep</h3>
+$$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0\\0&0&1\\0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}+\frac\alpha3\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\iff(1-\alpha)\begin{bmatrix}0\\\Pi_1+\Pi_3\\\Pi_2\end{bmatrix}+\frac\alpha3\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\end{bmatrix}\\&\implies\Pi_1=\frac\alpha3.\end{aligned}$$
+</div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Pagina 1 krijgt een positieve score.</div><p>Enkel teleportatie brengt de surfer naar pagina 1, dus \(\Pi_1=\alpha/3\). Met \(\alpha=0.1\) is \(\Pi\approx(0.033,\ 0.491,\ 0.475)\).</p></div></div></div>
+<div class="pr-case">${prFigX([[0.1, 0.12], [0.1, 0.88], [0.9, 0.12], [0.9, 0.88]], [[0, 1], [1, 0], [2, 3], [3, 2]], [], [[0, 2], [0, 3], [1, 2], [1, 3]], i => 'var(--accent)', prLegs(prLegL(PR_DOT, 'enkel via teleportatie')))}<div class="pr-txt">
+<h3>3. Twee losse groepen</h3>
+$$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}^T\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}+\frac\alpha4\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff(1-\alpha)\begin{bmatrix}\Pi_2\\\Pi_1\\\Pi_4\\\Pi_3\end{bmatrix}+\frac\alpha4\mathbf 1=\begin{bmatrix}\Pi_1\\\Pi_2\\\Pi_3\\\Pi_4\end{bmatrix}\\&\iff\Pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14).\end{aligned}$$
+</div><div class="pr-verdict pr-ok"><span class="pr-vico" aria-hidden="true">&#10003;</span><div><div class="pr-vt">Uniek.</div><p>Uit de eerste twee rijen volgt \(\Pi_1-\Pi_2=-(1-\alpha)(\Pi_1-\Pi_2)\), dus \(\Pi_1=\Pi_2\), en dan \(\alpha\Pi_1=\tfrac\alpha4\). Zo ook voor \(\Pi_3,\Pi_4\): elke groep krijgt de helft.</p></div></div></div>
+</div>`);
+    add(root, tex`<div class="prose"><p>Dat dit altijd lukt, zegt de volgende stelling.</p></div>`);
     add(root, B('stelling', ' 8.1.1', tex`<p>Als \(\hat A\) een irreduceerbare rij-stochastische matrix is, dan is de dominante eigenwaarde enkelvoudig en gelijk aan 1. De bijhorende eigenvector van \(\hat A^T\) kan zo gekozen worden dat alle elementen \(\ge0\) zijn.</p>`));
     add(root, tex`<div class="prose"><h2>De scores berekenen</h2>
 <p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>

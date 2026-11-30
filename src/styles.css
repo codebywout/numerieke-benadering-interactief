@@ -778,3 +778,8 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 
 .pr-legs { flex-wrap: wrap; gap: 6px 14px; }
 .pr-li { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+
+/* opgelost geval: groene voetbalk */
+.pr-case > .pr-verdict.pr-ok { border-top-color: color-mix(in srgb, var(--ok) 30%, var(--line)); background: color-mix(in srgb, var(--ok-soft) 75%, var(--surface)); }
+.pr-ok .pr-vico { background: var(--ok); }
+.pr-ok .pr-vt { color: var(--ok); }
