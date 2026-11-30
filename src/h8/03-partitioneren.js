@@ -110,7 +110,7 @@ $$x^TLx=\sum_{(i,j)\in B}\bigl(x_i^2-2x_ix_j+x_j^2\bigr)=\sum_{(i,j)\in B}(x_i-x
 <tr><td style="text-align:left;font-family:inherit">tussen \(K_1\) en \(K_2\)</td><td>\(\pm2\)</td><td>\(4\)</td></tr></tbody></table></div>
 <p>Enkel de doorgeknipte bogen tellen dus mee, elk met 4, zodat \(\tfrac14x^TLx=\#(B_x)\). De cursus schrijft dezelfde berekening met \((x_i-x_j)^2=2(-x_ix_j+x_i^2)\), want \(x_i^2=x_j^2=1\), en komt zo tot hetzelfde resultaat.</p>
 $$\begin{aligned}\tfrac14x^TLx&=\tfrac14\sum_{i=1}^N\sum_{j=1}^NL_{ij}x_ix_j=\tfrac12\sum_{(i,j)\in B}\bigl(-x_ix_j+x_i^2\bigr)\\&=\tfrac12\sum_{(i,j)\in B_x}\bigl(-x_ix_j+x_i^2\bigr)=\tfrac12\sum_{(i,j)\in B_x}2=\#(B_x).\end{aligned}$$
-<p>Voor de partitie hierboven geeft dat \(\tfrac14x^TLx=\tfrac14\cdot7\cdot4=7\), precies het aantal rode bogen.</p>
+<p>Voor de partitie hierboven geeft dat \(\tfrac14x^TLx=7\), precies het aantal rode bogen.</p>
 <p>De beste gebalanceerde partitie is dus de oplossing van</p>
 $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <p>Het moeilijke is de eis \(x\in\{-1,1\}^N\), die het probleem discreet maakt. Er zijn \(\tfrac12\binom N{N/2}\) manieren om \(N\) knopen in twee even grote groepen te verdelen, en dat aantal explodeert.</p>
