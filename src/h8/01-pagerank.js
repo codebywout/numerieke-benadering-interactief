@@ -21,38 +21,37 @@ lessons.push({
   lead: 'Welke webpagina is belangrijk? Schrijf het web als een matrix van kansen, maak die een beetje "zachter", en de scores zijn de eigenvector bij eigenwaarde 1. De methode van de machten berekent hem.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het web als matrix</h2>
-<p>Crawlers brengen in kaart welke pagina's naar welke verwijzen. Elke pagina \(P_i\) is een knoop; er is een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Met \(N_i\) het aantal links op \(P_i\) is</p>
-$$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders},\end{cases}$$
-<p>een gewogen verbindingsmatrix. Ze heeft ook een <b>Markov</b>-interpretatie: rij \(i\) geeft de kansen waarmee een surfer die willekeurig op links klikt van \(P_i\) naar elke andere pagina gaat.</p>
-<p><b>Voorbeeld 8.1</b> (zes pagina's, uit [LM05]; zie de demo onderaan):</p>
+<p>Typ je een zoekopdracht in, dan vindt een zoekmachine al snel duizenden pagina's die de juiste woorden bevatten. De echte vraag is in welke volgorde ze die toont. PageRank beantwoordt die vraag zonder naar de inhoud van de pagina's te kijken: het gebruikt enkel de manier waarop ze naar elkaar verwijzen.</p>
+<p>Crawlers brengen dat netwerk van links in kaart, en we schrijven het als een gerichte graaf. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Bevat \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>
+$$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
+<p>Je kan die matrix lezen als het gedrag van een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans, en rij \(i\) van \(A\) bevat dus precies de kansen om met één klik op elke andere pagina te belanden. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
+<p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's:</p>
 $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}. \tag{8.1}$$
-<p>Rij 1: vanuit pagina 1 kom je met kans 50% op pagina 2 en 50% op pagina 3. Rij 2 is nul: pagina 2 heeft geen links (een <b>dangling node</b>).</p></div>`);
+<p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link: de surfer loopt daar vast. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`);
     add(root, B('voorbeeld', ': een Markov-matrix op drie pagina\'s', tex`<p><b>Gegeven.</b> Links \(1\to2\), \(2\to1\), \(2\to3\), \(3\to1\).</p>
 <p>Pagina 1 heeft één link (kans 1), pagina 2 twee (elk \(\tfrac12\)), pagina 3 één:</p>
 $$A=\begin{bmatrix}0&1&0\\\frac12&0&\frac12\\1&0&0\end{bmatrix}.$$
 <p><b>Besluit.</b> Elke rij met minstens één link is een kansverdeling (som 1). Een nulrij, zoals rij 2 van (8.1), breekt die interpretatie.</p>`));
 
     add(root, tex`<div class="prose"><h2>De scores</h2>
-<p>We zoeken een score \(r(P_i)\ge0\) per pagina, volgens drie principes:</p>
-<ul><li>veel pagina's die naar \(P_i\) verwijzen: goed voor \(P_i\);</li>
-<li>een verwijzende pagina met een hoge score: goed voor \(P_i\);</li>
-<li>een verwijzende pagina met weinig links: goed voor \(P_i\) (de "stem" wordt niet verdund).</li></ul>
-<p>Dat geeft, met \(B_i\) de pagina's die naar \(P_i\) verwijzen,</p>
+<p>Welke score \(r(P_i)\ge0\) moet elke pagina nu krijgen? Het idee is dat een link werkt als een stem. Een pagina is belangrijk als veel andere pagina's naar haar verwijzen, maar niet elke stem weegt even zwaar. Een link vanaf een pagina die zelf een hoge score heeft, telt meer. En omdat een pagina haar stem verdeelt over al haar links, is een link vanaf een pagina met weinig uitgaande links meer waard dan een link vanaf een pagina die naar honderd andere verwijst.</p>
+<p>Schrijf \(B_i\) voor de verzameling pagina's die naar \(P_i\) verwijzen. Die drie principes samen geven</p>
 $$r(P_i)\approx\sum_{j\in B_i}\frac{r(P_j)}{N_j},\qquad i=1,\dots,N. \tag{8.2}$$
-<p>Met de <b>PageRank-vector</b> \(\Pi=[r(P_1)\ \cdots\ r(P_N)]^T\) is dat \(\Pi^T\approx\Pi^TA\), of</p>
+<p>Elke pagina geeft haar score dus in gelijke delen door aan de pagina's waarnaar ze verwijst. Verzamel je de scores in de <b>PageRank-vector</b> \(\Pi=[r(P_1)\ \cdots\ r(P_N)]^T\), dan is het rechterlid van (8.2) precies component \(i\) van \(A^T\Pi\). Zo wordt (8.2)</p>
 $$A^T\Pi\approx\Pi. \tag{8.3}$$
-<p>Waarom \(\approx\)? Elke score hangt af van de andere, en met gelijkheid kan het stelsel inconsistent zijn of enkel de nuloplossing hebben. Twee kleine aanpassingen van \(A\) lossen dat op.</p>
-<ol><li><b>Dangling nodes.</b> \(\tilde A\) ontstaat uit \(A\) door elke nulrij te vervangen door \(\tfrac1N\mathbf 1^T\): een pagina zonder links krijgt virtuele links naar alle pagina's. Nu zijn alle elementen \(\ge0\) en alle rijsommen 1: \(\tilde A\) is <b>rij-stochastisch</b>.</li>
-<li><b>Teleportatie.</b> Met een kleine \(\alpha\in(0,1)\):
+<p>Waarom staat hier \(\approx\) en geen gelijkheid? Elke score hangt af van de andere, en het stelsel \(A^T\Pi=\Pi\) kan inconsistent zijn of enkel de nuloplossing hebben. In Voorbeeld 8.1 gaat het zelfs op twee manieren mis. Rij 2 is nul, dus alle score die naar pagina 2 stroomt, verdwijnt. En de pagina's 4, 5 en 6 verwijzen enkel naar elkaar: wie daar belandt, komt er nooit meer uit, zodat de rest van het web uiteindelijk score nul krijgt. PageRank lost beide problemen op met twee kleine aanpassingen van \(A\).</p>
+<p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat: de surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>.</p>
+<p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
 $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
-Dat zijn virtuele links met een klein gewicht tussen elk paar pagina's: de surfer springt met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch en wordt bovendien <b>irreduceerbaar</b>: de graaf is <b>sterk geconnecteerd</b> (elke knoop bereikt elke andere, met de richting van de pijlen), of equivalent, geen permutatie maakt er een blok-driehoeksmatrix van met meer dan één diagonaalblok.</li></ol></div>`);
+<p>Dat komt neer op virtuele links met een klein gewicht tussen elk paar pagina's: bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, maar is nu ook <b>irreduceerbaar</b>. Dat betekent dat de bijhorende graaf <b>sterk geconnecteerd</b> is: elke knoop kan elke andere bereiken als je de richting van de pijlen volgt. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok. Voor zo'n matrix geldt de volgende stelling.</p></div>`);
     add(root, B('stelling', ' 8.1.1', tex`<p>Als \(\hat A\) een irreduceerbare rij-stochastische matrix is, dan is de dominante eigenwaarde enkelvoudig en gelijk aan 1. De bijhorende eigenvector van \(\hat A^T\) kan zo gekozen worden dat alle elementen \(\ge0\) zijn.</p>`));
-    add(root, tex`<div class="prose"><p>PageRank vervangt (8.3) daarom door</p>
+    add(root, tex`<div class="prose"><h2>De scores berekenen</h2>
+<p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
 $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
-<p>\(\hat A\) en \(\hat A^T\) hebben dezelfde eigenwaarden, dus de stelling garandeert dat (8.4) een oplossing heeft, uniek op een schaalfactor na, met elementen van hetzelfde teken. Die kan je dus ordenen. Het is een eigenvector bij de <b>dominante</b> eigenwaarde, en die berekent men met (varianten van) de <b>methode van de machten</b> (§9.1.1). Men noemt (8.4) wel "het grootste eigenwaardeprobleem ter wereld".</p>
-<p>In de praktijk vorm je \(\hat A\) (vol!) nooit. Is \(\mathbf 1^T\Pi=1\), dan is</p>
+<p>Omdat \(\hat A\) en \(\hat A^T\) dezelfde eigenwaarden hebben, garandeert de stelling dat (8.4) een oplossing heeft. Die is uniek op een schaalfactor na en heeft elementen van hetzelfde teken, zodat je de pagina's ermee kan ordenen. Het gaat om een eigenvector bij de <b>dominante</b> eigenwaarde, en die berekent men met (varianten van) de <b>methode van de machten</b> uit §9.1.1. Met miljarden pagina's noemt men (8.4) wel "het grootste eigenwaardeprobleem ter wereld".</p>
+<p>Bij die omvang vorm je de volle matrix \(\hat A\) natuurlijk nooit. Dat hoeft ook niet: als \(\mathbf 1^T\Pi=1\), dan is</p>
 $$\hat A^T\Pi=(1-\alpha)\tilde A^T\Pi+\frac\alpha N\mathbf 1,$$
-<p>en \(\tilde A^T\Pi\) is een product met de ijle linkmatrix plus een correctie voor de dangling nodes. De convergentiefactor van de methode van de machten is \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\): een grotere \(\alpha\) convergeert sneller, maar verandert de ranking meer.</p></div>`);
+<p>en \(\tilde A^T\Pi\) is een product met de ijle linkmatrix plus een eenvoudige correctie voor de dangling nodes. Elke stap van de methode van de machten kost dus ongeveer evenveel als het aantal links. De convergentiefactor is \(|\lambda_2|/|\lambda_1|=|\lambda_2|\), en men kan aantonen dat \(|\lambda_2|\le1-\alpha\). Een grotere \(\alpha\) convergeert dus sneller, maar verandert de ranking ook meer: in het uiterste geval \(\alpha=1\) speelt de linkstructuur geen rol meer.</p></div>`);
     add(root, B('opmerking', ' 8.1', tex`<p>Zie \(\hat A\) als transitiematrix van een Markovketen. Dan is \(\Pi\), genormaliseerd met de 1-norm, een <b>stationaire verdeling</b>: een kansverdeling over de knopen die niet verandert in de (discrete) tijd. \(\Pi_i\) is de fractie van de tijd die een eindeloos surfende gebruiker op pagina \(i\) doorbrengt.</p>`));
     add(root, B('voorbeeld', ': dangling node en teleportatie op 2×2', tex`<p><b>Gegeven.</b> Eén link \(1\to2\) (rij 2 dangling), \(N=2\), \(\alpha=\tfrac12\).</p>
 <h4>1. Dangling node</h4>

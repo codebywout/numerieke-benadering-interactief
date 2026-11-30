@@ -658,3 +658,55 @@ button.box-title.fold-head:focus-visible { outline: 2px solid var(--accent); out
 .pager a small { overflow-wrap: normal; }
 @media (max-width: 600px) { .pager a { font-size: 15px; } }
 @media (max-width: 600px) { .voorbeeld .fold-hint .fold-txt { display: none; } .voorbeeld .fold-hint { padding: 4px; } }
+
+/* ---------- Ronde 6: uitgewerkt voorbeeld als kaart met gegeven, stappen en besluit ---------- */
+.box.voorbeeld { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 25, 45, .04); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.box.voorbeeld.folded { padding: 0; }
+.box.voorbeeld:hover { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.box.voorbeeld:not(.folded) { box-shadow: 0 1px 2px rgba(15, 25, 45, .04), 0 8px 24px rgba(15, 25, 45, .06); }
+button.ex-head { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; }
+button.ex-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px; }
+.ex-ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--ok-soft); color: var(--ok); }
+.ex-ttl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ex-eyebrow { font: 650 11.5px var(--font-display); letter-spacing: .07em; text-transform: uppercase; color: var(--ok); }
+.ex-sub { font: 600 16px/1.35 var(--font-body); color: var(--ink); text-wrap: balance; }
+.voorbeeld .ex-head .fold-hint { flex: none; margin-left: 8px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font: 600 12.5px var(--font-display); color: var(--ok); }
+.voorbeeld .ex-head:hover .fold-hint { border-color: var(--ok); background: var(--ok-soft); }
+.voorbeeld .ex-head:hover .fold-txt { text-decoration: none; }
+.voorbeeld:not(.folded) > .ex-head { border-bottom: 1px solid var(--line); margin: 0; padding-bottom: 14px; background: color-mix(in srgb, var(--ok-soft) 30%, var(--surface)); }
+.voorbeeld > .fold-body { padding: 18px 22px 20px; }
+.voorbeeld > .fold-body > p { margin: 0 0 .85em; }
+
+.ex-lbl { font: 650 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.ex-gegeven { background: var(--surface-2); border-radius: 10px; padding: 12px 16px; margin: 0 0 18px; }
+.ex-gegeven > p { margin: 0; }
+.ex-besluit { position: relative; border-radius: 10px; padding: 12px 16px 12px 46px; margin: 18px 0 0;
+  background: color-mix(in srgb, var(--ok-soft) 70%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent); }
+.ex-besluit::before { content: ""; position: absolute; left: 14px; top: 14px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok);
+  -webkit-mask: none; }
+.ex-besluit::after { content: ""; position: absolute; left: 21px; top: 18px; width: 5px; height: 9px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ex-besluit .ex-lbl { color: var(--ok); }
+.ex-besluit > p { margin: 0; }
+
+.ex-steps { margin: 4px 0 0; }
+.ex-step { position: relative; padding: 0 0 18px 42px; }
+.ex-step:last-child { padding-bottom: 2px; }
+.ex-step::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line); }
+.ex-step:last-child::before { display: none; }
+.ex-nr { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 2px solid var(--ok); color: var(--ok); font: 700 13px var(--font-display); box-sizing: border-box; }
+.ex-nr.dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.voorbeeld .ex-step > h4 { border: 0; padding: 0; margin: 3px 0 6px; font: 650 15px var(--font-display); color: var(--ink); letter-spacing: 0; min-height: 22px; }
+.ex-step > p { margin: 0 0 .7em; } .ex-step > :last-child { margin-bottom: 0; }
+.ex-steps.enkel .ex-step { padding-left: 0; } .ex-steps.enkel .ex-nr { display: none; }
+.ex-steps.enkel .ex-step > h4 { font: 650 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+@media (max-width: 600px) {
+  button.ex-head { padding: 12px 14px; gap: 12px; }
+  .ex-ico { width: 32px; height: 32px; }
+  .voorbeeld > .fold-body { padding: 14px 14px 16px; }
+  .ex-step { padding-left: 32px; } .ex-nr { width: 24px; height: 24px; font-size: 12px; } .ex-step::before { left: 11px; top: 26px; }
+  .ex-step > mjx-container[display="true"], .ex-step > .scroll-x { margin-left: -32px; width: calc(100% + 32px); max-width: none; }
+  .voorbeeld .ex-head .fold-hint { padding: 6px; } .voorbeeld .ex-head .fold-hint .fold-txt { display: none; }
+}

@@ -167,7 +167,7 @@ const ui = {
     }
     const ttl = `<span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
     if (type === 'voorbeeld') // uitgewerkte voorbeelden: standaard ingeklapt, klik op de kop om te openen
-      return `<div class="box ${type} foldable folded"><button type="button" class="box-title fold-head" aria-expanded="false">${ttl}<span class="fold-hint"><span class="fold-txt">Toon uitwerking</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
+      return `<div class="box ${type} foldable folded"><button type="button" class="ex-head fold-head" aria-expanded="false"><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="ex-ttl"><span class="ex-eyebrow">${head}</span>${sub ? `<span class="ex-sub">${sub}</span>` : ''}</span><span class="fold-hint"><span class="fold-txt">Toon uitwerking</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
     return `<div class="box ${type}"><div class="box-title">${ttl}</div>${body}</div>`;
   },
 
@@ -341,6 +341,7 @@ const ui = {
   /* Studiehulp per les: kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
   /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
+    $$('.voorbeeld > .fold-body', root).forEach(b => ui.shapeExample(b));
     const set = (f, open) => {
       f.classList.toggle('folded', !open);
       $('.fold-head', f).setAttribute('aria-expanded', open);
@@ -351,6 +352,45 @@ const ui = {
       const h = e.target.closest('.fold-head'); if (!h || e.target.closest('.info-btn')) return;
       const f = h.closest('.foldable'); set(f, f.classList.contains('folded'));
     });
+  },
+
+  /* Uitgewerkt voorbeeld in drie delen: "Gegeven" als kaartje, de stappen (h4) als genummerde
+     tijdlijn, en "Besluit" als afsluitend kader. Werkt op de ruwe HTML, vóór MathJax. */
+  shapeExample(body) {
+    const isDisplay = n => n.nodeType === 3 ? /^\s*\$\$/.test(n.textContent) || !n.textContent.trim() : false;
+    const lead = (p, word) => p && p.tagName === 'P' && p.firstElementChild && p.firstElementChild.tagName === 'B'
+      && p.firstChild === p.firstElementChild && p.firstElementChild.textContent.trim() === word + '.';
+    const mark = (p, cls, label) => {
+      p.firstElementChild.remove(); if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.textContent = p.firstChild.textContent.replace(/^\s+/, '');
+      const box = el(`<div class="${cls}"><div class="ex-lbl">${label}</div></div>`);
+      p.replaceWith(box); box.appendChild(p); return box;
+    };
+    // Gegeven: neem ook direct volgende display-formules mee
+    [...body.children].filter(p => lead(p, 'Gegeven')).forEach(p => {
+      const box = mark(p, 'ex-gegeven', 'Gegeven');
+      while (box.nextSibling && (isDisplay(box.nextSibling) || box.nextSibling.nodeType === 8)) box.appendChild(box.nextSibling);
+    });
+    [...body.children].filter(p => lead(p, 'Besluit')).forEach(p => {
+      const box = mark(p, 'ex-besluit', 'Besluit');
+      while (box.nextSibling && (isDisplay(box.nextSibling) || box.nextSibling.nodeType === 8)) box.appendChild(box.nextSibling);
+    });
+    const heads = $$(':scope > h4', body);
+    if (!heads.length) return;
+    const steps = el('<div class="ex-steps"></div>');
+    heads[0].before(steps);
+    let n = 0;
+    heads.forEach(h => {
+      const m = /^\s*(?:Stap\s+)?(\d+)\s*[.:]\s*/i.exec(h.innerHTML);
+      const step = el('<div class="ex-step"></div>');
+      const nr = m ? m[1] : null; if (m) h.innerHTML = h.innerHTML.slice(m[0].length) || h.innerHTML;
+      step.appendChild(el(`<span class="ex-nr${nr ? '' : ' dot'}" aria-hidden="true">${nr || ''}</span>`));
+      if (nr) n++;
+      const nodes = [h]; let x = h.nextSibling;
+      while (x && !(x.classList && x.classList.contains('ex-besluit')) && x.tagName !== 'H4') { nodes.push(x); x = x.nextSibling; }
+      nodes.forEach(q => step.appendChild(q));
+      steps.appendChild(step);
+    });
+    if (heads.length === 1 && !n) steps.classList.add('enkel');
   },
 
   studyBottom(root, lesson) {
