@@ -32,27 +32,10 @@ $$Q_m^*AQ_m=H_m .$$
 $$h_{j+1,j}\,q_{j+1}=Aq_j-h_{j-1,j}\,q_{j-1}-h_{jj}\,q_j$$
 <p>Elke stap kost daardoor naast het matrix-vectorproduct een vast aantal bewerkingen, hoe groot \(j\) ook wordt.</p>
 <h2>Een voorbeeld</h2>
-<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). We vergelijken de derde stap van Lanczos met die van Arnoldi.</p>
-<p><b>De eerste twee stappen.</b> Die zijn dezelfde als bij Arnoldi, want voor \(j=1\) en \(j=2\) zijn er nog maar weinig vectoren om af te trekken. Uit de les over Arnoldi weet je al</p>
-$$\begin{aligned}q_1&=\tfrac12[1\ \ 1\ \ 1\ \ 1]^T,\\q_2&=\tfrac1{\sqrt{20}}[-3\ \ {-1}\ \ 1\ \ 3]^T,\\q_3&=\tfrac12[1\ \ {-1}\ \ {-1}\ \ 1]^T,\end{aligned}$$
-$$h_{11}=h_{22}=2.5,\qquad h_{21}=\tfrac{\sqrt5}2\approx1.118,\qquad h_{32}=\tfrac2{\sqrt5}\approx0.894 .$$
-<p><b>Stap 3, vermenigvuldigen.</b> Bereken \(Aq_3\).</p>
-$$Aq_3=\tfrac12[1\ \ {-2}\ \ {-3}\ \ 4]^T$$
-<p><b>Stap 3 bij Arnoldi.</b> Arnoldi berekent drie inproducten, met \(q_1\), \(q_2\) en \(q_3\), en trekt drie componenten af.</p>
-$$h_{13}=q_1^TAq_3=\tfrac14(1-2-3+4)=0$$
-$$h_{23}=0.894,\qquad h_{33}=2.5$$
-<p>Het eerste inproduct is nul. Dat is geen toeval, want \(A\) is symmetrisch, dus \(H\) is tridiagonaal. Arnoldi rekent het toch uit.</p>
-<p><b>Stap 3 bij Lanczos.</b> Lanczos slaat \(h_{13}\) over. Ook \(h_{23}\) moet niet berekend worden, want door de symmetrie is \(h_{23}=h_{32}=0.894\), en dat getal ken je al. Er blijft één inproduct over.</p>
-$$h_{33}=q_3^TAq_3=\tfrac14(1+2+3+4)=2.5$$
-<p>Trek dan enkel de componenten volgens \(q_2\) en \(q_3\) af. Wat overblijft, heeft lengte \(h_{43}\).</p>
-$$Aq_3-h_{23}\,q_2-h_{33}\,q_3=0.15\,[-1\ \ 3\ \ {-3}\ \ 1]^T$$
-$$h_{43}=0.15\sqrt{20}=\sqrt{0.45}\approx0.671$$
-<p>Dat is hetzelfde resultaat als bij Arnoldi, maar met één inproduct in plaats van drie, en twee aftrekkingen in plaats van drie. Bij een grote \(j\) wordt dat verschil groot. Arnoldi heeft dan \(j\) inproducten nodig, Lanczos er altijd maar één.</p>
-<p><b>Resultaat.</b> Na drie stappen is</p>
-$$H_3=\begin{bmatrix}2.5&1.118&0\\1.118&2.5&0.894\\0&0.894&2.5\end{bmatrix}.$$
-<p>Op de diagonaal staat telkens \(2.5\). Trek je \(2.5\,I\) af, dan blijft een matrix over met eigenwaarden \(0\) en \(\pm\sqrt{1.118^2+0.894^2}=\pm\sqrt{2.05}\approx\pm1.432\). De Ritz-waarden zijn dus</p>
-$$2.5-1.432=1.068,\qquad 2.5,\qquad 2.5+1.432=3.932 .$$
-<p>Dat zijn dezelfde waarden als bij Arnoldi, want Lanczos is gewoon Arnoldi zonder de inproducten waarvan je al weet dat ze nul zijn.</p>
+<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). De eerste twee stappen zijn dezelfde als bij Arnoldi. Ze geven \(h_{11}=h_{22}=2.5\), \(h_{21}=\tfrac{\sqrt5}2\) en \(h_{32}=\tfrac2{\sqrt5}\), met \(q_3=\tfrac12[1\ {-1}\ {-1}\ 1]^T\).</p>
+<p>In de derde stap is \(Aq_3=\tfrac12[1\ {-2}\ {-3}\ 4]^T\) en \(h_{33}=2.5\). Arnoldi zou ook \(h_{13}=q_1^TAq_3\) berekenen, maar dat is \(\tfrac14(1-2-3+4)=0\), precies zoals de symmetrie voorspelt. Lanczos trekt enkel \(q_2\) en \(q_3\) af, en vindt \(h_{43}=\sqrt{0.45}\approx0.671\). Na drie stappen is</p>
+$$H_3=\begin{bmatrix}2.5&1.1180&0\\1.1180&2.5&0.8944\\0&0.8944&2.5\end{bmatrix}.$$
+<p>De Ritz-waarden zijn \(2.5\) en \(2.5\pm\sqrt{h_{21}^2+h_{32}^2}=2.5\pm\sqrt{2.05}\), dus \(1.068\), \(2.5\) en \(3.932\). Dat zijn dezelfde waarden als bij Arnoldi, met minder rekenwerk.</p>
 <h2>Meer voorbeelden</h2>
 <p>Dezelfde speler met andere symmetrische matrices. Let op regel 9. Daar kopieert Lanczos \(h_{12}\) uit \(h_{21}\), waar Arnoldi een inproduct zou uitrekenen.</p>
 <p><b>Dezelfde matrix als bij Arnoldi.</b> Met \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 1]^T\) krijg je precies dezelfde \(H\) en \(Q\) als in de eerste speler bij Arnoldi.</p></div>`,
