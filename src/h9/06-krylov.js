@@ -124,28 +124,36 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         if (t.v) pts.push(t.v);
         if (t.comp) pts.push(t.comp);
       });
-      /* draai rond het midden van alle punten, met een vaste schaal */
-      const C3 = [0, 1, 2].map(
-        (k) =>
-          (Math.min(...pts.map((u) => u[k])) +
-            Math.max(...pts.map((u) => u[k]))) /
-          2,
-      );
-      const rad = Math.max(
-        ...pts.map((u) => Math.hypot(u[0] - C3[0], u[1] - C3[1], u[2] - C3[2])),
-      );
+      /* vaste schaal, passend voor de standaardkijkhoek; bij elke kijkhoek wordt opnieuw gecentreerd */
       const W = 320,
-        Hh = 280,
-        pad = 18,
-        sc = (1.25 * (Math.min(W, Hh) / 2 - pad)) / rad;
+        Hh = 260,
+        pad = 22;
+      const proj = (u) => [
+        u[0] * Math.cos(az) + u[1] * Math.sin(az),
+        -Math.sin(el) * Math.sin(az) * u[0] +
+          Math.sin(el) * Math.cos(az) * u[1] +
+          Math.cos(el) * u[2],
+      ];
+      let cx = 0,
+        cy = 0,
+        sc = 1;
+      const fit = (keep) => {
+        const pp = pts.map(proj),
+          xs = pp.map((p) => p[0]),
+          ys = pp.map((p) => p[1]),
+          x0 = Math.min(...xs),
+          x1 = Math.max(...xs),
+          y0 = Math.min(...ys),
+          y1 = Math.max(...ys);
+        if (!keep)
+          sc = Math.min((W - 2 * pad) / (x1 - x0), (Hh - 2 * pad) / (y1 - y0));
+        cx = (x0 + x1) / 2;
+        cy = (y0 + y1) / 2;
+      };
+      fit(false);
       const P = (u) => {
-        const d = [u[0] - C3[0], u[1] - C3[1], u[2] - C3[2]];
-        const a = d[0] * Math.cos(az) + d[1] * Math.sin(az),
-          b =
-            -Math.sin(el) * Math.sin(az) * d[0] +
-            Math.sin(el) * Math.cos(az) * d[1] +
-            Math.cos(el) * d[2];
-        return [W / 2 + sc * a, Hh / 2 - sc * b];
+        const [a, b] = proj(u);
+        return [W / 2 + sc * (a - cx), Hh / 2 - sc * (b - cy)];
       };
       const sub = (n) => String.fromCharCode(0x2080 + n);
       const f1 = (x) => x.toFixed(1);
@@ -167,9 +175,15 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         let g = `<g style="opacity:${op}"><line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(hx)}" y2="${f1(hy)}" style="stroke:${col};stroke-width:${w}${o.dash ? ";stroke-dasharray:5 4" : ""}"/>`;
         g += `<path d="M${f1(x1)},${f1(y1)} L${f1(hx - 0.5 * hl * uy)},${f1(hy + 0.5 * hl * ux)} L${f1(hx + 0.5 * hl * uy)},${f1(hy - 0.5 * hl * ux)}Z" style="fill:${col}"/>`;
         if (lab) {
-          const lx = o.mid ? (x0 + x1) / 2 - 12 * uy : x1 + 8 * ux,
+          /* label naast de punt, maar altijd binnen de tekening */
+          const tw = 7.2 * lab.length;
+          let lx = o.mid ? (x0 + x1) / 2 - 12 * uy : x1 + 8 * ux,
             ly = o.mid ? (y0 + y1) / 2 + 12 * ux : y1 + 8 * uy;
-          g += `<text x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="${o.mid ? "middle" : lx >= x1 ? "start" : "end"}" style="font-size:13px;font-weight:600;fill:${col};paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">${lab}</text>`;
+          const anc = o.mid ? "middle" : lx >= x1 ? "start" : "end";
+          if (anc === "start") lx = Math.min(lx, W - 4 - tw);
+          if (anc === "end") lx = Math.max(lx, 4 + tw);
+          ly = Math.max(12, Math.min(Hh - 8, ly));
+          g += `<text x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="${anc}" style="font-size:13px;font-weight:600;fill:${col};paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">${lab}</text>`;
         }
         return g + "</g>";
       };
@@ -236,6 +250,15 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           g += arrow(t.v, "var(--ok)", "", { from: t.old, w: 2.2, dash: true });
           g += rightAngle(t.v, t.Q[t.i], "var(--text, #333)");
         }
+        const st =
+          t.line === 1
+            ? "start"
+            : t.i !== undefined
+              ? `j = ${t.j + 1}   i = ${t.i + 1}`
+              : t.nieuw !== undefined
+                ? `j = ${t.nieuw}`
+                : `j = ${t.j + 1}`;
+        g += `<text x="6" y="14" style="font-family:var(--font-mono);font-size:12px;fill:var(--muted);white-space:pre">${st}</text>`;
         if (t.v)
           g += arrow(
             t.v,
@@ -261,11 +284,14 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           "end for",
         ],
       );
-      const grid = add(box, '<div class="split"></div>');
+      const grid = add(
+        box,
+        '<div class="split" style="align-items:stretch"></div>',
+      );
       grid.appendChild(algo);
       const wrap = add(
         grid,
-        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 8px 10px;overflow:hidden"></div>',
+        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 8px 10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between"></div>',
       );
       add(
         wrap,
@@ -273,24 +299,26 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
       );
       const pic = add(
         wrap,
-        '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:none;cursor:grab;user-select:none;padding-top:10px"></div>',
+        '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:none;cursor:grab;user-select:none;padding-top:8px"></div>',
       );
       add(
         wrap,
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:6px;font-size:12.5px;color:var(--muted)"><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--accent);stroke-width:2.6"/></svg>basis q</span><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--warm);stroke-width:2.6"/></svg>kandidaat v</span><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--ok);stroke-width:2.6;stroke-dasharray:4 3"/></svg>component h q</span><span><span style="display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:middle;background:var(--accent-soft);border:1px solid var(--accent);opacity:0.6"></span>vlak van q₁ en q₂</span></div>',
       );
-      let cur = trace[0],
-        drag = null;
+      let cur = null,
+        drag = null,
+        tween = 0;
       pic.addEventListener("pointerdown", (e) => {
         drag = [e.clientX, e.clientY];
         pic.setPointerCapture(e.pointerId);
         pic.style.cursor = "grabbing";
       });
       pic.addEventListener("pointermove", (e) => {
-        if (!drag) return;
+        if (!drag || !cur) return;
         az -= (e.clientX - drag[0]) * 0.01;
         el = Math.max(-1.5, Math.min(1.5, el + (e.clientY - drag[1]) * 0.01));
         drag = [e.clientX, e.clientY];
+        fit(true);
         pic.innerHTML = draw3(cur);
       });
       const stop = () => {
@@ -302,11 +330,12 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
       pic.addEventListener("dblclick", () => {
         az = (-30 * Math.PI) / 180;
         el = (25 * Math.PI) / 180;
+        fit(true);
         pic.innerHTML = draw3(cur);
       });
       const mats = add(
         box,
-        '<div style="display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;align-items:flex-start"></div>',
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
       );
       ui.stepper(
         box,
@@ -314,8 +343,29 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         (i) => {
           const t = trace[i];
           algo.highlight(t.line);
+          /* laat v vloeiend van de vorige naar de nieuwe stand bewegen */
+          const prev = cur;
           cur = t;
-          pic.innerHTML = draw3(t);
+          cancelAnimationFrame(tween);
+          if (
+            prev &&
+            prev !== t &&
+            prev.v &&
+            t.v &&
+            Math.abs(i - trace.indexOf(prev)) === 1
+          ) {
+            const t0 = performance.now(),
+              step = (now) => {
+                const s = Math.min(1, (now - t0) / 380),
+                  e = s * s * (3 - 2 * s);
+                pic.innerHTML = draw3({
+                  ...t,
+                  v: prev.v.map((x, k) => x + e * (t.v[k] - x)),
+                });
+                if (s < 1) tween = requestAnimationFrame(step);
+              };
+            tween = requestAnimationFrame(step);
+          } else pic.innerHTML = draw3(t);
           mats.innerHTML =
             ui.matrix(t.H, {
               d: 4,
