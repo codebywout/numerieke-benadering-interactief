@@ -53,7 +53,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         });
       snap(
         1,
-        "Regel 1. We nemen A = diag(1, 2, 3) en b = [1 1 1]ᵀ, zodat je alles in drie dimensies ziet. De eerste basisvector q₁ is b, genormaliseerd.",
+        "We nemen A = diag(1, 2, 3) en b = [1 1 1]ᵀ, zodat je alles in drie dimensies ziet. De eerste basisvector q₁ is b, genormaliseerd.",
         null,
         null,
       );
@@ -61,7 +61,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         let v = LA.matvec(A, Qc[j]);
         snap(
           3,
-          `Regel 3. Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}, in oranje.`,
+          `Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}, in oranje.`,
           v,
           null,
         );
@@ -70,7 +70,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           Hm[i][j] = h;
           snap(
             5,
-            `Regel 5. h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}. De groene stippellijn is h${i + 1}${j + 1} q${i + 1}.`,
+            `h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}. De groene stippellijn is h${i + 1}${j + 1} q${i + 1}.`,
             v,
             [i, j],
             Qc[i].map((t) => h * t),
@@ -78,23 +78,21 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           v = LA.axpy(-h, Qc[i], v);
           snap(
             6,
-            `Regel 6. Trek die component af. Nu staat v${j + 1} loodrecht op q${i + 1}.`,
+            `Trek die component af. Nu staat v${j + 1} loodrecht op q${i + 1}.`,
             v,
             null,
           );
         }
         const h = LA.norm(v);
         Hm[j + 1][j] = h;
-        snap(
-          8,
-          `Regel 8. h${j + 2}${j + 1} is de lengte van wat overblijft.`,
-          v,
-          [j + 1, j],
-        );
+        snap(8, `h${j + 2}${j + 1} is de lengte van wat overblijft.`, v, [
+          j + 1,
+          j,
+        ]);
         Qc.push(v.map((t) => t / h));
         snap(
           9,
-          `Regel 9. Normaliseer. De nieuwe vector q${j + 2} staat loodrecht op de vorige en breidt de basis uit.`,
+          `Normaliseer. De nieuwe vector q${j + 2} staat loodrecht op de vorige en breidt de basis uit.`,
           null,
           null,
         );
@@ -273,29 +271,29 @@ $$H_k=\begin{bmatrix}h_{11}&h_{12}&\cdots&h_{1k}\\h_{21}&h_{22}&\cdots&h_{2k}\\0
 $$AQ_k=Q_kH_k+q_{k+1}e_k^T\,h_{k+1,k}. \tag{9.8}$$
 <p>Vergelijking (9.8) heet de <b>recursiebetrekking</b> van de Arnoldi-iteratie. Een matrix met de structuur van \(H_k\), met nullen onder de eerste subdiagonaal, heet een <b>Hessenberg-matrix</b>. Die nullen ontstaan omdat \(Aq_j\) in \(\mathcal K_{j+1}\) ligt, en dus enkel componenten heeft volgens \(q_1,\dots,q_{j+1}\).</p>
 <h2>Een voorbeeld</h2>
-<p>Neem \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). We doen twee stappen van Algoritme 6 en volgen het regel per regel. Dit voorbeeld komt in de volgende lessen terug.</p>
-<p><b>Start (regel 1).</b> De norm van \(b\) is \(\sqrt{1+1+1+1}=2\). Deel \(b\) door 2.</p>
+<p>Neem \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). We doen twee stappen van Algoritme 6. Dit voorbeeld komt in de volgende lessen terug.</p>
+<p><b>Start.</b> De norm van \(b\) is \(\sqrt{1+1+1+1}=2\). Deel \(b\) door 2.</p>
 $$q_1=\tfrac12[1\ \ 1\ \ 1\ \ 1]^T$$
-<p><b>Stap 1, regel 3.</b> Vermenigvuldig \(q_1\) met \(A\). Omdat \(A\) diagonaal is, vermenigvuldig je elk element met het diagonaalelement op die plaats.</p>
+<p><b>Stap 1, vermenigvuldigen met \(A\).</b> Vermenigvuldig \(q_1\) met \(A\). Omdat \(A\) diagonaal is, vermenigvuldig je elk element met het diagonaalelement op die plaats.</p>
 $$v_1=Aq_1=\tfrac12[1\ \ 2\ \ 3\ \ 4]^T$$
-<p><b>Stap 1, regel 5.</b> Het inproduct met \(q_1\) geeft de component van \(v_1\) volgens \(q_1\).</p>
+<p><b>Stap 1, component volgens \(q_1\).</b> Het inproduct met \(q_1\) geeft de component van \(v_1\) volgens \(q_1\).</p>
 $$h_{11}=q_1^Tv_1=\tfrac14(1+2+3+4)=2.5$$
-<p><b>Stap 1, regel 6.</b> Trek \(2.5\,q_1=[1.25\ \ 1.25\ \ 1.25\ \ 1.25]^T\) af van \(v_1=[0.5\ \ 1\ \ 1.5\ \ 2]^T\).</p>
+<p><b>Stap 1, aftrekken.</b> Trek \(2.5\,q_1=[1.25\ \ 1.25\ \ 1.25\ \ 1.25]^T\) af van \(v_1=[0.5\ \ 1\ \ 1.5\ \ 2]^T\).</p>
 $$v_1=[-0.75\ \ {-0.25}\ \ 0.25\ \ 0.75]^T=\tfrac14[-3\ \ {-1}\ \ 1\ \ 3]^T$$
 <p>De som van de elementen is nu 0, dus \(v_1\) staat loodrecht op \(q_1\).</p>
-<p><b>Stap 1, regels 8 en 9.</b> De lengte van wat overblijft is \(h_{21}\). Deel er dan door.</p>
+<p><b>Stap 1, normaliseren.</b> De lengte van wat overblijft is \(h_{21}\). Deel er dan door.</p>
 $$h_{21}=\tfrac14\sqrt{9+1+1+9}=\tfrac{\sqrt5}2\approx1.118$$
 $$q_2=\tfrac1{\sqrt{20}}[-3\ \ {-1}\ \ 1\ \ 3]^T$$
-<p><b>Stap 2, regel 3.</b> Vermenigvuldig nu \(q_2\) met \(A\).</p>
+<p><b>Stap 2, vermenigvuldigen met \(A\).</b> Vermenigvuldig nu \(q_2\) met \(A\).</p>
 $$v_2=Aq_2=\tfrac1{\sqrt{20}}[-3\ \ {-2}\ \ 3\ \ 12]^T$$
-<p><b>Stap 2, regel 5 en 6 met \(i=1\).</b> Bereken de component volgens \(q_1\) en trek ze af.</p>
+<p><b>Stap 2, component volgens \(q_1\) aftrekken.</b> Bereken de component volgens \(q_1\) en trek ze af.</p>
 $$h_{12}=q_1^Tv_2=\tfrac1{2\sqrt{20}}(-3-2+3+12)=\tfrac{5}{\sqrt{20}}=\tfrac{\sqrt5}2$$
 $$v_2-h_{12}q_1=\tfrac1{\sqrt{20}}[-5.5\ \ {-4.5}\ \ 0.5\ \ 9.5]^T$$
-<p><b>Stap 2, regel 5 en 6 met \(i=2\).</b> Doe hetzelfde met \(q_2\). Het inproduct mag je met de oorspronkelijke \(v_2\) nemen, want \(q_1\) staat loodrecht op \(q_2\).</p>
+<p><b>Stap 2, component volgens \(q_2\) aftrekken.</b> Doe hetzelfde met \(q_2\). Het inproduct mag je met de oorspronkelijke \(v_2\) nemen, want \(q_1\) staat loodrecht op \(q_2\).</p>
 $$h_{22}=q_2^Tv_2=\tfrac1{20}(9+2+3+36)=2.5$$
 <p>Trek \(2.5\,q_2=\tfrac1{\sqrt{20}}[-7.5\ \ {-2.5}\ \ 2.5\ \ 7.5]^T\) af van wat er na \(i=1\) overbleef.</p>
 $$v_2-h_{12}q_1-h_{22}q_2=\tfrac1{\sqrt{20}}[2\ \ {-2}\ \ {-2}\ \ 2]^T$$
-<p><b>Stap 2, regels 8 en 9.</b> De lengte is \(\tfrac{4}{\sqrt{20}}=\tfrac2{\sqrt5}\approx0.894\). Deel er weer door.</p>
+<p><b>Stap 2, normaliseren.</b> De lengte is \(\tfrac{4}{\sqrt{20}}=\tfrac2{\sqrt5}\approx0.894\). Deel er weer door.</p>
 $$h_{32}=\tfrac2{\sqrt5},\qquad q_3=\tfrac12[1\ \ {-1}\ \ {-1}\ \ 1]^T$$
 <p><b>Resultaat.</b> Zet de getallen \(h_{ij}\) in kolom \(j\) en de vectoren \(q_j\) naast elkaar.</p>
 $$\tilde H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\\0&2/\sqrt5\end{bmatrix},\qquad H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix}$$
