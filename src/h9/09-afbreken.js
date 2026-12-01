@@ -23,13 +23,23 @@ $$\mathcal K_k(A,b)=\langle v_1,\dots,v_k\rangle , \tag{9.9}$$
 $$b=\sum_{i=1}^kd_iv_i,\qquad d_i\in\mathbb C .$$
 <p>Prematuur afbreken kan dus enkel als de startvector \(b\) maar componenten heeft volgens een beperkt aantal eigenvectoren van \(A\). Bij een willekeurig gekozen startvector is de kans daarop nul.</p>
 <h2>Een voorbeeld</h2>
-<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\), maar nu met \(b=[1\ 1\ 0\ 0]^T\). Deze startvector heeft enkel componenten langs de eigenvectoren \(e_1\) en \(e_2\).</p>
-<p>In de eerste stap is \(q_1=\tfrac1{\sqrt2}[1\ 1\ 0\ 0]^T\) en \(Aq_1=\tfrac1{\sqrt2}[1\ 2\ 0\ 0]^T\), dus \(h_{11}=1.5\). Na het aftrekken blijft \(\tfrac1{\sqrt2}[-0.5\ \ 0.5\ \ 0\ \ 0]^T\) over, zodat \(h_{21}=0.5\) en \(q_2=\tfrac1{\sqrt2}[-1\ 1\ 0\ 0]^T\).</p>
-<p>In de tweede stap is \(Aq_2=\tfrac1{\sqrt2}[-1\ 2\ 0\ 0]^T\), met \(h_{12}=0.5\) en \(h_{22}=1.5\). Na het aftrekken blijft er niets over.</p>
+<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\), maar nu met \(b=[1\ 1\ 0\ 0]^T\). De laatste twee elementen van \(b\) zijn nul.</p>
+<p><b>Wat verwacht je?</b> Een diagonaalmatrix vermenigvuldigt elk element apart. Een nul blijft dus nul. Ook \(Ab=[1\ 2\ 0\ 0]^T\), \(A^2b=[1\ 4\ 0\ 0]^T\) enzovoort hebben nullen op plaats 3 en 4. Alle Krylov-vectoren liggen dus in het vlak van \(e_1\) en \(e_2\). Dat vlak heeft dimensie 2, dus Arnoldi vindt er hoogstens twee basisvectoren. Een derde basisvector berekenen moet dus mislukken.</p>
+<p><b>Start.</b> Normaliseer \(b\).</p>
+$$q_1=\tfrac1{\sqrt2}[1\ \ 1\ \ 0\ \ 0]^T$$
+<p><b>Stap 1.</b> Vermenigvuldig met \(A\) en trek de component volgens \(q_1\) af.</p>
+$$Aq_1=\tfrac1{\sqrt2}[1\ \ 2\ \ 0\ \ 0]^T,\qquad h_{11}=q_1^TAq_1=\tfrac12(1+2)=1.5$$
+$$Aq_1-1.5\,q_1=\tfrac1{\sqrt2}[-0.5\ \ 0.5\ \ 0\ \ 0]^T$$
+<p>Die vector heeft lengte \(h_{21}=0.5\). Normaliseren geeft de tweede basisvector.</p>
+$$q_2=\tfrac1{\sqrt2}[-1\ \ 1\ \ 0\ \ 0]^T$$
+<p><b>Stap 2.</b> Vermenigvuldig \(q_2\) met \(A\) en trek de componenten volgens \(q_1\) en \(q_2\) af.</p>
+$$Aq_2=\tfrac1{\sqrt2}[-1\ \ 2\ \ 0\ \ 0]^T,\qquad h_{12}=0.5,\qquad h_{22}=1.5$$
 $$\begin{aligned}Aq_2-0.5\,q_1-1.5\,q_2&=\tfrac1{\sqrt2}\big[-1-0.5+1.5\ \ \ \ 2-0.5-1.5\ \ \ \ 0\ \ \ \ 0\big]^T\\&=0\end{aligned}$$
-<p>Dus is \(h_{32}=0\), en de iteratie breekt af. De Ritz-waarden zijn de eigenwaarden van</p>
+<p>Er blijft niets over, dus \(h_{32}=0\). Je kunt niet door nul delen, en de iteratie breekt af. Dat is precies wat we verwachtten. \(Aq_2\) ligt al in het vlak van \(q_1\) en \(q_2\), en dat is het vlak van \(e_1\) en \(e_2\).</p>
+<p><b>Resultaat.</b> De Ritz-waarden zijn de eigenwaarden van</p>
 $$H_2=\begin{bmatrix}1.5&0.5\\0.5&1.5\end{bmatrix},\qquad\theta=1.5\pm0.5=1\ \text{ en }\ 2 .$$
-<p>Dat zijn exact de eigenwaarden 1 en 2, en \(\mathcal K_2=\langle e_1,e_2\rangle\) is \(A\)-invariant. De eigenwaarden 3 en 4 vindt Arnoldi met deze startvector nooit.</p></div>`,
+<p>Dat zijn exact de eigenwaarden \(1\) en \(2\) van \(A\), en geen benaderingen. Het residu van een Ritz-paar heeft immers een stuk \(h_{32}\,y_2\,q_3\) uit de Krylov-ruimte, en dat is nu nul. De ruimte \(\mathcal K_2=\langle e_1,e_2\rangle\) is \(A\)-invariant, want \(A\) stuurt ze naar zichzelf.</p>
+<p>De eigenwaarden \(3\) en \(4\) vindt Arnoldi met deze startvector nooit. Hun eigenvectoren \(e_3\) en \(e_4\) komen in \(b\) niet voor, en dus ook in geen enkele Krylov-vector. In de les over Arnoldi zie je hetzelfde in drie dimensies, met de laatste speler, voor \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 0]^T\).</p></div>`,
     );
     ui.quiz(root, {
       q: "Arnoldi breekt af na 3 stappen bij een \\(1000\\times1000\\) matrix. Wat weet je dan?",
