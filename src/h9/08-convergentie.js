@@ -85,7 +85,7 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     );
     add(
       root,
-      P(tex`<p>Het bewijs heeft drie stappen. Eerst schrijf je (9.10) als een kleinste-kwadratenprobleem. Dan gebruik je dat de oplossing daarvan herkenbaar is aan een residu dat loodrecht staat. Ten slotte toon je dat de karakteristieke veelterm van \(H_k\) zo'n residu geeft.</p>
+      P(tex`
 <p><b>Stap 1, een kleinste-kwadratenprobleem.</b> Een monische veelterm van graad \(k\) is \(p(z)=z^k+c_{k-1}z^{k-1}+\dots+c_1z+c_0\). Dan is</p>
 $$p(A)b=A^kb+\big(c_{k-1}A^{k-1}b+\dots+c_1Ab+c_0b\big).$$
 <p>Het stuk tussen haakjes is een willekeurige combinatie van \(b,Ab,\dots,A^{k-1}b\). Dat is een willekeurige vector van \(\mathcal K_k(A,b)=\mathcal R(Q_k)\), dus je kunt het schrijven als \(-Q_ky\). Elke keuze van de coëfficiënten \(c_i\) geeft precies één \(y\in\mathbb C^k\), en omgekeerd. Zo wordt (9.10)</p>
