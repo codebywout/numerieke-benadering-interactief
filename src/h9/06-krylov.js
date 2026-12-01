@@ -29,15 +29,9 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
 <p>Om in de Krylov-ruimte robuust naar eigenvectoren te zoeken, heb je een goede basis nodig. De vectoren \(b,Ab,\dots,A^{k-1}b\) zijn daar verre van geschikt. Volgens de methode van de machten is \(\lim_{k\to\infty}\langle A^kb\rangle=\langle x_1\rangle\). Opeenvolgende vectoren zijn dus allemaal benaderingen van de dominante eigenvector, en die benadering wordt beter naarmate \(k\) groeit. In Voorbeeld 2.2 zag je al dat zo'n basis verre van orthogonaal is, ook als je elke vector normaliseert.</p>
 <p>De oplossing is een geneste orthonormale basis \(q_1,\dots,q_k\) van \(\mathcal K_k(A,b)\). De matrix is groot, we zoeken maar enkele eigenwaarden zodat \(k\ll m\), en we willen de basis bij stijgende \(k\) gaandeweg uitbreiden. Een algoritme op basis van Gram-Schmidt ligt dan voor de hand. Dat is Algoritme 6.</p></div>`,
     );
-    /* speler: Algoritme 6 regel per regel op A = diag(1, 2, 3), b = [1 1 1]ᵀ, met een 3D-tekening */
-    {
-      const A = [
-          [1, 0, 0],
-          [0, 2, 0],
-          [0, 0, 3],
-        ],
-        b = [1, 1, 1],
-        K = 2,
+    /* speler: Algoritme 6 regel per regel op een 3×3-matrix A en startvector b, met een 3D-tekening */
+    const arnPlayer = (parent, A, b) => {
+      const K = 2,
         trace = [],
         Hm = LA.zeros(K + 1, K),
         Qc = [b.map((t) => t / LA.norm(b))];
@@ -47,7 +41,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           note,
           H: LA.clone(Hm),
           Q: Qc.map((q) => q.map((x) => (Math.abs(x) < 1e-12 ? 0 : x))),
-          v: v ? v.slice() : null,
+          v: v ? v.map((x) => (Math.abs(x) < 1e-12 ? 0 : x)) : null,
           hl,
           comp: comp || null,
           ...(ex || {}),
@@ -100,6 +94,10 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           null,
           { j, len: h },
         );
+        if (h < 1e-12) {
+          trace[trace.length - 1].brk = true;
+          break;
+        }
         Qc.push(v.map((t) => t / h));
         snap(
           9,
@@ -250,8 +248,9 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           g += arrow(t.v, "var(--ok)", "", { from: t.old, w: 2.2, dash: true });
           g += rightAngle(t.v, t.Q[t.i], "var(--text, #333)");
         }
-        const st =
-          t.line === 1
+        const st = t.brk
+          ? `j = ${t.j + 1}   afbraak, h${sub(t.j + 2)}${sub(t.j + 1)} = 0`
+          : t.line === 1
             ? "start"
             : t.i !== undefined
               ? `j = ${t.j + 1}   i = ${t.i + 1}`
@@ -268,7 +267,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           );
         return g + "</svg>";
       };
-      const box = add(root, `<figure class="fig-plot arn-play"></figure>`);
+      const box = add(parent, `<figure class="fig-plot arn-play"></figure>`);
       const algo = ui.algo(
         "Algoritme 6 · Arnoldi, orthonormale basis van Krylov-ruimte",
         [
@@ -367,6 +366,11 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
             tween = requestAnimationFrame(step);
           } else pic.innerHTML = draw3(t);
           mats.innerHTML =
+            ui.matrix(A, { d: 0, label: "A =" }) +
+            ui.matrix(
+              b.map((x) => [x]),
+              { d: 0, label: "b =" },
+            ) +
             ui.matrix(t.H, {
               d: 4,
               label: "H =",
@@ -387,7 +391,16 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         },
         { speed: 1600 },
       );
-    }
+    };
+    arnPlayer(
+      root,
+      [
+        [1, 0, 0],
+        [0, 2, 0],
+        [0, 0, 3],
+      ],
+      [1, 1, 1],
+    );
     add(
       root,
       tex`<div class="prose"><p>Meetkundig gaat het zo. De eerste basisvector \(q_1\) is evenredig met \(b\). Daarna bereken je \(v_1=Aq_1\). Zoals bij Gram-Schmidt verwijder je de component volgens \(q_1\), en wat overblijft normaliseer je tot \(q_2\). In de \(j\)-de stap bereken je \(Aq_j\) en verwijder je de componenten volgens \(q_1,\dots,q_j\). Wat overblijft, staat loodrecht op die vectoren en wordt genormaliseerd tot \(q_{j+1}\).</p>
@@ -401,311 +414,45 @@ $$H_k=\begin{bmatrix}h_{11}&h_{12}&\cdots&h_{1k}\\h_{21}&h_{22}&\cdots&h_{2k}\\0
 <p>Met \(e_k=[0\ \cdots\ 0\ 1]^T\in\mathbb C^k\) wordt dat in matrixnotatie</p>
 $$AQ_k=Q_kH_k+q_{k+1}e_k^T\,h_{k+1,k}. \tag{9.8}$$
 <p>Vergelijking (9.8) heet de <b>recursiebetrekking</b> van de Arnoldi-iteratie. Een matrix met de structuur van \(H_k\), met nullen onder de eerste subdiagonaal, heet een <b>Hessenberg-matrix</b>. Die nullen ontstaan omdat \(Aq_j\) in \(\mathcal K_{j+1}\) ligt, en dus enkel componenten heeft volgens \(q_1,\dots,q_{j+1}\).</p>
-<h2>Arnoldi in actie</h2>
-<p>Met de drie demo's hieronder probeer je Algoritme 6 zelf uit. De eerste rekent een kleine matrix stap voor stap door. De tweede toont de Hessenberg-structuur bij een grotere matrix. De derde toont waarom Arnoldi \(Aq_j\) gebruikt en niet \(A^jb\).</p></div>`,
+<h2>Meer voorbeelden</h2>
+<p>Dezelfde speler, maar met andere matrices en startvectoren. Let telkens op de vorm van \(H\).</p>
+<p><b>Een niet-symmetrische matrix.</b> Nu is \(h_{12}\) niet gelijk aan \(h_{21}\). Ook \(H\) is dus niet symmetrisch.</p></div>`,
     );
-    /* Arnoldi met herorthogonalisatie; stopt bij afbraak (h_{j+1,j} ≈ 0) */
-    const arnoldiRun = (A, b, K) => {
-      const Q = [LA.scale(b, 1 / LA.norm(b))],
-        H = LA.zeros(K + 1, K);
-      let k = 0,
-        brk = false;
-      for (let j = 0; j < K; j++) {
-        let v = LA.matvec(A, Q[j]);
-        for (let pass = 0; pass < 2; pass++)
-          for (let i = 0; i <= j; i++) {
-            const h = LA.dot(Q[i], v);
-            H[i][j] += h;
-            v = LA.axpy(-h, Q[i], v);
-          }
-        const h = LA.norm(v);
-        k = j + 1;
-        if (h < 1e-10 * (1 + Math.abs(H[j][j]))) {
-          H[j + 1][j] = 0;
-          brk = true;
-          break;
-        }
-        H[j + 1][j] = h;
-        Q.push(LA.scale(v, 1 / h));
-      }
-      return { Q, H, k, brk };
-    };
-    const fmtE = (x) => (x < 1e-13 ? "≈ 0" : "= " + x.toExponential(1));
-
-    /* demo 1: kleine matrix, zelf A, b en k kiezen */
-    {
-      const MATS = {
-        diag: {
-          t: "A = diag(1, 2, 3, 4)",
-          A: [
-            [1, 0, 0, 0],
-            [0, 2, 0, 0],
-            [0, 0, 3, 0],
-            [0, 0, 0, 4],
-          ],
-        },
-        tri: {
-          t: "symmetrisch, tridiagonaal",
-          A: [
-            [2, -1, 0, 0],
-            [-1, 2, -1, 0],
-            [0, -1, 2, -1],
-            [0, 0, -1, 2],
-          ],
-        },
-        ns: {
-          t: "niet-symmetrisch",
-          A: [
-            [4, 1, 0, 2],
-            [1, 3, 1, 0],
-            [0, 2, 2, 1],
-            [1, 0, 1, 1],
-          ],
-        },
-      };
-      const BS = { e: [1, 1, 1, 1], p: [1, 1, 0, 0], u: [1, 0, 0, 0] };
-      let mk = "diag",
-        bk = "e",
-        K = 2;
-      const d = ui.demo(root, "Demo 1", "Arnoldi op een 4×4-matrix");
-      const ctl = add(d, '<div class="controls"></div>');
-      const out = add(d, "<div></div>");
-      const show = () => {
-        const A = MATS[mk].A,
-          R = arnoldiRun(A, BS[bk], K),
-          k = R.k,
-          Ht = R.H.slice(0, R.brk ? k : k + 1).map((r) => r.slice(0, k)),
-          Qk1 = R.brk ? R.Q.slice(0, k) : R.Q.slice(0, k + 1),
-          Qk = R.Q.slice(0, k);
-        /* controles: orthonormaliteit en (9.8) */
-        const QtQ = Qk1.map((x) => Qk1.map((y) => LA.dot(x, y)));
-        const ortho = Math.max(
-          ...QtQ.flatMap((r, i) =>
-            r.map((v, j) => Math.abs(v - (i === j ? 1 : 0))),
-          ),
-        );
-        let rec = 0;
-        for (let j = 0; j < k; j++) {
-          let w = LA.matvec(A, Qk[j]);
-          for (let i = 0; i < Qk1.length; i++)
-            w = LA.axpy(-Ht[i][j], Qk1[i], w);
-          rec = Math.max(rec, LA.norm(w));
-        }
-        const sym = A.every((r, i) => r.every((v, j) => v === A[j][i]));
-        let html =
-          '<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start;justify-content:center;overflow-x:auto">';
-        html += ui.matrix(Ht, {
-          d: 4,
-          label: R.brk ? `H<sub>${k}</sub> =` : `H̃<sub>${k}</sub> =`,
-          cls: (r, c) => (r === c + 1 ? "chg" : r > c + 1 ? "zero dim" : ""),
-        });
-        html += ui.matrix(LA.T(Qk1), {
-          d: 4,
-          label: `Q<sub>${Qk1.length}</sub> =`,
-        });
-        html += "</div>";
-        html +=
-          '<div style="display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;margin-top:10px;font-family:var(--font-mono);font-size:13px">';
-        html += `<span>max |QᵀQ − I| ${fmtE(ortho)}</span><span>‖AQ<sub>k</sub> − Q<sub>k+1</sub>H̃<sub>k</sub>‖ ${fmtE(rec)}</span></div>`;
-        const notes = [];
-        if (R.brk && k < K)
-          notes.push(
-            `Afbraak na ${k} ${k === 1 ? "stap" : "stappen"}. Daar is h<sub>${k + 1},${k}</sub> = 0, dus A q<sub>${k}</sub> ligt al in 𝒦<sub>${k}</sub>. De Krylov-ruimte is invariant en groeit niet meer.`,
-          );
-        else if (R.brk)
-          notes.push(
-            `h<sub>${k + 1},${k}</sub> = 0. Dat is de gelukkige afbraak, want 𝒦<sub>${k}</sub> is invariant.`,
-          );
-        if (sym && k > 1)
-          notes.push(
-            "A is symmetrisch, dus H is ook symmetrisch en zelfs tridiagonaal.",
-          );
-        if (!sym && k > 2)
-          notes.push(
-            "A is niet symmetrisch, dus boven de diagonaal staan ook getallen buiten de eerste bovendiagonaal.",
-          );
-        if (notes.length)
-          html += `<p style="margin:10px 0 0;text-align:center;font-size:14px">${notes.join(" ")}</p>`;
-        out.innerHTML = html;
-      };
-      ui.select(
-        ctl,
-        "Matrix",
-        Object.entries(MATS).map(([v, o]) => ({ v, t: o.t })),
-        (v) => {
-          mk = v;
-          show();
-        },
-        mk,
-      );
-      ui.select(
-        ctl,
-        "Startvector b",
-        [
-          { v: "e", t: "[1 1 1 1]ᵀ" },
-          { v: "p", t: "[1 1 0 0]ᵀ" },
-          { v: "u", t: "[1 0 0 0]ᵀ" },
-        ],
-        (v) => {
-          bk = v;
-          show();
-        },
-        bk,
-      );
-      ui.slider(
-        ctl,
-        { label: "Aantal stappen k", min: 1, max: 4, step: 1, value: K },
-        (v) => {
-          K = v;
-          show();
-        },
-      );
-      show();
-    }
-
-    /* demo 2: Hessenberg-structuur bij een 10×10-matrix */
-    {
-      const n = 10;
-      let seed = 7;
-      const rnd = () =>
-        ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-      const B = Array.from({ length: n }, () => Array.from({ length: n }, rnd));
-      const MS = {
-        ns: B,
-        sym: B.map((r, i) => r.map((v, j) => (v + B[j][i]) / 2)),
-      };
-      const b = Array.from({ length: n }, rnd);
-      let mk = "ns",
-        K = 6;
-      const d = ui.demo(root, "Demo 2", "De vorm van H bij een 10×10-matrix");
-      const ctl = add(d, '<div class="controls"></div>');
-      const out = add(d, '<div style="overflow-x:auto"></div>');
-      const show = () => {
-        const R = arnoldiRun(MS[mk], b, K),
-          k = R.k,
-          H = R.H.slice(0, k + 1).map((r) => r.slice(0, k)),
-          mx = Math.max(...H.flat().map(Math.abs)),
-          cs = 30;
-        let nz = 0,
-          g = `<svg viewBox="0 0 ${k * cs + 40} ${(k + 1) * cs + 26}" style="width:100%;max-width:${k * cs + 40}px;display:block;margin:0 auto" role="img" aria-label="patroon van de Hessenberg-matrix">`;
-        H.forEach((r, i) =>
-          r.forEach((v, j) => {
-            const z = Math.abs(v) < 1e-10;
-            if (!z) nz++;
-            const op = z ? 0 : 0.15 + 0.85 * Math.min(1, Math.abs(v) / mx);
-            const col = i === j + 1 ? "var(--warm)" : "var(--accent)";
-            g += `<rect x="${30 + j * cs}" y="${16 + i * cs}" width="${cs - 3}" height="${cs - 3}" rx="3" style="fill:${z ? "var(--surface-2)" : col};fill-opacity:${z ? 1 : op.toFixed(2)};stroke:var(--line)"/>`;
-            if (z)
-              g += `<text x="${30 + j * cs + (cs - 3) / 2}" y="${16 + i * cs + cs / 2 + 2}" text-anchor="middle" style="font-size:11px;fill:var(--muted)">0</text>`;
-          }),
-        );
-        for (let j = 0; j < k; j++)
-          g += `<text x="${30 + j * cs + (cs - 3) / 2}" y="11" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${j + 1}</text>`;
-        for (let i = 0; i <= k; i++)
-          g += `<text x="22" y="${16 + i * cs + cs / 2 + 2}" text-anchor="end" style="font-size:10px;fill:var(--muted)">${i + 1}</text>`;
-        g += "</svg>";
-        const tot = (k + 1) * k;
-        out.innerHTML =
-          g +
-          `<p style="margin:8px 0 0;text-align:center;font-size:14px">H̃<sub>${k}</sub> is een ${k + 1}×${k}-matrix met ${nz} van de ${tot} elementen verschillend van nul. De oranje vakjes zijn de subdiagonaal h<sub>j+1,j</sub>. ${
-            mk === "sym"
-              ? "Omdat A symmetrisch is, blijven enkel drie diagonalen over."
-              : "Onder de subdiagonaal staan altijd nullen."
-          }</p>`;
-      };
-      ui.select(
-        ctl,
-        "Matrix",
-        [
-          { v: "ns", t: "willekeurig" },
-          { v: "sym", t: "willekeurig en symmetrisch" },
-        ],
-        (v) => {
-          mk = v;
-          show();
-        },
-        mk,
-      );
-      ui.slider(
-        ctl,
-        { label: "Aantal stappen k", min: 1, max: 9, step: 1, value: K },
-        (v) => {
-          K = v;
-          show();
-        },
-      );
-      show();
-    }
-
-    /* demo 3: A^{j}b wordt bijna afhankelijk, Aq_j niet */
-    {
-      let n = 30;
-      const d = ui.demo(root, "Demo 3", "Waarom Aqⱼ en niet Aʲb");
-      const ctl = add(d, '<div class="controls"></div>');
-      const out = add(d, "<div></div>");
-      const show = () => {
-        const A = Array.from({ length: n }, (_, i) =>
-            Array.from({ length: n }, (_, j) => (i === j ? i + 1 : 0)),
-          ),
-          b = Array.from({ length: n }, () => 1),
-          K = Math.min(18, n - 1),
-          R = arnoldiRun(A, b, K);
-        const pw = [],
-          ar = [];
-        let x = b.slice();
-        for (let j = 1; j <= R.k; j++) {
-          /* kandidaat A^j b: welk deel staat loodrecht op 𝒦_j? */
-          x = LA.matvec(A, x);
-          let w = x.slice();
-          for (let pass = 0; pass < 2; pass++)
-            for (let i = 0; i < j; i++)
-              w = LA.axpy(-LA.dot(R.Q[i], w), R.Q[i], w);
-          pw.push([j, LA.norm(w) / LA.norm(x)]);
-          /* kandidaat A q_j */
-          const v = LA.matvec(A, R.Q[j - 1]);
-          ar.push([j, R.H[j][j - 1] / LA.norm(v)]);
-        }
-        out.innerHTML =
-          ui.plot({
-            x: [1, R.k],
-            xticks: Array.from({ length: R.k }, (_, i) => i + 1).filter(
-              (j) => R.k <= 10 || j % 2 === 1,
-            ),
-            width: 560,
-            y: [1e-16, 1],
-            ylog: true,
-            xlabel: "stap j",
-            ylabel: "nieuw deel",
-            aria: "deel van de kandidaat dat loodrecht staat op de Krylov-ruimte",
-            series: [
-              {
-                pts: pw,
-                color: "var(--hot)",
-                marker: true,
-                label: "kandidaat Aʲb",
-              },
-              {
-                pts: ar,
-                color: "var(--accent)",
-                marker: true,
-                label: "kandidaat Aqⱼ (Arnoldi)",
-              },
-            ],
-          }) +
-          `<p style="margin:6px 0 0;text-align:center;font-size:14px">Verticaal staat welk deel van de kandidaat loodrecht staat op 𝒦<sub>j</sub>, relatief t.o.v. zijn lengte. Bij A<sup>j</sup>b is dat na ${R.k} stappen ongeveer 10<sup>${Math.round(Math.log10(pw[pw.length - 1][1]))}</sup>. Bijna alles valt dan weg bij het aftrekken, en zo verlies je cijfers. Bij Aq<sub>j</sub> blijft het nieuwe deel groot.</p>`;
-      };
-      ui.select(
-        ctl,
-        "A = diag(1, …, n) met n =",
-        [10, 30, 100].map((v) => ({ v, t: String(v) })),
-        (v) => {
-          n = +v;
-          show();
-        },
-        n,
-      );
-      show();
-    }
+    arnPlayer(
+      root,
+      [
+        [1, 2, 0],
+        [0, 2, 1],
+        [1, 0, 3],
+      ],
+      [1, 0, 1],
+    );
+    add(
+      root,
+      tex`<div class="prose"><p><b>Een symmetrische matrix die niet diagonaal is.</b> Omdat \(A\) symmetrisch is, is ook \(H\) symmetrisch. Zou je nog een stap verder gaan, dan is \(h_{13}=0\). Zo wordt \(H\) tridiagonaal.</p></div>`,
+    );
+    arnPlayer(
+      root,
+      [
+        [2, 1, 0],
+        [1, 2, 1],
+        [0, 1, 2],
+      ],
+      [1, 2, 0],
+    );
+    add(
+      root,
+      tex`<div class="prose"><p><b>Een startvector die de iteratie laat afbreken.</b> Met \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 0]^T\) blijft alles in het vlak van \(e_1\) en \(e_2\). In de tweede stap blijft er na het aftrekken niets over, dus \(h_{32}=0\). De Krylov-ruimte \(\mathcal K_2\) is dan invariant onder \(A\).</p></div>`,
+    );
+    arnPlayer(
+      root,
+      [
+        [1, 0, 0],
+        [0, 2, 0],
+        [0, 0, 3],
+      ],
+      [1, 1, 0],
+    );
     ui.quiz(root, {
       q: "Waarom staan er nullen onder de subdiagonaal van \\(H_k\\)?",
       opts: [
