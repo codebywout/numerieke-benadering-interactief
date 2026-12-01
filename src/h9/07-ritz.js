@@ -287,7 +287,8 @@ ${[
   )
   .join("")}
 </tbody></table></div>
-<p>De grootste Ritz-waarde nadert snel \(3\), de tweede nadert \(2.5\), en de derde schuift naar de rand van de groep bij \(2\). In de tiende stap los je een eigenwaardenprobleem van \(10\times10\) op, terwijl het oorspronkelijke probleem dimensie 203 heeft.</p></div>`,
+<p>De grootste Ritz-waarde nadert snel \(3\), de tweede nadert \(2.5\), en de derde schuift naar de rand van de groep bij \(2\). In de tiende stap los je een eigenwaardenprobleem van \(10\times10\) op, terwijl het oorspronkelijke probleem dimensie 203 heeft.</p>
+<p>De tabel toont enkel de drie grootste Ritz-waarden. Bij \(k\le3\) zijn dat alle Ritz-waarden, want \(H_k\) heeft er dan maar \(k\). Ook de kleinste Ritz-waarde loopt naar de rand van het spectrum, hier \(0\). Na tien stappen is ze \(0.027\). Dat gaat trager, omdat \(0\) midden in een dichte groep eigenwaarden ligt. De losse eigenwaarden \(3\) en \(2.5\) liggen ver van de rest, en die vind je het snelst.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom hoef je \\(Q_k^*AQ_k\\) bij Arnoldi niet uit te rekenen?",
