@@ -99,20 +99,13 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           null,
         );
       }
-      /* projectie van ℝ³ op het vlak, kijkhoek gekozen zodat q₁, q₂, q₃ goed gescheiden zijn */
-      const az = (-30 * Math.PI) / 180,
-        el = (25 * Math.PI) / 180,
-        R3 = [Math.cos(az), Math.sin(az), 0],
-        U3 = [
-          -Math.sin(el) * Math.sin(az),
-          Math.sin(el) * Math.cos(az),
-          Math.cos(el),
-        ];
-      const pr = (u) => [LA.dot(u, R3), LA.dot(u, U3)];
+      /* projectie van ℝ³ op het vlak, de kijkhoek verander je door te slepen */
+      let az = (-30 * Math.PI) / 180,
+        el = (25 * Math.PI) / 180;
       const AX = [
-        [1.7, 0, 0],
-        [0, 2.2, 0],
-        [0, 0, 1.6],
+        [1.4, 0, 0],
+        [0, 1.4, 0],
+        [0, 0, 1.4],
       ];
       const pts = [[0, 0, 0], ...AX];
       trace.forEach((t) => {
@@ -120,19 +113,28 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         if (t.v) pts.push(t.v);
         if (t.comp) pts.push(t.comp);
       });
-      const xs = pts.map((u) => pr(u)[0]),
-        ys = pts.map((u) => pr(u)[1]);
-      const x0 = Math.min(...xs),
-        x1 = Math.max(...xs),
-        y0 = Math.min(...ys),
-        y1 = Math.max(...ys);
+      /* draai rond het midden van alle punten, met een vaste schaal */
+      const C3 = [0, 1, 2].map(
+        (k) =>
+          (Math.min(...pts.map((u) => u[k])) +
+            Math.max(...pts.map((u) => u[k]))) /
+          2,
+      );
+      const rad = Math.max(
+        ...pts.map((u) => Math.hypot(u[0] - C3[0], u[1] - C3[1], u[2] - C3[2])),
+      );
       const W = 320,
-        Hh = 260,
-        pad = 26,
-        sc = Math.min((W - 2 * pad) / (x1 - x0), (Hh - 2 * pad) / (y1 - y0));
+        Hh = 280,
+        pad = 18,
+        sc = (1.4 * (Math.min(W, Hh) / 2 - pad)) / rad;
       const P = (u) => {
-        const [a, b] = pr(u);
-        return [pad + sc * (a - x0), Hh - pad - sc * (b - y0)];
+        const d = [u[0] - C3[0], u[1] - C3[1], u[2] - C3[2]];
+        const a = d[0] * Math.cos(az) + d[1] * Math.sin(az),
+          b =
+            -Math.sin(el) * Math.sin(az) * d[0] +
+            Math.sin(el) * Math.cos(az) * d[1] +
+            Math.cos(el) * d[2];
+        return [W / 2 + sc * a, Hh / 2 - sc * b];
       };
       const arrow = (u, col, lab, dash) => {
         const [x0, y0] = P([0, 0, 0]),
@@ -159,7 +161,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" style="stroke:var(--line);stroke-width:1.2"/><text x="${x1 + 4}" y="${y1 + 4}" style="font-size:11px;fill:var(--muted)">${lab}</text>`;
       };
       const draw3 = (t) => {
-        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:340px;display:block;margin:0 auto" role="img" aria-label="vectoren van Arnoldi in drie dimensies">`;
+        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:340px;display:block;margin:0 auto;overflow:visible" role="img" aria-label="vectoren van Arnoldi in drie dimensies">`;
         g += axis(AX[0], "e₁") + axis(AX[1], "e₂") + axis(AX[2], "e₃");
         t.Q.forEach((q, i) => (g += arrow(q, "var(--accent)", `q${i + 1}`)));
         if (t.comp) g += arrow(t.comp, "var(--ok)", "", true);
@@ -188,7 +190,40 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
       );
       const grid = add(box, '<div class="split"></div>');
       grid.appendChild(algo);
-      const pic = add(grid, "<div></div>");
+      const wrap = add(grid, "<div></div>");
+      const pic = add(
+        wrap,
+        '<div style="touch-action:none;cursor:grab;user-select:none"></div>',
+      );
+      add(
+        wrap,
+        '<p style="margin:2px 0 0;text-align:center;font-size:13px;color:var(--muted)">Sleep in de tekening om ze te draaien. Dubbelklik zet ze terug.</p>',
+      );
+      let cur = trace[0],
+        drag = null;
+      pic.addEventListener("pointerdown", (e) => {
+        drag = [e.clientX, e.clientY];
+        pic.setPointerCapture(e.pointerId);
+        pic.style.cursor = "grabbing";
+      });
+      pic.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        az -= (e.clientX - drag[0]) * 0.01;
+        el = Math.max(-1.5, Math.min(1.5, el + (e.clientY - drag[1]) * 0.01));
+        drag = [e.clientX, e.clientY];
+        pic.innerHTML = draw3(cur);
+      });
+      const stop = () => {
+        drag = null;
+        pic.style.cursor = "grab";
+      };
+      pic.addEventListener("pointerup", stop);
+      pic.addEventListener("pointercancel", stop);
+      pic.addEventListener("dblclick", () => {
+        az = (-30 * Math.PI) / 180;
+        el = (25 * Math.PI) / 180;
+        pic.innerHTML = draw3(cur);
+      });
       const mats = add(
         box,
         '<div style="display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;align-items:flex-start"></div>',
@@ -200,6 +235,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           const t = trace[i];
           algo.highlight(t.line);
           note.textContent = t.note;
+          cur = t;
           pic.innerHTML = draw3(t);
           mats.innerHTML =
             ui.matrix(t.H, {
