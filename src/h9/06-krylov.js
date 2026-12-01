@@ -41,15 +41,16 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         trace = [],
         Hm = LA.zeros(K + 1, K),
         Qc = [b.map((t) => t / LA.norm(b))];
-      const snap = (line, note, v, hl, comp) =>
+      const snap = (line, note, v, hl, comp, ex) =>
         trace.push({
           line,
           note,
           H: LA.clone(Hm),
-          Q: Qc.map((q) => q.slice()),
+          Q: Qc.map((q) => q.map((x) => (Math.abs(x) < 1e-12 ? 0 : x))),
           v: v ? v.slice() : null,
           hl,
           comp: comp || null,
+          ...(ex || {}),
         });
       snap(
         1,
@@ -64,37 +65,49 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           `Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}, in oranje.`,
           v,
           null,
+          null,
+          { j },
         );
         for (let i = 0; i <= j; i++) {
           const h = LA.dot(Qc[i], v);
           Hm[i][j] = h;
           snap(
             5,
-            `h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}. De groene stippellijn is h${i + 1}${j + 1} q${i + 1}.`,
+            `h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}. Laat je vanuit de punt van v${j + 1} een loodlijn neer op q${i + 1}, dan kom je uit bij de groene vector h${i + 1}${j + 1} q${i + 1}.`,
             v,
             [i, j],
             Qc[i].map((t) => h * t),
+            { j, i, h },
           );
+          const old = v;
           v = LA.axpy(-h, Qc[i], v);
           snap(
             6,
-            `Trek die component af. Nu staat v${j + 1} loodrecht op q${i + 1}.`,
+            `Trek die component af. De groene pijl −h${i + 1}${j + 1} q${i + 1} brengt de oude v${j + 1} (vaag) naar de nieuwe. Die staat loodrecht op q${i + 1}, zie het hoekje.`,
             v,
             null,
+            null,
+            { j, i, h, old },
           );
         }
         const h = LA.norm(v);
         Hm[j + 1][j] = h;
-        snap(8, `h${j + 2}${j + 1} is de lengte van wat overblijft.`, v, [
-          j + 1,
-          j,
-        ]);
+        snap(
+          8,
+          `h${j + 2}${j + 1} is de lengte van wat overblijft. Hier is dat ${h.toFixed(4)}.`,
+          v,
+          [j + 1, j],
+          null,
+          { j, len: h },
+        );
         Qc.push(v.map((t) => t / h));
         snap(
           9,
-          `Normaliseer. De nieuwe vector q${j + 2} staat loodrecht op de vorige en breidt de basis uit.`,
+          `Normaliseer. De nieuwe vector q${j + 2} heeft lengte 1, staat loodrecht op de vorige en breidt de basis uit.`,
           null,
           null,
+          null,
+          { nieuw: j + 1 },
         );
       }
       /* projectie van ℝ³ op het vlak, de kijkhoek verander je door te slepen */
@@ -124,7 +137,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
       const W = 320,
         Hh = 280,
         pad = 18,
-        sc = (1.4 * (Math.min(W, Hh) / 2 - pad)) / rad;
+        sc = (1.25 * (Math.min(W, Hh) / 2 - pad)) / rad;
       const P = (u) => {
         const d = [u[0] - C3[0], u[1] - C3[1], u[2] - C3[2]];
         const a = d[0] * Math.cos(az) + d[1] * Math.sin(az),
@@ -134,36 +147,102 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
             Math.cos(el) * d[2];
         return [W / 2 + sc * a, Hh / 2 - sc * b];
       };
-      const arrow = (u, col, lab, dash) => {
-        const [x0, y0] = P([0, 0, 0]),
+      const sub = (n) => String.fromCharCode(0x2080 + n);
+      const f1 = (x) => x.toFixed(1);
+      /* pijl van punt s naar punt u in ℝ³ */
+      const arrow = (u, col, lab, o = {}) => {
+        const [x0, y0] = P(o.from || [0, 0, 0]),
           [x1, y1] = P(u),
           dx = x1 - x0,
           dy = y1 - y0,
           L = Math.hypot(dx, dy);
         if (L < 1e-6) return "";
-        const ux = dx / L,
+        const w = o.w || 2.4,
+          hl = 7 + 1.5 * w,
+          ux = dx / L,
           uy = dy / L,
-          hx = x1 - 9 * ux,
-          hy = y1 - 9 * uy;
-        return (
-          `<line x1="${x0}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" style="stroke:${col};stroke-width:2.4${dash ? ";stroke-dasharray:5 4" : ""}"/>` +
-          `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} L${(hx - 4.5 * uy).toFixed(1)},${(hy + 4.5 * ux).toFixed(1)} L${(hx + 4.5 * uy).toFixed(1)},${(hy - 4.5 * ux).toFixed(1)}Z" style="fill:${col}"/>` +
-          (lab
-            ? `<text x="${(x1 + 7 * ux + 3).toFixed(1)}" y="${(y1 + 7 * uy + 4).toFixed(1)}" style="font-size:13px;font-weight:600;fill:${col}">${lab}</text>`
-            : "")
-        );
+          hx = x1 - hl * ux,
+          hy = y1 - hl * uy,
+          op = o.op || 1;
+        let g = `<g style="opacity:${op}"><line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(hx)}" y2="${f1(hy)}" style="stroke:${col};stroke-width:${w}${o.dash ? ";stroke-dasharray:5 4" : ""}"/>`;
+        g += `<path d="M${f1(x1)},${f1(y1)} L${f1(hx - 0.5 * hl * uy)},${f1(hy + 0.5 * hl * ux)} L${f1(hx + 0.5 * hl * uy)},${f1(hy - 0.5 * hl * ux)}Z" style="fill:${col}"/>`;
+        if (lab) {
+          const lx = o.mid ? (x0 + x1) / 2 - 12 * uy : x1 + 8 * ux,
+            ly = o.mid ? (y0 + y1) / 2 + 12 * ux : y1 + 8 * uy;
+          g += `<text x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="${o.mid ? "middle" : lx >= x1 ? "start" : "end"}" style="font-size:13px;font-weight:600;fill:${col};paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">${lab}</text>`;
+        }
+        return g + "</g>";
+      };
+      const seg = (u, w, col, dash) => {
+        const [x0, y0] = P(u),
+          [x1, y1] = P(w);
+        return `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" style="stroke:${col};stroke-width:1.3${dash ? ";stroke-dasharray:3 3" : ""}"/>`;
       };
       const axis = (u, lab) => {
-        const [x0, y0] = P([0, 0, 0]),
-          [x1, y1] = P(u);
-        return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" style="stroke:var(--line);stroke-width:1.2"/><text x="${x1 + 4}" y="${y1 + 4}" style="font-size:11px;fill:var(--muted)">${lab}</text>`;
+        const [x1, y1] = P(u);
+        return (
+          seg(
+            u.map((t) => -0.4 * t),
+            u,
+            "var(--line)",
+          ) +
+          `<text x="${f1(x1 + 4)}" y="${f1(y1 + 4)}" style="font-size:11px;fill:var(--muted)">${lab}</text>`
+        );
+      };
+      /* hoekje dat aangeeft dat u loodrecht staat op w */
+      const rightAngle = (u, w, col) => {
+        const s = 0.18,
+          a = u.map((t) => (s * t) / LA.norm(u)),
+          c = w.map((t) => (s * t) / LA.norm(w)),
+          m = a.map((t, k) => t + c[k]);
+        const [ax, ay] = P(a),
+          [mx, my] = P(m),
+          [cx, cy] = P(c);
+        return `<path d="M${f1(ax)},${f1(ay)} L${f1(mx)},${f1(my)} L${f1(cx)},${f1(cy)}" style="fill:none;stroke:${col};stroke-width:1.4"/>`;
+      };
+      /* het vlak opgespannen door q₁ en q₂, als licht parallellogram */
+      const plane = (q1, q2) => {
+        const c = [
+          [1, 1],
+          [1, -1],
+          [-1, -1],
+          [-1, 1],
+        ].map(([p, r]) => P(q1.map((t, k) => 0.7 * (p * t + r * q2[k]))));
+        return `<path d="M${c.map(([x, y]) => f1(x) + "," + f1(y)).join(" L")}Z" style="fill:var(--accent);fill-opacity:0.07;stroke:var(--accent);stroke-opacity:0.25;stroke-width:1"/>`;
       };
       const draw3 = (t) => {
-        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:340px;display:block;margin:0 auto;overflow:visible" role="img" aria-label="vectoren van Arnoldi in drie dimensies">`;
+        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:420px;display:block;margin:0 auto" role="img" aria-label="vectoren van Arnoldi in drie dimensies">`;
+        if (t.Q.length === 2) g += plane(t.Q[0], t.Q[1]);
         g += axis(AX[0], "e₁") + axis(AX[1], "e₂") + axis(AX[2], "e₃");
-        t.Q.forEach((q, i) => (g += arrow(q, "var(--accent)", `q${i + 1}`)));
-        if (t.comp) g += arrow(t.comp, "var(--ok)", "", true);
-        if (t.v) g += arrow(t.v, "var(--warm)", "v");
+        const vl = t.j !== undefined ? "v" + sub(t.j + 1) : "v";
+        t.Q.forEach((q, k) => {
+          const actief = t.i === k;
+          g += arrow(q, "var(--accent)", "q" + sub(k + 1), {
+            w: actief || t.nieuw === k ? 3.4 : 2.2,
+            op: t.i !== undefined && !actief ? 0.45 : 1,
+          });
+        });
+        if (t.line === 5) {
+          g += seg(t.v, t.comp, "var(--ok)", true);
+          g += arrow(
+            t.comp,
+            "var(--ok)",
+            "h" + sub(t.i + 1) + sub(t.j + 1) + "q" + sub(t.i + 1),
+            { w: 2.6 },
+          );
+        }
+        if (t.line === 6) {
+          g += arrow(t.old, "var(--warm)", "", { op: 0.3 });
+          g += arrow(t.v, "var(--ok)", "", { from: t.old, w: 2.2, dash: true });
+          g += rightAngle(t.v, t.Q[t.i], "var(--text, #333)");
+        }
+        if (t.v)
+          g += arrow(
+            t.v,
+            "var(--warm)",
+            t.line === 8 ? `‖${vl}‖ = ${t.len.toFixed(3)}` : vl,
+            { w: 2.8 },
+          );
         return g + "</svg>";
       };
       const box = add(root, `<figure class="fig-plot arn-play"></figure>`);
@@ -182,20 +261,23 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           "end for",
         ],
       );
-      const note = add(
-        box,
-        '<p style="margin:0 0 10px;font-size:15px;line-height:1.45;min-height:2.9em"></p>',
-      );
       const grid = add(box, '<div class="split"></div>');
       grid.appendChild(algo);
-      const wrap = add(grid, "<div></div>");
-      const pic = add(
-        wrap,
-        '<div style="touch-action:none;cursor:grab;user-select:none"></div>',
+      const wrap = add(
+        grid,
+        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 8px 10px;overflow:hidden"></div>',
       );
       add(
         wrap,
-        '<p style="margin:2px 0 0;text-align:center;font-size:13px;color:var(--muted)">Sleep in de tekening om ze te draaien. Dubbelklik zet ze terug.</p>',
+        '<span title="Dubbelklik zet de kijkhoek terug" style="position:absolute;top:6px;right:10px;font-size:12px;color:var(--muted)">⟲ sleep om te draaien</span>',
+      );
+      const pic = add(
+        wrap,
+        '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:none;cursor:grab;user-select:none;padding-top:10px"></div>',
+      );
+      add(
+        wrap,
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:6px;font-size:12.5px;color:var(--muted)"><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--accent);stroke-width:2.6"/></svg>basis q</span><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--warm);stroke-width:2.6"/></svg>kandidaat v</span><span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:var(--ok);stroke-width:2.6;stroke-dasharray:4 3"/></svg>component h q</span><span><span style="display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:middle;background:var(--accent-soft);border:1px solid var(--accent);opacity:0.6"></span>vlak van q₁ en q₂</span></div>',
       );
       let cur = trace[0],
         drag = null;
@@ -232,7 +314,6 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         (i) => {
           const t = trace[i];
           algo.highlight(t.line);
-          note.textContent = t.note;
           cur = t;
           pic.innerHTML = draw3(t);
           mats.innerHTML =
