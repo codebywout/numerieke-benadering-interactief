@@ -85,15 +85,23 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     );
     add(
       root,
-      P(tex`<p>Na \(m\) iteraties herleidt (9.8) zich tot \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Neem verder \(k\lt m\).</p>
-<p>Voor \(p\in\mathcal M_k\) kan je \(p(A)b\) schrijven als \(A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Dat komt omdat \(\mathcal R(Q_k)=\langle b,Ab,\dots,A^{k-1}b\rangle\). Zo wordt (9.10)</p>
+      P(tex`<p>Het bewijs heeft drie stappen. Eerst schrijf je (9.10) als een kleinste-kwadratenprobleem. Dan gebruik je dat de oplossing daarvan herkenbaar is aan een residu dat loodrecht staat. Ten slotte toon je dat de karakteristieke veelterm van \(H_k\) zo'n residu geeft.</p>
+<p><b>Stap 1, een kleinste-kwadratenprobleem.</b> Een monische veelterm van graad \(k\) is \(p(z)=z^k+c_{k-1}z^{k-1}+\dots+c_1z+c_0\). Dan is</p>
+$$p(A)b=A^kb+\big(c_{k-1}A^{k-1}b+\dots+c_1Ab+c_0b\big).$$
+<p>Het stuk tussen haakjes is een willekeurige combinatie van \(b,Ab,\dots,A^{k-1}b\). Dat is een willekeurige vector van \(\mathcal K_k(A,b)=\mathcal R(Q_k)\), dus je kunt het schrijven als \(-Q_ky\). Elke keuze van de coëfficiënten \(c_i\) geeft precies één \(y\in\mathbb C^k\), en omgekeerd. Zo wordt (9.10)</p>
 $$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
-<p>Omdat \(Q_k\) volle kolomrang heeft, heeft dit kleinste-kwadratenprobleem een unieke oplossing.</p>
-<p>Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en bepaal \(\hat y\) zodat \(\hat p(A)b=A^kb-Q_k\hat y\). Volgens Cayley-Hamilton is \(\hat p(H_k)=0\). Daaruit volgt</p>
-$$Q_k^*Q_m\,\hat p(H_m)\,Q_m^*b=0. \tag{9.11}$$
-<p>Want \(Q_k^*Q_m=[I_k\ \ 0]\), en \(Q_m^*b\) is een veelvoud van de eerste eenheidsvector, verschillend van nul. Het linkerlid bevat dus op een constante na de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_m)\). Die zijn gelijk aan de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_k)=0\). Uit (9.11) volgt dan</p>
-$$\begin{aligned}Q_k^*\big(\hat p(Q_mH_mQ_m^*)\,b\big)=Q_k^*\big(\hat p(A)\,b\big)&=0,\\Q_k^*(A^kb-Q_k\hat y)&=0 .\end{aligned}$$
-<p>Het residu bij \(\hat y\) staat dus loodrecht op \(\mathcal R(Q_k)\). Volgens Stelling 2.4.1 is \(\hat y\) dan de oplossing van het kleinste-kwadratenprobleem.</p>`),
+<p>Dat is een kleinste-kwadratenprobleem met matrix \(Q_k\). Omdat \(Q_k\) orthonormale kolommen heeft, heeft het een unieke oplossing.</p>
+<p><b>Stap 2, de voorwaarde voor de oplossing.</b> Volgens Stelling 2.4.1 is \(\hat y\) de oplossing als het residu \(A^kb-Q_k\hat y\) loodrecht staat op \(\mathcal R(Q_k)\), dus als \(Q_k^*(A^kb-Q_k\hat y)=0\). Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en \(\hat y\) de vector die erbij hoort, zodat \(\hat p(A)b=A^kb-Q_k\hat y\). We moeten dus enkel tonen dat</p>
+$$Q_k^*\,\hat p(A)\,b=0 .$$
+<p><b>Stap 3, het rekenwerk.</b> Laat Arnoldi lopen tot stap \(m\). Dan herleidt (9.8) zich tot \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Dus is \(A=Q_mH_mQ_m^*\), en dan ook \(A^j=Q_mH_m^jQ_m^*\) voor elke macht. Voor de veelterm geeft dat \(\hat p(A)=Q_m\,\hat p(H_m)\,Q_m^*\). Daarnaast zijn er twee eenvoudige feiten.</p>
+<ul><li>\(b=\|b\|\,q_1\), dus \(Q_m^*b=\|b\|\,e_1\).</li><li>\(Q_k^*Q_m=[I_k\ \ 0]\), want de eerste \(k\) kolommen van \(Q_m\) zijn die van \(Q_k\).</li></ul>
+<p>Samen geeft dat</p>
+$$Q_k^*\,\hat p(A)\,b=\|b\|\,[I_k\ \ 0]\,\hat p(H_m)\,e_1 .$$
+<p>Het rechterlid is, op de factor \(\|b\|\) na, gewoon de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_m)\).</p>
+<p>Nu gebruik je dat \(H_m\) een Hessenberg-matrix is. Elke vermenigvuldiging met \(H_m\) schuift de niet-nul elementen hoogstens één plaats naar beneden. Zo heeft \(H_m^je_1\) enkel niet-nul elementen op de eerste \(j+1\) plaatsen. Voor \(j\lt k\) gebruikt de volgende vermenigvuldiging daardoor enkel het blok \(H_k\) linksboven. Zo zijn de eerste \(k\) elementen van \(H_m^je_1\) gelijk aan \(H_k^je_1\), voor elke \(j\le k\). Omdat \(\hat p\) graad \(k\) heeft, zijn de eerste \(k\) elementen van \(\hat p(H_m)e_1\) dus gelijk aan \(\hat p(H_k)e_1\).</p>
+<p>Volgens Cayley-Hamilton is \(\hat p(H_k)=0\). Dus is \(Q_k^*\,\hat p(A)\,b=0\). Dat is (9.11).</p>
+$$Q_k^*Q_m\,\hat p(H_m)\,Q_m^*b=0 \tag{9.11}$$
+<p><b>Besluit.</b> Het residu \(A^kb-Q_k\hat y=\hat p(A)b\) staat loodrecht op \(\mathcal R(Q_k)\). Volgens stap 2 is \(\hat y\) dan de oplossing, en dus minimaliseert \(\hat p\) de norm \(\|p(A)b\|_2\).</p>`),
     );
     add(
       root,
