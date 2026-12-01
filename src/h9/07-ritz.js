@@ -17,7 +17,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
 <p>Gelijkheid eisen is veel te streng. Als \(r=0\), dan is \(Aq=\lambda q\). Nu ligt \(q\) in \(\mathcal K_k(A,b)\), en een veelvoud van een vector in een deelruimte ligt ook in die deelruimte. Dus ligt \(\lambda q\) in \(\mathcal K_k(A,b)\), en dan zou ook \(Aq\) erin moeten liggen. Dat is meestal niet zo. De vector \(q\) is een combinatie van \(b,Ab,\dots,A^{k-1}b\), dus \(Aq\) is een combinatie van \(Ab,A^2b,\dots,A^kb\). Door de term met \(A^kb\) steekt \(Aq\) uit \(\mathcal K_k\) in de richting van \(q_{k+1}\). Volgens (9.8) is dat uitstekende stuk precies \(h_{k+1,k}\,y_k\,q_{k+1}\).</p>
 <p>Het residu bestaat dus uit een stuk in \(\mathcal K_k\) en een stuk loodrecht erop. Het tweede stuk kunnen we met \(\lambda\) en \(y\) niet wegwerken. Het eerste stuk wel. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Anders gezegd, het residu staat loodrecht op \(\mathcal K_k\). Dat zijn precies \(k\) voorwaarden, evenveel als er vrijheden in \(y\) en \(\lambda\) zijn als je \(y\) normeert.</p>
 <h2>Een voorbeeld in drie dimensies</h2>
-<p>Neem \(A=\operatorname{diag}(1,2,3)\), \(b=[1\ 1\ 1]^T\) en \(k=2\). Dan is \(\mathcal K_2(A,b)\) een vlak, opgespannen door \(q_1\) en \(q_2\). Kies een eenheidsvector \(q\) in dat vlak en neem \(\lambda=q^TAq\). De figuur toont \(q\), het residu \(r=Aq-\lambda q\) en de projectie \(Pr\) van \(r\) op het vlak. Die projectie is de schaduw van \(r\) op het vlak. De rode stippellijn is het stuk van \(r\) dat loodrecht op het vlak staat.</p>
+<p>Neem \(A=\operatorname{diag}(1,2,3)\), \(b=[1\ 1\ 1]^T\) en \(k=2\). Dan is \(\mathcal K_2(A,b)\) een vlak, opgespannen door \(q_1\) en \(q_2\). Kies een eenheidsvector \(q\) in dat vlak en neem \(\lambda=q^TAq\). De figuur toont \(q\), het veelvoud \(\lambda q\) en de vector \(Aq\). Het residu \(r=Aq-\lambda q\) is de oranje pijl van de punt van \(\lambda q\) naar de punt van \(Aq\). De groene pijl \(Pr\) is de projectie van \(r\) op het vlak, dus de schaduw van \(r\). De grijze stippellijn is het stuk van \(r\) dat loodrecht op het vlak staat.</p>
 <p>Draai \(q\) met de schuifregelaar. Het residu \(r\) wordt nooit nul, want \(Aq\) steekt uit het vlak. De projectie \(Pr\) wordt wel nul, maar enkel bij twee standen van \(q\). Daar staat \(r\) loodrecht op het vlak. Dat zijn de Ritz-vectoren, met Ritz-waarden \(2\pm\sqrt{2/3}\approx1.18\) en \(2.82\).</p></div>`,
     );
     /* figuur: residu van een vector q in K₂ voor A = diag(1, 2, 3), b = [1 1 1]ᵀ */
@@ -40,7 +40,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
           r = comb(1, Aq, -1, lq),
           rp = LA.dot(r, n3),
           rin = comb(1, r, -rp, n3);
-        return { q, r, lam, rin, rp };
+        return { q, r, lam, rin, rp, Aq, lq, foot: comb(1, lq, 1, rin) };
       };
       let az = (-25 * Math.PI) / 180,
         el = (28 * Math.PI) / 180,
@@ -58,18 +58,24 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
             Math.cos(el) * u[2],
         ];
       };
-      const pts = [[0, 0, 0]];
-      for (let d = 0; d <= 180; d += 5) {
-        const S = state(d);
-        pts.push(S.r, S.q, S.rin);
-      }
-      const corner = (p, c) => comb(0.85 * p, q1, 0.85 * c, q2);
-      [
-        [1, 1],
-        [1, -1],
-        [-1, 1],
-        [-1, -1],
-      ].forEach(([p, c]) => pts.push(corner(p, c)));
+      /* rechthoek in het vlak rond q, λq en P r, zodat alles groot in beeld komt */
+      const floor = (S) => {
+        const f = (deg * Math.PI) / 180,
+          qp = comb(-Math.sin(f), q1, Math.cos(f), q2),
+          w = Math.max(0.45, Math.abs(LA.dot(S.rin, qp)) + 0.3),
+          L = Math.max(S.lam, LA.dot(S.Aq, S.q)) + 0.35;
+        return [
+          [-0.35, -w],
+          [L, -w],
+          [L, w],
+          [-0.35, w],
+        ].map(([a, c]) => comb(a, S.q, c, qp));
+      };
+      let pts = [];
+      const setPts = () => {
+        const S = state(deg);
+        pts = [[0, 0, 0], S.Aq, S.lq, S.foot, ...floor(S)];
+      };
       let cx = 0,
         cy = 0,
         sc = 1;
@@ -86,6 +92,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
         cx = (x0 + x1) / 2;
         cy = (y0 + y1) / 2;
       };
+      setPts();
       fit(false);
       const P = (u) => {
         const [a, b] = proj(u);
@@ -124,32 +131,33 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
       const draw = () => {
         const S = state(deg),
           O = [0, 0, 0];
-        const c = [
-          [1, 1],
-          [1, -1],
-          [-1, -1],
-          [-1, 1],
-        ].map(([p, cc]) => P(corner(p, cc)));
+        const c = floor(S).map(P);
         let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:420px;display:block;margin:0 auto" role="img" aria-label="residu en zijn projectie op de Krylov-ruimte">`;
         g += `<path d="M${c.map(([x, y]) => f1(x) + "," + f1(y)).join(" L")}Z" style="fill:var(--accent);fill-opacity:0.08;stroke:var(--accent);stroke-opacity:0.3"/>`;
-        const [px, py] = P(corner(1, -1));
+        const [px, py] = c[1];
         g += `<text x="${f1(px)}" y="${f1(py + 14)}" text-anchor="middle" style="font-size:12px;fill:var(--accent);opacity:0.8">𝒦₂</text>`;
+        /* λq: veelvoud van q, in het vlak */
+        g += line(O, S.lq, "var(--accent)", 1.4, "5 4");
         g += arrow(O, S.q, "var(--accent)", "q", 3);
-        /* loodlijn van de punt van r naar het vlak */
-        g += line(S.r, S.rin, "var(--hot)", 1.6, "4 3");
+        g += arrow(O, S.Aq, "var(--hot)", "Aq", 2.4);
+        /* loodlijn van de punt van Aq naar het vlak */
+        g += line(S.Aq, S.foot, "var(--muted)", 1.4, "3 3");
         const nr = LA.norm(S.rin),
           sgn = Math.sign(S.rp) || 1;
         if (nr > 0.04 && Math.abs(S.rp) > 0.04) {
-          const a = comb(1 - 0.09 / nr, S.rin, 0, n3),
-            m = comb(1, a, 0.09 * sgn, n3),
-            b = comb(1, S.rin, 0.09 * sgn, n3);
+          const a = comb(1, S.foot, -0.12 / nr, S.rin),
+            m = comb(1, a, 0.12 * sgn, n3),
+            b = comb(1, S.foot, 0.12 * sgn, n3);
           const [ax, ay] = P(a),
             [mx, my] = P(m),
             [bx, by] = P(b);
           g += `<path d="M${f1(ax)},${f1(ay)} L${f1(mx)},${f1(my)} L${f1(bx)},${f1(by)}" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>`;
         }
-        g += arrow(O, S.rin, "var(--ok)", "P r", 3);
-        g += arrow(O, S.r, "var(--warm)", "r", 2.6);
+        /* het residu r = Aq − λq loopt van de punt van λq naar de punt van Aq */
+        g += arrow(S.lq, S.foot, "var(--ok)", "P r", 3);
+        g += arrow(S.lq, S.Aq, "var(--warm)", "r", 2.6);
+        const [lx, ly] = P(S.lq);
+        g += `<circle cx="${f1(lx)}" cy="${f1(ly)}" r="3.5" style="fill:var(--accent)"/><text x="${f1(lx - 7)}" y="${f1(ly + 15)}" text-anchor="end" style="font-size:13px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">λq</text>`;
         return g + "</svg>";
       };
       const fig = add(root, '<figure class="fig-plot"></figure>');
@@ -169,7 +177,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
         `<svg width="${w}" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="${w - 1}" y2="4" style="stroke:var(${col});stroke-width:3"/></svg>`;
       add(
         panel,
-        `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:4px;font-size:12.5px;color:var(--muted)"><span>${sw("--accent")}q</span><span>${sw("--warm")}residu r</span><span>${sw("--ok")}projectie P r op 𝒦₂</span></div>`,
+        `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:4px;font-size:12.5px;color:var(--muted)"><span>${sw("--accent")}q en λq</span><span>${sw("--hot")}Aq</span><span>${sw("--warm")}residu r = Aq − λq</span><span>${sw("--ok")}projectie P r op 𝒦₂</span></div>`,
       );
       const ctl = add(
         fig,
@@ -180,6 +188,8 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:8px;font-family:var(--font-mono);font-size:13px"></div>',
       );
       const show = () => {
+        setPts();
+        fit(false);
         const S = state(deg),
           nin = LA.norm(S.rin),
           ritz = nin < 5e-3;
@@ -218,7 +228,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
         az -= (e.clientX - drag[0]) * 0.01;
         el = Math.max(-1.5, Math.min(1.5, el + (e.clientY - drag[1]) * 0.01));
         drag = [e.clientX, e.clientY];
-        fit(true);
+        fit(false);
         show();
       });
       const stop = () => {
@@ -230,7 +240,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
       pic.addEventListener("dblclick", () => {
         az = (-25 * Math.PI) / 180;
         el = (28 * Math.PI) / 180;
-        fit(true);
+        fit(false);
         show();
       });
       show();
