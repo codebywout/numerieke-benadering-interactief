@@ -102,7 +102,55 @@ $$\min_{p\in\mathcal M_k}\left\|X\begin{bmatrix}p(\lambda_1)&&\\&\ddots&\\&&p(\l
 <p>De eigenwaarden van \(H_k\) zoeken is dus hetzelfde als een monische veelterm van graad \(k\) zoeken die de doelfunctie in (9.12) minimaliseert. Intuïtief maak je daarvoor \(|p(\lambda_i)|\) klein voor alle \(i\). Dat lukt door het spectrum van \(A\) zo goed mogelijk af te dekken met de \(k\) nulpunten van \(p\).</p>
 <p>Een losse eigenwaarde aan de rand kan je enkel klein maken met een nulpunt er vlak bij, want buiten de nulpunten groeit een monische veelterm snel. Voor een dichte groep eigenwaarden volstaat het om de nulpunten over die groep te verspreiden.</p>
 <h2>Een klein voorbeeld</h2>
-<p>Voor \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\) is de karakteristieke veelterm van \(H_2\) gelijk aan \(p(z)=z^2-5z+5\). Haar nulpunten zijn de Ritz-waarden \(2.5\pm\tfrac{\sqrt5}2\). Omdat \(A\) diagonaal is, is \(p(A)b=[p(1)\ p(2)\ p(3)\ p(4)]^T\), en dat is \([1\ {-1}\ {-1}\ 1]^T\) met norm 2. Leg je de nulpunten op twee eigenwaarden, zoals bij \((z-1)(z-4)\), dan krijg je \([0\ {-2}\ {-2}\ 0]^T\) met norm \(2\sqrt2\). Twee nulpunten kunnen vier eigenwaarden niet allemaal raken, en dan is het beter ze tussen de eigenwaarden te leggen.</p>
+<p>Neem \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\), met \(k=2\). Stelling 9.1.3 zegt dat de karakteristieke veelterm van \(H_2\) de monische veelterm van graad 2 is die \(\|p(A)b\|_2\) zo klein mogelijk maakt. We controleren dat met twee kandidaten.</p>
+<p><b>Wat moet je klein maken?</b> Omdat \(A\) diagonaal is, is \(p(A)=\operatorname{diag}(p(1),p(2),p(3),p(4))\). Met \(b\) vol enen geeft dat</p>
+$$p(A)b=\begin{bmatrix}p(1)\\p(2)\\p(3)\\p(4)\end{bmatrix}.$$
+<p>Je wilt dus dat \(p\) klein is in alle vier de eigenwaarden tegelijk. Een monische veelterm van graad 2 heeft maar twee nulpunten, dus je kunt niet in alle vier nul uitkomen.</p>
+<p><b>Kandidaat 1, nulpunten op twee eigenwaarden.</b> Neem \(p(z)=(z-1)(z-4)\). Die is nul in \(1\) en \(4\), maar in \(2\) en \(3\) is ze \(-2\).</p>
+$$p(A)b=[0\ \ {-2}\ \ {-2}\ \ 0]^T,\qquad\|p(A)b\|_2=\sqrt{8}\approx2.83$$
+<p><b>Kandidaat 2, de karakteristieke veelterm van \(H_2\).</b> Met \(H_2\) uit de vorige les is \(p(z)=\det(zI-H_2)=z^2-5z+5\). De nulpunten zijn de Ritz-waarden \(2.5\pm\tfrac{\sqrt5}2\approx1.38\) en \(3.62\). Ze liggen telkens tussen twee eigenwaarden in.</p>
+$$p(A)b=[1\ \ {-1}\ \ {-1}\ \ 1]^T,\qquad\|p(A)b\|_2=2$$
+<p>Geen enkele waarde is nu nul, maar ook geen enkele is groot. In totaal is dat kleiner dan bij kandidaat 1. De figuur toont beide veeltermen met hun waarden in de eigenwaarden.</p>
+<figure class="fig-plot">${ui.plot({
+        x: [0.5, 4.5],
+        y: [-2.5, 3],
+        width: 560,
+        height: 260,
+        xlabel: "z",
+        aria: "twee monische veeltermen van graad 2 en hun waarden in de eigenwaarden 1, 2, 3, 4",
+        series: [
+          {
+            pts: Array.from({ length: 81 }, (_, i) => {
+              const z = 0.5 + i * 0.05;
+              return [z, (z - 1) * (z - 4)];
+            }),
+            color: "var(--hot)",
+            dash: "6 4",
+            label: "(z − 1)(z − 4), norm 2.83",
+          },
+          {
+            pts: Array.from({ length: 81 }, (_, i) => {
+              const z = 0.5 + i * 0.05;
+              return [z, z * z - 5 * z + 5];
+            }),
+            color: "var(--accent)",
+            label: "z² − 5z + 5 (uit H₂), norm 2",
+          },
+          {
+            pts: [1, 2, 3, 4].map((z) => [z, (z - 1) * (z - 4)]),
+            color: "var(--hot)",
+            noLine: true,
+            marker: true,
+          },
+          {
+            pts: [1, 2, 3, 4].map((z) => [z, z * z - 5 * z + 5]),
+            color: "var(--accent)",
+            noLine: true,
+            marker: true,
+          },
+        ],
+      })}<figcaption>De bolletjes zijn de waarden \(p(1),\dots,p(4)\), dus de elementen van \(p(A)b\).</figcaption></figure>
+<p>De les is dat je met weinig nulpunten de eigenwaarden niet één voor één moet raken. Het is beter de nulpunten zo te spreiden dat \(|p|\) overal klein blijft. Arnoldi doet dat vanzelf, want de Ritz-waarden zijn precies die beste nulpunten.</p>
 <h2>Voorbeeld 9.5</h2>
 <p>We nemen Voorbeeld 9.3 opnieuw. De matrix heeft losse eigenwaarden \(2.5\) en \(3\), en een groep eigenwaarden tussen 0 en 2. Bekijk de tiende iteratie. Een monische veelterm van graad 10 maakt \(p(\lambda_i)\approx0\) voor alle 203 eigenwaarden als je één nulpunt dicht bij \(2.5\) legt, één dicht bij \(3\), en de andere acht verspreidt over de groep, zoals Chebyshev-punten. Dan is \(|p(z)|\) uniform klein op het interval van de groep. Precies daar liggen de eigenwaarden van \(H_{10}\), de Ritz-waarden.</p>
 <figure class="fig-plot">${fig91()}<figcaption>Figuur 9.1. De karakteristieke veelterm van \(H_{10}\) na tien iteraties op Voorbeeld 9.3, met de Ritz-waarden in oker.</figcaption></figure>
