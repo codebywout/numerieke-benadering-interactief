@@ -54,7 +54,13 @@ $$Q_4\approx\big[-x_1\ \ \ {-3}x_1+\sqrt{10}\,x_2\big]$$
 <tr><td style="text-align:left;font-family:inherit">1</td><td>5.06727</td><td>1.03380</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>5.00127</td><td>1.00328</td></tr>
 <tr><td style="text-align:left;font-family:inherit">3</td><td>5.00003</td><td>1.00033</td></tr>
-<tr><td style="text-align:left;font-family:inherit">4</td><td>5.00000</td><td>1.00003</td></tr></tbody></table></div></div>`,
+<tr><td style="text-align:left;font-family:inherit">4</td><td>5.00000</td><td>1.00003</td></tr></tbody></table></div>
+<p>Ten slotte de eigenvectoren. Met \(Q_4\) wordt de kleine matrix</p>
+$$Q_4^TAQ_4=\begin{bmatrix}5&12\\0&1\end{bmatrix}.$$
+<p>Die is bovendriehoeks, dus de eigenwaarden \(5\) en \(1\) staan op de diagonaal. Voor \(\lambda=5\) is \(y_1=[1\ \ 0]^T\). Voor \(\lambda=1\) geeft \((Q_4^TAQ_4-I)y=0\) de vergelijking \(4y_1+12y_2=0\), dus \(y_2=[-3\ \ 1]^T\). Met \(x=Q_4y\) ga je terug naar \(\mathbb R^3\).</p>
+$$Q_4y_1=\begin{bmatrix}-0.2357\\-0.2357\\0.9428\end{bmatrix}=-x_1,$$
+$$Q_4y_2=-3\begin{bmatrix}-0.2357\\-0.2357\\0.9428\end{bmatrix}+\begin{bmatrix}0.7071\\-0.7071\\0\end{bmatrix}=\begin{bmatrix}1.4142\\0\\-2.8284\end{bmatrix}$$
+<p>Na normalisatie is de tweede vector \([0.4472\ \ 0\ \ {-0.8944}]^T=x_2\). Een eigenvector mag je met elk getal vermenigvuldigen, dus \(-x_1\) is even goed als \(x_1\). De eigenvector \(x_2\) vind je dus pas als de combinatie \(-3q_1+q_2\) van de kolommen van \(Q_4\).</p></div>`,
     );
     ui.quiz(root, {
       q: "In Voorbeeld 9.2 convergeert de tweede kolom van \\(Q_k\\) niet naar \\(\\pm x_2\\). Is dat een fout?",
