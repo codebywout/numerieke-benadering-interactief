@@ -29,20 +29,118 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
 <p>Om in de Krylov-ruimte robuust naar eigenvectoren te zoeken, heb je een goede basis nodig. De vectoren \(b,Ab,\dots,A^{k-1}b\) zijn daar verre van geschikt. Volgens de methode van de machten is \(\lim_{k\to\infty}\langle A^kb\rangle=\langle x_1\rangle\). Opeenvolgende vectoren zijn dus allemaal benaderingen van de dominante eigenvector, en die benadering wordt beter naarmate \(k\) groeit. In Voorbeeld 2.2 zag je al dat zo'n basis verre van orthogonaal is, ook als je elke vector normaliseert.</p>
 <p>De oplossing is een geneste orthonormale basis \(q_1,\dots,q_k\) van \(\mathcal K_k(A,b)\). De matrix is groot, we zoeken maar enkele eigenwaarden zodat \(k\ll m\), en we willen de basis bij stijgende \(k\) gaandeweg uitbreiden. Een algoritme op basis van Gram-Schmidt ligt dan voor de hand. Dat is Algoritme 6.</p></div>`,
     );
-    root.appendChild(
-      ui.algo("Algoritme 6 · Arnoldi, orthonormale basis van Krylov-ruimte", [
-        "q₁ = b / ‖b‖₂",
-        "for j = 1, 2, 3, … do",
-        "    vⱼ = A qⱼ",
-        "    for i = 1 to j do",
-        "        hᵢⱼ = qᵢ* vⱼ",
-        "        vⱼ = vⱼ − hᵢⱼ qᵢ",
-        "    end for",
-        "    hⱼ₊₁,ⱼ = ‖vⱼ‖₂",
-        "    qⱼ₊₁ = vⱼ / hⱼ₊₁,ⱼ",
-        "end for",
-      ]),
-    );
+    /* speler: Algoritme 6 regel per regel op A = diag(1, 2, 3, 4), b = [1 1 1 1]ᵀ */
+    {
+      const A = [
+          [1, 0, 0, 0],
+          [0, 2, 0, 0],
+          [0, 0, 3, 0],
+          [0, 0, 0, 4],
+        ],
+        b = [1, 1, 1, 1],
+        K = 3,
+        trace = [],
+        Hm = LA.zeros(K + 1, K),
+        Qc = [b.map((t) => t / LA.norm(b))];
+      const snap = (line, note, v, hl) =>
+        trace.push({
+          line,
+          note,
+          H: LA.clone(Hm),
+          Q: Qc.map((q) => q.slice()),
+          v: v ? v.slice() : null,
+          hl,
+        });
+      snap(
+        1,
+        "Regel 1. De eerste basisvector q₁ is b, genormaliseerd.",
+        null,
+        null,
+      );
+      for (let j = 0; j < K; j++) {
+        let v = LA.matvec(A, Qc[j]);
+        snap(
+          3,
+          `Regel 3. Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}.`,
+          v,
+          null,
+        );
+        for (let i = 0; i <= j; i++) {
+          const h = LA.dot(Qc[i], v);
+          Hm[i][j] = h;
+          snap(
+            5,
+            `Regel 5. h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}.`,
+            v,
+            [i, j],
+          );
+          v = LA.axpy(-h, Qc[i], v);
+          snap(
+            6,
+            `Regel 6. Trek die component af. Nu staat v${j + 1} loodrecht op q${i + 1}.`,
+            v,
+            null,
+          );
+        }
+        const h = LA.norm(v);
+        Hm[j + 1][j] = h;
+        snap(
+          8,
+          `Regel 8. h${j + 2}${j + 1} is de lengte van wat overblijft.`,
+          v,
+          [j + 1, j],
+        );
+        Qc.push(v.map((t) => t / h));
+        snap(
+          9,
+          `Regel 9. Normaliseer. De nieuwe vector q${j + 2} breidt de basis uit.`,
+          null,
+          null,
+        );
+      }
+      const box = add(
+        root,
+        tex`<figure class="fig-plot arn-play"><figcaption style="margin:0 0 8px">Algoritme 6 stap voor stap voor \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). Klik op ▶ om af te spelen, of op Volgende voor één stap.</figcaption></figure>`,
+      );
+      const algo = ui.algo(
+        "Algoritme 6 · Arnoldi, orthonormale basis van Krylov-ruimte",
+        [
+          "q₁ = b / ‖b‖₂",
+          "for j = 1, 2, 3, … do",
+          "    vⱼ = A qⱼ",
+          "    for i = 1 to j do",
+          "        hᵢⱼ = qᵢ* vⱼ",
+          "        vⱼ = vⱼ − hᵢⱼ qᵢ",
+          "    end for",
+          "    hⱼ₊₁,ⱼ = ‖vⱼ‖₂",
+          "    qⱼ₊₁ = vⱼ / hⱼ₊₁,ⱼ",
+          "end for",
+        ],
+      );
+      const grid = add(box, '<div class="split"></div>');
+      grid.appendChild(algo);
+      const right = add(grid, "<div></div>");
+      ui.stepper(
+        box,
+        trace.length,
+        (i) => {
+          const t = trace[i];
+          algo.highlight(t.line);
+          right.innerHTML = `<p style="margin-top:0;font-size:15px;line-height:1.45">${t.note}</p>
+        ${ui.matrix(t.H, { d: 4, label: "H =", cls: (r, c) => (t.hl && r === t.hl[0] && c === t.hl[1] ? "chg" : r > c + 1 ? "zero dim" : "") })}
+        <div style="margin-top:8px">${ui.matrix(LA.T(t.Q), { d: 4, label: "Q =" })}</div>
+        ${
+          t.v
+            ? `<div style="margin-top:8px">${ui.matrix(
+                t.v.map((x) => [x]),
+                { d: 4, label: "v =" },
+              )}</div>`
+            : ""
+        }`;
+        },
+        { speed: 1400 },
+      );
+    }
     add(
       root,
       tex`<div class="prose"><p>Meetkundig gaat het zo. De eerste basisvector \(q_1\) is evenredig met \(b\). Daarna bereken je \(v_1=Aq_1\). Zoals bij Gram-Schmidt verwijder je de component volgens \(q_1\), en wat overblijft normaliseer je tot \(q_2\). In de \(j\)-de stap bereken je \(Aq_j\) en verwijder je de componenten volgens \(q_1,\dots,q_j\). Wat overblijft, staat loodrecht op die vectoren en wordt genormaliseerd tot \(q_{j+1}\).</p>
