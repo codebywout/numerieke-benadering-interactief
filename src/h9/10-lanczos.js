@@ -16,26 +16,16 @@ $$Q_m^*AQ_m=H_m .$$
 <h2>Algoritme 7</h2>
 <p>Daarmee vereenvoudigt Algoritme 6 tot Algoritme 7. We spreken nu van het algoritme van <b>Lanczos</b>.</p></div>`,
     );
-    const alg = ui.algo(
-      "Algoritme 7 · Lanczos, orthonormale basis van Krylov-ruimte (A Hermitiaans)",
+    arnPlayer(
+      root,
       [
-        "q₁ = b / ‖b‖₂",
-        "v₁ = A q₁",
-        "h₁₁ = q₁* v₁",
-        "v₁ = v₁ − h₁₁ q₁",
-        "h₂₁ = ‖v₁‖₂",
-        "q₂ = v₁ / h₂₁",
-        "for j = 2, 3, … do",
-        "    vⱼ = A qⱼ",
-        "    hⱼ₋₁,ⱼ = hⱼ,ⱼ₋₁",
-        "    hⱼⱼ = qⱼ* vⱼ",
-        "    vⱼ = vⱼ − hⱼ₋₁,ⱼ qⱼ₋₁ − hⱼⱼ qⱼ",
-        "    hⱼ₊₁,ⱼ = ‖vⱼ‖₂",
-        "    qⱼ₊₁ = vⱼ / hⱼ₊₁,ⱼ",
-        "end for",
+        [2, 1, 0],
+        [1, 3, 1],
+        [0, 1, 4],
       ],
+      [1, 1, 1],
+      "lanczos",
     );
-    root.appendChild(alg);
     add(
       root,
       tex`<div class="prose"><p>Je kan de vereenvoudiging ook zo lezen. Om \(Aq_j\) te orthogonaliseren ten opzichte van \(q_1,\dots,q_j\), volstaat het om die vector te orthogonaliseren ten opzichte van \(q_{j-1}\) en \(q_j\). Alle andere componenten zijn al nul. Regel 11 is dus een recursie met drie termen.</p>
@@ -62,7 +52,34 @@ $$h_{43}=0.15\sqrt{20}=\sqrt{0.45}\approx0.671$$
 $$H_3=\begin{bmatrix}2.5&1.118&0\\1.118&2.5&0.894\\0&0.894&2.5\end{bmatrix}.$$
 <p>Op de diagonaal staat telkens \(2.5\). Trek je \(2.5\,I\) af, dan blijft een matrix over met eigenwaarden \(0\) en \(\pm\sqrt{1.118^2+0.894^2}=\pm\sqrt{2.05}\approx\pm1.432\). De Ritz-waarden zijn dus</p>
 $$2.5-1.432=1.068,\qquad 2.5,\qquad 2.5+1.432=3.932 .$$
-<p>Dat zijn dezelfde waarden als bij Arnoldi, want Lanczos is gewoon Arnoldi zonder de inproducten waarvan je al weet dat ze nul zijn.</p></div>`,
+<p>Dat zijn dezelfde waarden als bij Arnoldi, want Lanczos is gewoon Arnoldi zonder de inproducten waarvan je al weet dat ze nul zijn.</p>
+<h2>Meer voorbeelden</h2>
+<p>Dezelfde speler met andere symmetrische matrices. Let op regel 9. Daar kopieert Lanczos \(h_{12}\) uit \(h_{21}\), waar Arnoldi een inproduct zou uitrekenen.</p>
+<p><b>Dezelfde matrix als bij Arnoldi.</b> Met \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 1]^T\) krijg je precies dezelfde \(H\) en \(Q\) als in de eerste speler bij Arnoldi.</p></div>`,
+    );
+    arnPlayer(
+      root,
+      [
+        [1, 0, 0],
+        [0, 2, 0],
+        [0, 0, 3],
+      ],
+      [1, 1, 1],
+      "lanczos",
+    );
+    add(
+      root,
+      tex`<div class="prose"><p><b>Een volle symmetrische matrix.</b> Ook zonder nullen in \(A\) is \(H\) symmetrisch, met \(h_{12}=h_{21}\).</p></div>`,
+    );
+    arnPlayer(
+      root,
+      [
+        [4, 1, 2],
+        [1, 3, 0],
+        [2, 0, 1],
+      ],
+      [1, 0, 1],
+      "lanczos",
     );
     ui.quiz(root, {
       q: "Wat kost stap \\(j\\) bij Lanczos tegenover Arnoldi, naast het matrix-vectorproduct?",
