@@ -102,7 +102,7 @@ $$\min_{p\in\mathcal M_k}\left\|X\begin{bmatrix}p(\lambda_1)&&\\&\ddots&\\&&p(\l
 <p>Voor \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\) is de karakteristieke veelterm van \(H_2\) gelijk aan \(p(z)=z^2-5z+5\). Haar nulpunten zijn de Ritz-waarden \(2.5\pm\tfrac{\sqrt5}2\). Omdat \(A\) diagonaal is, is \(p(A)b=[p(1)\ p(2)\ p(3)\ p(4)]^T\), en dat is \([1\ {-1}\ {-1}\ 1]^T\) met norm 2. Leg je de nulpunten op twee eigenwaarden, zoals bij \((z-1)(z-4)\), dan krijg je \([0\ {-2}\ {-2}\ 0]^T\) met norm \(2\sqrt2\). Twee nulpunten kunnen vier eigenwaarden niet allemaal raken, en dan is het beter ze tussen de eigenwaarden te leggen.</p>
 <h2>Voorbeeld 9.5</h2>
 <p>We nemen Voorbeeld 9.3 opnieuw. De matrix heeft losse eigenwaarden \(2.5\) en \(3\), en een groep eigenwaarden tussen 0 en 2. Bekijk de tiende iteratie. Een monische veelterm van graad 10 maakt \(p(\lambda_i)\approx0\) voor alle 203 eigenwaarden als je één nulpunt dicht bij \(2.5\) legt, één dicht bij \(3\), en de andere acht verspreidt over de groep, zoals Chebyshev-punten. Dan is \(|p(z)|\) uniform klein op het interval van de groep. Precies daar liggen de eigenwaarden van \(H_{10}\), de Ritz-waarden.</p>
-<figure class="fig-plot">${fig91()}<figcaption>Figuur 9.1. De karakteristieke veelterm van \(H_{10}\) na tien iteraties op Voorbeeld 9.3, met de Ritz-waarden in oker.</figcaption></figure>
+<figure class="fig-plot">${fig91()}</figure>
 <p>Na tien iteraties geeft Arnoldi dus goede benaderingen van \(2.5\) en \(3\), en Ritz-waarden verspreid over de groep.</p></div>`,
     );
     ui.quiz(root, {
