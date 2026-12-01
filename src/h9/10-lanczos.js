@@ -31,11 +31,6 @@ $$Q_m^*AQ_m=H_m .$$
       tex`<div class="prose"><p>Je kan de vereenvoudiging ook zo lezen. Om \(Aq_j\) te orthogonaliseren ten opzichte van \(q_1,\dots,q_j\), volstaat het om die vector te orthogonaliseren ten opzichte van \(q_{j-1}\) en \(q_j\). Alle andere componenten zijn al nul. Regel 11 is dus een recursie met drie termen.</p>
 $$h_{j+1,j}\,q_{j+1}=Aq_j-h_{j-1,j}\,q_{j-1}-h_{jj}\,q_j$$
 <p>Elke stap kost daardoor naast het matrix-vectorproduct een vast aantal bewerkingen, hoe groot \(j\) ook wordt.</p>
-<h2>Een voorbeeld</h2>
-<p>Neem opnieuw \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). De eerste twee stappen zijn dezelfde als bij Arnoldi. Ze geven \(h_{11}=h_{22}=2.5\), \(h_{21}=\tfrac{\sqrt5}2\) en \(h_{32}=\tfrac2{\sqrt5}\), met \(q_3=\tfrac12[1\ {-1}\ {-1}\ 1]^T\).</p>
-<p>In de derde stap is \(Aq_3=\tfrac12[1\ {-2}\ {-3}\ 4]^T\) en \(h_{33}=2.5\). Arnoldi zou ook \(h_{13}=q_1^TAq_3\) berekenen, maar dat is \(\tfrac14(1-2-3+4)=0\), precies zoals de symmetrie voorspelt. Lanczos trekt enkel \(q_2\) en \(q_3\) af, en vindt \(h_{43}=\sqrt{0.45}\approx0.671\). Na drie stappen is</p>
-$$H_3=\begin{bmatrix}2.5&1.1180&0\\1.1180&2.5&0.8944\\0&0.8944&2.5\end{bmatrix}.$$
-<p>De Ritz-waarden zijn \(2.5\) en \(2.5\pm\sqrt{h_{21}^2+h_{32}^2}=2.5\pm\sqrt{2.05}\), dus \(1.068\), \(2.5\) en \(3.932\). Dat zijn dezelfde waarden als bij Arnoldi, met minder rekenwerk.</p>
 <h2>Meer voorbeelden</h2>
 <p>Dezelfde speler met andere symmetrische matrices. Let op regel 9. Daar kopieert Lanczos \(h_{12}\) uit \(h_{21}\), waar Arnoldi een inproduct zou uitrekenen.</p>
 <p><b>Dezelfde matrix als bij Arnoldi.</b> Met \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 1]^T\) krijg je precies dezelfde \(H\) en \(Q\) als in de eerste speler bij Arnoldi.</p></div>`,
