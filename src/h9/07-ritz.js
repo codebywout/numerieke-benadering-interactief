@@ -10,9 +10,12 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het residu loodrecht op de Krylov-ruimte</h2>
-<p>In de \(k\)-de iteratie zoeken we een benadering \((\lambda,q)\) van een eigenpaar, met \(q\in\mathcal K_k(A,b)\). Dus is \(q=Q_ky\) met \(y\in\mathbb C^k\). We willen dat het <b>residu</b> bijna nul is.</p>
+<p>In de \(k\)-de iteratie zoeken we een benadering \((\lambda,q)\) van een eigenpaar, met \(q\in\mathcal K_k(A,b)\). Let op, deze \(q\) is de benaderende eigenvector en dus geen kolom \(q_j\) van \(Q_k\). Omdat de kolommen \(q_1,\dots,q_k\) een orthonormale basis van \(\mathcal K_k(A,b)\) zijn, is \(q\) een combinatie van die kolommen.</p>
+$$q=y_1q_1+\dots+y_kq_k=Q_ky,\qquad y\in\mathbb C^k$$
+<p>We willen dat het <b>residu</b> bijna nul is.</p>
 $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
-<p>Gelijkheid eisen is veel te streng, want dan zou \(Aq\) in \(\mathcal K_k(A,b)\) moeten liggen. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Volgens (2.15) is die projectie \(Q_kQ_k^*\), en zo krijg je</p>
+<p>Gelijkheid eisen is veel te streng. Als \(r=0\), dan is \(Aq=\lambda q\), en dan ligt \(Aq\) in \(\mathcal K_k(A,b)\). Dat is meestal niet zo. De vector \(q\) is een combinatie van \(b,Ab,\dots,A^{k-1}b\), dus \(Aq\) is een combinatie van \(Ab,A^2b,\dots,A^kb\). Door de term met \(A^kb\) steekt \(Aq\) uit \(\mathcal K_k\) in de richting van \(q_{k+1}\). Volgens (9.8) is dat uitstekende stuk precies \(h_{k+1,k}\,y_k\,q_{k+1}\).</p>
+<p>Het residu bestaat dus uit een stuk in \(\mathcal K_k\) en een stuk loodrecht erop. Het tweede stuk kunnen we met \(\lambda\) en \(y\) niet wegwerken. Het eerste stuk wel. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Anders gezegd, het residu staat loodrecht op \(\mathcal K_k\). Dat zijn precies \(k\) voorwaarden, evenveel als er vrijheden in \(y\) en \(\lambda\) zijn als je \(y\) normeert. Volgens (2.15) is die projectie \(Q_kQ_k^*\), en zo krijg je</p>
 $$\begin{aligned}Q_kQ_k^*(A-\lambda I)Q_ky&=0\\ \iff\ Q_k\big(Q_k^*AQ_ky-\lambda y\big)&=0\\ \iff\ \big(Q_k^*AQ_k\big)\,y&=\lambda y.\end{aligned}$$
 <p>We moeten dus het eigenwaardenprobleem van de \(k\times k\) matrix \(Q_k^*AQ_k\) oplossen. Een groot voordeel van Arnoldi is dat je die matrix niet meer moet uitrekenen. Vermenigvuldig (9.8) links met \(Q_k^*\). Omdat \(Q_k^*Q_k=I\) en \(Q_k^*q_{k+1}=0\), valt de laatste term weg, en blijft er</p>
 $$Q_k^*AQ_k=H_k .$$
