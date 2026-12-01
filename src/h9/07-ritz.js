@@ -14,8 +14,230 @@ lessons.push({
 $$q=y_1q_1+\dots+y_kq_k=Q_ky,\qquad y\in\mathbb C^k$$
 <p>We willen dat het <b>residu</b> bijna nul is.</p>
 $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
-<p>Gelijkheid eisen is veel te streng. Als \(r=0\), dan is \(Aq=\lambda q\), en dan ligt \(Aq\) in \(\mathcal K_k(A,b)\). Dat is meestal niet zo. De vector \(q\) is een combinatie van \(b,Ab,\dots,A^{k-1}b\), dus \(Aq\) is een combinatie van \(Ab,A^2b,\dots,A^kb\). Door de term met \(A^kb\) steekt \(Aq\) uit \(\mathcal K_k\) in de richting van \(q_{k+1}\). Volgens (9.8) is dat uitstekende stuk precies \(h_{k+1,k}\,y_k\,q_{k+1}\).</p>
-<p>Het residu bestaat dus uit een stuk in \(\mathcal K_k\) en een stuk loodrecht erop. Het tweede stuk kunnen we met \(\lambda\) en \(y\) niet wegwerken. Het eerste stuk wel. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Anders gezegd, het residu staat loodrecht op \(\mathcal K_k\). Dat zijn precies \(k\) voorwaarden, evenveel als er vrijheden in \(y\) en \(\lambda\) zijn als je \(y\) normeert. Volgens (2.15) is die projectie \(Q_kQ_k^*\), en zo krijg je</p>
+<p>Gelijkheid eisen is veel te streng. Als \(r=0\), dan is \(Aq=\lambda q\). Nu ligt \(q\) in \(\mathcal K_k(A,b)\), en een veelvoud van een vector in een deelruimte ligt ook in die deelruimte. Dus ligt \(\lambda q\) in \(\mathcal K_k(A,b)\), en dan zou ook \(Aq\) erin moeten liggen. Dat is meestal niet zo. De vector \(q\) is een combinatie van \(b,Ab,\dots,A^{k-1}b\), dus \(Aq\) is een combinatie van \(Ab,A^2b,\dots,A^kb\). Door de term met \(A^kb\) steekt \(Aq\) uit \(\mathcal K_k\) in de richting van \(q_{k+1}\). Volgens (9.8) is dat uitstekende stuk precies \(h_{k+1,k}\,y_k\,q_{k+1}\).</p>
+<p>Het residu bestaat dus uit een stuk in \(\mathcal K_k\) en een stuk loodrecht erop. Het tweede stuk kunnen we met \(\lambda\) en \(y\) niet wegwerken. Het eerste stuk wel. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Anders gezegd, het residu staat loodrecht op \(\mathcal K_k\). Dat zijn precies \(k\) voorwaarden, evenveel als er vrijheden in \(y\) en \(\lambda\) zijn als je \(y\) normeert.</p>
+<h2>Een voorbeeld in drie dimensies</h2>
+<p>Neem \(A=\operatorname{diag}(1,2,3)\), \(b=[1\ 1\ 1]^T\) en \(k=2\). Dan is \(\mathcal K_2(A,b)\) een vlak, opgespannen door \(q_1\) en \(q_2\). Kies een eenheidsvector \(q\) in dat vlak en neem \(\lambda=q^TAq\). De figuur toont \(q\), het residu \(r=Aq-\lambda q\) en de projectie \(Pr\) van \(r\) op het vlak. Die projectie is de schaduw van \(r\) op het vlak. De rode stippellijn is het stuk van \(r\) dat loodrecht op het vlak staat.</p>
+<p>Draai \(q\) met de schuifregelaar. Het residu \(r\) wordt nooit nul, want \(Aq\) steekt uit het vlak. De projectie \(Pr\) wordt wel nul, maar enkel bij twee standen van \(q\). Daar staat \(r\) loodrecht op het vlak. Dat zijn de Ritz-vectoren, met Ritz-waarden \(2\pm\sqrt{2/3}\approx1.18\) en \(2.82\).</p></div>`,
+    );
+    /* figuur: residu van een vector q in K₂ voor A = diag(1, 2, 3), b = [1 1 1]ᵀ */
+    {
+      const A = [
+          [1, 0, 0],
+          [0, 2, 0],
+          [0, 0, 3],
+        ],
+        q1 = [1, 1, 1].map((t) => t / Math.sqrt(3)),
+        q2 = [-1, 0, 1].map((t) => t / Math.sqrt(2)),
+        n3 = [1, -2, 1].map((t) => t / Math.sqrt(6));
+      const comb = (a, u, c, w) => u.map((t, i) => a * t + c * w[i]);
+      const state = (deg) => {
+        const f = (deg * Math.PI) / 180,
+          q = comb(Math.cos(f), q1, Math.sin(f), q2),
+          Aq = LA.matvec(A, q),
+          lam = LA.dot(q, Aq),
+          lq = q.map((t) => lam * t),
+          r = comb(1, Aq, -1, lq),
+          rp = LA.dot(r, n3),
+          rin = comb(1, r, -rp, n3);
+        return { q, r, lam, rin, rp };
+      };
+      let az = (-25 * Math.PI) / 180,
+        el = (28 * Math.PI) / 180,
+        deg = 20;
+      const W = 360,
+        Hh = 250,
+        pad = 22;
+      /* coördinaten t.o.v. q₁, q₂ en de normaal, zodat het vlak als een vloer in beeld komt */
+      const proj = (w) => {
+        const u = [LA.dot(w, q1), LA.dot(w, q2), LA.dot(w, n3)];
+        return [
+          u[0] * Math.cos(az) + u[1] * Math.sin(az),
+          -Math.sin(el) * Math.sin(az) * u[0] +
+            Math.sin(el) * Math.cos(az) * u[1] +
+            Math.cos(el) * u[2],
+        ];
+      };
+      const pts = [[0, 0, 0]];
+      for (let d = 0; d <= 180; d += 5) {
+        const S = state(d);
+        pts.push(S.r, S.q, S.rin);
+      }
+      const corner = (p, c) => comb(0.85 * p, q1, 0.85 * c, q2);
+      [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ].forEach(([p, c]) => pts.push(corner(p, c)));
+      let cx = 0,
+        cy = 0,
+        sc = 1;
+      const fit = (keep) => {
+        const pp = pts.map(proj),
+          xs = pp.map((p) => p[0]),
+          ys = pp.map((p) => p[1]);
+        const x0 = Math.min(...xs),
+          x1 = Math.max(...xs),
+          y0 = Math.min(...ys),
+          y1 = Math.max(...ys);
+        if (!keep)
+          sc = Math.min((W - 2 * pad) / (x1 - x0), (Hh - 2 * pad) / (y1 - y0));
+        cx = (x0 + x1) / 2;
+        cy = (y0 + y1) / 2;
+      };
+      fit(false);
+      const P = (u) => {
+        const [a, b] = proj(u);
+        return [W / 2 + sc * (a - cx), Hh / 2 - sc * (b - cy)];
+      };
+      const f1 = (x) => x.toFixed(1);
+      const line = (u, w, col, wd, dash) => {
+        const [x0, y0] = P(u),
+          [x1, y1] = P(w);
+        return `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" style="stroke:${col};stroke-width:${wd}${dash ? ";stroke-dasharray:" + dash : ""}"/>`;
+      };
+      const arrow = (u, w, col, lab, wd = 2.4) => {
+        const [x0, y0] = P(u),
+          [x1, y1] = P(w),
+          L = Math.hypot(x1 - x0, y1 - y0);
+        if (L < 2) return "";
+        const ux = (x1 - x0) / L,
+          uy = (y1 - y0) / L,
+          hl = Math.min(11, 0.6 * L),
+          hx = x1 - hl * ux,
+          hy = y1 - hl * uy;
+        let g = `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(hx)}" y2="${f1(hy)}" style="stroke:${col};stroke-width:${wd}"/>`;
+        g += `<path d="M${f1(x1)},${f1(y1)} L${f1(hx - 0.45 * hl * uy)},${f1(hy + 0.45 * hl * ux)} L${f1(hx + 0.45 * hl * uy)},${f1(hy - 0.45 * hl * ux)}Z" style="fill:${col}"/>`;
+        if (lab) {
+          const tw = 7 * lab.length;
+          let lx = x1 + 8 * ux,
+            ly = y1 + 8 * uy + 4;
+          const anc = ux >= 0 ? "start" : "end";
+          lx =
+            anc === "start" ? Math.min(lx, W - 4 - tw) : Math.max(lx, 4 + tw);
+          ly = Math.max(14, Math.min(Hh - 4, ly));
+          g += `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="${anc}" style="font-size:13px;font-weight:600;fill:${col};paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">${lab}</text>`;
+        }
+        return g;
+      };
+      const draw = () => {
+        const S = state(deg),
+          O = [0, 0, 0];
+        const c = [
+          [1, 1],
+          [1, -1],
+          [-1, -1],
+          [-1, 1],
+        ].map(([p, cc]) => P(corner(p, cc)));
+        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:420px;display:block;margin:0 auto" role="img" aria-label="residu en zijn projectie op de Krylov-ruimte">`;
+        g += `<path d="M${c.map(([x, y]) => f1(x) + "," + f1(y)).join(" L")}Z" style="fill:var(--accent);fill-opacity:0.08;stroke:var(--accent);stroke-opacity:0.3"/>`;
+        const [px, py] = P(corner(1, -1));
+        g += `<text x="${f1(px)}" y="${f1(py + 14)}" text-anchor="middle" style="font-size:12px;fill:var(--accent);opacity:0.8">𝒦₂</text>`;
+        g += arrow(O, S.q, "var(--accent)", "q", 3);
+        /* loodlijn van de punt van r naar het vlak */
+        g += line(S.r, S.rin, "var(--hot)", 1.6, "4 3");
+        const nr = LA.norm(S.rin),
+          sgn = Math.sign(S.rp) || 1;
+        if (nr > 0.04 && Math.abs(S.rp) > 0.04) {
+          const a = comb(1 - 0.09 / nr, S.rin, 0, n3),
+            m = comb(1, a, 0.09 * sgn, n3),
+            b = comb(1, S.rin, 0.09 * sgn, n3);
+          const [ax, ay] = P(a),
+            [mx, my] = P(m),
+            [bx, by] = P(b);
+          g += `<path d="M${f1(ax)},${f1(ay)} L${f1(mx)},${f1(my)} L${f1(bx)},${f1(by)}" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>`;
+        }
+        g += arrow(O, S.rin, "var(--ok)", "P r", 3);
+        g += arrow(O, S.r, "var(--warm)", "r", 2.6);
+        return g + "</svg>";
+      };
+      const fig = add(root, '<figure class="fig-plot"></figure>');
+      const panel = add(
+        fig,
+        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 8px"></div>',
+      );
+      add(
+        panel,
+        '<span title="Dubbelklik zet de kijkhoek terug" style="position:absolute;top:6px;right:10px;font-size:12px;color:var(--muted)">⟲ sleep om te draaien</span>',
+      );
+      const pic = add(
+        panel,
+        '<div style="touch-action:none;cursor:grab;user-select:none;padding-top:8px"></div>',
+      );
+      const sw = (col, w = 22) =>
+        `<svg width="${w}" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="${w - 1}" y2="4" style="stroke:var(${col});stroke-width:3"/></svg>`;
+      add(
+        panel,
+        `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:4px;font-size:12.5px;color:var(--muted)"><span>${sw("--accent")}q</span><span>${sw("--warm")}residu r</span><span>${sw("--ok")}projectie P r op 𝒦₂</span></div>`,
+      );
+      const ctl = add(
+        fig,
+        '<div class="controls" style="margin-top:10px"></div>',
+      );
+      const read = add(
+        fig,
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:8px;font-family:var(--font-mono);font-size:13px"></div>',
+      );
+      const show = () => {
+        const S = state(deg),
+          nin = LA.norm(S.rin),
+          ritz = nin < 5e-3;
+        pic.innerHTML = draw();
+        read.innerHTML =
+          `<span>λ = ${S.lam.toFixed(4)}</span>` +
+          `<span style="color:var(--warm)">‖r‖ = ${LA.norm(S.r).toFixed(4)}</span>` +
+          `<span style="color:var(--ok)">‖P r‖ = ${nin.toFixed(4)}</span>` +
+          (ritz
+            ? `<span style="font-family:var(--font-body);font-weight:600;color:var(--ok)">Ritz-vector, λ is een Ritz-waarde</span>`
+            : "");
+      };
+      ui.slider(
+        ctl,
+        {
+          label: "Hoek van q in het vlak",
+          min: 0,
+          max: 180,
+          step: 1,
+          value: deg,
+          fmt: (v) => v + "°",
+        },
+        (v) => {
+          deg = v;
+          show();
+        },
+      );
+      let drag = null;
+      pic.addEventListener("pointerdown", (e) => {
+        drag = [e.clientX, e.clientY];
+        pic.setPointerCapture(e.pointerId);
+        pic.style.cursor = "grabbing";
+      });
+      pic.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        az -= (e.clientX - drag[0]) * 0.01;
+        el = Math.max(-1.5, Math.min(1.5, el + (e.clientY - drag[1]) * 0.01));
+        drag = [e.clientX, e.clientY];
+        fit(true);
+        show();
+      });
+      const stop = () => {
+        drag = null;
+        pic.style.cursor = "grab";
+      };
+      pic.addEventListener("pointerup", stop);
+      pic.addEventListener("pointercancel", stop);
+      pic.addEventListener("dblclick", () => {
+        az = (-25 * Math.PI) / 180;
+        el = (28 * Math.PI) / 180;
+        fit(true);
+        show();
+      });
+      show();
+    }
+    add(
+      root,
+      tex`<div class="prose"><p>Terug naar het algemene geval. Volgens (2.15) is die projectie \(Q_kQ_k^*\), en zo krijg je</p>
 $$\begin{aligned}Q_kQ_k^*(A-\lambda I)Q_ky&=0\\ \iff\ Q_k\big(Q_k^*AQ_ky-\lambda y\big)&=0\\ \iff\ \big(Q_k^*AQ_k\big)\,y&=\lambda y.\end{aligned}$$
 <p>We moeten dus het eigenwaardenprobleem van de \(k\times k\) matrix \(Q_k^*AQ_k\) oplossen. Een groot voordeel van Arnoldi is dat je die matrix niet meer moet uitrekenen. Vermenigvuldig (9.8) links met \(Q_k^*\). Omdat \(Q_k^*Q_k=I\) en \(Q_k^*q_{k+1}=0\), valt de laatste term weg, en blijft er</p>
 $$Q_k^*AQ_k=H_k .$$
