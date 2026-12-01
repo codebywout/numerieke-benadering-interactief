@@ -29,20 +29,19 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
 <p>Om in de Krylov-ruimte robuust naar eigenvectoren te zoeken, heb je een goede basis nodig. De vectoren \(b,Ab,\dots,A^{k-1}b\) zijn daar verre van geschikt. Volgens de methode van de machten is \(\lim_{k\to\infty}\langle A^kb\rangle=\langle x_1\rangle\). Opeenvolgende vectoren zijn dus allemaal benaderingen van de dominante eigenvector, en die benadering wordt beter naarmate \(k\) groeit. In Voorbeeld 2.2 zag je al dat zo'n basis verre van orthogonaal is, ook als je elke vector normaliseert.</p>
 <p>De oplossing is een geneste orthonormale basis \(q_1,\dots,q_k\) van \(\mathcal K_k(A,b)\). De matrix is groot, we zoeken maar enkele eigenwaarden zodat \(k\ll m\), en we willen de basis bij stijgende \(k\) gaandeweg uitbreiden. Een algoritme op basis van Gram-Schmidt ligt dan voor de hand. Dat is Algoritme 6.</p></div>`,
     );
-    /* speler: Algoritme 6 regel per regel op A = diag(1, 2, 3, 4), b = [1 1 1 1]ᵀ */
+    /* speler: Algoritme 6 regel per regel op A = diag(1, 2, 3), b = [1 1 1]ᵀ, met een 3D-tekening */
     {
       const A = [
-          [1, 0, 0, 0],
-          [0, 2, 0, 0],
-          [0, 0, 3, 0],
-          [0, 0, 0, 4],
+          [1, 0, 0],
+          [0, 2, 0],
+          [0, 0, 3],
         ],
-        b = [1, 1, 1, 1],
-        K = 3,
+        b = [1, 1, 1],
+        K = 2,
         trace = [],
         Hm = LA.zeros(K + 1, K),
         Qc = [b.map((t) => t / LA.norm(b))];
-      const snap = (line, note, v, hl) =>
+      const snap = (line, note, v, hl, comp) =>
         trace.push({
           line,
           note,
@@ -50,10 +49,11 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           Q: Qc.map((q) => q.slice()),
           v: v ? v.slice() : null,
           hl,
+          comp: comp || null,
         });
       snap(
         1,
-        "Regel 1. De eerste basisvector q₁ is b, genormaliseerd.",
+        "Regel 1. We nemen A = diag(1, 2, 3) en b = [1 1 1]ᵀ, zodat je alles in drie dimensies ziet. De eerste basisvector q₁ is b, genormaliseerd.",
         null,
         null,
       );
@@ -61,7 +61,7 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         let v = LA.matvec(A, Qc[j]);
         snap(
           3,
-          `Regel 3. Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}.`,
+          `Regel 3. Vermenigvuldig q${j + 1} met A. Dat geeft de kandidaat v${j + 1}, in oranje.`,
           v,
           null,
         );
@@ -70,9 +70,10 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           Hm[i][j] = h;
           snap(
             5,
-            `Regel 5. h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}.`,
+            `Regel 5. h${i + 1}${j + 1} is de component van v${j + 1} volgens q${i + 1}. De groene stippellijn is h${i + 1}${j + 1} q${i + 1}.`,
             v,
             [i, j],
+            Qc[i].map((t) => h * t),
           );
           v = LA.axpy(-h, Qc[i], v);
           snap(
@@ -93,15 +94,79 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
         Qc.push(v.map((t) => t / h));
         snap(
           9,
-          `Regel 9. Normaliseer. De nieuwe vector q${j + 2} breidt de basis uit.`,
+          `Regel 9. Normaliseer. De nieuwe vector q${j + 2} staat loodrecht op de vorige en breidt de basis uit.`,
           null,
           null,
         );
       }
-      const box = add(
-        root,
-        tex`<figure class="fig-plot arn-play"><figcaption style="margin:0 0 8px">Algoritme 6 stap voor stap voor \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). Klik op ▶ om af te spelen, of op Volgende voor één stap.</figcaption></figure>`,
-      );
+      /* projectie van ℝ³ op het vlak, kijkhoek gekozen zodat q₁, q₂, q₃ goed gescheiden zijn */
+      const az = (-30 * Math.PI) / 180,
+        el = (25 * Math.PI) / 180,
+        R3 = [Math.cos(az), Math.sin(az), 0],
+        U3 = [
+          -Math.sin(el) * Math.sin(az),
+          Math.sin(el) * Math.cos(az),
+          Math.cos(el),
+        ];
+      const pr = (u) => [LA.dot(u, R3), LA.dot(u, U3)];
+      const AX = [
+        [1.7, 0, 0],
+        [0, 2.2, 0],
+        [0, 0, 1.6],
+      ];
+      const pts = [[0, 0, 0], ...AX];
+      trace.forEach((t) => {
+        t.Q.forEach((q) => pts.push(q));
+        if (t.v) pts.push(t.v);
+        if (t.comp) pts.push(t.comp);
+      });
+      const xs = pts.map((u) => pr(u)[0]),
+        ys = pts.map((u) => pr(u)[1]);
+      const x0 = Math.min(...xs),
+        x1 = Math.max(...xs),
+        y0 = Math.min(...ys),
+        y1 = Math.max(...ys);
+      const W = 320,
+        Hh = 260,
+        pad = 26,
+        sc = Math.min((W - 2 * pad) / (x1 - x0), (Hh - 2 * pad) / (y1 - y0));
+      const P = (u) => {
+        const [a, b] = pr(u);
+        return [pad + sc * (a - x0), Hh - pad - sc * (b - y0)];
+      };
+      const arrow = (u, col, lab, dash) => {
+        const [x0, y0] = P([0, 0, 0]),
+          [x1, y1] = P(u),
+          dx = x1 - x0,
+          dy = y1 - y0,
+          L = Math.hypot(dx, dy);
+        if (L < 1e-6) return "";
+        const ux = dx / L,
+          uy = dy / L,
+          hx = x1 - 9 * ux,
+          hy = y1 - 9 * uy;
+        return (
+          `<line x1="${x0}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" style="stroke:${col};stroke-width:2.4${dash ? ";stroke-dasharray:5 4" : ""}"/>` +
+          `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} L${(hx - 4.5 * uy).toFixed(1)},${(hy + 4.5 * ux).toFixed(1)} L${(hx + 4.5 * uy).toFixed(1)},${(hy - 4.5 * ux).toFixed(1)}Z" style="fill:${col}"/>` +
+          (lab
+            ? `<text x="${(x1 + 7 * ux + 3).toFixed(1)}" y="${(y1 + 7 * uy + 4).toFixed(1)}" style="font-size:13px;font-weight:600;fill:${col}">${lab}</text>`
+            : "")
+        );
+      };
+      const axis = (u, lab) => {
+        const [x0, y0] = P([0, 0, 0]),
+          [x1, y1] = P(u);
+        return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" style="stroke:var(--line);stroke-width:1.2"/><text x="${x1 + 4}" y="${y1 + 4}" style="font-size:11px;fill:var(--muted)">${lab}</text>`;
+      };
+      const draw3 = (t) => {
+        let g = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:340px;display:block;margin:0 auto" role="img" aria-label="vectoren van Arnoldi in drie dimensies">`;
+        g += axis(AX[0], "e₁") + axis(AX[1], "e₂") + axis(AX[2], "e₃");
+        t.Q.forEach((q, i) => (g += arrow(q, "var(--accent)", `q${i + 1}`)));
+        if (t.comp) g += arrow(t.comp, "var(--ok)", "", true);
+        if (t.v) g += arrow(t.v, "var(--warm)", "v");
+        return g + "</svg>";
+      };
+      const box = add(root, `<figure class="fig-plot arn-play"></figure>`);
       const algo = ui.algo(
         "Algoritme 6 · Arnoldi, orthonormale basis van Krylov-ruimte",
         [
@@ -117,28 +182,45 @@ $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
           "end for",
         ],
       );
+      const note = add(
+        box,
+        '<p style="margin:0 0 10px;font-size:15px;line-height:1.45;min-height:2.9em"></p>',
+      );
       const grid = add(box, '<div class="split"></div>');
       grid.appendChild(algo);
-      const right = add(grid, "<div></div>");
+      const pic = add(grid, "<div></div>");
+      const mats = add(
+        box,
+        '<div style="display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;align-items:flex-start"></div>',
+      );
       ui.stepper(
         box,
         trace.length,
         (i) => {
           const t = trace[i];
           algo.highlight(t.line);
-          right.innerHTML = `<p style="margin-top:0;font-size:15px;line-height:1.45">${t.note}</p>
-        ${ui.matrix(t.H, { d: 4, label: "H =", cls: (r, c) => (t.hl && r === t.hl[0] && c === t.hl[1] ? "chg" : r > c + 1 ? "zero dim" : "") })}
-        <div style="margin-top:8px">${ui.matrix(LA.T(t.Q), { d: 4, label: "Q =" })}</div>
-        ${
-          t.v
-            ? `<div style="margin-top:8px">${ui.matrix(
-                t.v.map((x) => [x]),
-                { d: 4, label: "v =" },
-              )}</div>`
-            : ""
-        }`;
+          note.textContent = t.note;
+          pic.innerHTML = draw3(t);
+          mats.innerHTML =
+            ui.matrix(t.H, {
+              d: 4,
+              label: "H =",
+              cls: (r, c) =>
+                t.hl && r === t.hl[0] && c === t.hl[1]
+                  ? "chg"
+                  : r > c + 1
+                    ? "zero dim"
+                    : "",
+            }) +
+            ui.matrix(LA.T(t.Q), { d: 4, label: "Q =" }) +
+            (t.v
+              ? ui.matrix(
+                  t.v.map((x) => [x]),
+                  { d: 4, label: "v =" },
+                )
+              : "");
         },
-        { speed: 1400 },
+        { speed: 1600 },
       );
     }
     add(
@@ -155,12 +237,36 @@ $$H_k=\begin{bmatrix}h_{11}&h_{12}&\cdots&h_{1k}\\h_{21}&h_{22}&\cdots&h_{2k}\\0
 $$AQ_k=Q_kH_k+q_{k+1}e_k^T\,h_{k+1,k}. \tag{9.8}$$
 <p>Vergelijking (9.8) heet de <b>recursiebetrekking</b> van de Arnoldi-iteratie. Een matrix met de structuur van \(H_k\), met nullen onder de eerste subdiagonaal, heet een <b>Hessenberg-matrix</b>. Die nullen ontstaan omdat \(Aq_j\) in \(\mathcal K_{j+1}\) ligt, en dus enkel componenten heeft volgens \(q_1,\dots,q_{j+1}\).</p>
 <h2>Een voorbeeld</h2>
-<p>Neem \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). Regel 1 geeft \(q_1=\tfrac12[1\ 1\ 1\ 1]^T\), en regel 3 geeft \(v_1=Aq_1=\tfrac12[1\ 2\ 3\ 4]^T\). De component volgens \(q_1\) is</p>
-$$h_{11}=q_1^Tv_1=\tfrac14(1+2+3+4)=2.5 .$$
-<p>Na het aftrekken blijft \(v_1=\tfrac14[-3\ {-1}\ 1\ 3]^T\) over, met lengte \(h_{21}=\tfrac{\sqrt5}2\approx1.118\). Normaliseren geeft \(q_2=\tfrac1{\sqrt{20}}[-3\ {-1}\ 1\ 3]^T\).</p>
-<p>In de tweede stap is \(v_2=Aq_2=\tfrac1{\sqrt{20}}[-3\ {-2}\ 3\ 12]^T\). De componenten volgens \(q_1\) en \(q_2\) zijn \(h_{12}=\tfrac{\sqrt5}2\) en \(h_{22}=2.5\). Na het aftrekken blijft \(\tfrac1{\sqrt{20}}[2\ {-2}\ {-2}\ 2]^T\) over, met lengte \(h_{32}=\tfrac2{\sqrt5}\approx0.894\). Na twee stappen is dus</p>
-$$H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix},\qquad q_3=\tfrac12\begin{bmatrix}1\\-1\\-1\\1\end{bmatrix}.$$
-<p>Omdat \(A\) symmetrisch is, is ook \(H_2\) symmetrisch. Ter controle van (9.8) is \(h_{11}q_1+h_{21}q_2\) gelijk aan \(\tfrac54[1\ 1\ 1\ 1]^T+\tfrac14[-3\ {-1}\ 1\ 3]^T\), en dat is \(Aq_1\).</p></div>`,
+<p>Neem \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). We doen twee stappen van Algoritme 6 en volgen het regel per regel. Dit voorbeeld komt in de volgende lessen terug.</p>
+<p><b>Start (regel 1).</b> De norm van \(b\) is \(\sqrt{1+1+1+1}=2\). Deel \(b\) door 2.</p>
+$$q_1=\tfrac12[1\ \ 1\ \ 1\ \ 1]^T$$
+<p><b>Stap 1, regel 3.</b> Vermenigvuldig \(q_1\) met \(A\). Omdat \(A\) diagonaal is, vermenigvuldig je elk element met het diagonaalelement op die plaats.</p>
+$$v_1=Aq_1=\tfrac12[1\ \ 2\ \ 3\ \ 4]^T$$
+<p><b>Stap 1, regel 5.</b> Het inproduct met \(q_1\) geeft de component van \(v_1\) volgens \(q_1\).</p>
+$$h_{11}=q_1^Tv_1=\tfrac14(1+2+3+4)=2.5$$
+<p><b>Stap 1, regel 6.</b> Trek \(2.5\,q_1=[1.25\ \ 1.25\ \ 1.25\ \ 1.25]^T\) af van \(v_1=[0.5\ \ 1\ \ 1.5\ \ 2]^T\).</p>
+$$v_1=[-0.75\ \ {-0.25}\ \ 0.25\ \ 0.75]^T=\tfrac14[-3\ \ {-1}\ \ 1\ \ 3]^T$$
+<p>De som van de elementen is nu 0, dus \(v_1\) staat loodrecht op \(q_1\).</p>
+<p><b>Stap 1, regels 8 en 9.</b> De lengte van wat overblijft is \(h_{21}\). Deel er dan door.</p>
+$$h_{21}=\tfrac14\sqrt{9+1+1+9}=\tfrac{\sqrt5}2\approx1.118$$
+$$q_2=\tfrac1{\sqrt{20}}[-3\ \ {-1}\ \ 1\ \ 3]^T$$
+<p><b>Stap 2, regel 3.</b> Vermenigvuldig nu \(q_2\) met \(A\).</p>
+$$v_2=Aq_2=\tfrac1{\sqrt{20}}[-3\ \ {-2}\ \ 3\ \ 12]^T$$
+<p><b>Stap 2, regel 5 en 6 met \(i=1\).</b> Bereken de component volgens \(q_1\) en trek ze af.</p>
+$$h_{12}=q_1^Tv_2=\tfrac1{2\sqrt{20}}(-3-2+3+12)=\tfrac{5}{\sqrt{20}}=\tfrac{\sqrt5}2$$
+$$v_2-h_{12}q_1=\tfrac1{\sqrt{20}}[-5.5\ \ {-4.5}\ \ 0.5\ \ 9.5]^T$$
+<p><b>Stap 2, regel 5 en 6 met \(i=2\).</b> Doe hetzelfde met \(q_2\). Het inproduct mag je met de oorspronkelijke \(v_2\) nemen, want \(q_1\) staat loodrecht op \(q_2\).</p>
+$$h_{22}=q_2^Tv_2=\tfrac1{20}(9+2+3+36)=2.5$$
+<p>Trek \(2.5\,q_2=\tfrac1{\sqrt{20}}[-7.5\ \ {-2.5}\ \ 2.5\ \ 7.5]^T\) af van wat er na \(i=1\) overbleef.</p>
+$$v_2-h_{12}q_1-h_{22}q_2=\tfrac1{\sqrt{20}}[2\ \ {-2}\ \ {-2}\ \ 2]^T$$
+<p><b>Stap 2, regels 8 en 9.</b> De lengte is \(\tfrac{4}{\sqrt{20}}=\tfrac2{\sqrt5}\approx0.894\). Deel er weer door.</p>
+$$h_{32}=\tfrac2{\sqrt5},\qquad q_3=\tfrac12[1\ \ {-1}\ \ {-1}\ \ 1]^T$$
+<p><b>Resultaat.</b> Zet de getallen \(h_{ij}\) in kolom \(j\) en de vectoren \(q_j\) naast elkaar.</p>
+$$\tilde H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\\0&2/\sqrt5\end{bmatrix},\qquad H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix}$$
+<p>De vectoren \(q_1\), \(q_2\) en \(q_3\) hebben lengte 1 en staan twee aan twee loodrecht op elkaar. Omdat \(A\) symmetrisch is, is ook \(H_2\) symmetrisch.</p>
+<p><b>Controle.</b> Volgens (9.8) moet \(Aq_1=h_{11}q_1+h_{21}q_2\) gelijk zijn. Reken het rechterlid uit.</p>
+$$\begin{aligned}h_{11}q_1+h_{21}q_2&=\tfrac14[5\ \ 5\ \ 5\ \ 5]^T+\tfrac14[-3\ \ {-1}\ \ 1\ \ 3]^T\\&=\tfrac14[2\ \ 4\ \ 6\ \ 8]^T=\tfrac12[1\ \ 2\ \ 3\ \ 4]^T\end{aligned}$$
+<p>Dat is inderdaad \(Aq_1\).</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom staan er nullen onder de subdiagonaal van \\(H_k\\)?",
