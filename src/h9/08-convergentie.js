@@ -86,32 +86,19 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     add(
       root,
       P(tex`
-<p><b>Stap 1, een kleinste-kwadratenprobleem.</b> Een monische veelterm van graad \(k\) is \(p(z)=z^k+c_{k-1}z^{k-1}+\dots+c_1z+c_0\). Dan is</p>
-$$p(A)b=A^kb+\big(c_{k-1}A^{k-1}b+\dots+c_1Ab+c_0b\big).$$
-<p>Het stuk tussen haakjes is een willekeurige combinatie van \(b,Ab,\dots,A^{k-1}b\). Dat is een willekeurige vector van \(\mathcal K_k(A,b)=\mathcal R(Q_k)\), dus je kunt het schrijven als \(-Q_ky\). Elke keuze van de coëfficiënten \(c_i\) geeft precies één \(y\in\mathbb C^k\), en omgekeerd. Zo wordt (9.10)</p>
+<p><b>Stap 1, een kleinste-kwadratenprobleem.</b> Schrijf \(p(z)=z^k+c_{k-1}z^{k-1}+\dots+c_0\). Dan is</p>\n$$p(A)b=A^kb+\big(c_{k-1}A^{k-1}b+\dots+c_0b\big).$$\n<p>Het stuk tussen haakjes is een willekeurige vector van \(\mathcal K_k(A,b)=\mathcal R(Q_k)\), dus noem het \(-Q_ky\). Zo wordt (9.10)</p>
 $$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
-<p>Dat is een kleinste-kwadratenprobleem met matrix \(Q_k\). Omdat \(Q_k\) orthonormale kolommen heeft, heeft het een unieke oplossing.</p>
-<p><b>Stap 2, de voorwaarde voor de oplossing.</b> Volgens Stelling 2.4.1 is \(\hat y\) de oplossing als het residu \(A^kb-Q_k\hat y\) loodrecht staat op \(\mathcal R(Q_k)\), dus als \(Q_k^*(A^kb-Q_k\hat y)=0\). Noem \(\hat p\) de karakteristieke veelterm van \(H_k\). Let op, dat is niet die van \(A\). Die van \(A\) heeft graad \(m\) en geeft \(p(A)b=0\) door Cayley-Hamilton, maar we zoeken een veelterm van graad \(k\lt m\). Noem verder \(\hat y\) de vector die erbij hoort, zodat \(\hat p(A)b=A^kb-Q_k\hat y\). We moeten dus enkel tonen dat</p>
-$$Q_k^*\,\hat p(A)\,b=0 .$$
-<p><b>Stap 3, het rekenwerk.</b> Laat Arnoldi lopen tot stap \(m\). Dan herleidt (9.8) zich tot \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Dus is \(A=Q_mH_mQ_m^*\), en dan ook \(A^j=Q_mH_m^jQ_m^*\) voor elke macht. Voor de veelterm geeft dat \(\hat p(A)=Q_m\,\hat p(H_m)\,Q_m^*\). Daarnaast zijn er twee eenvoudige feiten.</p>
-<ul><li>\(b=\|b\|\,q_1\), dus \(Q_m^*b=\|b\|\,e_1\).</li><li>\(Q_k^*Q_m=[I_k\ \ 0]\), want de eerste \(k\) kolommen van \(Q_m\) zijn die van \(Q_k\).</li></ul>
-<p>Samen geeft dat</p>
-$$Q_k^*\,\hat p(A)\,b=\|b\|\,[I_k\ \ 0]\,\hat p(H_m)\,e_1 .$$
-<p>Het rechterlid is, op de factor \(\|b\|\) na, gewoon de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_m)\).</p>
-<p><b>Stap 4, waarom die elementen nul zijn.</b> We tonen het eerst voor \(k=2\) en \(m=4\). Dan is \(\hat p(z)=z^2+c_1z+c_0\) de karakteristieke veelterm van het blok \(H_2\) linksboven in</p>
-$$H_4=\begin{bmatrix}h_{11}&h_{12}&h_{13}&h_{14}\\h_{21}&h_{22}&h_{23}&h_{24}\\0&h_{32}&h_{33}&h_{34}\\0&0&h_{43}&h_{44}\end{bmatrix}.$$
-<p>We hebben \(\hat p(H_4)e_1=H_4^2e_1+c_1H_4e_1+c_0e_1\) nodig. Reken de termen uit. De eerste kolom van \(H_4\) is</p>
-$$H_4e_1=\begin{bmatrix}h_{11}\\h_{21}\\0\\0\end{bmatrix}.$$
-<p>Vermenigvuldig nog eens met \(H_4\). Omdat er onderaan twee nullen staan, gebruik je enkel de eerste twee kolommen van \(H_4\).</p>
-$$H_4^2e_1=h_{11}\begin{bmatrix}h_{11}\\h_{21}\\0\\0\end{bmatrix}+h_{21}\begin{bmatrix}h_{12}\\h_{22}\\h_{32}\\0\end{bmatrix}=\begin{bmatrix}h_{11}^2+h_{12}h_{21}\\h_{21}h_{11}+h_{22}h_{21}\\h_{32}h_{21}\\0\end{bmatrix}$$
-<p>Kijk nu enkel naar de eerste twee elementen. Daarin komen alleen \(h_{11},h_{12},h_{21},h_{22}\) voor, dus enkel het blok \(H_2\). Het zijn precies de elementen van \(H_2e_1\) en \(H_2^2e_1\), met \(e_1\in\mathbb R^2\).</p>
-$$\begin{bmatrix}h_{11}\\h_{21}\end{bmatrix}=H_2e_1,\qquad\begin{bmatrix}h_{11}^2+h_{12}h_{21}\\h_{21}h_{11}+h_{22}h_{21}\end{bmatrix}=H_2^2e_1$$
-<p>De eerste twee elementen van \(\hat p(H_4)e_1\) zijn dus die van \(H_2^2e_1+c_1H_2e_1+c_0e_1=\hat p(H_2)e_1\). Volgens Cayley-Hamilton is \(\hat p(H_2)=0\), dus die twee elementen zijn nul. Het derde element \(h_{32}h_{21}\) hoeft niet nul te zijn, maar dat hebben we niet nodig.</p>
-<p>Voor algemene \(k\) en \(m\) werkt het net zo. Omdat \(H_m\) een Hessenberg-matrix is, schuift elke vermenigvuldiging met \(H_m\) de niet-nul elementen hoogstens één plaats naar beneden. In de eerste \(k\) elementen van \(H_m^je_1\), met \(j\le k\), komen daardoor enkel elementen van het blok \(H_k\) voor. Die zijn dus gelijk aan \(H_k^je_1\). Zo vind je</p>
-$$[I_k\ \ 0]\,\hat p(H_m)\,e_1=\hat p(H_k)\,e_1=0 .$$
-<p>Samen met stap 3 is dat (9.11).</p>
-$$Q_k^*Q_m\,\hat p(H_m)\,Q_m^*b=0 \tag{9.11}$$
-<p><b>Besluit.</b> Er geldt \(Q_k^*\,\hat p(A)\,b=0\). Het residu \(A^kb-Q_k\hat y=\hat p(A)b\) staat dus loodrecht op \(\mathcal R(Q_k)\). Volgens stap 2 is \(\hat y\) dan de oplossing van het kleinste-kwadratenprobleem, en dus minimaliseert \(\hat p\) de norm \(\|p(A)b\|_2\).</p>`),
+<p>Volgens Stelling 2.4.1 is de oplossing de \(y\) waarvoor het residu loodrecht staat op \(\mathcal R(Q_k)\). We moeten dus enkel tonen dat de karakteristieke veelterm \(\hat p\) van \(H_k\) zo'n residu geeft, dus dat \(\hat p(A)b\perp\mathcal R(Q_k)\).</p>
+<p><b>Stap 2, machten van \(A\) toepassen op \(q_1\).</b> Volgens (9.8) is \(AQ_kx=Q_kH_kx+h_{k+1,k}\,q_{k+1}\,x_k\) voor elke \(x\in\mathbb C^k\). Is het laatste element \(x_k\) nul, dan valt de laatste term weg en is \(AQ_kx=Q_kH_kx\).</p>
+<p>Begin bij \(q_1=Q_ke_1\). Omdat \(H_k\) een Hessenberg-matrix is, heeft \(H_k^je_1\) enkel niet-nul elementen op de eerste \(j+1\) plaatsen. Voor \(j\le k-2\) is het laatste element dus nul. Pas je de regel hierboven telkens opnieuw toe, dan vind je</p>
+$$A^jq_1=Q_kH_k^je_1\qquad\text{voor }j=0,1,\dots,k-1,$$
+$$A^kq_1=Q_kH_k^ke_1+\gamma\,q_{k+1},$$
+<p>met \(\gamma\) een getal. Pas bij de \(k\)-de macht komt er dus een stuk buiten \(\mathcal R(Q_k)\) bij, in de richting van \(q_{k+1}\).</p>
+<p><b>Stap 3, de veelterm invullen.</b> Neem de combinatie met de coëfficiënten van \(\hat p\). Dat geeft</p>
+$$\hat p(A)\,q_1=Q_k\,\hat p(H_k)\,e_1+\gamma\,q_{k+1}=\gamma\,q_{k+1},$$
+<p>want \(\hat p(H_k)=0\) volgens Cayley-Hamilton. Omdat \(b=\|b\|\,q_1\) en \(q_{k+1}\) loodrecht staat op \(q_1,\dots,q_k\), volgt</p>
+$$Q_k^*\,\hat p(A)\,b=0 . \tag{9.11}$$
+<p><b>Besluit.</b> Het residu \(\hat p(A)b\) staat loodrecht op \(\mathcal R(Q_k)\). Volgens stap 1 minimaliseert \(\hat p\) dus \(\|p(A)b\|_2\). Het residu is zelfs een veelvoud van \(q_{k+1}\), net zoals bij de Ritz-vectoren in de vorige les.</p>`),
     );
     add(
       root,
