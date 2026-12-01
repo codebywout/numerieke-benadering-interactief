@@ -86,20 +86,7 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     add(
       root,
       P(tex`
-<p><b>Stap 1, een kleinste-kwadratenprobleem.</b> Schrijf \(p(z)=z^k+c_{k-1}z^{k-1}+\dots+c_0\). Dan is</p>\n$$p(A)b=A^kb+\big(c_{k-1}A^{k-1}b+\dots+c_0b\big).$$\n<p>Het stuk tussen haakjes is een willekeurige vector van \(\mathcal K_k(A,b)=\mathcal R(Q_k)\), dus noem het \(-Q_ky\). Zo wordt (9.10)</p>
-$$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
-<p>Volgens Stelling 2.4.1 is de oplossing de \(y\) waarvoor het residu loodrecht staat op \(\mathcal R(Q_k)\). We moeten dus enkel tonen dat de karakteristieke veelterm \(\hat p\) van \(H_k\) zo'n residu geeft, dus dat \(\hat p(A)b\perp\mathcal R(Q_k)\).</p>
-<p>Voor \(k=m\) is het resultaat meteen duidelijk: \(Q_m\) is unitair en \(H_m=Q_m^*AQ_m\). Volgens Cayley-Hamilton geldt dan \(\hat p(A)=Q_m\hat p(H_m)Q_m^*=0\), zodat \(\hat p(A)b=0\). De oplossing uit stap 1 is uniek omdat \(b,Ab,\dots,A^{m-1}b\) dan een basis vormen. Hieronder nemen we \(k<m\), zodat \(q_{k+1}\) bestaat.</p>
-<p><b>Stap 2, machten van \(A\) toepassen op \(q_1\).</b> Volgens (9.8) is \(AQ_kx=Q_kH_kx+h_{k+1,k}\,q_{k+1}\,x_k\) voor elke \(x\in\mathbb C^k\). Is het laatste element \(x_k\) nul, dan valt de laatste term weg en is \(AQ_kx=Q_kH_kx\).</p>
-<p>Begin bij \(q_1=Q_ke_1\). Omdat \(H_k\) een Hessenberg-matrix is, heeft \(H_k^je_1\) enkel niet-nul elementen op de eerste \(j+1\) plaatsen. Voor \(j\le k-2\) is het laatste element dus nul. Pas je de regel hierboven telkens opnieuw toe, dan vind je</p>
-$$A^jq_1=Q_kH_k^je_1\qquad\text{voor }j=0,1,\dots,k-1,$$
-$$A^kq_1=Q_kH_k^ke_1+\gamma\,q_{k+1},$$
-<p>met \(\gamma\) een getal. Pas bij de \(k\)-de macht komt er dus een stuk buiten \(\mathcal R(Q_k)\) bij, in de richting van \(q_{k+1}\).</p>
-<p><b>Stap 3, de veelterm invullen.</b> Neem de combinatie met de coëfficiënten van \(\hat p\). Dat geeft</p>
-$$\hat p(A)\,q_1=Q_k\,\hat p(H_k)\,e_1+\gamma\,q_{k+1}=\gamma\,q_{k+1},$$
-<p>want \(\hat p(H_k)=0\) volgens Cayley-Hamilton. Omdat \(b=\|b\|\,q_1\) en \(q_{k+1}\) loodrecht staat op \(q_1,\dots,q_k\), volgt</p>
-$$Q_k^*\,\hat p(A)\,b=0 . \tag{9.11}$$
-<p><b>Besluit.</b> Het residu \(\hat p(A)b\) staat loodrecht op \(\mathcal R(Q_k)\). Volgens stap 1 minimaliseert \(\hat p\) dus \(\|p(A)b\|_2\). Het residu is zelfs een veelvoud van \(q_{k+1}\), net zoals bij de Ritz-vectoren in de vorige les.</p>`),
+<p>Zie cursus</p>`),
     );
     add(
       root,
