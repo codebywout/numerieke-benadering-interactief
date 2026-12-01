@@ -10,7 +10,7 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het impliciet verschoven QR-algoritme</h2>
-<p>Het standaardalgoritme om alle eigenwaarden van een matrix te berekenen, is het <b>impliciet verschoven QR-algoritme</b>. De beschrijving is gebaseerd op [Wat11, Wat08]. Je kan het rechtstreeks toepassen op kleine en middelgrote matrices, met \(m\) van de orde \(10^3\). Bij grote matrices los je er het gereduceerde eigenwaardenprobleem mee op, bijvoorbeeld bij deelruimte-iteratie of bij Arnoldi, waar het de eigenwaarden van \(H_k\) zoekt.</p>
+<p>Het standaardalgoritme om alle eigenwaarden van een matrix te berekenen, is het <b>impliciet verschoven QR-algoritme</b>. Je kan het rechtstreeks toepassen op kleine en middelgrote matrices, met \(m\) van de orde \(10^3\). Bij grote matrices los je er het gereduceerde eigenwaardenprobleem mee op, bijvoorbeeld bij deelruimte-iteratie of bij Arnoldi, waar het de eigenwaarden van \(H_k\) zoekt.</p>
 <p>Het algoritme heeft twee grote stappen. In de eerste stap transformeer je de matrix met Householder-reflecties naar een gelijkvormige Hessenberg-matrix. Die structuur ligt het dichtst bij een bovendriehoeksmatrix, waarop je de eigenwaarden gewoon op de diagonaal afleest. In de tweede stap vorm je de Hessenberg-matrix iteratief om tot een (blok-)bovendriehoeksmatrix. Dat dit iteratief moet, volgt uit Stelling 9.0.1.</p>
 <h2>Nullen onder de subdiagonaal</h2>
 <p>Om \(A\in\mathbb C^{m\times m}\) om te vormen naar een gelijkvormige Hessenberg-matrix moet je nullen maken onder de subdiagonaal.</p>
