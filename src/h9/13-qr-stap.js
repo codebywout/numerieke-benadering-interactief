@@ -14,7 +14,7 @@ lessons.push({
 <p>Eén stap vervangt \(A\) door \(Q^*AQ\). De matrix \(Q\) moet drie dingen doen.</p>
 <ol>
 <li>\(Q\) is unitair. Dan heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\).</li>
-<li>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\). Dat is precies wat vermenigvuldigen met \(p(A)\) met de eerste kolom doet. Het zorgt voor de convergentie.</li>
+<li>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\). Dat komt uit de vorige les. Daar start de iteratie (9.15) met \(Q_0=I\), en na één stap is de eerste kolom \(q_1^{(1)}\) de genormaliseerde \(p(A)e_1\). Dat is (9.16) met \(j=1\) en \(k=1\). Wil je dat één stap van het QR-algoritme zich gedraagt als één stap van die iteratie, dan moet de eerste kolom van \(Q\) dus ook langs \(p(A)e_1\) wijzen. Dat zorgt voor de convergentie. De volgende les bewijst dat deze ene eis volstaat. Je hoeft dat hier dus nog niet te zien.</li>
 <li>\(Q^*AQ\) is weer een Hessenberg-matrix. Dan is ook de volgende stap goedkoop.</li>
 </ol>
 <p>De voor de hand liggende manier is \(p(A)\) volledig uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\). Dat is te duur. De impliciete manier haalt dezelfde drie eisen met enkel de eerste kolom van \(p(A)\) en een reeks kleine reflecties.</p>
