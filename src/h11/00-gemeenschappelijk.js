@@ -1,52 +1,243 @@
 /* =====================================================================
    Hoofdstuk 11 · gemeenschappelijke hulpmiddelen (optimalisatie)
+   Fragment: build.js plakt alle bestanden uit src/h11/ in volgorde aan
+   elkaar binnen één functie. Leerstof volgens de cursustekst (hoofdstuk 11);
+   nummering identiek aan de cursus.
    ===================================================================== */
-const add = (root, html) => { root.insertAdjacentHTML('beforeend', html); return root.lastElementChild; };
-const B = ui.box, P = ui.proof;
+const add = (root, html) => {
+  root.insertAdjacentHTML("beforeend", html);
+  return root.lastElementChild;
+};
+const B = ui.box,
+  P = ui.proof;
 const lessons = [];
 const nl = (v, d = 3) => Number(v).toFixed(d);
 const { linspace, rng, gauss } = NUM;
-const SUB = n => String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q]);
 const dotv = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
 
 /* hoogtelijnen (marching squares) + paden, pijlen en punten als SVG */
 function contourSVG(o) {
-  const W = o.W || 320, H = o.H || 240, ml = 30, mb = 22, mt = 6, mr = 6, [x0, x1] = o.x;
-  const R = (x1 - x0) * (H - mt - mb) / (W - ml - mr), [y0, y1] = o.y || [o.yc - R / 2, o.yc + R / 2]; // o.yc: gelijke schaal in x en y
-  const X = x => ml + (x - x0) / (x1 - x0) * (W - ml - mr), Y = y => mt + (y1 - y) / (y1 - y0) * (H - mt - mb);
-  const nx = o.grid || 90, ny = Math.round(nx * (H - mt - mb) / (W - ml - mr)), F = [];
-  for (let j = 0; j <= ny; j++) { const r = []; for (let i = 0; i <= nx; i++) r.push(o.f(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny)); F.push(r); }
-  const px = i => x0 + (x1 - x0) * i / nx, py = j => y0 + (y1 - y0) * j / ny;
-  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W + 80}px;display:block;margin:0 auto" role="img" aria-label="${o.aria || 'hoogtelijnen'}">`;
+  const W = o.W || 320,
+    H = o.H || 240,
+    ml = 30,
+    mb = 22,
+    mt = 6,
+    mr = 6,
+    [x0, x1] = o.x;
+  const R = ((x1 - x0) * (H - mt - mb)) / (W - ml - mr),
+    [y0, y1] = o.y || [o.yc - R / 2, o.yc + R / 2]; // o.yc: gelijke schaal in x en y
+  const X = (x) => ml + ((x - x0) / (x1 - x0)) * (W - ml - mr),
+    Y = (y) => mt + ((y1 - y) / (y1 - y0)) * (H - mt - mb);
+  const nx = o.grid || 90,
+    ny = Math.round((nx * (H - mt - mb)) / (W - ml - mr)),
+    F = [];
+  for (let j = 0; j <= ny; j++) {
+    const r = [];
+    for (let i = 0; i <= nx; i++)
+      r.push(o.f(x0 + ((x1 - x0) * i) / nx, y0 + ((y1 - y0) * j) / ny));
+    F.push(r);
+  }
+  const px = (i) => x0 + ((x1 - x0) * i) / nx,
+    py = (j) => y0 + ((y1 - y0) * j) / ny;
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W + 80}px;display:block;margin:0 auto" role="img" aria-label="${o.aria || "hoogtelijnen"}">`;
   s += `<defs><marker id="h11ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`;
   s += `<rect x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" style="fill:none;stroke:var(--line)"/>`;
-  (o.levels || []).forEach(L => {
-    let d = '';
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const v = [F[j][i], F[j][i + 1], F[j + 1][i + 1], F[j + 1][i]], c = [[px(i), py(j)], [px(i + 1), py(j)], [px(i + 1), py(j + 1)], [px(i), py(j + 1)]], pts = [];
-      for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4]; if ((a - L) * (b - L) < 0) { const t = (L - a) / (b - a), A = c[e], Bq = c[(e + 1) % 4]; pts.push([A[0] + t * (Bq[0] - A[0]), A[1] + t * (Bq[1] - A[1])]); } }
-      for (let k = 0; k + 1 < pts.length; k += 2) d += `M${X(pts[k][0]).toFixed(1)},${Y(pts[k][1]).toFixed(1)}L${X(pts[k + 1][0]).toFixed(1)},${Y(pts[k + 1][1]).toFixed(1)}`;
-    }
+  (o.levels || []).forEach((L) => {
+    let d = "";
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        const v = [F[j][i], F[j][i + 1], F[j + 1][i + 1], F[j + 1][i]],
+          c = [
+            [px(i), py(j)],
+            [px(i + 1), py(j)],
+            [px(i + 1), py(j + 1)],
+            [px(i), py(j + 1)],
+          ],
+          pts = [];
+        for (let e = 0; e < 4; e++) {
+          const a = v[e],
+            b = v[(e + 1) % 4];
+          if ((a - L) * (b - L) < 0) {
+            const t = (L - a) / (b - a),
+              A = c[e],
+              Bq = c[(e + 1) % 4];
+            pts.push([A[0] + t * (Bq[0] - A[0]), A[1] + t * (Bq[1] - A[1])]);
+          }
+        }
+        for (let k = 0; k + 1 < pts.length; k += 2)
+          d += `M${X(pts[k][0]).toFixed(1)},${Y(pts[k][1]).toFixed(1)}L${X(pts[k + 1][0]).toFixed(1)},${Y(pts[k + 1][1]).toFixed(1)}`;
+      }
     s += `<path d="${d}" style="fill:none;stroke:var(--muted);stroke-width:0.8;opacity:0.7"/>`;
   });
-  const clip = p => [Math.max(x0, Math.min(x1, p[0])), Math.max(y0, Math.min(y1, p[1]))];
-  (o.paths || []).forEach(pa => { const q = pa.pts.map(clip); s += `<polyline points="${q.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${pa.color};stroke-width:${pa.width || 1.8}${pa.dash ? `;stroke-dasharray:${pa.dash}` : ''}"/>`
-    + (pa.marker !== false ? q.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.4" style="fill:${pa.color}"/>`).join('') : ''); });
-  (o.arrows || []).forEach(a => { s += `<line x1="${X(a.from[0]).toFixed(1)}" y1="${Y(a.from[1]).toFixed(1)}" x2="${X(a.to[0]).toFixed(1)}" y2="${Y(a.to[1]).toFixed(1)}" style="stroke:${a.color};stroke-width:2.2" marker-end="url(#h11ah)"/>`; });
-  (o.points || []).forEach(p => { s += `<circle cx="${X(p.at[0]).toFixed(1)}" cy="${Y(p.at[1]).toFixed(1)}" r="${p.r || 4}" style="fill:${p.color};stroke:var(--ink);stroke-width:0.8"/>`; });
-  const tk = (a, b) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / 3))), m = (b - a) / st > 8 ? (b - a) / st > 16 ? 5 : 2 : 1, r = []; for (let v = Math.ceil(a / (st * m)) * st * m; v <= b + 1e-9; v += st * m) r.push(+v.toFixed(6)); return r; };
-  tk(x0, x1).forEach(v => { s += `<text x="${X(v).toFixed(1)}" y="${H - 7}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${v}</text>`; });
-  tk(y0, y1).forEach(v => { s += `<text x="${ml - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" style="font-size:10px;fill:var(--muted)">${v}</text>`; });
-  if (o.xl) s += `<text x="${W - mr - 2}" y="${H - mb - 4}" text-anchor="end" style="font-size:11px;fill:var(--ink)">${o.xl}</text>`;
-  if (o.yl) s += `<text x="${ml + 4}" y="${mt + 12}" style="font-size:11px;fill:var(--ink)">${o.yl}</text>`;
-  return s + '</svg>';
+  const clip = (p) => [
+    Math.max(x0, Math.min(x1, p[0])),
+    Math.max(y0, Math.min(y1, p[1])),
+  ];
+  (o.paths || []).forEach((pa) => {
+    const q = pa.pts.map(clip);
+    s +=
+      `<polyline points="${q.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" style="fill:none;stroke:${pa.color};stroke-width:${pa.width || 1.8}${pa.dash ? `;stroke-dasharray:${pa.dash}` : ""}"/>` +
+      (pa.marker !== false
+        ? q
+            .map(
+              (p) =>
+                `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.4" style="fill:${pa.color}"/>`,
+            )
+            .join("")
+        : "");
+  });
+  (o.arrows || []).forEach((a) => {
+    s += `<line x1="${X(a.from[0]).toFixed(1)}" y1="${Y(a.from[1]).toFixed(1)}" x2="${X(a.to[0]).toFixed(1)}" y2="${Y(a.to[1]).toFixed(1)}" style="stroke:${a.color};stroke-width:2.2" marker-end="url(#h11ah)"/>`;
+  });
+  (o.points || []).forEach((p) => {
+    s += `<circle cx="${X(p.at[0]).toFixed(1)}" cy="${Y(p.at[1]).toFixed(1)}" r="${p.r || 4}" style="fill:${p.color};stroke:var(--ink);stroke-width:0.8"/>`;
+  });
+  const tk = (a, b) => {
+    const st = Math.pow(10, Math.floor(Math.log10((b - a) / 3))),
+      m = (b - a) / st > 8 ? ((b - a) / st > 16 ? 5 : 2) : 1,
+      r = [];
+    for (let v = Math.ceil(a / (st * m)) * st * m; v <= b + 1e-9; v += st * m)
+      r.push(+v.toFixed(6));
+    return r;
+  };
+  tk(x0, x1).forEach((v) => {
+    s += `<text x="${X(v).toFixed(1)}" y="${H - 7}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${v}</text>`;
+  });
+  tk(y0, y1).forEach((v) => {
+    s += `<text x="${ml - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" style="font-size:10px;fill:var(--muted)">${v}</text>`;
+  });
+  if (o.xl)
+    s += `<text x="${W - mr - 2}" y="${H - mb - 4}" text-anchor="end" style="font-size:11px;fill:var(--ink)">${o.xl}</text>`;
+  if (o.yl)
+    s += `<text x="${ml + 4}" y="${mt + 12}" style="font-size:11px;fill:var(--ink)">${o.yl}</text>`;
+  return s + "</svg>";
 }
 /* niveaus: f_min + (f_max−f_min)·t² voor gelijkmatig ogende hoogtelijnen */
-const levelsFor = (fmin, fmax, n = 12) => Array.from({ length: n }, (_, k) => fmin + (fmax - fmin) * ((k + 1) / n) ** 2);
+const levelsFor = (fmin, fmax, n = 12) =>
+  Array.from(
+    { length: n },
+    (_, k) => fmin + (fmax - fmin) * ((k + 1) / n) ** 2,
+  );
 
-/* backtracking met Armijo (11.2) */
-function armijo(f, x, g, p, gamma = 1e-4, q = 0.5, a0 = 1) {
-  const fx = f(x), slope = dotv(g, p); let a = a0, tries = [];
-  for (let k = 0; k < 60; k++) { const xn = x.map((v, i) => v + a * p[i]), fn = f(xn); tries.push([a, fn]); if (fn <= fx + gamma * a * slope) return { a, xn, tries }; a *= q; }
-  return { a, xn: x.map((v, i) => v + a * p[i]), tries };
+/* exacte steilste afdaling op f = ½ zᵀHz met H = diag(h1, h2): exacte stap α = gᵀg / gᵀHg */
+function sdExact(h, z0, K) {
+  const pts = [z0.slice()];
+  let z = z0.slice();
+  for (let k = 0; k < K; k++) {
+    const g = [h[0] * z[0], h[1] * z[1]],
+      gg = dotv(g, g);
+    if (gg < 1e-30) break;
+    const a = gg / (h[0] * g[0] * g[0] + h[1] * g[1] * g[1]);
+    z = [z[0] - a * g[0], z[1] - a * g[1]];
+    pts.push(z);
+  }
+  return pts;
 }
+
+/* Voorbeeld 11.1 (m = 1000), vooraf berekend in dubbele precisie met b = 1 en x⁽⁰⁾ = 0.
+   Waarden zijn log10 van ‖r⁽ᵏ⁾‖₂/‖b‖₂ (rn) en van ‖e⁽ᵏ⁾‖_A/‖e⁽⁰⁾‖_A (en), per iteratie k = 0, 1, 2, …
+   sd = steilste afdaling met exacte lijnzoek, cg = toegevoegde gradiënten, pcg = met D = diag(√A_ii). */
+const VB111 = {
+  rnSD: [
+    0, -0.96, -0.82, -1.55, -1.12, -1.7, -1.46, -1.76, -1.58, -1.82, -1.62,
+    -1.86, -1.66, -1.9, -1.7, -1.93, -1.74, -1.97, -1.77, -2, -1.81, -2.04,
+    -1.84, -2.07, -1.87, -2.1, -1.9, -2.13, -1.93, -2.16, -1.96, -2.19, -1.99,
+    -2.21, -2.01, -2.24, -2.04, -2.27, -2.06, -2.29, -2.09, -2.31, -2.11, -2.34,
+    -2.13, -2.36, -2.16, -2.38, -2.18, -2.4, -2.2, -2.43, -2.22, -2.45, -2.24,
+    -2.47, -2.26, -2.49, -2.28, -2.51, -2.3, -2.53, -2.32, -2.55, -2.34, -2.56,
+    -2.36, -2.58, -2.38, -2.6, -2.4, -2.62, -2.41, -2.64, -2.43, -2.65, -2.45,
+    -2.67, -2.47, -2.69, -2.48, -2.71, -2.5, -2.72, -2.52, -2.74, -2.53, -2.76,
+    -2.55, -2.77, -2.57, -2.79, -2.58, -2.81, -2.6, -2.82, -2.61, -2.84, -2.63,
+    -2.85, -2.65, -2.87, -2.66, -2.89, -2.68, -2.9, -2.69, -2.92, -2.71, -2.93,
+    -2.72, -2.95, -2.74, -2.96, -2.75, -2.98, -2.77, -2.99, -2.78, -3.01, -2.8,
+    -3.02, -2.81, -3.04, -2.83, -3.05, -2.84, -3.07, -2.86, -3.08, -2.87, -3.09,
+    -2.89, -3.11, -2.9, -3.12, -2.91, -3.14, -2.93, -3.15, -2.94, -3.17, -2.96,
+    -3.18, -2.97, -3.19, -2.98, -3.21, -3, -3.22, -3.01, -3.24, -3.03, -3.25,
+    -3.04, -3.26, -3.05, -3.28, -3.07, -3.29, -3.08, -3.3, -3.09, -3.32, -3.11,
+    -3.33, -3.12, -3.34, -3.13, -3.36, -3.15, -3.37, -3.16, -3.38, -3.17, -3.4,
+    -3.19, -3.41, -3.2, -3.42, -3.21, -3.44, -3.23, -3.45, -3.24, -3.46, -3.25,
+    -3.48, -3.27, -3.49, -3.28, -3.5, -3.29, -3.51, -3.31, -3.53, -3.32, -3.54,
+    -3.33, -3.55, -3.34, -3.57, -3.36, -3.58, -3.37, -3.59, -3.38, -3.6, -3.4,
+    -3.62, -3.41, -3.63, -3.42, -3.64, -3.43, -3.66, -3.45, -3.67, -3.46, -3.68,
+    -3.47, -3.69, -3.48, -3.71, -3.5, -3.72, -3.51, -3.73, -3.52, -3.74, -3.53,
+    -3.76, -3.55, -3.77, -3.56, -3.78, -3.57, -3.79, -3.58, -3.81, -3.6, -3.82,
+    -3.61, -3.83, -3.62, -3.84, -3.63, -3.85, -3.64, -3.87, -3.66, -3.88, -3.67,
+    -3.89, -3.68, -3.9, -3.69, -3.92, -3.71, -3.93, -3.72, -3.94, -3.73, -3.95,
+    -3.74, -3.96, -3.75, -3.98, -3.77, -3.99, -3.78, -4, -3.79, -4.01, -3.8,
+    -4.02, -3.81, -4.04, -3.83, -4.05, -3.84, -4.06, -3.85, -4.07, -3.86, -4.08,
+    -3.87, -4.1, -3.89, -4.11, -3.9, -4.12, -3.91, -4.13, -3.92, -4.14, -3.93,
+    -4.16, -3.95, -4.17, -3.96, -4.18, -3.97, -4.19, -3.98, -4.2, -3.99, -4.21,
+    -4, -4.23, -4.02, -4.24, -4.03, -4.25, -4.04, -4.26, -4.05, -4.27, -4.06,
+    -4.29, -4.07, -4.3, -4.09, -4.31, -4.1, -4.32, -4.11, -4.33, -4.12, -4.34,
+    -4.13, -4.36, -4.14, -4.37, -4.16, -4.38, -4.17, -4.39, -4.18, -4.4, -4.19,
+    -4.41, -4.2, -4.42, -4.21, -4.44, -4.23, -4.45, -4.24, -4.46, -4.25, -4.47,
+    -4.26, -4.48, -4.27, -4.49, -4.28, -4.51, -4.3, -4.52, -4.31, -4.53, -4.32,
+    -4.54, -4.33, -4.55, -4.34, -4.56, -4.35, -4.57, -4.36, -4.59, -4.38, -4.6,
+    -4.39, -4.61, -4.4, -4.62, -4.41, -4.63, -4.42, -4.64, -4.43, -4.65, -4.44,
+    -4.67, -4.46, -4.68, -4.47, -4.69, -4.48, -4.7, -4.49, -4.71, -4.5, -4.72,
+    -4.51, -4.73, -4.52, -4.74, -4.53, -4.76, -4.55, -4.77, -4.56, -4.78, -4.57,
+    -4.79, -4.58, -4.8, -4.59, -4.81, -4.6, -4.82, -4.61, -4.84, -4.62, -4.85,
+    -4.64, -4.86, -4.65, -4.87, -4.66, -4.88, -4.67, -4.89, -4.68, -4.9, -4.69,
+    -4.91, -4.7, -4.92, -4.71, -4.94, -4.73, -4.95, -4.74, -4.96, -4.75, -4.97,
+    -4.76, -4.98, -4.77, -4.99, -4.78, -5, -4.79, -5.01, -4.8, -5.03, -4.81,
+    -5.04, -4.83, -5.05, -4.84, -5.06, -4.85, -5.07, -4.86, -5.08, -4.87, -5.09,
+    -4.88, -5.1, -4.89, -5.11, -4.9, -5.13, -4.91, -5.14, -4.93, -5.15, -4.94,
+    -5.16, -4.95, -5.17, -4.96, -5.18, -4.97, -5.19, -4.98, -5.2, -4.99, -5.21,
+    -5, -5.22, -5.01, -5.24, -5.03, -5.25, -5.04, -5.26, -5.05, -5.27, -5.06,
+    -5.28, -5.07, -5.29, -5.08, -5.3, -5.09, -5.31, -5.1, -5.32, -5.11, -5.34,
+    -5.12, -5.35, -5.14, -5.36, -5.15, -5.37, -5.16, -5.38, -5.17, -5.39, -5.18,
+    -5.4, -5.19, -5.41, -5.2, -5.42, -5.21, -5.43, -5.22, -5.44, -5.23, -5.46,
+    -5.25, -5.47, -5.26, -5.48, -5.27, -5.49, -5.28, -5.5, -5.29, -5.51, -5.3,
+    -5.52, -5.31, -5.53, -5.32, -5.54, -5.33, -5.55, -5.34, -5.56, -5.35, -5.58,
+    -5.37, -5.59, -5.38, -5.6, -5.39, -5.61, -5.4, -5.62, -5.41, -5.63, -5.42,
+    -5.64, -5.43, -5.65, -5.44, -5.66, -5.45, -5.67, -5.46, -5.68, -5.47, -5.7,
+    -5.48, -5.71, -5.5, -5.72, -5.51, -5.73, -5.52, -5.74, -5.53, -5.75, -5.54,
+    -5.76, -5.55, -5.77, -5.56, -5.78, -5.57, -5.79, -5.58, -5.8, -5.59, -5.81,
+    -5.6, -5.82, -5.61, -5.84, -5.63, -5.85, -5.64, -5.86, -5.65, -5.87, -5.66,
+    -5.88, -5.67, -5.89, -5.68, -5.9, -5.69, -5.91, -5.7, -5.92, -5.71, -5.93,
+    -5.72, -5.94, -5.73, -5.95, -5.74, -5.97, -5.75, -5.98, -5.77, -5.99, -5.78,
+    -6, -5.79, -6.01, -5.8, -6.02, -5.81, -6.03, -5.82, -6.04, -5.83, -6.05,
+    -5.84, -6.06, -5.85, -6.07, -5.86, -6.08, -5.87, -6.09, -5.88, -6.1, -5.89,
+    -6.12, -5.9, -6.13, -5.92, -6.14, -5.93, -6.15, -5.94, -6.16, -5.95, -6.17,
+    -5.96, -6.18, -5.97, -6.19, -5.98, -6.2, -5.99, -6.21, -6, -6.22, -6.01,
+    -6.23, -6.02, -6.24, -6.03, -6.25, -6.04, -6.26, -6.05, -6.28, -6.06, -6.29,
+    -6.08, -6.3, -6.09, -6.31, -6.1, -6.32, -6.11, -6.33, -6.12, -6.34, -6.13,
+    -6.35, -6.14, -6.36, -6.15, -6.37, -6.16, -6.38, -6.17,
+  ],
+  rnCG: [
+    0, -0.96, -1.57, -1.36, -2.1, -2.48, -2.64, -3.07, -3.52, -3.83, -3.7,
+    -4.28, -4.72, -5.2, -4.83, -5.69, -6.16, -6.62, -6.82, -7.01, -7.34, -7.57,
+    -8.12, -8.61, -9.07, -8.8, -9.62, -9.08, -10.12, -10.41, -10.68, -11.22,
+    -11.72, -12.22, -12.36, -12.68, -12.96, -13.11, -13.2, -13.54, -13.94,
+    -14.45, -14.96, -14.46, -15.46, -15.96, -16.47, -16.26, -16.98, -17, -17,
+  ],
+  rnPCG: [
+    0, -0.86, -1.01, -1.59, -2.16, -2.57, -3.06, -3.79, -4.44, -3.83, -4.97,
+    -5.81, -6.7, -6.32, -7.45, -8.25, -8.77, -9.22, -10.26, -10.83, -11.13,
+    -12.1, -12.54, -12.97, -12.76, -13.22, -14.43, -15.48, -16.3, -16.6, -17,
+    -16.99, -17, -17, -17, -17, -17, -17, -17, -17, -17, -17, -17, -17, -17,
+    -17, -17, -17, -17, -17, -17,
+  ],
+  enSD: [
+    0, -0.38, -0.65, -0.77, -0.85, -0.92, -0.95, -0.97, -0.99, -1.01, -1.02,
+    -1.04, -1.05, -1.07, -1.08, -1.1, -1.11, -1.13, -1.14, -1.15, -1.17, -1.18,
+    -1.19, -1.2, -1.22, -1.23, -1.24, -1.25, -1.26, -1.27, -1.28, -1.3, -1.31,
+    -1.32, -1.33, -1.34, -1.35, -1.36, -1.37, -1.38, -1.39, -1.4, -1.41, -1.42,
+    -1.43, -1.44, -1.45, -1.46, -1.46, -1.47, -1.48,
+  ],
+  enCG: [
+    0, -0.38, -0.78, -0.94, -1.19, -1.56, -1.83, -2.12, -2.55, -2.97, -2.98,
+    -3.34, -3.75, -4.22, -4.47, -4.71, -5.18, -5.65, -6.1, -6.11, -6.54, -6.65,
+    -7.13, -7.62, -8.12, -8.16, -8.63, -8.96, -9.13, -9.57, -9.75, -10.23,
+    -10.73, -11.23, -11.72, -11.73, -12.21, -12.24, -12.47, -12.69, -12.98,
+    -13.46, -13.96, -14.32, -14.47, -14.97, -15.47, -15.84, -16, -16.48, -17,
+  ],
+  enPCG: [
+    0, -0.37, -0.57, -0.84, -1.34, -1.8, -2.17, -2.86, -3.54, -3.65, -4.06,
+    -4.85, -5.74, -6.04, -6.52, -7.28, -8.25, -8.26, -9.28, -10.09, -10.24,
+    -11.12, -12.07, -12.16, -12.33, -12.36, -13.43, -13.93, -13.94, -13.94,
+    -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94,
+    -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94, -13.94,
+    -13.94, -13.94, -13.94,
+  ],
+};

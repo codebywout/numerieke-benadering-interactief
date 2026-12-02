@@ -85,7 +85,7 @@ const TERM_WORDS = {
   qr: ['QR-factorisatie'], ijl: ['ijle matrices', 'ijle matrix'], karveelterm: ['karakteristieke veelterm'],
   diagonaliseerbaar: ['diagonaliseerbaar'], modulus: ['modulus'], dominant: ['dominante eigenwaarde'],
   iteratief: ['iteratief', 'iteratieve'], direct: ['directe methode'], rayleigh: ['Rayleigh-quotiënt'],
-  lineair: ['lineaire convergentie', 'lineair'], kwadratisch: ['kwadratische convergentie', 'kwadratisch'], kubisch: ['kubisch'],
+  lineair: ['lineaire convergentie'], kwadratisch: ['kwadratische convergentie', 'kwadratisch'], kubisch: ['kubisch'],
   factor: ['convergentiefactor'], verschuiving: ['verschuivingen', 'verschuiving'], orthonormaal: ['orthonormale', 'orthonormaal'],
   deelruimte: ['deelruimte'], gramschmidt: ['Gram-Schmidt'], krylov: ['Krylov-ruimte'], ritz: ['Ritz-waarden', 'Ritz-waarde'],
   hessenberg: ['Hessenberg-matrix', 'Hessenberg-vorm'], subdiagonaal: ['subdiagonaal'],
@@ -156,7 +156,7 @@ const ui = {
 
   /* type: stelling | definitie | intuitie | samenvatting | opmerking | voorbeeld | letop */
   box(type, title, body, sub = '') {
-    const names = { stelling: 'Stelling', definitie: 'Definitie', intuitie: 'Intuïtie', samenvatting: 'Samengevat', opmerking: 'Opmerking', voorbeeld: 'Uitgewerkt voorbeeld', letop: 'Let op' };
+    const names = { stelling: 'Stelling', eigenschap: 'Eigenschap', definitie: 'Definitie', intuitie: 'Intuïtie', samenvatting: 'Samengevat', opmerking: 'Opmerking', voorbeeld: 'Uitgewerkt voorbeeld', letop: 'Let op' };
     let head = title ? `${names[type] && !title.startsWith(names[type]) ? names[type] + ' ' : ''}${title}` : names[type];
     const cap = q => /^\p{L}\p{Ll}/u.test(q) ? q.charAt(0).toUpperCase() + q.slice(1) : q; /* 'x²', 'κ₂', 'eˣ' niet kapitaliseren */
     const num = title && /^\s*([\d.]+):\s*(.+)$/.exec(title);
@@ -176,6 +176,7 @@ const ui = {
       opmerking: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/>',
     };
     const svg = t => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[t]}</svg>`;
+    if (type === 'eigenschap') return `<div class="box stelling th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg('stelling')}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
     if (type === 'stelling' || type === 'definitie') // kaart: kop met icoon, label en titel; een volgend bewijs schuift erin (ui.folding)
       return `<div class="box ${type} th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg(type)}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
     if (type === 'opmerking') // notitie: icoon links, label en tekst rechts

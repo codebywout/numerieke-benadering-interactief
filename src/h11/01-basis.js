@@ -1,96 +1,119 @@
 /* =====================================================================
    Hoofdstuk 11 · stap 1: Inleidende begrippen (§11.1)
    ===================================================================== */
-const OPT_F = {
-  kom: { t: 'kom x² + 10y²', f: (x, y) => x * x + 10 * y * y, g: (x, y) => [2 * x, 20 * y], H: () => [[2, 0], [0, 20]], x: [-12, 12], yc: 0, p0: [10, 1], lv: [0, 300] },
-  rosen: { t: 'banaan (1 − x)² + 5(y − x²)²', f: (x, y) => (1 - x) ** 2 + 5 * (y - x * x) ** 2, g: (x, y) => [-2 * (1 - x) - 20 * x * (y - x * x), 10 * (y - x * x)],
-    H: (x, y) => [[2 - 20 * y + 60 * x * x, -20 * x], [-20 * x, 10]], x: [-1.8, 1.8], yc: 0.9, p0: [-1, 1.5], lv: [0, 25] },
-  zadel: { t: 'zadel x² − y²', f: (x, y) => x * x - y * y, g: (x, y) => [2 * x, -2 * y], H: () => [[2, 0], [0, -2]], x: [-2, 2], yc: 0, p0: [1, 0.5], lv: null },
-};
 
 lessons.push({
-  id: 'h11-basis', title: 'Gradiënt, Hessiaan en minima',
-  lead: 'Om bergaf te lopen in veel dimensies heb je twee dingen nodig: de gradiënt (welke kant is steilst omhoog?) en de Hessiaan (hoe krom is het?). Samen zeggen ze ook wanneer je in een minimum staat.',
+  id: "h11-basis",
+  title: "Gradiënt, Hessiaan en minima",
+  lead: "Hoe weet je in welke richting een functie van veel veranderlijken het snelst daalt, en wanneer je in een minimum staat? De gradiënt geeft de richting. De Hessiaan zegt of het punt echt een minimum is.",
   build(root) {
-    add(root, tex`<div class="prose"><p>Dit hoofdstuk gaat over optimalisatie zonder beperkingen,</p>
+    add(
+      root,
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>In hoofdstuk 10 werd het trainen van een netwerk een minimalisatieprobleem. Dit hoofdstuk gaat over algoritmes die zulke problemen oplossen. We zoeken</p>
 $$\min_{x\in\mathbb R^n}f(x),$$
-<p>met \(f:\mathbb R^n\to\mathbb R\) twee keer continu afleidbaar. We gebruiken enkel <b>eerste-orde</b> algoritmen: ze evalueren \(f\) en de gradiënt, niet de tweede afgeleiden.</p>
-<h2>Gradiënt en Jacobiaan</h2>
-<p>De <b>gradiënt</b> van \(f\) in \(x=[x_1\ \cdots\ x_n]^T\) is de kolom van partiële afgeleiden</p>
-$$\nabla f(x):=\Bigl(\frac{\partial f(x)}{\partial x_1}\ \cdots\ \frac{\partial f(x)}{\partial x_n}\Bigr)^T.$$
-<p>Voor \(n=1\) is dat gewoon \(f'\). Voor een vectorfunctie \(K:\mathbb R^n\to\mathbb R^m\) met componenten \(k_1,\dots,k_m\) is de <b>Jacobiaan</b> de \(m\times n\)-matrix met de getransponeerde gradiënten als rijen:</p>
-$$J_K(x):=\Bigl[\frac{\partial k_i}{\partial x_j}\Bigr]_{i,j=1}^{m,n}=\begin{bmatrix}\nabla k_1(x)^T\\\vdots\\\nabla k_m(x)^T\end{bmatrix}.$$
-<h2>Richtingsafgeleide</h2>
-<p>Neem een eenheidsvector \(s\) (\(\|s\|_2^2=s^Ts=1\)) en de rechte \(x(\alpha)=x^*+\alpha s\). Dan is \(F(\alpha):=f(x(\alpha))\) een functie van één veranderlijke, en de kettingregel geeft de <b>richtingsafgeleide</b> of <b>helling</b> in de richting \(s\):</p>
-$$\frac{\mathrm dF}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f}{\partial x_i}\frac{\mathrm dx_i}{\mathrm d\alpha}=\sum_{i=1}^ns_i\frac{\partial f}{\partial x_i}=\nabla f(x)^Ts. \tag{11.1}$$</div>`);
-    add(root, B('stelling', ' (eigenschap 11.1)', tex`<p>Van alle richtingen in \(x\) is de helling het grootst in de richting van de gradiënt: het meest positief langs \(+\nabla f(x)\), het meest negatief langs \(-\nabla f(x)\). Is \(\nabla f(x)\ne0\), dan bovendien:</p>
-<ul><li>is de hoek tussen \(s\) en \(\nabla f(x)\) kleiner (groter) dan \(\pi/2\), dan is de helling in richting \(s\) positief (negatief);</li>
-<li>staat \(\nabla f(x)\) loodrecht op de niveauverzameling \(\{y:f(y)=f(x)\}\) door \(x\) (voor \(n=2\): de hoogtelijn).</li></ul>`));
-    add(root, P(tex`<p>Met Cauchy-Schwarz is \(\nabla f^Ts=\|\nabla f\|\,\|s\|\cos\theta=\|\nabla f\|\cos\theta\), met \(\theta\) de hoek tussen \(s\) en \(\nabla f\). Dat is maximaal (\(\|\nabla f\|\)) bij \(\theta=0\), minimaal bij \(\theta=\pi\), positief als \(\theta\lt\pi/2\) en negatief als \(\theta>\pi/2\). Een richting \(s\) rakend aan de niveauverzameling houdt \(f\) in eerste orde constant: \(\nabla f^Ts=0\), dus \(\nabla f\perp s\).</p>`));
-    add(root, tex`<div class="prose"><h2>Hessiaan en kromming</h2>
-<p>De <b>Hessiaan</b> verzamelt alle tweede afgeleiden:</p>
-$$\nabla^2f(x):=\Bigl[\frac{\partial^2f(x)}{\partial x_i\,\partial x_j}\Bigr]_{i,j=1}^n.$$
-<p>Ze is symmetrisch (de volgorde van afleiden doet er niet toe). Nog eens afleiden naar \(\alpha\) geeft de <b>kromming</b> in de richting \(s\):</p>
-$$\frac{\mathrm d^2F}{\mathrm d\alpha^2}=\sum_{i=1}^n\sum_{j=1}^ns_is_j\frac{\partial^2f}{\partial x_j\partial x_i}=s^T\nabla^2f(x)\,s.$$
-<p>In één veranderlijke: in een minimum is \(f'=0\), maar \(f'=0\) kan ook een maximum of buigpunt zijn; met \(f''>0\) heb je zeker een minimum. In meer dimensies:</p></div>`);
-    add(root, B('stelling', ' 11.1.1: nodige voorwaarde', tex`<p>Heeft \(f\) een lokaal minimum in \(x^*\), dan is \(\nabla f(x^*)=0\).</p>`));
-    add(root, B('stelling', ' 11.1.2: voldoende voorwaarde', tex`<p>Is \(\nabla f(x^*)=0\) en is de Hessiaan \(\nabla^2f(x^*)\) positief definiet, dan heeft \(f\) een geïsoleerd lokaal minimum in \(x^*\).</p>`));
-    add(root, P(tex`<p>Uit \(\nabla f(x^*)=0\) volgt dat de richtingsafgeleide in elke richting \(s\) nul is. Positief definiet betekent \(s^T\nabla^2f(x^*)s>0\) voor alle \(s\ne0\): in elke richting is de kromming strikt positief. Langs elke rechte door \(x^*\) heeft \(F\) dus \(F'(0)=0\) en \(F''(0)>0\): een strikt lokaal minimum.</p>`));
-    add(root, B('voorbeeld', ': gradiënt, helling en kromming', tex`<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\).</p>
-<h4>1. Gradiënt en Hessiaan</h4>
-<p>\(\nabla f=(2x,20y)=(20,20)\), \(\nabla^2f=\operatorname{diag}(2,20)\).</p>
-<h4>2. Helling</h4>
-<p>In de eenheidsrichting \(s=\nabla f/\|\nabla f\|=(1,1)/\sqrt2\): \(s^T\nabla f=40/\sqrt2=20\sqrt2\approx28.3\), de steilste stijging. Bergaf, langs \(-s\), is de helling \(-20\sqrt2\). In de richting \(s=(1,0)\) is de helling maar 20.</p>
-<h4>3. Kromming</h4>
-<p>\(s^T\nabla^2fs=\tfrac12(2+20)=11\). Langs de assen is ze 2 en 20.</p>
-<p><b>Besluit.</b> \(\nabla^2f\) is overal positief definiet en \(\nabla f=0\) enkel in de oorsprong: dat is het unieke globale minimum.</p>`));
-    add(root, B('voorbeeld', ': een zadelpunt', tex`<p><b>Gegeven.</b> \(f(x,y)=x^2-y^2\).</p>
-<p>\(\nabla f=(2x,-2y)\) is nul in de oorsprong, maar \(\nabla^2f=\operatorname{diag}(2,-2)\) is <b>indefiniet</b>: langs \(x\) kromt \(f\) omhoog, langs \(y\) omlaag. Geen minimum, ondanks \(\nabla f=0\).</p>
-<p><b>Besluit.</b> Stelling 11.1.1 is nodig, niet voldoende.</p>`));
+<p>zonder beperkingen op \(x\). We veronderstellen dat alle afgeleiden van \(f:\mathbb R^n\to\mathbb R\) tot orde twee bestaan en continu zijn.</p>
+<p>Stel dat je in de mist op een heuvelachtig landschap staat. Je ziet alleen de grond rond je voeten. Je kan wel voelen in welke richting het het steilst bergaf gaat. Dat is wat de gradiënt geeft. Je kan ook voelen of de grond rondom je in elke richting omhoog buigt. Dan sta je in een putje. Dat is wat de Hessiaan zegt.</p>
+<p>De algoritmes van dit hoofdstuk zijn <b>eerste-orde algoritmes</b>. Ze gebruiken enkel functiewaarden en de gradiënt. De Hessiaan dient alleen om te begrijpen wanneer een punt een minimum is.</p>
 
-    const d = ui.demo(root, 'Richtingsafgeleide', 'Gradiënt, hoogtelijnen en een richting s',
-      tex`Kies een punt en een richting \(s\) (hoek \(\theta\)). De rode pijl is \(-\nabla f\) (bergaf), de blauwe \(s\). Onderaan \(F(\alpha)=f(x+\alpha s)\) met de raaklijn met helling \(\nabla f^Ts\). Beide assen hebben dezelfde schaal, zodat je ziet dat \(\nabla f\) loodrecht op de hoogtelijn staat.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let fk = 'kom', th = 45, u = 0.9, v = 0.6;
-    const snapc = z => (OPT_F[fk].x[1] - OPT_F[fk].x[0] > 10 ? Math.round(z * 10) / 10 : Math.round(z * 100) / 100);
-    const draw = () => {
-      const F = OPT_F[fk], R = (F.x[1] - F.x[0]) * 212 / 284, y0 = F.yc - R / 2;
-      const x = [snapc(F.x[0] + u * (F.x[1] - F.x[0])), snapc(y0 + v * R)], g = F.g(...x), fx = F.f(...x), s = [Math.cos(th * Math.PI / 180), Math.sin(th * Math.PI / 180)];
-      const ng = Math.hypot(...g), L = 0.18 * (F.x[1] - F.x[0]), H = F.H(...x), slope = dotv(g, s), curv = dotv(s, [H[0][0] * s[0] + H[0][1] * s[1], H[1][0] * s[0] + H[1][1] * s[1]]);
-      const lv = F.lv ? levelsFor(F.lv[0], F.lv[1], 12) : [-3, -2, -1, -0.4, 0.4, 1, 2, 3];
-      const am = 0.35 * (F.x[1] - F.x[0]), as = linspace(-am, am, 121);
-      out.innerHTML = contourSVG({ f: F.f, x: F.x, yc: F.yc, levels: lv.concat([fx]), aria: 'hoogtelijnen met gradiënt',
-        arrows: [ng > 1e-12 ? { from: x, to: [x[0] - L * g[0] / ng, x[1] - L * g[1] / ng], color: 'var(--hot)' } : null, { from: x, to: [x[0] + L * s[0], x[1] + L * s[1]], color: 'var(--accent)' }].filter(Boolean),
-        points: [{ at: x, color: 'var(--warm)' }] })
-        + ui.plot({ x: [-am, am], y: (() => { const vs = as.map(a => F.f(x[0] + a * s[0], x[1] + a * s[1])), lo = Math.min(...vs), hi = Math.max(...vs); return [lo - 0.05 * (hi - lo + 1e-9), hi + 0.05 * (hi - lo + 1e-9)]; })(), xlabel: 'α', ylabel: 'F(α)', height: 170,
-          series: [{ pts: as.map(a => [a, F.f(x[0] + a * s[0], x[1] + a * s[1])]), color: 'var(--accent)', width: 2, label: 'F(α) = f(x + αs)' },
-            { pts: as.map(a => [a, fx + slope * a]), color: 'var(--hot)', dash: '4 3', label: 'raaklijn' }] })
-        + `<div class="readout"><span class="chip"><b>∇f</b>(${nl(g[0], 2)}, ${nl(g[1], 2)})</span><span class="chip ${slope < 0 ? 'good' : 'warn'}"><b>helling ∇fᵀs</b>${nl(slope, 2)}</span><span class="chip"><b>kromming sᵀ∇²f s</b>${nl(curv, 2)}</span><span class="chip"><b>hoek met ∇f</b>${ng > 1e-12 ? nl(Math.acos(Math.max(-1, Math.min(1, slope / ng))) * 180 / Math.PI, 0) + '°' : '—'}</span></div>`;
-    };
-    const setF = k => { fk = k; const F = OPT_F[k], R = (F.x[1] - F.x[0]) * 212 / 284; u = (F.p0[0] - F.x[0]) / (F.x[1] - F.x[0]); v = (F.p0[1] - (F.yc - R / 2)) / R; su.querySelector('input').value = u; su.querySelector('input').dispatchEvent(new Event('input')); sv.querySelector('input').value = v; sv.querySelector('input').dispatchEvent(new Event('input')); };
-    ui.select(c, 'functie', Object.keys(OPT_F).map(k => ({ v: k, t: OPT_F[k].t })), setF, 'kom');
-    const su = ui.slider(c, { label: 'punt: x', min: 0.02, max: 0.98, step: 0.001, value: 0.9167, fmt: q => nl(snapc(OPT_F[fk].x[0] + q * (OPT_F[fk].x[1] - OPT_F[fk].x[0])), 2) }, q => { u = q; draw(); });
-    const sv = ui.slider(c, { label: 'punt: y', min: 0.02, max: 0.98, step: 0.001, value: 0.6, fmt: q => { const F = OPT_F[fk], R = (F.x[1] - F.x[0]) * 212 / 284; return nl(snapc(F.yc - R / 2 + q * R), 2); } }, q => { v = q; draw(); });
-    ui.slider(c, { label: 'richting θ', min: 0, max: 355, step: 5, value: 45, fmt: q => q + '°' }, q => { th = q; draw(); });
-    setF('kom');
-    ui.info(d, 'Draai θ rond: de helling is ‖∇f‖ cos(hoek), maximaal langs ∇f en nul loodrecht erop, dus rakend aan de hoogtelijn. Bij de kom in (10, 1) is de kromming 2 langs x en 20 langs y. Bij het zadel kan de kromming negatief zijn: de Hessiaan is indefiniet. Let op: −∇f wijst bij de smalle kom niet naar het minimum, maar dwars op de hoogtelijn.');
-    ui.quiz(root, { q: 'In een punt is ∇f = (3, 4). Wat is de grootste helling die je in een eenheidsrichting kan halen?',
-      opts: ['7', '5', '25', '1'], correct: 1,
-      why: 'De helling ∇fᵀs is maximaal voor s = ∇f/‖∇f‖ en is dan ‖∇f‖₂ = √(9 + 16) = 5.' });
+<h2>Gradiënt en Jacobiaan</h2>
+<p>De <b>gradiënt</b> van \(f\) in \(x=[x_1\ \cdots\ x_n]^T\) is de kolom van partiële afgeleiden.</p>
+$$\nabla f(x):=\left[\frac{\partial f(x)}{\partial x_1}\ \cdots\ \frac{\partial f(x)}{\partial x_n}\right]^T$$
+<p>Voor \(n=1\) is dat gewoon de eerste afgeleide. Heb je een functie \(K\) van \(\mathbb R^n\) naar \(\mathbb R^m\) met componenten \(k_1,\dots,k_m\), dan is de <b>Jacobiaan</b> de \(m\times n\)-matrix met als rijen de getransponeerde gradiënten van die componenten.</p>
+$$J_K(x):=\left[\frac{\partial k_i(x)}{\partial x_j}\right]_{i,j=1}^{m,n}=\begin{bmatrix}\nabla k_1(x)^T\\ \vdots\\ \nabla k_m(x)^T\end{bmatrix}\in\mathbb R^{m\times n}$$
+<p>De Jacobiaan komt terug bij de methode van Gauss-Newton.</p>
+
+<h2>Richtingsafgeleide</h2>
+<p>Een richting geef je aan met een eenheidsvector \(s\). Lengtes meten we in dit hoofdstuk altijd met de Euclidische norm, dus \(\|s\|_2^2=s^Ts=\sum_is_i^2=1\). Vertrek je in \(x^*\) en beweeg je over een afstand \(\alpha\) in de richting \(s\), dan beschrijft</p>
+$$x(\alpha):=x^*+\alpha s$$
+<p>een rechte in \(\mathbb R^n\). Langs die rechte is \(F(\alpha):=f(x(\alpha))\) een functie van één veranderlijke. De kettingregel geeft haar afgeleide.</p>
+$$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\partial x_i}\frac{\mathrm dx_i(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^ns_i\frac{\partial f(x)}{\partial x_i}=\nabla f(x)^Ts \tag{11.1}$$
+<p>Dit heet de <b>richtingsafgeleide</b> of de <b>helling</b> in de richting \(s\).</p></div>`,
+    );
+    add(
+      root,
+      B(
+        "eigenschap",
+        "11.1",
+        tex`<p>Van alle richtingen in een punt \(x\) is de helling het grootst in de richting van de gradiënt. Ze is het meest positief in de richting \(+\nabla f(x)\) en het meest negatief in de richting \(-\nabla f(x)\). Is \(\nabla f(x)\ne0\), dan geldt bovendien het volgende.</p>
+<ul><li>Is de hoek tussen \(s\) en \(\nabla f(x)\) kleiner dan \(\pi/2\), dan is de helling in de richting \(s\) positief. Is die hoek groter dan \(\pi/2\), dan is ze negatief.</li>
+<li>De gradiënt \(\nabla f(x)\) staat loodrecht op de niveauverzameling \(\{y\in\mathbb R^n : f(y)=f(x)\}\) door \(x\). Voor \(n=2\) is dat de hoogtelijn door \(x\).</li></ul>`,
+      ),
+    );
+    add(
+      root,
+      tex`<div class="prose"><p>Je ziet dat zo in. Noem \(\theta\) de hoek tussen \(s\) en \(\nabla f(x)\). Omdat \(\|s\|_2=1\), is de helling (11.1) gelijk aan \(\|\nabla f(x)\|_2\cos\theta\). Die is het grootst bij \(\theta=0\) en het kleinst bij \(\theta=\pi\). Ze is positief als \(\theta\lt\pi/2\) en negatief als \(\theta\gt\pi/2\). Een richting die raakt aan de hoogtelijn houdt \(f\) in eerste orde constant. Daar is de helling dus nul, en dan is \(\theta=\pi/2\).</p>
+
+<h2>Een klein voorbeeld</h2>
+<p>Neem \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\). De gradiënt is</p>
+$$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix}.$$
+<p>In de richting \(s=\nabla f/\|\nabla f\|_2=(1,1)/\sqrt2\) is de helling \(s^T\nabla f=40/\sqrt2=20\sqrt2\approx28.3\). Dat is de steilste stijging. In de richting \(-s\) is de helling \(-20\sqrt2\), de steilste daling. In de richting \(s=(1,0)\) is de helling maar \(20\).</p>
+<figure class="fig-plot">${contourSVG({
+        f: (x, y) => x * x + 10 * y * y,
+        x: [-12, 12],
+        yc: 0,
+        levels: [10, 30, 60, 110, 160],
+        arrows: [
+          {
+            from: [10, 1],
+            to: [10 - 3.5 / Math.SQRT2, 1 - 3.5 / Math.SQRT2],
+            color: "var(--hot)",
+          },
+        ],
+        points: [
+          { at: [10, 1], color: "var(--warm)" },
+          { at: [0, 0], color: "var(--ok)", r: 3 },
+        ],
+        xl: "x",
+        yl: "y",
+        aria: "hoogtelijnen van x² + 10y² met de richting −∇f in (10, 1)",
+      })}<figcaption>Hoogtelijnen van \(x^2+10y^2\). De rode pijl is \(-\nabla f\) in \((10,1)\). Ze staat loodrecht op de hoogtelijn \(f=110\) door dat punt, maar wijst niet naar het minimum in de oorsprong.</figcaption></figure>
+<p>De figuur toont iets dat later belangrijk wordt. De steilste richting bergaf wijst niet naar het minimum. Ze staat loodrecht op de hoogtelijn, en bij een langgerekte kom is dat een heel andere richting.</p>
+
+<h2>Hessiaan en kromming</h2>
+<p>De <b>Hessiaan</b> van \(f\) verzamelt alle tweede afgeleiden.</p>
+$$\nabla^2f(x):=\left[\frac{\partial^2f(x)}{\partial x_i\,\partial x_j}\right]_{i,j=1}^n\in\mathbb R^{n\times n}$$
+<p>Die matrix is symmetrisch, want de volgorde van afleiden speelt geen rol. Leid je \(F(\alpha)\) nog eens af, dan krijg je</p>
+$$\frac{\mathrm d^2F(\alpha)}{\mathrm d\alpha^2}=\frac{\mathrm d}{\mathrm d\alpha}\left[\sum_{i=1}^ns_i\frac{\partial f(x)}{\partial x_i}\right]=\sum_{i=1}^n\sum_{j=1}^ns_i\frac{\partial^2f(x)}{\partial x_j\partial x_i}s_j=s^T\nabla^2f(x)\,s .$$
+<p>Dat getal is de <b>kromming</b> in het punt \(x\) in de richting \(s\). Voor \(f(x,y)=x^2+10y^2\) is \(\nabla^2f=\operatorname{diag}(2,20)\). Langs de \(x\)-as is de kromming dus \(2\), langs de \(y\)-as \(20\). In de richting \((1,1)/\sqrt2\) is ze \(\tfrac12(2+20)=11\).</p>
+
+<h2>Wanneer is een punt een minimum?</h2>
+<p>Bij een functie van één veranderlijke weet je dat de afgeleide nul is in een minimum. Omgekeerd volstaat een afgeleide nul niet. Je weet dan enkel dat de raaklijn horizontaal is, en het punt kan ook een maximum of een buigpunt zijn. Is de tweede afgeleide bovendien positief, dan heb je wel zeker een minimum. Voor meer veranderlijken zeggen de volgende stellingen hetzelfde.</p></div>`,
+    );
+    add(
+      root,
+      B(
+        "stelling",
+        "11.1.1",
+        tex`<p>Heeft \(f\) een lokaal minimum in \(x^*\), dan is \(\nabla f(x^*)=0\).</p>`,
+        "nodige voorwaarde voor een minimum",
+      ),
+    );
+    add(
+      root,
+      B(
+        "stelling",
+        "11.1.2",
+        tex`<p>Is \(\nabla f(x^*)=0\) en is de Hessiaan \(\nabla^2f(x^*)\) positief definiet, dan bereikt \(f\) een geïsoleerd lokaal minimum in \(x^*\).</p>`,
+        "voldoende voorwaarde voor een lokaal minimum",
+      ),
+    );
+    add(
+      root,
+      P(
+        tex`<p>Uit \(\nabla f(x^*)=0\) volgt dat de richtingsafgeleide in \(x^*\) in elke richting \(s\) nul is. Positief definiet betekent dat \(s^T\nabla^2f(x^*)s\gt0\) voor alle \(s\ne0\). In elke richting is de kromming dus strikt positief.</p>`,
+      ),
+    );
+    add(
+      root,
+      tex`<div class="prose"><p>Bij \(x^2+10y^2\) is de gradiënt enkel nul in de oorsprong, en de Hessiaan \(\operatorname{diag}(2,20)\) is positief definiet. De oorsprong is dus een minimum.</p>
+<p>Stelling 11.1.1 is wel enkel nodig, niet voldoende. Neem \(f(x,y)=x^2-y^2\). De gradiënt \((2x,-2y)\) is nul in de oorsprong. De Hessiaan is \(\operatorname{diag}(2,-2)\). Langs de \(x\)-as is de kromming \(2\), dus daar buigt \(f\) omhoog. Langs de \(y\)-as is ze \(-2\), dus daar buigt \(f\) omlaag. De oorsprong is een zadelpunt en geen minimum.</p></div>`,
+    );
+    ui.quiz(root, {
+      q: "In een punt is \\(\\nabla f=(3,4)\\). Wat is de grootste helling die je met een eenheidsrichting \\(s\\) kan halen?",
+      opts: ["\\(7\\)", "\\(5\\)", "\\(25\\)", "\\(1\\)"],
+      correct: 1,
+      why: "De helling \\(\\nabla f^Ts=\\|\\nabla f\\|_2\\cos\\theta\\) is het grootst voor \\(\\theta=0\\), dus voor \\(s=\\nabla f/\\|\\nabla f\\|_2\\). Ze is dan \\(\\|\\nabla f\\|_2=\\sqrt{9+16}=5\\).",
+    });
   },
-  kern: [
-    tex`Richtingsafgeleide \(\nabla f(x)^Ts\) (11.1): maximaal langs \(\nabla f\), negatief als de hoek met \(\nabla f\) groter is dan \(\pi/2\).`,
-    tex`\(\nabla f\) staat loodrecht op de hoogtelijnen; kromming in richting \(s\) is \(s^T\nabla^2f\,s\).`,
-    tex`Minimum \(\Rightarrow\nabla f=0\); \(\nabla f=0\) en \(\nabla^2f\) positief definiet \(\Rightarrow\) geïsoleerd lokaal minimum.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>\(f(x,y)=x^2+xy+2y^2\). Bereken \(\nabla f\) en \(\nabla^2f\) in \((1,1)\), en de helling in de richting \(s=(1,-1)/\sqrt2\).</p>`,
-      a: tex`<p>\(\nabla f=(2x+y,\ x+4y)=(3,5)\), \(\nabla^2f\) heeft rijen \((2,1)\) en \((1,4)\). Helling \((3-5)/\sqrt2=-\sqrt2\): een daalrichting.</p>` },
-    { t: 'reken', q: tex`<p>Is \((0,0)\) een minimum van \(f(x,y)=x^2+xy+2y^2\)? En van \(g(x,y)=x^2+4xy+2y^2\)?</p>`,
-      a: tex`<p>Beide gradiënten zijn nul in de oorsprong. \(\nabla^2f\): rijen \((2,1),(1,4)\), determinant \(7>0\) en spoor \(>0\): positief definiet, dus minimum. \(\nabla^2g\): rijen \((2,4),(4,4)\), determinant \(8-16\lt0\): indefiniet, dus een zadelpunt.</p>` },
-    { t: 'begrip', q: tex`<p>Waarom wijst \(-\nabla f\) bij een langgerekte kom meestal niet naar het minimum?</p>`,
-      a: tex`<p>\(-\nabla f\) staat loodrecht op de hoogtelijn. Bij cirkels gaat die loodlijn door het middelpunt; bij langgerekte ellipsen niet, behalve op de assen. De steilste richting is lokaal, het minimum ligt elders.</p>` },
-    { t: 'examen', q: tex`<p>Leid de formule voor de richtingsafgeleide af en bewijs dat de helling maximaal is in de richting van de gradiënt en dat \(\nabla f\) loodrecht staat op de niveauverzameling.</p>`,
-      a: tex`<p>\(F(\alpha)=f(x+\alpha s)\), kettingregel: \(F'(0)=\sum_i\partial_if\,s_i=\nabla f^Ts\). Cauchy-Schwarz: \(|\nabla f^Ts|\le\|\nabla f\|\), met gelijkheid voor \(s=\pm\nabla f/\|\nabla f\|\). Een kromme \(x(t)\) in de niveauverzameling heeft \(f(x(t))=c\), dus \(\nabla f^Tx'(t)=0\): \(\nabla f\) staat loodrecht op elke raakvector.</p>` },
-  ],
 });
