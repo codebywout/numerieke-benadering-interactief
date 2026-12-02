@@ -38,7 +38,11 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
 <p>Een kleinste-kwadratenbenadering telt de afwijking van elk meetpunt even zwaar. Daarachter zit een veronderstelling over de meetfouten. Ze zijn ongeveer even groot en onafhankelijk van elkaar.</p>
-<p>Neem je eerst de logaritme van de data, dan verander je die fouten. Een fout van \(0.1\) op \(y=0.5\) wordt na de logaritme ongeveer \(0.1/0.5=0.2\). Dezelfde fout op \(y=4\) wordt maar ongeveer \(0.1/4=0.025\). Kleine waarden wegen na de transformatie dus veel zwaarder door. De rechte door de getransformeerde data is dan niet meer de beste benadering van de oorspronkelijke data.</p>
+<p>Neem je eerst de logaritme van de data, dan verander je die fouten. Stel dat een meting \(y\) een fout \(\delta\) heeft. Na de logaritme is de fout dan</p>
+$$\ln(y+\delta)-\ln y\approx\frac{\delta}{y}.$$
+<p>Dat volgt uit de afgeleide van \(\ln y\), die \(1/y\) is. De logaritme is steil bij kleine \(y\) en vlak bij grote \(y\). Dezelfde stap \(\delta\) op de \(y\)-as geeft dus een grote sprong in \(\ln y\) als \(y\) klein is, en een kleine sprong als \(y\) groot is.</p>
+<p>Neem een fout \(\delta=0.1\). Op \(y=0.5\) wordt die na de logaritme ongeveer \(0.1/0.5=0.2\). Exact is het \(\ln0.6-\ln0.5\approx0.182\). Op \(y=4\) wordt dezelfde fout maar ongeveer \(0.1/4=0.025\). Exact is het \(\ln4.1-\ln4\approx0.0247\). In de oorspronkelijke data zijn beide fouten even groot. Na de logaritme is de eerste ongeveer acht keer groter.</p>
+<p>Een kleinste-kwadratenfit op \(\ln y\) probeert vooral grote fouten weg te werken. Ze doet dus veel moeite om de punten met kleine \(y\) goed te benaderen, en let minder op de punten met grote \(y\). De rechte door de getransformeerde data is daardoor niet meer de beste benadering van de oorspronkelijke data.</p>
 
 <h2>Opmerking 10.1, niet-lineaire transformaties</h2>
 <p>Soms kan je een niet-lineair probleem met een gepaste transformatie toch lineair maken. Dat is vaak geen goed idee. Neem een benadering met één dalende exponentiële.</p>
