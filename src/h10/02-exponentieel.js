@@ -122,9 +122,7 @@ $$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\b
       })}</div></div><figcaption>Links de data met de log-fit en de kleinste-kwadratenoplossing. Rechts de kwadratensom, met het minimum bij \(\lambda\approx0.831\).</figcaption></figure>
 
 <h2>Opmerking 10.2, principal component analysis</h2>
-<p>Principal component analysis zit ergens tussen lineaire en niet-lineaire benaderingsmethodes in. Ze werkt in twee stappen.</p>
-<p>Eerst zoek je een lineaire beste benadering in een deelruimte met veel dimensies. De basis van die deelruimte ligt vast, dus de coëfficiënten volgen uit een lineair kleinste-kwadratenprobleem, zoals in deel I. Die stap is lineair. Tel je twee datavectoren op, dan tellen hun coëfficiënten ook gewoon op.</p>
-<p>Daarna hou je enkel de termen met de grootste coëfficiënten, en laat je de rest weg. Welke termen dat zijn, hangt af van de data zelf. Daardoor is die stap niet lineair. Een klein voorbeeld maakt dat duidelijk. Stel dat je van twee termen er één houdt. Data met coëfficiënten \((3,1)\) geeft dan \((3,0)\), en data met coëfficiënten \((1,2)\) geeft \((0,2)\). De som van beide data heeft coëfficiënten \((4,3)\), en geeft dus \((4,0)\). Dat is niet de som \((3,2)\) van de twee aparte resultaten. Hoofdstuk 12 komt op principal component analysis terug.</p></div>`,
+<p>Principal component analysis zit ergens tussen lineaire en niet-lineaire benaderingsmethodes in. Eerst zoek je een lineaire beste benadering in een deelruimte met veel dimensies. Daarna hou je enkel de termen met de grootste coëfficiënten. Welke termen dat zijn, hangt af van de data. Daardoor is die selectiestap strikt genomen niet lineair. Hoofdstuk 12 komt hierop terug.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom geeft de log-fit van \\(y=a\\,e^{-\\lambda t}\\) in het algemeen niet de kleinste-kwadratenoplossing?",
