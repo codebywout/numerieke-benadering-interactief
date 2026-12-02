@@ -11,6 +11,9 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
 <p>In de vorige les vermenigvuldigde je herhaald met \(p(A)\) en maakte je daarna de kolommen opnieuw orthonormaal. Zo ging het blok linksonder naar nul, en kon je rechtsonder een klein blok afsplitsen. Het QR-algoritme doet hetzelfde, maar zonder \(p(A)\) ooit uit te rekenen. Deze les toont hoe één zo'n stap werkt.</p>
+<p>Ter herinnering. Je kiest \(\ell\) verschuivingen \(\rho_1,\dots,\rho_\ell\), dicht bij de eigenwaarden die je wil afsplitsen. Het getal \(\ell\) is dus het aantal verschuivingen, meestal \(1\) of \(2\). Daarmee is</p>
+$$p(A)=(A-\rho_1I)(A-\rho_2I)\cdots(A-\rho_\ell I).$$
+<p>Met \(\ell=1\) is dat gewoon \(A-\rho_1I\). Met \(\ell=2\) is het een product van twee factoren.</p>
 <p>Eén stap vervangt \(A\) door een nieuwe matrix \(Q^*AQ\). Je kiest \(Q\) zo dat drie eisen gelden. Bij elke eis staat waarom je ze nodig hebt.</p>
 <ol>
 <li><b>\(Q\) is unitair.</b> Dan is \(Q^*=Q^{-1}\), en heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\). Je verliest dus geen informatie.</li>
@@ -26,9 +29,22 @@ $$q_1=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.
 $$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
 <p>De eerste kolom van \(Q\) is inderdaad \(q_1\). Het element onder de diagonaal in de laatste rij is \(-0.070\). In de tabel van de vorige les stond na één stap van de iteratie ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na. De volgende les bewijst dat dit altijd zo is.</p>
 <h3>Waarom niet gewoon p(A) uitrekenen?</h3>
-<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
+<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Omdat \(p(A)\) een product van \(\ell\) factoren is, kost dat \(\ell-1\) matrixproducten, en daarna nog een QR-factorisatie. Elk daarvan kost van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Waarom dat zo is, en een voorbeeld, staat in stap 1 hieronder. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
 <h3>Stap 1. De eerste kolom van p(A)</h3>
-<p>Bereken \(x=\gamma\,p(A)e_1\) met \(\ell\) matrix-vectorproducten. De vector \(e_1\) heeft één element verschillend van nul. Elk product met een Hessenberg-matrix voegt er hoogstens één onderaan toe. Dus heeft \(x\) enkel in de eerste \(\ell+1\) plaatsen elementen verschillend van nul.</p>
+<p>Je hebt enkel de eerste kolom van \(p(A)\) nodig, dus de vector \(p(A)e_1\). Het getal \(\gamma\) is een willekeurige schaalfactor, verschillend van nul. Enkel de richting van \(x=\gamma\,p(A)e_1\) telt.</p>
+<p><b>Hoe reken je \(x\) uit?</b> Je rekent \(p(A)\) zelf nooit uit. Je vermenigvuldigt \(e_1\) met één factor per keer.</p>
+$$v_0=e_1,\qquad v_i=(A-\rho_iI)\,v_{i-1}\quad(i=1,\dots,\ell),\qquad x=v_\ell .$$
+<p>Dat zijn \(\ell\) producten van een matrix met een vector. Elk kost hoogstens van orde \(m^2\) bewerkingen, veel minder dan een product van twee matrices.</p>
+<p><b>Waarom heeft \(x\) zoveel nullen?</b> \(A-\rho_iI\) is ook een Hessenberg-matrix, want enkel de diagonaal verandert. In een Hessenberg-matrix heeft kolom \(j\) enkel elementen in de rijen \(1\) tot \(j+1\). Het product met een vector is een combinatie van kolommen.</p>
+$$(A-\rho_iI)\,v=v_1\cdot(\text{kolom }1)+v_2\cdot(\text{kolom }2)+\cdots$$
+<p>Staan de elementen van \(v\) die niet nul zijn enkel op de plaatsen \(1\) tot \(j\), dan gebruik je enkel de kolommen \(1\) tot \(j\). Die reiken tot rij \(j+1\). Elk product schuift de laatste plaats die niet nul is dus hoogstens één plaats naar beneden. De vector \(e_1\) begint met één element. Na \(\ell\) producten heeft \(x\) dus hoogstens \(\ell+1\) elementen die niet nul zijn, allemaal bovenaan.</p>
+<p><b>Een voorbeeld.</b> Neem de \(5\times5\) Hessenberg-matrix uit de vorige les, met \(\rho_1=1.9\) en \(\rho_2=4.2\), dus \(\ell=2\).</p>
+$$A=\begin{bmatrix}4&5&3&4&1\\2&4&-2&-1&2\\0&1&5&5&5\\0&0&2&5&4\\0&0&0&2&6\end{bmatrix}.$$
+<p>Het eerste product neemt de eerste kolom van \(A-1.9I\). Die heeft twee elementen.</p>
+$$v_1=(A-1.9I)e_1=[2.1\ \ 2\ \ 0\ \ 0\ \ 0]^T .$$
+<p>Het tweede product gebruikt daardoor enkel kolom 1 en 2 van \(A-4.2I\), en die reiken tot rij 3.</p>
+$$x=v_2=(A-4.2I)\,v_1=2.1\begin{bmatrix}-0.2\\2\\0\\0\\0\end{bmatrix}+2\begin{bmatrix}5\\-0.2\\1\\0\\0\end{bmatrix}=\begin{bmatrix}9.58\\3.8\\2\\0\\0\end{bmatrix}.$$
+<p>Zo heeft \(x\) precies \(\ell+1=3\) elementen die niet nul zijn. Hoe groot \(m\) ook is, de rest blijft nul.</p>
 <h3>Stap 2. De eerste reflectie</h3>
 <p>Kies een Householder-reflectie \(Q_1\) waarvan de eerste kolom in de richting van \(x\) wijst. Omdat \(x\) maar \(\ell+1\) elementen heeft, werkt \(Q_1\) enkel op de eerste \(\ell+1\) rijen en kolommen. Voor \(m=5\) en \(\ell=1\) heeft \(Q_1^*AQ_1\) dit patroon.</p>
 $$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\\color{red}{+}&\times&\times&\times&\times\\0&0&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
