@@ -106,6 +106,7 @@ $$Q^*AQ=\begin{bmatrix}S_{11}&S_{12}\\0&S_{22}\end{bmatrix}, \tag{9.17}$$
 <p>Uit (9.17) volgt dat de eigenwaarden van \(A\) die van \(S_{11}\) zijn, samen met die van \(S_{22}\). Omdat \(\ell\) heel klein is, bereken je de eigenwaarden van \(S_{22}\) rechtstreeks. Daarna zou je de hele procedure kunnen herhalen met \(S_{11}\), die \(\ell\) rijen en kolommen kleiner is dan \(A\). Zo splits je weer een blok van \(\ell\) eigenwaarden af, enzovoort.</p>
 
 <h2>Voorbeeld met exacte nullen</h2>
+<p>De stelling zegt niet hoe je \(Q\) vindt. Ze zegt alleen dat <i>elke</i> unitaire \(Q\) met de juiste eerste \(m-\ell\) kolommen de nullen linksonder geeft. In de volgende twee voorbeelden zie je de eigenvectoren meteen staan. Daarom kies je \(Q\) daar zelf, om te zien wat de stelling belooft. Meestal ken je de eigenvectoren niet. Dan levert de iteratie (9.15) die \(Q\), zoals in het voorbeeld met een bijna-nul element verderop.</p>
 <p>Neem</p>
 $$A=\begin{bmatrix}5&0&0\\1&2&0\\2&0&1\end{bmatrix}.$$
 <p>De tweede kolom is \(2e_2\) en de derde kolom is \(e_3\). Dus is \(Ae_2=2e_2\) en \(Ae_3=e_3\), en zijn \(e_2\) en \(e_3\) eigenvectoren. We willen die twee eigenwaarden in het eerste blok houden en \(5\) afzonderen. Kies daarom \(Q\) met \(e_3\) en \(e_2\) als eerste twee kolommen, en \(e_1\) als derde kolom.</p>
@@ -138,7 +139,7 @@ $$Q_3^*AQ_3\approx\begin{bmatrix}4.976&-1.232&0.243\\-0.077&1.025&0.781\\0&0.000
       tex`<div class="prose"><h2>Een moeilijker voorbeeld, een paar afsplitsen</h2>
 <p>Nu nemen we \(m=4\) en \(\ell=2\). We willen dus een paar eigenwaarden tegelijk afsplitsen. Neem</p>
       $$A=\begin{bmatrix}3&0&0&-4\\3&2&0&1\\1&0&1&2\\4&0&0&3\end{bmatrix}.$$
-      <p>De eerste kolom is \([3\ \ 3\ \ 1\ \ 4]^T\), met niet-nul elementen onder de diagonaal. De tweede en derde kolom laten wel zien dat \(e_2\) en \(e_3\) eigenvectoren zijn, want \(Ae_2=2e_2\) en \(Ae_3=e_3\). We houden die eigenwaarden \(2\) en \(1\) in het eerste blok. Kies \(Q\) met \(e_3,e_2\) als eerste twee kolommen, gevolgd door \(e_1,e_4\).</p>
+      <p>De eerste kolom is \([3\ \ 3\ \ 1\ \ 4]^T\), met niet-nul elementen onder de diagonaal. De tweede en derde kolom laten wel zien dat \(e_2\) en \(e_3\) eigenvectoren zijn, want \(Ae_2=2e_2\) en \(Ae_3=e_3\). We houden die eigenwaarden \(2\) en \(1\) in het eerste blok. Kies \(Q\) met \(e_3,e_2\) als eerste twee kolommen, gevolgd door \(e_1,e_4\). Ook hier mag je \(Q\) zelf kiezen, omdat je de eigenvectoren al kent. De laatste twee kolommen moeten enkel de orthonormale basis aanvullen.</p>
       $$Q=\begin{bmatrix}0&0&1&0\\0&1&0&0\\1&0&0&0\\0&0&0&1\end{bmatrix}.$$
 <p>Dit is een permutatiematrix, dus unitair. De eerste twee kolommen vormen precies een basis van de ruimte die de eigenvectoren bij \(1\) en \(2\) opspannen. De basisverandering geeft</p>
 $$Q^*AQ=Q^TAQ=\begin{bmatrix}1&0&1&2\\0&2&3&1\\0&0&3&-4\\0&0&4&3\end{bmatrix}
