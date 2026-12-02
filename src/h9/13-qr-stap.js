@@ -10,14 +10,15 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
-<p>In de vorige les zag je dat herhaald vermenigvuldigen met \(p(A)\) de matrix naar de vorm (9.17) brengt. Rechtsonder ontstaat dan een klein blok dat je kan afsplitsen. Meer heb je uit die les niet nodig. Deze les toont hoe je één zo'n stap goedkoop zet.</p>
-<p>Eén stap vervangt \(A\) door \(Q^*AQ\). De matrix \(Q\) moet drie dingen doen.</p>
+<p>In de vorige les vermenigvuldigde je herhaald met \(p(A)\) en maakte je daarna de kolommen opnieuw orthonormaal. Zo ging het blok linksonder naar nul, en kon je rechtsonder een klein blok afsplitsen. Het QR-algoritme doet hetzelfde, maar zonder \(p(A)\) ooit uit te rekenen. Deze les toont hoe één zo'n stap werkt.</p>
+<p>Eén stap vervangt \(A\) door een nieuwe matrix \(Q^*AQ\). Je kiest \(Q\) zo dat drie eisen gelden. Bij elke eis staat waarom je ze nodig hebt.</p>
 <ol>
-<li>\(Q\) is unitair. Dan heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\).</li>
-<li>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\). Dat komt uit de vorige les. Daar start de iteratie (9.15) met \(Q_0=I\), en na één stap is de eerste kolom \(q_1^{(1)}\) de genormaliseerde \(p(A)e_1\). Dat is (9.16) met \(j=1\) en \(k=1\). Wil je dat één stap van het QR-algoritme zich gedraagt als één stap van die iteratie, dan moet de eerste kolom van \(Q\) dus ook langs \(p(A)e_1\) wijzen. Dat zorgt voor de convergentie. De volgende les bewijst dat deze ene eis volstaat. Je hoeft dat hier dus nog niet te zien.</li>
-<li>\(Q^*AQ\) is weer een Hessenberg-matrix. Een Hessenberg-matrix heeft nullen onder de subdiagonaal, zoals in de les over de Hessenberg-vorm. Die nullen maken alles goedkoop. De eerste kolom \(x\) van \(p(A)\) heeft dan maar \(\ell+1\) elementen verschillend van nul, zoals stap 1 hieronder toont. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen. Eén stap kost zo van orde \(m^2\) bewerkingen in plaats van \(m^3\). Afsplitsen is ook eenvoudig, want je moet enkel kijken of een element net onder de diagonaal bijna nul is. Blijft de matrix na elke stap Hessenberg, dan geldt dat voordeel bij elke volgende stap opnieuw.</li>
+<li><b>\(Q\) is unitair.</b> Dan is \(Q^*=Q^{-1}\), en heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\). Je verliest dus geen informatie.</li>
+<li><b>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\).</b> In de iteratie van de vorige les is dat precies de eerste kolom na één stap. Met deze eis doet een stap van het QR-algoritme dus hetzelfde als een stap van die iteratie, en daar komt de convergentie vandaan. Dat deze ene kolom volstaat, bewijst de volgende les.</li>
+<li><b>\(Q^*AQ\) is weer een Hessenberg-matrix.</b> Dan is ook de volgende stap goedkoop, en zie je aan één element net onder de diagonaal of je kan afsplitsen.</li>
 </ol>
-<p>De voor de hand liggende manier is \(p(A)\) volledig uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\). Dat is te duur. De impliciete manier haalt dezelfde drie eisen met enkel de eerste kolom van \(p(A)\) en een reeks kleine reflecties.</p>
+<h3>Waarom niet gewoon p(A) uitrekenen?</h3>
+<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
 <h3>Stap 1. De eerste kolom van p(A)</h3>
 <p>Bereken \(x=\gamma\,p(A)e_1\) met \(\ell\) matrix-vectorproducten. De vector \(e_1\) heeft één element verschillend van nul. Elk product met een Hessenberg-matrix voegt er hoogstens één onderaan toe. Dus heeft \(x\) enkel in de eerste \(\ell+1\) plaatsen elementen verschillend van nul.</p>
 <h3>Stap 2. De eerste reflectie</h3>
