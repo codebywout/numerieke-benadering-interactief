@@ -48,6 +48,36 @@ $$Q^*AQ=\begin{bmatrix}S_{11}&S_{12}\\0&S_{22}\end{bmatrix}, \tag{9.17}$$
     );
     add(
       root,
+      tex`<div class="prose"><h2>Voorbeeld: de eigenwaarde 5 afsplitsen</h2>
+<p>Neem</p>
+$$A=\begin{bmatrix}5&0&0\\1&2&0\\2&0&1\end{bmatrix}.$$
+<p>De tweede en derde kolom laten meteen zien dat \(e_2\) en \(e_3\) eigenvectoren zijn: \(Ae_2=2e_2\) en \(Ae_3=e_3\). We willen die twee eigenwaarden in het eerste blok houden en \(5\) afzonderen. Kies daarom \(Q\) met \(e_3\) en \(e_2\) als eerste twee kolommen, en \(e_1\) als derde kolom:</p>
+$$Q=\begin{bmatrix}0&0&1\\0&1&0\\1&0&0\end{bmatrix}.$$
+<p>De derde kolom vult de orthonormale basis aan; ze hoeft geen eigenvector te zijn. \(Q\) is een permutatiematrix, dus unitair. Vermenigvuldigen met \(Q\) herschikt de kolommen; vermenigvuldigen met \(Q^T\) herschikt de rijen. Zo krijg je</p>
+$$Q^*AQ=Q^TAQ=\begin{bmatrix}1&0&2\\0&2&1\\0&0&5\end{bmatrix}
+=\begin{bmatrix}S_{11}&S_{12}\\0&S_{22}\end{bmatrix},\qquad
+S_{11}=\begin{bmatrix}1&0\\0&2\end{bmatrix},\quad S_{22}=[5].$$
+<p>De nul onderaan links scheidt de matrix in twee blokken. Het kleine blok \(S_{22}=[5]\) geeft meteen de eigenwaarde \(5\). Daarna hoef je alleen nog het kleinere blok \(S_{11}\) op te lossen; dat geeft de eigenwaarden \(1\) en \(2\). In het QR-algoritme is de nul onderaan links eerst alleen heel klein. Zodra ze klein genoeg is, behandelen we ze als nul en splitsen we de blokken op dezelfde manier.</p></div>`,
+    );
+    add(
+      root,
+      tex`<div class="prose"><h2>Een moeilijker voorbeeld: een paar afsplitsen</h2>
+<p>Nu nemen we \(m=4\) en \(\ell=2\): we willen een paar eigenwaarden tegelijk afsplitsen. Neem</p>
+      $$A=\begin{bmatrix}3&0&0&-4\\3&2&0&1\\1&0&1&2\\4&0&0&3\end{bmatrix}.$$
+      <p>De eerste kolom is \([3\ \ 3\ \ 1\ \ 4]^T\): er staan dus niet-nulwaarden onder de diagonaal. De tweede en derde kolom laten wel zien dat \(e_2\) en \(e_3\) eigenvectoren zijn: \(Ae_2=2e_2\) en \(Ae_3=e_3\). We houden die eigenwaarden \(2\) en \(1\) in het eerste blok. Kies \(Q\) met \(e_3,e_2\) als eerste twee kolommen, gevolgd door \(e_1,e_4\):</p>
+      $$Q=\begin{bmatrix}0&0&1&0\\0&1&0&0\\1&0&0&0\\0&0&0&1\end{bmatrix}.$$
+<p>Dit is een permutatiematrix, dus unitair. De eerste twee kolommen vormen precies een basis van de ruimte die door de eigenvectoren bij \(1\) en \(2\) wordt opgespannen. De basisverandering geeft</p>
+$$Q^*AQ=Q^TAQ=\begin{bmatrix}1&0&1&2\\0&2&3&1\\0&0&3&-4\\0&0&4&3\end{bmatrix}
+=\begin{bmatrix}S_{11}&S_{12}\\0&S_{22}\end{bmatrix},$$
+$$S_{11}=\begin{bmatrix}1&0\\0&2\end{bmatrix},\qquad
+S_{22}=\begin{bmatrix}3&-4\\4&3\end{bmatrix}.$$
+<p>Het afgesplitste blok is nu \(2\times2\), dus we lossen daar een klein eigenwaardenprobleem op:</p>
+$$\det(\lambda I-S_{22})=(\lambda-3)^2+16=0
+\quad\Longrightarrow\quad \lambda=3\pm4i.$$
+<p>De eigenwaarden van \(A\) zijn dus \(1\), \(2\), \(3+4i\) en \(3-4i\). Het blok \(S_{22}\) levert het complexe paar; daarna blijft alleen \(S_{11}\) over, met eigenwaarden \(1\) en \(2\). Dit is waarom je bij een reële matrix soms \(\ell=2\) kiest: een complex paar kan je samen in één reële \(2\times2\)-blok afsplitsen.</p></div>`,
+    );
+    add(
+      root,
       tex`<div class="prose"><p>Uit (9.17) volgt dat de eigenwaarden van \(A\) die van \(S_{11}\) zijn, samen met die van \(S_{22}\). Omdat \(\ell\) heel klein is, bereken je de eigenwaarden van \(S_{22}\) rechtstreeks. Daarna zou je de hele procedure kunnen herhalen met \(S_{11}\), die \(\ell\) rijen en kolommen kleiner is dan \(A\), en weer een blok van \(\ell\) eigenwaarden afsplitsen, enzovoort.</p>
 <p>De volgende lessen beschrijven een proces dat hiermee wiskundig equivalent is, maar veel minder rekenwerk vraagt. Het buit uit dat de matrix vooraf in Hessenberg-vorm gebracht is, en dat die vorm over de iteraties behouden blijft.</p></div>`,
     );
