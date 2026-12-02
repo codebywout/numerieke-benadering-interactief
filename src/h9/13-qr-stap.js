@@ -9,11 +9,25 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in drie stappen</h2>
-<p>Een verschoven QR-stap zou eerst \(p(A)\) uitrekenen en daarvan een QR-factorisatie maken. Dat is duur. De impliciete versie doet het met kleine reflecties, en raakt \(p(A)\) zelf nooit aan. Ze gebruikt enkel de eerste kolom ervan.</p>
-<p><b>1. De eerste kolom.</b> Bereken \(x=\gamma\,p(A)e_1\). Omdat \(A\) een Hessenberg-matrix is, zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Dat kost bijna niets.</p>
-<p><b>2. De eerste reflectie.</b> Kies een reflectie \(Q_1\) die \(x\) naar \(e_1\) spiegelt, en bereken \(Q_1^*AQ_1\). Die reflectie mengt de eerste \(\ell+1\) rijen en kolommen. Daardoor verschijnen er elementen onder de subdiagonaal. Dat is de <b>uitstulping</b>, of <b>bulge</b>.</p>
-<p><b>3. De uitstulping wegduwen.</b> Een volgende reflectie maakt de uitstulping in de eerste kolom weer nul. Daardoor ontstaat ze wel een kolom verder. Zo duw je ze kolom per kolom langs de diagonaal naar beneden, tot ze rechtsonder uit de matrix valt. Dan is \(A\) weer een Hessenberg-matrix.</p>
+      tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
+<p>In de vorige les zag je dat herhaald vermenigvuldigen met \(p(A)\) de matrix naar de vorm (9.17) brengt. Rechtsonder ontstaat dan een klein blok dat je kan afsplitsen. Meer heb je uit die les niet nodig. Deze les toont hoe je één zo'n stap goedkoop zet.</p>
+<p>Eén stap vervangt \(A\) door \(Q^*AQ\). De matrix \(Q\) moet drie dingen doen.</p>
+<ol>
+<li>\(Q\) is unitair. Dan heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\).</li>
+<li>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\). Dat is precies wat vermenigvuldigen met \(p(A)\) met de eerste kolom doet. Het zorgt voor de convergentie.</li>
+<li>\(Q^*AQ\) is weer een Hessenberg-matrix. Dan is ook de volgende stap goedkoop.</li>
+</ol>
+<p>De voor de hand liggende manier is \(p(A)\) volledig uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\). Dat is te duur. De impliciete manier haalt dezelfde drie eisen met enkel de eerste kolom van \(p(A)\) en een reeks kleine reflecties.</p>
+<h3>Stap 1. De eerste kolom van p(A)</h3>
+<p>Bereken \(x=\gamma\,p(A)e_1\) met \(\ell\) matrix-vectorproducten. De vector \(e_1\) heeft één element verschillend van nul. Elk product met een Hessenberg-matrix voegt er hoogstens één onderaan toe. Dus heeft \(x\) enkel in de eerste \(\ell+1\) plaatsen elementen verschillend van nul.</p>
+<h3>Stap 2. De eerste reflectie</h3>
+<p>Kies een Householder-reflectie \(Q_1\) waarvan de eerste kolom in de richting van \(x\) wijst. Omdat \(x\) maar \(\ell+1\) elementen heeft, werkt \(Q_1\) enkel op de eerste \(\ell+1\) rijen en kolommen. Voor \(m=5\) en \(\ell=1\) heeft \(Q_1^*AQ_1\) dit patroon.</p>
+$$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\\color{red}{+}&\times&\times&\times&\times\\0&0&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
+<p>Eis 1 en eis 2 zijn voldaan. Eis 3 niet, want het rode element staat onder de subdiagonaal. Dat element heet de <b>uitstulping</b>, of <b>bulge</b>.</p>
+<h3>Stap 3. De uitstulping wegduwen</h3>
+<p>Een tweede reflectie \(Q_{2,3}\) werkt op rij en kolom 2 en 3. Ze maakt de uitstulping in kolom 1 nul. Maar in kolom 2 verschijnt een nieuwe.</p>
+$$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\0&\times&\times&\times&\times\\0&\color{red}{+}&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
+<p>Zo duw je de uitstulping kolom per kolom naar rechtsonder, tot ze uit de matrix valt. Dan is eis 3 voldaan. Geen van deze reflecties raakt rij of kolom 1. Dus blijft de eerste kolom van \(Q=Q_1Q_{2,3}Q_{3,4}\cdots\) gelijk aan die van \(Q_1\), en blijft eis 2 voldaan.</p>
 <p>In de speler hieronder zie je dat gebeuren voor een Hessenberg-matrix van \(6\times6\). De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt. Met \(\ell=2\) is de uitstulping groter dan met \(\ell=1\).</p></div>`,
     );
     /* speler: bulge chasing op een 6×6 Hessenberg-matrix */
