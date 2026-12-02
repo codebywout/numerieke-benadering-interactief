@@ -43,7 +43,10 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
     add(
       root,
       tex`<div class="prose"><p>Je ziet dat zo in. Noem \(\theta\) de hoek tussen \(s\) en \(\nabla f(x)\). Omdat \(\|s\|_2=1\), is de helling (11.1) gelijk aan \(\|\nabla f(x)\|_2\cos\theta\). Die is het grootst bij \(\theta=0\) en het kleinst bij \(\theta=\pi\). Ze is positief als \(\theta\lt\pi/2\) en negatief als \(\theta\gt\pi/2\). Een richting die raakt aan de hoogtelijn houdt \(f\) in eerste orde constant. Daar is de helling dus nul, en dan is \(\theta=\pi/2\).</p>
-<p>De speler maakt dat zichtbaar voor \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\), het voorbeeld hieronder. Daar is \(\nabla f=(20,20)\) en \(\|\nabla f\|_2=20\sqrt2\approx28.3\). Elke stap draait de richting \(s\) over \(15^\circ\) verder rond het punt. In de eerste figuur zie je de richting \(s\) als gekleurde pijl, de gradiënt als grijze pijl en de raaklijn aan de hoogtelijn als stippellijn. De pijl is oranje als \(f\) stijgt, blauw als \(f\) daalt en groen als de helling nul is. De tweede figuur toont de helling als functie van \(\theta\). Dat is een cosinus met amplitude \(\|\nabla f\|_2\).</p></div>`,
+<h2>Een klein voorbeeld</h2>
+<p>Neem \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\). De gradiënt is</p>
+$$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix},\qquad \|\nabla f\|_2=20\sqrt2\approx28.3 .$$
+<p>De speler draait de richting \(s\) telkens \(15^\circ\) verder rond het punt. De grijze pijl is \(\nabla f\), de stippellijn raakt aan de hoogtelijn. De pijl van \(s\) is oranje als \(f\) stijgt, blauw als \(f\) daalt en groen als de helling nul is. De grafiek eronder is de helling \(28.3\cos\theta\).</p></div>`,
     );
     /* speler: helling ‖∇f‖ cos θ voor een draaiende richting s in (10, 1) bij x² + 10y² */
     {
@@ -60,10 +63,6 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
       const box = add(root, '<figure class="fig-plot"></figure>');
       const out = add(box, "<div></div>");
       const host = add(box, "<div></div>");
-      add(
-        box,
-        tex`<figcaption>De helling in de richting \(s\) is \(\nabla f^Ts=\|\nabla f\|_2\cos\theta\). Ze is maximaal langs \(\nabla f\), nul langs de hoogtelijn en minimaal langs \(-\nabla f\).</figcaption>`,
-      );
       const curve = linspace(0, 360, 181).map((d) => [
         d,
         ng * Math.cos((d * Math.PI) / 180),
@@ -153,10 +152,7 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
     add(
       root,
       tex`<div class="prose">
-<h2>Een klein voorbeeld</h2>
-<p>Neem \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\). De gradiënt is</p>
-$$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix}.$$
-<p>In de richting \(s=\nabla f/\|\nabla f\|_2=(1,1)/\sqrt2\) is de helling \(s^T\nabla f=40/\sqrt2=20\sqrt2\approx28.3\). Dat is de steilste stijging. In de richting \(-s\) is de helling \(-20\sqrt2\), de steilste daling. In de richting \(s=(1,0)\) is de helling maar \(20\).</p>
+<p>Bij \(\theta=0^\circ\) is \(s=(1,1)/\sqrt2\) en is de helling \(20\sqrt2\approx28.3\), de steilste stijging. Bij \(180^\circ\) is ze \(-28.3\), de steilste daling. In de richting \((1,0)\), op \(45^\circ\) van \(\nabla f\), is ze \(28.3\cos45^\circ=20\).</p>
 <figure class="fig-plot">${contourSVG({
         f: (x, y) => x * x + 10 * y * y,
         x: [-12, 12],
@@ -176,8 +172,8 @@ $$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix
         xl: "x",
         yl: "y",
         aria: "hoogtelijnen van x² + 10y² met de richting −∇f in (10, 1)",
-      })}<figcaption>Hoogtelijnen van \(x^2+10y^2\). De rode pijl is \(-\nabla f\) in \((10,1)\). Ze staat loodrecht op de hoogtelijn \(f=110\) door dat punt, maar wijst niet naar het minimum in de oorsprong.</figcaption></figure>
-<p>De figuur toont iets dat later belangrijk wordt. De steilste richting bergaf wijst niet naar het minimum. Ze staat loodrecht op de hoogtelijn, en bij een langgerekte kom is dat een heel andere richting.</p>
+      })}<figcaption>Hoogtelijnen van \(x^2+10y^2\) met \(-\nabla f\) in \((10,1)\) als rode pijl.</figcaption></figure>
+<p>Zoom je uit, dan zie je iets dat later belangrijk wordt. De steilste richting bergaf wijst niet naar het minimum in de oorsprong. Bij een langgerekte kom staat de loodlijn op de hoogtelijn heel anders dan de richting naar het midden.</p>
 
 <h2>Hessiaan en kromming</h2>
 <p>De <b>Hessiaan</b> van \(f\) verzamelt alle tweede afgeleiden.</p>
