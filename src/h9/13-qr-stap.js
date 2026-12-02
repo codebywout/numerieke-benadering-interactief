@@ -17,6 +17,17 @@ lessons.push({
 <li><b>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\).</b> In de iteratie van de vorige les is dat precies de eerste kolom na één stap. Met deze eis doet een stap van het QR-algoritme dus hetzelfde als een stap van die iteratie, en daar komt de convergentie vandaan. Dat deze ene kolom volstaat, bewijst de volgende les.</li>
 <li><b>\(Q^*AQ\) is weer een Hessenberg-matrix.</b> Dan is ook de volgende stap goedkoop, en zie je aan één element net onder de diagonaal of je kan afsplitsen.</li>
 </ol>
+<h3>Een klein voorbeeld bij eis 2</h3>
+<p>Neem eerst \(A=\operatorname{diag}(1,2,3)\), één verschuiving \(\rho=2\) en \(\ell=1\). Dan is \(p(A)=A-2I=\operatorname{diag}(-1,0,1)\), en</p>
+$$p(A)e_1=[-1\ \ 0\ \ 0]^T=-e_1 .$$
+<p>De eerste kolom van \(Q\) moet dus langs \(e_1\) wijzen. \(Q=I\) voldoet, en ook aan eis 1 en eis 3. Dan is \(Q^*AQ=A\), en er verandert niets. Dat klopt, want \(A\) is al diagonaal. Alle elementen onder de diagonaal zijn al nul, dus alles is al afgesplitst.</p>
+<p>Interessanter is een matrix die nog niet diagonaal is. Neem de Hessenberg-matrix uit de vorige les, met eigenwaarden \(1\), \(2\) en \(5\), en \(\rho=1.9\).</p>
+$$A=\begin{bmatrix}4&1&1\\2&2&1\\0&1&2\end{bmatrix},\qquad p(A)e_1=(A-1.9I)e_1=\begin{bmatrix}2.1\\2\\0\end{bmatrix}.$$
+<p>De lengte is \(\sqrt{2.1^2+2^2}=2.9\). Eis 2 legt dus de eerste kolom van \(Q\) vast.</p>
+$$q_1=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.724\\0.690\\0\end{bmatrix}.$$
+<p>Vergelijk met de iteratie (9.15) uit de vorige les. Daar is \(P_1=p(A)Q_0=A-1.9I\). De QR-factorisatie daarvan normaliseert eerst de eerste kolom \([2.1\ \ 2\ \ 0]^T\). Dat geeft dezelfde \(q_1\). De andere kolommen van \(Q\) legt eis 2 niet vast. Die volgen uit de reflecties in de stappen hieronder. Na de hele stap is, afgerond,</p>
+$$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
+<p>De eerste kolom van \(Q\) is inderdaad \(q_1\). Het element onder de diagonaal in de laatste rij is \(-0.070\). In de tabel van de vorige les stond na één stap van de iteratie ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na. De volgende les bewijst dat dit altijd zo is.</p>
 <h3>Waarom niet gewoon p(A) uitrekenen?</h3>
 <p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
 <h3>Stap 1. De eerste kolom van p(A)</h3>
