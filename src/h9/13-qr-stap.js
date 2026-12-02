@@ -9,6 +9,132 @@ lessons.push({
   build(root) {
     add(
       root,
+      tex`<div class="prose"><h2>Het idee in drie stappen</h2>
+<p>Een verschoven QR-stap zou eerst \(p(A)\) uitrekenen en daarvan een QR-factorisatie maken. Dat is duur. De impliciete versie doet het met kleine reflecties, en raakt \(p(A)\) zelf nooit aan. Ze gebruikt enkel de eerste kolom ervan.</p>
+<p><b>1. De eerste kolom.</b> Bereken \(x=\gamma\,p(A)e_1\). Omdat \(A\) een Hessenberg-matrix is, zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Dat kost bijna niets.</p>
+<p><b>2. De eerste reflectie.</b> Kies een reflectie \(Q_1\) die \(x\) naar \(e_1\) spiegelt, en bereken \(Q_1^*AQ_1\). Die reflectie mengt de eerste \(\ell+1\) rijen en kolommen. Daardoor verschijnen er elementen onder de subdiagonaal. Dat is de <b>uitstulping</b>, of <b>bulge</b>.</p>
+<p><b>3. De uitstulping wegduwen.</b> Een volgende reflectie maakt de uitstulping in de eerste kolom weer nul. Daardoor ontstaat ze wel een kolom verder. Zo duw je ze kolom per kolom langs de diagonaal naar beneden, tot ze rechtsonder uit de matrix valt. Dan is \(A\) weer een Hessenberg-matrix.</p>
+<p>In de speler hieronder zie je dat gebeuren voor een Hessenberg-matrix van \(6\times6\). De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt. Met \(\ell=2\) is de uitstulping groter dan met \(\ell=1\).</p></div>`,
+    );
+    /* speler: bulge chasing op een 6×6 Hessenberg-matrix */
+    {
+      const H6 = [
+        [4, 1.5, 2, 1, 0.5, 1],
+        [2, 3.5, 1, 2, 1, 0.5],
+        [0, 1.5, 2, 1, 3, 1],
+        [0, 0, 3, 1, 2, 1],
+        [0, 0, 0, 1.5, 4, 2],
+        [0, 0, 0, 0, 2, 3],
+      ];
+      const m = H6.length;
+      let ell = 1,
+        R = null,
+        stepper = null;
+      const box = add(root, '<figure class="fig-plot arn-play"></figure>');
+      const ctl = add(
+        box,
+        '<div class="controls" style="margin-bottom:10px"></div>',
+      );
+      const algo = ui.algo(
+        "Eén stap van het impliciet verschoven QR-algoritme",
+        [
+          "x = γ p(A) e₁",
+          "kies Q₁ met Q₁* x = e₁",
+          "A = Q₁* A Q₁",
+          "for j = 2 to m − 1 do",
+          "    kies Qⱼ voor kolom j − 1",
+          "    A = Qⱼ* A Qⱼ",
+          "end for",
+        ],
+      );
+      algo.style.fontSize = "12.5px";
+      const grid = add(
+        box,
+        '<div class="split" style="align-items:stretch"></div>',
+      );
+      grid.appendChild(algo);
+      const pic = add(
+        grid,
+        '<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;justify-content:center"></div>',
+      );
+      const mats = add(
+        box,
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
+      );
+      const isZ = (v) => Math.abs(v) < 1e-10;
+      const draw = (f) => {
+        const cs = 40,
+          o = 22,
+          W = o + m * cs + 4;
+        const rr = f.range || null;
+        let g = `<svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:320px;display:block;margin:0 auto" role="img" aria-label="patroon van de matrix tijdens de QR-stap">`;
+        if (rr) {
+          /* band van rijen en kolommen die de reflectie mengt */
+          g += `<rect x="${o}" y="${o + rr[0] * cs}" width="${m * cs}" height="${(rr[1] - rr[0] + 1) * cs}" style="fill:var(--warm);fill-opacity:0.13"/>`;
+          g += `<rect x="${o + rr[0] * cs}" y="${o}" width="${(rr[1] - rr[0] + 1) * cs}" height="${m * cs}" style="fill:var(--warm);fill-opacity:0.13"/>`;
+        }
+        f.H.forEach((row, i) =>
+          row.forEach((v, j) => {
+            const z = isZ(v),
+              bulge = !z && i > j + 1;
+            const fill = z ? "none" : bulge ? "var(--hot)" : "var(--accent)";
+            const op = z ? 0 : bulge ? 0.85 : 0.22;
+            g += `<rect x="${o + j * cs + 2}" y="${o + i * cs + 2}" width="${cs - 4}" height="${cs - 4}" rx="4" style="fill:${fill};fill-opacity:${op};stroke:var(--line)"/>`;
+            g += `<text x="${o + j * cs + cs / 2}" y="${o + i * cs + cs / 2 + 4}" text-anchor="middle" style="font-family:var(--font-mono);font-size:10.5px;fill:${bulge ? "#fff" : z ? "var(--muted)" : "var(--ink)"}">${z ? "0" : v.toFixed(1)}</text>`;
+          }),
+        );
+        for (let k = 0; k < m; k++) {
+          g += `<text x="${o + k * cs + cs / 2}" y="${o - 7}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${k + 1}</text>`;
+          g += `<text x="${o - 6}" y="${o + k * cs + cs / 2 + 4}" text-anchor="end" style="font-size:10px;fill:var(--muted)">${k + 1}</text>`;
+        }
+        return g + "</svg>";
+      };
+      const caption = (f, i) => {
+        if (i === 0)
+          return `Start. De vector x heeft enkel op de eerste ${ell + 1} plaatsen elementen verschillend van nul.`;
+        if (f.note === "Q1")
+          return `Q₁ mengt rij en kolom 1 tot ${ell + 1}. Onder de subdiagonaal verschijnt de uitstulping.`;
+        const last = i === R.frames.length - 1;
+        return `Deze reflectie maakt kolom ${f.col + 1} weer Hessenberg${last ? ". De uitstulping is weg, de matrix is weer een Hessenberg-matrix." : ". De uitstulping schuift een kolom op."}`;
+      };
+      const show = (i) => {
+        const f = R.frames[i];
+        if (!f) return;
+        algo.highlight(i === 0 ? 1 : f.note === "Q1" ? [2, 3] : [5, 6]);
+        pic.innerHTML =
+          `<p style="margin:0 0 8px;text-align:center;font-size:14px;min-height:2.8em">${caption(f, i)}</p>` +
+          draw(f);
+        const sh = R.shift.shifts.map((z) => z.re.toFixed(3)).join(" en ");
+        mats.innerHTML =
+          ui.matrix(
+            R.x.map((v) => [v]),
+            { d: 3, label: "x =" },
+          ) +
+          `<p style="flex-basis:100%;margin:0;text-align:center;font-size:13px;color:var(--muted)">${ell === 1 ? `Verschuiving ρ = ${sh}, het element rechtsonder.` : `Verschuivingen ρ = ${sh}, de eigenwaarden van het 2×2-blok rechtsonder.`}</p>`;
+      };
+      const host = add(box, "<div></div>");
+      const build = () => {
+        R = LA.implicitQRStep(H6, 0, m - 1, ell);
+        host.innerHTML = "";
+        stepper = ui.stepper(host, R.frames.length, show, { speed: 1600 });
+      };
+      ui.select(
+        ctl,
+        "Aantal verschuivingen ℓ",
+        [
+          { v: 1, t: "ℓ = 1" },
+          { v: 2, t: "ℓ = 2" },
+        ],
+        (v) => {
+          ell = +v;
+          build();
+        },
+        ell,
+      );
+      build();
+    }
+    add(
+      root,
       tex`<div class="prose"><h2>De eerste reflectie</h2>
 <p>Gegeven een Hessenberg-matrix \(A^{(k-1)}\), berekenen we een nieuwe Hessenberg-matrix \(A^{(k)}\). We veronderstellen dat \(m\gt\ell\). Kies \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), en definieer \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Bereken eerst</p>
 $$x=\gamma\,\big(A^{(k-1)}-\rho_1^{(k)}I\big)\big(A^{(k-1)}-\rho_2^{(k)}I\big)\cdots\big(A^{(k-1)}-\rho_\ell^{(k)}I\big)\,e_1 ,$$
@@ -16,7 +142,7 @@ $$x=\gamma\,\big(A^{(k-1)}-\rho_1^{(k)}I\big)\big(A^{(k-1)}-\rho_2^{(k)}I\big)\c
 <h3>Voorbeeld met \(\ell=2\)</h3>
 <p>Neem de Hessenberg-matrix</p>
 $$A=\begin{bmatrix}1&2&0&0&0\\3&4&5&0&0\\0&6&7&8&0\\0&0&9&10&11\\0&0&0&12&13\end{bmatrix},\qquad \rho_1=1,\quad \rho_2=2.$$
-<p>Eén vermenigvuldiging met \(A\) kan de vector hoogstens één positie verder naar beneden uitbreiden:</p>
+<p>Eén vermenigvuldiging met \(A\) breidt de vector hoogstens één positie verder naar beneden uit.</p>
 $$Ae_1=\begin{bmatrix}1\\3\\0\\0\\0\end{bmatrix},\qquad
 A^2e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}.$$
 <p>Voor deze verschuivingen is \(p(A)=(A-I)(A-2I)=A^2-3A+2I\). Dus</p>
@@ -27,7 +153,7 @@ $$p(A)e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}
 <p>De norm is \(6\sqrt{11}\), dus \(\gamma=1/(6\sqrt{11})\) en</p>
 $$x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\\0\\0\end{bmatrix},\qquad
 \tilde x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\end{bmatrix}.$$
-<p>Er zijn \(m=5\) rijen en \(\ell+1=3\) mogelijk niet-nulle componenten: de laatste twee blijven nul. De eerste drie vormen precies de vector waarop de Householder-reflectie werkt.</p>
+<p>Er zijn \(m=5\) rijen, maar enkel \(\ell+1=3\) elementen kunnen verschillend van nul zijn. De laatste twee blijven nul. De eerste drie vormen precies de vector waarop de Householder-reflectie werkt.</p>
 <p>In het algemene geval bepaal je nu een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) zodat \(Q_{1,\ell+1}^*\tilde x=e_1\), en stel je</p>
 $$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}.$$
 <p>Bereken dan de matrix \(Q_1^*A^{(k-1)}Q_1\), die gelijkvormig is met \(A^{(k-1)}\). De matrix \(Q_1^*\) combineert de eerste \(\ell+1\) rijen, en \(Q_1\) de eerste \(\ell+1\) kolommen. Voor \(m\gt\ell+1\) zijn daardoor in het algemeen alle elementen van het blok met de eerste \(\ell+2\) rijen en kolommen verschillend van nul. Dat verstoort de Hessenberg-structuur.</p>
@@ -51,8 +177,8 @@ $$p^{(1)}(z)=z-H_{44}=z-2.375984$$
 <p>Dan is \(x\) de genormaliseerde eerste kolom van \(H-2.375984\,I\). Na de eerste reflectie zie je een element verschijnen op positie \((3,1)\), onder de subdiagonaal.</p>
 $$x=\begin{bmatrix}0.134248\\-0.990948\\0\\0\end{bmatrix},$$
 $$Q_1^TA^{(0)}Q_1=\begin{bmatrix}3.570562&-7.195990&-6.413080&-2.398342\\-1.531702&2.168478&-0.635257&-1.741772\\1.162000&0.157421&2.884976&1.726883\\0&0&0.185358&2.375984\end{bmatrix}$$
-<p>De Hessenberg-structuur is verloren. Een Householder-transformatie maakt opnieuw een nul in de eerste kolom.</p>
-$$Q_{2,3}^TQ_1^TA^{(0)}Q_1Q_{2,3}=\begin{bmatrix}3.570562&1.856928&-9.458419&-2.398342\\1.922591&2.660293&0.805711&2.431362\\0&0.013032&2.393162&0.323070\\0&0.112029&0.147672&2.375984\end{bmatrix}$$
+<p>De Hessenberg-structuur is verloren. Noem deze matrix \(B\). Een Householder-transformatie maakt opnieuw een nul in de eerste kolom.</p>
+$$Q_{2,3}^TBQ_{2,3}=\begin{bmatrix}3.570562&1.856928&-9.458419&-2.398342\\1.922591&2.660293&0.805711&2.431362\\0&0.013032&2.393162&0.323070\\0&0.112029&0.147672&2.375984\end{bmatrix}$$
 <p>Daardoor ben je wel een nul in de tweede kolom kwijt, op positie \((4,2)\). De uitstulping, of <b>bulge</b>, is dus een plaats opgeschoven langs de diagonaal. Een tweede Householder-transformatie werkt ze weg. Met \(Q_2=Q_{2,3}Q_{3,4}\) is dan \(A^{(1)}=Q_2^TQ_1^TA^{(0)}Q_1Q_2\).</p>
 $$A^{(1)}=\begin{bmatrix}3.570562&1.856928&3.475144&9.117955\\1.922590&2.660293&-2.508172&-0.519385\\0&-0.112785&2.430241&0.143359\\0&0&0.318757&2.338905\end{bmatrix}$$
 <p>De totale transformatie is</p>
