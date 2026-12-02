@@ -47,6 +47,40 @@ $$\rho=\left|\frac{p(\lambda_{m-\ell+1})}{p(\lambda_{m-\ell})}\right| .$$
 $$|p(5)|=3.1,\qquad |p(1)|=0.9,\qquad |p(2)|=0.1 .$$
 <p>De eigenwaarde \(2\) ligt het dichtst bij de verschuiving en komt achteraan. De ruimte van de eerste twee kolommen convergeert dus naar de ruimte opgespannen door de eigenvectoren bij \(5\) en \(1\). De convergentiefactor is \(0.1/0.9\approx0.11\). Met \(\rho_1=1.99\) zou die factor \(0.01/0.99\approx0.01\) zijn. Zonder verschuiving, dus met \(p(z)=z\), is de factor \(1/2\). Dan komt \(1\) achteraan, want dat is de kleinste eigenwaarde in absolute waarde.</p>
 
+<h2>Een groter voorbeeld, twee verschuivingen tegelijk</h2>
+<p>Neem nu de \(5\times5\) Hessenberg-matrix</p>
+$$A=\begin{bmatrix}4&5&3&4&1\\2&4&-2&-1&2\\0&1&5&5&5\\0&0&2&5&4\\0&0&0&2&6\end{bmatrix},$$
+<p>met eigenwaarden \(1\), \(2\), \(4\), \(7\) en \(10\). We willen de twee kleinste eigenwaarden \(2\) en \(4\) samen afsplitsen. Neem daarom \(\ell=2\) verschuivingen, één dicht bij elke eigenwaarde, namelijk \(\rho_1=1.9\) en \(\rho_2=4.2\). Dan is</p>
+$$p(z)=(z-1.9)(z-4.2).$$
+<p>De tabel geeft de factor \(p(\lambda)\) waarmee elke eigenvectorcomponent per stap vermenigvuldigd wordt.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(\lambda\)</th><th>\(\lambda-1.9\)</th><th>\(\lambda-4.2\)</th><th>\(p(\lambda)\)</th><th>\(|p(\lambda)|\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(10\)</td><td>\(8.1\)</td><td>\(5.8\)</td><td>\(46.98\)</td><td>\(46.98\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(7\)</td><td>\(5.1\)</td><td>\(2.8\)</td><td>\(14.28\)</td><td>\(14.28\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(1\)</td><td>\(-0.9\)</td><td>\(-3.2\)</td><td>\(2.88\)</td><td>\(2.88\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(4\)</td><td>\(2.1\)</td><td>\(-0.2\)</td><td>\(-0.42\)</td><td>\(0.42\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(2\)</td><td>\(0.1\)</td><td>\(-2.2\)</td><td>\(-0.22\)</td><td>\(0.22\)</td></tr>
+</tbody></table></div>
+<p>De rijen staan al in de volgorde van de les, van grote naar kleine \(|p(\lambda)|\). Dus is \(\lambda_1=10\), \(\lambda_2=7\), \(\lambda_3=1\), \(\lambda_4=4\) en \(\lambda_5=2\). Bij \(4\) en \(2\) is telkens één factor klein, en dus is \(|p|\) klein. Die twee komen achteraan, precies de eigenwaarden die we wilden. Merk op dat \(1\) niet achteraan komt, hoewel \(1\) dicht bij \(1.9\) ligt. De andere factor \(1-4.2\) is daar groot.</p>
+<p>Met \(m=5\) en \(\ell=2\) convergeert de ruimte van de eerste \(m-\ell=3\) kolommen naar de ruimte opgespannen door de eigenvectoren bij \(10\), \(7\) en \(1\). De convergentiefactor is</p>
+$$\rho=\left|\frac{p(\lambda_4)}{p(\lambda_3)}\right|=\frac{0.42}{2.88}\approx0.15 .$$
+<p>Betere verschuivingen geven veel snellere convergentie. Met \(\rho_1=1.99\) en \(\rho_2=4.01\) is \(|p(4)|=2.01\cdot0.01=0.0201\) en \(|p(1)|=0.99\cdot3.01=2.9799\). De factor wordt dan \(0.0201/2.9799\approx0.0067\).</p>
+<p>Ook hier blijft \(Q_k^*AQ_k\) een Hessenberg-matrix. Het blok linksonder is \(2\times3\), maar alleen het element \(s_{43}\) net onder de diagonaal is niet nul. De tabel toont \(|s_{43}|\) na \(k\) stappen.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(\rho_1=1.9,\ \rho_2=4.2\)</th><th>\(\rho_1=1.99,\ \rho_2=4.01\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">1</td><td>\(8.0\cdot10^{-2}\)</td><td>\(7.2\cdot10^{-3}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">2</td><td>\(5.3\cdot10^{-3}\)</td><td>\(2.2\cdot10^{-5}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">3</td><td>\(9.3\cdot10^{-4}\)</td><td>\(1.5\cdot10^{-7}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">4</td><td>\(1.5\cdot10^{-4}\)</td><td>\(1.0\cdot10^{-9}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">5</td><td>\(2.3\cdot10^{-5}\)</td><td>\(6.8\cdot10^{-12}\)</td></tr>
+</tbody></table></div>
+<p>Na een paar stappen krimpt de eerste kolom telkens met ongeveer \(0.15\) en de tweede met ongeveer \(0.007\). Dat zijn de factoren die je hierboven met de hand vond.</p>
+<p>Na drie stappen met \(\rho_1=1.99\) en \(\rho_2=4.01\) is, afgerond,</p>
+$$Q_3^*AQ_3\approx\begin{bmatrix}8.907&-2.929&6.333&0.584&-3.754\\-0.741&8.104&-1.094&-1.131&2.447\\0&0.152&0.989&1.386&-3.313\\0&0&0.000&1.435&1.018\\0&0&0&-1.424&4.565\end{bmatrix}.$$
+<p>Het element \(s_{43}\approx1.5\cdot10^{-7}\) behandel je als nul. Dan splits je het \(2\times2\)-blok rechtsonder af.</p>
+$$S_{22}\approx\begin{bmatrix}1.435&1.018\\-1.424&4.565\end{bmatrix}.$$
+<p>Het spoor is \(6.000\) en de determinant is \(8.000\). De eigenwaarden volgen dus uit</p>
+$$\lambda^2-6\lambda+8=(\lambda-2)(\lambda-4)=0 .$$
+<p>Dat zijn precies \(2\) en \(4\). Het blok \(S_{22}\) is zelf geen driehoeksmatrix, maar dat hoeft niet. Een \(2\times2\)-probleem los je rechtstreeks op. Daarna ga je verder met het \(3\times3\)-blok \(S_{11}\) linksboven, met eigenwaarden \(10\), \(7\) en \(1\).</p>
+
 <h2>Een blok afsplitsen</h2>
 <p>Is er convergentie, dan kan je de \(\ell\) eigenwaarden \(\lambda_{m-\ell+1},\dots,\lambda_m\) met volle precisie berekenen. Dat volgt uit de volgende stelling. Het bewijs is een oefening.</p></div>`,
     );
