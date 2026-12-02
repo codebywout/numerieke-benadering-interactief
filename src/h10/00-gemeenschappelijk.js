@@ -77,11 +77,12 @@ const NN = {
   },
 };
 
-/* ---------- beslissingsgebied: gekleurd waar het netwerk A kiest ---------- */
+/* ---------- beslissingsgebied: gekleurd waar het netwerk A kiest (p = null: enkel de punten) ---------- */
 const NN_region = (p, pts, S = 300, G = 40) => {
   let s = `<svg class="plot" viewBox="0 0 ${S} ${S}" style="max-width:340px" role="img" aria-label="beslissingsgebied">`;
   const h = S / G;
   for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+    if (!p) break;
     const x = (i + 0.5) / G, y = (j + 0.5) / G, F = NN.out(p, [x, y]);
     if (F[0] > F[1]) s += `<rect x="${(i * h).toFixed(1)}" y="${(S - (j + 1) * h).toFixed(1)}" width="${(h + 0.4).toFixed(1)}" height="${(h + 0.4).toFixed(1)}" style="fill:var(--accent-soft)"/>`;
   }
@@ -92,4 +93,25 @@ const NN_region = (p, pts, S = 300, G = 40) => {
     else s += `<path d="M${X - 6},${Y - 6}L${X + 6},${Y + 6}M${X - 6},${Y + 6}L${X + 6},${Y - 6}" style="stroke:${ok ? 'var(--warm)' : 'var(--hot)'};stroke-width:2.5"/>`;
   });
   return s + '</svg>';
+};
+
+/* ---------- netwerkdiagram zoals Figuur 10.3; lagen tot en met 'active' tonen hun waarden ---------- */
+const NN_diagram = (sizes, vals = null, active = -1) => {
+  const W = 360, H = 230, L = sizes.length, r = 19;
+  const X = (l) => 30 + (l * (W - 60)) / (L - 1);
+  const Y = (l, i) => 100 + (i - (sizes[l] - 1) / 2) * 58;
+  let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:420px" role="img" aria-label="neuraal netwerk met ${sizes.join(", ")} neuronen per laag">`;
+  for (let l = 1; l < L; l++)
+    for (let i = 0; i < sizes[l]; i++)
+      for (let j = 0; j < sizes[l - 1]; j++)
+        s += `<line x1="${X(l - 1)}" y1="${Y(l - 1, j)}" x2="${X(l)}" y2="${Y(l, i)}" style="stroke:${l === active ? "var(--accent)" : "var(--line)"};stroke-width:${l === active ? 1.6 : 1}"/>`;
+  for (let l = 0; l < L; l++) {
+    for (let i = 0; i < sizes[l]; i++) {
+      const on = vals && l <= active;
+      s += `<circle cx="${X(l)}" cy="${Y(l, i)}" r="${r}" style="fill:${on ? "var(--accent-soft)" : "var(--surface)"};stroke:${l === active ? "var(--accent)" : "var(--muted)"};stroke-width:${l === active ? 2.2 : 1.2}"/>`;
+      if (on) s += `<text x="${X(l)}" y="${Y(l, i) + 4}" text-anchor="middle" style="font-size:11.5px;fill:var(--ink);font-family:var(--font-mono)">${vals[l][i].toFixed(2)}</text>`;
+    }
+    s += `<text x="${X(l)}" y="${H - 8}" text-anchor="middle" style="font-size:12px;fill:var(--muted)">laag ${l + 1}</text>`;
+  }
+  return s + "</svg>";
 };
