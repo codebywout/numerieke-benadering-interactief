@@ -11,6 +11,9 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
 <p>In de vorige les vermenigvuldigde je herhaald met \(p(A)\) en maakte je daarna de kolommen opnieuw orthonormaal. Zo ging het blok linksonder naar nul, en kon je rechtsonder een klein blok afsplitsen. Het QR-algoritme doet hetzelfde, maar zonder \(p(A)\) ooit uit te rekenen. Deze les toont hoe één zo'n stap werkt.</p>
+<p>Ter herinnering. Je kiest \(\ell\) verschuivingen \(\rho_1,\dots,\rho_\ell\), dicht bij de eigenwaarden die je wil afsplitsen. Het getal \(\ell\) is dus het aantal verschuivingen, meestal \(1\) of \(2\). Daarmee is</p>
+$$p(A)=(A-\rho_1I)(A-\rho_2I)\cdots(A-\rho_\ell I).$$
+<p>Met \(\ell=1\) is dat gewoon \(A-\rho_1I\). Met \(\ell=2\) is het een product van twee factoren.</p>
 <p>Eén stap vervangt \(A\) door een nieuwe matrix \(Q^*AQ\). Je kiest \(Q\) zo dat drie eisen gelden. Bij elke eis staat waarom je ze nodig hebt.</p>
 <ol>
 <li><b>\(Q\) is unitair.</b> Dan is \(Q^*=Q^{-1}\), en heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\). Je verliest dus geen informatie.</li>
@@ -26,7 +29,7 @@ $$q_1=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.
 $$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
 <p>De eerste kolom van \(Q\) is inderdaad \(q_1\). Het element onder de diagonaal in de laatste rij is \(-0.070\). In de tabel van de vorige les stond na één stap van de iteratie ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na. De volgende les bewijst dat dit altijd zo is.</p>
 <h3>Waarom niet gewoon p(A) uitrekenen?</h3>
-<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell\) matrixproducten, elk van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
+<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Omdat \(p(A)\) een product van \(\ell\) factoren is, kost dat \(\ell-1\) matrixproducten, en daarna nog een QR-factorisatie. Elk daarvan kost van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
 <h3>Stap 1. De eerste kolom van p(A)</h3>
 <p>Je hebt enkel de eerste kolom van \(p(A)\) nodig, dus de vector \(p(A)e_1\). Het getal \(\gamma\) is een willekeurige schaalfactor, verschillend van nul. Enkel de richting van \(x=\gamma\,p(A)e_1\) telt.</p>
 <p><b>Hoe reken je \(x\) uit?</b> Je rekent \(p(A)\) zelf nooit uit. Je vermenigvuldigt \(e_1\) met één factor per keer.</p>
