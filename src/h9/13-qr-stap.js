@@ -17,11 +17,8 @@ lessons.push({
 <li><b>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\).</b> In de iteratie van de vorige les is dat precies de eerste kolom na één stap. Met deze eis doet een stap van het QR-algoritme dus hetzelfde als een stap van die iteratie, en daar komt de convergentie vandaan. Dat deze ene kolom volstaat, bewijst de volgende les.</li>
 <li><b>\(Q^*AQ\) is weer een Hessenberg-matrix.</b> Dan is ook de volgende stap goedkoop, en zie je aan één element net onder de diagonaal of je kan afsplitsen.</li>
 </ol>
-<h3>Een klein voorbeeld bij eis 2</h3>
-<p>Neem eerst \(A=\operatorname{diag}(1,2,3)\), één verschuiving \(\rho=2\) en \(\ell=1\). Dan is \(p(A)=A-2I=\operatorname{diag}(-1,0,1)\), en</p>
-$$p(A)e_1=[-1\ \ 0\ \ 0]^T=-e_1 .$$
-<p>De eerste kolom van \(Q\) moet dus langs \(e_1\) wijzen. \(Q=I\) voldoet, en ook aan eis 1 en eis 3. Dan is \(Q^*AQ=A\), en er verandert niets. Dat klopt, want \(A\) is al diagonaal. Alle elementen onder de diagonaal zijn al nul, dus alles is al afgesplitst.</p>
-<p>Interessanter is een matrix die nog niet diagonaal is. Neem de Hessenberg-matrix uit de vorige les, met eigenwaarden \(1\), \(2\) en \(5\), en \(\rho=1.9\).</p>
+<h3>Een klein voorbeeld bij eis 2</h3>s
+<p>Neem de Hessenberg-matrix uit de vorige les, met eigenwaarden \(1\), \(2\) en \(5\), en \(\rho=1.9\).</p>
 $$A=\begin{bmatrix}4&1&1\\2&2&1\\0&1&2\end{bmatrix},\qquad p(A)e_1=(A-1.9I)e_1=\begin{bmatrix}2.1\\2\\0\end{bmatrix}.$$
 <p>De lengte is \(\sqrt{2.1^2+2^2}=2.9\). Eis 2 legt dus de eerste kolom van \(Q\) vast.</p>
 $$q_1=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.724\\0.690\\0\end{bmatrix}.$$
