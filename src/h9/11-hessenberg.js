@@ -28,32 +28,99 @@ $$\begin{aligned}Q_{3,4}^*Q_{2,4}^*AQ_{2,4}Q_{3,4}&=H,\\A=(Q_{2,4}Q_{3,4})H(Q_{2
 <h2>Algoritme 8</h2>
 <p>Met formule (2.39) wordt de procedure Algoritme 8. Regels 6 tot 9 vermenigvuldigen links met \(Q_{j+1,m}^*\), en regels 10 tot 12 vermenigvuldigen rechts met \(Q_{j+1,m}\). Wil je \(Q\) expliciet, dan voer je ook regels 14 tot 20 uit. Die lijken op Algoritme 4.</p></div>`,
     );
-    root.appendChild(
-      ui.algo(
-        "Algoritme 8 · Gelijkvormige Hessenberg-matrix via Householder-transformaties",
-        [
-          "H = A",
-          "for j = 1 to m − 2 do",
-          "    x = H_{j+1:m, j}",
-          "    vⱼ = x + sign(x₁) ‖x‖₂ e₁",
-          "    vⱼ = vⱼ / ‖vⱼ‖₂",
-          "    H_{j+1, j} = −sign(x₁) ‖x‖₂,  H_{j+2:m, j} = 0",
-          "    for k = j + 1 to m do",
-          "        H_{j+1:m, k} = H_{j+1:m, k} − 2 (vⱼ* H_{j+1:m, k}) vⱼ",
-          "    end for",
-          "    for k = 1 to m do",
-          "        H_{k, j+1:m} = H_{k, j+1:m} − 2 (H_{k, j+1:m} vⱼ) vⱼ*",
-          "    end for",
-          "end for",
-          "for i = 1 to m do",
-          "    w = eᵢ",
-          "    for k = m − 2 downto 1 do",
-          "        w_{k+1:m} = w_{k+1:m} − 2 (vₖ* w_{k+1:m}) vₖ",
-          "    end for",
-          "    Q_{1:m, i} = w",
-          "end for",
-        ],
-      ),
+    const algo = ui.algo(
+      "Algoritme 8 · Gelijkvormige Hessenberg-matrix via Householder-transformaties",
+      [
+        "H = A",
+        "for j = 1 to m − 2 do",
+        "    x = H_{j+1:m, j}",
+        "    vⱼ = x + sign(x₁) ‖x‖₂ e₁",
+        "    vⱼ = vⱼ / ‖vⱼ‖₂",
+        "    H_{j+1, j} = −sign(x₁) ‖x‖₂,  H_{j+2:m, j} = 0",
+        "    for k = j + 1 to m do",
+        "        H_{j+1:m, k} = H_{j+1:m, k} − 2 (vⱼ* H_{j+1:m, k}) vⱼ",
+        "    end for",
+        "    for k = 1 to m do",
+        "        H_{k, j+1:m} = H_{k, j+1:m} − 2 (H_{k, j+1:m} vⱼ) vⱼ*",
+        "    end for",
+        "end for",
+        "for i = 1 to m do",
+        "    w = eᵢ",
+        "    for k = m − 2 downto 1 do",
+        "        w_{k+1:m} = w_{k+1:m} − 2 (vₖ* w_{k+1:m}) vₖ",
+        "    end for",
+        "    Q_{1:m, i} = w",
+        "end for",
+      ],
+    );
+    const demoA = [
+      [1, 2, 3, 4],
+      [3, 1, 2, 1],
+      [4, 2, 1, 3],
+      [2, 3, 1, 2],
+    ];
+    const steps = LA.hessenbergSteps(demoA);
+    const player = add(root, '<figure class="fig-plot arn-play"></figure>');
+    const grid = add(
+      player,
+      '<div class="split hessenberg-player-grid" style="align-items:stretch"></div>',
+    );
+    grid.appendChild(algo);
+    const visual = add(
+      grid,
+      '<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;overflow-x:auto"></div>',
+    );
+    const display = add(visual, '<div></div>');
+    const mats = add(
+      player,
+      '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
+    );
+    ui.stepper(
+      player,
+      steps.length,
+      (i) => {
+        const s = steps[i];
+        let note = "Start met \\(H=A\\) en \\(Q=I\\).";
+        if (s.side === "L") {
+          const vector = (values) =>
+            values.map((v) => Number(v.toFixed(3))).join(",\\, ");
+          const x = vector(s.x);
+          const reflected = vector([
+            s.alpha,
+            ...new Array(s.x.length - 1).fill(0),
+          ]);
+          note = `Ronde ${s.j + 1}: \\(x=[${x}]^\\mathsf{T}\\) wordt met \\(Q_{${s.j + 2},${demoA.length}}^*\\) naar \\([${reflected}]^\\mathsf{T}\\) gespiegeld. Linksvermenigvuldiging maakt de nieuwe nullen.`;
+        } else if (s.side === "R") {
+          note = `Vermenigvuldig nu ook rechts met \\(Q_{${s.j + 2},${demoA.length}}\\). Zo blijft \\(H=Q^*AQ\\); Q bevat het product van de reflectoren tot nu toe.`;
+        }
+        const cls = (r, c) => {
+          if (!s.side) return "";
+          if (s.side === "L") {
+            if (c === s.j && r === s.j + 1) return "chg";
+            if (c === s.j && r > s.j + 1) return "newzero";
+            return r >= s.j + 1 && c > s.j ? "chg" : "";
+          }
+          return c > s.j ? "chg" : "";
+        };
+        algo.highlight(
+          s.side === "L"
+            ? [2, 3, 4, 5, 6, 7, 8, 9]
+            : s.side === "R"
+              ? [2, 10, 11, 12]
+              : 1,
+        );
+        if (window.MathJax && MathJax.typesetClear) {
+          MathJax.typesetClear([display]);
+        }
+        display.innerHTML =
+          `<p class="caption">${note}</p>` +
+          ui.matrix(s.H, { d: 3, label: "H =", cls });
+        ui.typeset(display);
+        mats.innerHTML =
+          ui.matrix(demoA, { d: 2, label: "A =" }) +
+          ui.matrix(s.Q, { d: 3, label: "Q =" });
+      },
+      { label: "Stap", fmt: (i) => i + 1 },
     );
     add(
       root,
@@ -71,7 +138,9 @@ $$H=Q_{2,3}^TAQ_{2,3}=\begin{bmatrix}1&-3.6&0.2\\-5&2.92&0.56\\0&0.56&-0.92\end{
 <h2>Voorbeeld 9.6</h2>
 <p>We bekijken de matrix</p>
 $$A=\begin{bmatrix}3.354814&0.197482&-1.720636&1.209042\\5.141004&1.662580&2.565090&3.838912\\-3.188632&0.355978&1.217444&-2.270835\\3.950505&-0.527946&4.301668&4.765161\end{bmatrix}. \tag{9.14}$$
-<p>De eerste reflectie maakt nullen in de eerste kolom. Het nieuwe subdiagonaalelement is \(-7.225218\), min de lengte van \([5.141004\ \ {-3.188632}\ \ 3.950505]^T\).</p>
+<p>De eerste reflectie werkt op \(x=[5.141004\ \ {-3.188632}\ \ 3.950505]^T\), het stuk van de eerste kolom onder de diagonaal. Volgens regel 6 wordt dat stuk afgebeeld op \(-\operatorname{sign}(x_1)\|x\|_2e_1\). Omdat \(x_1=5.141004>0\), is \(\operatorname{sign}(x_1)=1\). De lengte van \(x\) is</p>
+$$\|x\|_2=\sqrt{5.141004^2+(-3.188632)^2+3.950505^2}\approx7.225218745.$$
+<p>Dus wordt \(x\) afgebeeld op \([-\|x\|_2\ \ 0\ \ 0]^T\), en \(h_{21}=-\|x\|_2\approx-7.225219\). De matrix hierboven vermeldt \(-7.225218\); met de hier afgedrukte invoerwaarden wijkt de laatste decimaal dus af. Het minteken zelf komt door de tekenkeuze in de Householder-reflectie.</p>
 $$Q_{2,4}^*A=\begin{bmatrix}3.354814&0.197482&-1.720636&1.209043\\-7.225218&-0.737223&-3.639878&-6.339118\\0&0.974767&2.817396&0.353571\\0&-1.294586&2.319433&1.513695\end{bmatrix}$$
 <p>Rechts vermenigvuldigen verandert enkel de kolommen 2 tot 4.</p>
 $$Q_{2,4}^*AQ_{2,4}=\begin{bmatrix}3.354814&-1.560930&-1.267230&0.647301\\-7.225218&2.384225&-4.444744&-5.341942\\0&0.356470&2.976824&0.156050\\0&1.117119&1.697575&2.284137\end{bmatrix}$$

@@ -257,6 +257,8 @@ details.proof > div { border-left: 2px solid var(--line); padding: 4px 0 4px 16p
 .cost-ratio { font-size: 17px; margin: 0; }
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
 .split > * { min-width: 0; }
+.hessenberg-player-grid { grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr); }
+@media (max-width: 760px) { .hessenberg-player-grid { grid-template-columns: minmax(0, 1fr); } }
 .scroll-x { overflow-x: auto; max-width: 100%; }
 .caption { font-size: 14px; color: var(--muted); }
 

@@ -130,15 +130,18 @@ const LA = (() => {
   /* Algoritme 8: reductie tot Hessenberg-vorm. Geeft de tussenstappen terug
      (na links en na rechts vermenigvuldigen) voor de stapsgewijze demo. */
   function hessenbergSteps(A0) {
-    const m = A0.length, H = clone(A0), steps = [{ H: clone(H), label: 'A', touched: null }];
+    const m = A0.length, H = clone(A0), Q = eye(m);
+    const steps = [{ H: clone(H), Q: clone(Q), label: 'A', touched: null }];
     for (let j = 0; j < m - 2; j++) {
       const x = []; for (let i = j + 1; i < m; i++) x.push(H[i][j]);
-      const { v } = house(x);
-      houseLeft(H, v, j + 1, 0, m - 1);
+      const { v, alpha } = house(x);
+      houseLeft(H, v, j + 1, j + 1, m - 1);
+      H[j + 1][j] = alpha;
       for (let i = j + 2; i < m; i++) H[i][j] = 0; // exacte nullen (lijn 6)
-      steps.push({ H: clone(H), side: 'L', j, label: `Q_{${j + 2},${m}}^*`, rows: [j + 1, m - 1] });
+      steps.push({ H: clone(H), Q: clone(Q), side: 'L', j, x, v, alpha, label: `Q_{${j + 2},${m}}^*`, rows: [j + 1, m - 1] });
       houseRight(H, v, j + 1, 0, m - 1);
-      steps.push({ H: clone(H), side: 'R', j, label: `Q_{${j + 2},${m}}`, cols: [j + 1, m - 1] });
+      houseRight(Q, v, j + 1, 0, m - 1);
+      steps.push({ H: clone(H), Q: clone(Q), side: 'R', j, x, v, alpha, label: `Q_{${j + 2},${m}}`, cols: [j + 1, m - 1] });
     }
     return steps;
   }
