@@ -11,49 +11,70 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
 <p>In de vorige les vermenigvuldigde je herhaald met \(p(A)\) en maakte je daarna de kolommen opnieuw orthonormaal. Zo ging het blok linksonder naar nul, en kon je rechtsonder een klein blok afsplitsen. Het QR-algoritme doet hetzelfde, maar zonder \(p(A)\) ooit uit te rekenen. Deze les toont hoe één zo'n stap werkt.</p>
-<p>Ter herinnering. Je kiest \(\ell\) verschuivingen \(\rho_1,\dots,\rho_\ell\), dicht bij de eigenwaarden die je wil afsplitsen. Het getal \(\ell\) is dus het aantal verschuivingen, meestal \(1\) of \(2\). Daarmee is</p>
+<p>Ter herinnering. Je kiest \(\ell\) verschuivingen \(\rho_1,\dots,\rho_\ell\), dicht bij de eigenwaarden die je wil afsplitsen. Het getal \(\ell\) is het aantal verschuivingen, meestal \(1\) of \(2\). Daarmee is</p>
 $$p(A)=(A-\rho_1I)(A-\rho_2I)\cdots(A-\rho_\ell I).$$
-<p>Met \(\ell=1\) is dat gewoon \(A-\rho_1I\). Met \(\ell=2\) is het een product van twee factoren.</p>
-<p>Eén stap vervangt \(A\) door een nieuwe matrix \(Q^*AQ\). Je kiest \(Q\) zo dat drie eisen gelden. Bij elke eis staat waarom je ze nodig hebt.</p>
+<p>Je vertrekt van een Hessenberg-matrix \(A\). Eén stap vervangt \(A\) door \(Q^*AQ\), met een \(Q\) die aan drie eisen voldoet.</p>
 <ol>
-<li><b>\(Q\) is unitair.</b> Dan is \(Q^*=Q^{-1}\), en heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\). Je verliest dus geen informatie.</li>
-<li><b>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\).</b> In de iteratie van de vorige les is dat precies de eerste kolom na één stap. Met deze eis doet een stap van het QR-algoritme dus hetzelfde als een stap van die iteratie, en daar komt de convergentie vandaan. Dat deze ene kolom volstaat, bewijst de volgende les.</li>
+<li><b>\(Q\) is unitair.</b> Dan is \(Q^*=Q^{-1}\), en heeft \(Q^*AQ\) dezelfde eigenwaarden als \(A\).</li>
+<li><b>De eerste kolom van \(Q\) wijst in de richting van \(p(A)e_1\).</b> In de iteratie van de vorige les is dat precies de eerste kolom na één stap. Zo doet een QR-stap hetzelfde als een stap van die iteratie, en daar komt de convergentie vandaan. Dat deze ene kolom volstaat, bewijst de volgende les.</li>
 <li><b>\(Q^*AQ\) is weer een Hessenberg-matrix.</b> Dan is ook de volgende stap goedkoop, en zie je aan één element net onder de diagonaal of je kan afsplitsen.</li>
 </ol>
-<h3>Een klein voorbeeld bij eis 2</h3>
-<p>Neem de Hessenberg-matrix uit de vorige les, met eigenwaarden \(1\), \(2\) en \(5\), en \(\rho=1.9\).</p>
-$$A=\begin{bmatrix}4&1&1\\2&2&1\\0&1&2\end{bmatrix},\qquad p(A)e_1=(A-1.9I)e_1=\begin{bmatrix}2.1\\2\\0\end{bmatrix}.$$
-<p>De lengte is \(\sqrt{2.1^2+2^2}=2.9\). Eis 2 legt dus de eerste kolom van \(Q\) vast.</p>
-$$q_1=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.724\\0.690\\0\end{bmatrix}.$$
-<p>Vergelijk met de iteratie (9.15) uit de vorige les. Daar is \(P_1=p(A)Q_0=A-1.9I\). De QR-factorisatie daarvan normaliseert eerst de eerste kolom \([2.1\ \ 2\ \ 0]^T\). Dat geeft dezelfde \(q_1\). De andere kolommen van \(Q\) legt eis 2 niet vast. Die volgen uit de reflecties in de stappen hieronder. Na de hele stap is, afgerond,</p>
-$$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
-<p>De eerste kolom van \(Q\) is inderdaad \(q_1\). Het element onder de diagonaal in de laatste rij is \(-0.070\). In de tabel van de vorige les stond na één stap van de iteratie ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na. De volgende les bewijst dat dit altijd zo is.</p>
-<h3>Waarom niet gewoon p(A) uitrekenen?</h3>
-<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Omdat \(p(A)\) een product van \(\ell\) factoren is, kost dat \(\ell-1\) matrixproducten, en daarna nog een QR-factorisatie. Elk daarvan kost van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier gebruikt enkel de eerste kolom van \(p(A)\). Omdat \(A\) een Hessenberg-matrix is, heeft die kolom maar \(\ell+1\) elementen verschillend van nul. Waarom dat zo is, en een voorbeeld, staat in stap 1 hieronder. Daardoor werkt elke reflectie maar op \(\ell+1\) rijen en kolommen, en kost één stap van orde \(m^2\) bewerkingen. De drie stappen hieronder tonen hoe dat gaat.</p>
-<h3>Stap 1. De eerste kolom van p(A)</h3>
-<p>Je hebt enkel de eerste kolom van \(p(A)\) nodig, dus de vector \(p(A)e_1\). Het getal \(\gamma\) is een willekeurige schaalfactor, verschillend van nul. Enkel de richting van \(x=\gamma\,p(A)e_1\) telt.</p>
-<p><b>Hoe reken je \(x\) uit?</b> Je rekent \(p(A)\) zelf nooit uit. Je vermenigvuldigt \(e_1\) met één factor per keer.</p>
-$$v_0=e_1,\qquad v_i=(A-\rho_iI)\,v_{i-1}\quad(i=1,\dots,\ell),\qquad x=v_\ell .$$
-<p>Dat zijn \(\ell\) producten van een matrix met een vector. Elk kost hoogstens van orde \(m^2\) bewerkingen, veel minder dan een product van twee matrices.</p>
-<p><b>Waarom heeft \(x\) zoveel nullen?</b> \(A-\rho_iI\) is ook een Hessenberg-matrix, want enkel de diagonaal verandert. In een Hessenberg-matrix heeft kolom \(j\) enkel elementen in de rijen \(1\) tot \(j+1\). Het product met een vector is een combinatie van kolommen.</p>
-$$(A-\rho_iI)\,v=v_1\cdot(\text{kolom }1)+v_2\cdot(\text{kolom }2)+\cdots$$
-<p>Staan de elementen van \(v\) die niet nul zijn enkel op de plaatsen \(1\) tot \(j\), dan gebruik je enkel de kolommen \(1\) tot \(j\). Die reiken tot rij \(j+1\). Elk product schuift de laatste plaats die niet nul is dus hoogstens één plaats naar beneden. De vector \(e_1\) begint met één element. Na \(\ell\) producten heeft \(x\) dus hoogstens \(\ell+1\) elementen die niet nul zijn, allemaal bovenaan.</p>
-<p><b>Een voorbeeld.</b> Neem de \(5\times5\) Hessenberg-matrix uit de vorige les, met \(\rho_1=1.9\) en \(\rho_2=4.2\), dus \(\ell=2\).</p>
-$$A=\begin{bmatrix}4&5&3&4&1\\2&4&-2&-1&2\\0&1&5&5&5\\0&0&2&5&4\\0&0&0&2&6\end{bmatrix}.$$
-<p>Het eerste product neemt de eerste kolom van \(A-1.9I\). Die heeft twee elementen.</p>
-$$v_1=(A-1.9I)e_1=[2.1\ \ 2\ \ 0\ \ 0\ \ 0]^T .$$
-<p>Het tweede product gebruikt daardoor enkel kolom 1 en 2 van \(A-4.2I\), en die reiken tot rij 3.</p>
-$$x=v_2=(A-4.2I)\,v_1=2.1\begin{bmatrix}-0.2\\2\\0\\0\\0\end{bmatrix}+2\begin{bmatrix}5\\-0.2\\1\\0\\0\end{bmatrix}=\begin{bmatrix}9.58\\3.8\\2\\0\\0\end{bmatrix}.$$
-<p>Zo heeft \(x\) precies \(\ell+1=3\) elementen die niet nul zijn. Hoe groot \(m\) ook is, de rest blijft nul.</p>
-<h3>Stap 2. De eerste reflectie</h3>
-<p>Kies een Householder-reflectie \(Q_1\) waarvan de eerste kolom in de richting van \(x\) wijst. Omdat \(x\) maar \(\ell+1\) elementen heeft die niet nul zijn, allemaal bovenaan, werkt \(Q_1\) enkel op de eerste \(\ell+1\) rijen en kolommen. Voor \(m=5\) en \(\ell=1\) heeft \(Q_1^*AQ_1\) dit patroon.</p>
+<p>Je zou \(p(A)\) volledig kunnen uitrekenen en daarvan een QR-factorisatie maken. Dat kost \(\ell-1\) matrixproducten en een QR-factorisatie, elk van orde \(m^3\) bewerkingen. Dat is te duur. De impliciete manier heeft enkel de eerste kolom van \(p(A)\) nodig, en een reeks kleine reflecties. Zo kost een stap maar van orde \(m^2\) bewerkingen. Ze bestaat uit drie delen.</p>
+<ul>
+<li><b>Stap 1</b> berekent de vector \(x\), de richting die eis 2 vraagt.</li>
+<li><b>Stap 2</b> kiest een eerste reflectie met \(x\) als eerste kolom. Dan gelden eis 1 en 2, maar eis 3 niet meer.</li>
+<li><b>Stap 3</b> herstelt eis 3 met nog meer reflecties, zonder eis 2 te breken.</li>
+</ul>
+
+<h2>Stap 1. De vector x</h2>
+<p>Je berekent</p>
+$$x=\gamma\,p(A)e_1 ,$$
+<p>met \(\gamma\gt0\) een schaalfactor zodat \(\|x\|_2=1\). Enkel de richting telt. Je rekent \(p(A)\) daarbij nooit uit. Je vermenigvuldigt \(e_1\) met één factor per keer.</p>
+$$v_0=e_1,\qquad v_i=(A-\rho_iI)\,v_{i-1}\quad(i=1,\dots,\ell),\qquad x=\gamma\,v_\ell .$$
+<p>Dat zijn \(\ell\) producten van een matrix met een vector. Die zijn goedkoop.</p>
+<p><b>Waarom \(x\) maar \(\ell+1\) elementen heeft die niet nul zijn.</b> \(A-\rho_iI\) is ook een Hessenberg-matrix, want enkel de diagonaal verandert. In een Hessenberg-matrix reikt kolom \(j\) maar tot rij \(j+1\). Een matrix maal een vector is een combinatie van kolommen. Staan de elementen van \(v\) die niet nul zijn op de plaatsen \(1\) tot \(j\), dan reikt het product dus tot rij \(j+1\). Elke factor voegt hoogstens één element toe. Je start met \(e_1\), dus na \(\ell\) factoren zijn er hoogstens \(\ell+1\), allemaal bovenaan. Noem die eerste \(\ell+1\) elementen samen \(\tilde x\in\mathbb C^{\ell+1}\).</p>
+<p><b>Voorbeeld.</b> Neem \(\ell=2\), met \(\rho_1=1\) en \(\rho_2=2\), en de Hessenberg-matrix</p>
+$$A=\begin{bmatrix}1&2&0&0&0\\3&4&5&0&0\\0&6&7&8&0\\0&0&9&10&11\\0&0&0&12&13\end{bmatrix}.$$
+<p>De eerste factor neemt de eerste kolom van \(A-I\). Daarin wordt enkel het diagonaalelement \(1\) een \(0\).</p>
+$$v_1=(A-I)e_1=\begin{bmatrix}0\\3\\0\\0\\0\end{bmatrix}.$$
+<p>Alleen het tweede element is niet nul. De tweede factor neemt dus \(3\) keer kolom 2 van \(A-2I\), en die reikt tot rij 3.</p>
+$$v_2=(A-2I)\,v_1=3\begin{bmatrix}2\\2\\6\\0\\0\end{bmatrix}=\begin{bmatrix}6\\6\\18\\0\\0\end{bmatrix}.$$
+<p>De lengte is \(6\sqrt{11}\). Dus is</p>
+$$x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\\0\\0\end{bmatrix},\qquad \tilde x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\end{bmatrix}.$$
+<p>Er zijn \(m=5\) rijen, maar enkel \(\ell+1=3\) elementen zijn niet nul.</p>
+
+<h2>Stap 2. De eerste reflectie</h2>
+<p>Kies een Householder-reflectie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) met \(Q_{1,\ell+1}^*\tilde x=e_1\). Haar eerste kolom is dan \(\tilde x\). Vul aan met de eenheidsmatrix.</p>
+$$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}$$
+<p>De eerste kolom van \(Q_1\) is nu precies \(x\). Bereken \(Q_1^*AQ_1\). Daarbij mengt \(Q_1^*\) de eerste \(\ell+1\) rijen, en \(Q_1\) de eerste \(\ell+1\) kolommen. Kolom 1 wordt zo gemengd met kolommen die verder naar beneden reiken. Daardoor verschijnen er elementen onder de subdiagonaal. Voor \(m=5\) en \(\ell=1\) ziet dat er zo uit.</p>
 $$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\\color{red}{+}&\times&\times&\times&\times\\0&0&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
-<p>Eis 1 en eis 2 zijn voldaan. Eis 3 niet, want het rode element staat onder de subdiagonaal. Dat element heet de <b>uitstulping</b>, of <b>bulge</b>.</p>
-<h3>Stap 3. De uitstulping wegduwen</h3>
-<p>Een tweede reflectie \(Q_{2,3}\) werkt op rij en kolom 2 en 3. Ze maakt de uitstulping in kolom 1 nul. Maar in kolom 2 verschijnt een nieuwe.</p>
+<p>Het rode element heet de <b>uitstulping</b>, of <b>bulge</b>. Eis 1 en 2 gelden nu, maar eis 3 niet. Bij \(\ell=2\) is de uitstulping groter. Dan zijn de eerste \(\ell+2\) rijen en kolommen in het algemeen helemaal gevuld.</p>
+
+<h2>Stap 3. De uitstulping wegduwen</h2>
+<p>Een tweede reflectie \(Q_{2,3}\) werkt op rij en kolom 2 en 3. Ze maakt de uitstulping in kolom 1 nul. Maar ze mengt ook kolom 2 en 3, en daardoor verschijnt er een nieuwe uitstulping in kolom 2.</p>
 $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\0&\times&\times&\times&\times\\0&\color{red}{+}&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
-<p>Zo duw je de uitstulping kolom per kolom naar rechtsonder, tot ze uit de matrix valt. Dan is eis 3 voldaan. Geen van deze reflecties raakt rij of kolom 1. Dus blijft de eerste kolom van \(Q=Q_1Q_{2,3}Q_{3,4}\cdots\) gelijk aan die van \(Q_1\), en blijft eis 2 voldaan.</p>
-<p>In de speler hieronder zie je dat gebeuren voor een Hessenberg-matrix van \(6\times6\). De stippellijn is de grens onder de subdiagonaal. Wat eronder staat, moet nul zijn. De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt, en een groene rand toont het element dat die reflectie nul maakt. Onder de speler zie je na elke stap welke van de drie eisen al voldaan zijn, en of de eerste kolom van \(Q\) langs \(x\) wijst. Onderaan kan je meerdere QR-stappen na elkaar zetten. Dan zie je het element onderaan naar nul gaan, en splits je een eigenwaarde af. Met \(\ell=2\) is de uitstulping groter dan met \(\ell=1\).</p></div>`,
+<p>De uitstulping is één plaats opgeschoven langs de diagonaal. Zo duw je ze kolom per kolom naar rechtsonder, tot ze uit de matrix valt. In het algemeen is dat de reeks</p>
+$$Q_2=Q_{2,\ell+2}\,Q_{3,\ell+3}\cdots Q_{m-1,m} ,$$
+<p>waarbij je elke tweede index leest als het minimum van die index en \(m\). \(Q_{j,j+\ell}\) werkt op rij en kolom \(j\) tot \(j+\ell\), en maakt kolom \(j-1\) weer Hessenberg. Na de laatste reflectie geldt eis 3.</p>
+<p><b>Eis 2 blijft gelden.</b> Geen enkele reflectie van \(Q_2\) raakt rij of kolom 1 aan. Dus is \(Q_2e_1=e_1\). Voor de totale transformatie \(Q=Q_1Q_2\) volgt</p>
+$$Qe_1=Q_1(Q_2e_1)=Q_1e_1=x=\gamma\,p(A)e_1 .$$
+
+<h2>Samengevat</h2>
+<p>Met de notatie van de cursus heet de matrix na \(k-1\) stappen \(A^{(k-1)}\), en de verschuivingen van stap \(k\) heten \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), met veelterm \(p^{(k)}\). Eén stap geeft</p>
+$$A^{(k)}={Q^{(k)}}^*A^{(k-1)}Q^{(k)},\qquad Q^{(k)}=Q_1Q_2 . \tag{9.18}$$
+<p>\(A^{(k)}\) heeft dezelfde eigenwaarden als \(A^{(k-1)}\). Ze is weer een Hessenberg-matrix. En de eerste kolom van \(Q^{(k)}\) is \(\gamma\,p^{(k)}(A^{(k-1)})e_1\).</p>
+
+<h2>Eén stap op een 3×3-matrix</h2>
+<p>Neem de Hessenberg-matrix uit de vorige les, met eigenwaarden \(1\), \(2\) en \(5\), en \(\ell=1\) met \(\rho=1.9\).</p>
+$$A=\begin{bmatrix}4&1&1\\2&2&1\\0&1&2\end{bmatrix},\qquad p(A)e_1=(A-1.9I)e_1=\begin{bmatrix}2.1\\2\\0\end{bmatrix}.$$
+<p>De lengte is \(\sqrt{2.1^2+2^2}=2.9\), dus</p>
+$$x=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.724\\0.690\\0\end{bmatrix}.$$
+<p>Na stap 2 en 3 is, afgerond,</p>
+$$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
+<p>De eerste kolom van \(Q\) is \(x\), en \(Q^*AQ\) is Hessenberg. Vergelijk met de iteratie (9.15) uit de vorige les. Daar is \(P_1=A-1.9I\), en de QR-factorisatie daarvan normaliseert eerst dezelfde kolom \([2.1\ \ 2\ \ 0]^T\). In de tabel van die les stond na één stap ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na.</p>
+
+<h2>De speler</h2>
+<p>In de speler hieronder zie je één stap op een Hessenberg-matrix van \(6\times6\). De stippellijn is de grens onder de subdiagonaal. Wat eronder staat, moet nul zijn. De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt, en een groene rand toont het element dat die reflectie nul maakt. Onder de speler zie je na elke stap welke eisen al gelden, en of de eerste kolom van \(Q\) langs \(x\) wijst. Onderaan kan je meerdere QR-stappen na elkaar zetten. Dan zie je het element onderaan naar nul gaan, en splits je een eigenwaarde af.</p></div>`,
     );
     /* speler: bulge chasing op een 6×6 Hessenberg-matrix, met controle van de drie eisen
        en de mogelijkheid om meerdere QR-stappen na elkaar te zetten */
@@ -270,43 +291,7 @@ $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\time
     }
     add(
       root,
-      tex`<div class="prose"><h2>De eerste reflectie</h2>
-<p>Gegeven een Hessenberg-matrix \(A^{(k-1)}\), berekenen we een nieuwe Hessenberg-matrix \(A^{(k)}\). We veronderstellen dat \(m\gt\ell\). Kies \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), en definieer \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Bereken eerst</p>
-$$x=\gamma\,\big(A^{(k-1)}-\rho_1^{(k)}I\big)\big(A^{(k-1)}-\rho_2^{(k)}I\big)\cdots\big(A^{(k-1)}-\rho_\ell^{(k)}I\big)\,e_1 ,$$
-<p>met \(e_1\) de eerste eenheidsvector en \(\gamma\gt0\) een schaalfactor zodat \(\|x\|_2=1\). Door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Die vormen een vector \(\tilde x\in\mathbb C^{\ell+1}\).</p>
-<h3>Voorbeeld met \(\ell=2\)</h3>
-<p>Neem de Hessenberg-matrix</p>
-$$A=\begin{bmatrix}1&2&0&0&0\\3&4&5&0&0\\0&6&7&8&0\\0&0&9&10&11\\0&0&0&12&13\end{bmatrix},\qquad \rho_1=1,\quad \rho_2=2.$$
-<p>Eén vermenigvuldiging met \(A\) breidt de vector hoogstens één positie verder naar beneden uit.</p>
-$$Ae_1=\begin{bmatrix}1\\3\\0\\0\\0\end{bmatrix},\qquad
-A^2e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}.$$
-<p>Voor deze verschuivingen is \(p(A)=(A-I)(A-2I)=A^2-3A+2I\). Dus</p>
-$$p(A)e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}
--3\begin{bmatrix}1\\3\\0\\0\\0\end{bmatrix}
-+2\begin{bmatrix}1\\0\\0\\0\\0\end{bmatrix}
-=\begin{bmatrix}6\\6\\18\\0\\0\end{bmatrix}.$$
-<p>De norm is \(6\sqrt{11}\), dus \(\gamma=1/(6\sqrt{11})\) en</p>
-$$x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\\0\\0\end{bmatrix},\qquad
-\tilde x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\end{bmatrix}.$$
-<p>Er zijn \(m=5\) rijen, maar enkel \(\ell+1=3\) elementen kunnen verschillend van nul zijn. De laatste twee blijven nul. De eerste drie vormen precies de vector waarop de Householder-reflectie werkt.</p>
-<p>In het algemene geval bepaal je nu een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) zodat \(Q_{1,\ell+1}^*\tilde x=e_1\), en stel je</p>
-$$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}.$$
-<p>Bereken dan de matrix \(Q_1^*A^{(k-1)}Q_1\), die gelijkvormig is met \(A^{(k-1)}\). De matrix \(Q_1^*\) combineert de eerste \(\ell+1\) rijen, en \(Q_1\) de eerste \(\ell+1\) kolommen. Voor \(m\gt\ell+1\) zijn daardoor in het algemeen alle elementen van het blok met de eerste \(\ell+2\) rijen en kolommen verschillend van nul. Dat verstoort de Hessenberg-structuur.</p>
-<h2>De uitstulping wegwerken</h2>
-<p>Een tweede unitaire transformatie \(Q_2\) herstelt de Hessenberg-structuur, zodat</p>
-$$A^{(k)}=Q_2^*Q_1^*A^{(k-1)}Q_1Q_2 .$$
-<p>Je kan \(Q_2\) kiezen als een reeks Householder-transformaties.</p>
-$$Q_2=Q_{2,\ell+2}\,Q_{3,\ell+3}\,Q_{4,\ell+4}\cdots Q_{m-1,m}$$
-<p>Daarbij lees je elke tweede index als het minimum van die index en \(m\). De transformatie \(Q_{2,\ell+2}\) maakt nullen in de eerste kolom, \(Q_{3,\ell+3}\) in de tweede kolom, enzovoort. Omdat \(Q_2\) de eerste rij niet aanraakt, is \(Q_2e_1=e_1\).</p>
-<h2>De eerste kolom van \(Q^{(k)}\)</h2>
-<p>Stel \(Q^{(k)}=Q_1Q_2\). Dan is</p>
-$$\begin{aligned}Q^{(k)}e_1=Q_1(Q_2e_1)=Q_1e_1&=\begin{bmatrix}Q_{1,\ell+1}e_1\\0\\\vdots\\0\end{bmatrix}=\begin{bmatrix}\tilde x\\0\\\vdots\\0\end{bmatrix}\\&=x=\gamma\,p^{(k)}(A^{(k-1)})\,e_1 .\end{aligned}$$
-<p>De eerste kolom van \(Q^{(k)}\) is dus, op de schaalfactor na, gelijk aan \(p^{(k)}(A^{(k-1)})e_1\).</p>
-<h2>Samengevat</h2>
-<p>We hebben de Hessenberg-matrix \(A^{(k-1)}\) omgevormd tot</p>
-$$A^{(k)}={Q^{(k)}}^*A^{(k-1)}Q^{(k)} . \tag{9.18}$$
-<p>Die matrix is gelijkvormig met \(A^{(k-1)}\) en heeft dus dezelfde eigenwaarden. Ze is ook een Hessenberg-matrix. En de eerste kolom van \(Q^{(k)}\) is gelijk aan \(p^{(k)}(A^{(k-1)})e_1\).</p>
-<h2>Voorbeeld 9.7</h2>
+      tex`<div class="prose"><h2>Voorbeeld 9.7</h2>
 <p>We zetten één stap met \(\ell=1\) op de Hessenberg-matrix \(H\) uit Voorbeeld 9.6. Om het patroon goed te zien, ronden we hier af op twee cijfers. De cursus geeft zes cijfers.</p>
 $$A^{(0)}=H\approx\begin{bmatrix}3.35&-1.56&-0.23&1.40\\-7.23&2.38&6.44&2.61\\0&-1.17&2.88&1.73\\0&0&0.19&2.38\end{bmatrix}$$
 <p>Als verschuiving nemen we het element rechtsonder, \(\rho=H_{44}=2.375984\).</p>
