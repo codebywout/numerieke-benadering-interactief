@@ -46,7 +46,7 @@ $$v_1=(A-1.9I)e_1=[2.1\ \ 2\ \ 0\ \ 0\ \ 0]^T .$$
 $$x=v_2=(A-4.2I)\,v_1=2.1\begin{bmatrix}-0.2\\2\\0\\0\\0\end{bmatrix}+2\begin{bmatrix}5\\-0.2\\1\\0\\0\end{bmatrix}=\begin{bmatrix}9.58\\3.8\\2\\0\\0\end{bmatrix}.$$
 <p>Zo heeft \(x\) precies \(\ell+1=3\) elementen die niet nul zijn. Hoe groot \(m\) ook is, de rest blijft nul.</p>
 <h3>Stap 2. De eerste reflectie</h3>
-<p>Kies een Householder-reflectie \(Q_1\) waarvan de eerste kolom in de richting van \(x\) wijst. Omdat \(x\) maar \(\ell+1\) elementen heeft, werkt \(Q_1\) enkel op de eerste \(\ell+1\) rijen en kolommen. Voor \(m=5\) en \(\ell=1\) heeft \(Q_1^*AQ_1\) dit patroon.</p>
+<p>Kies een Householder-reflectie \(Q_1\) waarvan de eerste kolom in de richting van \(x\) wijst. Omdat \(x\) maar \(\ell+1\) elementen heeft die niet nul zijn, allemaal bovenaan, werkt \(Q_1\) enkel op de eerste \(\ell+1\) rijen en kolommen. Voor \(m=5\) en \(\ell=1\) heeft \(Q_1^*AQ_1\) dit patroon.</p>
 $$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\\color{red}{+}&\times&\times&\times&\times\\0&0&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
 <p>Eis 1 en eis 2 zijn voldaan. Eis 3 niet, want het rode element staat onder de subdiagonaal. Dat element heet de <b>uitstulping</b>, of <b>bulge</b>.</p>
 <h3>Stap 3. De uitstulping wegduwen</h3>
