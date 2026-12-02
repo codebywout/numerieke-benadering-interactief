@@ -12,7 +12,23 @@ lessons.push({
       tex`<div class="prose"><h2>De eerste reflectie</h2>
 <p>Gegeven een Hessenberg-matrix \(A^{(k-1)}\), berekenen we een nieuwe Hessenberg-matrix \(A^{(k)}\). We veronderstellen dat \(m\gt\ell\). Kies \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), en definieer \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Bereken eerst</p>
 $$x=\gamma\,\big(A^{(k-1)}-\rho_1^{(k)}I\big)\big(A^{(k-1)}-\rho_2^{(k)}I\big)\cdots\big(A^{(k-1)}-\rho_\ell^{(k)}I\big)\,e_1 ,$$
-<p>met \(e_1\) de eerste eenheidsvector en \(\gamma\gt0\) een schaalfactor zodat \(\|x\|_2=1\). Door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Die vormen een vector \(\tilde x\in\mathbb C^{\ell+1}\). Bepaal een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) zodat \(Q_{1,\ell+1}^*\tilde x=e_1\), en stel</p>
+<p>met \(e_1\) de eerste eenheidsvector en \(\gamma\gt0\) een schaalfactor zodat \(\|x\|_2=1\). Door de Hessenberg-structuur zijn enkel de eerste \(\ell+1\) elementen van \(x\) verschillend van nul. Die vormen een vector \(\tilde x\in\mathbb C^{\ell+1}\).</p>
+<h3>Voorbeeld met \(\ell=2\)</h3>
+<p>Neem de Hessenberg-matrix</p>
+$$A=\begin{bmatrix}1&2&0&0&0\\3&4&5&0&0\\0&6&7&8&0\\0&0&9&10&11\\0&0&0&12&13\end{bmatrix},\qquad \rho_1=1,\quad \rho_2=2.$$
+<p>Eén vermenigvuldiging met \(A\) kan de vector hoogstens één positie verder naar beneden uitbreiden:</p>
+$$Ae_1=\begin{bmatrix}1\\3\\0\\0\\0\end{bmatrix},\qquad
+A^2e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}.$$
+<p>Voor deze verschuivingen is \(p(A)=(A-I)(A-2I)=A^2-3A+2I\). Dus</p>
+$$p(A)e_1=\begin{bmatrix}7\\15\\18\\0\\0\end{bmatrix}
+-3\begin{bmatrix}1\\3\\0\\0\\0\end{bmatrix}
++2\begin{bmatrix}1\\0\\0\\0\\0\end{bmatrix}
+=\begin{bmatrix}6\\6\\18\\0\\0\end{bmatrix}.$$
+<p>De norm is \(6\sqrt{11}\), dus \(\gamma=1/(6\sqrt{11})\) en</p>
+$$x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\\0\\0\end{bmatrix},\qquad
+\tilde x=\frac{1}{\sqrt{11}}\begin{bmatrix}1\\1\\3\end{bmatrix}.$$
+<p>Er zijn \(m=5\) rijen en \(\ell+1=3\) mogelijk niet-nulle componenten: de laatste twee blijven nul. De eerste drie vormen precies de vector waarop de Householder-reflectie werkt.</p>
+<p>In het algemene geval bepaal je nu een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) zodat \(Q_{1,\ell+1}^*\tilde x=e_1\), en stel je</p>
 $$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}.$$
 <p>Bereken dan de matrix \(Q_1^*A^{(k-1)}Q_1\), die gelijkvormig is met \(A^{(k-1)}\). De matrix \(Q_1^*\) combineert de eerste \(\ell+1\) rijen, en \(Q_1\) de eerste \(\ell+1\) kolommen. Voor \(m\gt\ell+1\) zijn daardoor in het algemeen alle elementen van het blok met de eerste \(\ell+2\) rijen en kolommen verschillend van nul. Dat verstoort de Hessenberg-structuur.</p>
 <h2>De uitstulping wegwerken</h2>
