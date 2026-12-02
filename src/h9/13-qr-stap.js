@@ -307,18 +307,49 @@ $$\begin{aligned}Q^{(k)}e_1=Q_1(Q_2e_1)=Q_1e_1&=\begin{bmatrix}Q_{1,\ell+1}e_1\\
 $$A^{(k)}={Q^{(k)}}^*A^{(k-1)}Q^{(k)} . \tag{9.18}$$
 <p>Die matrix is gelijkvormig met \(A^{(k-1)}\) en heeft dus dezelfde eigenwaarden. Ze is ook een Hessenberg-matrix. En de eerste kolom van \(Q^{(k)}\) is gelijk aan \(p^{(k)}(A^{(k-1)})e_1\).</p>
 <h2>Voorbeeld 9.7</h2>
-<p>We gaan verder met Voorbeeld 9.6. Stel \(A^{(0)}=H\), en kies \(\ell=1\) met als verschuiving het element rechtsonder, \(H_{44}\).</p>
-$$p^{(1)}(z)=z-H_{44}=z-2.375984$$
-<p>Dan is \(x\) de genormaliseerde eerste kolom van \(H-2.375984\,I\). Na de eerste reflectie zie je een element verschijnen op positie \((3,1)\), onder de subdiagonaal.</p>
-$$x=\begin{bmatrix}0.134248\\-0.990948\\0\\0\end{bmatrix},$$
-$$Q_1^TA^{(0)}Q_1=\begin{bmatrix}3.570562&-7.195990&-6.413080&-2.398342\\-1.531702&2.168478&-0.635257&-1.741772\\1.162000&0.157421&2.884976&1.726883\\0&0&0.185358&2.375984\end{bmatrix}$$
-<p>De Hessenberg-structuur is verloren. Noem deze matrix \(B\). Een Householder-transformatie maakt opnieuw een nul in de eerste kolom.</p>
-$$Q_{2,3}^TBQ_{2,3}=\begin{bmatrix}3.570562&1.856928&-9.458419&-2.398342\\1.922591&2.660293&0.805711&2.431362\\0&0.013032&2.393162&0.323070\\0&0.112029&0.147672&2.375984\end{bmatrix}$$
-<p>Daardoor ben je wel een nul in de tweede kolom kwijt, op positie \((4,2)\). De uitstulping, of <b>bulge</b>, is dus een plaats opgeschoven langs de diagonaal. Een tweede Householder-transformatie werkt ze weg. Met \(Q_2=Q_{2,3}Q_{3,4}\) is dan \(A^{(1)}=Q_2^TQ_1^TA^{(0)}Q_1Q_2\).</p>
-$$A^{(1)}=\begin{bmatrix}3.570562&1.856928&3.475144&9.117955\\1.922590&2.660293&-2.508172&-0.519385\\0&-0.112785&2.430241&0.143359\\0&0&0.318757&2.338905\end{bmatrix}$$
-<p>De totale transformatie is</p>
-$$Q^{(1)}=Q_1Q_2=\begin{bmatrix}0.134248&0.789475&0.069202&0.594910\\-0.990948&0.106953&0.009375&0.080595\\0&0.604393&-0.092052&-0.791351\\0&0&-0.993302&0.115544\end{bmatrix},$$
-<p>en haar eerste kolom is inderdaad \(x\).</p></div>`,
+<p>We zetten één volledige stap op een concrete matrix, met \(\ell=1\). Elke reflectie werkt hier op maar twee rijen en kolommen. Je kan ze dus als een \(2\times2\)-matrix opschrijven.</p>
+<p><b>Gegeven.</b> We vertrekken van de Hessenberg-matrix \(H\) uit Voorbeeld 9.6, en stellen \(A^{(0)}=H\).</p>
+$$A^{(0)}=\begin{bmatrix}3.354814&-1.560930&-0.231434&1.404033\\-7.225218&2.384225&6.440310&2.610461\\0&-1.172615&2.884976&1.726883\\0&0&0.185358&2.375984\end{bmatrix}$$
+<p>Ter controle, de eigenwaarden van deze matrix zijn \(1\), \(2\), \(3\) en \(5\). Een stap mag die niet veranderen.</p>
+<h3>De verschuiving kiezen</h3>
+<p>Met \(\ell=1\) heb je één verschuiving nodig. Een goede gok is het element rechtsonder, \(H_{44}=2.375984\). Het element links ervan, \(0.185358\), is al vrij klein. Dan ligt \(H_{44}\) dicht bij een eigenwaarde. Zo krijg je</p>
+$$p^{(1)}(z)=z-H_{44}=z-2.375984 .$$
+<h3>Stap 1. De vector x</h3>
+<p>Met \(\ell=1\) is \(p(A^{(0)})e_1\) gewoon de eerste kolom van \(A^{(0)}-2.375984\,I\). Je trekt dus enkel \(2.375984\) af van het eerste diagonaalelement.</p>
+$$p\big(A^{(0)}\big)e_1=\begin{bmatrix}3.354814-2.375984\\-7.225218\\0\\0\end{bmatrix}=\begin{bmatrix}0.978830\\-7.225218\\0\\0\end{bmatrix}.$$
+<p>De lengte is \(\sqrt{0.978830^2+7.225218^2}=7.291220\). Deel daardoor, dan is</p>
+$$x=\begin{bmatrix}0.134248\\-0.990948\\0\\0\end{bmatrix}.$$
+<p>Zoals verwacht zijn enkel de eerste \(\ell+1=2\) elementen niet nul.</p>
+<h3>Stap 2. De eerste reflectie</h3>
+<p>We zoeken een reflectie waarvan de eerste kolom gelijk is aan \(x\). Op de eerste twee rijen en kolommen is dat de \(2\times2\)-reflectie</p>
+$$\begin{bmatrix}c&s\\s&-c\end{bmatrix}=\begin{bmatrix}0.134248&-0.990948\\-0.990948&-0.134248\end{bmatrix}$$
+$$c=0.134248,\qquad s=-0.990948 .$$
+<p>Een matrix van deze vorm is symmetrisch en orthogonaal, voor elke \(c\) en \(s\) met \(c^2+s^2=1\). Op de andere plaatsen staat in \(Q_1\) de eenheidsmatrix. \(Q_1^T\) mengt dus rij 1 en 2, en \(Q_1\) mengt kolom 1 en 2. Dat geeft</p>
+$$Q_1^TA^{(0)}Q_1=\begin{bmatrix}3.570562&-7.195990&-6.413080&-2.398342\\-1.531702&2.168478&-0.635257&-1.741772\\\color{red}{1.162000}&0.157421&2.884976&1.726883\\0&0&0.185358&2.375984\end{bmatrix}.$$
+<p>Rij 3 en 4 komen van \(A^{(0)}\), op de eerste twee kolommen na. Want \(Q_1^T\) raakt die rijen niet aan. Maar kolom 1 van \(Q_1\) mengt kolom 2 van \(A^{(0)}\) mee, en die heeft in rij 3 het getal \(-1.172615\). Zo verschijnt op plaats \((3,1)\) het rode getal \(1.162000\), onder de subdiagonaal. Dat is de uitstulping. Noem deze matrix \(B\).</p>
+<h3>Stap 3a. De uitstulping uit kolom 1 halen</h3>
+<p>Kijk naar kolom 1 van \(B\), onder de diagonaal. Daar staat de vector \([-1.531702\ \ 1.162000]^T\), met lengte \(1.922591\). We willen die omzetten in \([1.922591\ \ 0]^T\). Dat doet de reflectie op rij en kolom 2 en 3 met</p>
+$$\begin{bmatrix}c&s\\s&-c\end{bmatrix}=\begin{bmatrix}-0.796686&0.604393\\0.604393&0.796686\end{bmatrix}$$
+$$(c,s)=\frac{(-1.531702,\ 1.162000)}{1.922591}.$$
+<p>Noem die \(Q_{2,3}\). Dan is</p>
+$$Q_{2,3}^TBQ_{2,3}=\begin{bmatrix}3.570562&1.856928&-9.458419&-2.398342\\1.922591&2.660293&0.805711&2.431362\\0&0.013032&2.393162&0.323070\\0&\color{red}{0.112029}&0.147672&2.375984\end{bmatrix}.$$
+<p>De uitstulping in kolom 1 is weg. Maar \(Q_{2,3}\) mengt kolom 2 en 3, en kolom 3 heeft in rij 4 het getal \(0.185358\). Daardoor staat er nu een nieuwe uitstulping op plaats \((4,2)\). Ze is één plaats opgeschoven langs de diagonaal. Noem deze matrix \(C\).</p>
+<h3>Stap 3b. De uitstulping uit kolom 2 halen</h3>
+<p>Nu kijk je naar kolom 2 van \(C\), onder de diagonaal. Daar staat \([0.013032\ \ 0.112029]^T\), met lengte \(0.112785\). De reflectie \(Q_{3,4}\) op rij en kolom 3 en 4 zet die om in \([-0.112785\ \ 0]^T\).</p>
+$$\begin{bmatrix}c&s\\s&-c\end{bmatrix}=\begin{bmatrix}-0.115544&-0.993302\\-0.993302&0.115544\end{bmatrix}$$
+$$(c,s)=-\frac{(0.013032,\ 0.112029)}{0.112785}.$$
+<p>Het minteken is een vrije keuze. Ook \(+\) zou werken, dan wisselen enkele tekens in het resultaat. We volgen hier de cursus. \(Q_{3,4}\) mengt kolom 3 en 4. Er is geen kolom 5, dus er ontstaat geen nieuwe uitstulping. Ze valt rechtsonder uit de matrix.</p>
+$$A^{(1)}=Q_{3,4}^TCQ_{3,4}=\begin{bmatrix}3.570562&1.856928&3.475144&9.117955\\1.922590&2.660293&-2.508172&-0.519385\\0&-0.112785&2.430241&0.143359\\0&0&0.318757&2.338905\end{bmatrix}.$$
+<p>Dat is weer een Hessenberg-matrix.</p>
+<h3>Controle van de drie eisen</h3>
+<p>De totale transformatie is \(Q^{(1)}=Q_1Q_{2,3}Q_{3,4}\).</p>
+$$Q^{(1)}=\begin{bmatrix}0.134248&0.789475&0.069202&0.594910\\-0.990948&0.106953&0.009375&0.080595\\0&0.604393&-0.092052&-0.791351\\0&0&-0.993302&0.115544\end{bmatrix}$$
+<ol>
+<li>\(Q^{(1)}\) is een product van reflecties, dus orthogonaal. \(A^{(1)}\) heeft dus nog altijd de eigenwaarden \(1\), \(2\), \(3\) en \(5\).</li>
+<li>De eerste kolom van \(Q^{(1)}\) is \([0.134248\ \ -0.990948\ \ 0\ \ 0]^T\), precies \(x\). \(Q_{2,3}\) en \(Q_{3,4}\) raken kolom 1 niet aan. Daarom blijft de eerste kolom van \(Q_1\) behouden.</li>
+<li>\(A^{(1)}\) is een Hessenberg-matrix.</li>
+</ol>
+<p><b>Besluit.</b> Met twee kleine reflecties na \(Q_1\) heb je één volledige stap gezet, zonder \(p(A^{(0)})\) ooit uit te rekenen. Het element op plaats \((4,3)\) is na deze eerste stap \(0.318757\). Dat is nog niet kleiner dan voordien. Voorbeeld 9.8 in de volgende les zet de volgende stappen. Daar zie je het element snel naar nul gaan.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom zijn bij \\(\\ell=1\\) enkel de eerste twee elementen van \\(x=\\gamma(A^{(k-1)}-\\rho I)e_1\\) verschillend van nul?",
