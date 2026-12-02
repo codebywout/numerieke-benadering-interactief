@@ -52,14 +52,22 @@ $$\log y=\log a-\lambda t . \tag{10.5}$$
 <p>Die vorm is lineair in \(\log a\) en \(\lambda\). Het is dus verleidelijk om de data te transformeren tot \((t_i,\log y_i)_{i=1}^N\) en een lineair kleinste-kwadratenprobleem op te lossen. Maar de kleinste-kwadratenbenadering veronderstelt iets over de meetfouten, en de niet-lineaire transformatie verandert de structuur van die fouten.</p>
 
 <h2>Een rekenvoorbeeld</h2>
-<p>Neem de drie meetpunten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\), en het model \(y=a\,e^{-\lambda t}\).</p>
-<p><b>Een eerste kandidaat.</b> De eerste twee punten liggen op \(4e^{-(\ln2)t}\). Met \(a=4\) en \(\lambda=\ln2\) voorspelt het model \((4,2,1)\). De kwadratensom is \(0^2+0^2+(\tfrac12-1)^2=\tfrac14\).</p>
-<p><b>De log-fit.</b> Schrijf \(c=\log a\) en benader \(\log y_i\) met \(c-\lambda t_i\). De matrix van het overgedetermineerde stelsel heeft de rijen \([1\ \ t_i]\). Het normaalstelsel is dan</p>
-$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}\ln4+\ln2+\ln\frac12\\0+\ln2+2\ln\frac12\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}.$$
-<p>Trek de eerste vergelijking af van de tweede. Dan is \(-2\lambda=-3\ln2\), dus \(\lambda=\tfrac32\ln2\approx1.040\). Daarna volgt \(c=\tfrac{13}{6}\ln2\) en \(a=2^{13/6}\approx4.49\). Het model voorspelt nu ongeveer \((4.49,\ 1.59,\ 0.56)\). De kwadratensom is ongeveer \(0.49^2+0.41^2+0.06^2\approx0.41\). Dat is slechter dan de eerste kandidaat.</p>
-<p><b>De kleinste-kwadratenoplossing.</b> Minimaliseer je \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een methode uit hoofdstuk 11, dan vind je \(\lambda\approx0.831\) en \(a\approx4.05\). Het model voorspelt dan ongeveer \((4.05,\ 1.77,\ 0.77)\), met kwadratensom \(0.130\).</p>
-<p>De log-fit minimaliseert dus iets anders, namelijk de fouten op \(\log y\). Het punt met de kleinste \(y\) trekt de log-fit naar zich toe. Daarom ligt \(0.56\) zo dicht bij \(0.5\), ten koste van de andere twee punten.</p>
-<p>De figuur toont beide krommen. Rechts staat de kwadratensom als functie van \(\lambda\). Voor een vaste \(\lambda\) is het model lineair in \(a\), dus daar neem je telkens de beste \(a\). De log-fit ligt duidelijk niet in het minimum.</p>
+<p>We bekijken drie kandidaten voor dezelfde data, en meten hun fout op twee manieren. De eerste manier is de kwadratensom op \(y\), die je eigenlijk wil minimaliseren. De tweede is de kwadratensom op \(\ln y\), die de log-fit minimaliseert. Neem de drie meetpunten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\), en het model \(y=a\,e^{-\lambda t}\).</p>
+<p><b>Kandidaat 1, door de eerste twee punten.</b> Van \(t=0\) naar \(t=1\) halveert \(y\), van \(4\) naar \(2\). Dat past bij \(a=4\) en \(e^{-\lambda}=\tfrac12\), dus \(\lambda=\ln2\). Deze kandidaat is geen optimum. Hij dient als ijkpunt, want hij is makkelijk uit te rekenen. Het model voorspelt \((4,2,1)\). Alleen het derde punt wijkt af, \(0.5\) in plaats van \(1\). De kwadratensom is dus \(0^2+0^2+0.5^2=0.25\).</p>
+<p><b>Kandidaat 2, de log-fit.</b> Neem de logaritme van de data. Dat geeft \(\ln4=2\ln2\), \(\ln2\) en \(\ln\tfrac12=-\ln2\). Schrijf \(c=\ln a\). Dan wil je \(c-\lambda t_i\approx\ln y_i\) voor de drie punten. Dat is een lineair overgedetermineerd stelsel in \(c\) en \(\lambda\).</p>
+$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}\approx\begin{bmatrix}2\ln2\\\ln2\\-\ln2\end{bmatrix}$$
+<p>Vermenigvuldig links en rechts met de getransponeerde matrix. Dat geeft het normaalstelsel.</p>
+$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}2\ln2+\ln2-\ln2\\0+\ln2-2\ln2\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}$$
+<p>Trek de eerste vergelijking af van de tweede. Dan is \(-2\lambda=-3\ln2\), dus \(\lambda=\tfrac32\ln2\approx1.040\). Uit de eerste vergelijking volgt \(c=\tfrac{13}{6}\ln2\), dus \(a=e^c=2^{13/6}\approx4.49\). Het model voorspelt nu ongeveer \((4.49,\ 1.59,\ 0.56)\). De kwadratensom op \(y\) is ongeveer \(0.49^2+0.41^2+0.06^2\approx0.41\). Dat is slechter dan kandidaat 1.</p>
+<p><b>Kandidaat 3, de kleinste-kwadratenoplossing.</b> Minimaliseer je \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een methode uit hoofdstuk 11, dan vind je \(\lambda\approx0.831\) en \(a\approx4.05\). Het model voorspelt ongeveer \((4.05,\ 1.77,\ 0.77)\). De kwadratensom op \(y\) is \(0.130\), de kleinste van de drie.</p>
+<p><b>Waarom de log-fit verliest.</b> De tabel zet de drie kandidaten naast elkaar.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">kandidaat</th><th>kwadratensom op \(y\)</th><th>kwadratensom op \(\ln y\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">1, door twee punten</td><td>\(0.250\)</td><td>\(0.480\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">2, log-fit</td><td>\(0.414\)</td><td>\(0.080\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">3, kleinste kwadraten</td><td>\(0.130\)</td><td>\(0.201\)</td></tr>
+</tbody></table></div>
+<p>Elke methode wint op haar eigen maatstaf. De log-fit heeft de kleinste som op \(\ln y\), maar de grootste op \(y\). De reden is het derde punt, met de kleine waarde \(y=0.5\). Kandidaat 3 voorspelt daar \(0.77\). Op \(y\) is dat een fout van \(0.27\), niet erg groot. Op \(\ln y\) is het \(\ln0.5-\ln0.77\approx-0.43\), een veel grotere fout. De log-fit wil die fout vermijden. Ze kiest een grotere \(\lambda\), zodat de kromme bij \(t=2\) tot \(0.56\) zakt. Daardoor mist ze de eerste twee punten met \(0.49\) en \(0.41\). Op \(y\) kost dat veel meer dan het oplevert.</p>
+<p>De figuur toont links de data met de log-fit en kandidaat 3. Rechts staat de kwadratensom op \(y\) als functie van \(\lambda\). Voor een vaste \(\lambda\) is het model lineair in \(a\). Daar reken je dus eerst de beste \(a\) uit, en dan de kwadratensom die overblijft. Het laagste punt van de kromme is kandidaat 3. De log-fit ligt rechts daarvan en duidelijk hoger.</p>
 <figure class="fig-plot"><div class="split"><div>${ui.plot({
         x: [0, 2.5],
         y: [0, 5],
@@ -114,7 +122,9 @@ $$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\b
       })}</div></div><figcaption>Links de data met de log-fit en de kleinste-kwadratenoplossing. Rechts de kwadratensom, met het minimum bij \(\lambda\approx0.831\).</figcaption></figure>
 
 <h2>Opmerking 10.2, principal component analysis</h2>
-<p>Principal component analysis zit ergens tussen lineaire en niet-lineaire benaderingsmethodes in. Je zoekt eerst een lineaire beste benadering in een hoogdimensionale deelruimte. Daarna hou je enkel de termen met de grootste coëfficiënten. Strikt genomen is die selectiestap een niet-lineaire bewerking. Hoofdstuk 12 komt hierop terug.</p></div>`,
+<p>Principal component analysis zit ergens tussen lineaire en niet-lineaire benaderingsmethodes in. Ze werkt in twee stappen.</p>
+<p>Eerst zoek je een lineaire beste benadering in een deelruimte met veel dimensies. De basis van die deelruimte ligt vast, dus de coëfficiënten volgen uit een lineair kleinste-kwadratenprobleem, zoals in deel I. Die stap is lineair. Tel je twee datavectoren op, dan tellen hun coëfficiënten ook gewoon op.</p>
+<p>Daarna hou je enkel de termen met de grootste coëfficiënten, en laat je de rest weg. Welke termen dat zijn, hangt af van de data zelf. Daardoor is die stap niet lineair. Een klein voorbeeld maakt dat duidelijk. Stel dat je van twee termen er één houdt. Data met coëfficiënten \((3,1)\) geeft dan \((3,0)\), en data met coëfficiënten \((1,2)\) geeft \((0,2)\). De som van beide data heeft coëfficiënten \((4,3)\), en geeft dus \((4,0)\). Dat is niet de som \((3,2)\) van de twee aparte resultaten. Hoofdstuk 12 komt op principal component analysis terug.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom geeft de log-fit van \\(y=a\\,e^{-\\lambda t}\\) in het algemeen niet de kleinste-kwadratenoplossing?",
