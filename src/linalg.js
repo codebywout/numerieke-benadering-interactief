@@ -174,7 +174,7 @@ const LA = (() => {
     const x = firstColP(H, lo, hi, shift);
     const xt = x.slice(0, L + 1), gamma = norm(x);
     const Qb = eye(n); // totale transformatie van het blok
-    const frames = [{ H: clone(H), note: 'start', shift, x: x.map(v => v / gamma) }];
+    const frames = [{ H: clone(H), note: 'start', shift, x: x.map(v => v / gamma), Q: clone(Qb) }];
     const applyHouse = (v, r) => { // r: eerste index (absoluut) waarop de reflector werkt
       houseLeft(H, v, r, lo, hi);          // enkel binnen het blok (zoals de cursus: deelmatrix)
       houseRight(H, v, r, lo, hi);
@@ -183,7 +183,7 @@ const LA = (() => {
     // Stap 1: Q1 zodat Q1^* x~ = (veelvoud van) e1
     let { v } = house(xt);
     applyHouse(v, lo);
-    frames.push({ H: clone(H), note: 'Q1', range: [lo, lo + L] });
+    frames.push({ H: clone(H), note: 'Q1', range: [lo, lo + L], Q: clone(Qb) });
     // Stap 2: bulge wegwerken, kolom per kolom
     for (let k = lo; k <= hi - 2; k++) {
       const r1 = Math.min(k + L + 1, hi);
@@ -192,7 +192,7 @@ const LA = (() => {
       ({ v } = house(xx));
       applyHouse(v, k + 1);
       for (let i = k + 2; i <= r1; i++) H[i][k] = 0;
-      frames.push({ H: clone(H), note: `Q_{${k - lo + 2},${r1 - lo + 1}}`, range: [k + 1, r1], col: k });
+      frames.push({ H: clone(H), note: `Q_{${k - lo + 2},${r1 - lo + 1}}`, range: [k + 1, r1], col: k, Q: clone(Qb) });
     }
     return { H, Qb, frames, shift, x: x.map(v2 => v2 / gamma) };
   }

@@ -53,9 +53,10 @@ $$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\ti
 <p>Een tweede reflectie \(Q_{2,3}\) werkt op rij en kolom 2 en 3. Ze maakt de uitstulping in kolom 1 nul. Maar in kolom 2 verschijnt een nieuwe.</p>
 $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\0&\times&\times&\times&\times\\0&\color{red}{+}&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
 <p>Zo duw je de uitstulping kolom per kolom naar rechtsonder, tot ze uit de matrix valt. Dan is eis 3 voldaan. Geen van deze reflecties raakt rij of kolom 1. Dus blijft de eerste kolom van \(Q=Q_1Q_{2,3}Q_{3,4}\cdots\) gelijk aan die van \(Q_1\), en blijft eis 2 voldaan.</p>
-<p>In de speler hieronder zie je dat gebeuren voor een Hessenberg-matrix van \(6\times6\). De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt. Met \(\ell=2\) is de uitstulping groter dan met \(\ell=1\).</p></div>`,
+<p>In de speler hieronder zie je dat gebeuren voor een Hessenberg-matrix van \(6\times6\). De stippellijn is de grens onder de subdiagonaal. Wat eronder staat, moet nul zijn. De rode vakjes zijn de uitstulping. De gele band toont de rijen en kolommen die de huidige reflectie mengt, en een groene rand toont het element dat die reflectie nul maakt. Onder de speler zie je na elke stap welke van de drie eisen al voldaan zijn, en of de eerste kolom van \(Q\) langs \(x\) wijst. Onderaan kan je meerdere QR-stappen na elkaar zetten. Dan zie je het element onderaan naar nul gaan, en splits je een eigenwaarde af. Met \(\ell=2\) is de uitstulping groter dan met \(\ell=1\).</p></div>`,
     );
-    /* speler: bulge chasing op een 6×6 Hessenberg-matrix */
+    /* speler: bulge chasing op een 6×6 Hessenberg-matrix, met controle van de drie eisen
+       en de mogelijkheid om meerdere QR-stappen na elkaar te zetten */
     {
       const H6 = [
         [4, 1.5, 2, 1, 0.5, 1],
@@ -66,10 +67,13 @@ $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\time
         [0, 0, 0, 0, 2, 3],
       ];
       const m = H6.length;
+      const MAXIT = 8;
       let ell = 1,
-        R = null,
-        stepper = null;
-      const box = add(root, '<figure class="fig-plot arn-play"></figure>');
+        Hcur = LA.clone(H6),
+        iter = 0,
+        hist = [],
+        R = null;
+      const box = add(root, '<figure class="fig-plot arn-play qr-play"></figure>');
       const ctl = add(
         box,
         '<div class="controls" style="margin-bottom:10px"></div>',
@@ -96,30 +100,60 @@ $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\time
         grid,
         '<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;justify-content:center"></div>',
       );
-      const mats = add(
+      const host = add(box, "<div></div>");
+      const panel = add(
         box,
-        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
+        '<div style="margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius)"></div>',
+      );
+      const eisen = add(panel, '<div style="font-size:14px"></div>');
+      const mats = add(
+        panel,
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:12px;align-items:flex-start;overflow-x:auto"></div>',
+      );
+      const more = add(
+        box,
+        '<div style="margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);font-size:14px"></div>',
       );
       const isZ = (v) => Math.abs(v) < 1e-10;
+      const f3 = (v) => (Math.abs(v) < 0.01 && v !== 0 ? v.toExponential(1) : v.toFixed(3));
+      const fz = (z) =>
+        Math.abs(z.im) < 1e-12
+          ? z.re.toFixed(3)
+          : `${z.re.toFixed(3)} ${z.im < 0 ? "−" : "+"} ${Math.abs(z.im).toFixed(3)}i`;
+      /* welke elementen maakt deze reflectie nul? */
+      const zeroed = (f) => {
+        const out = new Set();
+        if (f.col === undefined) return out;
+        for (let i = f.col + 2; i <= f.range[1]; i++) out.add(i + "," + f.col);
+        return out;
+      };
       const draw = (f) => {
         const cs = 40,
           o = 22,
           W = o + m * cs + 4;
-        const rr = f.range || null;
+        const rr = f.range || null,
+          zs = zeroed(f);
         let g = `<svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:320px;display:block;margin:0 auto" role="img" aria-label="patroon van de matrix tijdens de QR-stap">`;
         if (rr) {
           /* band van rijen en kolommen die de reflectie mengt */
-          g += `<rect x="${o}" y="${o + rr[0] * cs}" width="${m * cs}" height="${(rr[1] - rr[0] + 1) * cs}" style="fill:var(--warm);fill-opacity:0.13"/>`;
-          g += `<rect x="${o + rr[0] * cs}" y="${o}" width="${(rr[1] - rr[0] + 1) * cs}" height="${m * cs}" style="fill:var(--warm);fill-opacity:0.13"/>`;
+          g += `<rect x="${o}" y="${o + rr[0] * cs}" width="${m * cs}" height="${(rr[1] - rr[0] + 1) * cs}" style="fill:var(--warm);fill-opacity:0.16"/>`;
+          g += `<rect x="${o + rr[0] * cs}" y="${o}" width="${(rr[1] - rr[0] + 1) * cs}" height="${m * cs}" style="fill:var(--warm);fill-opacity:0.16"/>`;
         }
+        /* subdiagonaal als stippellijn: alles eronder moet nul zijn */
+        let st = `M ${o} ${o + 2 * cs}`;
+        for (let k = 0; k < m - 2; k++) st += ` H ${o + (k + 1) * cs} V ${o + (k + 3) * cs}`;
+        g += `<path d="${st}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none" />`;
         f.H.forEach((row, i) =>
           row.forEach((v, j) => {
             const z = isZ(v),
-              bulge = !z && i > j + 1;
+              bulge = !z && i > j + 1,
+              justZero = zs.has(i + "," + j);
             const fill = z ? "none" : bulge ? "var(--hot)" : "var(--accent)";
             const op = z ? 0 : bulge ? 0.85 : 0.22;
-            g += `<rect x="${o + j * cs + 2}" y="${o + i * cs + 2}" width="${cs - 4}" height="${cs - 4}" rx="4" style="fill:${fill};fill-opacity:${op};stroke:var(--line)"/>`;
-            g += `<text x="${o + j * cs + cs / 2}" y="${o + i * cs + cs / 2 + 4}" text-anchor="middle" style="font-family:var(--font-mono);font-size:10.5px;fill:${bulge ? "#fff" : z ? "var(--muted)" : "var(--ink)"}">${z ? "0" : v.toFixed(1)}</text>`;
+            const stroke = justZero ? "var(--ok)" : "var(--line)";
+            const sw = justZero ? 2.5 : 1;
+            g += `<rect x="${o + j * cs + 2}" y="${o + i * cs + 2}" width="${cs - 4}" height="${cs - 4}" rx="4" style="fill:${fill};fill-opacity:${op};stroke:${stroke};stroke-width:${sw}"/>`;
+            g += `<text x="${o + j * cs + cs / 2}" y="${o + i * cs + cs / 2 + 4}" text-anchor="middle" style="font-family:var(--font-mono);font-size:10.5px;fill:${bulge ? "#fff" : justZero ? "var(--ok)" : z ? "var(--muted)" : "var(--ink)"};font-weight:${justZero ? 700 : 400}">${z ? "0" : v.toFixed(1)}</text>`;
           }),
         );
         for (let k = 0; k < m; k++) {
@@ -129,34 +163,93 @@ $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\time
         return g + "</svg>";
       };
       const caption = (f, i) => {
+        const L = R.shift.ell;
         if (i === 0)
-          return `Start. De vector x heeft enkel op de eerste ${ell + 1} plaatsen elementen verschillend van nul.`;
+          return `<b>Stap 1.</b> Bereken x. Enkel de eerste ${L + 1} elementen zijn niet nul. De matrix is nog niet veranderd.`;
         if (f.note === "Q1")
-          return `Q₁ mengt rij en kolom 1 tot ${ell + 1}. Onder de subdiagonaal verschijnt de uitstulping.`;
+          return `<b>Stap 2.</b> Q₁ mengt rij en kolom 1 tot ${L + 1} (gele band). Onder de stippellijn verschijnt de rode uitstulping.`;
         const last = i === R.frames.length - 1;
-        return `Deze reflectie maakt kolom ${f.col + 1} weer Hessenberg${last ? ". De uitstulping is weg, de matrix is weer een Hessenberg-matrix." : ". De uitstulping schuift een kolom op."}`;
+        return `<b>Stap 3.</b> Deze reflectie mengt rij en kolom ${f.range[0] + 1} tot ${f.range[1] + 1}. Ze maakt het groen omrande in kolom ${f.col + 1} nul.${last ? " De uitstulping is weg." : " De uitstulping schuift een kolom op."}`;
       };
+      const ok = (b) =>
+        b
+          ? '<span style="color:var(--ok);font-weight:700">✓</span>'
+          : '<span style="color:var(--hot);font-weight:700">✗</span>';
       const show = (i) => {
         const f = R.frames[i];
         if (!f) return;
         algo.highlight(i === 0 ? 1 : f.note === "Q1" ? [2, 3] : [5, 6]);
         pic.innerHTML =
-          `<p style="margin:0 0 8px;text-align:center;font-size:14px;min-height:2.8em">${caption(f, i)}</p>` +
+          `<p style="margin:0 0 8px;text-align:center;font-size:14px;min-height:4.2em">${caption(f, i)}</p>` +
           draw(f);
-        const sh = R.shift.shifts.map((z) => z.re.toFixed(3)).join(" en ");
+        /* eerste kolom van de totale Q tot nu toe */
+        const q1 = f.Q.map((r) => r[0]);
+        const sgn = q1.reduce((s, v, k) => s + v * R.x[k], 0) < 0 ? -1 : 1;
+        const eis2 = q1.every((v, k) => Math.abs(sgn * v - R.x[k]) < 1e-9);
+        const hess = f.H.every((row, r) => row.every((v, c) => r <= c + 1 || isZ(v)));
+        eisen.innerHTML =
+          `<div style="font-weight:700;margin-bottom:6px">De drie eisen na deze stap</div>` +
+          `<div>${ok(true)} 1. Q is unitair, want het is een product van reflecties.</div>` +
+          `<div>${ok(eis2)} 2. De eerste kolom van Q is ${eis2 ? (sgn < 0 ? "−x, dus ze wijst langs x." : "x.") : "nog e₁, niet x."}</div>` +
+          `<div>${ok(hess)} 3. ${hess ? "De matrix is Hessenberg." : "De matrix is geen Hessenberg-matrix, door de uitstulping."}</div>`;
+        const sh = R.shift.shifts.map(fz).join(" en ");
         mats.innerHTML =
           ui.matrix(
             R.x.map((v) => [v]),
             { d: 3, label: "x =" },
           ) +
-          `<p style="flex-basis:100%;margin:0;text-align:center;font-size:13px;color:var(--muted)">${ell === 1 ? `Verschuiving ρ = ${sh}, het element rechtsonder.` : `Verschuivingen ρ = ${sh}, de eigenwaarden van het 2×2-blok rechtsonder.`}</p>`;
+          ui.matrix(
+            q1.map((v) => [v]),
+            { d: 3, label: "eerste kolom van Q =" },
+          ) +
+          `<p style="flex-basis:100%;margin:0;text-align:center;font-size:13px;color:var(--muted)">${R.shift.ell === 1 ? `Verschuiving ρ = ${sh}, het element rechtsonder.` : `Verschuivingen ρ = ${sh}, de eigenwaarden van het 2×2-blok rechtsonder.`}</p>`;
       };
-      const host = add(box, "<div></div>");
-      const build = () => {
-        R = LA.implicitQRStep(H6, 0, m - 1, ell);
+      /* het element dat moet verdwijnen om af te splitsen */
+      const watch = () => (ell === 1 ? [m - 1, m - 2] : [m - 2, m - 3]);
+      const renderMore = () => {
+        const [a, b] = watch();
+        const rows = hist
+          .map(
+            (h, k) =>
+              `<tr><td style="text-align:left;font-family:inherit">${k + 1}</td><td>${f3(h.v)}</td><td>${h.v === 0 || Math.abs(h.v) < 1e-12 ? "afsplitsen" : ""}</td></tr>`,
+          )
+          .join("");
+        const done = hist.length && Math.abs(hist[hist.length - 1].v) < 1e-12;
+        more.innerHTML =
+          `<div style="font-weight:700;margin-bottom:6px">Meerdere QR-stappen na elkaar</div>` +
+          `<p style="margin:0 0 8px">Na de stap is de matrix weer Hessenberg. Zet dan een volgende stap op die nieuwe matrix. Let op het element op plaats (${a + 1},${b + 1}). ${ell === 1 ? "Wordt het bijna nul, dan splits je rechtsonder één eigenwaarde af." : "Wordt het bijna nul, dan splits je rechtsonder een 2×2-blok af."}</p>` +
+          (hist.length
+            ? `<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">QR-stap</th><th>element (${a + 1},${b + 1})</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+            : "") +
+          `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" type="button" data-a="step" ${done || iter >= MAXIT ? "disabled" : ""}>Volgende QR-stap</button><button class="btn" type="button" data-a="reset">Opnieuw</button></div>` +
+          (done
+            ? `<p style="margin:8px 0 0">Het element is nul op machineprecisie. ${ell === 1 ? `Rechtsonder staat de eigenwaarde ${Hcur[m - 1][m - 1].toFixed(6)}.` : `Het 2×2-blok rechtsonder geeft de eigenwaarden ${LA.eig2(Hcur[m - 2][m - 2], Hcur[m - 2][m - 1], Hcur[m - 1][m - 2], Hcur[m - 1][m - 1]).map(fz).join(" en ")}.`}</p>`
+            : "");
+      };
+      let stepper = null;
+      const build = (startAtEnd) => {
+        R = LA.implicitQRStep(Hcur, 0, m - 1, ell);
         host.innerHTML = "";
         stepper = ui.stepper(host, R.frames.length, show, { speed: 1600 });
+        renderMore();
       };
+      more.addEventListener("click", (e) => {
+        const a = e.target.closest("button")?.dataset.a;
+        if (!a) return;
+        if (a === "step") {
+          Hcur = R.H;
+          iter++;
+          const [r, c] = watch();
+          hist.push({ v: Hcur[r][c] });
+          build();
+        }
+        if (a === "reset") {
+          Hcur = LA.clone(H6);
+          iter = 0;
+          hist = [];
+          build();
+        }
+      });
       ui.select(
         ctl,
         "Aantal verschuivingen ℓ",
@@ -166,6 +259,9 @@ $$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\time
         ],
         (v) => {
           ell = +v;
+          Hcur = LA.clone(H6);
+          iter = 0;
+          hist = [];
           build();
         },
         ell,
