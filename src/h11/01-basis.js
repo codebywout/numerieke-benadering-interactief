@@ -13,8 +13,8 @@ lessons.push({
 <p>In hoofdstuk 10 werd het trainen van een netwerk een minimalisatieprobleem. Dit hoofdstuk gaat over algoritmes die zulke problemen oplossen. We zoeken</p>
 $$\min_{x\in\mathbb R^n}f(x),$$
 <p>zonder beperkingen op \(x\). We veronderstellen dat alle afgeleiden van \(f:\mathbb R^n\to\mathbb R\) tot orde twee bestaan en continu zijn.</p>
-<p>Stel dat je in de mist op een heuvelachtig landschap staat. Je ziet alleen de grond rond je voeten. Je kan wel voelen in welke richting het het steilst bergaf gaat. Dat is wat de gradiënt geeft. Je kan ook voelen of de grond rondom je in elke richting omhoog buigt. Dan sta je in een putje. Dat is wat de Hessiaan zegt.</p>
-<p>De algoritmes van dit hoofdstuk zijn <b>eerste-orde algoritmes</b>. Ze gebruiken enkel functiewaarden en de gradiënt. De Hessiaan dient alleen om te begrijpen wanneer een punt een minimum is.</p>
+<p>Stel dat de functiewaarde de hoogte van een landschap voorstelt. De gradiënt vertelt je op elk punt welke richting het steilst omhoog gaat. De negatieve gradiënt wijst dus het steilst omlaag. De Hessiaan vertelt iets anders: die beschrijft hoe het landschap in verschillende richtingen kromt.</p>
+<p>Dat zijn twee verschillende vragen: <b>de gradiënt beschrijft de helling</b>; <b>de Hessiaan beschrijft de verandering van die helling</b>. De algoritmes in dit hoofdstuk zijn eerste-orde algoritmes: ze gebruiken functiewaarden en gradiënten, niet de Hessiaan. We bestuderen de Hessiaan hier om lokale minima te kunnen herkennen.</p>
 
 <h2>Gradiënt en Jacobiaan</h2>
 <p>De <b>gradiënt</b> van \(f\) in \(x=[x_1\ \cdots\ x_n]^T\) is de kolom van partiële afgeleiden.</p>
@@ -24,11 +24,11 @@ $$J_K(x):=\left[\frac{\partial k_i(x)}{\partial x_j}\right]_{i,j=1}^{m,n}=\begin
 <p>De Jacobiaan komt terug bij de methode van Gauss-Newton.</p>
 
 <h2>Richtingsafgeleide</h2>
-<p>Een richting geef je aan met een eenheidsvector \(s\). Lengtes meten we in dit hoofdstuk altijd met de Euclidische norm, dus \(\|s\|_2^2=s^Ts=\sum_is_i^2=1\). Vertrek je in \(x^*\) en beweeg je over een afstand \(\alpha\) in de richting \(s\), dan beschrijft</p>
+<p>Een richting geven we aan met een eenheidsvector \(s\), dus \(\|s\|_2=1\). Daardoor stelt \(\alpha\) precies de afgelegde afstand voor. Vertrek je in \(x^*\) en beweeg je over een afstand \(\alpha\) in de richting \(s\), dan beschrijft</p>
 $$x(\alpha):=x^*+\alpha s$$
 <p>een rechte in \(\mathbb R^n\). Langs die rechte is \(F(\alpha):=f(x(\alpha))\) een functie van één veranderlijke. De kettingregel geeft haar afgeleide.</p>
 $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\partial x_i}\frac{\mathrm dx_i(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^ns_i\frac{\partial f(x)}{\partial x_i}=\nabla f(x)^Ts \tag{11.1}$$
-<p>Dit heet de <b>richtingsafgeleide</b> of de <b>helling</b> in de richting \(s\).</p></div>`,
+<p>Dit heet de <b>richtingsafgeleide</b> of de <b>helling</b> in de richting \(s\). Het is de gewone afgeleide van de functie die je krijgt als je alleen langs die ene rechte beweegt.</p></div>`,
     );
     add(
       root,
@@ -42,11 +42,11 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
     );
     add(
       root,
-      tex`<div class="prose"><p>Je ziet dat zo in. Noem \(\theta\) de hoek tussen \(s\) en \(\nabla f(x)\). Omdat \(\|s\|_2=1\), is de helling (11.1) gelijk aan \(\|\nabla f(x)\|_2\cos\theta\). Die is het grootst bij \(\theta=0\) en het kleinst bij \(\theta=\pi\). Ze is positief als \(\theta\lt\pi/2\) en negatief als \(\theta\gt\pi/2\). Een richting die raakt aan de hoogtelijn houdt \(f\) in eerste orde constant. Daar is de helling dus nul, en dan is \(\theta=\pi/2\).</p>
+      tex`<div class="prose"><p>Waarom klopt dit? Het inwendig product kan je schrijven als \(\nabla f(x)^Ts=\|\nabla f(x)\|_2\|s\|_2\cos\theta\). Omdat \(s\) een eenheidsvector is, wordt dat \(\|\nabla f(x)\|_2\cos\theta\). De cosinus is maximaal bij \(0^\circ\), nul bij \(90^\circ\) en minimaal bij \(180^\circ\). Dus: in de richting van de gradiënt stijgt de functie het sterkst; loodrecht erop is de eerste-orde verandering nul; in de tegengestelde richting daalt de functie het sterkst.</p>
 <h2>Een klein voorbeeld</h2>
 <p>Neem \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\). De gradiënt is</p>
 $$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix},\qquad \|\nabla f\|_2=20\sqrt2\approx28.3 .$$
-<p>De speler draait de richting \(s\) telkens \(15^\circ\) verder rond het punt. De grijze pijl is \(\nabla f\), de stippellijn raakt aan de hoogtelijn. De pijl van \(s\) is oranje als \(f\) stijgt, blauw als \(f\) daalt en groen als de helling nul is. De grafiek eronder is de helling \(28.3\cos\theta\).</p></div>`,
+<p><b>Probeer de demo:</b> draai de richting \(s\) telkens \(15^\circ\) ten opzichte van de gradiënt. De grijze pijl is \(\nabla f\); de stippellijn raakt aan de niveaucurve. De gekleurde pijl is de gekozen richting. De grafiek toont de richtingsafgeleide als functie van de hoek. Let op de hoeken waarbij de helling nul, maximaal of minimaal is.</p></div>`,
     );
     /* speler: helling ‖∇f‖ cos θ voor een draaiende richting s in (10, 1) bij x² + 10y² */
     {
@@ -187,6 +187,73 @@ $$\frac{\mathrm d^2F(\alpha)}{\mathrm d\alpha^2}=\frac{\mathrm d}{\mathrm d\alph
     );
     add(
       root,
+      tex`<div class="prose"><h2>Demo: kromming hangt af van de richting</h2>
+<p>Neem \(f(x,y)=x^2+10y^2\). De Hessiaan is \(H=\begin{bmatrix}2&0\\0&20\end{bmatrix}\). Voor de eenheidsrichting \(s=(\cos\theta,\sin\theta)^T\) is de kromming:</p>
+\[s^THs=2\cos^2\theta+20\sin^2\theta.\]
+<p>Verander de richting. Langs de \(x\)-as is de kromming 2; langs de \(y\)-as is ze 20. De functie buigt dus tien keer sterker in de \(y\)-richting. De speler toont hoe de kromming tussen die waarden verandert.</p></div>`,
+    );
+    {
+      const box = add(root, '<figure class="fig-plot"></figure>');
+      const out = add(box, "<div></div>");
+      const controls = add(box, "<div></div>");
+      const curve = linspace(0, 360, 181).map((d) => {
+        const t = (d * Math.PI) / 180;
+        return [d, 2 * Math.cos(t) ** 2 + 20 * Math.sin(t) ** 2];
+      });
+      const show = (k) => {
+        const d = k * 15,
+          t = (d * Math.PI) / 180;
+        const sx = Math.cos(t),
+          sy = Math.sin(t);
+        const curvature = 2 * sx * sx + 20 * sy * sy;
+        out.innerHTML =
+          `<div class="split"><div>${contourSVG({
+            f: (x, y) => x * x + 10 * y * y,
+            x: [-4, 4],
+            yc: 0,
+            levels: [2, 5, 10, 20, 40, 80],
+            arrows: [
+              {
+                from: [0, 0],
+                to: [2.4 * sx, 2.4 * sy],
+                color: "var(--accent)",
+              },
+            ],
+            points: [{ at: [0, 0], color: "var(--ok)" }],
+            xl: "x",
+            yl: "y",
+            aria: "Gekozen richting voor de kromming van x² plus 10y²",
+          })}</div><div>${ui.plot({
+            x: [0, 360],
+            y: [0, 22],
+            xticks: [0, 90, 180, 270, 360],
+            xlabel: "θ in graden",
+            ylabel: "kromming",
+            height: 220,
+            series: [
+              { pts: curve, color: "var(--muted)", width: 1.8, label: "sᵀHs" },
+              {
+                pts: [[d, curvature]],
+                color: "var(--accent)",
+                marker: true,
+                r: 6,
+                noLine: true,
+                label: "gekozen richting",
+              },
+            ],
+          })}</div></div>` +
+          tex`<p style="margin:6px 0 0;font-size:14px">Bij \(\theta=${d}^\circ\) is \(s=(${nl(sx, 3)},${nl(sy, 3)})^T\) en is de kromming \(s^THs=${nl(curvature, 2)}\).</p>`;
+        ui.typeset(out);
+      };
+      ui.stepper(controls, 25, show, {
+        label: "θ",
+        fmt: (k) => k * 15 + "°",
+        speed: 900,
+      });
+    }
+
+    add(
+      root,
       B(
         "stelling",
         "11.1.1",
@@ -206,13 +273,13 @@ $$\frac{\mathrm d^2F(\alpha)}{\mathrm d\alpha^2}=\frac{\mathrm d}{\mathrm d\alph
     add(
       root,
       P(
-        tex`<p>Uit \(\nabla f(x^*)=0\) volgt dat de richtingsafgeleide in \(x^*\) in elke richting \(s\) nul is. Positief definiet betekent dat \(s^T\nabla^2f(x^*)s\gt0\) voor alle \(s\ne0\). In elke richting is de kromming dus strikt positief.</p>`,
+        tex`<p>Uit \(\nabla f(x^*)=0\) volgt dat de eerste-orde helling in elke richting nul is. Positief definiet betekent dat \(s^T\nabla^2f(x^*)s>0\) voor elke niet-nulrichting \(s\). De functie buigt dus in alle richtingen omhoog: daarom krijg je een geïsoleerd lokaal minimum.</p>`,
       ),
     );
     add(
       root,
       tex`<div class="prose"><p>Bij \(x^2+10y^2\) is de gradiënt enkel nul in de oorsprong, en de Hessiaan \(\operatorname{diag}(2,20)\) is positief definiet. De oorsprong is dus een minimum.</p>
-<p>Stelling 11.1.1 is wel enkel nodig, niet voldoende. Neem \(f(x,y)=x^2-y^2\). De gradiënt \((2x,-2y)\) is nul in de oorsprong. De Hessiaan is \(\operatorname{diag}(2,-2)\). Langs de \(x\)-as is de kromming \(2\), dus daar buigt \(f\) omhoog. Langs de \(y\)-as is ze \(-2\), dus daar buigt \(f\) omlaag. De oorsprong is een zadelpunt en geen minimum.</p></div>`,
+<p><b>Belangrijk onderscheid:</b> stelling 11.1.1 is een noodzakelijke voorwaarde, geen voldoende voorwaarde. Een nulgradiënt is dus een kandidaat-minimum, maar bewijst nog niet dat het punt een minimum is. Neem \(f(x,y)=x^2-y^2\). De gradiënt \((2x,-2y)\) is nul in de oorsprong. De Hessiaan is \(\operatorname{diag}(2,-2)\). Langs de \(x\)-as is de kromming \(2\), dus daar buigt \(f\) omhoog. Langs de \(y\)-as is ze \(-2\), dus daar buigt \(f\) omlaag. De oorsprong is een zadelpunt en geen minimum.</p></div>`,
     );
     ui.quiz(root, {
       q: "In een punt is \\(\\nabla f=(3,4)\\). Wat is de grootste helling die je met een eenheidsrichting \\(s\\) kan halen?",
