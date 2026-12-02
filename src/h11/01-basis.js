@@ -43,7 +43,116 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
     add(
       root,
       tex`<div class="prose"><p>Je ziet dat zo in. Noem \(\theta\) de hoek tussen \(s\) en \(\nabla f(x)\). Omdat \(\|s\|_2=1\), is de helling (11.1) gelijk aan \(\|\nabla f(x)\|_2\cos\theta\). Die is het grootst bij \(\theta=0\) en het kleinst bij \(\theta=\pi\). Ze is positief als \(\theta\lt\pi/2\) en negatief als \(\theta\gt\pi/2\). Een richting die raakt aan de hoogtelijn houdt \(f\) in eerste orde constant. Daar is de helling dus nul, en dan is \(\theta=\pi/2\).</p>
-
+<p>De speler maakt dat zichtbaar voor \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\), het voorbeeld hieronder. Daar is \(\nabla f=(20,20)\) en \(\|\nabla f\|_2=20\sqrt2\approx28.3\). Elke stap draait de richting \(s\) over \(15^\circ\) verder rond het punt. In de eerste figuur zie je de richting \(s\) als gekleurde pijl, de gradiënt als grijze pijl en de raaklijn aan de hoogtelijn als stippellijn. De pijl is oranje als \(f\) stijgt, blauw als \(f\) daalt en groen als de helling nul is. De tweede figuur toont de helling als functie van \(\theta\). Dat is een cosinus met amplitude \(\|\nabla f\|_2\).</p></div>`,
+    );
+    /* speler: helling ‖∇f‖ cos θ voor een draaiende richting s in (10, 1) bij x² + 10y² */
+    {
+      const P0 = [10, 1],
+        g = [20, 20],
+        ng = Math.hypot(...g),
+        u = [g[0] / ng, g[1] / ng],
+        n = 24;
+      const rot = (t) => [
+        u[0] * Math.cos(t) - u[1] * Math.sin(t),
+        u[0] * Math.sin(t) + u[1] * Math.cos(t),
+      ];
+      const L = 2.6;
+      const box = add(root, '<figure class="fig-plot"></figure>');
+      const out = add(box, "<div></div>");
+      const host = add(box, "<div></div>");
+      add(
+        box,
+        tex`<figcaption>De helling in de richting \(s\) is \(\nabla f^Ts=\|\nabla f\|_2\cos\theta\). Ze is maximaal langs \(\nabla f\), nul langs de hoogtelijn en minimaal langs \(-\nabla f\).</figcaption>`,
+      );
+      const curve = linspace(0, 360, 181).map((d) => [
+        d,
+        ng * Math.cos((d * Math.PI) / 180),
+      ]);
+      const show = (k) => {
+        const d = k * 15,
+          t = (d * Math.PI) / 180,
+          s = rot(t),
+          h = ng * Math.cos(t),
+          hr = Math.abs(h) < 1e-9 ? 0 : h;
+        const col =
+          hr > 0 ? "var(--warm)" : hr < 0 ? "var(--accent)" : "var(--ok)";
+        const tan = [-u[1], u[0]];
+        const word =
+          hr > 0
+            ? "positief, dus \\(f\\) stijgt in die richting"
+            : hr < 0
+              ? "negatief, dus \\(f\\) daalt in die richting"
+              : "nul, want \\(s\\) raakt aan de hoogtelijn";
+        out.innerHTML =
+          `<div class="split"><div>${contourSVG({
+            f: (x, y) => x * x + 10 * y * y,
+            x: [5.5, 14.5],
+            yc: 1,
+            levels: [60, 85, 110, 140, 175],
+            paths: [
+              {
+                pts: [
+                  [P0[0] - 4 * tan[0], P0[1] - 4 * tan[1]],
+                  [P0[0] + 4 * tan[0], P0[1] + 4 * tan[1]],
+                ],
+                color: "var(--muted)",
+                width: 1.4,
+                dash: "4 3",
+                marker: false,
+              },
+            ],
+            arrows: [
+              {
+                from: P0,
+                to: [P0[0] + L * u[0], P0[1] + L * u[1]],
+                color: "var(--muted)",
+              },
+              {
+                from: P0,
+                to: [P0[0] + L * s[0], P0[1] + L * s[1]],
+                color: col,
+              },
+            ],
+            points: [{ at: P0, color: "var(--warm)" }],
+            xl: "x",
+            yl: "y",
+            aria: "richting s en gradiënt in het punt (10, 1)",
+          })}</div><div>${ui.plot({
+            x: [0, 360],
+            y: [-32, 32],
+            xticks: [0, 90, 180, 270, 360],
+            xlabel: "θ in graden",
+            ylabel: "helling",
+            height: 230,
+            series: [
+              {
+                pts: curve,
+                color: "var(--muted)",
+                width: 1.8,
+                label: "‖∇f‖ cos θ",
+              },
+              {
+                pts: [[d, h]],
+                color: col,
+                marker: true,
+                r: 6,
+                noLine: true,
+                label: "huidige richting s",
+              },
+            ],
+          })}</div></div>` +
+          tex`<p style="margin:6px 0 0;font-size:14px">Bij \(\theta=${d}^\circ\) is \(s=(${nl(s[0], 3)},\ ${nl(s[1], 3)})\) en is de helling \(28.28\cdot\cos${d}^\circ=${nl(hr, 2)}\). Ze is ${word}.</p>`;
+        ui.typeset(out);
+      };
+      ui.stepper(host, n + 1, show, {
+        label: "θ",
+        fmt: (k) => k * 15 + "°",
+        speed: 900,
+      });
+    }
+    add(
+      root,
+      tex`<div class="prose">
 <h2>Een klein voorbeeld</h2>
 <p>Neem \(f(x,y)=x^2+10y^2\) in het punt \((10,1)\). De gradiënt is</p>
 $$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix}.$$
