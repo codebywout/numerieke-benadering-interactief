@@ -31,7 +31,7 @@ function h12MatrixView(M, title) {
     const z = Math.abs(v) < 1e-10 ? 0 : v;
     return `<td style="min-width:52px;padding:8px 10px;text-align:center;border:1px solid var(--line);font:600 16px var(--font-mono);font-variant-numeric:tabular-nums">${z.toFixed(2)}</td>`;
   }).join('')).map(row => `<tr>${row}</tr>`).join('');
-  return `<div style="min-width:0"><div style="font:600 13px var(--font-body);color:var(--muted);margin-bottom:5px">${title}</div><table style="border-collapse:collapse;margin:0 auto"><tbody>${cells}</tbody></table></div>`;
+  return `<div style="min-width:0"><div style="font:600 13px var(--font-body);color:var(--muted);margin-bottom:5px">${title}</div><table aria-label="${title}" style="border-collapse:collapse;margin:0 auto"><tbody>${cells}</tbody></table></div>`;
 }
 
 lessons.push({
@@ -85,7 +85,7 @@ $$B=XY^*,$$
 <p><b>Het idee zonder symbolen.</b> Neem eerst de kolom met de grootste lengte als eerste patroon. Trek uit de andere kolommen het deel in die richting af. Wat overblijft, is informatie die het eerste patroon nog niet verklaart. Kies daarvan opnieuw de grootste restkolom en herhaal. De kolomverwisselingen zorgen ervoor dat je telkens het sterkste nog niet verklaarde patroon kiest.</p>
 <p>Gram–Schmidt maakt de gekozen patronen loodrecht op elkaar. In de QR-factorisatie heten die richtingen de kolommen van Q; de coëfficiënten die aangeven hoeveel van elk patroon nodig is, staan in R. De verwisselingen worden samen bijgehouden in P:</p>
 $$AP=QR,\quad\text{of}\quad A=QRP^T, \tag{12.4}$$
-<p>Hier is Q unitair en R bovendriehoeks. Door na k gekozen patronen te stoppen, krijg je</p>
+<p>De kolommen van Q zijn orthonormaal en R is bovendriehoeks. Door na k gekozen patronen te stoppen, krijg je</p>
 $$A_k^{\mathrm{qr}}=Q_kR_kP^T,$$
 <p>een matrix van rang hoogstens k. De niet-gekozen restkolommen vormen precies wat de benadering nog niet verklaart. Met pivotering zijn de diagonaalelementen van R in grootte dalend:</p>
 $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
@@ -115,7 +115,9 @@ $$\begin{aligned}\|B-A\|_2&\ge\|Aw\|_2=\Bigl\|\sum_{i=1}^{k+1}c_i\sigma_iu_i\Big
 $$\begin{aligned}\sigma_i(B-A)&=\bigl\|(A-B)-(A-B)_{i-1}^{\mathrm{swo}}\bigr\|_2\\&=\bigl\|A-\underbrace{\bigl(B+(A-B)_{i-1}^{\mathrm{swo}}\bigr)}_{\text{rang}\le i+k-1}\bigr\|_2\\&\ge\sigma_{k+i}(A),\end{aligned}$$
 <p>en ook \(\sigma_1(B-A)=\|B-A\|_2\ge\sigma_{k+1}(A)\). Met \(p=\min(m,n)\):</p>
 $$\begin{aligned}\|B-A\|_F^2&=\sum_{i=1}^p\sigma_i(B-A)^2\ge\sum_{i=1}^{p-k}\sigma_i(B-A)^2\\&\ge\sum_{i=1}^{p-k}\sigma_{k+i}(A)^2=\|A_k^{\mathrm{swo}}-A\|_F^2.\end{aligned}$$`));
-    add(root, tex`<div class="prose"><p>Gevolg: \(\|A_k^{\mathrm{swo}}-A\|\le\|A_k^{\mathrm{qr}}-A\|\) in beide normen. Maar \(A_k^{\mathrm{qr}}\) is merkelijk goedkoper: \(k\) stappen Gram–Schmidt kosten \(\mathcal O(mnk)\), een volledige SVD \(\mathcal O(mn\min(m,n))\).</p></div>`);
+    add(root, B('welke methode kies je?', ': nauwkeurigheid tegenover rekentijd', tex`<ul><li><b>SVD:</b> kies deze als je de best mogelijke benadering nodig hebt of de fout nauwkeurig wil kunnen bepalen. De afgeknotte SVD is optimaal voor beide besproken normen.</li>
+<li><b>QR met kolomverwisselingen:</b> kies deze als snelheid belangrijk is en een goede, maar niet noodzakelijk optimale benadering volstaat. Je kan de factorisatie vroeg stoppen en hoeft niet alle singuliere vectoren te berekenen.</li></ul>
+<p>Voor dezelfde k is de SVD-fout nooit groter dan de QR-fout. De QR-benadering is meestal goedkoper om te berekenen; de precieze tijd hangt af van de matrix en de implementatie.</p>`));
 
     add(root, B('voorbeeld', ': afkappen en de twee foutnormen', tex`<p><b>Gegeven.</b> Singuliere waarden \(5,3,1\).</p>
 <h4>Fouten volgens (12.7)</h4>
