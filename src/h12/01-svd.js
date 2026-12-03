@@ -13,18 +13,19 @@ function svdPanel(pts, arrows, R, label) {
 
 lessons.push({
   id: 'h12-svd', title: 'De singuliere-waardenontbinding',
-  lead: 'Elke matrix stuurt een bol naar een ellipsoïde. De SVD geeft de loodrechte richtingen die naar de assen gaan (V), de assen zelf (U) en hun lengtes (Σ). Daaruit volgen rang, normen, nulruimte en de beste lage-rangbenaderingen.',
+  lead: 'Een matrix vervormt invoervectoren: sommige richtingen rekt ze sterk uit, andere bijna niet, en soms drukt ze een richting plat. De SVD maakt die speciale richtingen zichtbaar en meet precies hoeveel uitrekking er in elke richting gebeurt.',
   build(root) {
-    add(root, tex`<div class="prose"><p>Dit hoofdstuk gaat over transformaties en factorisaties die een <b>ijle</b> structuur blootleggen: belangrijke informatie zit in weinig coëfficiënten, de rest is klein. Eerst de SVD (§12.1), dan lage-rangbenaderingen (§12.2), PCA (§12.3) en tot slot Fourier en wavelets (§12.4).</p>
-<h2>Waarom een ontbinding zoeken?</h2>
-<p>Een matrix kan er ingewikkeld uitzien omdat ze in de standaardcoördinaten staat. Een andere orthonormale basis kan de onderliggende structuur eenvoudiger maken. De SVD kiest twee zulke basissen: V beschrijft richtingen in de invoerruimte en U de bijbehorende richtingen in de uitvoerruimte. Tussen die twee basiswissels rekt de diagonaalmatrix Σ elke richting met een factor σᵢ uit.</p>
-<p>Concreet kan je Ax in drie stappen lezen: schrijf x in de V-basis, schaal de coördinaten met Σ, en schrijf het resultaat terug in de U-basis. De grootste schaalfactor vertelt hoeveel A een vector maximaal kan uitrekken. Een nulwaarde betekent dat een richting volledig wordt platgedrukt.</p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Een matrix A is een machine die een vector x als invoer neemt en de vector Ax als uitvoer geeft. De meeste invoerrichtingen worden door A een beetje gedraaid én uitgerekt. De SVD zoekt een set loodrechte invoerrichtingen waarvoor de uitvoer bijzonder eenvoudig wordt: elke zo'n richting gaat naar een loodrechte uitvoerrichting, met alleen een schaalfactor ertussen.</p>
+<p>Je kan de SVD daarom lezen als drie opeenvolgende handelingen: draai de invoer naar de speciale richtingen, rek elke richting apart uit, en draai naar de uitvoerrichtingen. De rechter singuliere vectoren geven de invoerrichtingen, de linker singuliere vectoren de uitvoerrichtingen, en de singuliere waarden zijn de uitrekfactoren.</p>
+<p>In twee dimensies zie je dit als een cirkel die door A in een ellips verandert. De richtingen van de cirkel die naar de lange en korte as van de ellips gaan, zijn precies de speciale richtingen uit de SVD. Een singuliere waarde nul betekent dat een as tot lengte nul krimpt: die invoerrichting verdwijnt volledig.</p>
 <h2>Definitie</h2>
 <p>De <b>singuliere-waardenontbinding</b> (SVD) van \(A\in\mathbb C^{m\times n}\) is</p>
 $$A=U\Sigma V^*,$$
-<p>met \(U\in\mathbb C^{m\times m}\) en \(V\in\mathbb C^{n\times n}\) unitair en \(\Sigma\in\mathbb R^{m\times n}\) "diagonaal": \(\sigma_1,\dots,\sigma_p\) op de diagonaal, met \(p=\min(m,n)\), en nullen elders (voor \(m>n\) onderaan nulrijen, voor \(m\lt n\) rechts nulkolommen). De kolommen van \(U\) zijn de <b>linker</b>, die van \(V\) de <b>rechter singuliere vectoren</b>. De <b>singuliere waarden</b> zijn geordend:</p>
+<p>U is m-bij-m, V is n-bij-n, en beide hebben orthonormale kolommen: ze staan loodrecht op elkaar en hebben lengte 1. Σ is m-bij-n en rechthoekig diagonaal: ze bevat de getallen σ₁,…,σₚ op de diagonaal en nullen elders, met p=min(m,n). De kolommen van U zijn de <b>linker singuliere vectoren</b> (uitvoerrichtingen), die van V de <b>rechter singuliere vectoren</b> (invoerrichtingen). De singuliere waarden staan van groot naar klein:</p>
 $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0.$$
-<p>De <b>rang</b> \(r\) is het aantal singuliere waarden verschillend van nul: \(\sigma_1\ge\dots\ge\sigma_r>0=\sigma_{r+1}=\dots=\sigma_p\). Is \(A\) reëel, dan kies je \(U\) en \(V\) reëel en orthogonaal.</p>
+<p>Voor reële matrices is de ster in de ontbinding gewoon de transpose. Bij complexe matrices betekent de ster: transposeer én neem het complex toegevoegde van elk element.</p>
+<p>De <b>rang</b> r is het aantal positieve singuliere waarden. Als A reëel is, kunnen U en V ook reëel gekozen worden; dan heten ze orthogonale matrices.</p>
 <h2>Eigenschappen</h2>
 <ul><li>De eerste \(r\) kolommen van \(U\) zijn een orthonormale basis van de kolomruimte \(\mathcal R(A)\); de eerste \(r\) rijen van \(V^*\) van de rijruimte.</li>
 <li>De laatste \(n-r\) kolommen van \(V\) zijn een orthonormale basis van de nulruimte \(\mathcal N(A)\).</li>
@@ -37,25 +38,40 @@ volgt dat \(v_i\) een eigenvector is van \(A^*A\), met eigenwaarde \(\sigma_i^2\
 <li>\(\Sigma\) is uniek. Zijn de \(\sigma_i\) verschillend, dan is \(v_i\) (\(i\le r\)) uniek op een factor met modulus 1 na, en dan ligt \(u_i\) vast door \(AV=U\Sigma\), of
 $$Av_i=\sigma_iu_i. \tag{12.2}$$</li>
 <li>\(\|A\|_2=\sigma_1\) en \(\|A\|_F=\sqrt{\sum_{i=1}^r\sigma_i^2}\).</li></ul></div>`);
+    add(root, B('zo lees je de eigenschappen', ': welke vraag beantwoordt elke factor?', tex`<ul><li><b>De rang:</b> hoeveel singuliere waarden zijn positief? Dat is het aantal onafhankelijke patronen dat A doorgeeft.</li>
+<li><b>De nulruimte:</b> welke invoerrichtingen verdwijnen? Dat zijn de rechter singuliere vectoren met singuliere waarde nul.</li>
+<li><b>De 2-norm:</b> hoe sterk kan A een vector maximaal uitrekken? Dat is de grootste singuliere waarde, σ₁.</li>
+<li><b>De Frobeniusnorm:</b> hoeveel uitrekking zit er samen over alle speciale richtingen? Het kwadraat is de som van de kwadraten van de singuliere waarden.</li></ul>`));
+    add(root, B('waarom verschijnt A* A?', ': de link met gewone eigenwaarden', tex`<p>De lengte van een uitvoer Ax kan je berekenen via de volgende identiteit:</p>
+$$\|Ax\|_2^2=x^*A^*Ax.$$
+<p>Daarom vertelt A* A hoe sterk A verschillende invoerrichtingen uitrekt. De eigenvectoren van A* A zijn de rechter singuliere vectoren vᵢ; de bijbehorende eigenwaarden zijn σᵢ². In een kleine handberekening vind je dus eerst de eigenwaarden van A* A, neem je de vierkantswortel om σᵢ te krijgen, en bereken je daarna uᵢ = A vᵢ / σᵢ als σᵢ positief is.</p>
+<p>Bij een nulwaarde kan je niet delen. Dan ligt vᵢ in de nulruimte en vul je de al gevonden linker vectoren aan tot een orthonormale basis.</p>
+<p><b>Voor een handberekening is dit handig.</b> Voor grote matrices is het vormen van A* A als numerieke tussenstap minder geschikt: het kan kleine singuliere waarden onnauwkeurig maken. Een echt SVD-algoritme gebruikt daarom een stabielere route, die verderop wordt toegelicht.</p>`));
     add(root, B('eigenschap', ': lees de SVD als een opeenvolging van eenvoudige bewerkingen', tex`<p>Voor \(x=\sum_{i=1}^n(v_i^*x)v_i\) geldt</p>
 $$Ax=\sum_{i=1}^r\sigma_i(v_i^*x)u_i.$$
 <p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) in invoerrichting \(v_i\) wijst. De matrix stuurt dat deel naar \(u_i\) en vermenigvuldigt het met \(\sigma_i\). Deze formule verklaart tegelijk waarom \(v_i\) bij de nulruimte hoort als \(\sigma_i=0\), en waarom de niet-nul \(u_i\)'s de kolomruimte opspannen.</p>`));
     add(root, B('voorbeeld', ': SVD van een 2×2-matrix met de hand', tex`<p><b>Gegeven.</b> \(A\) met rijen \((0,2)\) en \((0,0)\).</p>
-<h4>1. AᵀA</h4>
-<p>\(A^TA=\operatorname{diag}(0,4)\): \(\sigma_1=2\), \(\sigma_2=0\), \(v_1=(0,1)^T\), \(v_2=(1,0)^T\).</p>
-<h4>2. Linker vectoren</h4>
-<p>\(u_1=Av_1/\sigma_1=(1,0)^T\). Voor \(\sigma_2=0\) werkt (12.2) niet; vul aan tot een orthonormale basis: \(u_2=(0,1)^T\).</p>
-<h4>3. Rang 1 en de ruimtes</h4>
-<p>\(\sigma_1u_1v_1^T=2(1,0)^T(0\ 1)=A\). Nulruimte \(\langle v_2\rangle=\langle(1,0)^T\rangle\) (inderdaad \(A(1,0)^T=0\)); kolomruimte \(\langle u_1\rangle\); rijruimte \(\langle v_1\rangle\).</p>
-<p><b>Besluit.</b> \(\|A\|_2=\sigma_1=2=\|A\|_F\). Elke term \(\sigma_iu_iv_i^*\) is een rang-1-bijdrage; de vectoren bij \(\sigma=0\) geven de nulruimte.</p>`));
-    add(root, B('voorbeeld', ': de pseudo-inverse', tex`<p><b>Gegeven.</b> \(A\) met rijen \((1,0)\), \((1,1)\), \((0,1)\): volle kolomrang 2.</p>
+<p>Begin met de twee eenvoudige invoerrichtingen: \(e_1=(1,0)^T\) en \(e_2=(0,1)^T\). Rechtstreeks vermenigvuldigen geeft \(Ae_1=0\) en \(Ae_2=(2,0)^T\). De richting \(e_2\) wordt dus twee keer zo lang en gaat naar \(e_1\); de richting \(e_1\) verdwijnt.</p>
+<h4>1. Vind de rechter singuliere vectoren</h4>
+<p>De matrix \(A^TA=\operatorname{diag}(0,4)\) heeft eigenvector \(e_2\) bij eigenwaarde 4 en eigenvector \(e_1\) bij eigenwaarde 0. Neem de vierkantswortels van die eigenwaarden: \(\sigma_1=2\), \(\sigma_2=0\). Dus \(v_1=e_2\) en \(v_2=e_1\).</p>
+<h4>2. Vind de linker singuliere vectoren</h4>
+<p>Bij de positieve singuliere waarde gebruik je \(u_1=Av_1/\sigma_1=e_1\). Voor \(\sigma_2=0\) kan je niet delen door \(\sigma_2\); vul daarom \(u_1\) aan tot een orthonormale basis en neem \(u_2=e_2\).</p>
+<h4>3. Schrijf de ontbinding op en controleer</h4>
+$$U=I,\qquad \Sigma=\begin{bmatrix}2&0\\0&0\end{bmatrix},\qquad V=\begin{bmatrix}0&1\\1&0\end{bmatrix},\qquad A=U\Sigma V^T.$$
+<p>De rang is 1. De nulruimte wordt opgespannen door \(v_2=e_1\), want \(Ae_1=0\); de kolomruimte wordt opgespannen door \(u_1=e_1\). Dit voorbeeld laat zien hoe je uit de SVD meteen richtingen, rang en nulruimte afleest.</p>`));
+    add(root, P(tex`<p><b>Gegeven.</b> \(A\) met rijen \((1,0)\), \((1,1)\), \((0,1)\): volle kolomrang 2.</p>
 <p>\(A^TA\) heeft rijen \((2,1),(1,2)\), met inverse \(\tfrac13\) maal rijen \((2,-1),(-1,2)\). Dan</p>
 $$A^+=(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&-1\\-1&1&2\end{bmatrix},$$
 <p>en \(A^+A=I_2\). Via de SVD is \(A^+=V\Sigma^+U^T\), met \(\Sigma^+\) de getransponeerde van \(\Sigma\) waarin elke positieve \(\sigma_i\) vervangen is door \(1/\sigma_i\); dat geeft hetzelfde.</p>
-<p><b>Besluit.</b> Bij volle kolomrang is de pseudo-inverse de linker KK-inverse: \(A^+b\) is de KK-oplossing van \(Ax\approx b\).</p>`));
+<p><b>Besluit.</b> Bij volle kolomrang is de pseudo-inverse de linker KK-inverse: \(A^+b\) is de KK-oplossing van \(Ax\approx b\).</p>`, 'Verdieping: de pseudo-inverse en kleinste kwadraten'));
 
     const d = ui.demo(root, 'SVD-meetkunde', 'Een cirkel wordt een ellips',
       tex`Links de eenheidscirkel met de rechter singuliere vectoren \(v_1,v_2\); rechts het beeld onder \(A\): een ellips met halve assen \(\sigma_1u_1\) en \(\sigma_2u_2\). Stel de elementen van \(A\) in.`);
+    const demoSection = d.closest('.demo');
+    demoSection.classList.remove('folded');
+    demoSection.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
+    demoSection.querySelector('.fold-txt').textContent = 'Inklappen';
+    add(d, tex`<p>De schuifregelaars vullen de vier elementen van de matrix A. Links zie je de invoerrichtingen v₁ en v₂ op de eenheidscirkel. Rechts zie je waar A die richtingen naartoe stuurt: de assen van de ellips hebben lengtes σ₁ en σ₂. Zet bijvoorbeeld alle vier de matrixelementen op 1 om te zien hoe de ellips tot een lijnstuk platgedrukt wordt.</p>`);
     const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
     const a = [1.5, 0.8, 0.3, 1.0];
     const draw = () => {
