@@ -53,13 +53,13 @@ $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{
     let kIntro = 1;
     const drawIntro = () => {
       const Ak = lowRank(Sintro, kIntro), E = Aintro.map((row, i) => row.map((v, j) => v - Ak[i][j]));
-      const errF = fro(E), energy = Sintro.s.slice(0, kIntro).reduce((s, v) => s + v * v, 0) / 50;
+      const errF = fro(E), err2 = Sintro.s[kIntro] || 0, energy = Sintro.s.slice(0, kIntro).reduce((s, v) => s + v * v, 0) / 50;
       const note = kIntro === 0
         ? 'Rang 0 bewaart niets: de benadering is de nulmatrix.'
         : kIntro === 1
           ? 'Rang 1 bewaart het dominante patroon. De matrix is niet exact gelijk, maar de afwijking is klein.'
           : 'Rang 2 bewaart beide patronen: voor deze 2×2-matrix is de reconstructie exact.';
-      introOut.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:16px;align-items:start">${h12MatrixView(Aintro, 'gegeven matrix A')}${h12MatrixView(Ak, `benadering van rang ${kIntro}`)}${h12MatrixView(E, 'restfout A − benadering')}</div><p style="margin:8px 0 0">${note}</p><div class="readout"><span class="chip"><b>singuliere waarden</b>7 en 1</span><span class="chip"><b>Frobeniusfout</b>${nl(errF, 3)}</span><span class="chip"><b>behouden energie</b>${nl(100 * energy, 0)}%</span></div>`;
+      introOut.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:16px;align-items:start">${h12MatrixView(Aintro, 'gegeven matrix A')}${h12MatrixView(Ak, `benadering van rang ${kIntro}`)}${h12MatrixView(E, 'restfout A − benadering')}</div><p style="margin:8px 0 0">${note}</p><div class="readout"><span class="chip"><b>singuliere waarden</b>7 en 1</span><span class="chip"><b>fout in 2-norm</b>${nl(err2, 3)}</span><span class="chip"><b>Frobeniusfout</b>${nl(errF, 3)}</span><span class="chip"><b>behouden energie</b>${nl(100 * energy, 0)}%</span></div>`;
     };
     ui.slider(introControls, { label: 'rang k', min: 0, max: 2, step: 1, value: kIntro, fmt: v => v }, v => { kIntro = v; drawIntro(); });
     drawIntro();
@@ -67,15 +67,19 @@ $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{
     add(root, tex`<div class="prose"><h2>Wat betekent “beste” hier?</h2>
 <p>De fout is het verschil tussen de oorspronkelijke matrix en een kandidaat. Net zoals bij een vector meten we dat verschil met een norm. De Frobeniusnorm telt de kwadraten van alle matrixelementen op en neemt daarvan de wortel: ze meet de totale fout over alle pixels of meetwaarden.</p>
 $$\|A-B\|_F=\sqrt{\sum_{i,j}|a_{ij}-b_{ij}|^2}.$$
-<p>De 2-norm vraagt naar de grootste versterking van een vector door de foutmatrix A minus B. Ze meet dus de grootste fout in één richting. De twee normen beantwoorden verschillende vragen; vermeld daarom altijd welke norm je gebruikt.</p></div>`);
+<p>De 2-norm vraagt naar de grootste versterking van een vector door de foutmatrix E=A-B:</p>
+$$\|E\|_2=\max_{\|x\|_2=1}\|Ex\|_2.$$
+<p>Ze meet dus de grootste fout in één richting. De twee normen beantwoorden verschillende vragen; vermeld daarom altijd welke norm je gebruikt.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Het probleem in het algemeen</h2>
 <p>Gegeven \(A\in\mathbb C^{m\times n}\) van rang \(r\). Zoek een benadering in</p>
 $$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\qquad k\lt r,$$
 <p>Kies dus een matrix B uit deze verzameling waarvoor de afstand tot A zo klein mogelijk is. In gewone woorden: houd hoogstens k patronen over en maak de reconstructiefout zo klein mogelijk.</p>
-<p>Een rang-k-matrix kan worden opgeslagen met ongeveer k maal (m+n) getallen in plaats van m maal n. Bij een 512-bij-512-beeld en k=20 zijn dat ongeveer 20.500 getallen in plaats van 262.144. De besparing ontstaat wanneer k veel kleiner is dan beide afmetingen.</p></div>`);
+<p>Elke rang-k-matrix kan je schrijven als een product van twee dunne matrices:</p>
+$$B=XY^*,$$
+<p>X heeft m rijen en k kolommen; Y heeft n rijen en k kolommen. Elke kolom van B is dus een combinatie van slechts k basispatronen uit X. De twee factoren vragen samen ongeveer k maal (m+n) getallen in plaats van m maal n. Bij een 512-bij-512-beeld en k=20 zijn dat ongeveer 20.500 getallen in plaats van 262.144. De besparing ontstaat wanneer k veel kleiner is dan beide afmetingen.</p></div>`);
     add(root, B('voorbeeld', ': 𝓜₁ is niet gesloten onder optelling', tex`<p>\(B_1=e_1e_1^T\) (enkel een 1 linksboven) en \(B_2=e_2e_2^T\) (enkel een 1 rechtsonder) hebben rang 1, dus liggen in \(\mathcal M_1(2,2)\). Maar \(B_1+B_2=I_2\) heeft rang 2.</p>
-<p><b>Besluit.</b> Er is geen orthogonale projectie op \(\mathcal M_k\) in de zin van hoofdstuk 3; we hebben een eigen argument nodig.</p>`));
+<p><b>Waarom is dit belangrijk?</b> De projectiemethode uit eerdere hoofdstukken werkt wanneer de toegelaten benaderingen een deelruimte vormen. Hier faalt dat: twee rang-1-matrices kunnen samen rang 2 hebben. Dus kan je niet zomaar de bekende projectie op een deelruimte gebruiken; we moeten aantonen welke rang-k-matrix de fout echt minimaliseert.</p>`));
 
     add(root, tex`<div class="prose"><h2>Via QR met kolomverwisselingen</h2>
 <p><b>Het idee zonder symbolen.</b> Neem eerst de kolom met de grootste lengte als eerste patroon. Trek uit de andere kolommen het deel in die richting af. Wat overblijft, is informatie die het eerste patroon nog niet verklaart. Kies daarvan opnieuw de grootste restkolom en herhaal. De kolomverwisselingen zorgen ervoor dat je telkens het sterkste nog niet verklaarde patroon kiest.</p>
@@ -102,8 +106,8 @@ $$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_
 $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$</div>`);
     add(root, B('zo lees je de fout', ': een concreet voorbeeld', tex`<p>Neem singuliere waarden 5, 3 en 1, en houd k=1 patroon over. De grootste fout in één richting is dan 3: de eerste weggelaten singuliere waarde. De totale Frobeniusfout is \(\sqrt{3^2+1^2}=\sqrt{10}\), omdat beide weggelaten patronen bijdragen.</p>
 <p>Dit is waarom we de twee foutmaten niet door elkaar halen: de 2-norm kijkt naar de grootste weggelaten bijdrage; de Frobeniusnorm telt de energie van alle weggelaten bijdragen samen.</p>`));
-    add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>Voor de spectrale en de Frobenius-norm geldt</p>
-$$\|A_k^{\mathrm{swo}}-A\|=\min_{B\in\mathcal M_k(m,n)}\|B-A\|.$$`));
+    add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>De afgeknotte SVD is niet alleen een redelijke keuze. Van <em>alle</em> matrices met rang hoogstens k heeft zij de kleinste fout, zowel in de 2-norm als in de Frobeniusnorm:</p>
+$$\begin{aligned}\|A-A_k^{\mathrm{swo}}\|_2&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_2,\\\|A-A_k^{\mathrm{swo}}\|_F&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_F.\end{aligned}$$`));
     add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum|c_i|^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
 $$\begin{aligned}\|B-A\|_2&\ge\|Aw\|_2=\Bigl\|\sum_{i=1}^{k+1}c_i\sigma_iu_i\Bigr\|_2\\&\ge\sigma_{k+1}\Bigl\|\sum_{i=1}^{k+1}c_iu_i\Bigr\|_2=\sigma_{k+1},\end{aligned}$$
 <p>door de orthonormaliteit van de \(u_i\). Met (12.7): \(B\) is niet beter dan \(A_k^{\mathrm{swo}}\).</p>
