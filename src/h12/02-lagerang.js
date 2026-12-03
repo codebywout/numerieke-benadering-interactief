@@ -48,6 +48,10 @@ $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{
 
     const intro = ui.demo(root, 'Kijk en probeer', 'Wat verandert als we de rang verhogen?',
       'Dit kleine voorbeeld is bewust exact uit te rekenen. De matrix heeft singuliere waarden 7 en 1. De beste rang-1-benadering bewaart de grote component en laat de kleine weg.');
+    const introSection = intro.closest('.demo');
+    introSection.classList.remove('folded');
+    introSection.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
+    introSection.querySelector('.fold-txt').textContent = 'Inklappen';
     const introControls = add(intro, '<div class="controls"></div>'), introOut = add(intro, '<div></div>');
     const Aintro = [[4, 3], [3, 4]], Sintro = svdJacobi(Aintro);
     let kIntro = 1;
