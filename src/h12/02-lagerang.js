@@ -36,7 +36,7 @@ function h12MatrixView(M, title) {
 
 lessons.push({
   id: 'h12-lagerang', title: 'Lage-rangbenaderingen',
-  lead: 'Benader een matrix door een matrix van rang hoogstens k. De QR-factorisatie met kolomverwisselingen geeft een goedkope benadering; de afgeknotte SVD geeft de beste, zowel in de 2-norm als in de Frobenius-norm (Eckart–Young–Mirsky).',
+  lead: 'Veel matrices bevatten minder onafhankelijke patronen dan hun aantal rijen en kolommen doet vermoeden. Lage-rangbenadering bewaart de belangrijkste patronen en laat de kleine details weg. Je leert hier hoe je de fout meet en wanneer je QR of de SVD gebruikt.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Eerst het idee: minder getallen, bijna dezelfde informatie</h2>
 <p>Een matrix kan duizenden of miljoenen getallen bevatten. Toch verandert een beeld vaak geleidelijk: buurpixels lijken op elkaar, en veel kolommen lijken op combinaties van een paar basispatronen. Dan is het niet nodig om elk getal afzonderlijk op te slaan. We zoeken een eenvoudigere matrix die dicht bij de oorspronkelijke ligt.</p>
@@ -78,13 +78,14 @@ $$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\
 <p><b>Besluit.</b> Er is geen orthogonale projectie op \(\mathcal M_k\) in de zin van hoofdstuk 3; we hebben een eigen argument nodig.</p>`));
 
     add(root, tex`<div class="prose"><h2>Via QR met kolomverwisselingen</h2>
-<p>Breid de QR-algoritmen (Householder of Gram–Schmidt) uit: bepaal vóór stap \(j\) de 2-norm van elke kolom van de resterende deelmatrix (rijen en kolommen \(j\) tot het einde) en verwissel de grootste naar positie \(j\). Orthogonale transformaties bewaren normen, dus \(|r_{jj}|\) is de norm van de grootste restkolom. Met \(P\) het product van alle permutaties:</p>
+<p><b>Het idee zonder symbolen.</b> Neem eerst de kolom met de grootste lengte als eerste patroon. Trek uit de andere kolommen het deel in die richting af. Wat overblijft, is informatie die het eerste patroon nog niet verklaart. Kies daarvan opnieuw de grootste restkolom en herhaal. De kolomverwisselingen zorgen ervoor dat je telkens het sterkste nog niet verklaarde patroon kiest.</p>
+<p>Gram–Schmidt maakt de gekozen patronen loodrecht op elkaar. In de QR-factorisatie heten die richtingen de kolommen van Q; de coëfficiënten die aangeven hoeveel van elk patroon nodig is, staan in R. De verwisselingen worden samen bijgehouden in P:</p>
 $$AP=QR,\quad\text{of}\quad A=QRP^T, \tag{12.4}$$
-<p>met \(Q\) unitair, \(R\) bovendriehoeks, en</p>
-$$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
-<p>De eerste rijen van \(R\) wegen dus het zwaarst. Behoud er \(k\):</p>
+<p>Hier is Q unitair en R bovendriehoeks. Door na k gekozen patronen te stoppen, krijg je</p>
 $$A_k^{\mathrm{qr}}=Q_kR_kP^T,$$
-<p>met \(Q_k\) de eerste \(k\) kolommen van \(Q\) en \(R_k\) de eerste \(k\) rijen van \(R\). \(P\) sla je niet als matrix op: een lijst van verwisselde indices volstaat.</p></div>`);
+<p>een matrix van rang hoogstens k. De niet-gekozen restkolommen vormen precies wat de benadering nog niet verklaart. Met pivotering zijn de diagonaalelementen van R in grootte dalend:</p>
+$$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
+<p>Hierbij zijn Q_k de eerste k kolommen van Q en R_k de eerste k rijen van R. In een implementatie hoef je P niet als volledige matrix op te slaan; de lijst van kolomverwisselingen volstaat.</p></div>`);
     root.appendChild(ui.algo('QR met kolomverwisselingen (Gram–Schmidt-vorm)', [
       'c_l := a_l,  l = 1..n',
       'voor j = 1..k',
@@ -94,11 +95,13 @@ $$A_k^{\mathrm{qr}}=Q_kR_kP^T,$$
       'A P − Q_k R_k = [0 … 0  c_{k+1} … c_n]  (de restkolommen)',
     ]));
 
-    add(root, tex`<div class="prose"><h2>Via de SVD</h2>
-<p>Hou de \(k\) grootste singuliere waarden:</p>
+    add(root, tex`<div class="prose"><h2>Via de SVD: behoud de sterkste patronen</h2>
+<p>De SVD schrijft A als een som van loodrechte patronen. Hun sterkte staat in de geordende singuliere waarden σ₁ ≥ σ₂ ≥ ⋯. De eerste term draagt het meeste bij, de volgende term het op één na meeste, enzovoort. De rang-k-benadering houdt de eerste k termen en gooit de rest weg:</p>
 $$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*\\&=\sum_{i=1}^k\sigma_iu_iv_i^*.\end{aligned} \tag{12.6}$$
-<p>De fout \(A_k^{\mathrm{swo}}-A=\sum_{i=k+1}^r\sigma_i(-u_i)v_i^*\) is zelf in SVD-vorm, dus</p>
+<p>De fout bestaat precies uit de patronen die je hebt weggelaten. Omdat die patronen loodrecht op elkaar staan, kan je de fout rechtstreeks uit de overblijvende singuliere waarden berekenen:</p>
 $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$</div>`);
+    add(root, B('zo lees je de fout', ': een concreet voorbeeld', tex`<p>Neem singuliere waarden 5, 3 en 1, en houd k=1 patroon over. De grootste fout in één richting is dan 3: de eerste weggelaten singuliere waarde. De totale Frobeniusfout is \(\sqrt{3^2+1^2}=\sqrt{10}\), omdat beide weggelaten patronen bijdragen.</p>
+<p>Dit is waarom we de twee foutmaten niet door elkaar halen: de 2-norm kijkt naar de grootste weggelaten bijdrage; de Frobeniusnorm telt de energie van alle weggelaten bijdragen samen.</p>`));
     add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>Voor de spectrale en de Frobenius-norm geldt</p>
 $$\|A_k^{\mathrm{swo}}-A\|=\min_{B\in\mathcal M_k(m,n)}\|B-A\|.$$`));
     add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum|c_i|^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
