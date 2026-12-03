@@ -16,6 +16,8 @@ lessons.push({
     add(root, tex`<div class="prose"><h2>Opzet</h2>
 <p>Een <b>datamatrix</b> \(X\in\mathbb R^{m\times n}\), \(m\ge n\), heeft per rij een experiment (individu, patiënt, sample) en per kolom een gemeten grootheid (sensor, feature). Rij \(i\) is \(x^{(i)}=(x_1^{(i)},\dots,x_n^{(i)})^T\): een punt in \(\mathbb R^n\). De \(m\) rijen vormen een puntenwolk.</p></div>`);
     add(root, B('definitie', ': veronderstelling 12.1', tex`<p>Het (sample)gemiddelde van elke kolom van \(X\) is nul.</p><p>Daaraan voldoe je altijd door van elke kolom haar gemiddelde af te trekken (centreren).</p>`));
+    add(root, B('praktijk', ': centreren is niet hetzelfde als schalen', tex`<p>PCA is gevoelig voor de eenheden van de features. Als de ene kolom bijvoorbeeld in millimeters en de andere in meters staat, kan de eerste door haar grotere getallen de hoofdrichting overheersen. Als de schaal van de features inhoudelijk niet vergelijkbaar is, standaardiseer je vaak elke gecentreerde kolom ook door haar standaardafwijking te delen.</p>
+<p>Dat verandert de vraag die PCA beantwoordt: op de gestandaardiseerde data zoek je richtingen met grote spreiding in <em>standaardafwijkingen</em>, niet in de oorspronkelijke eenheden. Schalen is dus een modelkeuze; het volgt niet automatisch uit de definitie van PCA in dit hoofdstuk.</p>`));
     add(root, tex`<div class="prose"><h2>De hoofdrichtingen</h2>
 <p>Een richting is een \(r\in\mathbb R^n\) met \(\|r\|_2=1\). De projectie van punt \(i\) op \(\langle r\rangle\) is \((r^Tx^{(i)})r\), op afstand \(r^Tx^{(i)}\) van de oorsprong.</p>
 <p><b>Eerste richting.</b> De richting met maximale (sample)variantie:</p>

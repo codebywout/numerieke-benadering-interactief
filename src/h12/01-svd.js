@@ -16,6 +16,9 @@ lessons.push({
   lead: 'Elke matrix stuurt een bol naar een ellipsoïde. De SVD geeft de loodrechte richtingen die naar de assen gaan (V), de assen zelf (U) en hun lengtes (Σ). Daaruit volgen rang, normen, nulruimte en de beste lage-rangbenaderingen.',
   build(root) {
     add(root, tex`<div class="prose"><p>Dit hoofdstuk gaat over transformaties en factorisaties die een <b>ijle</b> structuur blootleggen: belangrijke informatie zit in weinig coëfficiënten, de rest is klein. Eerst de SVD (§12.1), dan lage-rangbenaderingen (§12.2), PCA (§12.3) en tot slot Fourier en wavelets (§12.4).</p>
+<h2>Waarom een ontbinding zoeken?</h2>
+<p>Een matrix kan er ingewikkeld uitzien omdat ze in de standaardcoördinaten staat. Een andere orthonormale basis kan de onderliggende structuur eenvoudiger maken. De SVD kiest twee zulke basissen: V beschrijft richtingen in de invoerruimte en U de bijbehorende richtingen in de uitvoerruimte. Tussen die twee basiswissels rekt de diagonaalmatrix Σ elke richting met een factor σᵢ uit.</p>
+<p>Concreet kan je Ax in drie stappen lezen: schrijf x in de V-basis, schaal de coördinaten met Σ, en schrijf het resultaat terug in de U-basis. De grootste schaalfactor vertelt hoeveel A een vector maximaal kan uitrekken. Een nulwaarde betekent dat een richting volledig wordt platgedrukt.</p>
 <h2>Definitie</h2>
 <p>De <b>singuliere-waardenontbinding</b> (SVD) van \(A\in\mathbb C^{m\times n}\) is</p>
 $$A=U\Sigma V^*,$$
@@ -34,6 +37,9 @@ volgt dat \(v_i\) een eigenvector is van \(A^*A\), met eigenwaarde \(\sigma_i^2\
 <li>\(\Sigma\) is uniek. Zijn de \(\sigma_i\) verschillend, dan is \(v_i\) (\(i\le r\)) uniek op een factor met modulus 1 na, en dan ligt \(u_i\) vast door \(AV=U\Sigma\), of
 $$Av_i=\sigma_iu_i. \tag{12.2}$$</li>
 <li>\(\|A\|_2=\sigma_1\) en \(\|A\|_F=\sqrt{\sum_{i=1}^r\sigma_i^2}\).</li></ul></div>`);
+    add(root, B('eigenschap', ': lees de SVD als een opeenvolging van eenvoudige bewerkingen', tex`<p>Voor \(x=\sum_{i=1}^n(v_i^*x)v_i\) geldt</p>
+$$Ax=\sum_{i=1}^r\sigma_i(v_i^*x)u_i.$$
+<p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) in invoerrichting \(v_i\) wijst. De matrix stuurt dat deel naar \(u_i\) en vermenigvuldigt het met \(\sigma_i\). Deze formule verklaart tegelijk waarom \(v_i\) bij de nulruimte hoort als \(\sigma_i=0\), en waarom de niet-nul \(u_i\)'s de kolomruimte opspannen.</p>`));
     add(root, B('voorbeeld', ': SVD van een 2×2-matrix met de hand', tex`<p><b>Gegeven.</b> \(A\) met rijen \((0,2)\) en \((0,0)\).</p>
 <h4>1. AᵀA</h4>
 <p>\(A^TA=\operatorname{diag}(0,4)\): \(\sigma_1=2\), \(\sigma_2=0\), \(v_1=(0,1)^T\), \(v_2=(1,0)^T\).</p>

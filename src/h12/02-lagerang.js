@@ -36,6 +36,8 @@ lessons.push({
 $$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\qquad k\lt r,$$
 <p>met een kleine fout \(\|B-A\|\). Twee redenen maken dit nuttig. Een rang-\(k\) matrix is \(B=XY^*\) met \(X\in\mathbb C^{m\times k}\) en \(Y\in\mathbb C^{n\times k}\): bij \(k\ll\min(m,n)\) win je veel geheugen en rekenwerk. En veel data (beelden, aanbevelingssystemen, oplossingen van PDV's) zijn in wezen laag-dimensionaal.</p>
 <p>De theorie van hoofdstukken 2 en 3 (beste benadering in een deelruimte) is hier <b>niet</b> bruikbaar: \(\mathcal M_k(m,n)\) is geen deelruimte.</p></div>`);
+    add(root, B('intuïtie', ': wat betekent rang k voor een beeld?', tex`<p>Een rang-1-matrix \(uv^T\) heeft in elke kolom een veelvoud van hetzelfde patroon \(u\). Je kan haar zien als één patroon in de ene richting, met per kolom een andere intensiteit. Een rang-\(k\)-matrix combineert \(k\) zulke patronen.</p>
+<p>Voor \(m\times n\) gegevens zijn dat \(mn\) getallen. De factoren \(X\in\mathbb R^{m\times k}\) en \(Y\in\mathbb R^{n\times k}\) gebruiken samen \(k(m+n)\) getallen (of \(k(m+n+1)\) als je de diagonale waarden apart opslaat). Dat is alleen compressie als \(k\) klein genoeg is.</p>`));
     add(root, B('voorbeeld', ': 𝓜₁ is niet gesloten onder optelling', tex`<p>\(B_1=e_1e_1^T\) (enkel een 1 linksboven) en \(B_2=e_2e_2^T\) (enkel een 1 rechtsonder) hebben rang 1, dus liggen in \(\mathcal M_1(2,2)\). Maar \(B_1+B_2=I_2\) heeft rang 2.</p>
 <p><b>Besluit.</b> Er is geen orthogonale projectie op \(\mathcal M_k\) in de zin van hoofdstuk 3; we hebben een eigen argument nodig.</p>`));
 
@@ -88,6 +90,12 @@ $$\begin{aligned}\|B-A\|_F^2&=\sum_{i=1}^p\sigma_i(B-A)^2\ge\sum_{i=1}^{p-k}\sig
     add(root, B('voorbeeld', ': geheugenwinst', tex`<p><b>Gegeven.</b> \(A\in\mathbb R^{512\times512}\), benaderd door \(U_k\Sigma_kV_k^T\) met \(k=20\).</p>
 <p>Volledig: \(512^2=262144\) getallen. Factoren: \(512\cdot20+20+20\cdot512=20500\) getallen, een factor \(\approx12.8\) minder.</p>
 <p><b>Besluit.</b> In het algemeen \(k(m+n+1)\) in plaats van \(mn\).</p>`));
+
+    add(root, B('werkwijze', ': kies de rang vanuit de fout die je toelaat', tex`<p>De singuliere waarden geven vooraf een principiële manier om \(k\) te kiezen. Voor een absolute tolerantie \(\varepsilon\) in de 2-norm moet</p>
+$$\sigma_{k+1}\le\varepsilon.$$
+<p>Voor de Frobenius-norm moet de <em>staartenergie</em> klein genoeg zijn:</p>
+$$\sum_{i=k+1}^r\sigma_i^2\le\varepsilon^2.$$
+<p>Voor een relatieve fout deel je deze fouten door respectievelijk \(\sigma_1\) of \(\|A\|_F\). Zo koppel je de rangkeuze aan een meetbare fout, in plaats van \(k\) zomaar te raden.</p>`));
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 12.1: een grijswaardenbeeld</h2>
 <p>Een beeld van \(512\times512\) pixels is een matrix \(A\) met elementen tussen 0 (zwart) en 255 (wit), elk één byte. De cursus berekent een QR met kolomverwisselingen en een SVD, en vergelijkt de relatieve fouten</p>
