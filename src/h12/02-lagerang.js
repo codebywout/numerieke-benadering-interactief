@@ -26,18 +26,54 @@ function h12Image() {
   H12IMG = { A, S, F, Q, nA, n2, sfro };
   return H12IMG;
 }
+function h12MatrixView(M, title) {
+  const cells = M.map(row => row.map(v => {
+    const z = Math.abs(v) < 1e-10 ? 0 : v;
+    return `<td style="min-width:52px;padding:8px 10px;text-align:center;border:1px solid var(--line);font:600 16px var(--font-mono);font-variant-numeric:tabular-nums">${z.toFixed(2)}</td>`;
+  }).join('')).map(row => `<tr>${row}</tr>`).join('');
+  return `<div style="min-width:0"><div style="font:600 13px var(--font-body);color:var(--muted);margin-bottom:5px">${title}</div><table style="border-collapse:collapse;margin:0 auto"><tbody>${cells}</tbody></table></div>`;
+}
 
 lessons.push({
   id: 'h12-lagerang', title: 'Lage-rangbenaderingen',
   lead: 'Benader een matrix door een matrix van rang hoogstens k. De QR-factorisatie met kolomverwisselingen geeft een goedkope benadering; de afgeknotte SVD geeft de beste, zowel in de 2-norm als in de Frobenius-norm (Eckart–Young–Mirsky).',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het probleem</h2>
+    add(root, tex`<div class="prose"><h2>Eerst het idee: minder getallen, bijna dezelfde informatie</h2>
+<p>Een matrix kan duizenden of miljoenen getallen bevatten. Toch verandert een beeld vaak geleidelijk: buurpixels lijken op elkaar, en veel kolommen lijken op combinaties van een paar basispatronen. Dan is het niet nodig om elk getal afzonderlijk op te slaan. We zoeken een eenvoudigere matrix die dicht bij de oorspronkelijke ligt.</p>
+<p><b>Rang</b> telt hoeveel onafhankelijke richtingen of patronen een matrix nodig heeft. Rang 1 is het eenvoudigste niet-nul geval: alle kolommen zijn veelvouden van één vector. Rang 2 gebruikt hoogstens twee patronen, enzovoort.</p>
+<p>Kijk naar deze matrix:</p>
+$$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}.$$
+<p>De tweede kolom is precies tweemaal de eerste. Eén patroon volstaat, dus de rang van A is 1, hoewel A twee rijen en twee kolommen heeft. Dit is <b>exact</b> een lage-rangbeschrijving: er gaat geen informatie verloren.</p>
+<p>Bij echte data zijn kolommen zelden perfecte veelvouden. Dan kiezen we een kleine rang k en zoeken we de beste benadering met hoogstens k patronen. Dat is lage-rangbenadering.</p></div>`);
+
+    const intro = ui.demo(root, 'Kijk en probeer', 'Wat verandert als we de rang verhogen?',
+      'Dit kleine voorbeeld is bewust exact uit te rekenen. De matrix heeft singuliere waarden 7 en 1. De beste rang-1-benadering bewaart de grote component en laat de kleine weg.');
+    const introControls = add(intro, '<div class="controls"></div>'), introOut = add(intro, '<div></div>');
+    const Aintro = [[4, 3], [3, 4]], Sintro = svdJacobi(Aintro);
+    let kIntro = 1;
+    const drawIntro = () => {
+      const Ak = lowRank(Sintro, kIntro), E = Aintro.map((row, i) => row.map((v, j) => v - Ak[i][j]));
+      const errF = fro(E), energy = Sintro.s.slice(0, kIntro).reduce((s, v) => s + v * v, 0) / 50;
+      const note = kIntro === 0
+        ? 'Rang 0 bewaart niets: de benadering is de nulmatrix.'
+        : kIntro === 1
+          ? 'Rang 1 bewaart het dominante patroon. De matrix is niet exact gelijk, maar de afwijking is klein.'
+          : 'Rang 2 bewaart beide patronen: voor deze 2×2-matrix is de reconstructie exact.';
+      introOut.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:16px;align-items:start">${h12MatrixView(Aintro, 'gegeven matrix A')}${h12MatrixView(Ak, `benadering van rang ${kIntro}`)}${h12MatrixView(E, 'restfout A − benadering')}</div><p style="margin:8px 0 0">${note}</p><div class="readout"><span class="chip"><b>singuliere waarden</b>7 en 1</span><span class="chip"><b>Frobeniusfout</b>${nl(errF, 3)}</span><span class="chip"><b>behouden energie</b>${nl(100 * energy, 0)}%</span></div>`;
+    };
+    ui.slider(introControls, { label: 'rang k', min: 0, max: 2, step: 1, value: kIntro, fmt: v => v }, v => { kIntro = v; drawIntro(); });
+    drawIntro();
+
+    add(root, tex`<div class="prose"><h2>Wat betekent “beste” hier?</h2>
+<p>De fout is het verschil tussen de oorspronkelijke matrix en een kandidaat. Net zoals bij een vector meten we dat verschil met een norm. De Frobeniusnorm telt de kwadraten van alle matrixelementen op en neemt daarvan de wortel: ze meet de totale fout over alle pixels of meetwaarden.</p>
+$$\|A-B\|_F=\sqrt{\sum_{i,j}|a_{ij}-b_{ij}|^2}.$$
+<p>De 2-norm vraagt naar de grootste versterking van een vector door de foutmatrix A minus B. Ze meet dus de grootste fout in één richting. De twee normen beantwoorden verschillende vragen; vermeld daarom altijd welke norm je gebruikt.</p></div>`);
+
+    add(root, tex`<div class="prose"><h2>Het probleem in het algemeen</h2>
 <p>Gegeven \(A\in\mathbb C^{m\times n}\) van rang \(r\). Zoek een benadering in</p>
 $$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\qquad k\lt r,$$
-<p>met een kleine fout \(\|B-A\|\). Twee redenen maken dit nuttig. Een rang-\(k\) matrix is \(B=XY^*\) met \(X\in\mathbb C^{m\times k}\) en \(Y\in\mathbb C^{n\times k}\): bij \(k\ll\min(m,n)\) win je veel geheugen en rekenwerk. En veel data (beelden, aanbevelingssystemen, oplossingen van PDV's) zijn in wezen laag-dimensionaal.</p>
-<p>De theorie van hoofdstukken 2 en 3 (beste benadering in een deelruimte) is hier <b>niet</b> bruikbaar: \(\mathcal M_k(m,n)\) is geen deelruimte.</p></div>`);
-    add(root, B('intuïtie', ': wat betekent rang k voor een beeld?', tex`<p>Een rang-1-matrix \(uv^T\) heeft in elke kolom een veelvoud van hetzelfde patroon \(u\). Je kan haar zien als één patroon in de ene richting, met per kolom een andere intensiteit. Een rang-\(k\)-matrix combineert \(k\) zulke patronen.</p>
-<p>Voor \(m\times n\) gegevens zijn dat \(mn\) getallen. De factoren \(X\in\mathbb R^{m\times k}\) en \(Y\in\mathbb R^{n\times k}\) gebruiken samen \(k(m+n)\) getallen (of \(k(m+n+1)\) als je de diagonale waarden apart opslaat). Dat is alleen compressie als \(k\) klein genoeg is.</p>`));
+<p>Kies dus een matrix B uit deze verzameling waarvoor de afstand tot A zo klein mogelijk is. In gewone woorden: houd hoogstens k patronen over en maak de reconstructiefout zo klein mogelijk.</p>
+<p>Een rang-k-matrix kan worden opgeslagen met ongeveer k maal (m+n) getallen in plaats van m maal n. Bij een 512-bij-512-beeld en k=20 zijn dat ongeveer 20.500 getallen in plaats van 262.144. De besparing ontstaat wanneer k veel kleiner is dan beide afmetingen.</p></div>`);
     add(root, B('voorbeeld', ': 𝓜₁ is niet gesloten onder optelling', tex`<p>\(B_1=e_1e_1^T\) (enkel een 1 linksboven) en \(B_2=e_2e_2^T\) (enkel een 1 rechtsonder) hebben rang 1, dus liggen in \(\mathcal M_1(2,2)\). Maar \(B_1+B_2=I_2\) heeft rang 2.</p>
 <p><b>Besluit.</b> Er is geen orthogonale projectie op \(\mathcal M_k\) in de zin van hoofdstuk 3; we hebben een eigen argument nodig.</p>`));
 
