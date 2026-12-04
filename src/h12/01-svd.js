@@ -19,7 +19,28 @@ lessons.push({
 <p>Een matrix A is een machine die een vector x als invoer neemt en de vector Ax als uitvoer geeft. De meeste invoerrichtingen worden door A een beetje gedraaid én uitgerekt. De SVD zoekt een set loodrechte invoerrichtingen waarvoor de uitvoer bijzonder eenvoudig wordt: elke zo'n richting gaat naar een loodrechte uitvoerrichting, met alleen een schaalfactor ertussen.</p>
 <p>Je kan de SVD daarom lezen als drie opeenvolgende handelingen: draai de invoer naar de speciale richtingen, rek elke richting apart uit, en draai naar de uitvoerrichtingen. De rechter singuliere vectoren geven de invoerrichtingen, de linker singuliere vectoren de uitvoerrichtingen, en de singuliere waarden zijn de uitrekfactoren.</p>
 <p>In twee dimensies zie je dit als een cirkel die door A in een ellips verandert. De richtingen van de cirkel die naar de lange en korte as van de ellips gaan, zijn precies de speciale richtingen uit de SVD. Een singuliere waarde nul betekent dat een as tot lengte nul krimpt: die invoerrichting verdwijnt volledig.</p>
-<h2>Definitie</h2>
+</div>`);
+    const d = ui.demo(root, 'SVD-meetkunde', 'Een cirkel wordt een ellips',
+      tex`Links de eenheidscirkel met de rechter singuliere vectoren \(v_1,v_2\); rechts het beeld onder \(A\): een ellips met halve assen \(\sigma_1u_1\) en \(\sigma_2u_2\). Stel de elementen van \(A\) in.`);
+    const demoSection = d.closest('.demo');
+    demoSection.classList.remove('folded');
+    demoSection.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
+    demoSection.querySelector('.fold-txt').textContent = 'Inklappen';
+    add(d, tex`<p>De schuifregelaars vullen de vier elementen van de matrix A. Links zie je de invoerrichtingen v₁ en v₂ op de eenheidscirkel. Rechts zie je waar A die richtingen naartoe stuurt: de assen van de ellips hebben lengtes σ₁ en σ₂. Zet bijvoorbeeld alle vier de matrixelementen op 1 om te zien hoe de ellips tot een lijnstuk platgedrukt wordt.</p>`);
+    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
+    const a = [1.5, 0.8, 0.3, 1.0];
+    const draw = () => {
+      const A = [[a[0], a[1]], [a[2], a[3]]], S = svdJacobi(A), th = linspace(0, 2 * Math.PI, 121);
+      const v1 = [S.V[0][0], S.V[1][0]], v2 = [S.V[0][1], S.V[1][1]], u1 = [S.U[0][0], S.U[1][0]], u2 = [S.U[0][1], S.U[1][1]];
+      const R = Math.max(1.3, 1.25 * S.s[0]);
+      out.innerHTML = `<div class="split"><div>${svdPanel(th.map(t => [Math.cos(t), Math.sin(t)]), [{ v: v1, c: 'var(--accent)', t: 'v₁' }, { v: v2, c: 'var(--warm)', t: 'v₂' }], 1.3, 'eenheidscirkel')}<p class="caption">‖x‖₂ = 1</p></div>`
+        + `<div>${svdPanel(th.map(t => [A[0][0] * Math.cos(t) + A[0][1] * Math.sin(t), A[1][0] * Math.cos(t) + A[1][1] * Math.sin(t)]), [{ v: u1.map(x => x * S.s[0]), c: 'var(--accent)', t: 'σ₁u₁' }, { v: u2.map(x => x * S.s[1]), c: 'var(--warm)', t: 'σ₂u₂' }], R, 'beeld onder A')}<p class="caption">Ax</p></div></div>`
+        + `<div class="readout"><span class="chip"><b>σ₁, σ₂</b>${nl(S.s[0], 3)}, ${nl(S.s[1], 3)}</span><span class="chip"><b>‖A‖₂ = σ₁</b>${nl(S.s[0], 3)}</span><span class="chip"><b>‖A‖_F</b>${nl(Math.hypot(...a), 3)}</span><span class="chip ${S.s[1] < 1e-9 ? 'warn' : ''}"><b>rang</b>${S.s[1] < 1e-9 ? 1 : 2}</span><span class="chip"><b>|det A| = σ₁σ₂</b>${nl(Math.abs(a[0] * a[3] - a[1] * a[2]), 3)}</span></div>`;
+    };
+    ['a₁₁', 'a₁₂', 'a₂₁', 'a₂₂'].forEach((l, i) => ui.slider(c, { label: l, min: -2, max: 2, step: 0.1, value: a[i], fmt: v => nl(v, 1) }, v => { a[i] = v; draw(); }));
+    draw();
+    ui.info(d, 'De rechter singuliere vectoren zijn de loodrechte richtingen die A naar loodrechte richtingen stuurt: Av₁ = σ₁u₁ en Av₂ = σ₂u₂ (12.2). Maak A singulier (bijvoorbeeld a₁₁ = 1, a₁₂ = 1, a₂₁ = 1, a₂₂ = 1): de ellips klapt dicht tot een lijnstuk, σ₂ = 0, en v₂ spant de nulruimte op. Bij een rotatiematrix is de ellips weer een cirkel: σ₁ = σ₂ = 1.');
+    add(root, tex`<div class="prose"><h2>Definitie</h2>
 <p>De <b>singuliere-waardenontbinding</b> (SVD) van \(A\in\mathbb C^{m\times n}\) is</p>
 $$A=U\Sigma V^*,$$
 <p>U is m-bij-m, V is n-bij-n, en beide hebben orthonormale kolommen: ze staan loodrecht op elkaar en hebben lengte 1. Σ is m-bij-n en rechthoekig diagonaal: ze bevat de getallen σ₁,…,σₚ op de diagonaal en nullen elders, met p=min(m,n). De kolommen van U zijn de <b>linker singuliere vectoren</b> (uitvoerrichtingen), die van V de <b>rechter singuliere vectoren</b> (invoerrichtingen). De singuliere waarden staan van groot naar klein:</p>
@@ -64,27 +85,6 @@ $$U=I,\qquad \Sigma=\begin{bmatrix}2&0\\0&0\end{bmatrix},\qquad V=\begin{bmatrix
 $$A^+=(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&-1\\-1&1&2\end{bmatrix},$$
 <p>en \(A^+A=I_2\). Via de SVD is \(A^+=V\Sigma^+U^T\), met \(\Sigma^+\) de getransponeerde van \(\Sigma\) waarin elke positieve \(\sigma_i\) vervangen is door \(1/\sigma_i\); dat geeft hetzelfde.</p>
 <p><b>Besluit.</b> Bij volle kolomrang is de pseudo-inverse de linker KK-inverse: \(A^+b\) is de KK-oplossing van \(Ax\approx b\).</p>`, 'Verdieping: de pseudo-inverse en kleinste kwadraten'));
-
-    const d = ui.demo(root, 'SVD-meetkunde', 'Een cirkel wordt een ellips',
-      tex`Links de eenheidscirkel met de rechter singuliere vectoren \(v_1,v_2\); rechts het beeld onder \(A\): een ellips met halve assen \(\sigma_1u_1\) en \(\sigma_2u_2\). Stel de elementen van \(A\) in.`);
-    const demoSection = d.closest('.demo');
-    demoSection.classList.remove('folded');
-    demoSection.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
-    demoSection.querySelector('.fold-txt').textContent = 'Inklappen';
-    add(d, tex`<p>De schuifregelaars vullen de vier elementen van de matrix A. Links zie je de invoerrichtingen v₁ en v₂ op de eenheidscirkel. Rechts zie je waar A die richtingen naartoe stuurt: de assen van de ellips hebben lengtes σ₁ en σ₂. Zet bijvoorbeeld alle vier de matrixelementen op 1 om te zien hoe de ellips tot een lijnstuk platgedrukt wordt.</p>`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const a = [1.5, 0.8, 0.3, 1.0];
-    const draw = () => {
-      const A = [[a[0], a[1]], [a[2], a[3]]], S = svdJacobi(A), th = linspace(0, 2 * Math.PI, 121);
-      const v1 = [S.V[0][0], S.V[1][0]], v2 = [S.V[0][1], S.V[1][1]], u1 = [S.U[0][0], S.U[1][0]], u2 = [S.U[0][1], S.U[1][1]];
-      const R = Math.max(1.3, 1.25 * S.s[0]);
-      out.innerHTML = `<div class="split"><div>${svdPanel(th.map(t => [Math.cos(t), Math.sin(t)]), [{ v: v1, c: 'var(--accent)', t: 'v₁' }, { v: v2, c: 'var(--warm)', t: 'v₂' }], 1.3, 'eenheidscirkel')}<p class="caption">‖x‖₂ = 1</p></div>`
-        + `<div>${svdPanel(th.map(t => [A[0][0] * Math.cos(t) + A[0][1] * Math.sin(t), A[1][0] * Math.cos(t) + A[1][1] * Math.sin(t)]), [{ v: u1.map(x => x * S.s[0]), c: 'var(--accent)', t: 'σ₁u₁' }, { v: u2.map(x => x * S.s[1]), c: 'var(--warm)', t: 'σ₂u₂' }], R, 'beeld onder A')}<p class="caption">Ax</p></div></div>`
-        + `<div class="readout"><span class="chip"><b>σ₁, σ₂</b>${nl(S.s[0], 3)}, ${nl(S.s[1], 3)}</span><span class="chip"><b>‖A‖₂ = σ₁</b>${nl(S.s[0], 3)}</span><span class="chip"><b>‖A‖_F</b>${nl(Math.hypot(...a), 3)}</span><span class="chip ${S.s[1] < 1e-9 ? 'warn' : ''}"><b>rang</b>${S.s[1] < 1e-9 ? 1 : 2}</span><span class="chip"><b>|det A| = σ₁σ₂</b>${nl(Math.abs(a[0] * a[3] - a[1] * a[2]), 3)}</span></div>`;
-    };
-    ['a₁₁', 'a₁₂', 'a₂₁', 'a₂₂'].forEach((l, i) => ui.slider(c, { label: l, min: -2, max: 2, step: 0.1, value: a[i], fmt: v => nl(v, 1) }, v => { a[i] = v; draw(); }));
-    draw();
-    ui.info(d, 'De rechter singuliere vectoren zijn de loodrechte richtingen die A naar loodrechte richtingen stuurt: Av₁ = σ₁u₁ en Av₂ = σ₂u₂ (12.2). Maak A singulier (bijvoorbeeld a₁₁ = 1, a₁₂ = 1, a₂₁ = 1, a₂₂ = 1): de ellips klapt dicht tot een lijnstuk, σ₂ = 0, en v₂ spant de nulruimte op. Bij een rotatiematrix is de ellips weer een cirkel: σ₁ = σ₂ = 1.');
 
     add(root, tex`<div class="prose"><h2>Berekening</h2>
 <p>De SVD van \(A^*\) volgt uit die van \(A\), dus neem \(m\ge n\). In een eerste stap herleid je \(A\) met orthogonale transformaties links en rechts tot een <b>bidiagonale</b> matrix:</p>
