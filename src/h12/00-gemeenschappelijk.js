@@ -87,3 +87,10 @@ function imgTag(M, label = 'beeld', size = 160) {
   return `<img src="${cv.toDataURL()}" alt="${label}" style="width:100%;max-width:${size}px;image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px">`;
 }
 const clamp255 = M => M.map(r => r.map(v => Math.max(0, Math.min(255, Math.round(v)))));
+/* demo meteen opengeklapt tonen (zoals de inleidende demo's van les 1 en 2) */
+function openDemo(body) {
+  const s = body.closest('.demo');
+  s.classList.remove('folded');
+  s.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
+  s.querySelector('.fold-txt').textContent = 'Inklappen';
+}

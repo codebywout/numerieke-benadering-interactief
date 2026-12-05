@@ -80,6 +80,23 @@ $$Ax=\sum_{i=1}^r\sigma_i(v_i^*x)u_i.$$
 <h4>3. Schrijf de ontbinding op en controleer</h4>
 $$U=I,\qquad \Sigma=\begin{bmatrix}2&0\\0&0\end{bmatrix},\qquad V=\begin{bmatrix}0&1\\1&0\end{bmatrix},\qquad A=U\Sigma V^T.$$
 <p>De rang is 1. De nulruimte wordt opgespannen door \(v_2=e_1\), want \(Ae_1=0\); de kolomruimte wordt opgespannen door \(u_1=e_1\). Dit voorbeeld laat zien hoe je uit de SVD meteen richtingen, rang en nulruimte afleest.</p>`));
+    add(root, B('voorbeeld', ': SVD van een volle 2×2-matrix, stap voor stap', tex`<p><b>Gegeven.</b> \(A\) met rijen \((3,0)\) en \((4,5)\).</p>
+<h4>1. Bereken AᵀA</h4>
+$$A^TA=\begin{bmatrix}3&4\\0&5\end{bmatrix}\begin{bmatrix}3&0\\4&5\end{bmatrix}$$
+$$=\begin{bmatrix}25&20\\20&25\end{bmatrix}.$$
+<h4>2. Eigenwaarden en eigenvectoren van AᵀA</h4>
+<p>De karakteristieke vergelijking is \((25-\lambda)^2-400=0\), dus \(25-\lambda=\pm20\). Dat geeft \(\lambda_1=45\) en \(\lambda_2=5\). Bij 45 hoort \(v_1=(1,1)^T/\sqrt2\), bij 5 hoort \(v_2=(-1,1)^T/\sqrt2\).</p>
+<h4>3. Singuliere waarden</h4>
+<p>Neem de vierkantswortels: \(\sigma_1=\sqrt{45}=3\sqrt5\approx6.708\) en \(\sigma_2=\sqrt5\approx2.236\).</p>
+<h4>4. Linker singuliere vectoren via (12.2)</h4>
+<p>\(Av_1=(3,9)^T/\sqrt2\), dus \(u_1=Av_1/\sigma_1=(1,3)^T/\sqrt{10}\).</p>
+<p>\(Av_2=(-3,1)^T/\sqrt2\), dus \(u_2=Av_2/\sigma_2=(-3,1)^T/\sqrt{10}\).</p>
+<p>Controle: \(u_1^Tu_2=(-3+3)/10=0\). De twee uitvoerrichtingen staan loodrecht.</p>
+<h4>5. Controleer met de som van rang-1-matrices</h4>
+$$\sigma_1u_1v_1^T=\begin{bmatrix}1.5&1.5\\4.5&4.5\end{bmatrix},$$
+$$\sigma_2u_2v_2^T=\begin{bmatrix}1.5&-1.5\\-0.5&0.5\end{bmatrix}.$$
+<p>Samen geven ze precies \(A\). Ook de normen kloppen: \(\|A\|_F^2=9+16+25=50=45+5\), en \(|\det A|=15=\sigma_1\sigma_2\).</p>
+<p><b>Besluit.</b> De richting \((1,1)\) wordt het sterkst uitgerekt, met factor \(3\sqrt5\). De eerste rang-1-term alleen is al een goede benadering van \(A\). Les 2 toont dat ze zelfs de beste is, met fout \(\sigma_2=\sqrt5\) in de 2-norm.</p>`));
     add(root, P(tex`<p><b>Gegeven.</b> \(A\) met rijen \((1,0)\), \((1,1)\), \((0,1)\): volle kolomrang 2.</p>
 <p>\(A^TA\) heeft rijen \((2,1),(1,2)\), met inverse \(\tfrac13\) maal rijen \((2,-1),(-1,2)\). Dan</p>
 $$A^+=(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&-1\\-1&1&2\end{bmatrix},$$
