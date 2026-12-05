@@ -103,13 +103,72 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
       'A P − Q_k R_k = [0 … 0  c_{k+1} … c_n]  (de restkolommen)',
     ]));
 
+    const dQ = ui.demo(root, 'Stap voor stap', 'QR met kolomverwisselingen op een 4×3-matrix',
+      tex`De kolommen zijn \(a_1=(3,0,4,0)^T\), \(a_2=(1,1,1,1)^T\) en \(a_3=(2,1,2,1)^T\). Per stap zie je de restkolommen \(c_l\) met hun norm, welke kolom gekozen wordt, en de matrix \(R\) die ontstaat.`);
+    add(dQ, tex`<p>Volg de normen onderaan de tabel. In elke stap wint de grootste restkolom. Let op stap 2: daar wint a₃ en niet a₂, dus wisselen die twee kolommen van plaats. Wat na k stappen overblijft, is precies de fout van de rang-k-benadering.</p>`);
+    const oQ = add(dQ, '<div></div>');
+    const AQ = [[3, 1, 2], [0, 1, 1], [4, 1, 2], [0, 1, 1]];
+    const histQ = (() => {
+      const C = [0, 1, 2].map(j => AQ.map(r => r[j])), lab = ['a₁', 'a₂', 'a₃'], R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], snaps = [];
+      for (let j = 0; j < 3; j++) {
+        let best = j; for (let l = j; l < 3; l++) if (Math.hypot(...C[l]) > Math.hypot(...C[best])) best = l;
+        snaps.push({ C: C.map(c => c.slice()), lab: lab.slice(), j, best, R: R.map(r => r.slice()) });
+        [C[j], C[best]] = [C[best], C[j]]; [lab[j], lab[best]] = [lab[best], lab[j]];
+        for (let i = 0; i < j; i++) [R[i][j], R[i][best]] = [R[i][best], R[i][j]];
+        const r = Math.hypot(...C[j]); R[j][j] = r; C[j] = C[j].map(v => v / r);
+        for (let l = j + 1; l < 3; l++) { const h = dotv(C[j], C[l]); R[j][l] = h; C[l] = C[l].map((v, i) => v - h * C[j][i]); }
+      }
+      snaps.push({ C: C.map(c => c.slice()), lab: lab.slice(), j: 3, best: -1, R: R.map(r => r.slice()) });
+      return snaps;
+    })();
+    const sQ = svdJacobi(AQ).s;
+    const tdQ = 'padding:6px 8px;text-align:center;border:1px solid var(--line);font:13px var(--font-mono);font-variant-numeric:tabular-nums';
+    const txtQ = [
+      'Begin. Geen enkele kolom is al verwerkt. De normen zijn 5, 2 en √10 ≈ 3.162. Kolom a₁ is de langste en wordt gekozen: r₁₁ = 5 en q₁ = a₁/5.',
+      'Na stap 1. q₁ staat vast (blauw). Van a₂ en a₃ is het deel langs q₁ afgetrokken: r₁₂ = q₁ᵀa₂ = 1.4 en r₁₃ = q₁ᵀa₃ = 2.8. De rest van a₃ (1.470) is langer dan die van a₂ (1.428). Daarom wisselen kolom 2 en 3: P zet a₃ op de tweede plaats.',
+      'Na stap 2. Ook q₂ staat vast. Van a₂ blijft nog een restkolom met norm 0.1925 over. Die wordt r₃₃.',
+      'Klaar: AP = QR met P die de volgorde a₁, a₃, a₂ geeft. De diagonaal van R daalt: 5 ≥ 1.470 ≥ 0.1925, zoals (12.5) belooft.',
+    ];
+    ui.stepper(dQ, 4, s => {
+      const H = histQ[s], done = s;
+      let t = `<div class="scroll-x"><table aria-label="restkolommen" style="border-collapse:collapse;margin:8px auto"><tr>${H.lab.map((l, c) => `<th style="${tdQ};font-weight:600">${c < done ? 'q' + '₁₂₃'[c] + ' (uit ' + l + ')' : 'rest van ' + l}</th>`).join('')}</tr>`;
+      for (let i = 0; i < 4; i++) t += `<tr>${H.C.map((col, c) => `<td style="${tdQ};${c < done ? 'background:var(--accent-soft)' : c === H.best ? 'background:var(--warm-soft);font-weight:600' : ''}">${nl(col[i], 3)}</td>`).join('')}</tr>`;
+      t += `<tr>${H.C.map((col, c) => `<td style="${tdQ};color:var(--muted)">${c < done ? '' : 'norm ' + nl(Math.hypot(...col), 4)}</td>`).join('')}</tr></table></div>`;
+      const Rv = H.R.map((r, i) => r.map((v, j) => (i < done ? v : 0)));
+      const errK = k => Math.sqrt(histQ[k].C.slice(k).reduce((q, c) => q + dotv(c, c), 0));
+      oQ.innerHTML = t + `<p style="margin:6px 0">${txtQ[s]}</p><div class="split"><div>${h12MatrixView(Rv, done ? 'R (eerste ' + done + ' rijen)' : 'R (nog leeg)')}</div><div class="readout" style="align-content:start">`
+        + (s === 3 ? `<span class="chip"><b>rang 1: fout QR (F)</b>${nl(errK(1), 4)}</span><span class="chip good"><b>rang 1: fout SVD (F)</b>${nl(Math.hypot(sQ[1], sQ[2]), 4)}</span><span class="chip"><b>rang 2: fout QR</b>${nl(errK(2), 4)}</span><span class="chip good"><b>rang 2: fout SVD = σ₃</b>${nl(sQ[2], 4)}</span>`
+          : `<span class="chip"><b>fout van de rang-${s} benadering (F)</b>${nl(errK(s), 4)}</span>`) + '</div></div>';
+    }, { label: 'Stap', speed: 2200 });
+    ui.info(dQ, 'De restkolommen na k stappen vormen samen A P − Q_k R_k, dus hun Frobeniusnorm is de fout van de QR-benadering van rang k. In de laatste stap zie je dat de SVD voor dezelfde rang een kleinere fout geeft (Eckart–Young), maar QR komt in de buurt en is goedkoper.');
     add(root, tex`<div class="prose"><h2>Via de SVD: behoud de sterkste patronen</h2>
 <p>De SVD schrijft A als een som van loodrechte patronen. Hun sterkte staat in de geordende singuliere waarden σ₁ ≥ σ₂ ≥ ⋯. De eerste term draagt het meeste bij, de volgende term het op één na meeste, enzovoort. De rang-k-benadering houdt de eerste k termen en gooit de rest weg:</p>
 $$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*\\&=\sum_{i=1}^k\sigma_iu_iv_i^*.\end{aligned} \tag{12.6}$$
 <p>De fout bestaat precies uit de patronen die je hebt weggelaten. Omdat die patronen loodrecht op elkaar staan, kan je de fout rechtstreeks uit de overblijvende singuliere waarden berekenen:</p>
 $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$</div>`);
-    add(root, B('zo lees je de fout', ': een concreet voorbeeld', tex`<p>Neem singuliere waarden 5, 3 en 1, en houd k=1 patroon over. De grootste fout in één richting is dan 3: de eerste weggelaten singuliere waarde. De totale Frobeniusfout is \(\sqrt{3^2+1^2}=\sqrt{10}\), omdat beide weggelaten patronen bijdragen.</p>
-<p>Dit is waarom we de twee foutmaten niet door elkaar halen: de 2-norm kijkt naar de grootste weggelaten bijdrage; de Frobeniusnorm telt de energie van alle weggelaten bijdragen samen.</p>`));
+    const dL = ui.demo(root, 'Laag per laag', 'Een beeld als som van rang-1-lagen',
+      tex`Een klein beeld van \(24\times24\) pixels. Elke laag is één term \(\sigma_iu_iv_i^T\) uit (12.6). Links de laag zelf, in het midden de som van de eerste \(k\) lagen \(A_k^{\mathrm{swo}}\), rechts het origineel.`);
+    openDemo(dL);
+    add(dL, tex`<p>Loop met de speler door de lagen. Elke laag is een uitwendig product van een kolom u en een rij v. Daarom bestaat een laag altijd uit horizontale en verticale strepen (grijs is nul, licht is positief, donker is negatief). De eerste lagen zijn sterk en geven de grote vormen. Latere lagen zijn zwakker en voegen enkel nog details toe.</p>`);
+    const oL = add(dL, '<div></div>');
+    const IMGL = Array.from({ length: 24 }, (_, i) => Array.from({ length: 24 }, (_, j) => {
+      let v = 40;
+      if (Math.hypot(i - 11.5, j - 9.5) < 7.5) v = 210;
+      if (i >= 17 && i <= 20 && j >= 3) v = 130;
+      if (Math.hypot(i - 9, j - 7) < 1.6 || Math.hypot(i - 9, j - 12) < 1.6) v = 60;
+      return v;
+    }));
+    const SL = svdJacobi(IMGL), totL = SL.s.reduce((q, v) => q + v * v, 0);
+    const layer = k => SL.U.map(u => SL.V.map(v => u[k] * SL.s[k] * v[k]));
+    const subL = n => String(n).split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join('');
+    ui.stepper(dL, 12, i => {
+      const k = i + 1, ks = subL(k), k1 = subL(k + 1), Lk = layer(i), mx = Math.max(...Lk.flat().map(Math.abs)) || 1;
+      const showL = Lk.map(r => r.map(v => 128 + 127 * v / mx)), Ak = clamp255(lowRank(SL, k));
+      const kept = SL.s.slice(0, k).reduce((q, v) => q + v * v, 0) / totL;
+      oL.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px"><div>${imgTag(showL, 'laag ' + k, 170)}<p class="caption" style="text-align:center">laag ${k}: σ${ks}u${ks}v${ks}ᵀ</p></div><div>${imgTag(Ak, 'som van ' + k + ' lagen', 170)}<p class="caption" style="text-align:center">som van ${k} ${k === 1 ? 'laag' : 'lagen'}</p></div><div>${imgTag(IMGL, 'origineel', 170)}<p class="caption" style="text-align:center">origineel</p></div></div>`
+        + `<div class="readout"><span class="chip"><b>σ${ks}</b>${nl(SL.s[i], 1)}</span><span class="chip"><b>σ${ks}/σ₁</b>${nl(SL.s[i] / SL.s[0], 3)}</span><span class="chip ${kept > 0.99 ? 'good' : ''}"><b>energie in ${k} ${k === 1 ? 'laag' : 'lagen'}</b>${nl(100 * kept, 2)}%</span><span class="chip"><b>fout ‖A − A${ks}‖₂ = σ${k1}</b>${nl(SL.s[k] || 0, 1)}</span></div>`;
+    }, { label: 'Laag', fmt: i => i + 1, speed: 1200 });
+    ui.info(dL, 'De lagen zijn gesorteerd op σᵢ, dus de eerste laag draagt het meeste bij. Een rang-1-laag kan enkel rechthoekige strepen maken; een cirkel heeft daarom veel lagen nodig, terwijl de horizontale balk onderaan al in één laag past. De fout na k lagen is in de 2-norm precies σ_{k+1}, de sterkte van de eerste laag die je weglaat.');
     add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>De afgeknotte SVD is niet alleen een redelijke keuze. Van <em>alle</em> matrices met rang hoogstens k heeft zij de kleinste fout, zowel in de 2-norm als in de Frobeniusnorm:</p>
 $$\begin{aligned}\|A-A_k^{\mathrm{swo}}\|_2&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_2,\\\|A-A_k^{\mathrm{swo}}\|_F&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_F.\end{aligned}$$`));
     add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\), de nulruimte \(\mathcal N(Y^*)\) minstens \(n-k\); samen meer dan \(n\), dus er is een \(w\) met \(\|w\|_2=1\) in beide. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum|c_i|^2=1\). Omdat \(Y^*w=0\) is \((B-A)w=-Aw\), en</p>
@@ -129,6 +188,7 @@ $$\begin{aligned}\|B-A\|_F^2&=\sum_{i=1}^p\sigma_i(B-A)^2\ge\sum_{i=1}^{p-k}\sig
 <p>\(k=2\): \(\|A-A_2\|_2=1=\|A-A_2\|_F\).</p>
 <h4>Energie</h4>
 <p>\(\|A\|_F^2=25+9+1=35\). Rang 1 bewaart \(25/35=5/7\approx71\%\), rang 2 \(34/35\approx97\%\).</p>
+<p>De 2-norm kijkt enkel naar de grootste weggelaten bijdrage. De Frobeniusnorm telt de energie van alle weggelaten bijdragen samen. Vermeld dus altijd welke norm je bedoelt.</p>
 <p><b>Besluit.</b> Wil je minstens 95% van de Frobenius-energie, dan kies je \(k=2\). Geen enkele matrix van rang hoogstens \(k\) doet beter.</p>`));
     add(root, B('voorbeeld', ': QR met kolomverwisselingen tegenover SVD', tex`<p><b>Gegeven.</b> Een \(3\times2\)-matrix met kolommen \(a_1=(1,0,0)^T\) en \(a_2=(1,10^{-2},0)^T\).</p>
 <h4>QR met kolomverwisselingen, k = 1</h4>
@@ -153,6 +213,7 @@ $$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\til
 
     const d = ui.demo(root, 'Voorbeeld 12.1', 'Een beeld comprimeren met SVD en met QR',
       tex`Kies de rang \(k\). Je ziet het origineel, \(\tilde A_k^{\mathrm{swo}}\) en \(\tilde A_k^{\mathrm{qr}}\) (afgerond op 0..255), en de relatieve fouten (12.8) als functie van \(k\), zonder afronding.`);
+    openDemo(d);
     const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
     let k = 10;
     const draw = () => {

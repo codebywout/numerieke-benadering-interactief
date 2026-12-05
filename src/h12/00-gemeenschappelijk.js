@@ -94,3 +94,21 @@ function openDemo(body) {
   s.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
   s.querySelector('.fold-txt').textContent = 'Inklappen';
 }
+/* cyclische Jacobi voor een symmetrische matrix: eigenwaarden, aflopend gesorteerd */
+function jacobiEig(S) {
+  const n = S.length, A = S.map(r => r.slice());
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let rot = 0;
+    for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+      const apq = A[p][q];
+      if (apq === 0 || Math.abs(apq) <= 1e-300) continue;
+      rot++;
+      const th = (A[q][q] - A[p][p]) / (2 * apq), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const x = A[k][p], y = A[k][q]; A[k][p] = c * x - s * y; A[k][q] = s * x + c * y; }
+      for (let k = 0; k < n; k++) { const x = A[p][k], y = A[q][k]; A[p][k] = c * x - s * y; A[q][k] = s * x + c * y; }
+      A[p][q] = A[q][p] = 0;
+    }
+    if (!rot) break;
+  }
+  return A.map((r, i) => r[i]).sort((a, b) => b - a);
+}

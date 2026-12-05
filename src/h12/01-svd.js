@@ -59,6 +59,49 @@ volgt dat \(v_i\) een eigenvector is van \(A^*A\), met eigenwaarde \(\sigma_i^2\
 <li>\(\Sigma\) is uniek. Zijn de \(\sigma_i\) verschillend, dan is \(v_i\) (\(i\le r\)) uniek op een factor met modulus 1 na, en dan ligt \(u_i\) vast door \(AV=U\Sigma\), of
 $$Av_i=\sigma_iu_i. \tag{12.2}$$</li>
 <li>\(\|A\|_2=\sigma_1\) en \(\|A\|_F=\sqrt{\sum_{i=1}^r\sigma_i^2}\).</li></ul></div>`);
+    add(root, tex`<div class="prose"><h2>De drie handelingen, één voor één</h2>
+<p>De formule \(Ax=U\Sigma V^Tx\) lees je van rechts naar links. Eerst werkt \(V^T\) op \(x\), dan \(\Sigma\), en pas daarna \(U\). Omdat \(U\) en \(V\) orthogonaal zijn, draaien (of spiegelen) ze enkel. Ze veranderen geen lengtes. Alle uitrekking zit in de diagonaalmatrix \(\Sigma\). De speler hieronder toont die drie handelingen apart.</p></div>`);
+    const d3 = ui.demo(root, 'Stap voor stap', 'Ax als draaien, uitrekken en draaien',
+      tex`De matrix is \(A=\tfrac12\begin{bmatrix}3&0\\4&5\end{bmatrix}\): de helft van de matrix uit het uitgewerkte voorbeeld verderop. Dan is \(\sigma_1=\tfrac32\sqrt5\approx3.354\), \(\sigma_2=\tfrac12\sqrt5\approx1.118\), \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\) en \(u_2=(-3,1)^T/\sqrt{10}\).`);
+    openDemo(d3);
+    add(d3, tex`<p>Kies met de schuifregelaar een punt x op de eenheidscirkel en loop dan de stappen door. Volg het punt (zwart) en de twee pijlen. In stap 1 draaien v₁ en v₂ naar de assen. In stap 2 rekt elke as apart uit. In stap 3 draaien de assen naar u₁ en u₂. Het eindpunt is precies Ax.</p>`);
+    const c3 = add(d3, '<div class="controls"></div>'), o3 = add(d3, '<div></div>');
+    const r2 = Math.SQRT2, r10 = Math.sqrt(10), s5 = Math.sqrt(5);
+    const V3 = [[1 / r2, -1 / r2], [1 / r2, 1 / r2]], U3 = [[1 / r10, -3 / r10], [3 / r10, 1 / r10]], S3 = [1.5 * s5, 0.5 * s5];
+    const mv = (M, x) => [M[0][0] * x[0] + M[0][1] * x[1], M[1][0] * x[0] + M[1][1] * x[1]];
+    const mtv = (M, x) => [M[0][0] * x[0] + M[1][0] * x[1], M[0][1] * x[0] + M[1][1] * x[1]];
+    const stage = (x, k) => { let y = x; if (k >= 1) y = mtv(V3, y); if (k >= 2) y = [S3[0] * y[0], S3[1] * y[1]]; if (k >= 3) y = mv(U3, y); return y; };
+    let phi3 = 60, k3 = 0;
+    const txt3 = [
+      'Begin: de eenheidscirkel met de invoerrichtingen v₁ en v₂ en het punt x.',
+      'Stap 1, Vᵀ: draai alles zodat v₁ op e₁ valt en v₂ op e₂. De cirkel blijft een cirkel. De nieuwe coördinaten van x zijn v₁ᵀx en v₂ᵀx.',
+      `Stap 2, Σ: rek de eerste as uit met σ₁ ≈ ${nl(S3[0], 3)} en de tweede met σ₂ ≈ ${nl(S3[1], 3)}. Nu pas verandert de vorm: de cirkel wordt een ellips met assen langs e₁ en e₂.`,
+      'Stap 3, U: draai e₁ naar u₁ en e₂ naar u₂. De ellips draait mee. Het punt ligt nu op Ax: hetzelfde als A rechtstreeks toepassen.',
+    ];
+    const draw3 = () => {
+      const S = 300, R = 4.4, X = x => S / 2 + x / R * (S / 2), Y = y => S / 2 - y / R * (S / 2), th = linspace(0, 2 * Math.PI, 121);
+      const x = [Math.cos(phi3 * Math.PI / 180), Math.sin(phi3 * Math.PI / 180)];
+      const poly = k => th.map(t => stage([Math.cos(t), Math.sin(t)], k)).map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+      let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:340px;display:block;margin:0 auto" role="img" aria-label="stap ${k3} van de SVD"><defs><marker id="h12st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`
+        + `<line x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/><line y1="0" y2="${S}" x1="${X(0)}" x2="${X(0)}" style="stroke:var(--line)"/>`;
+      if (k3 > 0) svg += `<polygon points="${poly(k3 - 1)}" style="fill:none;stroke:var(--muted);stroke-dasharray:4 3"/>`;
+      svg += `<polygon points="${poly(k3)}" style="fill:var(--accent);fill-opacity:0.1;stroke:var(--accent);stroke-width:1.6"/>`;
+      const names = [['v₁', 'v₂'], ['e₁', 'e₂'], ['σ₁e₁', 'σ₂e₂'], ['σ₁u₁', 'σ₂u₂']][k3];
+      [[V3[0][0], V3[1][0]], [V3[0][1], V3[1][1]]].forEach((v, i) => {
+        const e = stage(v, k3), col = i ? 'var(--warm)' : 'var(--accent)';
+        svg += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(e[0]).toFixed(1)}" y2="${Y(e[1]).toFixed(1)}" style="stroke:${col};stroke-width:2.4" marker-end="url(#h12st)"/><text x="${Math.min(S - 40, X(e[0] * 1.12) + 3).toFixed(1)}" y="${(Y(e[1] * 1.12) + (Math.abs(e[1]) < 0.3 ? -8 : 4)).toFixed(1)}" style="font-size:12px;fill:${col};font-weight:600">${names[i]}</text>`;
+      });
+      const px = stage(x, k3);
+      svg += `<circle cx="${X(px[0]).toFixed(1)}" cy="${Y(px[1]).toFixed(1)}" r="5" style="fill:var(--ink)"/></svg>`;
+      const Ax = mv([[1.5, 0], [2, 2.5]], x);
+      o3.innerHTML = `<div class="split"><div>${svg}<p class="caption">gestippeld = vorige stap</p></div><div><p style="margin-top:0">${txt3[k3]}</p><div class="readout"><span class="chip"><b>x</b>(${nl(x[0], 3)}, ${nl(x[1], 3)})</span><span class="chip"><b>na deze stap</b>(${nl(px[0], 3)}, ${nl(px[1], 3)})</span>${k3 === 3 ? `<span class="chip good"><b>Ax rechtstreeks</b>(${nl(Ax[0], 3)}, ${nl(Ax[1], 3)})</span>` : ''}</div></div></div>`;
+    };
+    ui.slider(c3, { label: 'punt x op de cirkel', min: 0, max: 355, step: 5, value: phi3, fmt: v => v + '°' }, v => { phi3 = v; draw3(); });
+    ui.stepper(d3, 4, i => { k3 = i; draw3(); }, { label: 'Stap', speed: 1400 });
+    ui.info(d3, 'Lengtes veranderen enkel in stap 2. Daarom is de grootste uitrekking van A gelijk aan σ₁ en is ‖A‖₂ = σ₁. Kies x = v₁ (45°): na stap 1 ligt het punt op e₁, na stap 2 op σ₁e₁ en na stap 3 op σ₁u₁. Dat is Av₁ = σ₁u₁ (12.2).');
+    add(root, B('eigenschap', ': lees de SVD als een opeenvolging van eenvoudige bewerkingen', tex`<p>Voor \(x=\sum_{i=1}^n(v_i^*x)v_i\) geldt</p>
+$$Ax=\sum_{i=1}^r\sigma_i(v_i^*x)u_i.$$
+<p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) in invoerrichting \(v_i\) wijst. De matrix stuurt dat deel naar \(u_i\) en vermenigvuldigt het met \(\sigma_i\). Deze formule verklaart tegelijk waarom \(v_i\) bij de nulruimte hoort als \(\sigma_i=0\), en waarom de niet-nul \(u_i\)'s de kolomruimte opspannen.</p>`));
     add(root, B('zo lees je de eigenschappen', ': welke vraag beantwoordt elke factor?', tex`<ul><li><b>De rang:</b> hoeveel singuliere waarden zijn positief? Dat is het aantal onafhankelijke patronen dat A doorgeeft.</li>
 <li><b>De nulruimte:</b> welke invoerrichtingen verdwijnen? Dat zijn de rechter singuliere vectoren met singuliere waarde nul.</li>
 <li><b>De 2-norm:</b> hoe sterk kan A een vector maximaal uitrekken? Dat is de grootste singuliere waarde, σ₁.</li>
@@ -68,9 +111,6 @@ $$\|Ax\|_2^2=x^*A^*Ax.$$
 <p>Daarom vertelt A* A hoe sterk A verschillende invoerrichtingen uitrekt. De eigenvectoren van A* A zijn de rechter singuliere vectoren vᵢ; de bijbehorende eigenwaarden zijn σᵢ². In een kleine handberekening vind je dus eerst de eigenwaarden van A* A, neem je de vierkantswortel om σᵢ te krijgen, en bereken je daarna uᵢ = A vᵢ / σᵢ als σᵢ positief is.</p>
 <p>Bij een nulwaarde kan je niet delen. Dan ligt vᵢ in de nulruimte en vul je de al gevonden linker vectoren aan tot een orthonormale basis.</p>
 <p><b>Voor een handberekening is dit handig.</b> Voor grote matrices is het vormen van A* A als numerieke tussenstap minder geschikt: het kan kleine singuliere waarden onnauwkeurig maken. Een echt SVD-algoritme gebruikt daarom een stabielere route, die verderop wordt toegelicht.</p>`));
-    add(root, B('eigenschap', ': lees de SVD als een opeenvolging van eenvoudige bewerkingen', tex`<p>Voor \(x=\sum_{i=1}^n(v_i^*x)v_i\) geldt</p>
-$$Ax=\sum_{i=1}^r\sigma_i(v_i^*x)u_i.$$
-<p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) in invoerrichting \(v_i\) wijst. De matrix stuurt dat deel naar \(u_i\) en vermenigvuldigt het met \(\sigma_i\). Deze formule verklaart tegelijk waarom \(v_i\) bij de nulruimte hoort als \(\sigma_i=0\), en waarom de niet-nul \(u_i\)'s de kolomruimte opspannen.</p>`));
     add(root, B('voorbeeld', ': SVD van een 2×2-matrix met de hand', tex`<p><b>Gegeven.</b> \(A\) met rijen \((0,2)\) en \((0,0)\).</p>
 <p>Begin met de twee eenvoudige invoerrichtingen: \(e_1=(1,0)^T\) en \(e_2=(0,1)^T\). Rechtstreeks vermenigvuldigen geeft \(Ae_1=0\) en \(Ae_2=(2,0)^T\). De richting \(e_2\) wordt dus twee keer zo lang en gaat naar \(e_1\); de richting \(e_1\) verdwijnt.</p>
 <h4>1. Vind de rechter singuliere vectoren</h4>
@@ -104,6 +144,7 @@ $$A^+=(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&-1\\-1&1&2\end{bmatrix},$$
 <p><b>Besluit.</b> Bij volle kolomrang is de pseudo-inverse de linker KK-inverse: \(A^+b\) is de KK-oplossing van \(Ax\approx b\).</p>`, 'Verdieping: de pseudo-inverse en kleinste kwadraten'));
 
     add(root, tex`<div class="prose"><h2>Berekening</h2>
+<p><b>Het idee.</b> Een computer berekent de SVD in twee fasen. Eerst maakt hij de matrix zo eenvoudig mogelijk met orthogonale transformaties, die niets aan de singuliere waarden veranderen. Daarna zoekt een iteratief algoritme de singuliere waarden van die eenvoudige matrix. De valkuil is de voor de hand liggende route via \(A^*A\): die kost nauwkeurigheid. De demo onderaan laat dat zien.</p>
 <p>De SVD van \(A^*\) volgt uit die van \(A\), dus neem \(m\ge n\). In een eerste stap herleid je \(A\) met orthogonale transformaties links en rechts tot een <b>bidiagonale</b> matrix:</p>
 $$Q_l^*AQ_r=\begin{bmatrix}A_0\\0\end{bmatrix},$$
 <p>met \(A_0\) vierkant, enkel de diagonaal en de eerste bovendiagonaal verschillend van nul. Anders dan bij de Hessenberg-reductie van §9.2.1 mogen \(Q_l\) en \(Q_r\) <b>verschillend</b> zijn: Householder links maakt een kolom nul onder de diagonaal, Householder rechts een rij rechts van de bovendiagonaal, zonder die nullen te verstoren. Daarom kan het tot bidiagonaal, en niet enkel tot Hessenberg. Daarna berekent een iteratief algoritme</p>
@@ -117,6 +158,32 @@ $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_
     add(root, B('voorbeeld', ': waarom AᵀA verliest', tex`<p><b>Gegeven.</b> \(\sigma_1=1\), \(\sigma_2=10^{-9}\), in dubbele precisie (\(\epsilon\approx10^{-16}\)).</p>
 <p>De eigenwaarden van \(A^TA\) zijn \(1\) en \(10^{-18}\). Een stabiel algoritme maakt fouten van de orde \(\epsilon\|A^TA\|_2\approx10^{-16}\): de eigenwaarde \(10^{-18}\) is volledig verloren, en dus ook \(\sigma_2\). Werk je met \(H\), dan is de fout van de orde \(\epsilon\|A\|_2\approx10^{-16}\) op \(\pm\sigma_2=\pm10^{-9}\): nog zeven correcte cijfers.</p>
 <p><b>Besluit.</b> Kwadrateren verdubbelt het aantal verloren cijfers.</p>`));
+    const dN = ui.demo(root, 'Zelf meten', 'Kleine singuliere waarden via AᵀA of via H',
+      tex`Een \(2\times2\)-matrix \(A=U\operatorname{diag}(1,\sigma_2)V^T\) met vaste rotaties \(U\) en \(V\) en \(\sigma_2=10^{-p}\). Je browser rekent in dubbele precisie (\(\epsilon\approx10^{-16}\)) de eigenwaarden uit met de methode van Jacobi, een stabiel algoritme: één keer van \(A^TA\), één keer van \(H\).`);
+    openDemo(dN);
+    add(dN, tex`<p>Maak σ₂ kleiner met de schuifregelaar. Beide methodes gebruiken hetzelfde stabiele eigenwaardenalgoritme. Het enige verschil is de matrix waarop het werkt. De grafiek toont de relatieve fout op σ₂ voor alle p tegelijk.</p>`);
+    const cN = add(dN, '<div class="controls"></div>'), oN = add(dN, '<div></div>');
+    const sigma2Both = p => {
+      const s2 = 10 ** -p, a = 0.6, b = 1.1, U = [[Math.cos(b), -Math.sin(b)], [Math.sin(b), Math.cos(b)]], V = [[Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]];
+      const A = [0, 1].map(i => [0, 1].map(j => U[i][0] * V[j][0] + U[i][1] * s2 * V[j][1]));
+      const m01 = A[0][0] * A[0][1] + A[1][0] * A[1][1], M = [[A[0][0] ** 2 + A[1][0] ** 2, m01], [m01, A[0][1] ** 2 + A[1][1] ** 2]];
+      const viaAtA = Math.sqrt(Math.max(jacobiEig(M)[1], 0));
+      const viaH = jacobiEig([[0, 0, A[0][0], A[1][0]], [0, 0, A[0][1], A[1][1]], [A[0][0], A[0][1], 0, 0], [A[1][0], A[1][1], 0, 0]])[1];
+      return { s2, viaAtA, viaH, eA: Math.abs(viaAtA - s2) / s2, eH: Math.abs(viaH - s2) / s2 };
+    };
+    const curveN = [...Array(49).keys()].map(i => i / 4).map(p => ({ p, ...sigma2Both(p) }));
+    let pN = 6;
+    const drawN = () => {
+      const r = sigma2Both(pN), cl = v => Math.min(1e4, Math.max(1e-17, v));
+      const verdict = r.eA > 0.5 ? 'Via AᵀA is σ₂ volledig verloren: het resultaat heeft geen enkel correct cijfer.' : r.eA > 1e-6 ? 'Via AᵀA gaan al veel cijfers verloren, via H bijna geen.' : 'Bij een niet zo kleine σ₂ zijn beide methodes nauwkeurig.';
+      oN.innerHTML = ui.plot({ x: [0, 12], y: [1e-17, 1e4], ylog: true, xlabel: 'p, met σ₂ = 10⁻ᵖ', ylabel: 'relatieve fout op σ₂', height: 270,
+        series: [{ pts: curveN.map(c => [c.p, cl(c.eA)]), color: 'var(--hot)', width: 2, label: 'via AᵀA' }, { pts: curveN.map(c => [c.p, cl(c.eH)]), color: 'var(--ok)', width: 2, label: 'via H' },
+          { pts: [[pN, 1e-17], [pN, 1e4]], color: 'var(--muted)', width: 1, dash: '3 3' }] })
+        + `<p style="margin:6px 0">${verdict}</p><div class="readout"><span class="chip"><b>echte σ₂</b>${r.s2.toExponential(3)}</span><span class="chip ${r.eA > 1e-6 ? 'hot' : ''}"><b>via AᵀA</b>${r.viaAtA.toExponential(9)}</span><span class="chip good"><b>via H</b>${r.viaH.toExponential(9)}</span><span class="chip"><b>correcte cijfers (AᵀA / H)</b>${Math.max(0, Math.floor(-Math.log10(Math.max(r.eA, 1e-17))))} / ${Math.max(0, Math.floor(-Math.log10(Math.max(r.eH, 1e-17))))}</span></div>`;
+    };
+    ui.slider(cN, { label: 'p', min: 0, max: 12, step: 0.25, value: pN, fmt: v => nl(v, 2) }, v => { pN = v; drawN(); });
+    drawN();
+    ui.info(dN, 'Via AᵀA is de fout op σ₂² van de orde ε, dus de relatieve fout op σ₂ ongeveer ε/σ₂² (de rode lijn stijgt met helling 2). Vanaf σ₂ ≈ 10⁻⁸ is σ₂² kleiner dan ε en blijft er niets over. Via H is de fout op σ₂ van de orde ε, dus de relatieve fout ongeveer ε/σ₂ (helling 1). Bij σ₂ = 10⁻⁹ zijn dat nog ongeveer zeven correcte cijfers, zoals in het voorbeeld hierboven.');
     ui.quiz(root, { q: 'Een 5×3-matrix heeft singuliere waarden 4, 1, 0. Wat is de dimensie van de nulruimte, en wat is ‖A‖_F?',
       opts: ['1 en √17', '2 en 5', '1 en 4', '3 en √17'], correct: 0,
       why: 'Rang 2 (twee niet-nul σ), dus dim 𝒩(A) = n − r = 3 − 2 = 1. ‖A‖_F = √(16 + 1) = √17.' });
