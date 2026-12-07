@@ -1,14 +1,24 @@
 /* =====================================================================
-   Hoofdstuk 3 · stap 3: Beste benadering in een genormeerde deelruimte (§3.2.3)
+   Hoofdstuk 3 · stap 3: Beste benadering in een deelruimte (§3.2.4)
    ===================================================================== */
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
-  lead: 'De vorm van de eenheidsbol beslist of een beste benadering uniek is. Een bol zonder vlakke stukken (strikt convex) geeft altijd precies één antwoord.',
+  lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>De <b>eenheidsbol</b> \(B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}\) speelt een sleutelrol. In \(\mathbb R^2\) en \(\mathbb R^3\) kan je hem tekenen.</p>
-<p><b>Voorbeeld 3.1.</b> Een punt \(\mathbf f\) benaderen door een punt \(\mathbf y\) op een rechte \(Y\) door de oorsprong: laat een "cirkel" (de bol van de gekozen norm) rond \(\mathbf f\) groeien tot hij \(Y\) raakt. Het raakpunt heeft de kleinste afstand tot \(\mathbf f\). In de 2-norm bestaat het raakpunt altijd en is het uniek. In de 1- en \(\infty\)-norm bestaat het ook, maar kan een hele zijde van het vierkant op \(Y\) vallen: dan zijn er oneindig veel beste benaderingen.</p></div>`);
-
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je zoekt het punt van een rechte dat het dichtst bij een gegeven punt \(\mathbf f\) ligt. Blaas daarvoor een bol op rond \(\mathbf f\), tot hij de rechte net raakt. Het raakpunt is de beste benadering. Welke vorm die bol heeft, hangt af van de norm. In de 2-norm is het een gewone cirkel. In de 1-norm is het een ruit, in de \(\infty\)-norm een vierkant.</p>
+<p>Een cirkel raakt een rechte altijd in precies één punt. Een vierkant kan een rechte langs een hele zijde raken. Dan zijn er oneindig veel beste benaderingen. Het verschil zit dus in de rechte stukken op de rand van de bol. Een bol zonder rechte stukken heet strikt convex. Met zo'n bol is de beste benadering altijd uniek.</p>
+<h2>De eenheidsbol</h2>
+<p>We karakteriseren benaderingen van een vector in een deelruimte. Daarbij speelt de <b>eenheidsbol</b></p>
+$$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
+<p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p>
+<h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
+<p>Figuur 3.4 van de cursus toont de eenheidscirkels in het vlak voor de 1-norm, de 2-norm, de 4-norm en de \(\infty\)-norm. Figuur 3.5 toont eenheidsbollen in de ruimte, onder meer \(\{\mathbf x:\|\mathbf x\|_2\le1\}\) en \(\{\mathbf x:\|\mathbf x\|_\infty\le1\}\). De demo hieronder tekent ze ook.</p>
+<p>Benader een punt \(\mathbf f\) van het vlak door een punt \(\mathbf y\) van een rechte \(Y\) door de oorsprong. Zoek daarvoor de "cirkel" met middelpunt \(\mathbf f\) en een straal \(r\) die de rechte \(Y\) net raakt. Het raakpunt is het punt \(\mathbf y\) met de kleinste natuurlijke afstand tot \(\mathbf f\). Uit Figuur 3.6 van de cursus volgt dat de beste benadering volgens de 2-norm altijd bestaat en uniek is. Volgens de 1- en de \(\infty\)-norm bestaat ze ook altijd, maar ze is niet altijd uniek. Voor een welbepaalde rechte zijn er in de 1-norm oneindig veel beste benaderingen.</p>
+<p>Reken dat na met \(\mathbf f=(1,1)\) en \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is</p>
+$$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$
+<p>Voor \(t\in[-1,1]\) is dat \((1-t)+(1+t)=2\). Voor \(|t|\gt1\) is het \(2|t|\gt2\). Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is dus een beste benadering, allemaal op afstand 2. Een zijde van de ruit valt hier samen met \(Y\).</p>
+<p>Ook in hoogdimensionale ruimten gedragen normen zich typisch zoals de \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering. Of ze gedragen zich zoals de 1- of de \(\infty\)-norm, met mogelijk oneindig veel beste benaderingen.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
 <p><b>De vraag.</b> Benader \(\mathbf f=(1,1)\) door een punt van een rechte \(Y\) door de oorsprong, zoals in Figuren 3.4 en 3.6. Zoek een norm en een richting van \(Y\) waarbij er oneindig veel beste benaderingen zijn.</p>
 <p><b>Wat je ziet.</b> De lichtblauwe vorm is de eenheidsbol \(\{\mathbf y:\|\mathbf y\|_p=1\}\). De oranje bol rond \(\mathbf f\) is de kleinste die \(Y\) raakt. Het raakpunt is groen. Is het een heel lijnstuk, dan zijn al die punten beste benaderingen. Voor \(p\lt1\) is de "bol" niet convex, dan is \(\|\cdot\|_p\) geen norm.</p>
@@ -47,58 +57,43 @@ lessons.push({
       DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(selP, '1'); DEMO.setSlider(sl, -45); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(p=1\) en richting \(-45^\circ\) valt een hele zijde van de ruit op \(Y\). Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is dan een beste benadering, zie ook het voorbeeld hieronder. Bij \(p=\infty\) gebeurt hetzelfde met richting \(0^\circ\) of \(90^\circ\), want dan is een zijde van het vierkant evenwijdig met \(Y\). Voor \(1\lt p\lt\infty\) lukt het nooit. Die bollen hebben geen rechte stukken, ze zijn strikt convex. Dat is precies de eigenschap die de rest van deze les uitwerkt.</p></div>`);
-
-    add(root, B('voorbeeld', ': oneindig veel beste benaderingen in de 1-norm', tex`<p><b>Gegeven.</b> \(\mathbf f=(1,1)\) in \(\mathbb R^2\) met \(\|\cdot\|_1\), en \(Y=\{t(1,-1):t\in\mathbb R\}\).</p>
-<h4>Uitwerking</h4>
-$$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t| .$$
-<p>Voor \(t\in[-1,1]\) is dat \((1-t)+(1+t)=2\). Voor \(|t|\gt1\) is het \(2|t|\gt2\), bv. \(4\) bij \(t=2\).</p>
-<p><b>Besluit.</b> Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is een beste benadering, allemaal op afstand 2. Dat is precies de groene lijn in het experiment.</p>`));
-
-    add(root, tex`<div class="prose"><h2>Convexiteit</h2></div>`);
-    add(root, B('definitie', ': Definitie 3.2.5, (strikt) convex', tex`<p>\(C\subset V\) is <b>convex</b> als voor alle \(\mathbf x_1,\mathbf x_2\in C\) en \(\lambda,\mu\gt0\) met \(\lambda+\mu=1\) ook \(\lambda\mathbf x_1+\mu\mathbf x_2\in C\). Liggen al die punten in het <em>inwendige</em> van \(C\), dan is \(C\) <b>strikt convex</b>.</p>
-<p>Meetkundig: het open lijnstuk tussen twee punten van \(C\) ligt in \(C\) (of in het inwendige, bij strikte convexiteit).</p>`));
-    add(root, tex`<div class="prose"><p><b>Elke gesloten bol is convex.</b> Neem \(\mathbf x_1,\mathbf x_2\) met \(\|\mathbf x_i-\mathbf a\|\le r\). Dan</p>
-$$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lambda\|\mathbf x_1-\mathbf a\|+(1-\lambda)\|\mathbf x_2-\mathbf a\|\\&\le r .\end{aligned}$$
-<p>In het bijzonder is de eenheidsbol van elke norm convex. Voor \(p\lt1\) is de "bol" niet convex (zie het experiment): daarom is \(\|\cdot\|_p\) dan geen norm (de driehoeksongelijkheid faalt).</p></div>`);
-    add(root, B('definitie', ': Definitie 3.2.6, strikte norm', tex`<p>Een genormeerde ruimte is <b>strikt genormeerd</b> als haar eenheidsbol strikt convex is: het boloppervlak bevat geen rechte stukken. Equivalent:</p>
-$$\mathbf x_1\ne\mathbf x_2,\ \|\mathbf x_1\|=\|\mathbf x_2\|=1\ \Longrightarrow\ \|\mathbf x_1+\mathbf x_2\|\lt2 .$$
-<p>De 1- en \(\infty\)-norm in \(\mathbb R^n\) zijn niet strikt, en ook de maximumnorm in \(C[a,b]\) niet.</p>`));
-    add(root, B('voorbeeld', ': de maximumnorm in C[0, 1] is niet strikt', tex`<p><b>Gegeven.</b> \(f(x)=1\) en \(g(x)=x\) op \([0,1]\).</p>
-<h4>Uitwerking</h4>
-<p>\(\|f\|_\infty=\|g\|_\infty=1\) en \(f\ne g\), maar \(\|f+g\|_\infty=\max(1+x)=2\). De strikte ongelijkheid faalt.</p>
-<p><b>Besluit.</b> Op de eenheidsbol van \(C[0,1]\) liggen rechte stukken: alle \(\lambda f+(1-\lambda)g\) hebben norm 1. Dat is de reden waarom minimax-benaderingen extra theorie vragen (hoofdstuk 4).</p>`));
-
-    add(root, tex`<div class="prose"><h2>Bestaan en uniciteit</h2>
-<p><b>Stelling 3.2.3.</b> Zij \(D\) een <b>eindigdimensionale</b> deelruimte van een <b>strikt</b> genormeerde ruimte \(V\), en \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p></div>`);
-    add(root, P(tex`<p><b>Bestaan.</b> Noem \(d=\inf_{\mathbf w\in D}\|\mathbf v-\mathbf w\|\) en neem een rij \(\mathbf w_k\in D\) met \(\|\mathbf v-\mathbf w_k\|\) dalend naar \(d\). Die rij is begrensd:</p>
-$$\|\mathbf w_k\|\le\|\mathbf w_k-\mathbf v\|+\|\mathbf v\|\le\|\mathbf w_1-\mathbf v\|+\|\mathbf v\| .$$
-<p>Schrijf \(\mathbf w_k=\sum_ic_{ki}\mathbf a_i\) in een basis van \(D\). Dan zijn ook de coëfficiëntvectoren begrensd (hier gebruik je eindige dimensie), dus heeft de rij een convergente deelrij (Bolzano-Weierstrass) met limiet \((\hat c_1,\dots,\hat c_n)\). Met \(\boldsymbol\zeta=\sum_i\hat c_i\mathbf a_i\in D\):</p>
-$$\|\mathbf v-\boldsymbol\zeta\|\le\underbrace{\|\mathbf v-\mathbf w_k\|}_{\to d}+\underbrace{\|\mathbf w_k-\boldsymbol\zeta\|}_{\to0},$$
-<p>dus \(\|\mathbf v-\boldsymbol\zeta\|=d\): \(\boldsymbol\zeta\) is een beste benadering.</p>
-<p><b>Uniciteit</b> (uit het ongerijmde). Stel \(\mathbf v_1\ne\mathbf v_2\) beide op afstand \(d\gt0\). Dan liggen \(\mathbf e_i=(\mathbf v-\mathbf v_i)/d\) op de eenheidsbol, en door strikte convexiteit</p>
-$$\Big\|\mathbf v-\tfrac{\mathbf v_1+\mathbf v_2}2\Big\|=d\,\Big\|\tfrac12\mathbf e_1+\tfrac12\mathbf e_2\Big\|\lt d .$$
-<p>Maar \(\tfrac12(\mathbf v_1+\mathbf v_2)\in D\): een betere benadering, tegenspraak.</p>`));
-    add(root, B('intuitie', ': waarom strikt convex uniciteit geeft', tex`<p>Twee beste benaderingen liggen allebei op de rand van de kleinste bol rond \(\mathbf v\) die \(D\) raakt. Hun midden ligt in \(D\) (een deelruimte is convex). Heeft de bol geen vlakke stukken, dan ligt dat midden strikt binnen de bol, dus dichter bij \(\mathbf v\). Bij de 1-norm in het experiment ligt het midden van de groene lijn wél op de rand: geen tegenspraak, dus geen uniciteit.</p>`));
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(p=1\) en richting \(-45^\circ\) valt een hele zijde van de ruit op \(Y\). Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is dan een beste benadering, zoals in Voorbeeld 3.1 hierboven. Bij \(p=\infty\) gebeurt hetzelfde met richting \(0^\circ\) of \(90^\circ\), want dan is een zijde van het vierkant evenwijdig met \(Y\). Voor \(1\lt p\lt\infty\) lukt het nooit. Die bollen hebben geen rechte stukken, ze zijn strikt convex. Dat is precies de eigenschap die de rest van deze les uitwerkt.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Convexiteit</h2>
+<p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
+    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));
+    add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). Figuur 3.7 van de cursus geeft voorbeelden in \(\mathbb R^2\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
+<p>Twee eigenschappen volgen.</p>
+<ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
+$$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lambda\|\mathbf x_1-\mathbf a\|+(1-\lambda)\|\mathbf x_2-\mathbf a\|\\&\le\lambda r+(1-\lambda)r=r.\end{aligned}$$</li>
+<li><b>De eenheidsbol is dus ook convex.</b> Dat klopt met de figuren. Voor \(p\lt1\) zou je een niet-convexe bol krijgen. Met die waarden van \(p\) komt dus geen norm overeen. Dat zie je in de demo als je \(p\) onder 1 zet.</li></ul></div>`);
+    add(root, B('definitie', ' 3.2.6: strikt genormeerde ruimte en strikte norm', tex`<p>Een genormeerde ruimte is <b>strikt genormeerd</b> als haar eenheidsbol strikt convex is. Men spreekt dan van een <b>strikte norm</b>.</p>`));
+    add(root, tex`<div class="prose"><p>Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) op het oppervlak van de eenheidsbol. Dan is \(L(\mathbf x_1,\mathbf x_2)\) een koorde van de bol, zonder de eindpunten. Is de bol strikt convex, dan ligt geen enkel punt van die koorde op het boloppervlak. Het boloppervlak bevat dus geen rechte lijnstukken. Wiskundig schrijf je dat zo.</p>
+$$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|=\|\mathbf x_2\|=1,\\&\text{dan is }\|\mathbf x_1+\mathbf x_2\|\lt2.\end{aligned} \tag{3.29}$$
+<p>Het midden \(\tfrac12(\mathbf x_1+\mathbf x_2)\) van de koorde ligt dan strikt binnen de bol.</p>
+<p>De 1-norm en de \(\infty\)-norm in \(\mathbb R^n\) zijn geen strikte normen. Voor de 1-norm neem je \(\mathbf x_1=(1,0)\) en \(\mathbf x_2=(0,1)\). Beide hebben norm 1, ze verschillen, en toch is \(\|\mathbf x_1+\mathbf x_2\|_1=2\).</p>
+<p>De cursus vraagt je na te gaan dat de eenheidsbol in \(C[a,b]\), met de maximumnorm, niet strikt convex is. Neem op \([0,1]\) de functies \(f(x)=1\) en \(g(x)=x\). Dan is \(\|f\|_\infty=\|g\|_\infty=1\) en \(f\ne g\). Maar \(\|f+g\|_\infty=\max_{[0,1]}(1+x)=2\), dus (3.29) faalt. Alle functies \(\lambda f+(1-\lambda)g\) hebben norm 1. Ze liggen op een recht stuk van de eenheidsbol.</p>
+<h2>Bestaan en uniciteit</h2>
+<p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
+    add(root, B('stelling', ' 3.2.3: beste benadering in een deelruimte', tex`<p>Zij \(D\) een eindigdimensionale deelruimte van een strikt genormeerde ruimte \(V\) en zij \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Voor het bestaan neem je steeds betere benaderingen. In eindige dimensie hebben die een limiet, en die limiet is de beste benadering. Voor de uniciteit neem je twee beste benaderingen. Hun midden ligt ook in \(D\). Omdat de bol geen rechte stukken heeft, ligt dat midden dichter bij \(\mathbf v\). Dat kan niet.</p>
+<p><b>Bestaan.</b> Noem \(d=\inf\{\|\mathbf v-\mathbf w\|:\mathbf w\in D\}\). We tonen aan dat dit infimum een minimum is. Volgens de definitie van een infimum bestaat er een rij \(\{\mathbf w_k\}_{k\ge1}\) in \(D\) zodat \(\{\|\mathbf v-\mathbf w_k\|\}_{k\ge1}\) dalend is en naar \(d\) convergeert. De rij \(\{\mathbf w_k\}\) is bovendien uniform begrensd, want voor alle \(k\ge1\) is</p>
+$$\begin{aligned}\|\mathbf w_k\|&=\|(\mathbf w_k-\mathbf v)+\mathbf v\|\le\|\mathbf w_k-\mathbf v\|+\|\mathbf v\|\\&\le\|\mathbf w_1-\mathbf v\|+\|\mathbf v\|.\end{aligned} \tag{3.30}$$
+<p>Zij \(n\) de dimensie van \(D\) en \(\{\mathbf a_1,\dots,\mathbf a_n\}\) een basis van \(D\). Ontbind</p>
+$$\mathbf w_k=\sum_{i=1}^nc_{ki}\mathbf a_i.$$
+<p>Uit (3.30) volgt dat de rij \(\{(c_{k1},\dots,c_{kn})\}_{k\ge1}\) begrensd is. Hier gebruik je dat alle normen in eindige dimensie equivalent zijn. Volgens de stelling van Weierstrass-Bolzano heeft die rij een convergente deelrij. Noem de limiet \((\hat c_1,\dots,\hat c_n)\). Zonder verlies van algemeenheid neem je aan dat de hele rij naar die limiet convergeert. Definieer</p>
+$$\boldsymbol\zeta=\sum_{i=1}^n\hat c_i\mathbf a_i\in D.$$
+<p>Dan geldt voor alle \(k\ge1\)</p>
+$$\|\mathbf v-\boldsymbol\zeta\|\le\underbrace{\|\mathbf v-\mathbf w_k\|}_{\to d}+\underbrace{\|\mathbf w_k-\boldsymbol\zeta\|}_{\to0}.$$
+<p>De laatste term gaat naar nul, want \(\|\mathbf w_k-\boldsymbol\zeta\|\le\sum_i|c_{ki}-\hat c_i|\,\|\mathbf a_i\|\). Dus \(\|\mathbf v-\boldsymbol\zeta\|\le d\). Omdat \(d\) het infimum is, is \(\|\mathbf v-\boldsymbol\zeta\|=d\). De vector \(\boldsymbol\zeta\) is een beste benadering.</p>
+<p><b>Uniciteit.</b> Het bewijs is uit het ongerijmde. Stel dat er twee verschillende beste benaderingen \(\mathbf v_1\) en \(\mathbf v_2\) zijn, met</p>
+$$\|\mathbf v-\mathbf v_1\|=\|\mathbf v-\mathbf v_2\|=d.$$
+<p>Dan is \(d\gt0\), anders zou \(\mathbf v_1=\mathbf v=\mathbf v_2\). De vectoren \(\mathbf e_i=\frac1d(\mathbf v-\mathbf v_i)\), \(i=1,2\), liggen op de eenheidsbol en ze verschillen. Omdat de eenheidsbol strikt convex is, geeft (3.29)</p>
+$$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\Bigl\|d\Bigl(\tfrac12\mathbf e_1+\tfrac12\mathbf e_2\Bigr)\Bigr\|\lt d.$$
+<p>Dus \(\tfrac12(\mathbf v_1+\mathbf v_2)\in D\) is een betere benadering dan \(\mathbf v_1\). Dat is in tegenspraak met de veronderstelling.</p>`));
+    add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
+<p>Ook de eindige dimensie is nodig. In \(C[0,1]\) met de maximumnorm liggen de veeltermen willekeurig dicht bij elke continue functie. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand van \(f(x)=|x-\tfrac12|\) tot de deelruimte van alle veeltermen is dus 0. Maar \(f\) is zelf geen veelterm, dus het infimum wordt niet bereikt.</p></div>`);
     ui.quiz(root, { q: 'In welke ruimte is de beste benadering in een eindigdimensionale deelruimte altijd uniek?',
       opts: ['ℝⁿ met de ∞-norm', 'C[a, b] met de maximumnorm', 'ℝⁿ met de p-norm, 1 < p < ∞'], correct: 2,
-      why: 'Voor 1 < p < ∞ is de eenheidsbol strikt convex, dus Stelling 3.2.3 geeft bestaan en uniciteit. De ∞-norm en de maximumnorm zijn niet strikt; daar bestaat de beste benadering wel, maar ze hoeft niet uniek te zijn.' });
+      why: 'Voor 1 < p < ∞ is de eenheidsbol strikt convex, dus Stelling 3.2.3 geeft bestaan en uniciteit. De ∞-norm en de maximumnorm zijn niet strikt. Daar bestaat de beste benadering wel, maar ze hoeft niet uniek te zijn.' });
   },
-  kern: [
-    tex`Benaderen in een norm: laat de bol rond \(\mathbf f\) groeien tot hij \(D\) raakt. De vorm van de eenheidsbol bepaalt het raakpunt (Voorbeeld 3.1).`,
-    tex`Elke gesloten bol in een genormeerde ruimte is convex. Strikt genormeerd: \(\|\mathbf x_1\|=\|\mathbf x_2\|=1\), \(\mathbf x_1\ne\mathbf x_2\Rightarrow\|\mathbf x_1+\mathbf x_2\|\lt2\) (geen rechte stukken op de bol).`,
-    tex`\(\|\cdot\|_1\), \(\|\cdot\|_\infty\) en de maximumnorm in \(C[a,b]\) zijn niet strikt; \(\|\cdot\|_p\) met \(1\lt p\lt\infty\) wel.`,
-    tex`Stelling 3.2.3: eindigdimensionale \(D\) geeft bestaan (compactheid); strikte norm geeft uniciteit (het midden van twee oplossingen is beter).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Zoek alle beste benaderingen van \(\mathbf f=(2,0)\) op de rechte \(Y=\{t(1,1)\}\) in de \(\infty\)-norm.</p>`,
-      a: tex`<p>\(\|(2-t,-t)\|_\infty=\max(|2-t|,|t|)\), minimaal als \(|2-t|=|t|\), dus \(t=1\), met waarde 1. Uniek: in deze richting raakt een hoek van het vierkant de rechte, geen zijde.</p>` },
-    { t: 'reken', q: tex`<p>Ga met de definitie na dat \(\|\cdot\|_1\) op \(\mathbb R^2\) niet strikt is.</p>`,
-      a: tex`<p>Neem \(\mathbf x_1=(1,0)\), \(\mathbf x_2=(0,1)\): beide hebben norm 1, ze verschillen, en \(\|\mathbf x_1+\mathbf x_2\|_1=2\), niet \(\lt2\). Het lijnstuk ertussen ligt op de rand van de ruit.</p>` },
-    { t: 'begrip', q: tex`<p>Waar gebruikt het bestaansbewijs van Stelling 3.2.3 dat \(D\) eindigdimensionaal is? Geef een situatie waarin de beste benadering niet bestaat als \(D\) oneindigdimensionaal is.</p>`,
-      a: tex`<p>In de stap "begrensde coëfficiëntvectoren hebben een convergente deelrij": dat is Bolzano-Weierstrass in \(\mathbb R^n\). Voorbeeld: in \(C[0,1]\) met de max-norm is de deelruimte van alle veeltermen dicht (Weierstrass), dus de afstand van \(f(x)=|x-\tfrac12|\) tot die deelruimte is 0, maar \(f\) is zelf geen veelterm: het infimum wordt niet bereikt.</p>` },
-    { t: 'examen', q: tex`<p>Formuleer en bewijs de uniciteit in Stelling 3.2.3. Waarom volstaat convexiteit (zonder "strikt") niet?</p>`,
-      a: tex`<p>Zie het bewijs hierboven: twee verschillende beste benaderingen \(\mathbf v_1,\mathbf v_2\) op afstand \(d\) geven via strikte convexiteit \(\|\mathbf v-\tfrac12(\mathbf v_1+\mathbf v_2)\|\lt d\), terwijl het midden in \(D\) ligt.</p>
-<p>Met enkel convexiteit krijg je \(\le d\): het midden is dan ook een beste benadering, maar er volgt geen tegenspraak. Het 1-norm-voorbeeld met \(\mathbf f=(1,1)\) toont dat er dan echt oneindig veel kunnen zijn.</p>` },
-  ],
 });

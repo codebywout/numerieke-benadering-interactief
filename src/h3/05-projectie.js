@@ -3,83 +3,134 @@
    ===================================================================== */
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
-  lead: 'Alles uit hoofdstuk 2 keert terug: grammatrix, normaalstelsel, orthogonale projector en Gram-Schmidt. Alleen het inproduct is nu een integraal.',
+  lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>We zoeken beste benaderingen in een eindigdimensionale deelruimte \(D\) van een (mogelijk oneindigdimensionale) unitaire ruimte \(V\). Denk aan \(\mathcal P_n[a,b]\), de veeltermen van graad hoogstens \(n\), binnen \(C[a,b]\).</p>
-<h2>De grammatrix</h2></div>`);
-    add(root, B('definitie', ': Definitie 3.4.10, grammatrix', tex`<p>De grammatrix van \(\mathbf a_1,\dots,\mathbf a_n\) is</p>
-$$G=\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}.$$
-<p>In \(\mathbb C^m\) is dat \(G=A^*A\), zoals in (2.3).</p>`));
-    add(root, tex`<div class="prose"><p><b>Stelling 3.4.8.</b> \(G\) is Hermitisch positief definiet als en slechts als \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk zijn. <b>Gevolg:</b> \(G\) is inverteerbaar als en slechts als de vectoren lineair onafhankelijk zijn.</p></div>`);
-    add(root, P(tex`<p>\(G=G^*\) volgt uit \((\mathbf x,\mathbf y)=\overline{(\mathbf y,\mathbf x)}\). Voor \(\upsilon=(v_1,\dots,v_n)\in\mathbb C^n\) geeft de lineariteit</p>
-$$\begin{aligned}\upsilon^*G\upsilon&=\sum_{i,j}\bar v_iv_j(\mathbf a_i,\mathbf a_j)\\&=\Big(\sum_iv_i\mathbf a_i,\sum_jv_j\mathbf a_j\Big)=\Big\|\sum_iv_i\mathbf a_i\Big\|^2 .\end{aligned}$$
-<p>Zijn de \(\mathbf a_i\) onafhankelijk, dan is \(\sum v_i\mathbf a_i\ne\mathbf 0\) voor \(\upsilon\ne0\), dus \(\upsilon^*G\upsilon\gt0\). Zijn ze afhankelijk, dan is er \(\hat\upsilon\ne0\) met \(\sum\hat v_i\mathbf a_i=\mathbf 0\), dus \(\hat\upsilon^*G\hat\upsilon=0\): niet positief definiet, en (omdat \(G\) positief semidefiniet is) ook \(G\hat\upsilon=0\), dus singulier.</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>In hoofdstuk 2 vond je de beste benadering van een vector in een deelruimte door loodrecht te projecteren. De fout stond dan loodrecht op de deelruimte. Dat idee werkt in elke unitaire ruimte, dus ook voor functies. Wil je \(e^x\) benaderen door een rechte, dan zoek je de rechte waarvoor de fout loodrecht staat op \(1\) en op \(x\). Loodrecht betekent nu dat een integraal nul is.</p>
+<p>Alle stukken uit hoofdstuk 2 krijgen een nieuwe naam. De matrix \(A^*A\) wordt de grammatrix. Het normaalstelsel blijft het normaalstelsel. Gram-Schmidt werkt nog altijd, met integralen in plaats van inproducten. Householder en Givens werken niet meer. En ook hier is een orthonormale basis veel beter dan het normaalstelsel, omdat de grammatrix van de gewone machten \(1,x,x^2,\dots\) slecht geconditioneerd is.</p>
+<h2>Benaderen in een eindigdimensionale deelruimte</h2>
+<p>We zoeken beste benaderingen in een eindigdimensionale deelruimte van een mogelijk oneindigdimensionale unitaire ruimte. Denk aan \(\mathcal P_n[a,b]\), de veeltermen op \([a,b]\) met graad hoogstens \(n\), als deelruimte van \(C[a,b]\). Stap voor stap zie je hoe begrippen, resultaten en algoritmen uit hoofdstuk 2 veralgemenen.</p>
+<h2>De grammatrix van een stel vectoren</h2></div>`);
+    add(root, B('definitie', ' 3.4.10: grammatrix', tex`<p>De <b>grammatrix</b> van een stel vectoren \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) is de matrix</p>
+$$G=\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}. \tag{3.43}$$`));
+    add(root, tex`<div class="prose"><p>Met deze matrix kan je nagaan of de vectoren \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk zijn.</p></div>`);
+    add(root, B('stelling', ' 3.4.8', tex`<p>De grammatrix (3.43) is Hermitisch positief definiet als en slechts als de vectoren \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) lineair onafhankelijk zijn.</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> De uitdrukking \(\upsilon^*G\upsilon\) is het kwadraat van de norm van de lineaire combinatie \(v_1\mathbf a_1+\dots+v_n\mathbf a_n\). Die norm is enkel nul als de combinatie de nulvector is.</p>
+<p>Uit de derde eis van een scalair product in (3.31) volgt \((\mathbf a_j,\mathbf a_i)=\overline{(\mathbf a_i,\mathbf a_j)}\), dus \(G=G^*\). De matrix is Hermitisch. Zij \(\upsilon=[v_1\ \cdots\ v_n]^T\) een willekeurige vector in \(\mathbb C^n\). Met de lineariteit van het scalair product is de \(i\)-de component van \(G\upsilon\)</p>
+$$\sum_{j=1}^n(\mathbf a_i,\mathbf a_j)v_j=\bigl(\mathbf a_i,\,v_1\mathbf a_1+\dots+v_n\mathbf a_n\bigr).$$
+<p>Vermenigvuldig links met \([\bar v_1\ \cdots\ \bar v_n]\). Omdat \(\bar v_i(\mathbf a_i,\mathbf y)=(v_i\mathbf a_i,\mathbf y)\), krijg je</p>
+$$\begin{aligned}\upsilon^*G\upsilon&=\bigl(v_1\mathbf a_1+\dots+v_n\mathbf a_n,\,v_1\mathbf a_1+\dots+v_n\mathbf a_n\bigr)\\&=\|v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n\|^2.\end{aligned}$$
+<p>Zijn \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk, dan is \(v_1\mathbf a_1+\dots+v_n\mathbf a_n\ne\mathbf 0\) voor \(\upsilon\ne0\). Dus \(\upsilon^*G\upsilon\gt0\), en \(G\) is positief definiet.</p>
+<p>Zijn de vectoren lineair afhankelijk, dan bestaat er \(\hat\upsilon=(\hat v_1,\dots,\hat v_n)\ne0\) met \(\hat v_1\mathbf a_1+\dots+\hat v_n\mathbf a_n=\mathbf 0\). Dan is \(\hat\upsilon^*G\hat\upsilon=0\), en zelfs \(G\hat\upsilon=0\), want elke component \((\mathbf a_i,\mathbf 0)\) is nul. De matrix \(G\) is dus singulier en niet Hermitisch positief definiet.</p>`));
+    add(root, tex`<div class="prose"><p><b>Gevolg.</b> De grammatrix (3.43) is inverteerbaar als en slechts als de vectoren \(\{\mathbf a_1,\dots,\mathbf a_n\}\) lineair onafhankelijk zijn. In \(\mathbb C^m\) wordt de grammatrix \(G=A^*A\), met de basisvectoren als kolommen van \(A\), zoals in (2.3).</p>
 
-    add(root, tex`<div class="prose"><h2>De orthogonale projector</h2>
-<p>Een <b>projector</b> is een lineaire operator \(P:V\to V\) met \(P(P\mathbf v)=P\mathbf v\) (Definitie 3.4.11). Zoals in hoofdstuk 2: \(\mathbf v=P\mathbf v+(I-P)\mathbf v\) uniek, met \(P\mathbf v\in R(P)\), \((I-P)\mathbf v\in N(P)\), en \(N(P)=R(I-P)\). \(P\) is <b>orthogonaal</b> als \(R(P)\perp N(P)\) (Definitie 3.4.12).</p>
-<p><b>Eigenschap 3.1.</b> Een projector is orthogonaal als en slechts als</p>
-$$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v)\qquad\forall\mathbf v,\mathbf w\in V .$$
-<p>Dat veralgemeent \(P=P^*\) uit Eigenschap 2.1.</p></div>`);
-    add(root, P(tex`<p><b>Nodig.</b> Als \(R(P)\perp N(P)\), dan \((P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v)\). Dus \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
-<p><b>Voldoende.</b> Neem \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Dan \((\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)\) \(=(\mathbf u,\mathbf 0)=0\).</p>`));
-    add(root, tex`<div class="prose"><h3>Het normaalstelsel</h3>
-<p>Zij \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\). Zoek \(\mathbf v=\mathbf v_1+\mathbf v_2\) met \(\mathbf v_1=c_1\mathbf a_1+\dots+c_n\mathbf a_n\in D\) en \(\mathbf v_2\perp D\). De voorwaarden \((\mathbf a_k,\mathbf v-\mathbf v_1)=0\), \(k=1,\dots,n\), geven het <b>normaalstelsel</b></p>
-$$\sum_{j=1}^nc_j(\mathbf a_k,\mathbf a_j)=(\mathbf a_k,\mathbf v),\quad k=1,\dots,n,$$
-<p>dus</p>
-$$\begin{bmatrix}c_1\\\vdots\\c_n\end{bmatrix}=G^{-1}\begin{bmatrix}(\mathbf a_1,\mathbf v)\\\vdots\\(\mathbf a_n,\mathbf v)\end{bmatrix},$$
-<p>en de orthogonale projector is \(P_D\mathbf v=\sum_ic_i\mathbf a_i\). Vergelijk met \(P_D\mathbf v=A(A^*A)^{-1}(A^*\mathbf v)\) uit (2.13): \(A\cdot\) wordt "lineaire combinatie van de basisvectoren", \(A^*A\) wordt \(G\), en \(A^*\mathbf v\) wordt de scalaire producten \((\mathbf a_i,\mathbf v)\).</p>
-<p>Voor een <b>orthogonale</b> basis is \(G\) diagonaal, en voor een <b>orthonormale</b> basis de eenheidsmatrix:</p>
-$$P_D\mathbf v=\sum_{i=1}^n\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2}\,\mathbf a_i,\qquad P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i .$$
-<p><b>Stelling 3.4.9 (orthogonale projectiestelling).</b> De beste benadering van \(\mathbf v\) in \(D\) voor de natuurlijke norm is \(\hat{\mathbf y}=P_D\mathbf v\).</p></div>`);
-    add(root, B('voorbeeld', ': projectie van x² en x³ op ⟨1, x⟩ in L²[−1, 1]', tex`<p><b>Gegeven.</b> \(w\equiv1\) op \([-1,1]\), deelruimte \(\langle1,x\rangle\). Deze basis is orthogonaal: \((1,x)=0\), met \((1,1)=2\), \((x,x)=\tfrac23\).</p>
-<h4>1. f(x) = x²</h4>
-<p>\((1,x^2)=\tfrac23\), \((x,x^2)=0\). Dus \(Pf=\dfrac{2/3}2\cdot1=\tfrac13\).</p>
-<h4>2. f(x) = x³</h4>
-<p>\((1,x^3)=0\), \((x,x^3)=\int_{-1}^1x^4\,\mathrm dx=\tfrac25\). Dus \(Pf=\dfrac{2/5}{2/3}\,x=\tfrac35x\).</p>
-<h4>3. Controle: residu loodrecht op D</h4>
-<p>\(x^3-\tfrac35x\): \(\int_{-1}^1x\big(x^2-\tfrac35\big)\mathrm dx=0\) (oneven) en \(\int_{-1}^1x^2\big(x^2-\tfrac35\big)\mathrm dx=\tfrac25-\tfrac25=0\).</p>
-<p><b>Besluit.</b> Een even functie krijgt enkel een constante, een oneven functie enkel een \(x\)-term: de symmetrie zit in de orthogonaliteit.</p>`));
-    add(root, B('voorbeeld', ': beste lineaire benadering van eˣ op [−1, 1]', tex`<p><b>Gegeven.</b> \(f(x)=e^x\), \(w\equiv1\), deelruimte \(\langle1,x\rangle\).</p>
-<h4>1. Scalaire producten</h4>
-<p>\((1,e^x)=e-e^{-1}\). Partiële integratie: \((x,e^x)=\big[xe^x-e^x\big]_{-1}^1\) \(=0-(-2e^{-1})=2/e\).</p>
-<h4>2. Diagonaal normaalstelsel</h4>
-$$\begin{bmatrix}2&0\\0&2/3\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}e-e^{-1}\\2/e\end{bmatrix},$$
-$$c_0=\sinh1\approx1.1752,\qquad c_1=\frac3e\approx1.1036 .$$
-<p><b>Besluit.</b> \(g(x)\approx1.1752+1.1036x\). Bij een orthogonale basis valt het normaalstelsel uiteen in losse delingen.</p>`));
+<h2>De orthogonale projector</h2></div>`);
+    add(root, B('definitie', ' 3.4.11: projector', tex`<p>Een <b>projector</b> is een lineaire operator \(P:V\to V\) die idempotent is, dat wil zeggen \(P(P\mathbf v)=P\mathbf v\).</p>`));
+    add(root, tex`<div class="prose"><p>Een operator beeldt een element van een ruimte af op een element van een (eventueel andere) ruimte. Een lineaire operator veralgemeent een matrix. Het beeld van \(\mathbf v\) noteren we \(P\mathbf v\). Elke vector \(\mathbf v\in V\) kan je ontbinden als</p>
+$$\mathbf v=P\mathbf v+(I-P)\mathbf v,$$
+<p>met \(I\) de identiteitsoperator. Zoals in hoofdstuk 2 ga je eenvoudig na dat \(P\mathbf v\in R(P)\) en \((I-P)\mathbf v\in N(P)\). Hier is \(R(P)=\{P\mathbf x:\mathbf x\in V\}\) en \(N(P)=\{\mathbf x\in V:P\mathbf x=\mathbf 0\}\). Bovendien is \(R(P)\cap N(P)=\{\mathbf 0\}\), is de ontbinding uniek en is \(N(P)=R(I-P)\). De operator \(P\) projecteert dus op \(R(P)\) volgens de richting van \(N(P)\).</p></div>`);
+    add(root, B('definitie', ' 3.4.12: orthogonale projector', tex`<p>Een projector \(P\) is <b>orthogonaal</b> als \(R(P)\) en \(N(P)\) onderling orthogonale ruimten zijn.</p>`));
+    add(root, tex`<div class="prose"><p>Eigenschap 2.1 zei dat een projector \(P\in\mathbb C^{m\times m}\) orthogonaal is als en slechts als \(P=P^*\). Dat veralgemeent zo.</p></div>`);
+    add(root, B('eigenschap', ' 3.1', tex`<p>Een projector \(P\) is orthogonaal als en slechts als</p>
+$$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v),\qquad\forall\mathbf v,\mathbf w\in V. \tag{3.44}$$`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Splits \(\mathbf v\) en \(\mathbf w\) in een stuk in \(R(P)\) en een stuk in \(N(P)\). Staan die twee ruimten loodrecht, dan vallen de gemengde termen weg.</p>
+<p><b>Nodig.</b> Als \(R(P)\) en \(N(P)\) orthogonaal zijn, dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
+$$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
+<p>Daaruit volgt \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
+<p><b>Voldoende.</b> Neem willekeurige \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Dan is</p>
+$$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$
+<p>Dat bewijst de orthogonaliteit.</p>`));
+    add(root, tex`<div class="prose"><h3>De projector op een deelruimte</h3>
+<p>Zij \(D\) een deelruimte van dimensie \(n\) van een (eventueel oneindigdimensionale) vectorruimte \(V\), met basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\). We construeren de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor tonen we aan dat je elke \(\mathbf v\in V\) uniek kan ontbinden als</p>
+$$\mathbf v=\mathbf v_1+\mathbf v_2\quad\text{met }\mathbf v_1\in D\text{ en }\mathbf v_2\perp D. \tag{3.45}$$
+<p>De afbeelding van \(\mathbf v\) naar \(\mathbf v_1\) blijkt lineair, zodat \(\mathbf v_1=P_D\mathbf v\). Omdat \(\mathbf v_1\in D\), kan je schrijven</p>
+$$\mathbf v_1=c_1\mathbf a_1+c_2\mathbf a_2+\dots+c_n\mathbf a_n. \tag{3.46}$$
+<p>De eis \((\mathbf v-\mathbf v_1)\perp D\) geeft \(n\) vergelijkingen,</p>
+$$(\mathbf a_k,\mathbf v-\mathbf v_1)=0,\qquad k=1,\dots,n.$$
+<p>Vul (3.46) in en gebruik de lineariteit van het scalair product. Dan krijg je het <b>normaalstelsel</b></p>
+$$\begin{aligned}c_1(\mathbf a_1,\mathbf a_1)+\dots+c_n(\mathbf a_1,\mathbf a_n)&=(\mathbf a_1,\mathbf v),\\&\ \ \vdots\\c_1(\mathbf a_n,\mathbf a_1)+\dots+c_n(\mathbf a_n,\mathbf a_n)&=(\mathbf a_n,\mathbf v).\end{aligned} \tag{3.47}$$
+<p>De matrix van dit stelsel is de grammatrix \(G\). Omdat de \(\mathbf a_i\) een basis vormen, zijn ze lineair onafhankelijk. Volgens Stelling 3.4.8 is \(G\) dan inverteerbaar, en het stelsel heeft een unieke oplossing.</p>
+$$\begin{bmatrix}c_1\\\vdots\\c_n\end{bmatrix}=G^{-1}\begin{bmatrix}(\mathbf a_1,\mathbf v)\\\vdots\\(\mathbf a_n,\mathbf v)\end{bmatrix}. \tag{3.48}$$
+<p>De orthogonale projector op \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) is dus</p>
+$$P_D\mathbf v=\sum_{i=1}^nc_i\mathbf a_i,\qquad\mathbf v\in V, \tag{3.49}$$
+<p>met de \(c_i\) uit (3.48). Dit veralgemeent uitdrukking (2.13), die</p>
+$$P_D\mathbf v=A(A^*A)^{-1}(A^*\mathbf v),\qquad\mathbf v\in\mathbb C^m, \tag{3.50}$$
+<p>geeft. Het product van \(A\) met wat volgt wordt de lineaire combinatie (3.49) van basisvectoren. De matrix \(A^*A\) wordt de grammatrix. En \(A^*\mathbf v\) wordt de scalaire producten van de basisvectoren met \(\mathbf v\).</p>
+<p>Is de basis orthogonaal, dan is de matrix van (3.47) diagonaal. De oplossing is dan</p>
+$$c_i=\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2},\qquad i=1,\dots,n,$$
+<p>en de orthogonale projectie wordt</p>
+$$P_D\mathbf v=\sum_{i=1}^n\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2}\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.51}$$
+<p>Is de basis bovendien orthonormaal, dan krijg je</p>
+$$P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.52}$$
+<p>Vergelijk met (2.16).</p>
+<p>Een voorbeeld in \(L^2[-1,1]\) met \(w\equiv1\) en \(D=\langle1,x\rangle\). Die basis is orthogonaal, want \((1,x)=0\). Verder is \((1,1)=2\) en \((x,x)=\tfrac23\). Voor \(f(x)=x^2\) is \((1,x^2)=\tfrac23\) en \((x,x^2)=0\). Formule (3.51) geeft \(P_Df=\tfrac{2/3}{2}\cdot1=\tfrac13\). Voor \(f(x)=x^3\) is \((1,x^3)=0\) en \((x,x^3)=\int_{-1}^1x^4\,\mathrm dx=\tfrac25\). Dan is \(P_Df=\tfrac{2/5}{2/3}\,x=\tfrac35x\). Controleer dat de fout \(x^3-\tfrac35x\) loodrecht staat op \(D\). De integraal tegen \(1\) is nul, want de functie is oneven. De integraal tegen \(x\) is \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
+<p>Nog een voorbeeld, met \(f(x)=e^x\). Dan is \((1,e^x)=e-e^{-1}\). Met partiële integratie is \((x,e^x)=\bigl[xe^x-e^x\bigr]_{-1}^1=0-(-2e^{-1})=2/e\). Het normaalstelsel is diagonaal.</p>
+$$\begin{bmatrix}2&0\\0&2/3\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}e-e^{-1}\\2/e\end{bmatrix}.$$
+<p>Dus \(c_0=\sinh1\approx1.1752\) en \(c_1=3/e\approx1.1036\). De beste rechte is \(g(x)\approx1.1752+1.1036x\). Bij een orthogonale basis valt het normaalstelsel uiteen in losse delingen.</p>
 
-    add(root, tex`<div class="prose"><h2>Gram-Schmidt in een unitaire ruimte</h2>
-<p>Een geneste orthonormale basis \(\mathbf q_1,\dots,\mathbf q_n\) betekent</p>
-$$\mathbf a_j=r_{1j}\mathbf q_1+\dots+r_{jj}\mathbf q_j,\qquad j=1,\dots,n,$$
-<p>een veralgemeende onvolledige QR-factorisatie. Precies zoals in hoofdstuk 2 is \(r_{ij}=(\mathbf q_i,\mathbf a_j)\) en \(r_{jj}=\|\mathbf v_j\|\). Algoritme 5 is Algoritme 1, met scalaire producten en de natuurlijke norm:</p></div>`);
-    root.appendChild(ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖ = √(vⱼ, vⱼ)', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
-    add(root, tex`<div class="prose"><p>Meetkundig blijft alles gelijk: \(\mathbf v_j=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j\). Je projecteert \(\mathbf a_j\) op wat je al hebt, trekt het af en normaliseert. Ook gewijzigd Gram-Schmidt en herorthogonalisatie werken.</p></div>`);
-    add(root, B('voorbeeld', ': Voorbeeld 3.2, de Legendre-veeltermen', tex`<p><b>Gegeven.</b> \(L^2[-1,1]\), \(w\equiv1\), basis \(\{1,x,x^2,x^3\}\) van \(\mathcal P_3[-1,1]\).</p>
-<h4>Stap 1</h4>
-<p>\(r_{11}=\sqrt{\int_{-1}^11\,\mathrm dt}=\sqrt2\), \(P_0(x)=\tfrac1{\sqrt2}\).</p>
-<h4>Stap 2</h4>
-<p>\(r_{12}=(P_0,x)=0\), dus \(v_2=x\), \(r_{22}=\sqrt{2/3}\), \(P_1(x)=\sqrt{\tfrac32}\,x\).</p>
-<h4>Stap 3</h4>
-<p>\(r_{13}=(P_0,x^2)=\tfrac{\sqrt2}3\), \(r_{23}=(P_1,x^2)=0\), \(v_3=x^2-\tfrac{\sqrt2}3\cdot\tfrac1{\sqrt2}=x^2-\tfrac13\).</p>
-$$r_{33}=\sqrt{\int_{-1}^1\big(t^2-\tfrac13\big)^2\mathrm dt}=\frac{2\sqrt2}{3\sqrt5},$$
-$$P_2(x)=\sqrt{\tfrac52}\Big(\tfrac32x^2-\tfrac12\Big).$$
-<h4>Stap 4</h4>
-<p>\(r_{14}=r_{34}=0\), \(r_{24}=(P_1,x^3)=\sqrt{\tfrac32}\cdot\tfrac25=\tfrac{\sqrt6}5\), \(v_4=x^3-\tfrac35x\).</p>
-$$r_{44}=\frac{2\sqrt2}{5\sqrt7},\qquad P_3(x)=\sqrt{\tfrac72}\Big(\tfrac52x^3-\tfrac32x\Big).$$
-<h4>De R-factor</h4>
-$$\hat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqrt6}5\\0&0&\frac{2\sqrt2}{3\sqrt5}&0\\0&0&0&\frac{2\sqrt2}{5\sqrt7}\end{bmatrix}.$$
-<p><b>Besluit.</b> Op een factor na zijn dit de klassieke Legendre-veeltermen \(1\), \(x\), \(\tfrac12(3x^2-1)\), \(\tfrac12(5x^3-3x)\). De nullen in \(\hat R\) komen van de symmetrie: even en oneven machten staan op \([-1,1]\) loodrecht.</p>`));
-    add(root, B('opmerking', ': Opmerking 3.1, geen Givens of Householder', tex`<p>Givens en Householder werken op <b>rijen</b> van \(A\) (Opmerking 2.2). In een abstracte ruimte zijn de "kolommen" functies, maar \(\hat R\) blijft een gewone matrix getallen: er zijn geen rijen om te combineren. Gram-Schmidt neemt lineaire combinaties van basisvectoren, en dat kan in elke vectorruimte. Daarom veralgemenen enkel de Gram-Schmidt-algoritmen.</p>`));
+<h2>Orthogonalisatieprocedures</h2>
+<p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
+$$\begin{aligned}\mathbf a_1&=r_{11}\mathbf q_1,\\\mathbf a_2&=r_{12}\mathbf q_1+r_{22}\mathbf q_2,\\\mathbf a_3&=r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\\&\ \ \vdots\\\mathbf a_n&=r_{1n}\mathbf q_1+r_{2n}\mathbf q_2+\dots+r_{nn}\mathbf q_n,\end{aligned} \tag{3.53}$$
+<p>met \(r_{ij}\in\mathbb C\), of \(r_{ij}\in\mathbb R\) bij een vectorruimte over \(\mathbb R\). Zo'n ontbinding veralgemeent de onvolledige QR-factorisatie van een matrix. Je berekent de basis en de coëfficiënten rechtstreeks uit de eis dat de nieuwe basis orthonormaal is.</p>
+<ul><li><b>Stap 1.</b> \(r_{11}=\|\mathbf a_1\|\) en \(\mathbf q_1=\mathbf a_1/r_{11}\).</li>
+<li><b>Stap \(j\).</b> Stel dat \(\mathbf q_1,\dots,\mathbf q_{j-1}\) en de \(r_{ik}\) met \(k\lt j\) gekend zijn. Dan is
+$$\mathbf a_j=r_{1j}\mathbf q_1+r_{2j}\mathbf q_2+\dots+r_{j-1,j}\mathbf q_{j-1}+r_{jj}\mathbf q_j.$$
+Neem het scalair product met \(\mathbf q_i\). Omdat de \(\mathbf q_i\) orthonormaal zijn, is \((\mathbf q_i,\mathbf a_j)=r_{ij}\). Verder is
+$$r_{jj}\mathbf q_j=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}=:\mathbf v_j.$$
+Je kent \(\mathbf q_j\) dus op een constante na, en je weet dat \(\|\mathbf q_j\|=1\). Kies \(r_{jj}=\|\mathbf v_j\|\) en \(\mathbf q_j=\mathbf v_j/r_{jj}\).</li></ul>
+<p>Die stappen geven Algoritme 5, de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
+    root.appendChild(ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
+    add(root, tex`<div class="prose"><p>Ook de meetkundige uitleg uit hoofdstuk 2 blijft geldig. In de \(j\)-de stap bouwt Algoritme 5 de vector</p>
+$$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
+<p>De laatste stap volgt uit (3.52). Je begrijpt de procedure dus zo.</p>
+<ul><li>Je krijgt \(\mathbf q_1\) door \(\mathbf a_1\) te normaliseren.</li>
+<li>Voor \(\mathbf q_2\) projecteer je \(\mathbf a_2\) orthogonaal op \(\langle\mathbf q_1\rangle\). Trek die projectie af van \(\mathbf a_2\). De vector \(\mathbf v_2\) die overblijft staat loodrecht op \(\mathbf q_1\). Normaliseer hem tot \(\mathbf q_2\).</li>
+<li>Stel dat je \(\mathbf q_1,\dots,\mathbf q_{j-1}\) al hebt. Projecteer \(\mathbf a_j\) loodrecht op \(\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle\) en trek die projectie af. De vector \(\mathbf v_j\) staat dan loodrecht op die ruimte. Na normaliseren heb je \(\mathbf q_j\).</li></ul>
 
+<h2>Voorbeeld 3.2, de Legendre-veeltermen</h2>
+<p>Neem \(L^2[-1,1]\) met het scalair product (3.41) en \(w(x)\equiv1\). Het stel \(\{1,x,x^2,x^3\}\) is lineair onafhankelijk. Het is een basis van \(\mathcal P_3[-1,1]\). We stellen met Gram-Schmidt een orthonormale basis op, met basisvectoren \(P_0(x)\), \(P_1(x)\), \(P_2(x)\) en \(P_3(x)\).</p>
+<p><b>Eerste stap.</b></p>
+$$r_{11}=\sqrt{\int_{-1}^11\,\mathrm dt}=\sqrt2,\qquad P_0(x)=\frac1{\sqrt2}.$$
+<p><b>Tweede stap.</b> Het scalair product \(r_{12}=(P_0,x)=\int_{-1}^1\frac t{\sqrt2}\,\mathrm dt\) is nul, want de functie is oneven. Dus is \(v_2=x\).</p>
+$$r_{22}=\sqrt{\int_{-1}^1t^2\,\mathrm dt}=\sqrt{\tfrac23},\qquad P_1(x)=\sqrt{\tfrac32}\,x.$$
+<p><b>Derde stap.</b></p>
+$$\begin{aligned}r_{13}&=(P_0,x^2)=\int_{-1}^1\frac{t^2}{\sqrt2}\,\mathrm dt=\frac{\sqrt2}3,\qquad r_{23}=(P_1,x^2)=0,\\v_3&=x^2-\frac{\sqrt2}3\cdot\frac1{\sqrt2}=x^2-\frac13.\end{aligned}$$
+$$r_{33}=\sqrt{\int_{-1}^1\Bigl(t^2-\frac13\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{3\sqrt5},\qquad P_2(x)=\sqrt{\tfrac52}\Bigl(\tfrac32x^2-\tfrac12\Bigr).$$
+<p>Reken \(r_{33}\) na. De integraal is \(\int_{-1}^1(t^4-\tfrac23t^2+\tfrac19)\,\mathrm dt=\tfrac25-\tfrac49+\tfrac29=\tfrac8{45}\), en \(\sqrt{8/45}=\frac{2\sqrt2}{3\sqrt5}\).</p>
+<p><b>Vierde stap.</b> Hier zijn \(r_{14}=0\) en \(r_{34}=0\), want de functies zijn oneven.</p>
+$$\begin{aligned}r_{24}&=(P_1,x^3)=\int_{-1}^1\sqrt{\tfrac32}\,t^4\,\mathrm dt=\frac{\sqrt6}5,\\v_4&=x^3-\frac{\sqrt6}5\sqrt{\tfrac32}\,x=x^3-\frac35x.\end{aligned}$$
+$$r_{44}=\sqrt{\int_{-1}^1\Bigl(t^3-\frac35t\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{5\sqrt7},\qquad P_3(x)=\sqrt{\tfrac72}\Bigl(\tfrac52x^3-\tfrac32x\Bigr).$$
+<p>Figuur 3.9 van de cursus toont links de schuine basis \(\{1,x,x^2,x^3\}\) en rechts de orthonormale basis. De coëfficiënten \(r_{ij}\) vormen de matrix</p>
+$$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqrt6}5\\0&0&\frac{2\sqrt2}{3\sqrt5}&0\\0&0&0&\frac{2\sqrt2}{5\sqrt7}\end{bmatrix}. \tag{3.54}$$
+<p>Op een factor na zijn dit de klassieke Legendre-veeltermen \(1\), \(x\), \(\tfrac12(3x^2-1)\) en \(\tfrac12(5x^3-3x)\). De nullen in \(\widehat R\) komen van de symmetrie. Even en oneven machten staan op \([-1,1]\) loodrecht op elkaar.</p>
+<p>Ook het gewijzigde Gram-Schmidt-algoritme (Algoritme 2) en herorthogonalisatie blijven bruikbaar. De aanpassingen zijn dezelfde als bij Algoritme 1.</p>
+<p><b>Opmerking 3.1.</b> De orthogonalisatie met unitaire transformaties uit §2.3.4 (Givens en Householder) kan je niet veralgemenen naar abstracte unitaire ruimten. De reden staat in Opmerking 2.2. Gram-Schmidt vormt \(A\) om tot \(\widehat Q\) met orthonormale kolommen door lineaire combinaties van kolommen te nemen. Dat veralgemeent vanzelf naar lineaire combinaties van basisvectoren, in het voorbeeld van functies. De methodes uit §2.3.4 vormen \(A\) om tot \(R\) door lineaire combinaties van rijen te nemen. In de abstracte setting zijn de kolommen van \(A\) bijvoorbeeld functies, terwijl \(\widehat R\) een gewone matrix van getallen \(r_{ij}\) blijft, zoals in (3.54). Dat is al een probleem van compatibiliteit.</p>
+
+<h2>Beste benadering in een deelruimte</h2>
+<p>Stelling 3.2.3 toonde al aan dat de beste benadering van \(\mathbf v\in V\) in een \(n\)-dimensionale deelruimte \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) bestaat en uniek is. Anders dan in het bewijs van Stelling 2.4.1 was daarvoor geen scalair product of orthogonaliteit nodig. Enkel een strikte norm was nodig, en de natuurlijke norm van een unitaire ruimte is strikt (Stelling 3.3.6). In een unitaire ruimte kan je een stap verder gaan.</p></div>`);
+    add(root, B('stelling', ' 3.4.9: orthogonale projectiestelling', tex`<p>De beste benadering van een vector \(\mathbf v\) in een deelruimte \(D\) van een unitaire ruimte \(V\), voor de natuurlijke norm, is</p>
+$$\widehat{\mathbf y}=P_D\mathbf v,$$
+<p>met \(P_D\) de orthogonale projector op \(D\). Die wordt gegeven door (3.48)-(3.49) in het algemeen, door (3.51) voor een orthogonale basis en door (3.52) voor een orthonormale basis.</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> De cursus geeft geen apart bewijs. Het argument is dat van Stelling 2.4.1, met Pythagoras. De fout \(\mathbf v-P_D\mathbf v\) staat loodrecht op \(D\). Elke andere kandidaat ligt verder weg.</p>
+<p>Neem een willekeurige \(\mathbf y\in D\). Dan is \(\mathbf v-\mathbf y=(\mathbf v-P_D\mathbf v)+(P_D\mathbf v-\mathbf y)\). Het eerste stuk staat loodrecht op \(D\), en het tweede ligt in \(D\). Pythagoras (Stelling 3.3.7) geeft</p>
+$$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf y\|^2\ge\|\mathbf v-P_D\mathbf v\|^2,$$
+<p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>`));
     add(root, tex`<div class="prose"><h2>Waarom niet gewoon het normaalstelsel?</h2>
-<p><b>Voorbeeld 3.3.</b> Met de monomiale basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\) groeit het conditiegetal van de grammatrix explosief (Tabel 3.1):</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(n\)</th><th>3</th><th>6</th><th>9</th><th>12</th><th>15</th><th>18</th></tr></thead><tbody>
-<tr><td>\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div>
-<p>Een betere aanpak, net als bij kleinste kwadraten (Opmerking 2.4):</p>
-<ol><li>Vervang de basis door een orthonormale \(\mathbf q_1,\dots,\mathbf q_n\) (Algoritme 5, eventueel met herorthogonalisatie). De beste benadering is \(\hat{\mathbf y}=\sum_id_i\mathbf q_i\) met \(d_i=(\mathbf q_i,\mathbf v)\).</li>
-<li>Heb je de coördinaten \(c\) in de oorspronkelijke basis nodig (enkel dan), los dan \(\hat Rc=d\) op.</li></ol>
-<p><b>Voorbeeld 3.4.</b> De beste benadering van graad 3 is \(g(x)=\sum_{i=1}^4d_iP_{i-1}(x)\) met \(d_i=\int_{-1}^1P_{i-1}(x)f(x)\,\mathrm dx\), en in de monomiale basis \(g(x)=\sum_ic_ix^{i-1}\) met \(c=\hat R^{-1}d\).</p></div>`);
-
+<p>Zoals in §2.1 en §2.4 hebben orthogonale basissen veel voordelen. Het normaalstelsel rechtstreeks oplossen vermijd je best. Het volgende voorbeeld sluit aan bij Voorbeeld 3.2.</p>
+<p><b>Voorbeeld 3.3.</b> Neem \(L^2[-1,1]\) met het scalair product (3.41) en \(w(x)\equiv1\). Bekijk de deelruimte \(\mathcal P_n[-1,1]\), met als basisvector \(\mathbf a_i\) de functie \(x^{i-1}\), voor \(i=1,\dots,n+1\). Tabel 3.1 toont het conditiegetal van de grammatrix \(G_n(\mathbf a_1,\dots,\mathbf a_{n+1})\) als functie van \(n\).</p></div>`);
+    add(root, tex`<figure class="fig-plot"><div class="scroll-x"><table class="data" aria-label="Tabel 3.1, conditiegetal van de grammatrix"><thead><tr><th style="text-align:left;font-family:inherit">\(n\)</th><th>3</th><th>6</th><th>9</th><th>12</th><th>15</th><th>18</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div>
+<figcaption>Tabel 3.1. Conditiegetal van de grammatrix voor de monomiale basis \(1,x,\dots,x^n\) op \([-1,1]\).</figcaption></figure>`);
+    add(root, tex`<div class="prose"><p>Het conditiegetal groeit sterk, ongeveer met een factor 6 per extra graad. Bij \(n=18\) verlies je zo rond 13 van de 16 beduidende cijfers als je het normaalstelsel oplost.</p>
+<p>Vertrek je van een niet-orthogonale basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\), dan is dit het aangewezen algoritme.</p>
+<ul><li>Vervang de basis door een orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\). Die vind je met Algoritme 5, eventueel met herorthogonalisatie. De beste benadering van \(\mathbf v\) is dan \(\widehat{\mathbf y}=\sum_{i=1}^nd_i\mathbf q_i\), met \(d_i=(\mathbf q_i,\mathbf v)\).</li>
+<li>Enkel als je de coördinaten \(c=[c_1\ \cdots\ c_n]^T\) in de oorspronkelijke basis nodig hebt, dus \(\widehat{\mathbf y}=\sum_{i=1}^nc_i\mathbf a_i\), los je het bovendriehoekige stelsel \(\widehat Rc=d\) op, met \(d=[d_1\ \cdots\ d_n]^T\).</li></ul>
+<p>Waarom klopt die tweede stap? Uit (3.53) volgt \(\sum_jc_j\mathbf a_j=\sum_j c_j\sum_{i\le j}r_{ij}\mathbf q_i=\sum_i\bigl(\sum_jr_{ij}c_j\bigr)\mathbf q_i\). De coëfficiënt van \(\mathbf q_i\) moet \(d_i\) zijn, dus \(\widehat Rc=d\). Het idee is hetzelfde als bij het oplossen van het kleinste-kwadratenprobleem in §2.4.2 (Opmerking 2.4).</p>
+<p><b>Voorbeeld 3.4.</b> We gaan verder met Voorbeeld 3.2. De beste benadering \(g\) van een functie \(f\) door een veelterm van graad drie is</p>
+$$g(x)=\sum_{i=1}^4d_iP_{i-1}(x),\qquad d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx.$$
+<p>In de oorspronkelijke basis is</p>
+$$g(x)=\sum_{i=1}^4c_ix^{i-1},$$
+<p>met \(c=\widehat R^{-1}d\) en \(\widehat R\) uit (3.54). De demo rekent de \(d_k\) uit voor enkele functies.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, beste \(L^2\)-benadering met Legendre-veeltermen</h2>
 <p><b>De vraag.</b> De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\), en volgens Pythagoras is \(\|f\|_2^2=\sum_{k=0}^nd_k^2+\|f-g\|_2^2\). Neem \(f(x)=|x|\). Wat is de kleinste graad waarbij de benadering 99% van \(\|f\|_2^2\) vat?</p>
 <p><b>Wat je ziet.</b> Boven \(f\) (zwart) en \(g\) (blauw). De balk splitst \(\|f\|_2^2\) in het deel dat \(g\) vat, \(\sum d_k^2\) (groen), en het deel dat verloren gaat, \(\|f-g\|_2^2\) (rood). De tabel geeft de coëfficiënten \(d_k\).</p>
@@ -117,29 +168,9 @@ $$\hat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqr
       draw();
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(|x|\) volstaat graad 4. Dan zijn \(d_0^2+d_2^2+d_4^2\) samen meer dan 99% van \(\|f\|_2^2=\tfrac23\). De oneven \(d_k\) zijn nul, want \(|x|\) is even en \(P_k\) is oneven voor oneven \(k\). Een oneven graad voegt dus niets toe. Graad verhogen voegt telkens enkel een term toe. De vorige \(d_k\) blijven gelijk, want de basis is orthonormaal. Bij \(\operatorname{sign}(x)\) duurt het lang, want de sprong in \(x=0\) laat zich slecht door veeltermen vatten. De fout in de maximumnorm blijft daar rond 1, ook al daalt de \(L^2\)-fout.</p></div>`);
-    add(root, B('letop', ': L²-beste is niet maximumnorm-beste', tex`<p>De \(L^2\)-beste constante voor \(x\) op \([0,1]\) is \(\tfrac12\), toevallig ook de minimax-constante. Voor \(x^2\) is de \(L^2\)-beste constante \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Eén criterium, één antwoord: verwissel de norm niet halverwege een redenering.</p>`));
+    add(root, tex`<div class="prose"><p>Onthoud ook dat de beste benadering van de norm afhangt. De \(L^2\)-beste constante voor \(x^2\) op \([0,1]\) is \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Kies dus één criterium en hou het vast.</p></div>`);
     ui.quiz(root, { q: 'Je benadert f(x) = x⁴ in L²[−1, 1] met Legendre-veeltermen tot graad 5. Welke coëfficiënten d_k zijn nul?',
       opts: ['d₀, d₂ en d₄', 'd₁, d₃ en d₅', 'Geen enkele'], correct: 1,
-      why: 'x⁴ is even; P₁, P₃ en P₅ zijn oneven, dus (P_k, x⁴) = ∫ P_k(x) x⁴ dx = 0 voor oneven k. Bovendien is x⁴ ∈ 𝒫₄, dus g = x⁴ exact.' });
+      why: 'x⁴ is even en P₁, P₃ en P₅ zijn oneven. Dus is (P_k, x⁴) = ∫ P_k(x) x⁴ dx = 0 voor oneven k. Bovendien ligt x⁴ in 𝒫₄, dus g = x⁴ exact.' });
   },
-  kern: [
-    tex`Grammatrix \(G_{ij}=(\mathbf a_i,\mathbf a_j)\): Hermitisch positief definiet (dus inverteerbaar) als en slechts als de \(\mathbf a_i\) lineair onafhankelijk zijn (Stelling 3.4.8).`,
-    tex`Orthogonale projector: \((P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v)\) (Eigenschap 3.1). \(P_D\mathbf v=\sum c_i\mathbf a_i\) met \(Gc=[(\mathbf a_i,\mathbf v)]_i\) (normaalstelsel); orthonormaal: \(P_D\mathbf v=\sum(\mathbf a_i,\mathbf v)\mathbf a_i\).`,
-    tex`Beste benadering in een unitaire ruimte \(=P_D\mathbf v\) (Stelling 3.4.9).`,
-    tex`Gram-Schmidt (Algoritme 5) werkt in elke unitaire ruimte; op \(\{1,x,x^2,x^3\}\) in \(L^2[-1,1]\) geeft het de genormaliseerde Legendre-veeltermen. Givens en Householder veralgemenen niet (Opmerking 3.1).`,
-    tex`Vermijd het normaalstelsel met de monomiale basis (\(\kappa(G_n)\) explodeert): orthonormaliseer, neem \(d_i=(\mathbf q_i,\mathbf v)\), en los enkel indien nodig \(\hat Rc=d\) op.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bereken de beste \(L^2[0,1]\)-benadering van \(f(x)=x^2\) door een rechte \(c_0+c_1x\) via het normaalstelsel.</p>`,
-      a: tex`<p>\(G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\), rechterlid \(\big((1,x^2),(x,x^2)\big)=(\tfrac13,\tfrac14)\).</p>
-<p>Oplossen: \(c_0+\tfrac12c_1=\tfrac13\), \(\tfrac12c_0+\tfrac13c_1=\tfrac14\). Uit de eerste \(c_0=\tfrac13-\tfrac12c_1\); invullen: \(\tfrac16-\tfrac14c_1+\tfrac13c_1=\tfrac14\), dus \(c_1=1\), \(c_0=-\tfrac16\). De rechte is \(x-\tfrac16\).</p>` },
-    { t: 'reken', q: tex`<p>Orthonormaliseer \(\{1,x\}\) in \(L^2[0,1]\) met Gram-Schmidt, en herbereken daarmee de vorige oefening.</p>`,
-      a: tex`<p>\(q_1=1\). \(r_{12}=(1,x)=\tfrac12\), \(v_2=x-\tfrac12\), \(\|v_2\|^2=\tfrac1{12}\), \(q_2=\sqrt{12}\,(x-\tfrac12)\).</p>
-<p>\(d_1=(1,x^2)=\tfrac13\), \(d_2=\sqrt{12}\big(\tfrac14-\tfrac16\big)=\tfrac{\sqrt{12}}{12}\). Dan \(g=\tfrac13+\tfrac{\sqrt{12}}{12}\sqrt{12}(x-\tfrac12)\) \(=\tfrac13+x-\tfrac12=x-\tfrac16\). ✓</p>` },
-    { t: 'begrip', q: tex`<p>Waarom staat in \(\hat R\) van Voorbeeld 3.2 een nul op plaats \((1,2)\), \((2,3)\), \((1,4)\) en \((3,4)\)?</p>`,
-      a: tex`<p>\(r_{ij}=(P_{i-1},x^{j-1})\) \(=\int_{-1}^1P_{i-1}(x)x^{j-1}\,\mathrm dx\). \(P_k\) heeft dezelfde pariteit als \(k\). Is \((i-1)+(j-1)\) oneven, dan is de integrand oneven en de integraal over \([-1,1]\) nul. Dat geldt precies voor \((1,2),(2,3),(1,4),(3,4)\).</p>` },
-    { t: 'examen', q: tex`<p>Je wil \(f\in L^2[-1,1]\) benaderen door een veelterm van graad 12. Vergelijk het oplossen van het normaalstelsel in de monomiale basis met het gebruik van de Legendre-basis: rekenwerk, stabiliteit, en wat er gebeurt als je de graad met één verhoogt.</p>`,
-      a: tex`<p><b>Monomiaal</b>: \(13\times13\) normaalstelsel met \(\kappa(G_{12})\approx3\cdot10^8\): je verliest zo'n acht cijfers. Graad verhogen geeft een nieuw stelsel en verandert alle coëfficiënten.</p>
-<p><b>Legendre</b>: \(G=I\), geen stelsel: \(d_k=(P_k,f)\), dertien integralen. Stabiel. Graad verhogen voegt één term toe; de oude \(d_k\) blijven (zoals Tabel 2.2 in hoofdstuk 2). Coëfficiënten in de monomiale basis heb je enkel nodig als dat expliciet gevraagd is, via \(\hat Rc=d\) (en dat stelsel is zelf slecht geconditioneerd).</p>` },
-  ],
 });
