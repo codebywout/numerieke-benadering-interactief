@@ -636,14 +636,19 @@ const App = {
       parts += `<div class="toc-part"><div class="part-title">${p.title}</div><ul>${items}</ul></div>`;
       if (cards) feat += `<h2 class="home-part">${p.title}</h2><div class="feats">${cards}</div>`;
     });
+    // verder waar je was: de laatst geopende stap, en als het kan de sectie waar je zat
+    const last = store.get('last', ''), pos = store.get('pos', null), rf = last && this.findLesson(last);
+    const ps = rf && pos && pos.id === last ? pos : null;
+    const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${rf.lesson.title}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '';
     main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
-      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p></div>
+      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume}</div>
       ${feat}
       <p class="muted small" style="margin-top:28px">Je voortgang wordt bewaard in deze browser. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>`;
     this.renderSidebar(null);
     $('#topnav').innerHTML = '';
     window.removeEventListener('scroll', this._spy);
     document.title = COURSE.short;
+    const rs = $('.resume', main); if (rs) ui.typeset(rs);
   },
 
   renderLesson(found) {
@@ -657,24 +662,37 @@ const App = {
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
     try { lesson.build(body); ui.studyBottom(body, lesson); ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
-    // "Op deze pagina": inhoud van de stap, rechts op brede schermen
+    // "Op deze pagina": inhoud van de stap, rechts op brede schermen.
+    // Ronde 11: elke sectie heeft een eigen adres (#les/s2); het adres volgt mee terwijl je leest,
+    // zodat herladen of later terugkomen je op dezelfde plaats zet.
     const h2s = $$(':scope > h2, :scope > .prose > h2', body);
+    window.removeEventListener('scroll', this._spy);
     if (h2s.length >= 2) {
       h2s.forEach((x, i) => { x.id = `${lesson.id}-s${i + 1}`; });
-      const toc = el(`<aside class="toc" aria-label="Op deze pagina"><div class="toc-title">Op deze pagina</div>${h2s.map(x => `<a href="#${lesson.id}" data-target="${x.id}">${x.textContent}</a>`).join('')}</aside>`);
-      toc.addEventListener('click', e => { const a = e.target.closest('a[data-target]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      const toc = el(`<aside class="toc" aria-label="Op deze pagina"><div class="toc-title">Op deze pagina</div>${h2s.map((x, i) => `<a href="#${lesson.id}/s${i + 1}" data-target="${x.id}">${x.textContent}</a>`).join('')}</aside>`);
+      toc.addEventListener('click', e => {
+        const a = e.target.closest('a[data-target]'); if (!a) return; e.preventDefault();
+        history.replaceState(null, '', a.getAttribute('href'));
+        document.getElementById(a.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       wrap.appendChild(toc);
+      let last;
       const spy = () => {
-        let cur = h2s[0]; h2s.forEach(x => { if (x.getBoundingClientRect().top < 140) cur = x; });
-        $$('a', toc).forEach(a => a.classList.toggle('on', a.dataset.target === cur.id));
+        let cur = null; h2s.forEach(x => { if (x.getBoundingClientRect().top < 140) cur = x; });
+        $$('a', toc).forEach(a => a.classList.toggle('on', a.dataset.target === (cur || h2s[0]).id));
+        if (cur === last) return; last = cur;
+        const sec = cur ? cur.id.slice(lesson.id.length + 1) : '';
+        if (location.hash.slice(1).split('/')[0] === lesson.id) history.replaceState(null, '', `#${lesson.id}${sec ? '/' + sec : ''}`);
+        store.set('pos', { id: lesson.id, sec, h: cur ? cur.textContent : '' });
       };
-      window.removeEventListener('scroll', this._spy); this._spy = spy; window.addEventListener('scroll', spy, { passive: true }); spy();
-    }
-    // vorige/volgende in de kopbalk
-    const pv = ls[index - 1], nx = ls[index + 1];
-    $('#topnav').innerHTML = `<a class="tnav ${pv ? '' : 'off'}" ${pv ? `href="#${pv.id}"` : 'aria-disabled="true"'} aria-label="Vorige stap" title="Vorige stap">‹</a><span class="tcount">${index + 1} / ${ls.length}</span><a class="tnav ${nx ? '' : 'off'}" ${nx ? `href="#${nx.id}" data-done="${lesson.id}"` : 'aria-disabled="true"'} aria-label="Volgende stap" title="Volgende stap">›</a>`;
-    const prev = ls[index - 1], next = ls[index + 1];
-    const pager = el(`<nav class="pager">${prev ? `<a href="#${prev.id}"><small>← Vorige stap</small>${prev.title}</a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}" data-done="${lesson.id}"><small>Volgende stap →</small>${next.title}</a>` : `<a class="next" href="#" data-done="${lesson.id}"><small>Hoofdstuk afgerond →</small>Terug naar het overzicht</a>`}</nav>`);
+      this._spy = spy; window.addEventListener('scroll', spy, { passive: true }); spy();
+    } else store.set('pos', { id: lesson.id, sec: '', h: '' });
+    // vorige/volgende, ook over de grens van een hoofdstuk: na de laatste stap volgt het volgende hoofdstuk
+    const { prev, next } = this.neighbours(ch, index);
+    const pvT = prev && (prev.ch ? 'Vorig hoofdstuk' : 'Vorige stap'), nxT = next && (next.ch ? 'Volgend hoofdstuk' : 'Volgende stap');
+    const naam = x => x.ch ? `${chapLabel(x.ch.num)}: ${x.ch.title}` : x.l.title;
+    $('#topnav').innerHTML = `<a class="tnav ${prev ? '' : 'off'}" data-dir="prev" ${prev ? `href="#${prev.l.id}"` : 'aria-disabled="true"'} aria-label="${pvT || 'Vorige stap'}" title="${pvT || 'Vorige stap'} (←)">‹</a><span class="tcount">${index + 1} / ${ls.length}</span><a class="tnav ${next ? '' : 'off'}" data-dir="next" ${next ? `href="#${next.l.id}" data-done="${lesson.id}"` : 'aria-disabled="true"'} aria-label="${nxT || 'Volgende stap'}" title="${nxT || 'Volgende stap'} (→)">›</a>`;
+    const pager = el(`<nav class="pager">${prev ? `<a href="#${prev.l.id}"><small>← ${pvT}</small>${naam(prev)}</a>` : '<span></span>'}${next ? `<a class="next${next.ch ? ' chap-next' : ''}" href="#${next.l.id}" data-done="${lesson.id}"><small>${nxT} →</small>${naam(next)}</a>` : `<a class="next" href="#" data-done="${lesson.id}"><small>Einde van de cursus →</small>Terug naar het overzicht</a>`}</nav>`);
     pager.addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
     body.appendChild(pager); // in de leeskolom, even breed als de tekst
     // wie tot onderaan gelezen heeft, heeft de stap afgerond (ook zonder op "Volgende" te klikken)
@@ -689,16 +707,75 @@ const App = {
     }
     this.renderSidebar(lesson.id);
     document.title = `${lesson.title} · H${ch.num}`;
-    ui.typeset(main);
+    const h1 = $('h1', head); h1.tabIndex = -1; h1.focus({ preventScroll: true }); // schermlezer en toetsenbord beginnen bij de titel
+    return ui.typeset(main);
+  },
+
+  /* hoofdstukken in de volgorde van de cursus (enkel die met lessen) */
+  chapterOrder() { return COURSE.parts.flatMap(p => p.chapters).map(c => c.id && CHAPTERS[c.id]).filter(Boolean); },
+
+  /* vorige en volgende stap; aan de rand van een hoofdstuk het vorige of volgende hoofdstuk (met ch) */
+  neighbours(ch, index) {
+    const ls = ch.lessons, order = this.chapterOrder(), ci = order.indexOf(ch), pc = order[ci - 1], nc = order[ci + 1];
+    return {
+      prev: ls[index - 1] ? { l: ls[index - 1] } : pc ? { l: pc.lessons[pc.lessons.length - 1], ch: pc } : null,
+      next: ls[index + 1] ? { l: ls[index + 1] } : nc ? { l: nc.lessons[0], ch: nc } : null,
+    };
+  },
+
+  /* naar sectie sN van de huidige les (zonder sectie: bovenaan) */
+  goSection(id, sec, smooth) {
+    const t = sec && document.getElementById(`${id}-${sec}`);
+    if (t) t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+  },
+
+  /* na een zoekopdracht: het gevonden blok opzoeken (via zijn vingerafdruk), openklappen als het
+     ingeklapt zit, en het zoekwoord erin even markeren */
+  flashHit() {
+    const hit = this._hit; this._hit = null;
+    const body = $('.lesson'); if (!hit || !body) return false;
+    const REJ = 'mjx-container, svg, script, style, .tip, .fold-hint, .fold-btn, .info-btn, .demo-body, .quiz, .pager';
+    const texts = root => { const out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(REJ) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); for (let n; (n = w.nextNode());) out.push(n); return out; };
+    const sec = location.hash.slice(1).split('/')[1], start = sec && document.getElementById(`${this._cur}-${sec}`);
+    const after = x => !start || start === x || start.contains(x) || (start.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const cands = $$(Zoek.BLOCK, body).filter(x => Zoek.fold(texts(x).map(n => n.nodeValue).join('').replace(/\s+/g, ' ')).includes(hit.fp));
+    const target = cands.find(after) || cands[0]; // geen blok gevonden: dan het eerste voorkomen vanaf de sectie
+    let m = null;
+    for (const word of Zoek.words(hit.q)) {
+      for (const n of target ? texts(target) : texts(body).filter(after)) {
+        const { n: t, map } = Zoek.normMap(n.nodeValue), at = t.indexOf(word);
+        if (at < 0) continue;
+        const r = document.createRange(); r.setStart(n, map[at]); r.setEnd(n, map[at + word.length - 1] + 1);
+        m = document.createElement('mark'); m.className = 'hit'; r.surroundContents(m); break;
+      }
+      if (m) break;
+    }
+    const show = m || target; if (!show) return false;
+    const f = show.closest('.foldable.folded'); if (f) $('.fold-head', f).click();
+    for (let d = show.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (!m) target.classList.add('hit-block');
+    show.scrollIntoView({ block: 'center' });
+    setTimeout(() => show.classList.add('fade'), 2200);
+    setTimeout(() => {
+      if (!m) { target.classList.remove('hit-block', 'fade'); return; }
+      if (m.isConnected) { const t = m.parentNode; m.replaceWith(...m.childNodes); t.normalize(); }
+    }, 4200);
+    return true;
   },
 
   route() {
-    const h = location.hash.slice(1);
-    const found = h ? this.findLesson(h) : null;
-    if (found) this.renderLesson(found); else this.renderHome();
+    const [id, sec] = location.hash.slice(1).split('/');
+    const found = id ? this.findLesson(id) : null;
     if (this._menu) this._menu(false); else $('#sidebar').classList.remove('open');
+    if (found && this._cur === id && $('.lesson')) { if (!this.flashHit()) this.goSection(id, sec, true); return; } // zelfde les: enkel scrollen
     window.scrollTo(0, 0);
-    store.set('last', h);
+    this._cur = found ? id : null;
+    if (found) {
+      const done = this.renderLesson(found);
+      store.set('last', id);
+      if (sec || this._hit) { this.goSection(id, sec); done.then(() => { if (!this.flashHit()) this.goSection(id, sec); }); }
+    } else this.renderHome();
   },
 
   /* Eén zwevende uitlegballon voor alle begrippen (.term); blijft binnen het scherm */
@@ -736,6 +813,195 @@ const App = {
     scrim.addEventListener('click', () => menu(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) menu(false); });
     $('#topnav').addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // de router zet de plaats zelf terug
+    Zoek.init();
+    // sneltoetsen: / of Ctrl+K zoeken, ← en → vorige en volgende stap
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented) return;
+      const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]');
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); Zoek.open(); return; }
+      if (typing || Zoek.isOpen() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const a = $(`#topnav a.tnav[data-dir="${e.key === 'ArrowLeft' ? 'prev' : 'next'}"]:not(.off)`);
+        if (a) { e.preventDefault(); a.click(); }
+      }
+    });
     this.route();
+  },
+};
+
+
+/* ---------------------------------------------------------------------
+   Zoeken (Ronde 11): één venster over alle stappen van de cursus.
+   De index wordt pas gemaakt als je het venster de eerste keer opent: elke les
+   wordt dan los (buiten de pagina) opgebouwd en de tekst per kop, kader en
+   alinea bewaard, met de sectie (#les/sN) waarin hij staat.
+   --------------------------------------------------------------------- */
+const Zoek = {
+  idx: null, busy: false, cbs: [], q: '', act: 0,
+  BLOCK: 'h2,h3,h4,p,li,figcaption,dt,dd,.th-head,.ex-head,.box-title,.nt-head,.demo-head,.lead',
+  SKIP: 'svg,script,style,.demo-body,.quiz,.algo,table,.fold-hint,.fold-btn,.info-btn,summary,.tip',
+  KADER: '.th-eyebrow,.th-sub,.ex-eyebrow,.ex-sub,.box-title .lbl,.box-title .sub,.nt-eyebrow,.nt-sub,.demo-head .tag,.demo-head .t',
+
+  fold: s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(),
+  /* genormaliseerde tekst met per teken de plaats in de oorspronkelijke tekst */
+  normMap(s) { let n = ''; const map = []; for (let i = 0; i < s.length; i++) for (const c of Zoek.fold(s[i])) { n += c; map.push(i); } return { n, map }; },
+  words(q) { return Zoek.fold(q).split(/[\s,;]+/).filter(w => w.length > 1); },
+  esc: s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+
+  indexLesson(ch, l) {
+    const d = document.createElement('div'), ts = ui.typeset;
+    ui.typeset = () => Promise.resolve(); // niets zetten in een les die niet op de pagina staat
+    try { l.build(d); } catch { return []; } finally { ui.typeset = ts; }
+    const h2s = $$(':scope > h2, :scope > .prose > h2', d), blocks = new Map();
+    const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(this.SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    for (let n; (n = w.nextNode());) { const b = n.parentElement.closest(this.BLOCK) || n.parentElement; blocks.set(b, (blocks.get(b) || '') + n.nodeValue); }
+    const out = [];
+    blocks.forEach((txt, b) => {
+      const kader = b.matches('.th-head,.ex-head,.box-title,.nt-head,.demo-head');
+      const fp = Zoek.fold(txt.replace(/\s+/g, ' ').split(/\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$/).map(x => x.trim()).sort((a, c) => c.length - a.length)[0] || '').slice(0, 40);
+      if (kader) txt = $$(this.KADER, b).map(x => x.textContent.trim()).filter(Boolean).join(' · ') || txt;
+      txt = txt.replace(/\s+/g, ' ').trim(); if (!txt) return;
+      const segs = txt.split(/(\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$)/); // even: tekst, oneven: formule
+      const plain = segs.filter((_, i) => i % 2 === 0).join(' ');
+      if (!/\p{L}{2}/u.test(plain)) return; // enkel een formule
+      let sec = 0; h2s.forEach((h, i) => { if (h === b || h.contains(b) || (h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) sec = i + 1; });
+      if (h2s.length < 2) sec = 0;
+      out.push({ sec, kind: b.matches('h2,h3') ? 'kop' : kader ? 'kader' : 'tekst', segs, fp, f: Zoek.fold(plain), h: sec ? h2s[sec - 1].textContent.trim() : '' });
+    });
+    return out;
+  },
+
+  /* index in kleine stukjes opbouwen, zodat de pagina blijft reageren */
+  ensure(cb) {
+    if (this.idx) return cb();
+    this.cbs.push(cb); if (this.busy) return; this.busy = true;
+    const todo = [], acc = [];
+    App.chapterOrder().forEach(ch => ch.lessons.forEach(l => todo.push([ch, l])));
+    const step = () => {
+      const end = performance.now() + 25;
+      while (todo.length && performance.now() < end) {
+        const [ch, l] = todo.shift();
+        acc.push({ ch, l, ft: Zoek.fold(l.title.replace(/\\\(|\\\)/g, '')), blocks: this.indexLesson(ch, l) });
+      }
+      if (todo.length) return setTimeout(step, 0);
+      this.idx = acc; this.busy = false; this.cbs.splice(0).forEach(f => f());
+    };
+    step();
+  },
+
+  find(q) {
+    const ws = this.words(q); if (!ws.length) return [];
+    const start = w => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const res = [];
+    this.idx.forEach(({ ch, l, ft, blocks }) => {
+      const hits = [];
+      if (ws.every(w => ft.includes(w))) hits.push({ score: 100, b: null });
+      blocks.forEach(b => {
+        if (!ws.every(w => b.f.includes(w))) return;
+        hits.push({ score: (b.kind === 'kop' ? 60 : b.kind === 'kader' ? 45 : 10) + (ws.every(w => start(w).test(b.f)) ? 8 : 0), b });
+      });
+      if (!hits.length) return;
+      hits.sort((a, b) => b.score - a.score);
+      // per les hoogstens twee treffers, in verschillende secties
+      const pick = []; hits.forEach(h => { if (pick.length < 2 && !(h.b && pick.some(p => p.b && p.b.sec === h.b.sec))) pick.push(h); });
+      res.push({ ch, l, hits: pick, score: hits[0].score + Math.min(hits.length, 12) });
+    });
+    return res.sort((a, b) => b.score - a.score).slice(0, 15);
+  },
+
+  /* tekst escapen en de zoekwoorden markeren (accentongevoelig) */
+  mark(s, ws) {
+    const { n, map } = this.normMap(s), m = [];
+    ws.forEach(w => { for (let p = n.indexOf(w); p >= 0; p = n.indexOf(w, p + w.length)) m.push([map[p], map[p + w.length - 1] + 1]); });
+    m.sort((a, b) => a[0] - b[0]);
+    let out = '', at = 0;
+    m.forEach(([a, z]) => { if (a < at) return; out += this.esc(s.slice(at, a)) + '<mark>' + this.esc(s.slice(a, z)) + '</mark>'; at = z; });
+    return out + this.esc(s.slice(at));
+  },
+
+  /* fragment rond de eerste treffer; formules blijven heel (MathJax zet ze) */
+  snippet(b, ws) {
+    const g = b.segs;
+    let i = g.findIndex((x, k) => k % 2 === 0 && ws.some(w => this.fold(x).includes(w))); if (i < 0) i = 0;
+    let lo = i, hi = i, len = g[i].length;
+    while (len < 170 && (lo > 0 || hi < g.length - 1)) {
+      if (hi < g.length - 1) len += g[++hi].length;
+      if (len < 170 && lo > 0) len += g[--lo].length;
+    }
+    let html = lo > 0 ? '… ' : '';
+    for (let k = lo; k <= hi; k++) {
+      let x = g[k];
+      if (k % 2) { html += this.esc(x); continue; }
+      if (k === i && x.length > 230) {
+        const at = Math.max(0, this.fold(x).indexOf(ws.find(w => this.fold(x).includes(w)) || ''));
+        const a = Math.max(0, x.lastIndexOf(' ', Math.max(0, at - 80)) + 1), z = x.indexOf(' ', Math.min(x.length, at + 140));
+        x = (a > 0 ? '… ' : '') + x.slice(a, z < 0 ? x.length : z) + (z > 0 ? ' …' : '');
+      } else if (k !== i && x.length > 120) x = k < i ? '… ' + x.slice(x.indexOf(' ', x.length - 100) + 1) : x.slice(0, x.lastIndexOf(' ', 100)) + ' …';
+      html += this.mark(x, ws);
+    }
+    return html + (hi < g.length - 1 ? ' …' : '');
+  },
+
+  render() {
+    const list = this.list, q = this.inp.value.trim();
+    if (q === this.q && list.dataset.ready) return; this.q = q; list.dataset.ready = '';
+    if (Zoek.words(q).length === 0) { list.innerHTML = `<p class="sr-msg">Zoek in alle stappen van de cursus, bijvoorbeeld <b>Rayleigh</b>, <b>Householder</b> of <b>B-spline</b>.</p>`; list.dataset.ready = '1'; return; }
+    if (!this.idx) { list.innerHTML = '<p class="sr-msg">Even alles doorzoekbaar maken…</p>'; this.ensure(() => { this.q = null; this.render(); }); return; }
+    const ws = this.words(q), res = this.find(q);
+    if (!res.length) { list.innerHTML = `<p class="sr-msg">Niets gevonden voor “${this.esc(q)}”.</p>`; list.dataset.ready = '1'; return; }
+    list.innerHTML = res.map(({ ch, l, hits }) => `<div class="sr-group"><a class="sr-hit sr-les" href="#${l.id}"><span class="sr-ttl">${this.mark(l.title, ws)}</span><span class="sr-ch">${chapLabel(ch.num)}</span></a>${
+      hits.filter(h => h.b).map(h => `<a class="sr-hit" href="#${l.id}${h.b.sec ? '/s' + h.b.sec : ''}" data-fp="${this.esc(h.b.fp)}">${h.b.h && h.b.kind !== 'kop' ? `<span class="sr-sec">${this.esc(h.b.h)}</span>` : ''}<span class="sr-snip">${this.snippet(h.b, ws)}</span></a>`).join('')}</div>`).join('');
+    list.dataset.ready = '1'; this.act = 0; this.paint();
+    ui.typeset(list);
+  },
+
+  paint() {
+    const as = $$('.sr-hit', this.list);
+    as.forEach((a, i) => a.classList.toggle('act', i === this.act));
+    if (as[this.act]) as[this.act].scrollIntoView({ block: 'nearest' });
+  },
+
+  go(a) {
+    const h = a.getAttribute('href'); this.close(); App._hit = a.dataset.fp ? { q: this.inp.value.trim(), fp: a.dataset.fp } : null;
+    if (location.hash === h) App.route(); else location.hash = h;
+  },
+
+  isOpen() { return this.box && !this.box.hidden; },
+  open() {
+    if (!this.box) return;
+    this.box.hidden = false; document.body.classList.add('sr-open');
+    this.inp.focus(); this.inp.select(); this.q = null; this.render();
+  },
+  close() {
+    if (!this.isOpen()) return;
+    this.box.hidden = true; document.body.classList.remove('sr-open'); this.btn.focus({ preventScroll: true });
+  },
+
+  init() {
+    const ico = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>';
+    this.btn = el(`<button class="btn search-btn" type="button" aria-label="Zoeken" title="Zoeken (/ of Ctrl+K)">${ico}<span class="search-txt">Zoeken</span><kbd>/</kbd></button>`);
+    $('#topnav').before(this.btn);
+    this.box = el(`<div class="sr" hidden><div class="sr-panel" role="dialog" aria-modal="true" aria-label="Zoeken in de cursus">
+      <div class="sr-field">${ico}<input type="search" placeholder="Zoek een begrip, stelling of voorbeeld" aria-label="Zoekterm" autocomplete="off" spellcheck="false"><button type="button" class="sr-close" aria-label="Sluiten">Esc</button></div>
+      <div class="sr-list" role="listbox"></div>
+      <div class="sr-foot"><span><kbd>↑</kbd><kbd>↓</kbd> kiezen</span><span><kbd>Enter</kbd> openen</span><span><kbd>Esc</kbd> sluiten</span></div></div></div>`);
+    document.body.appendChild(this.box);
+    this.inp = $('input', this.box); this.list = $('.sr-list', this.box);
+    let t;
+    this.btn.addEventListener('click', () => this.open());
+    this.btn.addEventListener('pointerenter', () => this.ensure(() => {}), { once: true }); // alvast opbouwen
+    $('.sr-close', this.box).addEventListener('click', () => this.close());
+    this.box.addEventListener('click', e => { if (e.target === this.box) this.close(); });
+    this.inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => this.render(), 120); });
+    this.inp.addEventListener('keydown', e => {
+      const n = $$('.sr-hit', this.list).length;
+      if (e.key === 'ArrowDown' && n) { e.preventDefault(); this.act = (this.act + 1) % n; this.paint(); }
+      else if (e.key === 'ArrowUp' && n) { e.preventDefault(); this.act = (this.act - 1 + n) % n; this.paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); this.render(); const a = $$('.sr-hit', this.list)[this.act]; if (a) this.go(a); }
+    });
+    this.box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(); } });
+    this.list.addEventListener('click', e => { const a = e.target.closest('.sr-hit'); if (a) { e.preventDefault(); this.go(a); } });
+    this.list.addEventListener('mousemove', e => { const a = e.target.closest('.sr-hit'); if (!a) return; const i = $$('.sr-hit', this.list).indexOf(a); if (i !== this.act) { this.act = i; this.paint(); } });
   },
 };
