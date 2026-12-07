@@ -80,57 +80,72 @@ $$\begin{aligned}&\frac{|\tilde r_{m-1,m-1}-r_{m-1,m-1}|}{|r_{m-1,m-1}|}\le2\eps
 <p>Zo verder: de berekende \(\tilde x\) voldoet exact aan \((R+\delta R)\tilde x=b\), met elementsgewijs \(|\delta r_{ij}|\le c_{ij}\,\epsilon_{\mathrm{mach}}\,|r_{ij}|\), waarbij \(c_{ij}=m-j+1\) op en boven de diagonaal: in rij \(i\) de getallen \(m-i+1,\ m-i,\dots,1\). Bijvoorbeeld voor \(m=3\): \(c\) heeft rijen \((3,2,1)\), \((\cdot,2,1)\), \((\cdot,\cdot,1)\). \(\tilde x\) is dus de exacte oplossing voor de invoer \((R+\delta R,\ b)\).</p>
 <p><b>Opmerking B.1.</b> Beide algoritmen zijn ook achterwaarts stabiel met complexe getallen; de analyse is dan ingewikkelder, omdat complexe bewerkingen uit reële bestaan.</p></div>`);
 
-    const d = ui.demo(root, 'Stelsels', 'Achterwaarts stabiel, maar niet voorwaarts',
-      tex`We lossen 40 stelsels op in <b>enkele</b> precisie (\(\epsilon\approx6\cdot10^{-8}\)), met \(\kappa\) gespreid tussen 1 en \(10^s\), en vergelijken met dubbele precisie. Per stelsel: de achterwaartse fout \(\|b-A\tilde x\|/(\|A\|\|\tilde x\|)\) en de voorwaartse fout \(\|\tilde x-x\|/\|x\|\), tegenover \(\kappa\). Kies Gauss-eliminatie met rijpivotering op een volle matrix, of achterwaartse substitutie op de driehoeksmatrix \(R\) uit de QR van diezelfde matrix.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let m = 12, smax = 5, alg = 'lu';
-    const draw = () => {
-      const r = rng(11), fw = [], bw = [];
-      for (let t = 0; t < 40; t++) {
-        const s = smax * (t + 0.5) / 40;
-        const T = testMat(m, s, r), M = alg === 'lu' ? T.A : T.R, solve = alg === 'lu' ? gepp : backsub;
-        const b = Array.from({ length: m }, () => f32(gauss(r)));
-        const x = solve(M, b), xt = solve(M, b, f32);
-        const res = matvec(M, xt).map((v, i) => b[i] - v);
-        fw.push([s, Math.max(1e-12, nrm(xt.map((v, i) => v - x[i])) / nrm(x))]);
-        bw.push([s, Math.max(1e-12, nrm(res) / nrm(xt))]);
-      }
-      const kx = Math.max(...fw.map(p => p[0]), 1) + 0.5;
-      out.innerHTML = ui.plot({ x: [0, kx], y: [1e-12, 10], ylog: true, xlabel: 'log₁₀ κ', ylabel: 'relatieve fout', height: 240,
-        series: [{ pts: fw, color: 'var(--hot)', marker: true, r: 3, noLine: true, label: 'voorwaartse fout' },
-          { pts: bw, color: 'var(--accent)', marker: true, r: 3, noLine: true, label: 'achterwaartse fout' },
-          { pts: [[0, U32], [kx, Math.min(10, U32 * 10 ** kx)]], color: 'var(--hot)', dash: '4 3', label: 'κ · ε' },
-          { pts: [[0, U32], [kx, U32]], color: 'var(--accent)', dash: '4 3', label: 'ε (enkele precisie)' }] })
-        + `<div class="readout"><span class="chip good"><b>grootste achterwaartse fout</b>${ex(Math.max(...bw.map(p => p[1])))}</span><span class="chip warn"><b>grootste voorwaartse fout</b>${ex(Math.max(...fw.map(p => p[1])))}</span><span class="chip"><b>grootste κ</b>${ex(10 ** Math.max(...fw.map(p => p[0])))}</span></div>`;
-    };
-    ui.select(c, 'algoritme', [{ v: 'lu', t: 'Gauss met pivotering (A)' }, { v: 'bs', t: 'achterwaartse substitutie (R)' }], v => { alg = v; draw(); }, alg);
-    ui.slider(c, { label: 'dimensie m', min: 3, max: 30, step: 1, value: m, fmt: v => v }, v => { m = v; draw(); });
-    ui.slider(c, { label: 'κ tot 10^s, s =', min: 0, max: 6.5, step: 0.5, value: smax, fmt: v => nl(v, 1) }, v => { smax = v; draw(); });
-    draw();
-    ui.info(d, 'Gauss met pivotering: de blauwe punten blijven op hoogte ε, wat κ ook is (achterwaarts stabiel); de rode punten volgen de schuine lijn κ · ε: voorwaartse fout ≈ conditie × achterwaartse fout. Bij κ ≈ 10⁶ blijft er in enkele precisie bijna geen juist cijfer over, hoewel het algoritme niets "fout" doet. Achterwaartse substitutie is ook achterwaarts stabiel (Voorbeeld B.4), maar de voorwaartse fout blijft hier verrassend klein: de fout δR is elementsgewijs klein, en voor driehoeksmatrices is de bijhorende elementsgewijze conditie vaak veel kleiner dan κ. κ · ε is een bovengrens, geen voorspelling.');
-
+    add(root, tex`<div class="prose"><h2>Demo, achterwaarts stabiel, maar niet voorwaarts</h2>
+<p><b>De vraag.</b> Gauss-eliminatie met rijpivotering is achterwaarts stabiel. Je lost in <b>enkele</b> precisie, met \(\epsilon\approx6\cdot10^{-8}\), stelsels van orde 12 op. Tot welke \(\kappa\) houd je nog minstens drie juiste cijfers, dus een voorwaartse fout onder \(10^{-3}\)?</p>
+<p><b>Wat je ziet.</b> 40 stelsels met \(\kappa\) gespreid tussen 1 en \(10^s\). Per stelsel de achterwaartse fout \(\|b-A\tilde x\|/(\|A\|\|\tilde x\|)\) (blauw) en de voorwaartse fout \(\|\tilde x-x\|/\|x\|\) (rood), tegenover \(\log_{10}\kappa\). De referentie \(x\) is berekend in dubbele precisie.</p>
+<p><b>Probeer dit.</b> Verhoog \(s\) tot de grootste voorwaartse fout boven \(10^{-3}\) komt. Kies daarna achterwaartse substitutie op de driehoeksmatrix \(R\) uit de QR van dezelfde matrices. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const m = 12, cache = {};
+      let smax = 2, alg = 'lu';
+      const run = (sm, al) => {
+        const key = al + sm; if (cache[key]) return cache[key];
+        const r = rng(11), fw = [], bw = [];
+        for (let t = 0; t < 40; t++) {
+          const s = sm * (t + 0.5) / 40, T = testMat(m, s, r), M = al === 'lu' ? T.A : T.R, solve = al === 'lu' ? gepp : backsub;
+          const b = Array.from({ length: m }, () => f32(gauss(r)));
+          const x = solve(M, b), xt = solve(M, b, f32), res = matvec(M, xt).map((v, i) => b[i] - v);
+          fw.push([s, Math.max(1e-12, nrm(xt.map((v, i) => v - x[i])) / nrm(x))]);
+          bw.push([s, Math.max(1e-12, nrm(res) / nrm(xt))]);
+        }
+        return (cache[key] = { fw, bw, mf: Math.max(...fw.map(p => p[1])), mb: Math.max(...bw.map(p => p[1])) });
+      };
+      const draw = () => {
+        const { fw, bw, mf, mb } = run(smax, alg), kx = Math.max(smax, 1) + 0.5;
+        const ok = alg === 'lu' && mf >= 1e-3 && (smax === 0 || run(smax - 0.5, 'lu').mf < 1e-3);
+        out.innerHTML = ui.plot({ x: [0, kx], y: [1e-12, 10], ylog: true, xlabel: 'log₁₀ κ', ylabel: 'relatieve fout', height: 240, aria: 'voorwaartse en achterwaartse fout',
+          series: [{ pts: fw, color: 'var(--hot)', marker: true, r: 3, noLine: true, label: 'voorwaartse fout' },
+            { pts: bw, color: 'var(--accent)', marker: true, r: 3, noLine: true, label: 'achterwaartse fout' },
+            { pts: [[0, U32], [kx, Math.min(10, U32 * 10 ** kx)]], color: 'var(--hot)', dash: '4 3', label: 'κ · ε' },
+            { pts: [[0, U32], [kx, U32]], color: 'var(--accent)', dash: '4 3', label: 'ε' },
+            { pts: [[0, 1e-3], [kx, 1e-3]], color: 'var(--muted)', dash: '2 4', label: '10⁻³' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Met log₁₀ κ tot ${nl(smax, 1)} wordt de voorwaartse fout ${ex(mf)}. De achterwaartse fout blijft ${ex(mb)}, op het niveau van ε.`
+            : `Met log₁₀ κ tot ${nl(smax, 1)} is de grootste voorwaartse fout ${ex(mf)} en de grootste achterwaartse fout ${ex(mb)}.${alg === 'bs' ? ' Bij achterwaartse substitutie blijft de voorwaartse fout klein.' : mf >= 1e-3 ? ' De grens ligt al lager.' : ''}`, ok);
+      };
+      const sel = ui.select(c, 'algoritme', [{ v: 'lu', t: 'Gauss (A)' }, { v: 'bs', t: 'substitutie (R)' }], v => { alg = v; draw(); }, alg);
+      const sl = ui.slider(c, { label: 'κ tot 10^s, s =', min: 0, max: 6.5, step: 0.5, value: smax, fmt: v => nl(v, 1) }, v => { smax = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(sel, 'lu'); for (let s = 0; s <= 6.5; s += 0.5) if (run(s, 'lu').mf >= 1e-3) return DEMO.setSlider(sl, s); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met \(\kappa\) tot ongeveer \(10^{5.5}\) houd je nog drie cijfers. Bij \(\kappa\approx10^6\) stijgt de voorwaartse fout boven \(10^{-3}\). De blauwe punten blijven op hoogte \(\epsilon\), wat \(\kappa\) ook is. Dat is achterwaartse stabiliteit. De rode punten volgen de schuine lijn \(\kappa\cdot\epsilon\), want voorwaartse fout is ongeveer conditie maal achterwaartse fout. Het algoritme doet niets fout. Achterwaartse substitutie is ook achterwaarts stabiel (Voorbeeld B.4), maar hier blijft zelfs de voorwaartse fout klein. De fout \(\delta R\) is elementsgewijs klein, en voor driehoeksmatrices is de bijhorende conditie vaak veel kleiner dan \(\kappa\). \(\kappa\cdot\epsilon\) is een bovengrens, geen voorspelling.</p></div>`);
     add(root, tex`<div class="prose"><h2>Conditie en stabiliteit samen</h2></div>`);
     add(root, B('voorbeeld', ': goed probleem, instabiele formule', tex`<p><b>Gegeven.</b> \(f(\delta)=(1-\cos\delta)/\delta^2\).</p>
 <p>De limiet in \(\delta=0\) is \(\tfrac12\); omdat \(1-\cos\delta=2\sin^2(\delta/2)\) is \(f(\delta)=\tfrac12\bigl(\sin(\delta/2)/(\delta/2)\bigr)^2\), een gladde, goed geconditioneerde functie.</p>
 <p>Voor \(\delta=10^{-8}\) is \(1-\cos\delta\approx\delta^2/2=5\cdot10^{-17}\), kleiner dan \(\epsilon_{\mathrm{mach}}/2\): \(\cos(10^{-8})\) wordt afgerond naar 1, en de formule geeft 0 in plaats van \(\approx\tfrac12\).</p>
 <p><b>Besluit.</b> Het probleem is goed geconditioneerd; de aftrekking \(1-\cos\delta\) (een slecht geconditioneerde tussenstap) vernietigt alle juiste cijfers. De herschreven formule is stabiel.</p>`));
 
-    const d2 = ui.demo(root, 'Afronding', 'Twee formules voor dezelfde functie',
-      tex`Relatieve fout van \((1-\cos\delta)/\delta^2\) en van \(2\sin^2(\delta/2)/\delta^2\), echt uitgerekend in dubbele precisie in je browser, als functie van \(\delta\).`);
-    const c2 = add(d2, '<div class="controls"></div>'), o2 = add(d2, '<div></div>');
-    let le = -6;
-    const draw2 = () => {
+    add(root, tex`<div class="prose"><h2>Demo, twee formules voor dezelfde functie</h2>
+<p><b>De vraag.</b> De formules \((1-\cos\delta)/\delta^2\) en \(2\sin^2(\delta/2)/\delta^2\) zijn wiskundig gelijk, en de limiet in 0 is \(\tfrac12\). Wat is de grootste \(\delta\) waarbij de eerste formule in dubbele precisie exact 0 geeft?</p>
+<p><b>Wat je ziet.</b> De relatieve fout van de eerste formule (rood) als functie van \(\delta\), echt uitgerekend in je browser. De grijze stippellijn is \(\epsilon/\delta^2\). De groene lijn is de stabiele formule, die op machineprecisie juist blijft.</p>
+<p><b>Probeer dit.</b> Verklein \(\delta\) en kijk hoeveel cijfers van de eerste formule nog kloppen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
       const naive = t => (1 - Math.cos(t)) / (t * t), stab = t => 2 * Math.sin(t / 2) ** 2 / (t * t);
       const pts = Array.from({ length: 241 }, (_, i) => -10 + i * 10 / 240).map(e => { const t = 10 ** e, ref = stab(t); return [e, Math.min(10, Math.max(1e-17, Math.abs(naive(t) - ref) / ref))]; });
-      const t = 10 ** le, ref = stab(t);
-      o2.innerHTML = ui.plot({ x: [-10, 0], y: [1e-17, 10], ylog: true, xlabel: 'log₁₀ δ', ylabel: 'relatieve fout', height: 220,
-        series: [{ pts, color: 'var(--hot)', width: 1.6, label: '(1 − cos δ)/δ²' }, { pts: pts.map(p => [p[0], Math.min(10, 1.1e-16 / 10 ** (2 * p[0]))]), color: 'var(--muted)', dash: '4 3', label: 'ε/δ²' }, { pts: [[-10, 1.1e-16], [0, 1.1e-16]], color: 'var(--ok)', width: 2, label: 'stabiele formule (≈ ε)' }, { pts: [[le, 1e-17], [le, 10]], color: 'var(--muted)', width: 1 }] })
-        + `<div class="readout"><span class="chip"><b>δ</b>${ex(t)}</span><span class="chip warn"><b>(1 − cos δ)/δ²</b>${naive(t).toPrecision(10)}</span><span class="chip good"><b>2 sin²(δ/2)/δ²</b>${ref.toPrecision(10)}</span></div>`;
-    };
-    ui.slider(c2, { label: 'log₁₀ δ', min: -10, max: 0, step: 0.5, value: le, fmt: v => nl(v, 1) }, v => { le = v; draw2(); });
-    draw2();
-    ui.info(d2, 'De naïeve formule verliest ongeveer 2·|log₁₀ δ| cijfers: de fout groeit als ε/δ², omdat 1 − cos δ ≈ δ²/2 een verschil van bijna gelijke getallen is. Onder δ ≈ 10⁻⁸ is het resultaat exact 0 (relatieve fout 1). De stabiele formule is voor elke δ op machineprecisie juist.');
-
+      const draw = le => {
+        const t = 10 ** le, ref = stab(t), nv = naive(t), ok = nv === 0 && naive(10 ** (le + 0.5)) !== 0;
+        out.innerHTML = ui.plot({ x: [-10, 0], y: [1e-17, 10], ylog: true, xlabel: 'log₁₀ δ', ylabel: 'relatieve fout', height: 220, aria: 'relatieve fout van beide formules',
+          series: [{ pts, color: 'var(--hot)', width: 1.6, label: '(1 − cos δ)/δ²' }, { pts: pts.map(p => [p[0], Math.min(10, 1.1e-16 / 10 ** (2 * p[0]))]), color: 'var(--muted)', dash: '4 3', label: 'ε/δ²' }, { pts: [[-10, 1.1e-16], [0, 1.1e-16]], color: 'var(--ok)', width: 2, label: 'stabiele formule' }, { pts: [[le, 1e-17], [le, 10]], color: 'var(--muted)', width: 1 }] })
+          + DEMO.note(ok
+            ? `Gevonden. Bij δ = ${ex(t)} wordt cos δ afgerond naar 1, en de eerste formule geeft 0. De stabiele formule geeft ${ref.toPrecision(10)}.`
+            : `Bij δ = ${ex(t)} geeft de eerste formule ${nv.toPrecision(10)} en de stabiele ${ref.toPrecision(10)}.${nv === 0 ? ' Dat is 0, maar het kan bij een grotere δ ook al.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'log₁₀ δ', min: -10, max: 0, step: 0.5, value: -2, fmt: v => nl(v, 1) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, -8));
+      draw(-2);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(\delta=10^{-8}\) is \(1-\cos\delta\approx5\cdot10^{-17}\), kleiner dan \(\epsilon_{\mathrm{mach}}/2\). Dus \(\cos\delta\) wordt afgerond naar 1 en de formule geeft 0. Al eerder verliest ze ongeveer \(2|\log_{10}\delta|\) cijfers. De fout groeit als \(\epsilon/\delta^2\), omdat \(1-\cos\delta\) een verschil van bijna gelijke getallen is. Het probleem zelf is goed geconditioneerd. Enkel de tussenstap is slecht. De herschreven formule vermijdt die aftrekking en is voor elke \(\delta\) juist tot op machineprecisie.</p></div>`);
     add(root, B('voorbeeld', ': slecht probleem, stabiel algoritme', tex`<p><b>Gegeven.</b> Een kleinste-kwadratenprobleem met \(\kappa_2(A)=10^{10}\), opgelost met Householder-QR.</p>
 <p>QR is achterwaarts stabiel, maar de voorwaartse fout is van de orde \(\kappa\,\epsilon_{\mathrm{mach}}\approx10^{10}\cdot10^{-16}=10^{-6}\). Een klein residu bewijst dan niet dat \(\hat x\) zes juiste cijfers heeft: het residu kan klein zijn terwijl \(\hat x-x\) dat niet is.</p>
 <p><b>Besluit.</b> Stabiliteit neemt de slechte conditie van het probleem niet weg.</p>`));

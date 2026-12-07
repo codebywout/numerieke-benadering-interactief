@@ -40,30 +40,37 @@ $$x^*Ax>0\qquad\forall x\neq0$$
 <p>Rechtstreeks: \(x^TAx=2x_1^2+2x_1x_2+2x_2^2\) \(=x_1^2+x_2^2+(x_1+x_2)^2>0\) voor \(x\neq0\).</p>
 <p><b>Besluit.</b> \(A\) is symmetrisch positief definiet.</p>`));
 
-    const d = ui.demo(root, 'Eigenvectoren', 'Richtingen die A niet draait',
-      tex`Draai \(x\) rond de eenheidscirkel en kijk naar \(Ax\). Waar \(Ax\) op dezelfde rechte ligt als \(x\), is \(x\) een eigenvector (gestippelde rechten). Stel ook \(A\) zelf in.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const a = [0, -2, 1, 3];
-    let th = 30;
-    const draw = () => {
-      const [p, q, r, s] = a, E = eig22(p, q, r, s), t = th * Math.PI / 180, x = [Math.cos(t), Math.sin(t)], Ax = [p * x[0] + q * x[1], r * x[0] + s * x[1]];
-      const cross = x[0] * Ax[1] - x[1] * Ax[0], par = Math.abs(cross) < 0.03 * Math.max(1, Math.hypot(...Ax)), ratio = par ? (Ax[0] * x[0] + Ax[1] * x[1]) : null;
-      const circ = Array.from({ length: 120 }, (_, k) => [Math.cos(2 * Math.PI * k / 120), Math.sin(2 * Math.PI * k / 120)]);
-      const ell = circ.map(([u, v]) => [p * u + q * v, r * u + s * v]);
-      const lines = E.complex ? [] : E.vs.map((v, i) => ({ p: [0, 0], d: v, c: i ? 'var(--ok)' : 'var(--accent)', w: 1.6, o: 0.8, dash: '5 4' }));
-      const R = Math.max(2, Math.ceil(1.1 * Math.max(...ell.flat().map(Math.abs))));
-      const sym = Math.abs(q - r) < EPS, defect = !E.complex && Math.abs(E.disc) < 1e-12 && (Math.abs(q) > EPS || Math.abs(r) > EPS || Math.abs(p - s) > EPS);
-      const spd = sym && !E.complex && Math.min(...E.ls) > EPS;
-      const lam = E.complex ? `${nl(E.re, 3)} ± ${nl(E.im, 3)}i` : `${nl(E.ls[0], 3)}, ${nl(E.ls[1], 3)}`;
-      out.innerHTML = plane({ R, label: 'x en Ax', lines, polys: [{ pts: circ, c: 'var(--muted)', w: 1 }, { pts: ell, c: 'var(--warm)', w: 1.2, fill: 'var(--warm)', fo: 0.06 }],
-        arrows: [{ v: x, c: 'var(--accent)', t: 'x' }, { v: Ax, c: 'var(--hot)', w: 2.8, t: 'Ax' }] })
-        + `<div class="readout"><span class="chip ${par ? 'good' : ''}"><b>Ax ∥ x?</b>${par ? `ja, λ ≈ ${nl(ratio, 2)}` : 'nee'}</span><span class="chip"><b>eigenwaarden</b>${lam}</span><span class="chip"><b>spoor, det</b>${nl(E.t, 2)}, ${nl(E.det, 2)}</span>`
-        + `<span class="chip ${E.complex ? 'warn' : ''}"><b>type</b>${E.complex ? 'complexe eigenwaarden: geen reële eigenrichting' : defect ? 'defectief (één eigenrichting)' : 'diagonaliseerbaar'}</span><span class="chip ${spd ? 'good' : ''}"><b>symmetrisch</b>${sym ? (spd ? 'ja, en positief definiet' : 'ja, niet positief definiet') : 'nee'}</span></div>`;
-    };
-    ui.slider(c, { label: 'hoek van x (°)', min: 0, max: 180, step: 1, value: th, fmt: v => v }, v => { th = v; draw(); });
-    matSliders(c, a, draw, { min: -3, max: 3, step: 0.5 });
-    draw();
-    ui.info(d, 'Voor de beginmatrix (het uitgewerkte voorbeeld) zijn de eigenrichtingen (2, −1) en (1, −1): hoek ≈ 153° en 135°. Zet de matrix symmetrisch (a₁₂ = a₂₁): de eigenrichtingen staan dan loodrecht op elkaar. Kies a₁₁ = a₂₂ = 0, a₁₂ = −1, a₂₁ = 1 (rotatie): geen enkele x blijft op zijn rechte, de eigenwaarden zijn ±i. Kies a₁₁ = a₂₂ = 1, a₁₂ = 1, a₂₁ = 0: één dubbele eigenwaarde 1 met één eigenrichting, defectief.');
+    add(root, tex`<div class="prose"><h2>Demo, richtingen die A niet draait</h2>
+<p><b>De vraag.</b> Neem \(A\) uit het voorbeeld, met rijen \((0,-2)\) en \((1,3)\). Bij welke hoek van \(x\) ligt \(Ax\) op dezelfde rechte als \(x\)?</p>
+<p><b>Wat je ziet.</b> De eenheidscirkel (grijs) en haar beeld onder \(A\), een ellips (oranje). De blauwe pijl is \(x\), de rode pijl \(Ax\). De gestippelde rechten zijn de eigenrichtingen.</p>
+<p><b>Probeer dit.</b> Draai \(x\) tot de rode pijl dezelfde of de tegengestelde richting heeft. Verander daarna de matrix, bijvoorbeeld naar een rotatie met \(a_{11}=a_{22}=0\), \(a_{12}=-1\), \(a_{21}=1\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const a = [0, -2, 1, 3];
+      let th = 30;
+      const angOf = v => Math.round(((Math.atan2(v[1], v[0]) * 180 / Math.PI) % 180 + 180) % 180);
+      const draw = () => {
+        const [p, q, r, s] = a, E = eig22(p, q, r, s), t = th * Math.PI / 180, x = [Math.cos(t), Math.sin(t)], Ax = [p * x[0] + q * x[1], r * x[0] + s * x[1]];
+        const cross = x[0] * Ax[1] - x[1] * Ax[0], par = !E.complex && Math.abs(cross) < 0.03 * Math.max(1, Math.hypot(...Ax)), ratio = Ax[0] * x[0] + Ax[1] * x[1];
+        const circ = Array.from({ length: 120 }, (_, k) => [Math.cos(2 * Math.PI * k / 120), Math.sin(2 * Math.PI * k / 120)]);
+        const ell = circ.map(([u, v]) => [p * u + q * v, r * u + s * v]);
+        const lines = E.complex ? [] : E.vs.map((v, i) => ({ p: [0, 0], d: v, c: i ? 'var(--ok)' : 'var(--accent)', w: 1.6, o: 0.8, dash: '5 4' }));
+        const R = Math.max(2, Math.ceil(1.1 * Math.max(...ell.flat().map(Math.abs))));
+        const angs = E.complex ? [] : [...new Set(E.vs.map(angOf))], other = angs.filter(g => Math.abs(g - th) > 2);
+        out.innerHTML = plane({ R, label: 'x en Ax', lines, polys: [{ pts: circ, c: 'var(--muted)', w: 1 }, { pts: ell, c: 'var(--warm)', w: 1.2, fill: 'var(--warm)', fo: 0.06 }],
+          arrows: [{ v: x, c: 'var(--accent)', t: 'x' }, { v: Ax, c: 'var(--hot)', w: 2.8, t: 'Ax' }] })
+          + DEMO.note(par
+            ? `Gevonden. Bij ${th}° is Ax = λx met λ ≈ ${nl(ratio, 2)}.${other.length ? ` De andere eigenrichting ligt bij ${other[0]}°.` : ''}`
+            : E.complex
+              ? `De eigenwaarden zijn ${nl(E.re, 2)} ± ${nl(E.im, 2)}i. Geen enkele reële x blijft op zijn rechte.`
+              : `Bij ${th}° draait A de vector x weg van zijn rechte. De eigenwaarden zijn ${nl(E.ls[0], 2)} en ${nl(E.ls[1], 2)}.`, par);
+      };
+      const sl = ui.slider(c, { label: 'hoek van x (°)', min: 0, max: 180, step: 1, value: th, fmt: v => v }, v => { th = v; draw(); });
+      matSliders(c, a, draw, { min: -3, max: 3, step: 0.5 });
+      DEMO.answer(c, 'toon het antwoord', () => { const E = eig22(...a); if (!E.complex) DEMO.setSlider(sl, angOf(E.vs[0])); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor deze \(A\) zijn er twee eigenrichtingen, \((2,-1)\) bij ongeveer \(153^\circ\) met \(\lambda=1\) en \((1,-1)\) bij \(135^\circ\) met \(\lambda=2\). Daar rekt \(A\) de vector enkel uit. Maak je \(A\) symmetrisch, met \(a_{12}=a_{21}\), dan staan de eigenrichtingen loodrecht op elkaar. Bij de rotatie draait elke \(x\) mee, en zijn de eigenwaarden \(\pm\mathrm i\). Met \(a_{11}=a_{22}=1\), \(a_{12}=1\) en \(a_{21}=0\) is er één dubbele eigenwaarde 1 met maar één eigenrichting. Zo'n matrix heet defectief.</p></div>`);
     ui.quiz(root, { q: 'Een reële symmetrische 3×3-matrix heeft eigenwaarden 4, 1 en 0. Welke uitspraak is juist?',
       opts: ['A is positief semi-definiet en singulier', 'A is positief definiet', 'A kan defectief zijn', 'De eigenvectoren hoeven niet orthogonaal te zijn'], correct: 0,
       why: 'Symmetrisch met eigenwaarden ≥ 0 betekent semi-definiet; de eigenwaarde 0 maakt A singulier. Een symmetrische matrix is altijd diagonaliseerbaar met een orthonormale eigenbasis.' });

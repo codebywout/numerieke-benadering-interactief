@@ -22,35 +22,39 @@ $$\mathcal N(A)=\{x\in\mathbb C^n:Ax=0\}.$$
 <ol><li>\(A\) heeft een inverse \(A^{-1}\);</li><li>\(\operatorname{rang}(A)=m\);</li><li>\(\mathcal R(A)=\mathbb C^m\);</li><li>\(\mathcal N(A)=\{0\}\);</li><li>0 is geen eigenwaarde van \(A\);</li><li>0 is geen singuliere waarde van \(A\).</li></ol>
 <p>Verder \((AB)^{-1}=B^{-1}A^{-1}\), en men schrijft \(A^{-*}=(A^{-1})^*=(A^*)^{-1}\) en \(A^{-T}=(A^{-1})^T=(A^T)^{-1}\).</p></div>`);
 
-    const d = ui.demo(root, '2×2', 'Wat A met het vlak doet',
-      tex`Stel \(A\) in. Het rooster van punten \(x\) (grijs) wordt afgebeeld op \(Ax\) (oranje). Is \(A\) singulier, dan valt alles op één rechte, de kolomruimte (blauw), en wordt een hele rechte, de nulruimte (rood), op 0 gestuurd.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const a = [1, 2, 0.5, 1];
-    const grid = [];
-    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) grid.push([i / 2, j / 2]);
-    const draw = () => {
-      const [p, q, r, s] = a, det = p * s - q * r, sv = sv22(p, q, r, s), E = eig22(p, q, r, s);
-      const img = grid.map(([x, y]) => [p * x + q * y, r * x + s * y]);
-      const rank = sv[0] < EPS ? 0 : sv[1] < 1e-9 * Math.max(1, sv[0]) ? 1 : 2;
-      const lines = [];
-      if (rank === 1) {
-        const col = Math.hypot(p, r) > EPS ? [p, r] : [q, s], nc = Math.hypot(...col);
-        lines.push({ p: [0, 0], d: col.map(v => v / nc), c: 'var(--accent)', w: 3, o: 0.45 });
-        const row = Math.hypot(p, q) > EPS ? [p, q] : [r, s], nv = [-row[1], row[0]], nn = Math.hypot(...nv);
-        lines.push({ p: [0, 0], d: nv.map(v => v / nn), c: 'var(--hot)', w: 2, o: 0.7, dash: '5 4' });
-      }
-      const R = Math.max(2, Math.ceil(Math.max(...img.flat().map(Math.abs), 1) * 1.1));
-      const sq = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => [p * x + q * y, r * x + s * y]);
-      out.innerHTML = plane({ R, label: 'beeld van het rooster onder A', lines, polys: [{ pts: sq, fill: 'var(--warm)', c: 'var(--warm)', w: 1 }],
-        dots: [...grid.map(g => [g[0], g[1], 'var(--muted)', 1.6]), ...img.map(g => [g[0], g[1], 'var(--warm)', 2.6])],
-        arrows: [{ v: [p, r], c: 'var(--accent)', t: 'a₁' }, { v: [q, s], c: 'var(--ink)', t: 'a₂' }] })
-        + `<p class="caption">gevuld: beeld van het eenheidsvierkant, met oppervlakte |det A|</p>`
-        + `<div class="readout"><span class="chip ${rank < 2 ? 'warn' : 'good'}"><b>rang</b>${rank}</span><span class="chip"><b>dim 𝒩(A)</b>${2 - rank}</span><span class="chip"><b>det A</b>${nl(det, 3)}</span><span class="chip"><b>σ₁, σ₂</b>${nl(sv[0], 3)}, ${nl(sv[1], 3)}</span><span class="chip"><b>eigenwaarden</b>${E.complex ? `${nl(E.re, 2)} ± ${nl(E.im, 2)}i` : `${nl(E.ls[0], 3)}, ${nl(E.ls[1], 3)}`}</span><span class="chip ${rank < 2 ? 'warn' : 'good'}"><b>inverteerbaar</b>${rank < 2 ? 'nee' : 'ja'}</span></div>`;
-    };
-    matSliders(c, a, draw, { step: 0.25 });
-    draw();
-    ui.info(d, 'De beginmatrix is singulier: a₂ = 2a₁. Alle zes voorwaarden falen tegelijk: rang 1, de kolomruimte is een rechte en niet het hele vlak, de nulruimte is een rechte, det = 0, één eigenwaarde is 0 en σ₂ = 0. Verander één element een beetje en alles springt tegelijk naar "inverteerbaar". Let op: σ₂ klein maar niet nul betekent inverteerbaar maar slecht geconditioneerd (bijlage B).');
-
+    add(root, tex`<div class="prose"><h2>Demo, wat A met het vlak doet</h2>
+<p><b>De vraag.</b> De matrix \(A\) met rijen \((1,2)\) en \((0.5,2)\) is inverteerbaar. Welke waarde van \(a_{22}\) maakt \(A\) singulier? Wat gebeurt er dan met het vlak?</p>
+<p><b>Wat je ziet.</b> Een rooster van punten \(x\) (grijs) en hun beelden \(Ax\) (oranje). Het gevulde vlak is het beeld van het eenheidsvierkant. Zijn oppervlakte is \(|\det A|\). Is \(A\) singulier, dan toont de blauwe rechte de kolomruimte en de rode stippellijn de nulruimte.</p>
+<p><b>Probeer dit.</b> Verlaag \(a_{22}\) en kijk hoe het vierkant platter wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const a = [1, 2, 0.5, 2], grid = [];
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) grid.push([i / 2, j / 2]);
+      const draw = () => {
+        const [p, q, r, s] = a, det = p * s - q * r, sv = sv22(p, q, r, s);
+        const img = grid.map(([x, y]) => [p * x + q * y, r * x + s * y]);
+        const rank = sv[0] < EPS ? 0 : sv[1] < 1e-9 * Math.max(1, sv[0]) ? 1 : 2, lines = [];
+        if (rank === 1) {
+          const col = Math.hypot(p, r) > EPS ? [p, r] : [q, s], nc = Math.hypot(...col);
+          lines.push({ p: [0, 0], d: col.map(v => v / nc), c: 'var(--accent)', w: 3, o: 0.45 });
+          const row = Math.hypot(p, q) > EPS ? [p, q] : [r, s], nv = [-row[1], row[0]], nn = Math.hypot(...nv);
+          lines.push({ p: [0, 0], d: nv.map(v => v / nn), c: 'var(--hot)', w: 2, o: 0.7, dash: '5 4' });
+        }
+        const R = Math.max(2, Math.ceil(Math.max(...img.flat().map(Math.abs), 1) * 1.1));
+        const sq = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => [p * x + q * y, r * x + s * y]);
+        out.innerHTML = plane({ R, label: 'beeld van het rooster onder A', lines, polys: [{ pts: sq, fill: 'var(--warm)', c: 'var(--warm)', w: 1 }],
+          dots: [...grid.map(g => [g[0], g[1], 'var(--muted)', 1.6]), ...img.map(g => [g[0], g[1], 'var(--warm)', 2.6])],
+          arrows: [{ v: [p, r], c: 'var(--accent)', t: 'a₁' }, { v: [q, s], c: 'var(--ink)', t: 'a₂' }] })
+          + DEMO.note(rank < 2
+            ? `Gevonden. A is singulier met rang ${rank}. Het vlak valt op de blauwe rechte, det A = 0 en σ₂ = 0. Alle punten op de rode rechte gaan naar 0.`
+            : `A is inverteerbaar, met det A = ${nl(det, 3)} en σ₁, σ₂ = ${nl(sv[0], 3)}, ${nl(sv[1], 3)}.`, rank < 2);
+      };
+      const sl = [];
+      ['a₁₁', 'a₁₂', 'a₂₁', 'a₂₂'].forEach((l, i) => sl.push(ui.slider(c, { label: l, min: -2, max: 2, step: 0.25, value: a[i], fmt: v => nl(v, 2) }, v => { a[i] = v; draw(); })));
+      DEMO.answer(c, 'toon het antwoord', () => { [1, 2, 0.5].forEach((v, i) => DEMO.setSlider(sl[i], v)); DEMO.setSlider(sl[3], 1); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(a_{22}=1\) is \(a_2=2a_1\) en \(\det A=1\cdot1-2\cdot0.5=0\). Dan falen alle zes voorwaarden tegelijk. De rang is 1, de kolomruimte is een rechte en niet het hele vlak, de nulruimte is een rechte, \(\det A=0\), één eigenwaarde is 0 en \(\sigma_2=0\). Kort bij \(a_{22}=1\) is \(A\) wel inverteerbaar, maar is \(\sigma_2\) klein. Dan is \(A\) slecht geconditioneerd. Dat komt terug in bijlage B.</p></div>`);
     add(root, tex`<div class="prose"><h2>De pseudo-inverse</h2>
 <p>Is \(A\in\mathbb C^{m\times n}\), \(m\ge n\), van volle kolomrang, dan is \(A^*A\) inverteerbaar en heet</p>
 $$A^+=(A^*A)^{-1}A^*\in\mathbb C^{n\times m} \tag{A.2}$$

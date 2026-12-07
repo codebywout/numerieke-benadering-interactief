@@ -50,26 +50,35 @@ $$\|x\|_\infty\le\|x\|_2\le\|x\|_1\le\sqrt n\,\|x\|_2\le n\|x\|_\infty.$$
 <p>\(\|I_2\|_F=\sqrt2\), terwijl elke geïnduceerde norm van \(I_2\) gelijk is aan 1.</p>
 <p><b>Besluit.</b> Frobenius is geen geïnduceerde norm; \(\|I_n\|_F=\sqrt n\).</p>`));
 
-    const d = ui.demo(root, 'Normen', 'Eenheidsbol en geïnduceerde norm',
-      tex`De eenheidsbol \(\{x:\|x\|_p=1\}\) (blauw) en zijn beeld onder \(A\) (oranje). De gestippelde bol heeft straal \(\|A\|_p\): de kleinste \(p\)-bol die het beeld omvat. De pijlen tonen een \(x\) waar de versterking maximaal is, en \(Ax\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const mats = { vb: [[1, -2], [0, 3]], sym: [[2, 1], [1, 2]], rot: [[0.8, -0.6], [0.6, 0.8]], diag: [[2, 0], [0, 0.5]] };
-    let mk = 'vb', pk = '2';
-    const draw = () => {
-      const A = mats[mk], p = pk === 'inf' ? Infinity : +pk, ball = pball(p, 1, 720);
-      const img = ball.map(([x, y]) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y]);
-      let best = 0, bi = 0; img.forEach((v, i) => { const n = pnorm(v, p); if (n > best) { best = n; bi = i; } });
-      const R = Math.max(1.5, Math.ceil(1.1 * Math.max(...img.flat().map(Math.abs), best)));
-      const sv = sv22(A[0][0], A[0][1], A[1][0], A[1][1]);
-      const n1 = Math.max(Math.abs(A[0][0]) + Math.abs(A[1][0]), Math.abs(A[0][1]) + Math.abs(A[1][1])), ni = Math.max(Math.abs(A[0][0]) + Math.abs(A[0][1]), Math.abs(A[1][0]) + Math.abs(A[1][1])), nf = Math.hypot(...A.flat());
-      out.innerHTML = plane({ R, label: 'eenheidsbol en beeld', polys: [{ pts: ball, fill: 'var(--accent)', c: 'var(--accent)' }, { pts: img, fill: 'var(--warm)', c: 'var(--warm)' }, { pts: pball(p, best, 360), c: 'var(--muted)', w: 1.2, dash: '4 3' }],
-        arrows: [{ v: ball[bi], c: 'var(--accent)', t: 'x' }, { v: img[bi], c: 'var(--hot)', t: 'Ax' }] })
-        + `<div class="readout"><span class="chip good"><b>‖A‖${pk === 'inf' ? '∞' : '_' + pk} (bemonsterd)</b>${nl(best, 3)}</span><span class="chip"><b>‖A‖₁ = max kolomsom</b>${nl(n1, 3)}</span><span class="chip"><b>‖A‖₂ = σ₁</b>${nl(sv[0], 3)}</span><span class="chip"><b>‖A‖∞ = max rijsom</b>${nl(ni, 3)}</span><span class="chip"><b>‖A‖_F</b>${nl(nf, 3)}</span></div>`;
-    };
-    ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1,−2), (0,3)' }, { v: 'sym', t: 'symmetrisch (2,1), (1,2)' }, { v: 'rot', t: 'rotatie (orthogonaal)' }, { v: 'diag', t: 'diag(2, 0.5)' }], v => { mk = v; draw(); }, mk);
-    ui.select(c, 'norm p', [{ v: '1', t: 'p = 1' }, { v: '1.5', t: 'p = 1.5' }, { v: '2', t: 'p = 2' }, { v: '4', t: 'p = 4' }, { v: 'inf', t: 'p = ∞' }], v => { pk = v; draw(); }, pk);
-    draw();
-    ui.info(d, 'De 1-bol is een ruit, de 2-bol een cirkel, de ∞-bol een vierkant. Bij p = 1 wordt het maximum altijd in een hoekpunt ±eⱼ bereikt: daarom is ‖A‖₁ de grootste kolomsom. Bij p = ∞ in een hoekpunt (±1, ±1): de grootste rijsom. Kies de rotatie met p = 2: het beeld valt precies op de eenheidscirkel, ‖Q‖₂ = 1 (unitaire invariantie). Met p = 1 is die rotatie wél een versterking.');
+    add(root, tex`<div class="prose"><h2>Demo, eenheidsbol en geïnduceerde norm</h2>
+<p><b>De vraag.</b> Neem \(A\) met rijen \((1,-2)\) en \((0,3)\). Voor welke \(p\) is de geïnduceerde norm \(\|A\|_p\) het grootst?</p>
+<p><b>Wat je ziet.</b> De eenheidsbol \(\{x:\|x\|_p=1\}\) (blauw) en zijn beeld onder \(A\) (oranje). De gestippelde bol heeft straal \(\|A\|_p\). Het is de kleinste \(p\)-bol die het beeld omvat. De pijlen tonen een \(x\) waar de versterking maximaal is, en \(Ax\).</p>
+<p><b>Probeer dit.</b> Loop alle waarden van \(p\) af en vergelijk de straal van de gestippelde bol. Probeer daarna de rotatie. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const mats = { vb: [[1, -2], [0, 3]], sym: [[2, 1], [1, 2]], rot: [[0.8, -0.6], [0.6, 0.8]], diag: [[2, 0], [0, 0.5]] };
+      const PS = ['1', '1.5', '2', '4', 'inf'], pv = k => (k === 'inf' ? Infinity : +k), pl = k => (k === 'inf' ? '∞' : k);
+      let mk = 'vb', pk = '2';
+      const normP = (A, k) => { const p = pv(k); return Math.max(...pball(p, 1, 720).map(([x, y]) => pnorm([A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y], p))); };
+      const draw = () => {
+        const A = mats[mk], p = pv(pk), ball = pball(p, 1, 720);
+        const img = ball.map(([x, y]) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y]);
+        let best = 0, bi = 0; img.forEach((v, i) => { const n = pnorm(v, p); if (n > best) { best = n; bi = i; } });
+        const R = Math.max(1.5, Math.ceil(1.1 * Math.max(...img.flat().map(Math.abs), best)));
+        const all = PS.map(k => normP(A, k)), mx = Math.max(...all), ok = best >= mx - 1e-3 && all.some(v => v < mx - 1e-3);
+        out.innerHTML = plane({ R, label: 'eenheidsbol en beeld', polys: [{ pts: ball, fill: 'var(--accent)', c: 'var(--accent)' }, { pts: img, fill: 'var(--warm)', c: 'var(--warm)' }, { pts: pball(p, best, 360), c: 'var(--muted)', w: 1.2, dash: '4 3' }],
+          arrows: [{ v: ball[bi], c: 'var(--accent)', t: 'x' }, { v: img[bi], c: 'var(--hot)', t: 'Ax' }] })
+          + `<p class="caption">${PS.map((k, i) => `‖A‖${k === 'inf' ? '∞' : k.replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])} = ${nl(all[i], 2)}`).join(' · ')}</p>`
+          + DEMO.note(ok
+            ? `Gevonden. Voor deze matrix is ‖A‖ het grootst bij p = ${pl(pk)}, met ${nl(best, 3)}.`
+            : `Bij p = ${pl(pk)} is ‖A‖ = ${nl(best, 3)}.${all.every(v => v > mx - 1e-3) ? ' Voor deze matrix is de norm voor elke p gelijk.' : ''}`, ok);
+      };
+      const sel = ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1,−2), (0,3)' }, { v: 'sym', t: 'symmetrisch' }, { v: 'rot', t: 'rotatie' }, { v: 'diag', t: 'diag(2, 0.5)' }], v => { mk = v; draw(); }, mk);
+      const selP = ui.select(c, 'norm p', PS.map(k => ({ v: k, t: k === 'inf' ? 'p = ∞' : 'p = ' + k })), v => { pk = v; draw(); }, pk);
+      DEMO.answer(c, 'toon het antwoord', () => { const A = mats[mk], all = PS.map(k => normP(A, k)); DEMO.setSelect(selP, PS[all.indexOf(Math.max(...all))]); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor deze \(A\) is \(\|A\|_1=5\) het grootst, de grootste kolomsom. Daarna volgen \(\|A\|_2=\sigma_1\approx3.65\) en \(\|A\|_\infty=3\), de grootste rijsom. De 1-bol is een ruit, de 2-bol een cirkel en de \(\infty\)-bol een vierkant. Bij \(p=1\) ligt het maximum altijd in een hoekpunt \(\pm e_j\). Daarom is \(\|A\|_1\) de grootste kolomsom. Bij \(p=\infty\) ligt het in een hoekpunt \((\pm1,\pm1)\), en dat geeft de grootste rijsom. Voor de rotatie is \(\|Q\|_2=1\), want het beeld van de cirkel is weer de cirkel. Met \(p=1\) of \(p=\infty\) is dezelfde rotatie wel een versterking.</p></div>`);
     ui.quiz(root, { q: 'Q is een reële orthogonale n×n-matrix. Wat is ‖Q‖_F?',
       opts: ['√n', '1', 'n', 'hangt van Q af'], correct: 0,
       why: '‖Q‖_F = ‖Q·I‖_F = ‖I‖_F = √n door unitaire invariantie; anders gezegd: n kolommen van lengte 1. De spectrale norm is wel 1.' });

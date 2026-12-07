@@ -27,25 +27,32 @@ $$x:\mathbb C^{m\times n}\to\mathbb C^m:A\mapsto b=Ax=\sum_{j=1}^nx_ja_j. \tag{A
 <p>\(b_1=1\cdot1+2\cdot(-1)=-1\) en \(b_2=3\cdot1+4\cdot(-1)=-1\).</p>
 <p><b>Besluit.</b> \(Ax\) is de lineaire combinatie van de kolommen met coëfficiënten uit \(x\). Die lezing maakt meteen duidelijk dat \(Ax\) altijd in de kolomruimte ligt.</p>`));
 
-    const d = ui.demo(root, '(A.1)', 'Ax als combinatie van kolommen',
-      tex`Kies de matrix en de coëfficiënten \(x_1,x_2\). Je ziet \(x_1a_1\) (blauw) en daarop \(x_2a_2\) (oranje); de som is \(b=Ax\) (rood).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const mats = { vb: [[1, 2], [3, 4]], rot: [[0, -1], [1, 0]], sch: [[1, 1], [0, 1]], sing: [[1, 2], [0.5, 1]] };
-    let mk = 'vb';
-    const x = [1, -1];
-    const draw = () => {
-      const A = mats[mk], a1 = [A[0][0], A[1][0]], a2 = [A[0][1], A[1][1]], p1 = a1.map(v => v * x[0]), p2 = a2.map(v => v * x[1]), b = [p1[0] + p2[0], p1[1] + p2[1]];
-      const R = Math.max(3, Math.ceil(1.15 * Math.max(...[...a1, ...a2, ...p1, ...b].map(Math.abs))));
-      out.innerHTML = plane({ R, label: 'kolommen en Ax', arrows: [{ v: a1, c: 'var(--accent)', w: 1.4, dash: '4 3', t: 'a₁' }, { v: a2, c: 'var(--warm)', w: 1.4, dash: '4 3', t: 'a₂' },
-        { v: p1, c: 'var(--accent)', t: 'x₁a₁', mid: true }, { v: p2, from: p1, c: 'var(--warm)', t: 'x₂a₂', mid: true }, { v: b, c: 'var(--hot)', w: 3, t: 'b' }] })
-        + `<div class="readout"><span class="chip"><b>b = x₁a₁ + x₂a₂</b>${pn(x[0], 2)}·${vstr(a1, 1)} + ${pn(x[1], 2)}·${vstr(a2, 1)}</span><span class="chip good"><b>b</b>${vstr(b)}</span><span class="chip"><b>per rij</b>b₁ = ${pn(A[0][0], 1)}·${pn(x[0], 2)} + ${pn(A[0][1], 1)}·${pn(x[1], 2)} = ${nl(b[0], 2)}</span></div>`;
-    };
-    ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1,2), (3,4)' }, { v: 'rot', t: 'rotatie over 90°' }, { v: 'sch', t: 'schuiving' }, { v: 'sing', t: 'singulier: a₂ = 2a₁' }], v => { mk = v; draw(); }, mk);
-    ui.slider(c, { label: 'x₁', min: -2, max: 2, step: 0.25, value: x[0], fmt: v => nl(v, 2) }, v => { x[0] = v; draw(); });
-    ui.slider(c, { label: 'x₂', min: -2, max: 2, step: 0.25, value: x[1], fmt: v => nl(v, 2) }, v => { x[1] = v; draw(); });
-    draw();
-    ui.info(d, 'Bij de singuliere matrix liggen a₁ en a₂ op één rechte: welke x je ook kiest, b blijft op die rechte, de kolomruimte. Kies x = (2, −1): dan is b = 0 terwijl x ≠ 0; dat is een element van de nulruimte (stap 2).');
-
+    add(root, tex`<div class="prose"><h2>Demo, Ax als combinatie van kolommen</h2>
+<p><b>De vraag.</b> Neem de singuliere matrix met \(a_2=2a_1\). Zoek coëfficiënten \(x\neq0\) zodat \(Ax=0\).</p>
+<p><b>Wat je ziet.</b> De kolommen \(a_1\) en \(a_2\) zijn gestippeld. Daarop staan \(x_1a_1\) (blauw) en, vanaf de punt daarvan, \(x_2a_2\) (oranje). De som is \(b=Ax\) (rood).</p>
+<p><b>Probeer dit.</b> Kies eerst de matrix met rijen \((1,2)\) en \((3,4)\) en kijk hoe \(b\) door het hele vlak beweegt. Kies dan de singuliere matrix en zoek een \(x\) waarbij de oranje pijl terugkeert naar de oorsprong. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const mats = { vb: [[1, 2], [3, 4]], rot: [[0, -1], [1, 0]], sch: [[1, 1], [0, 1]], sing: [[1, 2], [0.5, 1]] };
+      let mk = 'sing';
+      const x = [1, 1];
+      const draw = () => {
+        const A = mats[mk], a1 = [A[0][0], A[1][0]], a2 = [A[0][1], A[1][1]], p1 = a1.map(v => v * x[0]), p2 = a2.map(v => v * x[1]), b = [p1[0] + p2[0], p1[1] + p2[1]];
+        const R = Math.max(3, Math.ceil(1.15 * Math.max(...[...a1, ...a2, ...p1, ...b].map(Math.abs))));
+        const nul = Math.hypot(...b) < 1e-9, xnul = Math.hypot(...x) < 1e-9, ok = mk === 'sing' && nul && !xnul;
+        out.innerHTML = plane({ R, label: 'kolommen en Ax', arrows: [{ v: a1, c: 'var(--accent)', w: 1.4, dash: '4 3', t: 'a₁' }, { v: a2, c: 'var(--warm)', w: 1.4, dash: '4 3', t: 'a₂' },
+          { v: p1, c: 'var(--accent)', t: 'x₁a₁', mid: true }, { v: p2, from: p1, c: 'var(--warm)', t: 'x₂a₂', mid: true }, { v: b, c: 'var(--hot)', w: 3, t: 'b' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Met x = ${vstr(x)} is Ax = 0 terwijl x ≠ 0. Deze x ligt in de nulruimte.`
+            : `b = ${pn(x[0], 2)}·${vstr(a1, 1)} + ${pn(x[1], 2)}·${vstr(a2, 1)} = ${vstr(b)}.${mk === 'sing' ? ' Hoe je x ook kiest, b blijft op de rechte door a₁.' : nul && xnul ? ' Kies een x verschillend van 0.' : ''}`, ok);
+      };
+      const sel = ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1,2), (3,4)' }, { v: 'rot', t: 'rotatie' }, { v: 'sch', t: 'schuiving' }, { v: 'sing', t: 'a₂ = 2a₁' }], v => { mk = v; draw(); }, mk);
+      const s1 = ui.slider(c, { label: 'x₁', min: -2, max: 2, step: 0.25, value: x[0], fmt: v => nl(v, 2) }, v => { x[0] = v; draw(); });
+      const s2 = ui.slider(c, { label: 'x₂', min: -2, max: 2, step: 0.25, value: x[1], fmt: v => nl(v, 2) }, v => { x[1] = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(sel, 'sing'); DEMO.setSlider(s1, 2); DEMO.setSlider(s2, -1); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met \(x=(2,-1)\) is \(Ax=2a_1-a_2=0\). Elk veelvoud van \((2,-1)\) werkt ook, bijvoorbeeld \((-1,\tfrac12)\). Bij de singuliere matrix liggen \(a_1\) en \(a_2\) op één rechte. Elke combinatie \(Ax\) blijft dan op die rechte, de kolomruimte. Bij de drie andere matrices zijn de kolommen onafhankelijk, en is \(Ax=0\) enkel voor \(x=0\). De volgende les noemt die verzamelingen de kolomruimte en de nulruimte.</p></div>`);
     add(root, tex`<div class="prose"><h2>Transponeren en complex toevoegen</h2>
 <p>De <b>getransponeerde</b> van \(x\in\mathbb C^{n\times1}\) is de rijvector \(x^T=[x_1\ \cdots\ x_n]\); de <b>complex toegevoegd getransponeerde</b> is \(x^*=[\bar x_1\ \cdots\ \bar x_n]\). Voor een matrix: \((A^T)_{ij}=a_{ji}\) en \((A^*)_{ij}=\bar a_{ji}\), beide in \(\mathbb C^{n\times m}\). Er geldt</p>
 $$\begin{aligned}&(Ax)^*=x^*A^*,\quad(AB)^*=B^*A^*,\\&(Ax)^T=x^TA^T,\quad(AB)^T=B^TA^T.\end{aligned}$$
