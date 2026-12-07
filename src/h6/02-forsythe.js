@@ -3,75 +3,50 @@
    ===================================================================== */
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
-  lead: 'Discreet orthogonale veeltermen bouw je met dezelfde drietermsrecursie als in hoofdstuk 4, nu met sommen. Forsythe bewaart enkel hun waarden in de meetpunten en berekent de coëfficiënten uit het residu.',
+  lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>De orthogonale veeltermen</h2>
-<p>Discreet orthogonale veeltermen \(p_0,p_1,\dots\) van opeenvolgende graad hebben alle eigenschappen van §4.2, met het scalair product (6.1). In het bijzonder voldoen ze aan de drietermsrecursie</p>
-$$\begin{aligned}p_{-1}&\equiv0,\qquad p_0\equiv\lambda_0,\\p_k&=\lambda_k\bigl((x-\alpha_k)p_{k-1}-\beta_kp_{k-2}\bigr),\quad k\ge1,\end{aligned} \tag{6.11}$$
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Met veeltermen die orthogonaal zijn voor de som is het normaalstelsel diagonaal. Elke coëfficiënt volgt dan uit één breuk. Je moet die veeltermen wel eerst maken. Dat gaat met dezelfde drietermsrecursie als in hoofdstuk 4. Alleen worden de integralen sommen over de meetpunten.</p>
+<p>Forsythe voegde twee praktische ideeën toe. Bewaar niet de coëfficiënten van de veeltermen, maar hun waarden in de meetpunten. Meer heb je nooit nodig. En bereken elke nieuwe coëfficiënt uit het residu van de vorige benadering. Dat geeft minder afrondingsfouten. Tot slot kies je de gewichten zo dat betrouwbare meetpunten zwaarder doorwegen.</p>
+<h2>Het bepalen van de rij van orthogonale veeltermen</h2>
+<p>Neem een rij veeltermen \(p_0(x),p_1(x),p_2(x),\ldots\) van opeenvolgende graad. Ze staan orthogonaal op elkaar voor de som over de punten \(x_1,\ldots,x_N\). Ze hebben dus alle eigenschappen van §4.2, met het discrete scalair product (6.1). Zo staat elke \(p_k\) orthogonaal op alle veeltermen van lagere graad. De recursie wordt nu</p>
+$$\begin{aligned}&p_{-1}(x)\equiv0,\qquad p_0(x)\equiv\lambda_0,\\&p_k(x)=\lambda_k\bigl((x-\alpha_k)p_{k-1}(x)-\beta_kp_{k-2}(x)\bigr)\\&\qquad\text{voor}\quad k=1,2,\ldots\end{aligned} \tag{6.11}$$
 <p>met</p>
-$$\alpha_k=\frac{\sum_iw_ix_i\,p_{k-1}(x_i)^2}{\sum_iw_i\,p_{k-1}(x_i)^2},$$
-$$\beta_k=\frac{\sum_iw_ix_i\,p_{k-1}(x_i)\,p_{k-2}(x_i)}{\sum_iw_i\,p_{k-2}(x_i)^2}.$$
-<p>Per veelterm zijn dat <b>drie sommen</b>: de noemer van \(\beta_k\) is die van \(\alpha_{k-1}\). Meestal neemt men monische veeltermen, \(\lambda_k=1\).</p></div>`);
-    add(root, B('voorbeeld', ': Forsythe met de hand, drie punten', tex`<p><b>Gegeven.</b> \(x_i=1,2,3\), \(w_i=1\), monisch.</p>
-<h4>1. p₁</h4>
-<p>\(p_0=1\), \(\alpha_1=\tfrac{1+2+3}3=2\), \(p_1=x-2\) met waarden \(-1,0,1\).</p>
-<h4>2. p₂</h4>
-<p>\(\beta_2=\dfrac{1\cdot(-1)+2\cdot0+3\cdot1}{3}=\tfrac23\), \(\alpha_2=\dfrac{1\cdot1+0+3\cdot1}{1+0+1}=2\), dus \(p_2=(x-2)^2-\tfrac23\) met waarden \(\tfrac13,-\tfrac23,\tfrac13\).</p>
-<h4>3. Controle</h4>
-<p>\((p_0,p_1)=-1+0+1=0\), \((p_0,p_2)=\tfrac13-\tfrac23+\tfrac13=0\), \((p_1,p_2)=-\tfrac13+\tfrac13=0\). ✓</p>
-<h4>4. Ander gewicht</h4>
-<p>Met \(w=(1,1,3)\) is \(\alpha_1=\dfrac{1+2+9}{5}=\tfrac{12}5\): het zware punt \(x=3\) trekt \(\alpha_1\) naar rechts.</p>`));
-    add(root, B('voorbeeld', ': vier equidistante punten', tex`<p><b>Gegeven.</b> \(x_i=0,1,2,3\), \(w_i=1\), monisch.</p>
-<h4>1. p₁</h4>
-<p>\(\alpha_1=\tfrac32\), \(p_1=x-\tfrac32\), waarden \(-\tfrac32,-\tfrac12,\tfrac12,\tfrac32\), \(\|p_1\|^2=5\).</p>
-<h4>2. p₂</h4>
-<p>\(\beta_2=\dfrac{0+1\cdot(-\tfrac12)+2\cdot\tfrac12+3\cdot\tfrac32}{4}\) \(=\tfrac54\) (\(=\|p_1\|^2/\|p_0\|^2\)), \(\alpha_2=\dfrac{\tfrac14+\tfrac24+\tfrac{27}4}{5}=\tfrac32\). Dus \(p_2=(x-\tfrac32)^2-\tfrac54\), waarden \(1,-1,-1,1\).</p>
-<p><b>Besluit.</b> Op een rooster dat symmetrisch is rond \(\tfrac32\) zijn alle \(\alpha_k=\tfrac32\), net zoals \(\alpha_k=0\) bij Legendre op \([-1,1]\).</p>`));
-
-    add(root, tex`<div class="prose"><h2>De benadering</h2>
-<p>Volgens (4.7) is</p>
-$$y_n(x)=\sum_{k=0}^na_kp_k(x),\qquad a_k=\frac{\sum_iw_i\,p_k(x_i)\,f_i}{\sum_iw_i\,p_k(x_i)^2}. \tag{6.13}$$
-<p>De teller is nieuw, de noemer is die van \(\alpha_{k+1}\): drie sommen per graad. Voor grote \(k\) worden de \(p_k(x_i)\) groot en wisselend van teken, zodat fouten op de \(f_i\) zich sterk voortplanten. Daarom gebruikt men</p>
-$$a_k=\frac{\sum_iw_i\,p_k(x_i)\,r_{k-1,i}}{\sum_iw_i\,p_k(x_i)^2},\qquad r_{k-1,i}=f_i-\sum_{j=0}^{k-1}a_jp_j(x_i).$$
-<p>Wiskundig is dat hetzelfde (\(p_k\) staat loodrecht op \(p_0,\dots,p_{k-1}\)), maar het residu \(r_{k-1}\) wordt kleiner met \(k\), en daarmee ook de afrondingsfouten. Het is de discrete tegenhanger van gewijzigde Gram-Schmidt.</p></div>`);
-    add(root, B('voorbeeld', ': een rechte met p₀ en p₁', tex`<p><b>Gegeven.</b> \(x_i=0,1,2\), \(f_i=1,2,2\), \(w_i=1\).</p>
-<h4>1. Veeltermen</h4>
-<p>\(p_0=1\), \(\alpha_1=1\), \(p_1=x-1\) met waarden \(-1,0,1\).</p>
-<h4>2. Coëfficiënten</h4>
-<p>\(a_0=\tfrac{1+2+2}3=\tfrac53\), \(a_1=\dfrac{-1+2}{2}=\tfrac12\). Via het residu \(r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)\): \(a_1=\dfrac{\tfrac23+\tfrac13}2=\tfrac12\), hetzelfde.</p>
-<p><b>Besluit.</b> \(y=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\): dezelfde rechte als met het monomiale normaalstelsel, zonder een stelsel op te lossen.</p>`));
-    add(root, B('voorbeeld', ': de parabool via Forsythe', tex`<p><b>Gegeven.</b> \(x_i=0,1,2,3\), \(f_i=1,2,2,1\), met \(p_0,p_1,p_2\) van hierboven.</p>
-<h4>Coëfficiënten</h4>
-<p>\(a_0=\tfrac64=\tfrac32\); \(a_1=\dfrac{-\tfrac32-1+1+\tfrac32}{5}=0\); \(a_2=\dfrac{1-2-2+1}{4}=-\tfrac12\).</p>
-<h4>Terug naar monomen</h4>
-<p>\(y_2=\tfrac32-\tfrac12\bigl((x-\tfrac32)^2-\tfrac54\bigr)\) \(=1+\tfrac32x-\tfrac12x^2\). ✓</p>
-<p><b>Besluit.</b> \(a_1=0\) omdat de data symmetrisch liggen rond \(\tfrac32\) en \(p_1\) daar antisymmetrisch is.</p>`));
-    add(root, B('opmerking', ': waarden bewaren, geen coëfficiënten', tex`<p>Je zou elke \(p_k\) als \(b_{k0}+b_{k1}x+\dots+b_{kk}x^k\) (6.15) kunnen opslaan. Maar de formules hebben enkel de <b>waarden</b> \(p_k(x_i)\) nodig, en de \(b_{kj}\) worden groot en geven instabiliteit. Forsythe bewaart daarom de vectoren \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) en berekent</p>
-$$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)\,p_{k-1}(x_i)-\beta_k\,p_{k-2}(x_i)\bigr)$$
-<p>voor \(i=1,\dots,N\),</p>
-<p>waarna \(p_{k-2}(x_i)\) overschreven mag worden. Evalueren in een nieuw punt doe je met Smith (§4.3.2) uit \(a_k,\alpha_k,\beta_k\). Dat spaart tijd en is stabieler.</p>`));
-
-    add(root, tex`<div class="prose"><h2>Keuze van de gewichten</h2>
-<p>Meet je in \(x_i\) \(m\) keer, met gemiddelde \(f_i\) en spreiding \(s_i\),</p>
-$$f_i=\frac1m\sum_{k=1}^mf_{i,k},\qquad s_i=\sqrt{\frac{\sum_k(f_{i,k}-f_i)^2}{m-1}},$$
-<p>dan geeft \(w_i=1/s_i^2\) een statistisch optimale benadering: nauwkeurige punten tellen zwaarder. Meestal levert de experimentator de \(s_i\) (uit het testen van de apparatuur). Zonder informatie neem je \(w_i=1\). Andere keuzes:</p>
-<ul><li>\(w_i=(1-x_i^2)^{-1/2}\) (na herschalen naar \([-1,1]\)) voor een gelijkmatiger foutverloop, zoals bij Chebyshev;</li>
-<li>voor <b>relatieve</b> fouten \(\sum w_i\bigl(\frac{f_i-y_n(x_i)}{f_i}\bigr)^2\) neem je \(w_i^\star=w_i/f_i^2\). Dat gaat niet als een \(f_i=0\); heeft \(f\) een nulpunt, dan moet de benadering daar ook nul zijn.</li></ul></div>`);
-    add(root, B('voorbeeld', ': een nauwkeurig middelpunt', tex`<p><b>Gegeven.</b> \((0,1)\), \((1,2)\), \((2,2)\) met \(s_i^2=1,\ 0.25,\ 1\), dus \(w=(1,4,1)\).</p>
-<h4>1. Sommen</h4>
-<p>\(\sum w=6\), \(\sum wx=6\), \(\sum wx^2=8\), \(\sum wf=11\), \(\sum wxf=12\).</p>
-<h4>2. Oplossen</h4>
-<p>\(6c_0+6c_1=11\), \(6c_0+8c_1=12\): \(c_1=\tfrac12\), \(c_0=\tfrac43\).</p>
-<p><b>Besluit.</b> Zelfde helling als zonder gewichten, maar de constante stijgt van \(\tfrac76\) naar \(\tfrac43\): de rechte schuift naar het betrouwbare punt \((1,2)\).</p>`));
-    add(root, B('voorbeeld', ': relatieve fouten', tex`<p><b>Gegeven.</b> \((1,2)\), \((2,4)\), \((4,7)\), \(w_i=1\), \(y=c_0+c_1x\).</p>
-<h4>1. Absoluut</h4>
-<p>\(3c_0+7c_1=13\), \(7c_0+21c_1=38\): \(c_1=\tfrac{23}{14}\approx1.643\), \(c_0=\tfrac12\).</p>
-<h4>2. Relatief, w* = 1/fᵢ²</h4>
-<p>\(w^\star=\bigl(\tfrac14,\tfrac1{16},\tfrac1{49}\bigr)\) geeft \(c_0^\star\approx0.306\), \(c_1^\star\approx1.732\).</p>
-<h4>3. Relatieve residuen</h4>
-<p>Absoluut: \(|r_i/f_i|\approx0.071,\ 0.054,\ 0.010\). Relatief: \(\approx0.019,\ 0.057,\ 0.033\).</p>
-<p><b>Besluit.</b> Met \(w^\star\) verschuift de nadruk naar het kleine punt \((1,2)\), waar dezelfde absolute fout relatief het zwaarst weegt; de relatieve fouten worden gelijkmatiger.</p>`));
-
+$$\begin{aligned}&\alpha_k=\frac{\sum_{i=1}^Nw_ix_ip_{k-1}(x_i)^2}{\sum_{i=1}^Nw_ip_{k-1}(x_i)^2}\quad\text{en}\\&\beta_k=\frac{\sum_{i=1}^Nw_ix_ip_{k-1}(x_i)p_{k-2}(x_i)}{\sum_{i=1}^Nw_ip_{k-2}(x_i)^2}.\end{aligned} \tag{6.12}$$
+<p>Dat zijn de formules van §4.2 met \((f,g)=\sum_iw_if_ig_i\). Zo is \(\alpha_k=(xp_{k-1},p_{k-1})/(p_{k-1},p_{k-1})\) en \(\beta_k=(xp_{k-1},p_{k-2})/(p_{k-2},p_{k-2})\). Per veelterm \(p_k\) moet je maar 3 sommen berekenen. De noemer van \(\beta_k\) is immers ook de noemer van \(\alpha_{k-1}\). Die heb je dus al. De \(\lambda_k\) mag je vrij kiezen om de veeltermen op een of andere manier te normaliseren. Meestal neemt men ze monisch, dus \(\lambda_k=1\).</p>
+<p>Een voorbeeld met de hand. Neem \(x_i=1,2,3\), \(w_i=1\) en monische veeltermen. Dan is \(p_0=1\) en \(\alpha_1=\tfrac{1+2+3}{3}=2\). Dus \(p_1=x-2\), met waarden \(-1,0,1\). Verder is</p>
+$$\begin{aligned}&\beta_2=\frac{1\cdot(-1)+2\cdot0+3\cdot1}{3}=\frac23\quad\text{en}\\&\alpha_2=\frac{1\cdot1+2\cdot0+3\cdot1}{1+0+1}=2.\end{aligned}$$
+<p>Dus \(p_2=(x-2)^2-\tfrac23\), met waarden \(\tfrac13,-\tfrac23,\tfrac13\). Controleer. \((p_0,p_1)=-1+0+1=0\), \((p_0,p_2)=\tfrac13-\tfrac23+\tfrac13=0\) en \((p_1,p_2)=-\tfrac13+0+\tfrac13=0\). Met \(w=(1,1,3)\) zou \(\alpha_1=\tfrac{1+2+9}{5}=\tfrac{12}5\) zijn. Het zware punt \(x=3\) trekt \(\alpha_1\) naar rechts.</p>
+<h2>Het bepalen van de benadering</h2>
+<p>Volgens (4.7) is de discrete benadering</p>
+$$y_n(x)=\sum_{k=0}^na_kp_k(x)\quad\text{met}\quad a_k=\frac{\sum_{i=1}^Nw_ip_k(x_i)f_i}{\sum_{i=1}^Nw_ip_k(x_i)^2}. \tag{6.13}$$
+<p>De teller van \(a_k\) is nieuw. De noemer is die van \(\alpha_{k+1}\). Per graad \(k\) moet je dus in totaal maar drie sommen opbouwen.</p>
+<p>Voor grote \(k\) kunnen de waarden \(p_k(x_i)\) vrij groot worden, met afwisselend teken. Fouten op de \(f_i\) planten zich dan sterk voort. Daarom vervangt men (6.13) door</p>
+$$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_jp_j(x_i)\Bigr)}{\sum_{i=1}^Nw_ip_k(x_i)^2}\\&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\,r_{k-1,i}}{\sum_{i=1}^Nw_ip_k(x_i)^2}.\end{aligned} \tag{6.14}$$
+<p>Hier is \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dit hetzelfde als (6.13). De extra term in de teller is immers</p>
+$$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0,$$
+<p>want \(p_k\) staat orthogonaal op \(p_0,\ldots,p_{k-1}\). In de praktijk geeft (6.14) betere resultaten. De residuen \(r_{k-1,i}\) worden kleiner met toenemende \(k\). Zo daalt de invloed van afrondingsfouten sterk.</p>
+<p>Een voorbeeld. Neem \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Dan is \(p_0=1\), \(\alpha_1=1\) en \(p_1=x-1\), met waarden \(-1,0,1\). Uit (6.13) volgt \(a_0=\tfrac{1+2+2}{3}=\tfrac53\). Het residu is dan \(r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)\). Met (6.14) is \(a_1=\tfrac{2/3+1/3}{2}=\tfrac12\). Dus \(y_1=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\). Dat is dezelfde rechte als in de vorige les, zonder een stelsel op te lossen.</p>
+<h2>Het bewaren van de orthogonale veeltermen</h2>
+<p>Je zou de orthogonale veeltermen kunnen schrijven als</p>
+$$p_k(x)=b_{k0}+b_{k1}x+\cdots+b_{kk}x^k. \tag{6.15}$$
+<p>De \(b_{kj}\) vind je door (6.15) in te vullen in de recursie (6.11). Je rangschikt het rechterlid naar machten van \(x\) en stelt de coëfficiënten van gelijke machten links en rechts gelijk. Maar de formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden van de veeltermen in de punten \(x_i\) nodig. Met (6.15) moet je de veeltermen dus in al die punten evalueren. Dat vraagt enorm veel rekenwerk en geeft numerieke problemen. Je mag immers grote coëfficiënten \(b_{kj}\) verwachten, en die maken het rekenen instabiel.</p>
+<p>Forsythe stelde daarom voor om niet de \(b_{kj}\) te bewaren, maar de waarden van \(p_k\) in de punten \(x_i\). Die volgen rechtstreeks uit \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) met de recursie</p>
+$$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
+<p>voor \(i=1,\ldots,N\). De cursus schrijft (6.16) zonder de buitenste haakjes. Met \(\lambda_k=1\) maakt dat niets uit. Je bewaart enkel \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\). Zodra \(p_k(x_i)\) berekend is, mag je \(p_{k-2}(x_i)\) overschrijven. Die heb je niet meer nodig. Dat spaart veel tijd, zeker voor grote \(n\), en het rekenen wordt stabieler. Wil je \(y_n\) later in een nieuw punt kennen, dan gebruik je het rekenschema van Smith (§4.3.2) met de \(a_k\), \(\alpha_k\) en \(\beta_k\).</p>
+<h2>Keuze van de gewichten</h2>
+<p>De gewichten \(w_i\) kan je op statistische gronden kiezen. Stel dat je \(f_i\) in \(x_i\) niet één keer meet, maar \(m\) keer. Die metingen zijn toevallige waarden uit een statistische verdeling. Je krijgt waarden \(f_{i,k}\) met gemiddelde \(f_i\) en spreiding \(s_i\).</p>
+$$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
+<p>Men kan aantonen dat je een soort statistisch optimale benadering krijgt als</p>
+$$w_i=1/s_i^2. \tag{6.18}$$
+<p>Een nauwkeurig punt heeft een kleine spreiding en dus een groot gewicht. Meestal berekent het programma de \(s_i^2\) niet zelf. De experimentator geeft ze op. Vaak kent die ze vooraf, door de apparatuur te testen.</p>
+<p>Een voorbeeld. Neem \((0,1)\), \((1,2)\), \((2,2)\) met \(s_i^2=1\), \(0.25\) en \(1\). Dan is \(w=(1,4,1)\). Het normaalstelsel voor een rechte wordt \(6c_0+6c_1=11\) en \(6c_0+8c_1=12\). Dus \(c_1=\tfrac12\) en \(c_0=\tfrac43\). Zonder gewichten was \(c_0=\tfrac76\). De rechte schuift op naar het betrouwbare middelste punt.</p>
+<p>Ken je het statistische gedrag van de apparatuur niet, dan neem je bijvoorbeeld alle \(w_i=1\). Wil je een gelijkmatiger verloop van de fout over het interval, dan kan je bijvoorbeeld \(w_i=(1-x_i^2)^{-1/2}\) nemen. Je moet de punten dan wel eerst naar \([-1,1]\) herleiden. Dat gewicht hoort bij de Chebyshev-veeltermen uit hoofdstuk 4.</p>
+<p>In sommige toepassingen tellen de relatieve fouten. Dan wil je</p>
+$$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2 \tag{6.19}$$
+<p>minimaliseren. Dat doe je met een gewone, absolute kleinste-kwadratenbenadering met de gewijzigde gewichten</p>
+$$w_i^\star=w_i/f_i^2. \tag{6.20}$$
+<p>Breng de noemer \(f_i^2\) gewoon bij het gewicht. Dan staat er \(\sum_iw_i^\star\bigl(f_i-y_n(x_i)\bigr)^2\). Dat lukt niet als één of meer \(f_i\) nul zijn. Wil je zo een benadering voor een functie met een nulpunt in het interval, dan moet je eisen dat de benadering in de nulpunten van \(f\) ook nul is.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, de graad kiezen met de coëfficiënten</h2>
 <p><b>De vraag.</b> Je hebt 60 meetpunten van een gladde functie met ruis \(\sigma=0.05\). Welke graad \(n\) geeft de beste benadering van de echte functie? En kan je dat zien zonder die functie te kennen?</p>
 <p><b>Wat je ziet.</b> Boven de meetpunten, de echte functie (gestreept) en de benadering \(y_n\) van Forsythe. Onder de bijdrage van elke term \(a_kp_k\), gemeten als rms in de punten. De rode lijn is het ruisniveau \(\sigma/\sqrt N\). De zin eronder geeft de grootste afwijking van \(y_n\) tegenover de echte functie.</p>
@@ -103,20 +78,4 @@ $$f_i=\frac1m\sum_{k=1}^mf_{i,k},\qquad s_i=\sqrt{\frac{\sum_k(f_{i,k}-f_i)^2}{m
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
   },
-  kern: [
-    tex`Forsythe: \(p_k=(x-\alpha_k)p_{k-1}-\beta_kp_{k-2}\) met \(\alpha_k,\beta_k\) als sommen; drie sommen per graad, \(O(nN)\) werk.`,
-    tex`\(a_k=\sum w_ip_k(x_i)r_{k-1,i}\) \(/\sum w_ip_k(x_i)^2\): via het residu voor stabiliteit.`,
-    tex`Bewaar \(p_k(x_i)\) (twee vectoren), niet de monomiale coëfficiënten.`,
-    tex`Gewichten: \(w_i=1/s_i^2\) (statistisch), \((1-x_i^2)^{-1/2}\) (gelijkmatig), \(w_i/f_i^2\) (relatieve fout).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bereken \(p_0,p_1,p_2\) voor \(x_i=-1,0,1\), \(w_i=1\), monisch, en controleer \((p_1,p_2)=0\).</p>`,
-      a: tex`<p>\(\alpha_1=0\), \(p_1=x\); \(\beta_2=\tfrac23\), \(\alpha_2=\dfrac{-1+0+1}2=0\): \(p_2=x^2-\tfrac23\), waarden \(\tfrac13,-\tfrac23,\tfrac13\). \((p_1,p_2)=-\tfrac13+0+\tfrac13=0\).</p>` },
-    { t: 'reken', q: tex`<p>Fit met Forsythe een rechte door \((-1,0)\), \((0,1)\), \((1,3)\).</p>`,
-      a: tex`<p>\(p_0=1\), \(p_1=x\). \(a_0=\tfrac43\), \(a_1=\dfrac{0\cdot(-1)+1\cdot0+3\cdot1}{2}=\tfrac32\). \(y=\tfrac43+\tfrac32x\).</p>` },
-    { t: 'begrip', q: tex`<p>Je metingen hebben spreiding \(s_i=0.1\) links en \(s_i=0.5\) rechts. Welke gewichten neem je, en wat verandert er aan de benadering?</p>`,
-      a: tex`<p>\(w_i=1/s_i^2\): 100 links, 4 rechts. Links moet de benadering 25 keer zwaarder kloppen; rechts mag ze meer afwijken. Zo volgt ze de betrouwbare punten en wordt ze minder door de ruis rechts beïnvloed.</p>` },
-    { t: 'examen', q: tex`<p>Beschrijf de methode van Forsythe: hoe bepaal je de orthogonale veeltermen en de coëfficiënten, wat bewaar je, en waarom?</p>`,
-      a: tex`<p>Drietermsrecursie met discrete \(\alpha_k,\beta_k\) (drie sommen per graad); \(a_k\) uit het residu; je bewaart enkel de vectoren \(p_{k-1}(x_i),p_{k-2}(x_i)\) en de recursiecoëfficiënten, omdat de monomiale coëfficiënten groot en instabiel zijn en omdat de formules enkel de waarden in de punten gebruiken. Graad ophogen kost één stap extra; de vorige \(a_k\) blijven.</p>` },
-  ],
 });
