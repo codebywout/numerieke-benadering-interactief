@@ -181,13 +181,19 @@ const ui = {
       return `<div class="box ${type} th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg(type)}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
     if (type === 'opmerking') // notitie: icoon links, label en tekst rechts
       return `<div class="box ${type} nt"><span class="nt-ico" aria-hidden="true">${svg(type)}</span><div class="nt-main"><div class="nt-head"><span class="nt-eyebrow">${head}</span>${sub ? `<span class="nt-sub">${cap(sub)}</span>` : ''}</div>${body}</div></div>`;
-    if (type === 'voorbeeld') // uitgewerkte voorbeelden: standaard ingeklapt, klik op de kop om te openen
-      return `<div class="box ${type} foldable folded"><button type="button" class="ex-head fold-head" aria-expanded="false"><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="ex-ttl"><span class="ex-eyebrow">${head}</span>${sub ? `<span class="ex-sub">${sub}</span>` : ''}</span><span class="fold-hint"><span class="fold-txt">Toon uitwerking</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
+    if (type === 'voorbeeld') { // Ronde 10: een voorbeeld uit de cursus (met nummer) staat open, een extra voorbeeld is een compacte rij die je openklikt
+      const vb = sub && /^Voorbeeld\s+([\dA-B]+\.\d+)[,:]?\s*(.*)$/i.exec(sub);
+      if (vb) { head = 'Voorbeeld ' + vb[1]; sub = cap(vb[2]); }
+      const nr = /^(?:Uitgewerkt voorbeeld|Voorbeeld)\s+([\dA-B]+\.\d+)$/.exec(head);
+      if (nr) head = 'Voorbeeld ' + nr[1];
+      const open = !!nr;
+      return `<div class="box ${type} foldable ${open ? 'ex-cursus' : 'ex-extra folded'}"><button type="button" class="ex-head fold-head" aria-expanded="${open}"><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="ex-ttl"><span class="ex-eyebrow">${head}</span>${sub ? `<span class="ex-sub">${sub}</span>` : ''}</span><span class="fold-hint"><span class="fold-txt">${open ? 'Verbergen' : 'Toon uitwerking'}</span><span class="chev" aria-hidden="true"></span></span></button><div class="fold-body">${body}</div></div>`;
+    }
     return `<div class="box ${type}"><div class="box-title">${ttl}</div>${body}</div>`;
   },
 
   proof(body, label = 'Bewijs') {
-    return `<details class="proof"><summary><span class="chev" aria-hidden="true"></span>${label}<span class="hint">tonen</span></summary><div>${body}</div></details>`;
+    return `<details class="proof"><summary><span class="chev" aria-hidden="true"></span>${label}</summary><div>${body}</div></details>`;
   },
 
   /* Demo-paneel: geeft het body-element terug waarin de demo zichzelf opbouwt.
@@ -406,6 +412,16 @@ const ui = {
   /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
     $$('.voorbeeld > .fold-body', root).forEach(b => ui.shapeExample(b));
+    // extra voorbeelden die na elkaar komen, vormen samen één rustig lijstje
+    $$('.box.voorbeeld.ex-extra', root).forEach(b => {
+      const prev = b.previousElementSibling;
+      if (prev && prev.classList.contains('ex-group')) { prev.appendChild(b); return; }
+      const g = el('<div class="ex-group"></div>'); b.before(g); g.appendChild(b);
+    });
+    $$('.ex-group', root).forEach(g => {
+      const n = g.children.length;
+      g.insertAdjacentHTML('afterbegin', `<div class="ex-group-lbl">${n === 1 ? 'Extra voorbeeld' : `Extra voorbeelden (${n})`}<span>klik om te openen</span></div>`);
+    });
     // een bewijs dat direct op een stelling volgt, hoort onderaan in dezelfde kaart
     $$('.box.th', root).forEach(t => { const n = t.nextElementSibling; if (n && n.matches('details.proof')) { n.classList.add('in-th'); t.appendChild(n); } });
     const set = (f, open) => {
@@ -459,8 +475,11 @@ const ui = {
     if (heads.length === 1 && !n) steps.classList.add('enkel');
   },
 
+  /* Ronde 10: 'Test jezelf' staat niet in de cursus en wordt niet meer getoond (zoals eerder 'Kort samengevat').
+     De vragen blijven in de bronbestanden; zet showOefen op true om ze terug te tonen. */
+  showOefen: false,
   studyBottom(root, lesson) {
-    if (!lesson.oefen) return;
+    if (!ui.showOefen || !lesson.oefen) return;
     const tags = { begrip: 'Begrip', reken: 'Rekenen', examen: 'Examenstijl' };
     root.insertAdjacentHTML('beforeend', `<h2>Test jezelf</h2><p class="prose oef-intro">Probeer elke vraag eerst zelf op papier. Open daarna de uitgewerkte oplossing.</p>
       <ol class="oefen">${lesson.oefen.map((o, i) => `<li class="oef"><div class="oef-head"><span class="oef-nr">${i + 1}</span><span class="oef-tag ${o.t}">${tags[o.t] || o.t}</span></div><div class="oef-q">${o.q}</div><details class="oef-a"><summary><span class="chev" aria-hidden="true"></span>Toon oplossing</summary><div>${o.a}</div></details></li>`).join('')}</ol>`);
@@ -575,9 +594,7 @@ const App = {
     const found = currentId ? this.findLesson(currentId) : null;
     if (found) {
       const ch = found.ch, ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div>
-        <div class="sb-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${ls.length}" aria-valuenow="${nd}"><div style="width:${100 * nd / ls.length}%"></div></div>
-        <div class="sb-meta">${nd} van ${ls.length} stappen afgerond</div></div>
+      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div></div>
         <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.done[l.id] ? 'done' : ''}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${this.done[l.id] && l.id !== currentId ? '✓' : i + 1}</span><span class="steptitle">${l.title}</span></a></li>`).join('')}</ol>`;
     }
     let all = '';
@@ -597,6 +614,7 @@ const App = {
 
   renderHome() {
     const main = $('#content');
+    document.body.classList.add('is-home'); // de kaarten zijn de inhoudstafel: geen tweede lijst links
     // beschikbare hoofdstukken groot, de rest compact per deel
     let feat = '', parts = '';
     COURSE.parts.forEach(p => {
@@ -607,7 +625,7 @@ const App = {
           const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
           const nxt = ls.find(l => !this.done[l.id]) || ls[0];
           cards += `<a class="feat" href="#${nxt.id}">
-            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span><span class="feat-badge ${nd === ls.length ? 'done' : ''}">${nd === ls.length ? 'afgerond' : ls.length + ' stappen'}</span></div>
+            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span>${nd === ls.length ? '<span class="feat-badge done">afgerond</span>' : ''}</div>
             <div class="feat-ttl">${c.title}</div>
             <div class="feat-desc">${ls.map(l => l.title).join(' · ')}</div>
             <div class="sb-prog"><div style="width:${100 * nd / ls.length}%"></div></div>
@@ -630,10 +648,9 @@ const App = {
 
   renderLesson(found) {
     const { ch, lesson, index } = found, ls = ch.lessons, main = $('#content');
+    document.body.classList.remove('is-home');
     main.innerHTML = '';
-    const segs = ls.map((l, i) => `<a href="#${l.id}" class="seg ${i === index ? 'current' : this.done[l.id] ? 'done' : ''}" title="Stap ${i + 1}: ${l.title.replace(/"/g, '&quot;')}" aria-label="Stap ${i + 1}: ${l.title.replace(/"/g, '&quot;')}"></a>`).join('');
     const head = el(`<header class="lesson-head"><div class="eyebrow">${chapLabel(ch.num)} · Stap ${index + 1} van ${ls.length}</div>
-      <nav class="segbar" aria-label="Stappen van dit hoofdstuk">${segs}</nav>
       <h1>${lesson.title}</h1>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
     main.appendChild(head);
     const wrap = el('<div class="lesson-wrap"></div>');
@@ -666,7 +683,6 @@ const App = {
       this._doneIO = new IntersectionObserver(es => {
         if (es.some(x => x.isIntersecting) && window.scrollY > 200 && !this.done[lesson.id]) {
           this.markDone(lesson.id); this.renderSidebar(lesson.id);
-          const s = $(`.segbar a[href="#${lesson.id}"]`); if (s) s.classList.add('done');
         }
       });
       this._doneIO.observe(pager);
@@ -719,15 +735,6 @@ const App = {
     $('#menuBtn').addEventListener('click', () => menu(!$('#sidebar').classList.contains('open')));
     scrim.addEventListener('click', () => menu(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) menu(false); });
-    // leesvoortgang: dun balkje onderaan de kopbalk
-    const rb = el('<div class="readbar" aria-hidden="true"><i></i></div>'); $('.topbar').appendChild(rb);
-    const upd = () => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      rb.hidden = !location.hash.slice(1) || h < 300;
-      $('i', rb).style.width = (h > 0 ? Math.min(100, 100 * scrollY / h) : 0) + '%';
-    };
-    window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
-    window.addEventListener('hashchange', () => setTimeout(upd, 50)); setTimeout(upd, 50);
     $('#topnav').addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
     this.route();
   },

@@ -809,15 +809,11 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .lp .lp-lbl { display: block; font: 650 11.5px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--lc); margin: 0 0 4px; }
 .lp-het-idee { --lc: var(--muted); }
 .lp-wat-je-ziet, .lp-wat-de-demo-doet { --lc: var(--muted); }
-.lp-probeer-dit, .lp-wat-verwacht-je { --lc: var(--warm); background: color-mix(in srgb, var(--warm-soft) 45%, transparent); padding-block: 8px; border-radius: 0 8px 8px 0; }
-.lp-wat-je-leert { --lc: var(--ok); background: color-mix(in srgb, var(--ok-soft) 45%, transparent); padding-block: 8px; border-radius: 0 8px 8px 0; }
+.lp-probeer-dit, .lp-wat-verwacht-je { --lc: var(--warm); }
+.lp-wat-je-leert { --lc: var(--ok); }
 
 /* vorige/volgende staat in de leeskolom */
 .lesson > .pager { margin-top: 64px; }
-
-/* leesvoortgang onder de kopbalk */
-.readbar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
-.readbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
 
 /* gsm: donkere achtergrond achter het geopende inhoudsmenu */
 .scrim { position: fixed; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0 0; z-index: 15; background: rgba(8, 12, 20, .45); }
@@ -827,3 +823,58 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 table.data th:first-child, table.data td:first-child { text-align: left; }
 /* algoritme: lucht tot de tekst erna */
 .algo { margin-bottom: 1em; }
+
+/* ---------- Ronde 10: minder kaders, de leerstof centraal ---------- */
+/* intuïtie, samenvatting en opmerking: gewone tekst met een klein label en een dunne lijn, geen gekleurd kader */
+.lesson .box.intuitie, .lesson .box.samenvatting, .lesson .box.nt {
+  display: block; background: none; border: 0; border-left: 3px solid var(--line); border-radius: 0; box-shadow: none;
+  padding: 2px 0 2px 16px; margin: 22px 0;
+}
+.lesson .box.intuitie { border-left-color: color-mix(in srgb, var(--warm) 45%, transparent); }
+.lesson .box.intuitie .box-title, .lesson .box.samenvatting .box-title { display: block; margin: 0 0 4px; }
+.lesson .box.intuitie .box-title .lbl, .lesson .box.samenvatting .box-title .lbl {
+  background: none; box-shadow: none; padding: 0; border-radius: 0; margin-right: 8px;
+  font: 650 11.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.lesson .box.intuitie .box-title .lbl { color: var(--warm); }
+.lesson .box.intuitie .box-title .sub, .lesson .box.samenvatting .box-title .sub { font: 600 15.5px var(--font-body); color: var(--ink); }
+.lesson .box.nt .nt-ico { display: none; }
+.lesson .box.nt .nt-head { margin: 0 0 4px; }
+.lesson .box.nt .nt-sub { font-size: 15.5px; }
+
+/* voorbeeld uit de cursus: staat open, rustige kop zonder knop-uitstraling */
+.box.voorbeeld.ex-cursus { box-shadow: none; }
+.box.voorbeeld.ex-cursus > .ex-head .fold-hint { border-color: transparent; background: none; color: var(--muted); }
+
+/* extra voorbeelden: compacte rijen in één lijstje, open je met een klik */
+.ex-group { margin: 22px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.ex-group > .box.voorbeeld { margin: 0; border: 0; border-radius: 0; box-shadow: none; max-width: none; }
+.ex-group > .box.voorbeeld { border-top: 1px solid var(--line); }
+.ex-group-lbl { padding: 8px 16px; font: 650 11.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  background: var(--surface-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ex-group-lbl span { font: 400 13px var(--font-body); letter-spacing: 0; text-transform: none; }
+.ex-group .ex-eyebrow { display: none; }
+.ex-group > .box.voorbeeld:hover { border-color: var(--line); }
+.ex-group button.ex-head { padding: 10px 16px; gap: 10px; }
+.ex-group .ex-ico { display: none; }
+.ex-group .ex-ttl { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ex-group .ex-sub { font: 400 15.5px/1.4 var(--font-body); }
+.ex-group .voorbeeld .ex-head .fold-hint { border: 0; background: none; padding: 4px 2px; color: var(--muted); }
+.ex-group .voorbeeld .ex-head .fold-hint .fold-txt { display: none; }
+.ex-group .voorbeeld .ex-head:hover { background: var(--surface-2); }
+.ex-group .voorbeeld .ex-head:hover .fold-hint { color: var(--ok); background: none; }
+.ex-group .voorbeeld .ex-head:hover .ex-sub { color: var(--ok); }
+.ex-group .voorbeeld:not(.folded) > .ex-head { background: color-mix(in srgb, var(--ok-soft) 30%, var(--surface)); }
+@media (max-width: 600px) { .ex-group button.ex-head { padding: 10px 14px; } }
+
+/* bewijs: kort label, geen extra tekst */
+details.proof > summary { gap: 7px; }
+
+/* startpagina op een breed scherm: de hoofdstukkaarten zijn de inhoud, dus geen tweede lijst in de zijbalk */
+@media (min-width: 901px) {
+  body.is-home .layout { grid-template-columns: minmax(0, 1fr); }
+  body.is-home .sidebar { display: none; }
+}
+
+/* gsm: de schaduw van het gesloten menu niet laten doorschemeren aan de linkerrand */
+@media (max-width: 900px) { .sidebar:not(.open) { box-shadow: none; } }
