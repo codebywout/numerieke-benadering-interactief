@@ -941,3 +941,90 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .lesson-head h1:focus { outline: none; }
 .hit-block { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warm) 45%, transparent); border-radius: 6px; transition: box-shadow 1.5s; }
 .hit-block.fade { box-shadow: 0 0 0 3px transparent; }
+
+/* ---------- Ronde 12: rustige demo's die niet verspringen en overal passen ---------- */
+/* een formule en het leesteken erna blijven samen op één regel */
+.mj-nb { white-space: nowrap; }
+
+/* paneel: één dunne rand, geen schaduw, een rustig label boven de titel */
+.lesson .demo { box-shadow: none; }
+.demo-head { padding: 12px 18px; }
+.demo-head .tag { background: none; padding: 0; border-radius: 0; color: var(--muted); font: 650 11px var(--font-display); letter-spacing: .08em; }
+/* één kolom die nooit breder wordt dan het paneel; wat breder is, scrolt in zijn eigen vak */
+.demo-body { padding: 18px 20px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+
+/* bediening: elke schuifregelaar heeft een vaste plaats en breedte, de waarde ernaast ook.
+   Een veranderende waarde duwt dus niets opzij en niets springt naar een nieuwe regel. */
+.controls { gap: 12px 28px; }
+.controls label { min-width: 0; }
+.controls label.sl { flex: 1 1 260px; max-width: 480px; display: grid; grid-template-columns: minmax(2.5em, max-content) minmax(90px, 1fr) max-content; align-items: center; column-gap: 12px; }
+.controls label.sl input[type="range"] { width: 100%; min-width: 0; margin: 0; }
+.controls .sl-t { overflow-wrap: anywhere; }
+.controls output { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.controls label.sel { flex: 0 1 auto; }
+.controls select { min-width: 0; max-width: 100%; }
+.controls > .pbtn, .controls > button { flex: none; }
+
+/* uitlezing: een klein label boven elke waarde, in vakken van vaste breedte, zonder gekleurde kaders */
+.readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px 24px; align-items: start; }
+.readout .chip { display: block; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  font: 500 14.5px/1.35 var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+.readout .chip b { display: block; margin: 0 0 2px; font: 600 12.5px/1.3 var(--font-body); color: var(--muted); overflow-wrap: normal; }
+.readout .chip.good, .readout .chip.warn, .readout .chip.hot { background: none; border: 0; }
+.readout .chip.good { color: var(--ok); }
+.readout .chip.warn { color: var(--warm); }
+.readout .chip.hot { color: var(--hot); }
+.readout .chip.good b::before, .readout .chip.warn b::before, .readout .chip.hot b::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: currentColor; }
+.readout .chip.good b::before { background: var(--ok); }
+.readout .chip.warn b::before { background: var(--warm); }
+.readout .chip.hot b::before { background: var(--hot); }
+
+/* grafiek: op haar echte breedte getekend (zie ui.plot), legende rustig eronder */
+.plot-box { min-width: 0; }
+.plot-box + .readout, .plot-box + .caption, .split + .readout { margin-top: 14px; }
+.legend { gap: 4px 18px; font-size: 13px; margin-top: 2px; }
+
+/* stappenspeler: de teller heeft een vaste breedte */
+.player-count .pc-i { display: inline-block; min-width: var(--pcw, 1ch); text-align: right; }
+
+/* geen extra witruimte boven het eerste bijschrift van een demo */
+.demo-body > p:first-child, .demo-body > :first-child > p:first-child { margin-top: 0; }
+
+/* interactieve figuur (zonder paneel): wat meer lucht rond de bediening */
+.fig-plot > .controls:first-child { margin: -4px 0 6px; padding-block: 8px; }
+
+/* brede schermen: bij een demo die hoger is dan het scherm blijft de bediening bovenaan staan
+   terwijl je naar de grafiek of de tabel eronder scrolt */
+@media (min-width: 901px) {
+  .lesson .demo { overflow: clip; }
+  .demo-body > .controls, .fig-plot > .controls:first-child {
+    position: sticky; top: calc(51px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--surface); }
+  .demo-body > .controls { padding: 8px 20px; margin: -8px -20px; }
+  .fig-plot > .controls:first-child { padding-inline: 12px; margin-inline: -12px; }
+  .demo-body > .controls.stuck, .fig-plot > .controls.stuck { box-shadow: 0 1px 0 var(--line), 0 10px 14px -14px rgba(15, 25, 45, .45); }
+}
+
+@media (max-width: 600px) {
+  .demo-head { padding: 12px 14px; }
+  .demo-body { padding: 16px 14px 18px; gap: 14px; }
+  /* gsm: elke regelaar over de volle breedte, naam en waarde erboven */
+  .controls { gap: 14px 16px; }
+  .controls label.sl { flex-basis: 100%; max-width: none; grid-template-columns: minmax(0, 1fr) max-content; row-gap: 2px; }
+  .controls label.sl output { grid-column: 2; grid-row: 1; }
+  .controls label.sl input[type="range"] { grid-column: 1 / -1; grid-row: 2; height: 28px; }
+  /* een korte naam (n, graad, a₁₁) past met de schuifbalk en de waarde op één regel */
+  .controls label.sl.sl-kort { grid-template-columns: minmax(2.2em, max-content) minmax(0, 1fr) max-content; }
+  .controls label.sl.sl-kort input[type="range"] { grid-column: 2; grid-row: 1; }
+  .controls label.sl.sl-kort output { grid-column: 3; }
+  .readout { gap: 10px 18px; }
+  .player { gap: 10px; }
+  .player input[type="range"] { flex: 1 1 120px; }
+  /* tabellen in een demo: iets smallere cellen, zodat ze vaker zonder scrollen passen */
+  .demo-body table.data :is(th, td), .fig-plot table.data :is(th, td) { padding-inline: 7px; }
+}
+
+/* brede tabel, matrix of algoritme: de rand vervaagt aan de kant waar je nog kan scrollen (klassen gezet in core.js) */
+.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }

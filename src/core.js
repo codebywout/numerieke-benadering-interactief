@@ -130,9 +130,30 @@ const fmtC = (z, d = 4) => z.im === 0 || Math.abs(z.im) < 1e-12 ? fmt(z.re, d, '
 const ui = {
   typeset(node) {
     if (window.MathJax && MathJax.typesetPromise) {
-      return MathJax.typesetPromise([node]).then(() => ui.fitMath(node)).catch(() => {});
+      return MathJax.typesetPromise([node]).then(() => { ui.glueMath(node); ui.fitMath(node); }).catch(() => {});
     }
     return Promise.resolve();
+  },
+  /* Ronde 12: een leesteken na een formule mag nooit alleen op een nieuwe regel staan.
+     Een browser mag een regel afbreken vlak voor of na een formule (een "atomair" element), zelfs
+     vóór een punt of komma. Daarom zetten we de formule samen met het leesteken erna (of het haakje
+     ervoor) in een span die niet afbreekt. */
+  glueMath(node) {
+    const CLOSE = /^(?:-[\p{L}\d]+)?[.,;:!?)\]}%»”’'"…]*/u, OPEN = /[(\[{«„“‘]+$/u;
+    $$('mjx-container:not([display="true"])', node).forEach(m => {
+      let t = m;
+      // formule die alleen in een <b>, <i>, ... staat: lijm dat element
+      while (!t.nextSibling && t.parentElement !== node && /^(B|I|EM|STRONG|SUB|SUP)$/.test(t.parentElement.tagName) && t.parentElement.childNodes.length === 1) t = t.parentElement;
+      if (t.parentElement.classList.contains('mj-nb')) return;
+      const nx = t.nextSibling, pv = t.previousSibling;
+      const c = nx && nx.nodeType === 3 ? CLOSE.exec(nx.data)[0] : '', o = pv && pv.nodeType === 3 ? (OPEN.exec(pv.data) || [''])[0] : '';
+      if (!c && !o) return;
+      const span = document.createElement('span'); span.className = 'mj-nb';
+      t.before(span);
+      if (o) span.appendChild(pv.splitText(pv.data.length - o.length));
+      span.appendChild(t);
+      if (c) { nx.splitText(c.length); span.appendChild(nx); }
+    });
   },
   /* Te brede displayformules (op gsm) kleiner zetten zodat ze passen; tot 60 %, daaronder scrollen.
      Een ResizeObserver herberekent dit zodra een ingeklapt blok zichtbaar wordt of de breedte wijzigt. */
@@ -149,9 +170,30 @@ const ui = {
       if (!ui._fitRO) ui._fitRO = new ResizeObserver(entries => entries.forEach(e => { const m = e.target; if (m.clientWidth && m._fitW !== m.clientWidth) { m._fitW = m.clientWidth; fit(m); } }));
       ms.forEach(m => ui._fitRO.observe(m));
     }
+    /* Ronde 12: een formule in de lopende tekst die breder is dan de regel (op een gsm), wordt ook
+       wat kleiner gezet (tot 70 %), zodat ze samen met het leesteken erna binnen de pagina blijft. */
+    if (window.ResizeObserver) {
+      if (!ui._fitInRO) ui._fitInRO = new ResizeObserver(es => es.forEach(e => {
+        const b = e.target; if (!b.isConnected) { ui._fitInRO.unobserve(b); return; }
+        const w = b.clientWidth; if (w && w !== b._fiw) { b._fiw = w; ui.fitInline(b); }
+      }));
+      new Set($$('mjx-container:not([display="true"])', node).map(m => m.closest('p, li, dd, figcaption'))).forEach(b => {
+        if (b && !b.closest('table, .scroll-x, .mat-wrap, .algo')) ui._fitInRO.observe(b);
+      });
+    }
     /* de MathJax-lettertypen laden asynchroon: breedtes veranderen nog even na het zetten */
     [250, 1200, 3000].forEach(t => setTimeout(() => ms.forEach(m => m.isConnected && fit(m)), t));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ms.forEach(m => m.isConnected && fit(m)));
+  },
+
+  fitInline(b) {
+    const cs = getComputedStyle(b), avail = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    $$('mjx-container:not([display="true"])', b).forEach(m => {
+      const cur = parseFloat(m.style.fontSize) || 100, w = m.getBoundingClientRect().width; if (!w) return;
+      const nb = m.parentElement.classList.contains('mj-nb') ? m.parentElement.getBoundingClientRect().width - w : 0;
+      const nat = w * 100 / cur, pct = nat + nb <= avail ? 100 : Math.max(70, Math.floor((avail - nb) / nat * 100));
+      if (Math.abs(pct - cur) >= 1) m.style.fontSize = pct === 100 ? '' : `${pct}%`;
+    });
   },
 
   /* type: stelling | definitie | intuitie | samenvatting | opmerking | voorbeeld | letop */
@@ -269,9 +311,60 @@ const ui = {
     return `<div class="mat-wrap">${lab}<div class="mat" style="grid-template-columns:repeat(${n},auto)">${cells}</div>${opts.after ? `<span class="mat-label">${opts.after}</span>` : ''}</div>`;
   },
 
-  /* SVG-lijngrafiek. series: [{pts:[[x,y]], color:'var(--accent)', dash, marker, width, label}] */
+  /* SVG-lijngrafiek. series: [{pts:[[x,y]], color:'var(--accent)', dash, marker, width, label}]
+     Ronde 12: de grafiek wordt getekend op de breedte die ze echt krijgt. Zo is de tekst erin overal
+     12 px: op een gsm niet piepklein en op een breed scherm niet opgeblazen. o.width en o.height zijn
+     de maten op een breed scherm. Is o.equal gezet, dan blijven x en y op dezelfde schaal. */
   plot(o) {
-    const W = o.width || 680, Hh = o.height || 260, ml = 58, mr = 16, mt = 12, mb = 40;
+    const leg = (o.series || []).filter(se => se.label).map(se => `<span><i style="background:${se.color || 'var(--accent)'}"></i>${se.label}</span>`).join('');
+    return ui._respBox(o, ui._plotSvg, ui._plotDims, leg);
+  },
+  /* doos die meegroeit: render(o, W, H) tekent de svg, dims(o, breedte) kiest W en H */
+  _respBox(o, render, dims, leg) {
+    const id = ++ui._pid, W0 = o.width || 680;
+    ui._pq.set(id, { o, render, dims }); if (ui._pq.size > 300) ui._pq.delete(ui._pq.keys().next().value);
+    ui._plotWatch();
+    const d = dims(o, innerWidth < 700 ? Math.min(W0, innerWidth - 64) : W0);
+    return `<div class="plot-box" data-plot="${id}" data-w="${d.w}" data-h="${d.h}">${render(o, d.w, d.h)}${leg ? `<div class="legend">${leg}</div>` : ''}</div>`;
+  },
+  _pid: 0, _pq: new Map(), _pw: new WeakMap(), SCROLLERS: '.scroll-x, .mat-wrap, .algo',
+  _plotDims(o, w) {
+    const W0 = o.width || 680, H0 = o.height || 260, W = Math.max(220, Math.round(w));
+    if (o.equal) return { w: W, h: Math.round(H0 * W / W0) };
+    return { w: W, h: W >= W0 ? H0 : Math.round(Math.min(H0, Math.max(H0 * 0.72, W * 0.8))) };
+  },
+  /* tekent elke grafiek opnieuw zodra haar echte breedte bekend is (vóór het scherm ververst) */
+  _plotWatch() {
+    if (ui._pro || !window.ResizeObserver || !window.MutationObserver) return;
+    ui._pro = new ResizeObserver(es => es.forEach(e => {
+      const box = e.target, r = ui._pw.get(box);
+      if (!box.isConnected || !r) { ui._pro.unobserve(box); return; }
+      const w = e.contentRect.width; if (w < 60) return;
+      const d = r.dims(r.o, w);
+      if (Math.abs(d.w - box._w) < 6 && Math.abs(d.h - box._h) < 6) return;
+      box._w = d.w; box._h = d.h;
+      const svg = box.querySelector(':scope > svg.plot'); if (svg) svg.outerHTML = r.render(r.o, d.w, d.h);
+    }));
+    const take = box => {
+      const id = +box.dataset.plot, r = ui._pq.get(id); if (!r) return;
+      ui._pq.delete(id); ui._pw.set(box, r); box._w = +box.dataset.w; box._h = +box.dataset.h; ui._pro.observe(box);
+    };
+    /* brede tabellen, matrices en algoritmes: de rand vervaagt aan de kant waar nog iets verborgen zit */
+    const edge = sc => {
+      const r = sc.scrollWidth - sc.clientWidth - sc.scrollLeft;
+      sc.classList.toggle('more-r', r > 2); sc.classList.toggle('more-l', sc.scrollLeft > 2);
+    };
+    const sro = new ResizeObserver(es => es.forEach(e => { if (e.target.isConnected) edge(e.target); else sro.unobserve(e.target); }));
+    document.addEventListener('scroll', e => { const t = e.target; if (t.nodeType === 1 && t.matches(ui.SCROLLERS)) edge(t); }, { capture: true, passive: true });
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1 || n.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+      if (n.matches('.plot-box[data-plot]')) take(n);
+      if (n.matches(ui.SCROLLERS)) sro.observe(n);
+      if (n.firstElementChild) { n.querySelectorAll('.plot-box[data-plot]').forEach(take); n.querySelectorAll(ui.SCROLLERS).forEach(x => sro.observe(x)); }
+    }))).observe(document.body, { childList: true, subtree: true });
+  },
+  _plotSvg(o, W, Hh) {
+    const ml = 58, mr = 16, mt = 12, mb = 40;
     const pw = W - ml - mr, ph = Hh - mt - mb;
     const ylog = !!o.ylog;
     const tr = v => ylog ? Math.log10(Math.max(v, 1e-300)) : v;
@@ -287,7 +380,7 @@ const ui = {
       s += `<line class="grid" x1="${ml}" x2="${ml + pw}" y1="${yy}" y2="${yy}"/>`;
       s += `<text x="${ml - 8}" y="${yy + 4}" text-anchor="end">${ylog ? '10' + sup(t) : fmtTick(t)}</text>`;
     });
-    const xt = o.xticks || niceTicks(x0, x1, 7);
+    const xt = o.xticks || niceTicks(x0, x1, Math.max(4, Math.min(7, Math.round(pw / 60))));
     xt.forEach(t => {
       const xx = X(t);
       s += `<line class="grid" x1="${xx}" x2="${xx}" y1="${mt}" y2="${mt + ph}"/>`;
@@ -309,18 +402,20 @@ const ui = {
         s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${se.r || 3.5}" style="fill:${se.fill || col};stroke:var(--surface);stroke-width:1.2"/>`;
       });
     });
-    s += '</g></svg>';
-    const leg = (o.series || []).filter(se => se.label).map(se => `<span><i style="background:${se.color || 'var(--accent)'}"></i>${se.label}</span>`).join('');
-    return `<div>${s}${leg ? `<div class="legend">${leg}</div>` : ''}</div>`;
+    return s + '</g></svg>';
   },
 
   /* Getallenas met markeringen: groups: [{vals:[x], color, r, label, shape:'tick'|'dot'}] */
   numberLine(o) {
-    const W = o.width || 680, Hh = o.height || 86, ml = 20, mr = 20, pw = W - ml - mr, yAxis = 46;
+    const leg = (o.groups || []).filter(g => g.label).map(g => `<span><i style="background:${g.color}"></i>${g.label}</span>`).join('');
+    return ui._respBox(o, ui._nlSvg, (o, w) => ({ w: Math.max(220, Math.round(w)), h: o.height || 86 }), leg);
+  },
+  _nlSvg(o, W, Hh) {
+    const ml = 20, mr = 20, pw = W - ml - mr, yAxis = 46;
     const [x0, x1] = o.x, X = x => ml + (x - x0) / (x1 - x0) * pw;
     let s = `<svg class="plot" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${o.aria || 'getallenas'}">`;
     s += `<line class="axis" x1="${ml}" x2="${ml + pw}" y1="${yAxis}" y2="${yAxis}"/>`;
-    (o.ticks || niceTicks(x0, x1, 8)).forEach(t => {
+    (o.ticks || niceTicks(x0, x1, Math.max(4, Math.min(8, Math.round(pw / 60))))).forEach(t => {
       s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="${yAxis}" y2="${yAxis + 5}"/><text x="${X(t)}" y="${yAxis + 20}" text-anchor="middle">${fmtTick(t)}</text>`;
     });
     (o.groups || []).forEach(g => g.vals.forEach(v => {
@@ -329,9 +424,7 @@ const ui = {
       else s += `<circle cx="${X(v)}" cy="${yAxis - (g.dy ?? 16)}" r="${g.r || 5}" style="fill:${g.color};stroke:var(--surface);stroke-width:1.5"/>`;
     }));
     (o.labels || []).forEach(l => { s += `<text x="${X(l.x)}" y="${yAxis - (l.dy ?? 26)}" text-anchor="middle" style="fill:${l.color || 'var(--muted)'};font-weight:600">${l.text}</text>`; });
-    s += '</svg>';
-    const leg = (o.groups || []).filter(g => g.label).map(g => `<span><i style="background:${g.color}"></i>${g.label}</span>`).join('');
-    return `<div>${s}${leg ? `<div class="legend">${leg}</div>` : ''}</div>`;
+    return s + '</svg>';
   },
 
   /* Algoritme-listing met oplichtende regel. lines: array strings (mag LaTeX bevatten met \( \)) */
@@ -508,12 +601,40 @@ const ui = {
     parent.appendChild(node);
     const rng = $('input', node), out = $('output', node), playBtn = $('[data-a=play]', node);
     let i = 0, timer = null;
+    const F = k => String(o.fmt ? o.fmt(k) : k);
+    // Ronde 12: de teller heeft een vaste breedte, zodat de schuifbalk ernaast niet verspringt
+    const fixW = () => out.style.setProperty('--pcw', `${Math.max(F(0).length, F(n - 1).length, 1)}ch`);
+    /* Ronde 12: de speler schuift nooit naar boven. Wordt de inhoud erboven korter, dan houdt een
+       marge de knoppen op hun plaats, zodat je kan blijven klikken zonder te mikken. */
+    let maxTop = 0, hostW = 0;
+    const hold = () => {
+      const h = node.closest('.demo-body, figure, .fig-plot') || node.parentElement;
+      if (!h || !node.offsetParent) return; // ingeklapt: later
+      if (h.clientWidth !== hostW) { hostW = h.clientWidth; maxTop = 0; }
+      node.style.marginTop = '';
+      const top = node.getBoundingClientRect().top - h.getBoundingClientRect().top;
+      if (top >= maxTop - 0.5) maxTop = Math.max(maxTop, top);
+      else node.style.marginTop = `${(parseFloat(getComputedStyle(node).marginTop) || 0) + maxTop - top}px`;
+    };
     const show = k => {
       i = Math.max(0, Math.min(n - 1, k)); rng.value = i;
-      out.innerHTML = `<span>${o.label || 'Stap'}</span> ${o.fmt ? o.fmt(i) : i}<span class="of"> / ${o.fmt ? o.fmt(n - 1) : n - 1}</span>`;
+      out.innerHTML = `<span>${o.label || 'Stap'}</span> <span class="pc-i">${F(i)}</span><span class="of"> / ${F(n - 1)}</span>`;
       rng.style.setProperty('--fill', `${n > 1 ? 100 * i / (n - 1) : 0}%`);
       onShow(i);
+      hold();
     };
+    /* De eerste keer dat de speler in beeld komt, lopen we alle stappen één keer stil door
+       (in één keer, dus onzichtbaar) om de hoogste stap te kennen. Daarna verspringt er niets meer. */
+    const premeasure = () => {
+      if (n > 60 || !node.isConnected || timer) return;
+      const cur = i;
+      for (let k = 0; k < n; k++) { try { onShow(k); hold(); } catch (e) { break; } }
+      show(cur);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); premeasure(); } }, { rootMargin: '400px 0px' });
+      requestAnimationFrame(() => node.isConnected && io.observe(node));
+    }
     const stop = () => { clearInterval(timer); timer = null; playBtn.innerHTML = ico.play; playBtn.setAttribute('aria-label', 'Afspelen'); };
     node.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
@@ -528,19 +649,58 @@ const ui = {
       }
     });
     rng.addEventListener('input', () => { stop(); show(+rng.value); });
-    node.setMax = m => { n = m; rng.max = m - 1; if (i > m - 1) show(m - 1); };
+    node.setMax = m => { n = m; rng.max = m - 1; fixW(); if (i > m - 1) show(m - 1); };
     node.show = show;
+    fixW();
     show(o.start || 0);
     return node;
   },
 
+  /* Ronde 12: een demo wordt tijdens het gebruik nooit korter. Zo springt de tekst eronder niet op en
+     neer terwijl je schuift of klikt. Verandert de breedte (gsm draaien, venster), dan meten we opnieuw.
+     Een knop met data-a="reset" (opnieuw beginnen) mag de demo wel weer kort maken. */
+  steady(root) {
+    if (!window.ResizeObserver) return;
+    const ro = ui._steadyRO || (ui._steadyRO = new ResizeObserver(es => es.forEach(e => {
+      const u = e.target;
+      if (!u.isConnected) { ro.unobserve(u); return; }
+      const w = Math.round(e.contentRect.width); if (!w) return;
+      if (w !== u._sw) { u._sw = w; u.style.minHeight = ''; }
+      const h = u.getBoundingClientRect().height;
+      if (h > (parseFloat(u.style.minHeight) || 0) + 0.5) u.style.minHeight = `${h}px`;
+    })));
+    const isCtl = c => !c.closest('.quiz, .demo-head, .ex-head, details.proof');
+    $$('.demo-body, figure', root).filter(u => $$('input, select, button', u).some(isCtl)).forEach(u => ro.observe(u));
+    /* brede schermen: de bediening blijft bovenaan staan terwijl je door een hoge demo scrolt (CSS sticky);
+       een lijntje eronder verschijnt pas als ze echt vastzit */
+    if ('IntersectionObserver' in window) {
+      const io = ui._stickIO || (ui._stickIO = new IntersectionObserver(es => es.forEach(e =>
+        e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < 70 && e.boundingClientRect.bottom > 52)),
+        { rootMargin: '-52px 0px 0px 0px', threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] }));
+      $$('.demo-body > .controls, .fig-plot > .controls:first-child', root).forEach(c => io.observe(c));
+    }
+    root.addEventListener('click', e => {
+      const u = e.target.closest('[data-a=reset]')?.closest('.demo-body, figure');
+      if (u) { u.style.minHeight = ''; u._sw = 0; }
+    });
+  },
+
   slider(parent, { label, min, max, step, value, fmt: f }, onInput) {
     const id = 'r' + Math.random().toString(36).slice(2, 8);
-    const node = el(`<label for="${id}">${label} <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output></output></label>`);
+    const kort = String(label).replace(/<[^>]+>|\\[()]/g, '').trim().length <= 9; // korte naam: op gsm alles op één regel
+    const node = el(`<label class="sl${kort ? ' sl-kort' : ''}" for="${id}"><span class="sl-t">${label}</span> <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output></output></label>`);
     parent.appendChild(node);
     const inp = $('input', node), out = $('output', node);
     const show = () => { out.textContent = f ? f(+inp.value) : inp.value; };
     const upd = () => { show(); onInput(+inp.value); };
+    // Ronde 12: de waarde krijgt een vaste breedte (de langste waarde die kan voorkomen),
+    // zodat de schuifbalk en wat ernaast staat niet verschuiven terwijl je schuift.
+    const mn = +min, st = +step || 1, n = Math.max(1, Math.min(4000, Math.round((max - mn) / st))), jump = Math.max(1, Math.floor(n / 80));
+    let w = 1;
+    const len = v => String(f ? f(v) : +v.toFixed(10)).length;
+    for (let k = 0; k <= n; k += jump) w = Math.max(w, len(+(mn + k * st).toFixed(10)));
+    w = Math.max(w, len(+max), len(+value));
+    out.style.minWidth = `${w + 0.3}ch`;
     show();
     inp.addEventListener('input', upd);
     node.init = upd;
@@ -549,7 +709,7 @@ const ui = {
 
   select(parent, label, options, onChange, value) {
     const id = 'q' + Math.random().toString(36).slice(2, 8);
-    const node = el(`<label for="${id}">${label} <select id="${id}">${options.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}</select></label>`);
+    const node = el(`<label class="sel" for="${id}"><span class="sl-t">${label}</span> <select id="${id}">${options.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}</select></label>`);
     parent.appendChild(node);
     const s = $('select', node);
     if (value !== undefined) s.value = value;
@@ -661,7 +821,8 @@ const App = {
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
-    try { lesson.build(body); ui.studyBottom(body, lesson); ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    ui._plotWatch();
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); ui.steady(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen.
     // Ronde 11: elke sectie heeft een eigen adres (#les/s2); het adres volgt mee terwijl je leest,
     // zodat herladen of later terugkomen je op dezelfde plaats zet.
