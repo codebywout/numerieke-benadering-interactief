@@ -60,26 +60,37 @@ $$\begin{bmatrix}1.1537&1.0523\\1.0523&1.0187\end{bmatrix}\begin{bmatrix}a_0\\a_
 <p><b>Besluit.</b> De coëfficiënten zijn de beginhoeveelheden van de twee stoffen. De basis kwam uit de fysica, niet uit de vorm van de data. Merk ook op dat de matrix bijna singulier is (de kolommen lijken sterk op elkaar): een eerste voorbode van slechte conditie.</p>`));
 
     // ---- demo: keuze van de basis ----
-    const d = ui.demo(root, 'Experiment', 'De juiste basis spaart termen',
-      tex`De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt steil en vlakt dan af, zoals in Figuur 1.1. Vergelijk een kleinste-kwadratenbenadering met machten \(x^k\) en met negatieve machten \(x^{-k}\), met evenveel termen.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f);
-    let n = 3;
-    const draw = () => {
-      const pos = lsq(Array.from({ length: n }, (_, k) => x => x ** k), xs, ys);
-      const neg = lsq(Array.from({ length: n }, (_, k) => x => x ** -k), xs, ys);
-      const yp = x => pos.reduce((s, a, k) => s + a * x ** k, 0), yn = x => neg.reduce((s, a, k) => s + a * x ** -k, 0);
-      const ep = maxAbs(x => f(x) - yp(x), 0.5, 4, 600), en = maxAbs(x => f(x) - yn(x), 0.5, 4, 600);
-      const fine = linspace(0.5, 4, 300);
-      out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, series: [
-        { pts: fine.map(x => [x, f(x)]), color: 'var(--ink)', label: 'f(x) = e^(1/x)' },
-        { pts: fine.map(x => [x, yp(x)]), color: 'var(--warm)', dash: '6 4', label: 'machten 1, x, x², …' },
-        { pts: fine.map(x => [x, yn(x)]), color: 'var(--accent)', dash: '2 3', label: 'negatieve machten 1, 1/x, 1/x², …' }] })
-        + `<div class="readout"><span class="chip"><b>termen</b>${n}</span><span class="chip warn"><b>max fout, machten</b>${ep.toExponential(1)}</span><span class="chip good"><b>max fout, negatieve machten</b>${en.toExponential(1)}</span></div>`;
-    };
-    ui.slider(c, { label: 'aantal termen', min: 1, max: 6, step: 1, value: 3, fmt: v => String(v) }, v => { n = v; draw(); });
-    draw();
-    ui.info(d, 'Beide benaderingen zijn lineair in de coëfficiënten en worden met kleinste kwadraten op 300 punten berekend. Het enige verschil is de basis. Welke basis past, is vaak een kwestie van ondervinding.');
+    add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
+<p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
+<p><b>Wat je ziet.</b> Links de functie (zwart), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Rechts de grootste fout als functie van het aantal termen, voor beide bases. De stip staat bij het aantal termen dat je kiest.</p>
+<p><b>Probeer dit.</b> Verhoog het aantal gewone machten tot de oranje fout onder de blauwe stippellijn zakt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), fine = linspace(0.5, 4, 300);
+      const fit = (n, neg) => { const a = lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys); return x => a.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0); };
+      const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
+      const yn = fit(3, true), eN = err(yn);
+      const EP = [], EN = [];
+      for (let n = 1; n <= 11; n++) { EP.push([n, err(fit(n, false))]); EN.push([n, err(fit(n, true))]); }
+      const draw = n => {
+        const yp = fit(n, false), ep = EP[n - 1][1], ok = ep <= eN;
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
+          { pts: fine.map(x => [x, f(x)]), color: 'var(--ink)', label: 'f(x) = e^(1/x)' },
+          { pts: fine.map(x => [x, yn(x)]), color: 'var(--accent)', width: 2, label: '3 negatieve machten' },
+          { pts: fine.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })}</div><div>${ui.plot({ x: [1, 11], y: [1e-7, 10], ylog: true, xticks: [1, 3, 5, 7, 9, 11], xlabel: 'aantal termen', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per aantal termen', series: [
+          { pts: EN, color: 'var(--accent)', marker: true, r: 2.5, label: 'negatieve machten' },
+          { pts: EP, color: 'var(--warm)', marker: true, r: 2.5, label: 'gewone machten' },
+          { pts: [[1, eN], [11, eN]], color: 'var(--accent)', dash: '4 3', width: 1.2, label: 'fout met 3 negatieve' },
+          { pts: [[n, ep]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--warm)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Met ${n} gewone machten is de grootste fout ${nl(ep, 2)}, even klein als met 3 negatieve machten (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
+            : `Met ${n} gewone ${n === 1 ? 'macht' : 'machten'} is de grootste fout ${nl(ep, 2)}. Drie negatieve machten halen ${nl(eN, 2)}. Neem meer termen.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'gewone machten', min: 1, max: 11, step: 1, value: 3, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 9));
+      draw(3);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. Rechts zie je dat de fout bij negatieve machten met elke extra term ongeveer tien keer kleiner wordt. Bij gewone machten zakt ze maar traag. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Niet-lineaire benaderingen</h2>
 <p>Een benadering die niet van de vorm (1.1) is met vooraf gekende \(\varphi_k\), heet <b>niet-lineair</b>. Voorbeeld: (1.5) als ook de \(\lambda_k\) onbekend zijn. Zulke problemen komen vaak voor bij het interpreteren van experimenten, maar zijn dikwijls slecht geconditioneerd: zeer gevoelig voor fouten op de gegevens. Het bekendst zijn <b>rationale</b> benaderingen</p>

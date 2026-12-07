@@ -57,23 +57,41 @@ $$\begin{aligned}f(x)-y_1(x)&=\frac{f''(\xi)}{2}\,x(x-1)\\&=\frac{e^{\xi}}{2}\,x
 <p><b>Besluit.</b> Meer equidistante knooppunten maakt het hier niet beter maar erger: de interpolant gaat wild schommelen aan de randen (het verschijnsel van Runge, zie de demo hieronder en hoofdstuk 4).</p>`));
 
     // ---- demo: Runge ----
-    const dr = ui.demo(root, 'Experiment', 'Interpoleren met meer punten: beter of slechter?',
-      tex`Interpolatie van \(f(x)=1/(1+25x^2)\) met \(N\) equidistante knooppunten of met Chebyshevknooppunten \(x_k=\cos\frac{(2k-1)\pi}{2N}\).`);
-    const cr = add(dr, '<div class="controls"></div>'), outr = add(dr, '<div></div>');
-    let N = 7, kind = 'eq';
-    const runge = x => 1 / (1 + 25 * x * x), fineR = linspace(-1, 1, 401);
-    const drawR = () => {
-      const xs = kind === 'eq' ? linspace(-1, 1, N) : Array.from({ length: N }, (_, k) => Math.cos((2 * k + 1) * Math.PI / (2 * N)));
-      const p = lagrange(xs, xs.map(runge)), e = maxAbs(x => runge(x) - p(x), -1, 1, 801);
-      outr.innerHTML = ui.plot({ x: [-1, 1], y: [-1, 2], xlabel: 'x', ylabel: 'y', height: 240, series: [
-        { pts: fineR.map(x => [x, runge(x)]), color: 'var(--ink)', label: 'f' },
-        { pts: fineR.map(x => [x, Math.max(-5, Math.min(5, p(x)))]), color: 'var(--warm)', label: `interpolant, graad ${N - 1}` },
-        { pts: xs.map(x => [x, runge(x)]), noLine: true, marker: true, color: 'var(--warm)', label: 'knooppunten' }] })
-        + `<div class="readout"><span class="chip"><b>N</b>${N}</span><span class="chip ${e < 0.2 ? 'good' : 'warn'}"><b>max fout</b>${e.toExponential(2)}</span></div>`;
-    };
-    ui.select(cr, 'knooppunten', [{ v: 'eq', t: 'equidistant' }, { v: 'ch', t: 'Chebyshev' }], v => { kind = v; drawR(); });
-    ui.slider(cr, { label: 'N', min: 2, max: 21, step: 1, value: 7, fmt: v => String(v) }, v => { N = v; drawR(); });
-    drawR();
+    add(root, tex`<div class="prose"><h2>Demo, interpoleren met meer punten</h2>
+<p><b>De vraag.</b> Interpoleer \(f(x)=1/(1+25x^2)\) op \([-1,1]\) in \(N\) punten. Lukt het om de grootste fout onder \(0.1\) te krijgen met equidistante knooppunten? En met de Chebyshevknooppunten \(x_k=\cos\frac{(2k-1)\pi}{2N}\), hoeveel punten heb je dan nodig?</p>
+<p><b>Wat je ziet.</b> Links de functie (zwart) en de twee interpolanten, met equidistante punten (oranje) en met Chebyshevpunten (blauw). Rechts de grootste fout voor elke \(N\) van 2 tot 21, op een logaritmische schaal. De stippen horen bij de gekozen \(N\). De stippellijn staat op \(0.1\).</p>
+<p><b>Probeer dit.</b> Verhoog \(N\) stap voor stap en volg de twee stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const runge = x => 1 / (1 + 25 * x * x), fineR = linspace(-1, 1, 401);
+      const nodes = (N, ch) => ch ? Array.from({ length: N }, (_, k) => Math.cos((2 * k + 1) * Math.PI / (2 * N))) : linspace(-1, 1, N);
+      const interp = (N, ch) => { const xs = nodes(N, ch); return lagrange(xs, xs.map(runge)); };
+      const err = (N, ch) => maxAbs(x => runge(x) - interp(N, ch)(x), -1, 1, 801);
+      const EE = [], EC = [];
+      for (let N = 2; N <= 21; N++) { EE.push([N, err(N, false)]); EC.push([N, err(N, true)]); }
+      const clip = v => Math.max(-1.5, Math.min(2.5, v));
+      const draw = N => {
+        const pe = interp(N, false), pc = interp(N, true), ee = EE[N - 2][1], ec = EC[N - 2][1], ok = ec < 0.1;
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1, 1], y: [-1, 2], xlabel: 'x', ylabel: 'y', height: 240, aria: 'Runge-functie en twee interpolanten', series: [
+          { pts: fineR.map(x => [x, runge(x)]), color: 'var(--ink)', label: 'f' },
+          { pts: fineR.map(x => [x, clip(pe(x))]), color: 'var(--warm)', width: 2, label: 'equidistant' },
+          { pts: fineR.map(x => [x, clip(pc(x))]), color: 'var(--accent)', width: 2, label: 'Chebyshev' },
+          { pts: nodes(N, false).map(x => [x, -0.85]), noLine: true, marker: true, r: 3, color: 'var(--warm)' },
+          { pts: nodes(N, true).map(x => [x, -0.7]), noLine: true, marker: true, r: 3, color: 'var(--accent)' }] })}</div><div>${ui.plot({ x: [2, 21], y: [1e-2, 100], ylog: true, xticks: [2, 5, 8, 11, 14, 17, 21], xlabel: 'N', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per N', series: [
+          { pts: EE, color: 'var(--warm)', marker: true, r: 2.5, label: 'equidistant' },
+          { pts: EC, color: 'var(--accent)', marker: true, r: 2.5, label: 'Chebyshev' },
+          { pts: [[2, 0.1], [21, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '0.1' },
+          { pts: [[N, ee]], noLine: true, marker: true, r: 6, color: 'var(--warm)' },
+          { pts: [[N, ec]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Met ${N} Chebyshevpunten is de grootste fout ${nl(ec, 3)}, onder 0.1. Met ${N} equidistante punten is ze ${nl(ee, 2)}. Equidistant haalt 0.1 nooit, de beste is N = 8 met 0.25.`
+            : `Met N = ${N} is de grootste fout ${nl(ee, 3)} bij equidistante punten en ${nl(ec, 3)} bij Chebyshevpunten. Geen van beide zit onder 0.1.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'N', min: 2, max: 21, step: 1, value: 7, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 13));
+      draw(7);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met equidistante punten lukt het niet. De fout is het kleinst bij \(N=8\), ongeveer \(0.25\). Daarna wordt ze groter. Bij \(N=21\) is ze bijna \(60\). De interpolant schommelt steeds wilder aan de randen. Dat is het verschijnsel van Runge. Met Chebyshevpunten daalt de fout wel, ook al schommelt ze licht tussen even en oneven \(N\). Vanaf \(N=13\) zit ze onder \(0.1\). Die punten liggen dichter bij elkaar aan de randen, precies waar de equidistante interpolant ontspoort. Meer gegevens helpen dus enkel als je ze op de goede plaats neemt. Hoofdstuk 4 legt uit waarom.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>3. Criteria die het hele interval gebruiken</h2>
 <p>Met vijf punten laat je de rest van de kromme ongebruikt. Het meest voor de hand liggend: kies de veelterm waarvan de <b>grootste</b> afwijking zo klein mogelijk is,</p>
@@ -90,33 +108,42 @@ $$\begin{aligned}y_4(x)={}&1.000045+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3\\
     add(root, B('letop', '', tex`<p>De cursus verwijst hier naar "figuur 4.2", "figuur 4.3" en "(4.26)": dat zijn Figuur 1.4, Figuur 1.5 en (1.14). De constante term van (1.16) is volgens onze herberekening \(1.000045\) (de cursus geeft \(1.000048\)); de maximale fouten kloppen wel.</p>`));
 
     // ---- demo: de vier methodes ----
-    const d = ui.demo(root, 'Figuren 1.2 tot 1.5, interactief', 'De fout e^x − y(x) voor vier criteria',
-      'Alle vier veeltermen hebben dezelfde graad. Kijk waar de fout groot is en hoe gelijkmatig ze verdeeld is.');
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let n = 4, logScale = false;
-    const fact = k => (k < 2 ? 1 : k * fact(k - 1));
-    const fine = linspace(-1, 1, 401), dense = linspace(-1, 1, 1001);
-    const M = 400, cheb = Array.from({ length: M }, (_, j) => Math.cos((j + 0.5) * Math.PI / M));
-    const draw = () => {
-      const mon = Array.from({ length: n + 1 }, (_, k) => x => x ** k);
-      const taylor = x => polyval(Array.from({ length: n + 1 }, (_, k) => 1 / fact(k)), x);
-      const xi = linspace(-1, 1, n + 1), interp = lagrange(xi, xi.map(Math.exp));
-      const cl = lsq(mon, dense, dense.map(Math.exp)), ls = x => polyval(cl, x);
-      const cc = lsq(mon, cheb, cheb.map(Math.exp)), ch = x => polyval(cc, x); // Gauss-Chebyshev-punten = gewicht 1/sqrt(1-x^2)
-      const M4 = [['Taylor', taylor, 'var(--hot)'], ['interpolatie', interp, 'var(--warm)'], ['KK, w = 1', ls, 'var(--accent)'], ['KK, Chebyshevgewicht', ch, 'var(--good, #2a8a4a)']];
-      const errs = M4.map(([, g]) => maxAbs(x => Math.exp(x) - g(x), -1, 1, 1001));
-      const E = Math.max(...errs.slice(1)) * 1.3;
-      out.innerHTML = ui.plot({ x: [-1, 1], y: logScale ? [1e-12, 1] : [-E, E], ylog: logScale, xlabel: 'x', ylabel: logScale ? '|fout|' : 'fout', height: 260,
-        series: M4.map(([t, g, col]) => ({ pts: fine.map(x => [x, logScale ? Math.max(1e-13, Math.abs(Math.exp(x) - g(x))) : Math.max(-3 * E, Math.min(3 * E, Math.exp(x) - g(x)))]), color: col, label: t })) })
-        + `<div class="readout">${M4.map(([t], i) => `<span class="chip"><b>${t}</b>${errs[i].toExponential(2)}</span>`).join('')}</div>
-        <p class="caption">Maximale fout op [−1, 1] voor graad ${n}. ${logScale ? '' : 'De Taylorfout valt bij lage graad soms buiten beeld: ze is aan de rand veel groter dan de andere.'}</p>`;
-    };
-    ui.slider(c, { label: 'graad', min: 1, max: 8, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
-    const tog = el('<label><input type="checkbox"> logaritmische schaal</label>');
-    $('input', tog).addEventListener('change', e => { logScale = e.target.checked; draw(); });
-    c.appendChild(tog);
-    draw();
-    ui.info(d, 'De kleinste-kwadratenbenaderingen zijn berekend op een fijn rooster; voor het Chebyshevgewicht op de punten cos((j+½)π/M), wat precies overeenkomt met de integraal met gewicht 1/√(1−x²). Taylor is uitstekend in 0 en slecht aan de rand; het Chebyshevgewicht spreidt de fout het meest gelijkmatig, dicht bij de minimaxbenadering.');
+    add(root, tex`<div class="prose"><h2>Demo, vier criteria naast elkaar</h2>
+<p><b>De vraag.</b> Taylor, interpolatie in equidistante punten, kleinste kwadraten met \(w\equiv1\) en kleinste kwadraten met het Chebyshevgewicht (1.15) geven elk een veelterm van graad \(n\) voor \(e^x\) op \([-1,1]\). Vanaf welke graad is de grootste fout van alle vier kleiner dan \(10^{-3}\)?</p>
+<p><b>Wat je ziet.</b> Links de fout \(e^x-y_n(x)\) van de vier veeltermen, zoals in Figuren 1.2 tot 1.5. Rechts de grootste fout op \([-1,1]\) voor elke graad, op een logaritmische schaal. De stippen horen bij de gekozen graad. De stippellijn staat op \(10^{-3}\).</p>
+<p><b>Probeer dit.</b> Begin bij graad 4, het voorbeeld uit de tekst. Kijk links waar elke fout groot is. Verhoog dan de graad tot alle stippen onder de stippellijn liggen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const fact = k => (k < 2 ? 1 : k * fact(k - 1));
+      const fine = linspace(-1, 1, 401), dense = linspace(-1, 1, 1001);
+      const M = 400, cheb = Array.from({ length: M }, (_, j) => Math.cos((j + 0.5) * Math.PI / M));
+      const methods = n => {
+        const mon = Array.from({ length: n + 1 }, (_, k) => x => x ** k);
+        const taylor = x => polyval(Array.from({ length: n + 1 }, (_, k) => 1 / fact(k)), x);
+        const xi = linspace(-1, 1, n + 1), interp = lagrange(xi, xi.map(Math.exp));
+        const cl = lsq(mon, dense, dense.map(Math.exp)), cc = lsq(mon, cheb, cheb.map(Math.exp)); // Gauss-Chebyshev-punten = gewicht 1/sqrt(1-x^2)
+        return [taylor, interp, x => polyval(cl, x), x => polyval(cc, x)];
+      };
+      const NAMES = ['Taylor', 'interpolatie', 'KK, w = 1', 'KK, Chebyshevgewicht'], COLS = ['var(--hot)', 'var(--warm)', 'var(--accent)', 'var(--ok)'];
+      const ERR = [[], [], [], []];
+      for (let n = 1; n <= 8; n++) methods(n).forEach((g, i) => ERR[i].push([n, maxAbs(x => Math.exp(x) - g(x), -1, 1, 1001)]));
+      const draw = n => {
+        const gs = methods(n), errs = ERR.map(e => e[n - 1][1]);
+        const E = Math.max(...errs.slice(1)) * 1.3, worst = Math.max(...errs), ok = worst < 1e-3;
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1, 1], y: [-E, E], xlabel: 'x', ylabel: 'fout', height: 240, aria: 'fout van vier benaderingen', series:
+          gs.map((g, i) => ({ pts: fine.map(x => [x, Math.max(-3 * E, Math.min(3 * E, Math.exp(x) - g(x)))]), color: COLS[i], width: 2, label: NAMES[i] })) })}</div><div>${ui.plot({ x: [1, 8], y: [1e-9, 1], ylog: true, xticks: [1, 2, 3, 4, 5, 6, 7, 8], xlabel: 'graad n', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per graad', series: [
+          ...ERR.map((e, i) => ({ pts: e, color: COLS[i], width: 1.6, marker: true, r: 2 })),
+          { pts: [[1, 1e-3], [8, 1e-3]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '10⁻³' },
+          ...errs.map((v, i) => ({ pts: [[n, v]], noLine: true, marker: true, r: 5.5, color: COLS[i] }))] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij graad ${n} zijn alle vier de fouten kleiner dan 10⁻³. Taylor blijft de slechtste met ${errs[0].toExponential(1)}, het Chebyshevgewicht de beste met ${errs[3].toExponential(1)}.`
+            : `Bij graad ${n} is de grootste fout ${errs[0].toExponential(1)} voor Taylor, ${errs[1].toExponential(1)} voor interpolatie, ${errs[2].toExponential(1)} voor KK en ${errs[3].toExponential(1)} met het Chebyshevgewicht. ${errs.filter(v => v >= 1e-3).length === 1 ? 'Enkel Taylor zit nog boven 10⁻³.' : 'Nog niet alle vier onder 10⁻³.'}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'graad n', min: 1, max: 8, step: 1, value: 4, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 6));
+      draw(4);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 6. De drie criteria die het hele interval gebruiken zitten al bij graad 5 onder \(10^{-3}\), maar Taylor heeft een graad meer nodig. Links zie je waarom. Taylor is uitstekend rond \(x=0\) en slecht aan de rand, want alle afgeleiden kloppen enkel in het ontwikkelpunt. Interpolatie en kleinste kwadraten met \(w\equiv1\) spreiden de fout, maar ze is nog het grootst aan de randen. Het Chebyshevgewicht laat de randen zwaar doorwegen. Daardoor zijn de toppen van de fout bijna even hoog. Zo'n gelijkmatig verdeelde fout is typisch voor de minimaxbenadering (1.12). De kleinste-kwadratenbenaderingen zijn hier berekend op een fijn rooster. Voor het Chebyshevgewicht zijn dat de punten \(\cos((j+\tfrac12)\pi/M)\), wat precies overeenkomt met de integraal met gewicht \(1/\sqrt{1-x^2}\).</p></div>`);
 
     add(root, B('voorbeeld', ': de beste constante voor e^x op [0, 1]', tex`<p><b>Gegeven.</b> \(f(x)=e^x\) op \([0,1]\), benaderd door een constante \(a\).</p>
 <h4>1. Minimax</h4>

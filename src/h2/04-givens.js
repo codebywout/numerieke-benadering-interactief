@@ -14,28 +14,38 @@ $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
 $$\begin{gathered}G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\\c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\qquad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}.\end{gathered} \tag{2.26}$$
 <p>\(G\) is een rotatie: \(c\) en \(s\) zijn cosinus en sinus van de hoek tussen de positieve \(x_1\)-as en \(x\). \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot op de positieve \(x_1\)-as.</p></div>`);
 
-    const d0 = ui.demo(root, 'Experiment', 'Een vector op de as draaien',
-      tex`Kies de hoek van \(x\). De rotatie \(G^T\) uit (2.26) draait \(x\) tot op de \(x_1\)-as; de lengte blijft gelijk.`);
-    const c0 = add(d0, '<div class="controls"></div>'), o0 = add(d0, '<div></div>');
-    let th = 53.13;
-    const draw0 = () => {
-      const r = 1.6, t = th * Math.PI / 180, x1 = r * Math.cos(t), x2 = r * Math.sin(t), S = 70, cx = 140, cy = 130;
-      const X = u => cx + S * u, Y = v => cy - S * v;
-      const arc = th >= 0 ? `M ${X(0.6)} ${Y(0)} A ${0.6 * S} ${0.6 * S} 0 ${th > 180 ? 1 : 0} 0 ${X(0.6 * Math.cos(t))} ${Y(0.6 * Math.sin(t))}` : `M ${X(0.6)} ${Y(0)} A ${0.6 * S} ${0.6 * S} 0 0 1 ${X(0.6 * Math.cos(t))} ${Y(0.6 * Math.sin(t))}`;
-      o0.innerHTML = `<div class="split"><svg viewBox="0 0 280 260" style="max-width:280px;width:100%">
+    add(root, tex`<div class="prose"><h2>Demo, de juiste draaihoek vinden</h2>
+<p><b>De vraag.</b> Neem \(x=[3\ \ 4]^T\). Een rotatie \(G\) over een hoek \(\varphi\) heeft \(c=\cos\varphi\) en \(s=\sin\varphi\) zoals in (2.26). Zoek de hoek \(\varphi\) waarvoor \(G^Tx\) op de positieve \(x_1\)-as ligt, dus met tweede component nul.</p>
+<p><b>Wat je ziet.</b> De vector \(x\) (blauw) en het beeld \(G^Tx\) (oranje). \(G^T\) draait over \(\varphi\) in wijzerzin. De stippelcirkel toont dat de lengte gelijk blijft. De tabel geeft \(c\), \(s\) en de twee componenten van \(G^Tx\).</p>
+<p><b>Probeer dit.</b> Verschuif \(\varphi\) tot de oranje pijl op de horizontale as ligt, rechts van de oorsprong. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const x = [3, 4], r = 5;
+      const draw = ph => {
+        const t = ph * Math.PI / 180, cc = Math.cos(t), ss = Math.sin(t);
+        const y = [cc * x[0] + ss * x[1], -ss * x[0] + cc * x[1]], ok = Math.abs(y[1]) < 0.05 && y[0] > 0;
+        const S = 22, cx = 140, cy = 130, X = u => cx + S * u, Y = v => cy - S * v;
+        out.innerHTML = `<div class="split"><div><svg viewBox="0 0 280 260" style="max-width:280px;width:100%;display:block;margin:0 auto" role="img" aria-label="x en de gedraaide vector">
 <defs><marker id="gv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
 <line x1="10" y1="${cy}" x2="270" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" y1="10" x2="${cx}" y2="250" stroke="var(--line)"/>
+<text x="266" y="${cy - 6}" text-anchor="end" style="fill:var(--muted);font-size:12px">x₁</text>
 <circle cx="${cx}" cy="${cy}" r="${r * S}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/>
-<path d="${arc}" fill="none" stroke="var(--warm)" stroke-width="2"/>
-<line x1="${cx}" y1="${cy}" x2="${X(x1)}" y2="${Y(x2)}" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gv-a)"/>
-<line x1="${cx}" y1="${cy}" x2="${X(r)}" y2="${Y(0)}" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#gv-a)"/>
-<text x="${X(x1) + (x1 >= 0 ? 6 : -18)}" y="${Y(x2) - 6}" style="fill:var(--accent);font-weight:600">x</text>
-<text x="${X(r) - 10}" y="${Y(0) + 20}" style="fill:var(--ok);font-weight:600">Gᵀx</text></svg>
-<div><table class="data"><tbody><tr><td>x</td><td>[${nl(x1)}, ${nl(x2)}]ᵀ</td></tr><tr><td>c = cos θ</td><td>${nl(Math.cos(t), 4)}</td></tr><tr><td>s = sin θ</td><td>${nl(Math.sin(t), 4)}</td></tr><tr><td>Gᵀx</td><td>[${nl(r)}, 0]ᵀ</td></tr></tbody></table></div></div>`;
-    };
-    ui.slider(c0, { label: 'hoek θ van x', min: -170, max: 170, step: 1, value: 53, fmt: v => v + '°' }, v => { th = v; draw0(); });
-    draw0();
-    ui.info(d0, 'Ook voor negatieve hoeken werkt (2.26): s is dan negatief en Gᵀ draait tegen wijzerzin. Wel geeft (2.26) altijd een positieve eerste component, ook als x₁ < 0.');
+<line x1="${cx}" y1="${cy}" x2="${X(x[0])}" y2="${Y(x[1])}" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gv-a)"/>
+<line x1="${cx}" y1="${cy}" x2="${X(y[0])}" y2="${Y(y[1])}" stroke="${ok ? 'var(--ok)' : 'var(--warm)'}" stroke-width="2.5" marker-end="url(#gv-a)"/>
+<text x="${X(x[0]) + 6}" y="${Y(x[1]) - 4}" style="fill:var(--accent);font-weight:600">x</text>
+<text x="${X(y[0]) + (y[0] >= 0 ? 6 : -34)}" y="${Y(y[1]) + (y[1] >= 0 ? -6 : 16)}" style="fill:${ok ? 'var(--ok)' : 'var(--warm)'};font-weight:600">Gᵀx</text></svg></div>
+<div><table class="data" aria-label="c, s en G transpose x"><tbody><tr><td style="text-align:left;font-family:inherit">c = cos φ</td><td>${nl(cc, 4)}</td></tr><tr><td style="text-align:left;font-family:inherit">s = sin φ</td><td>${nl(ss, 4)}</td></tr><tr><td style="text-align:left;font-family:inherit">(Gᵀx)₁ = cx₁ + sx₂</td><td>${nl(y[0], 3)}</td></tr><tr><td style="text-align:left;font-family:inherit">(Gᵀx)₂ = −sx₁ + cx₂</td><td>${nl(y[1], 3)}</td></tr></tbody></table></div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij φ ≈ ${ph}° is (Gᵀx)₂ bijna nul en (Gᵀx)₁ ≈ 5 = ‖x‖₂. Exact is φ = 53.13°, met c = 3/5 en s = 4/5.`
+            : Math.abs(y[1]) < 0.05
+              ? `De tweede component is nul, maar Gᵀx wijst naar links, (Gᵀx)₁ = ${nl(y[0], 2)}. Draai nog 180° verder.`
+              : `Bij φ = ${ph}° is (Gᵀx)₂ = ${nl(y[1], 2)}. ${y[1] > 0 ? 'Draai verder in wijzerzin, maak φ groter.' : 'Je bent te ver, maak φ kleiner.'}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'draaihoek φ', min: -180, max: 180, step: 1, value: -40, fmt: v => v + '°' }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 53));
+      draw(-40);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De juiste hoek is de hoek \(\theta\) tussen de positieve \(x_1\)-as en \(x\) zelf, hier \(53.13^\circ\). Dan is \(c=x_1/\|x\|_2=\tfrac35\) en \(s=x_2/\|x\|_2=\tfrac45\), precies (2.26). Je hoeft de hoek dus nooit uit te rekenen. Delen door de lengte volstaat. Bij \(\theta+180^\circ\) is de tweede component ook nul, maar dan ligt \(G^Tx\) op de negatieve as. Dat is het minteken in (2.25). Formule (2.26) kiest altijd het plusteken. De lengte blijft bij elke hoek gelijk, want \(G\) is orthogonaal.</p></div>`);
 
     add(root, B('voorbeeld', ': één rotatie bouwt een 2 × 2-QR', tex`<p><b>Gegeven.</b> \(A=\begin{bmatrix}3&1\\4&2\end{bmatrix}\).</p>
 <h4>1. Rotatie uit de eerste kolom</h4>
@@ -72,17 +82,29 @@ $$A=\big(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,4
     root.appendChild(alg);
     add(root, tex`<div class="prose"><p>Regels 6–8 zijn een bewerking op twee <em>rijen</em> van \(R\), regels 9–11 op twee <em>kolommen</em> van \(Q\). Je hoeft \(Q\) niet expliciet te vormen: de reeks getallen \((c,s)\) volstaat om later \(Q^*b\) of \(Qx\) uit te rekenen.</p></div>`);
 
-    const snaps = givensSnapshots(A233);
-    const d = ui.demo(root, 'Voorbeeld 2.7, stap voor stap', 'Givens-QR van de matrix (2.33)',
-      tex`Elke stap is één rotatie. De twee rijen die veranderen zijn gekleurd, de nieuwe nul is groen.`);
-    const out = add(d, '<div></div>');
-    ui.stepper(d, snaps.length, i => {
-      const s = snaps[i];
-      out.innerHTML = `<p class="caption">${s.txt}</p>` + ui.matrix(s.R, { d: 4, label: i ? 'R =' : 'A =',
-        cls: (r, k) => s.zero && r === s.zero[0] && k === s.zero[1] ? 'newzero' : (s.rows && s.rows.includes(r) ? 'chg' : '') });
-      alg.highlight(i === 0 ? 1 : [4, 5, 7]);
-    }, { label: 'Rotatie' });
-    ui.info(d, 'Het eindresultaat heeft diagonaal 3.8730, 5.4711, 6.0220. Kolomnormen blijven bewaard: de eerste kolom van A heeft norm √15 = 3.8730, precies r₁₁.');
+    add(root, tex`<div class="prose"><h2>Demo, Voorbeeld 2.7 stap voor stap</h2>
+<p><b>De vraag.</b> Algoritme 3 maakt de matrix (2.33) bovendriehoeks met zes rotaties. Voorspel bij elke stap welke twee rijen veranderen en welk element nul wordt. Waarom gaan de nullen van eerdere stappen niet verloren?</p>
+<p><b>Wat je ziet.</b> Boven de huidige matrix. De twee rijen die veranderen zijn gekleurd, de nieuwe nul is groen. Daaronder de lijst van alle rotaties met hun \(c\) en \(s\). De huidige stap is omkaderd, latere stappen zijn vervaagd. In Algoritme 3 hierboven lichten de regels op die bij de stap horen.</p>
+<p><b>Probeer dit.</b> Bekijk de vervaagde volgende stap en voorspel het resultaat. Druk dan op "Volgende".</p></div>`);
+    {
+      const snaps = givensSnapshots(A233);
+      const fig = add(root, '<figure class="fig-plot"></figure>'), out = add(fig, '<div></div>');
+      const rows = snaps.slice(1).map((s, k) => {
+        const prev = snaps[k].R, [i, j] = s.zero, a = prev[i - 1][j], b = prev[i][j], h = Math.hypot(a, b);
+        return [`${k + 1}`, `${i}, ${i + 1}`, `(${i + 1}, ${j + 1})`, nl(a / h, 4), nl(b / h, 4)];
+      });
+      ui.stepper(fig, snaps.length, i => {
+        const s = snaps[i], end = i === snaps.length - 1;
+        out.innerHTML = ui.matrix(s.R, { d: 4, label: i ? 'R =' : 'A =',
+          cls: (r, k) => s.zero && r === s.zero[0] && k === s.zero[1] ? 'newzero' : (s.rows && s.rows.includes(r) ? 'chg' : '') })
+          + DEMO.steps(['stap', 'rijen', 'nul in', 'c', 's'], rows, i - 1, 'rotaties van Algoritme 3')
+          + DEMO.note(i === 0 ? 'Start met R = A. De eerste rotatie werkt op de onderste twee rijen van kolom 1.'
+            : end ? 'Klaar. R is bovendriehoeks, met diagonaal 3.8730, 5.4711 en 6.0220. Merk op dat r₁₁ = √15, de lengte van de eerste kolom van A.'
+            : `Rotatie ${i} combineert rijen ${s.rows[0] + 1} en ${s.rows[1] + 1} en maakt element (${s.zero[0] + 1}, ${s.zero[1] + 1}) nul. In de kolommen links ervan staan op die rijen al nullen, dus die blijven nul.`, end);
+        alg.highlight(i === 0 ? 1 : [4, 5, 7]);
+      }, { label: 'Rotatie' });
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Elke rotatie verandert precies twee naburige rijen. Ze maakt het onderste element van het paar nul in de huidige kolom. Omdat je per kolom van onder naar boven werkt, zijn die twee rijen in alle vorige kolommen al nul. Een combinatie van nullen blijft nul. Elke rotatie bewaart ook de lengte van elke kolom. Daarom is \(r_{11}=\sqrt{1+1+4+9}=\sqrt{15}\approx3.8730\). Dat is een handige controle als je met de hand rekent.</p></div>`);
 
     add(root, B('voorbeeld', ': Givens-QR van een 3 × 2-matrix', tex`<p><b>Gegeven.</b> \(A=\begin{bmatrix}3&1\\4&2\\0&2\end{bmatrix}\).</p>
 <h4>1. Kolom 1</h4>

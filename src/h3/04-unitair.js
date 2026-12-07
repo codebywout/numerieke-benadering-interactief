@@ -24,23 +24,42 @@ $$\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2=2\big(\|\mathbf x\|^2+\|\m
 $$\begin{aligned}&(\mathbf x+\mathbf y,\mathbf x+\mathbf y)+(\mathbf x-\mathbf y,\mathbf x-\mathbf y)\\&\quad=2(\mathbf x,\mathbf x)+2(\mathbf y,\mathbf y).\end{aligned}$$
 <p><b>Voldoende</b> (reëel geval). Toon aan dat de <b>polarisatieformule</b> \((\mathbf x,\mathbf y)=\tfrac14\big(\|\mathbf x+\mathbf y\|^2-\|\mathbf x-\mathbf y\|^2\big)\) een scalair product is met natuurlijke norm \(\|\cdot\|\). Dat bewijs is technisch en laten we weg.</p>`));
 
-    const d = ui.demo(root, 'Experiment', 'Welke p-norm haalt de parallellogramregel?',
-      tex`Neem \(\mathbf x=(1,0)\) en een eenheidsvector \(\mathbf y\) onder hoek \(\varphi\), beide genormaliseerd in de \(p\)-norm. We tekenen de verhouding linkerlid/rechterlid van de parallellogramregel als functie van \(\varphi\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let p = 1;
-    const draw = () => {
-      const phis = linspace(0, 180, 181), ratio = q => phis.map(ph => {
-        const t = ph * Math.PI / 180, ny = pnorm2(Math.cos(t), Math.sin(t), q), y = [Math.cos(t) / ny, Math.sin(t) / ny];
-        const L = pnorm2(1 + y[0], y[1], q) ** 2 + pnorm2(1 - y[0], -y[1], q) ** 2; return [ph, L / 4];
-      });
-      const r = ratio(p), mn = Math.min(...r.map(q => q[1])), mx = Math.max(...r.map(q => q[1]));
-      out.innerHTML = ui.plot({ x: [0, 180], y: [0.4, 2.1], xlabel: 'hoek φ (graden)', ylabel: 'links / rechts', height: 230,
-        series: [{ pts: ratio(2), color: 'var(--ok)', dash: '5 4', label: 'p = 2' }, { pts: r, color: 'var(--accent)', label: `p = ${p === Infinity ? '∞' : p}` }] })
-        + `<div class="readout"><span class="chip"><b>min</b>${nl(mn, 3)}</span><span class="chip"><b>max</b>${nl(mx, 3)}</span><span class="chip ${mx - mn < 1e-9 ? 'good' : 'warn'}"><b>parallellogramregel</b>${mx - mn < 1e-9 ? 'geldt overal' : 'faalt'}</span></div>`;
-    };
-    ui.select(c, 'norm', [{ v: '1', t: 'p = 1' }, { v: '1.5', t: 'p = 1.5' }, { v: '2', t: 'p = 2' }, { v: '3', t: 'p = 3' }, { v: 'inf', t: 'p = ∞' }], v => { p = v === 'inf' ? Infinity : +v; draw(); }, '1');
-    draw();
-    ui.info(d, 'Het rechterlid is 2(1 + 1) = 4. Enkel voor p = 2 is de verhouding overal 1. Bij φ = 90° is y = (0, 1): voor p = 1 is de verhouding dan 2, voor p = ∞ is ze 1/2. Hoe verder p van 2, hoe groter de afwijking.');
+    add(root, tex`<div class="prose"><h2>Demo, welke \(p\)-norm haalt de parallellogramregel?</h2>
+<p><b>De vraag.</b> Neem \(\mathbf x=(1,0)\) en een vector \(\mathbf y\) onder hoek \(\varphi\), met \(\|\mathbf y\|_p=1\). Dan is het rechterlid van de parallellogramregel altijd \(2(1+1)=4\). Voor welke \(p\) is het linkerlid \(\|\mathbf x+\mathbf y\|_p^2+\|\mathbf x-\mathbf y\|_p^2\) ook 4, voor elke hoek?</p>
+<p><b>Wat je ziet.</b> Links het parallellogram met zijden \(\mathbf x\) en \(\mathbf y\) en de diagonalen \(\mathbf x+\mathbf y\) en \(\mathbf x-\mathbf y\), samen met de eenheidsbol van de \(p\)-norm. Rechts de verhouding linkerlid gedeeld door rechterlid, voor elke hoek. De groene stippellijn is \(p=2\). De stip hoort bij de gekozen hoek.</p>
+<p><b>Probeer dit.</b> Begin bij \(p=1\) en schuif de hoek. Kies dan een andere \(p\) tot de curve vlak wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let p = 1, ph = 90;
+      const unitY = (q, deg) => { const t = deg * Math.PI / 180, ny = pnorm2(Math.cos(t), Math.sin(t), q); return [Math.cos(t) / ny, Math.sin(t) / ny]; };
+      const lhs = (q, y) => pnorm2(1 + y[0], y[1], q) ** 2 + pnorm2(1 - y[0], -y[1], q) ** 2;
+      const phis = linspace(0, 180, 181), ratio = q => phis.map(d => [d, lhs(q, unitY(q, d)) / 4]);
+      const draw = () => {
+        const y = unitY(p, ph), r = ratio(p), dev = Math.max(...r.map(q => Math.abs(q[1] - 1))), ok = dev < 1e-9, pl = p === Infinity ? '∞' : p;
+        const S = 52, cx = 110, cy = 120, X = u => cx + S * u, Y = v => cy - S * v;
+        const path = pts => pts.map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ') + 'Z';
+        const ar = (a, b, col, w = 2.2, dash = '') => `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#h3pa)"/>`;
+        const svg = `<svg viewBox="0 0 230 230" style="max-width:260px;width:100%;display:block;margin:0 auto" role="img" aria-label="parallellogram met x en y">
+<defs><marker id="h3pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<line x1="0" y1="${cy}" x2="230" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" y1="0" x2="${cx}" y2="230" stroke="var(--line)"/>
+<path d="${path(ballPath(p, 1))}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+<path d="M${X(0)} ${Y(0)}L${X(1)} ${Y(0)}L${X(1 + y[0])} ${Y(y[1])}L${X(y[0])} ${Y(y[1])}Z" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>
+${ar([0, 0], [1 + y[0], y[1]], 'var(--warm)', 2.4)}${ar(y, [1, 0], 'var(--hot)', 2.4)}${ar([0, 0], [1, 0], 'var(--ink)')}${ar([0, 0], y, 'var(--ink)')}
+<text x="${X(0.5)}" y="${Y(0) + 15}" text-anchor="middle" style="fill:var(--ink);font-size:12px">x</text>
+<text x="${X(y[0] / 2) - 10}" y="${Y(y[1] / 2)}" text-anchor="end" style="fill:var(--ink);font-size:12px">y</text></svg>`;
+        const L = lhs(p, y);
+        out.innerHTML = `<div class="split"><div>${svg}<p class="caption" style="text-align:center">oranje x + y, rood x − y</p></div><div>${ui.plot({ x: [0, 180], y: [0.4, 2.1], xticks: [0, 45, 90, 135, 180], xlabel: 'hoek φ (graden)', ylabel: 'links / rechts', height: 220, aria: 'verhouding van de twee leden per hoek',
+          series: [{ pts: ratio(2), color: 'var(--ok)', dash: '5 4', width: 1.4, label: 'p = 2' }, { pts: r, color: 'var(--accent)', width: 2, label: `p = ${pl}` }, { pts: [[ph, L / 4]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Met p = 2 is ‖x + y‖² + ‖x − y‖² = ${nl(L, 3)} = 4 voor elke hoek. Enkel de 2-norm komt van een scalair product.`
+            : `Met p = ${pl} en φ = ${ph}° is ‖x + y‖² + ‖x − y‖² = ${nl(L, 3)}, niet 4. Over alle hoeken wijkt de verhouding tot ${nl(100 * dev, 0)}% af van 1.`, ok);
+      };
+      const selP = ui.select(c, 'p', [{ v: '1', t: '1' }, { v: '1.5', t: '1.5' }, { v: '2', t: '2' }, { v: '3', t: '3' }, { v: 'inf', t: '∞' }], v => { p = v === 'inf' ? Infinity : +v; draw(); }, '1');
+      ui.slider(c, { label: 'hoek φ', min: 0, max: 180, step: 5, value: 90, fmt: v => v + '°' }, v => { ph = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selP, '2'));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Enkel voor \(p=2\) is de verhouding overal 1. Bij \(\varphi=90^\circ\) is \(\mathbf y=(0,1)\). Voor \(p=1\) zijn beide diagonalen dan 2 lang, dus het linkerlid is \(4+4=8\), twee keer te veel. Voor \(p=\infty\) zijn beide diagonalen 1 lang, het linkerlid is 2, de helft. Hoe verder \(p\) van 2 ligt, hoe groter de afwijking. Volgens Stelling 3.3.5 komt een norm van een scalair product als en slechts als de parallellogramregel geldt. Van alle \(p\)-normen is de 2-norm dus de enige met een scalair product.</p></div>`);
 
     add(root, tex`<div class="prose"><p><b>Stelling 3.3.6.</b> De eenheidsbol van een unitaire ruimte is strikt convex.</p></div>`);
     add(root, P(tex`<p>Neem \(\mathbf x\ne\mathbf y\) met \(\|\mathbf x\|=\|\mathbf y\|=1\). De parallellogramregel geeft</p>

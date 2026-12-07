@@ -55,35 +55,43 @@ $$P_{\mathcal D}=QQ^*,\qquad P_{\mathcal D^\perp}=I-QQ^*, \tag{2.15}$$
 $$P_{\mathcal D}v=QQ^*v=\sum_{i=1}^n(q_i^*v)\,q_i. \tag{2.16}$$</li></ul></div>`);
 
     // ---- demo: scheve vs orthogonale projectie in R^2 ----
-    const d = ui.demo(root, 'Experiment', 'Projecteren op een rechte, in een gekozen richting',
-      tex`We projecteren \(v\) op de horizontale as \(R(P)\), in de richting van \(N(P)\). Bij een hoek van 90° is de projector orthogonaal.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let beta = 60, va = 50;
-    const draw = () => {
-      const b = beta * Math.PI / 180, v = [2.2 * Math.cos(va * Math.PI / 180), 2.2 * Math.sin(va * Math.PI / 180)];
-      // P = A (B^T A)^{-1} B^T met A = e1, B = normaal op N(P) = [sin b, -cos b]
-      const nb = [Math.sin(b), -Math.cos(b)], t = (nb[0] * v[0] + nb[1] * v[1]) / nb[0];
-      const Pv = [t, 0], r = [v[0] - t, v[1]], dist = Math.hypot(...r), best = Math.abs(v[1]);
-      const normP = 1 / Math.abs(Math.sin(b));
-      const S = 300, sc = 55, ox = 150, oy = 200, X = x => ox + sc * x, Y = y => oy - sc * y;
-      const arrow = (p, q, col, w = 2.5, dash = '') => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#ah)"/>`;
-      out.innerHTML = `<div class="split"><div><svg class="plot" viewBox="0 0 ${S} 240" style="max-width:360px" role="img" aria-label="projectie">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>
-        <line x1="0" y1="${oy}" x2="${S}" y2="${oy}" style="stroke:var(--line);stroke-width:2"/>
-        <text x="${S - 6}" y="${oy - 6}" text-anchor="end" style="fill:var(--muted);font-size:12px">R(P)</text>
-        <line x1="${X(-3 * Math.cos(b))}" y1="${Y(-3 * Math.sin(b))}" x2="${X(3 * Math.cos(b))}" y2="${Y(3 * Math.sin(b))}" style="stroke:var(--muted);stroke-width:1" stroke-dasharray="4 4"/>
-        <text x="${X(2.6 * Math.cos(b)) + 4}" y="${Y(2.6 * Math.sin(b))}" style="fill:var(--muted);font-size:12px">N(P)</text>
-        ${arrow([0, 0], v, 'var(--ink)')}${arrow([0, 0], Pv, 'var(--accent)', 3)}${arrow(Pv, v, 'var(--warm)', 2, '5 3')}
-        <line x1="${X(v[0])}" y1="${Y(v[1])}" x2="${X(v[0])}" y2="${oy}" style="stroke:var(--ok);stroke-width:1.5" stroke-dasharray="2 3"/>
-        <text x="${X(v[0]) + 6}" y="${Y(v[1]) - 4}" style="fill:var(--ink);font-size:13px">v</text>
-        <text x="${X(Pv[0])}" y="${oy + 18}" text-anchor="middle" style="fill:var(--accent);font-size:13px">Pv</text></svg></div>
-        <div><div class="readout"><span class="chip"><b>hoek R(P), N(P)</b>${beta}°</span><span class="chip ${beta === 90 ? 'good' : 'warn'}"><b>projector</b>${beta === 90 ? 'orthogonaal' : 'scheef'}</span>
-        <span class="chip"><b>‖v − Pv‖₂</b>${nl(dist, 3)}</span><span class="chip good"><b>kleinst mogelijke afstand</b>${nl(best, 3)}</span><span class="chip"><b>‖P‖₂</b>${nl(normP, 3)}</span></div>
-        <p class="caption">De groene stippellijn is de loodlijn: de orthogonale projectie geeft het dichtstbijzijnde punt van R(P). Een scheve projector heeft ‖P‖₂ = 1/sin(hoek) &gt; 1.</p></div></div>`;
-    };
-    ui.slider(c, { label: 'richting N(P)', min: 15, max: 165, step: 5, value: 60, fmt: v => v + '°' }, v => { beta = v; draw(); });
-    ui.slider(c, { label: 'richting v', min: 10, max: 170, step: 5, value: 50, fmt: v => v + '°' }, v => { va = v; draw(); });
-    draw();
+    add(root, tex`<div class="prose"><h2>Demo, welke projectie ligt het dichtst bij \(v\)?</h2>
+<p><b>De vraag.</b> Een projector \(P\) in \(\mathbb R^2\) met als beeld \(R(P)\) de horizontale as. De nulruimte \(N(P)\) is een rechte door de oorsprong, en \(Pv\) vind je door vanuit \(v\) evenwijdig met \(N(P)\) naar de as te gaan. Kies de richting van \(N(P)\) zodat \(Pv\) zo dicht mogelijk bij \(v\) ligt.</p>
+<p><b>Wat je ziet.</b> Links \(v\) (zwart), de rechte \(N(P)\) (grijze streepjes), \(Pv\) (blauw) en het verschil \(v-Pv\) (oranje). De groene stippellijn is de loodlijn van \(v\) op de as. Rechts de afstand \(\|v-Pv\|_2\) voor elke richting van \(N(P)\). De stip hoort bij de gekozen richting.</p>
+<p><b>Probeer dit.</b> Draai \(N(P)\) en kijk hoe de oranje pijl korter en langer wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const va = 60 * Math.PI / 180, v = [2.2 * Math.cos(va), 2.2 * Math.sin(va)], best = Math.abs(v[1]);
+      const curve = linspace(15, 165, 151).map(d => [d, best / Math.sin(d * Math.PI / 180)]);
+      const draw = beta => {
+        const b = beta * Math.PI / 180;
+        // P = A (B^T A)^{-1} B^T met A = e1, B = normaal op N(P) = [sin b, -cos b]
+        const nb = [Math.sin(b), -Math.cos(b)], t = (nb[0] * v[0] + nb[1] * v[1]) / nb[0];
+        const Pv = [t, 0], dist = Math.hypot(v[0] - t, v[1]), normP = 1 / Math.abs(Math.sin(b)), ok = beta === 90;
+        const S = 300, sc = 45, ox = 130, oy = 200, X = x => ox + sc * x, Y = y => oy - sc * y;
+        const arrow = (p, q, col, w = 2.5, dash = '') => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#h2ah)"/>`;
+        out.innerHTML = `<div class="split"><div><svg class="plot" viewBox="0 0 ${S} 240" style="max-width:360px;display:block;margin:0 auto;overflow:hidden" role="img" aria-label="projectie van v op de horizontale as">
+          <defs><marker id="h2ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>
+          <line x1="0" y1="${oy}" x2="${S}" y2="${oy}" style="stroke:var(--line);stroke-width:2"/>
+          <text x="${S - 6}" y="${oy - 6}" text-anchor="end" style="fill:var(--muted);font-size:12px">R(P)</text>
+          <line x1="${X(-6 * Math.cos(b))}" y1="${Y(-6 * Math.sin(b))}" x2="${X(6 * Math.cos(b))}" y2="${Y(6 * Math.sin(b))}" style="stroke:var(--muted);stroke-width:1" stroke-dasharray="4 4"/>
+          <text x="${X(3.4 * Math.cos(b)) + 4}" y="${Y(3.4 * Math.sin(b))}" style="fill:var(--muted);font-size:12px">N(P)</text>
+          <line x1="${X(v[0])}" y1="${Y(v[1])}" x2="${X(v[0])}" y2="${oy}" style="stroke:var(--ok);stroke-width:1.5" stroke-dasharray="2 3"/>
+          ${arrow([0, 0], v, 'var(--ink)')}${arrow([0, 0], Pv, 'var(--accent)', 3)}${arrow(Pv, v, 'var(--warm)', 2.2)}
+          <text x="${X(v[0]) + 6}" y="${Y(v[1]) - 4}" style="fill:var(--ink);font-size:13px">v</text>
+          <text x="${X(Pv[0])}" y="${oy + 18}" text-anchor="middle" style="fill:var(--accent);font-size:13px">Pv</text></svg></div><div>${ui.plot({ x: [15, 165], y: [0, 7], xticks: [15, 45, 90, 135, 165], xlabel: 'hoek tussen R(P) en N(P), in graden', ylabel: '‖v − Pv‖₂', height: 230, aria: 'afstand tussen v en Pv per richting', series: [
+          { pts: curve, color: 'var(--warm)', width: 2, label: '‖v − Pv‖₂' },
+          { pts: [[15, best], [165, best]], color: 'var(--ok)', dash: '4 3', width: 1.2, label: 'loodrechte afstand' },
+          { pts: [[beta, dist]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--warm)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij 90° staat N(P) loodrecht op R(P). De projector is orthogonaal, ‖v − Pv‖₂ = ${nl(dist, 3)} is de loodrechte afstand en ‖P‖₂ = 1.`
+            : `Bij ${beta}° is de projector scheef. ‖v − Pv‖₂ = ${nl(dist, 3)}, groter dan de loodrechte afstand ${nl(best, 3)}. Hier is ‖P‖₂ = 1/sin(${beta}°) = ${nl(normP, 3)}.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'richting N(P)', min: 15, max: 165, step: 5, value: 120, fmt: v => v + '°' }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 90));
+      draw(120);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De afstand is het kleinst bij 90°, als \(N(P)\perp R(P)\). Dan is de projector orthogonaal en is \(Pv\) het punt van \(R(P)\) dat het dichtst bij \(v\) ligt. Hier volgt dat uit een eenvoudige driehoek. Het verschil \(v-Pv\) ligt op \(N(P)\), en zijn verticale component is altijd de hoogte van \(v\). Dus \(\|v-Pv\|_2=\) hoogte\(/\sin\) hoek, en die is minimaal als de sinus 1 is. Dezelfde factor \(1/\sin\) is \(\|P\|_2\). Een scheve projector heeft dus \(\|P\|_2\gt1\), een orthogonale \(\|P\|_2=1\). Voor willekeurige dimensie bewijst de cursus dat in Stelling 2.4.1, bij kleinste kwadraten.</p></div>`);
 
     add(root, B('voorbeeld', ': Voorbeeld 2.5, een orthogonale projector met (2.13)', tex`<p><b>Gegeven.</b> \(\mathcal D=\langle[1\ 0\ 1]^T,[1\ 1\ 0]^T\rangle\), \(v=[1\ 2\ 3]^T\).</p>
 <h4>1. Projector</h4>

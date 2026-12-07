@@ -24,15 +24,36 @@ $$v=x\mp\|x\|_2e_1. \tag{2.38}$$
 $$F_m=I_m-2\frac{vv^*}{v^*v},\qquad v=x+\mathrm{sign}(x_1)\,\|x\|_2\,e_1. \tag{2.39}$$
 <p>Dan is \(F_mx=-\mathrm{sign}(x_1)\|x\|_2e_1\), en \(F_m=F_m^*=F_m^{-1}\).</p></div>`);
 
-    const d0 = ui.demo(root, 'Experiment', 'Waarom het teken in (2.39) ertoe doet',
-      tex`Neem \(x=[1\ \ \delta]^T\) met kleine \(\delta\). We berekenen \(Fx\) in dubbele precisie met beide keuzes voor \(v\) en meten hoe ver de tweede component van \(0\) ligt.`);
-    const o0 = add(d0, '<div></div>');
-    const hh = (d, sg) => { const nx = Math.hypot(1, d), v = [1 + sg * nx, d], vv = v[0] * v[0] + v[1] * v[1], vx = v[0] + v[1] * d; return vv === 0 ? d : Math.abs(d - 2 * vx / vv * v[1]); };
-    const good = [], bad = [];
-    for (let e = -1; e >= -14; e -= 0.25) { const d = Math.pow(10, e); good.push([-e, Math.max(hh(d, 1), 1e-18)]); bad.push([-e, Math.max(hh(d, -1), 1e-18)]); }
-    o0.innerHTML = ui.plot({ x: [1, 14], y: [1e-18, 1], ylog: true, xlabel: '−log₁₀ δ', ylabel: '|(Fx)₂|', height: 230,
-      series: [{ pts: bad, color: 'var(--hot)', label: 'v = x − ‖x‖e₁ (aftrekking)' }, { pts: good, color: 'var(--accent)', label: 'v = x + sign(x₁)‖x‖e₁, zoals (2.39)' }, { pts: [[1, 2.2e-16], [14, 2.2e-16]], color: 'var(--muted)', dash: '3 4', label: 'machineprecisie' }] });
-    ui.info(d0, 'Met de verkeerde keuze is v₁ = 1 − √(1+δ²) ≈ −δ²/2: een gevaarlijke aftrekking. Voor δ ≈ 10⁻⁸ is v₁ zelfs exact 0, en "nul" wordt dan −δ. Met de keuze uit (2.39) blijft het resultaat op machineprecisie (de getekende 0-waarden liggen op de ondergrens).');
+    add(root, tex`<div class="prose"><h2>Demo, waarom het teken in (2.39) ertoe doet</h2>
+<p><b>De vraag.</b> Neem \(x=[1\ \ \delta]^T\) met kleine \(\delta\). Een spiegeling moet de tweede component nul maken. Bereken \(Fx\) in dubbele precisie met de keuze uit (2.39), \(v=x+\|x\|_2e_1\), en met het andere teken, \(v=x-\|x\|_2e_1\). Vanaf welke \(\delta\) doet de spiegeling met het verkeerde teken helemaal niets meer, zodat de "nul" even groot blijft als \(\delta\) zelf?</p>
+<p><b>Wat je ziet.</b> De tweede component van \(Fx\), gedeeld door \(\delta\), voor beide keuzes en voor elke \(\delta\). Dat is de fractie van \(\delta\) die blijft staan. Beide assen zijn logaritmisch. De tabel geeft voor de gekozen \(\delta\) de eerste component \(v_1\) van beide vectoren, zoals de computer ze uitrekent.</p>
+<p><b>Probeer dit.</b> Maak \(\delta\) kleiner en kijk naar \(v_1\) in de tabel. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const hh = (d, sg) => { const nx = Math.hypot(1, d), v = [1 + sg * nx, d], vv = v[0] * v[0] + v[1] * v[1], vx = v[0] + v[1] * d; return { v1: v[0], r: vv === 0 ? d : Math.abs(d - 2 * vx / vv * v[1]) }; };
+      const good = [], bad = [];
+      for (let e = 1; e <= 14; e += 0.25) { const d = 10 ** -e; good.push([e, Math.max(hh(d, 1).r / d, 1.1e-16)]); bad.push([e, Math.max(hh(d, -1).r / d, 1.1e-16)]); }
+      const draw = e => {
+        const d = 10 ** -e, g = hh(d, 1), b = hh(d, -1), rb = b.r / d, ok = rb > 0.99 && hh(10 ** -(e - 0.5), -1).r / 10 ** -(e - 0.5) < 0.99;
+        out.innerHTML = ui.plot({ x: [1, 14], y: [1e-17, 10], ylog: true, xticks: [2, 4, 6, 8, 10, 12, 14], xlabel: '−log₁₀ δ', ylabel: '|(Fx)₂| / δ', height: 230, aria: 'wat van delta overblijft na de spiegeling', series: [
+          { pts: bad, color: 'var(--hot)', width: 2, label: 'v = x − ‖x‖e₁' },
+          { pts: good, color: 'var(--accent)', width: 2, label: 'v = x + ‖x‖e₁, zoals (2.39)' },
+          { pts: [[1, 1], [14, 1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: 'niets weggewerkt' },
+          { pts: [[e, Math.max(rb, 1.1e-16)]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--hot)' },
+          { pts: [[e, Math.max(g.r / d, 1.1e-16)]], noLine: true, marker: true, r: 6, color: 'var(--accent)' }] })
+          + `<div class="scroll-x"><table class="data" aria-label="eerste component van v"><thead><tr><th style="text-align:left">δ = ${d.toExponential(1)}</th><th>v₁</th><th>(Fx)₂</th></tr></thead><tbody>
+          <tr><td style="text-align:left;font-family:inherit">teken uit (2.39)</td><td>${g.v1.toPrecision(6)}</td><td>${g.r === 0 ? '0' : g.r.toExponential(1)}</td></tr>
+          <tr><td style="text-align:left;font-family:inherit">ander teken</td><td>${b.v1 === 0 ? '0' : b.v1.toExponential(3)}</td><td>${b.r.toExponential(1)}</td></tr></tbody></table></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij δ = ${d.toExponential(0)} is 1 + δ² in dubbele precisie gewoon 1, dus v₁ = 1 − √(1 + δ²) = 0. Dan is v = [0, δ]ᵀ en spiegelt F enkel het teken van de tweede component. Niets wordt nul.`
+            : rb > 0.99 ? `Bij δ = ${d.toExponential(0)} doet het verkeerde teken niets meer. De grens ligt bij een grotere δ.`
+            : `Bij δ = ${d.toExponential(0)} blijft met het verkeerde teken een fractie ${rb.toExponential(0)} van δ staan, met (2.39) hooguit de machineprecisie.`, ok);
+      };
+      const sl = ui.slider(c, { label: '−log₁₀ δ', min: 1, max: 14, step: 0.5, value: 2, fmt: v => v.toFixed(1) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 8));
+      draw(2);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(\delta\approx10^{-8}\) werkt de verkeerde keuze niet meer. Met dat teken is \(v_1=1-\sqrt{1+\delta^2}\approx-\delta^2/2\). Je trekt twee bijna gelijke getallen af, een gevaarlijke aftrekking. Al voor grotere \(\delta\) verlies je zo cijfers, want de fractie die blijft staan groeit zodra \(\delta\) kleiner wordt dan \(10^{-2}\). Onder \(\delta\approx10^{-8}\) is \(\delta^2\) kleiner dan de machineprecisie, en wordt \(v_1\) exact nul. Met de keuze uit (2.39) is \(v_1=1+\sqrt{1+\delta^2}\approx2\), een som van twee positieve getallen. Daar gaat niets verloren, en de tweede component wordt nul op machineprecisie na.</p></div>`);
 
     add(root, B('voorbeeld', ': Householder in ℝ², de tekenkeuze', tex`<p><b>Gegeven.</b> \(x=[3\ 4]^T\), \(\|x\|_2=5\).</p>
 <h4>1. Keuze volgens (2.39)</h4>
@@ -57,16 +78,28 @@ $$\xrightarrow{Q_{2,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0
 $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\quad\Longrightarrow\quad A=(Q_{1,4}Q_{2,4}Q_{3,4})R=QR.$$
 <p>Drie spiegelingen in plaats van zes rotaties.</p></div>`);
 
-    const snaps = householderSnapshots(A233);
-    const d = ui.demo(root, 'Voorbeeld 2.9, stap voor stap', 'Householder-QR van de matrix (2.33)',
-      tex`Elke stap is één spiegeling. Het gekleurde blok verandert; de nieuwe nullen in de kolom zijn groen.`);
-    const out = add(d, '<div></div>');
-    ui.stepper(d, snaps.length, i => {
-      const s = snaps[i], j = s.col;
-      out.innerHTML = `<p class="caption">${s.txt}</p>` + ui.matrix(s.R, { d: 4, label: i ? 'R =' : 'A =',
-        cls: (r, k) => j === undefined ? '' : (k === j && r > j ? 'newzero' : (r >= j && k >= j ? 'chg' : '')) });
-    }, { label: 'Spiegeling' });
-    ui.info(d, 'Eindresultaat: diagonaal −3.8730, 5.4711, −6.0220. Vergeleken met Givens (2.34) hebben rij 1 en rij 3 van R een ander teken (en de overeenkomstige kolommen van Q). Dat volgt uit de tekenkeuze in (2.39): de QR-factorisatie is maar uniek op tekens na.');
+    add(root, tex`<div class="prose"><h2>Demo, Voorbeeld 2.9 stap voor stap</h2>
+<p><b>De vraag.</b> Householder maakt dezelfde matrix (2.33) bovendriehoeks als Givens in Voorbeeld 2.7. Hoeveel stappen heb je nu nodig, en welk deel van de matrix verandert bij elke stap?</p>
+<p><b>Wat je ziet.</b> De huidige matrix. Het blok dat de spiegeling verandert is gekleurd, de nieuwe nullen zijn groen. Daaronder de lijst van de spiegelingen met hun vector \(v\) en het nieuwe diagonaalelement. De huidige stap is omkaderd, latere stappen zijn vervaagd.</p>
+<p><b>Probeer dit.</b> Stap door de drie spiegelingen. Vergelijk de diagonaal op het einde met die van Givens, \(3.8730,\ 5.4711,\ 6.0220\). Voorspel telkens eerst welke elementen nul worden.</p></div>`);
+    {
+      const snaps = householderSnapshots(A233);
+      const fig = add(root, '<figure class="fig-plot"></figure>'), out = add(fig, '<div></div>');
+      const rows = snaps.slice(1).map((s, k) => {
+        const j = s.col, x = snaps[k].R.slice(j).map(r => r[j]), nx = norm(x), sg = x[0] >= 0 ? 1 : -1, v = x.slice(); v[0] += sg * nx;
+        return [`${k + 1}`, `Q<sub>${j + 1},4</sub>`, `[${v.map(q => nl(q, 3)).join(', ')}]ᵀ`, nl(-sg * nx, 4)];
+      });
+      ui.stepper(fig, snaps.length, i => {
+        const s = snaps[i], j = s.col, end = i === snaps.length - 1;
+        out.innerHTML = ui.matrix(s.R, { d: 4, label: i ? 'R =' : 'A =',
+          cls: (r, k) => j === undefined ? '' : (k === j && r > j ? 'newzero' : (r >= j && k >= j ? 'chg' : '')) })
+          + DEMO.steps(['stap', 'spiegeling', 'v (niet genormeerd)', 'nieuwe rⱼⱼ'], rows, i - 1, 'spiegelingen van Algoritme 4')
+          + DEMO.note(i === 0 ? 'Start met R = A. De eerste spiegeling werkt op heel kolom 1 tegelijk.'
+            : end ? 'Klaar na drie spiegelingen. De diagonaal is −3.8730, 5.4711, −6.0220. Op de tekens na is dat dezelfde R als bij Givens.'
+            : `Spiegeling ${i} werkt op rijen ${j + 1} tot 4 en kolommen ${j + 1} tot 3. Ze maakt in één keer ${3 - j} ${3 - j === 1 ? 'nul' : 'nullen'} onder r${j + 1}${j + 1}. ${j ? `De rijen erboven blijven ongemoeid.` : `Alle vier de rijen doen mee.`}`, end);
+      }, { label: 'Spiegeling' });
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Householder heeft drie stappen nodig in plaats van zes. Elke spiegeling maakt alle nullen van een kolom tegelijk, en raakt de rijen erboven niet aan. Rij 1 en rij 3 van \(R\) hebben een ander teken dan bij Givens. Dat volgt uit de tekenkeuze in (2.39), die \(r_{jj}=-\mathrm{sign}(x_1)\|x\|_2\) geeft. De QR-factorisatie is maar uniek op tekens na. Draai je het teken van een rij van \(R\) om, en ook van de overeenkomstige kolom van \(Q\), dan blijft \(QR\) gelijk.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Efficiënt rekenen: nooit \(F\) vormen</h2>
 <p>Het product met een vector vraagt enkel \(v\):</p>

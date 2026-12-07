@@ -93,28 +93,34 @@ $$r_{33}=\eta\sqrt2,\qquad q_3=\tfrac1{\sqrt2}[0\ \ {-1}\ \ 1]^T .$$
 <li>De kolommen hoeven niet vooraf gekend te zijn: de basis groeit "on the fly". Dat is precies wat Arnoldi in <a href="#h9-krylov">hoofdstuk 9</a> doet.</li>
 <li>Voor een volledige QR zijn er stabielere methodes met orthogonale transformaties: Givens en Householder.</li></ul></div>`);
 
-    const d = ui.demo(root, 'Experiment', 'Verlies aan orthogonaliteit: CGS, MGS en CGS2',
-      tex`We orthogonaliseren de eerste \(n\) kolommen van een slecht geconditioneerde matrix en meten \(\|I-\hat Q^T\hat Q\|_F\). Bij perfecte orthogonaliteit is dat van de orde \(10^{-16}\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let kind = 'vander', nSel = 10;
-    const mats = {
-      vander: n => Array.from({ length: 40 }, (_, i) => Array.from({ length: n }, (_, j) => Math.pow(i / 39, j))),
-      hilb: n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))),
-    };
-    const nMax = 20;
-    const draw = () => {
-      const vs = [['cgs', 'var(--hot)', 'klassiek (CGS)'], ['mgs', 'var(--warm)', 'gewijzigd (MGS)'], ['cgs2', 'var(--accent)', 'CGS met herorthogonalisatie']];
-      const res = {}; vs.forEach(([v]) => res[v] = []);
-      for (let n = 2; n <= nMax; n++) { const A = mats[kind](n); vs.forEach(([v]) => res[v].push([n, Math.max(orthLoss(gramSchmidt(A, v)), 1e-17)])); }
-      const at = v => res[v][nSel - 2][1];
-      out.innerHTML = ui.plot({ x: [2, nMax], y: [1e-17, 10], ylog: true, xlabel: 'aantal kolommen n', ylabel: '‖I − QᵀQ‖', height: 240,
-        series: [...vs.map(([v, color, label]) => ({ pts: res[v], color, label, marker: true, r: 2.5 })), { pts: [[nSel, 1e-17], [nSel, 10]], color: 'var(--muted)', dash: '3 4' }] })
-        + `<div class="scroll-x"><table class="data"><thead><tr><th>n = ${nSel}</th><th>CGS</th><th>MGS</th><th>CGS2</th></tr></thead><tbody><tr><td>‖I − QᵀQ‖<sub>F</sub></td><td>${fmt(at('cgs'), 1, 'exp')}</td><td>${fmt(at('mgs'), 1, 'exp')}</td><td>${fmt(at('cgs2'), 1, 'exp')}</td></tr></tbody></table></div>`;
-    };
-    ui.select(c, 'Matrix', [{ v: 'vander', t: 'Vandermonde, 40 × n, x ∈ [0, 1]' }, { v: 'hilb', t: 'Hilbert, n × n' }], v => { kind = v; draw(); }, 'vander');
-    ui.slider(c, { label: 'n', min: 2, max: nMax, step: 1, value: 10 }, v => { nSel = v; draw(); });
-    draw();
-    ui.info(d, 'CGS verliest het snelst: rond n = 12 (Vandermonde) of n = 8 (Hilbert) is de berekende Q helemaal niet meer orthogonaal. MGS houdt het langer vol, maar het verlies groeit ruwweg evenredig met κ(A). Met één extra orthogonalisatieronde blijft het verlies op machineprecisie.');
+    add(root, tex`<div class="prose"><h2>Demo, wanneer is \(\hat Q\) niet meer orthogonaal?</h2>
+<p><b>De vraag.</b> Orthogonaliseer de eerste \(n\) kolommen van de Vandermonde-matrix met 40 rijen, \(a_{ij}=x_i^{\,j}\) voor equidistante \(x_i\in[0,1]\). Hoe groter \(n\), hoe slechter de conditie. Vanaf welke \(n\) is de \(\hat Q\) van de klassieke methode (CGS) helemaal niet meer orthogonaal, met \(\|I-\hat Q^T\hat Q\|_F\ge0.5\)?</p>
+<p><b>Wat je ziet.</b> Het verlies aan orthogonaliteit \(\|I-\hat Q^T\hat Q\|_F\) voor elke \(n\) van 2 tot 20, op een logaritmische schaal. Rood is CGS (Algoritme 1), oranje MGS (Algoritme 2) en blauw CGS met herorthogonalisatie (CGS2). Bij perfecte orthogonaliteit is het verlies van de orde \(10^{-16}\). De stippen horen bij de gekozen \(n\).</p>
+<p><b>Probeer dit.</b> Verhoog \(n\) en volg de rode stip. Kijk ook waar de oranje en de blauwe dan zitten. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const nMax = 20, mat = n => Array.from({ length: 40 }, (_, i) => Array.from({ length: n }, (_, j) => Math.pow(i / 39, j)));
+      const vs = [['cgs', 'var(--hot)', 'CGS'], ['mgs', 'var(--warm)', 'MGS'], ['cgs2', 'var(--accent)', 'CGS2']];
+      const res = { cgs: [], mgs: [], cgs2: [] };
+      for (let n = 2; n <= nMax; n++) { const A = mat(n); vs.forEach(([v]) => res[v].push([n, Math.max(orthLoss(gramSchmidt(A, v)), 1e-17)])); }
+      const draw = n => {
+        const at = v => res[v][n - 2][1], ok = at('cgs') >= 0.5 && res.cgs[n - 3][1] < 0.5;
+        out.innerHTML = ui.plot({ x: [2, nMax], y: [1e-17, 10], ylog: true, xticks: [2, 5, 8, 11, 14, 17, 20], xlabel: 'aantal kolommen n', ylabel: '‖I − QᵀQ‖', height: 240, aria: 'verlies aan orthogonaliteit per n',
+          series: [...vs.map(([v, color, label]) => ({ pts: res[v], color, label, marker: true, r: 2.5 })),
+            { pts: [[2, 0.5], [nMax, 0.5]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '0.5' },
+            ...vs.map(([v, color]) => ({ pts: [[n, at(v)]], noLine: true, marker: true, r: 6, color }))] })
+          + `<div class="scroll-x"><table class="data" aria-label="verlies bij de gekozen n"><thead><tr><th>n = ${n}</th><th>CGS</th><th>MGS</th><th>CGS2</th></tr></thead><tbody><tr><td>‖I − QᵀQ‖<sub>F</sub></td><td>${fmt(at('cgs'), 1, 'exp')}</td><td>${fmt(at('mgs'), 1, 'exp')}</td><td>${fmt(at('cgs2'), 1, 'exp')}</td></tr></tbody></table></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij n = ${n} is het verlies van CGS ${nl(at('cgs'), 2)}, de kolommen van Q̂ zijn niet meer orthogonaal. MGS zit nog op ${fmt(at('mgs'), 1, 'exp')}, CGS2 op machineprecisie.`
+            : at('cgs') >= 0.5
+              ? `Bij n = ${n} is CGS al volledig onbruikbaar. De grens ligt lager.`
+              : `Bij n = ${n} is het verlies van CGS ${fmt(at('cgs'), 1, 'exp')}. Q̂ is nog ${at('cgs') < 1e-8 ? 'bijna' : 'min of meer'} orthogonaal.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'n', min: 2, max: nMax, step: 1, value: 6, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 11));
+      draw(6);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=11\) is de klassieke \(\hat Q\) onbruikbaar. De monomen \(x^j\) lijken voor grote \(j\) sterk op elkaar. Een nieuwe kolom \(a_j\) ligt dan bijna in de ruimte van de vorige kolommen, en de rest \(v_j\) in (2.22) is veel kleiner dan \(a_j\). Die rest ontstaat door gevaarlijke aftrekkingen, dus de afrondingsfouten wegen zwaar door. Bij MGS is het verlies nog aanwezig, maar minder uitgesproken. Bij \(n=11\) haalt MGS nog ongeveer \(10^{-9}\). Wiskundig doen beide algoritmes hetzelfde. Het verschil zit enkel in regel 4. Met één extra orthogonalisatieronde blijft het verlies op machineprecisie, voor elke \(n\) in de demo. Twee keer is genoeg.</p></div>`);
 
     ui.quiz(root, { q: 'Welk verschil is er tussen Algoritme 1 en Algoritme 2?',
       opts: ['MGS gebruikt een andere normalisatie in regel 7', 'MGS berekent rᵢⱼ als inproduct met de huidige rest vⱼ in plaats van met aⱼ', 'MGS heeft ongeveer twee keer zoveel bewerkingen nodig'], correct: 1,

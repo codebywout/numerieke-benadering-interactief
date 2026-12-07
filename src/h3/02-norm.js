@@ -45,21 +45,29 @@ $$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\inf
 $$\|f_n\|_2=\Big(\int_0^1x^{2n}\,\mathrm dx\Big)^{1/2}=\frac1{\sqrt{2n+1}}\to0 .$$
 <p><b>Besluit.</b> In \(C[0,1]\) volgt uit convergentie in de kwadratische norm géén convergentie in de maximumnorm. Oneindigdimensionale ruimten zijn dus anders: daar zijn normen niet equivalent.</p>`));
 
-    const d = ui.demo(root, 'Experiment', 'Dezelfde functie, drie lengtes',
-      tex`De rij \(f_n(x)=x^n\) op \([0,1]\). De \(L^1\)- en \(L^2\)-norm gaan naar nul, de maximumnorm blijft 1: de piek bij \(x=1\) wordt smaller, maar niet lager.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let n = 4;
-    const draw = () => {
-      const xs = linspace(0, 1, 301), ns = Array.from({ length: 40 }, (_, k) => k + 1);
-      out.innerHTML = '<div class="split"><div>' + ui.plot({ x: [0, 1], y: [0, 1.05], xlabel: 'x', ylabel: 'xⁿ', height: 210,
-        series: [{ pts: xs.map(x => [x, Math.pow(x, n)]), color: 'var(--accent)', label: `n = ${n}` }] })
-        + '</div><div>' + ui.plot({ x: [1, 40], y: [0, 1.05], xlabel: 'n', ylabel: 'norm', height: 210,
-        series: [{ pts: ns.map(k => [k, 1]), color: 'var(--hot)', label: '‖·‖∞' }, { pts: ns.map(k => [k, 1 / Math.sqrt(2 * k + 1)]), color: 'var(--accent)', label: '‖·‖₂' }, { pts: ns.map(k => [k, 1 / (k + 1)]), color: 'var(--warm)', label: '‖·‖₁' }, { pts: [[n, 0], [n, 1.05]], color: 'var(--muted)', dash: '3 4' }] }) + '</div></div>'
-        + `<div class="readout"><span class="chip"><b>‖xⁿ‖∞</b>1</span><span class="chip"><b>‖xⁿ‖₂ = 1/√(2n+1)</b>${nl(1 / Math.sqrt(2 * n + 1), 4)}</span><span class="chip"><b>‖xⁿ‖₁ = 1/(n+1)</b>${nl(1 / (n + 1), 4)}</span></div>`;
-    };
-    ui.slider(c, { label: 'n', min: 1, max: 40, step: 1, value: 4 }, v => { n = v; draw(); });
-    draw();
-    ui.info(d, 'Welke norm je kiest, bepaalt wat "dichtbij" betekent. In de kwadratische norm is xⁿ voor grote n bijna nul; in de maximumnorm blijft het op afstand 1 van nul.');
+    add(root, tex`<div class="prose"><h2>Demo, dezelfde functie, drie lengtes</h2>
+<p><b>De vraag.</b> Neem de rij \(f_n(x)=x^n\) op \([0,1]\). Vanaf welke \(n\) is \(f_n\) in de kwadratische norm dichter dan \(0.1\) bij de nulfunctie, dus \(\|f_n\|_2\lt0.1\)? Hoe ver ligt \(f_n\) dan van nul in de maximumnorm?</p>
+<p><b>Wat je ziet.</b> Links de grafiek van \(x^n\). Rechts de drie normen \(\|x^n\|_1=1/(n+1)\) (oranje), \(\|x^n\|_2=1/\sqrt{2n+1}\) (blauw) en \(\|x^n\|_\infty=1\) (rood), voor \(n\) van 1 tot 60. De stippen horen bij de gekozen \(n\), de stippellijn staat op \(0.1\).</p>
+<p><b>Probeer dit.</b> Verhoog \(n\) en kijk hoe de piek bij \(x=1\) smaller wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const xs = linspace(0, 1, 301), ns = Array.from({ length: 60 }, (_, k) => k + 1);
+      const draw = n => {
+        const n2 = 1 / Math.sqrt(2 * n + 1), n1 = 1 / (n + 1), ok = n2 < 0.1 && 1 / Math.sqrt(2 * n - 1) >= 0.1;
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [0, 1.05], xlabel: 'x', ylabel: 'xⁿ', height: 210, aria: 'grafiek van x tot de n',
+          series: [{ pts: xs.map(x => [x, Math.pow(x, n)]), color: 'var(--accent)', width: 2, label: `n = ${n}` }] })}</div><div>${ui.plot({ x: [1, 60], y: [0, 1.05], xticks: [1, 10, 20, 30, 40, 50, 60], xlabel: 'n', ylabel: 'norm', height: 210, aria: 'drie normen per n',
+          series: [{ pts: ns.map(k => [k, 1]), color: 'var(--hot)', width: 2, label: '‖·‖∞' }, { pts: ns.map(k => [k, 1 / Math.sqrt(2 * k + 1)]), color: 'var(--accent)', width: 2, label: '‖·‖₂' }, { pts: ns.map(k => [k, 1 / (k + 1)]), color: 'var(--warm)', width: 2, label: '‖·‖₁' },
+            { pts: [[1, 0.1], [60, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2 },
+            { pts: [[n, 1]], noLine: true, marker: true, r: 5.5, color: 'var(--hot)' }, { pts: [[n, n2]], noLine: true, marker: true, r: 5.5, color: ok ? 'var(--ok)' : 'var(--accent)' }, { pts: [[n, n1]], noLine: true, marker: true, r: 5.5, color: 'var(--warm)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij n = ${n} is ‖xⁿ‖₂ = 1/√${2 * n + 1} = ${nl(n2, 4)} < 0.1. In de maximumnorm is de afstand tot nul nog altijd 1.`
+            : `Bij n = ${n} is ‖xⁿ‖₂ = ${nl(n2, 4)} en ‖xⁿ‖₁ = ${nl(n1, 4)}, maar ‖xⁿ‖∞ = 1. ${n2 < 0.1 ? 'De grens ligt al bij een kleinere n.' : 'Verhoog n.'}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'n', min: 1, max: 60, step: 1, value: 4, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 50));
+      draw(4);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=50\), want \(1/\sqrt{2n+1}\lt0.1\) vraagt \(2n+1\gt100\). Toch blijft \(\|x^n\|_\infty=1\) voor elke \(n\). De piek bij \(x=1\) wordt smaller, maar niet lager. De kwadratische norm meet de oppervlakte onder \(|f|^2\), en die krimpt. De maximumnorm kijkt enkel naar de hoogste waarde. Welke norm je kiest, bepaalt dus wat "dichtbij" betekent. In \(C[0,1]\) volgt uit convergentie in de kwadratische norm geen convergentie in de maximumnorm. In eindige dimensie kan dat niet, want daar zijn alle normen equivalent.</p></div>`);
     ui.quiz(root, { q: 'Waarom komt ρ(x, y) = |x − y| / (1 + |x − y|) niet van een norm?',
       opts: ['Ze is niet translatie-invariant', 'Ze is niet homogeen: ρ(2x, 2y) ≠ 2ρ(x, y)', 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
       why: 'Ze hangt enkel af van x − y, dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus ρ(ax, ay) = aρ(x, y) kan niet voor grote a. Volgens Stelling 3.2.2 komt ze dan niet van een norm.' });

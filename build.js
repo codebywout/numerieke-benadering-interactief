@@ -30,6 +30,7 @@ const scripts = [
   '/* ---- linalg.js ---- */\n' + read('linalg.js'),
   '/* ---- num.js ---- */\n' + read('num.js'),
   '/* ---- core.js ---- */\n' + read('core.js'),
+  '/* ---- demo.js ---- */\n' + read('demo.js'),
   ...CHAPTERS.map(chapterScript),
   'App.init();',
 ];

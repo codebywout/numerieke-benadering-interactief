@@ -9,41 +9,45 @@ lessons.push({
 <p>De <b>eenheidsbol</b> \(B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}\) speelt een sleutelrol. In \(\mathbb R^2\) en \(\mathbb R^3\) kan je hem tekenen.</p>
 <p><b>Voorbeeld 3.1.</b> Een punt \(\mathbf f\) benaderen door een punt \(\mathbf y\) op een rechte \(Y\) door de oorsprong: laat een "cirkel" (de bol van de gekozen norm) rond \(\mathbf f\) groeien tot hij \(Y\) raakt. Het raakpunt heeft de kleinste afstand tot \(\mathbf f\). In de 2-norm bestaat het raakpunt altijd en is het uniek. In de 1- en \(\infty\)-norm bestaat het ook, maar kan een hele zijde van het vierkant op \(Y\) vallen: dan zijn er oneindig veel beste benaderingen.</p></div>`);
 
-    const d = ui.demo(root, 'Figuur 3.4 en 3.6, interactief', 'Een bol rond f laten groeien tot hij de rechte raakt',
-      tex`Kies de norm en de richting van de rechte \(Y\). De bol \(\{\mathbf y:\|\mathbf y-\mathbf f\|_p=r\}\) groeit tot hij \(Y\) raakt; groen is de verzameling beste benaderingen. Voor \(p\lt1\) is de "bol" niet convex: dan is \(\|\cdot\|_p\) geen norm.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let p = 1, ang = -45;
-    const F = [1, 1];
-    const draw = () => {
-      const t0 = ang * Math.PI / 180, u = [Math.cos(t0), Math.sin(t0)];
-      const phi = t => pnorm2(F[0] - t * u[0], F[1] - t * u[1], p);
-      let best = Infinity; const ts = linspace(-4, 4, 8001), vals = ts.map(phi);
-      vals.forEach(v => { if (v < best) best = v; });
-      const on = ts.filter((t, i) => vals[i] <= best * (1 + 1e-7) + 1e-12);
-      const tlo = on[0], thi = on[on.length - 1], uniq = thi - tlo < 2e-3;
-      const S = 46, cx = 160, cy = 165, X = x => cx + S * x, Y = y => cy - S * y;
-      const path = pts => pts.map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ') + 'Z';
-      const L = 3.2;
-      let svg = `<svg viewBox="0 0 320 320" style="max-width:320px;width:100%">
+    add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
+<p><b>De vraag.</b> Benader \(\mathbf f=(1,1)\) door een punt van een rechte \(Y\) door de oorsprong, zoals in Figuren 3.4 en 3.6. Zoek een norm en een richting van \(Y\) waarbij er oneindig veel beste benaderingen zijn.</p>
+<p><b>Wat je ziet.</b> De lichtblauwe vorm is de eenheidsbol \(\{\mathbf y:\|\mathbf y\|_p=1\}\). De oranje bol rond \(\mathbf f\) is de kleinste die \(Y\) raakt. Het raakpunt is groen. Is het een heel lijnstuk, dan zijn al die punten beste benaderingen. Voor \(p\lt1\) is de "bol" niet convex, dan is \(\|\cdot\|_p\) geen norm.</p>
+<p><b>Probeer dit.</b> Draai \(Y\) bij \(p=2\). Kies dan \(p=1\) of \(p=\infty\) en draai opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let p = 2, ang = -20;
+      const F = [1, 1];
+      const draw = () => {
+        const t0 = ang * Math.PI / 180, u = [Math.cos(t0), Math.sin(t0)];
+        const phi = t => pnorm2(F[0] - t * u[0], F[1] - t * u[1], p);
+        let best = Infinity; const ts = linspace(-4, 4, 8001), vals = ts.map(phi);
+        vals.forEach(v => { if (v < best) best = v; });
+        const on = ts.filter((t, i) => vals[i] <= best * (1 + 1e-7) + 1e-12);
+        const tlo = on[0], thi = on[on.length - 1], uniq = thi - tlo < 2e-3, ok = !uniq && p >= 1;
+        const S = 46, cx = 160, cy = 165, X = x => cx + S * x, Y = y => cy - S * y;
+        const path = pts => pts.map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ') + 'Z';
+        const L = 3.2;
+        let svg = `<svg viewBox="0 0 320 320" style="max-width:320px;width:100%;display:block;margin:0 auto" role="img" aria-label="bol rond f die de rechte Y raakt">
 <line x1="${X(-L)}" y1="${Y(0)}" x2="${X(L)}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${X(0)}" y1="${Y(-3.2)}" x2="${X(0)}" y2="${Y(3.3)}" stroke="var(--line)"/>
 <path d="${path(ballPath(p, 1))}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1" opacity=".55"/>
 <line x1="${X(-L * u[0])}" y1="${Y(-L * u[1])}" x2="${X(L * u[0])}" y2="${Y(L * u[1])}" stroke="var(--ink)" stroke-width="1.6"/>
 <text x="${X(2.2 * u[0]) + 6}" y="${Y(2.2 * u[1]) - 6}" style="fill:var(--ink);font-weight:600">Y</text>
 <path d="${path(ballPath(p, best, F[0], F[1]))}" fill="none" stroke="var(--warm)" stroke-width="2"/>`;
-      svg += uniq ? `<circle cx="${X(tlo * u[0])}" cy="${Y(tlo * u[1])}" r="5" fill="var(--ok)"/>`
-        : `<line x1="${X(tlo * u[0])}" y1="${Y(tlo * u[1])}" x2="${X(thi * u[0])}" y2="${Y(thi * u[1])}" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"/>`;
-      svg += `<circle cx="${X(F[0])}" cy="${Y(F[1])}" r="4" fill="var(--hot)"/><text x="${X(F[0]) + 7}" y="${Y(F[1]) - 7}" style="fill:var(--hot);font-weight:600">f</text></svg>`;
-      const pl = p === Infinity ? '∞' : p;
-      out.innerHTML = `<div class="split"><div>${svg}</div><div><div class="readout" style="flex-direction:column;align-items:flex-start">
-<span class="chip"><b>norm</b>p = ${pl}${p < 1 ? ' (geen norm!)' : ''}</span>
-<span class="chip"><b>afstand ρ(f, Y)</b>${nl(best, 4)}</span>
-<span class="chip ${uniq ? 'good' : 'warn'}"><b>beste benadering</b>${uniq ? `uniek: t = ${nl(tlo, 3)}` : `niet uniek: t ∈ [${nl(tlo, 3)}, ${nl(thi, 3)}]`}</span></div>
-<p class="caption">Lichtblauw: de eenheidsbol {‖y‖<sub>p</sub> = 1}. Oranje: de kleinste bol rond f die Y raakt. De parameter t meet langs een eenheidsvector van Y.</p></div></div>`;
-    };
-    ui.select(c, 'norm', [{ v: '0.5', t: 'p = 0.5 (geen norm)' }, { v: '1', t: 'p = 1' }, { v: '1.5', t: 'p = 1.5' }, { v: '2', t: 'p = 2' }, { v: '4', t: 'p = 4' }, { v: 'inf', t: 'p = ∞' }], v => { p = v === 'inf' ? Infinity : +v; draw(); }, '1');
-    ui.slider(c, { label: 'richting Y', min: -90, max: 90, step: 1, value: -45, fmt: v => v + '°' }, v => { ang = v; draw(); });
-    draw();
-    ui.info(d, 'Probeer p = 1 met richting −45°: een hele zijde van de ruit valt op Y. Bij p = ∞ gebeurt hetzelfde met richting 0° of 90°. Voor 1 < p < ∞ is de bol rond en is het raakpunt altijd uniek.');
+        svg += uniq ? `<circle cx="${X(tlo * u[0])}" cy="${Y(tlo * u[1])}" r="5" fill="var(--ok)"/>`
+          : `<line x1="${X(tlo * u[0])}" y1="${Y(tlo * u[1])}" x2="${X(thi * u[0])}" y2="${Y(thi * u[1])}" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"/>`;
+        svg += `<circle cx="${X(F[0])}" cy="${Y(F[1])}" r="4" fill="var(--hot)"/><text x="${X(F[0]) + 7}" y="${Y(F[1]) - 7}" style="fill:var(--hot);font-weight:600">f</text></svg>`;
+        const pl = p === Infinity ? '∞' : p;
+        out.innerHTML = svg + DEMO.note(ok
+          ? `Gevonden. Met p = ${pl} en richting ${ang}° raakt een hele zijde van de bol de rechte Y. Elk punt van het groene lijnstuk ligt op afstand ${nl(best, 3)} van f.`
+          : !uniq ? `Met p = ${pl} zijn er meerdere raakpunten, maar p < 1 geeft geen norm. Kies p ≥ 1.`
+          : `Met p = ${pl} en richting ${ang}° is er één beste benadering, op afstand ${nl(best, 3)} van f.${p > 1 && p < Infinity ? ' Deze bol heeft geen rechte stukken, dus dat blijft zo voor elke richting.' : ''}`, ok);
+      };
+      const selP = ui.select(c, 'p', [{ v: '0.5', t: '0.5' }, { v: '1', t: '1' }, { v: '1.5', t: '1.5' }, { v: '2', t: '2' }, { v: '4', t: '4' }, { v: 'inf', t: '∞' }], v => { p = v === 'inf' ? Infinity : +v; draw(); }, '2');
+      const sl = ui.slider(c, { label: 'richting Y', min: -90, max: 90, step: 1, value: -20, fmt: v => v + '°' }, v => { ang = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(selP, '1'); DEMO.setSlider(sl, -45); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(p=1\) en richting \(-45^\circ\) valt een hele zijde van de ruit op \(Y\). Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is dan een beste benadering, zie ook het voorbeeld hieronder. Bij \(p=\infty\) gebeurt hetzelfde met richting \(0^\circ\) of \(90^\circ\), want dan is een zijde van het vierkant evenwijdig met \(Y\). Voor \(1\lt p\lt\infty\) lukt het nooit. Die bollen hebben geen rechte stukken, ze zijn strikt convex. Dat is precies de eigenschap die de rest van deze les uitwerkt.</p></div>`);
 
     add(root, B('voorbeeld', ': oneindig veel beste benaderingen in de 1-norm', tex`<p><b>Gegeven.</b> \(\mathbf f=(1,1)\) in \(\mathbb R^2\) met \(\|\cdot\|_1\), en \(Y=\{t(1,-1):t\in\mathbb R\}\).</p>
 <h4>Uitwerking</h4>

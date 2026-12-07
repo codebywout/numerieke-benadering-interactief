@@ -80,28 +80,43 @@ $$\hat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqr
 <li>Heb je de coördinaten \(c\) in de oorspronkelijke basis nodig (enkel dan), los dan \(\hat Rc=d\) op.</li></ol>
 <p><b>Voorbeeld 3.4.</b> De beste benadering van graad 3 is \(g(x)=\sum_{i=1}^4d_iP_{i-1}(x)\) met \(d_i=\int_{-1}^1P_{i-1}(x)f(x)\,\mathrm dx\), en in de monomiale basis \(g(x)=\sum_ic_ix^{i-1}\) met \(c=\hat R^{-1}d\).</p></div>`);
 
-    const d = ui.demo(root, 'Voorbeeld 3.4, interactief', 'Beste L²-benadering met Legendre-veeltermen',
-      tex`Kies \(f\) en de graad \(n\). De benadering is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\). Graad verhogen voegt enkel een term toe; de vorige \(d_k\) blijven.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const fs = { exp: [x => Math.exp(x), 'eˣ'], abs: [x => Math.abs(x), '|x|'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'], sign: [x => x < 0 ? -1 : (x > 0 ? 1 : 0), 'sign(x)'], x3: [x => x * x * x, 'x³'] };
-    let fk = 'abs', n = 4;
-    const cache = {};
-    const coeffs = k => { if (!cache[k]) cache[k] = Array.from({ length: 16 }, (_, j) => simpson(x => legendreOrtho(j, x) * fs[k][0](x), -1, 1, 4000)); return cache[k]; };
-    const draw = () => {
-      const f = fs[fk][0], dk = coeffs(fk), g = x => { let s = 0; for (let j = 0; j <= n; j++) s += dk[j] * legendreOrtho(j, x); return s; };
-      const xs = linspace(-1, 1, 401), ys = xs.map(f), gs = xs.map(g);
-      const lo = Math.min(...ys, ...gs), hi = Math.max(...ys, ...gs), pad = 0.1 * (hi - lo || 1);
-      const l2 = Math.sqrt(Math.max(simpson(x => f(x) ** 2, -1, 1, 4000) - dk.slice(0, n + 1).reduce((s, v) => s + v * v, 0), 0));
-      const mx = Math.max(...xs.map((x, i) => Math.abs(ys[i] - gs[i])));
-      out.innerHTML = ui.plot({ x: [-1, 1], y: [lo - pad, hi + pad], xlabel: 'x', ylabel: 'y', height: 230,
-        series: [{ pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--ink)', label: 'f(x) = ' + fs[fk][1] }, { pts: xs.map((x, i) => [x, gs[i]]), color: 'var(--accent)', label: `beste benadering, graad ${n}` }] })
-        + `<div class="readout"><span class="chip good"><b>‖f − g‖₂</b>${fmt(l2, 2, 'exp')}</span><span class="chip warn"><b>max |f − g|</b>${fmt(mx, 2, 'exp')}</span></div>`
-        + `<div class="scroll-x"><table class="data"><thead><tr><th>k</th>${dk.slice(0, n + 1).map((_, j) => `<th>${j}</th>`).join('')}</tr></thead><tbody><tr><td>d<sub>k</sub></td>${dk.slice(0, n + 1).map(v => `<td>${Math.abs(v) < 5e-12 ? '0' : nl(v, 4)}</td>`).join('')}</tr></tbody></table></div>`;
-    };
-    ui.select(c, 'f', Object.entries(fs).map(([v, [, t]]) => ({ v, t })), v => { fk = v; draw(); }, 'abs');
-    ui.slider(c, { label: 'graad n', min: 0, max: 15, step: 1, value: 4 }, v => { n = v; draw(); });
-    draw();
-    ui.info(d, 'De L²-fout volgt uit Pythagoras: ‖f − g‖² = ‖f‖² − Σ d_k². Bij |x| en x³ zijn de oneven respectievelijk even d_k nul (symmetrie). Bij sign(x) daalt de L²-fout, maar de maximale fout blijft rond 1: aan de sprong haalt geen enkele veelterm het (verschijnsel van Gibbs).');
+    add(root, tex`<div class="prose"><h2>Demo, beste \(L^2\)-benadering met Legendre-veeltermen</h2>
+<p><b>De vraag.</b> De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\), en volgens Pythagoras is \(\|f\|_2^2=\sum_{k=0}^nd_k^2+\|f-g\|_2^2\). Neem \(f(x)=|x|\). Wat is de kleinste graad waarbij de benadering 99% van \(\|f\|_2^2\) vat?</p>
+<p><b>Wat je ziet.</b> Boven \(f\) (zwart) en \(g\) (blauw). De balk splitst \(\|f\|_2^2\) in het deel dat \(g\) vat, \(\sum d_k^2\) (groen), en het deel dat verloren gaat, \(\|f-g\|_2^2\) (rood). De tabel geeft de coëfficiënten \(d_k\).</p>
+<p><b>Probeer dit.</b> Verhoog de graad stap voor stap. Kijk welke \(d_k\) nul zijn en wat er dan met de balk gebeurt. Kies daarna een andere \(f\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const fs = { abs: [x => Math.abs(x), '|x|'], exp: [x => Math.exp(x), 'eˣ'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'], sign: [x => (x < 0 ? -1 : x > 0 ? 1 : 0), 'sign(x)'] };
+      let fk = 'abs', n = 0;
+      const cache = {};
+      const info = k => {
+        if (cache[k]) return cache[k];
+        const dk = Array.from({ length: 16 }, (_, j) => simpson(x => legendreOrtho(j, x) * fs[k][0](x), -1, 1, 4000)), nf = simpson(x => fs[k][0](x) ** 2, -1, 1, 4000);
+        const kept = []; let acc = 0; dk.forEach(v => { acc += v * v; kept.push(Math.min(acc, nf)); });
+        const need = kept.findIndex(v => v >= 0.99 * nf);
+        return (cache[k] = { dk, nf, kept, need });
+      };
+      const draw = () => {
+        const f = fs[fk][0], { dk, nf, kept, need } = info(fk), g = x => { let s = 0; for (let j = 0; j <= n; j++) s += dk[j] * legendreOrtho(j, x); return s; };
+        const xs = linspace(-1, 1, 401), ys = xs.map(f), gs = xs.map(g);
+        const lo = Math.min(...ys, ...gs), hi = Math.max(...ys, ...gs), pad = 0.1 * (hi - lo || 1);
+        const share = kept[n] / nf, ok = n === need;
+        out.innerHTML = ui.plot({ x: [-1, 1], y: [lo - pad, hi + pad], xlabel: 'x', ylabel: 'y', height: 220, aria: 'f en de beste benadering',
+          series: [{ pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--ink)', width: 2, label: 'f(x) = ' + fs[fk][1] }, { pts: xs.map((x, i) => [x, gs[i]]), color: 'var(--accent)', width: 2, label: `g, graad ${n}` }] })
+          + `<p class="caption" style="margin:10px 0 0">‖f‖² = ${nl(nf, 4)}, waarvan gevat ${nl(100 * share, 2)}%, verloren ${nl(100 * (1 - share), 2)}%</p>`
+          + DEMO.bar([{ v: kept[n], color: 'var(--ok)', t: 'gevat' }, { v: nf - kept[n], color: 'var(--hot)', t: 'verloren' }], 'gevat en verloren deel van de norm in het kwadraat')
+          + `<div class="scroll-x"><table class="data" aria-label="coëfficiënten d_k"><thead><tr><th>k</th>${dk.slice(0, n + 1).map((_, j) => `<th>${j}</th>`).join('')}</tr></thead><tbody><tr><td>d<sub>k</sub></td>${dk.slice(0, n + 1).map(v => `<td>${Math.abs(v) < 5e-12 ? '0' : nl(v, 4)}</td>`).join('')}</tr></tbody></table></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij graad ${n} vat g ${nl(100 * share, 2)}% van ‖f‖², voor het eerst minstens 99%.`
+            : n > need && need >= 0 ? `Graad ${n} vat ${nl(100 * share, 2)}%. Dat is genoeg, maar het lukt al met een lagere graad.`
+            : `Graad ${n} vat ${nl(100 * share, 2)}% van ‖f‖². ${need < 0 ? 'Voor deze f haalt geen graad tot 15 de 99%.' : n > 0 && Math.abs(dk[n]) < 5e-12 ? `Want d${n} = 0, deze stap voegt niets toe.` : 'Verhoog de graad.'}`, ok);
+      };
+      ui.select(c, 'f', Object.entries(fs).map(([v, [, t]]) => ({ v, t })), v => { fk = v; draw(); }, 'abs');
+      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 15, step: 1, value: 0, fmt: v => String(v) }, v => { n = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { const k = info(fk).need; DEMO.setSlider(sl, k < 0 ? 15 : k); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(|x|\) volstaat graad 4. Dan zijn \(d_0^2+d_2^2+d_4^2\) samen meer dan 99% van \(\|f\|_2^2=\tfrac23\). De oneven \(d_k\) zijn nul, want \(|x|\) is even en \(P_k\) is oneven voor oneven \(k\). Een oneven graad voegt dus niets toe. Graad verhogen voegt telkens enkel een term toe. De vorige \(d_k\) blijven gelijk, want de basis is orthonormaal. Bij \(\operatorname{sign}(x)\) duurt het lang, want de sprong in \(x=0\) laat zich slecht door veeltermen vatten. De fout in de maximumnorm blijft daar rond 1, ook al daalt de \(L^2\)-fout.</p></div>`);
     add(root, B('letop', ': L²-beste is niet maximumnorm-beste', tex`<p>De \(L^2\)-beste constante voor \(x\) op \([0,1]\) is \(\tfrac12\), toevallig ook de minimax-constante. Voor \(x^2\) is de \(L^2\)-beste constante \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Eén criterium, één antwoord: verwissel de norm niet halverwege een redenering.</p>`));
     ui.quiz(root, { q: 'Je benadert f(x) = x⁴ in L²[−1, 1] met Legendre-veeltermen tot graad 5. Welke coëfficiënten d_k zijn nul?',
       opts: ['d₀, d₂ en d₄', 'd₁, d₃ en d₅', 'Geen enkele'], correct: 1,

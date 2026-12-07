@@ -45,32 +45,45 @@ $$\arg\min_{a_1,\dots,a_n}\Big\|f-\sum_{k=1}^{n}a_k\varphi_k\Big\|, \tag{1.18}$$
     add(root, B('letop', '', tex`<p>De cursus schrijft \(\Delta x=10^{-1}\) en \(i=0,\dots,100\). Dat zou 101 punten op \([0,10]\) geven. Bedoeld is \(i=0,\dots,10\): elf punten op \([0,1]\), zoals in de figuur en in "met 11 meetpunten is de beste benadering ook een interpolerende veelterm".</p>`));
 
     // ---- demo: Figuur 1.7 ----
-    const d = ui.demo(root, 'Figuur 1.7, interactief', 'Overfitting, oversmoothing en regularisatie',
-      tex`Elf ruizige metingen van \(\sin(2\pi x)\). Kies de graad van de kleinste-kwadratenveelterm, en eventueel een strafterm \(\lambda\|a\|_2^2\) zoals in (1.19).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let deg = 5, lam = 0, seed = 1;
-    const fTrue = x => Math.sin(2 * Math.PI * x), xs = linspace(0, 1, 11), fine = linspace(0, 1, 301);
-    const data = () => { const r = rng(seed * 97 + 5); return xs.map(x => fTrue(x) + 0.2 * gauss(r)); };
-    const draw = () => {
-      const ys = data();
+    add(root, tex`<div class="prose"><h2>Demo, overfitting en oversmoothing</h2>
+<p><b>De vraag.</b> Elf ruizige metingen van \(\sin(2\pi x)\), zoals in Figuur 1.7. Welke graad geeft de kleinste-kwadratenveelterm die het dichtst bij de echte functie \(\sin(2\pi x)\) ligt?</p>
+<p><b>Wat je ziet.</b> Links de metingen (blauw), de echte functie (groene streepjes) en de benadering (oranje). Rechts twee fouten voor elke graad van 0 tot 10. De blauwe is de fout op de metingen, de groene de fout tegenover \(\sin(2\pi x)\). Beide zijn de wortel uit het gemiddelde kwadraat. De stippen horen bij de gekozen graad.</p>
+<p><b>Probeer dit.</b> Zoek de laagste groene stip. Zet daarna de graad op 10 en kies een kleine strafterm \(\lambda\) zoals in (1.19). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let deg = 5, lam = 0;
+      const fTrue = x => Math.sin(2 * Math.PI * x), xs = linspace(0, 1, 11), fine = linspace(0, 1, 301);
+      const ys = (() => { const r = rng(1 * 97 + 5); return xs.map(x => fTrue(x) + 0.2 * gauss(r)); })();
       // ridge: [A; sqrt(lam) I] a ≈ [y; 0], met de geschaalde variabele t = 2x - 1 (beter geconditioneerd)
-      const t = x => 2 * x - 1, rows = xs.map(x => Array.from({ length: deg + 1 }, (_, k) => t(x) ** k)), rhs = ys.slice();
-      if (lam > 0) for (let k = 0; k <= deg; k++) { rows.push(Array.from({ length: deg + 1 }, (_, j) => (j === k ? Math.sqrt(lam) : 0))); rhs.push(0); }
-      const a = LA.lstsq(rows, rhs), y = x => polyval(a, t(x));
-      const train = Math.sqrt(xs.reduce((s, x, i) => s + (ys[i] - y(x)) ** 2, 0) / xs.length);
-      const tru = Math.sqrt(fine.reduce((s, x) => s + (fTrue(x) - y(x)) ** 2, 0) / fine.length);
-      const verdict = tru < 0.2 ? ['good', 'goed evenwicht'] : train < 0.5 * tru ? ['warn', 'overfitting'] : ['warn', 'oversmoothing'];
-      out.innerHTML = ui.plot({ x: [0, 1], y: [-2, 2], xlabel: 'x', ylabel: 'y', height: 250, series: [
-        { pts: fine.map(x => [x, fTrue(x)]), color: 'var(--good, #2a8a4a)', dash: '5 4', label: 'sin(2πx), onbekend' },
-        { pts: fine.map(x => [x, Math.max(-3, Math.min(3, y(x)))]), color: 'var(--warm)', label: `benadering, graad ${deg}` },
-        { pts: xs.map((x, i) => [x, ys[i]]), noLine: true, marker: true, color: 'var(--accent)', label: 'metingen' }] })
-        + `<div class="readout"><span class="chip"><b>fout op de metingen</b>${nl(train, 3)}</span><span class="chip"><b>fout t.o.v. sin(2πx)</b>${nl(tru, 3)}</span><span class="chip ${verdict[0]}">${verdict[1]}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad', min: 0, max: 10, step: 1, value: 5, fmt: v => String(v) }, v => { deg = v; draw(); });
-    ui.select(c, 'λ', ['0', '0.0001', '0.001', '0.01', '0.1', '1'].map(v => ({ v, t: v })), v => { lam = +v; draw(); }, '0');
-    ui.select(c, 'ruis', [1, 2, 3, 4].map(v => ({ v: String(v), t: `steekproef ${v}` })), v => { seed = +v; draw(); }, '1');
-    draw();
-    ui.info(d, 'De fout op de metingen daalt altijd met de graad (bij graad 10 is ze nul). De fout tegenover de echte functie daalt eerst en stijgt dan weer: dat is het verschil tussen de data volgen en het patroon vinden. Zet de graad op 10 en verhoog λ: de strafterm temt de schommelingen. (Fouten als wortel uit het gemiddelde kwadraat.)');
+      const fit = (d, l) => {
+        const t = x => 2 * x - 1, rows = xs.map(x => Array.from({ length: d + 1 }, (_, k) => t(x) ** k)), rhs = ys.slice();
+        if (l > 0) for (let k = 0; k <= d; k++) { rows.push(Array.from({ length: d + 1 }, (_, j) => (j === k ? Math.sqrt(l) : 0))); rhs.push(0); }
+        const a = LA.lstsq(rows, rhs); return x => polyval(a, t(x));
+      };
+      const errs = y => [Math.sqrt(xs.reduce((s, x, i) => s + (ys[i] - y(x)) ** 2, 0) / xs.length), Math.sqrt(fine.reduce((s, x) => s + (fTrue(x) - y(x)) ** 2, 0) / fine.length)];
+      const draw = () => {
+        const E = Array.from({ length: 11 }, (_, d) => errs(fit(d, lam)));
+        const y = fit(deg, lam), [train, tru] = E[deg];
+        const best = E.reduce((bi, e, i) => (e[1] < E[bi][1] ? i : bi), 0), ok = deg === best;
+        const kind = tru <= E[best][1] * 1.4 ? 'een redelijk evenwicht, maar niet de beste graad' : train < 0.5 * tru ? 'overfitting, de benadering volgt de ruis' : 'oversmoothing, het signaal is weg';
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [-2, 2], xlabel: 'x', ylabel: 'y', height: 240, aria: 'metingen en benadering', series: [
+          { pts: fine.map(x => [x, fTrue(x)]), color: 'var(--ok)', dash: '5 4', label: 'sin(2πx), onbekend' },
+          { pts: fine.map(x => [x, Math.max(-3, Math.min(3, y(x)))]), color: 'var(--warm)', width: 2.2, label: `graad ${deg}` },
+          { pts: xs.map((x, i) => [x, ys[i]]), noLine: true, marker: true, color: 'var(--accent)', label: 'metingen' }] })}</div><div>${ui.plot({ x: [0, 10], y: [0, 0.8], xticks: [0, 2, 4, 6, 8, 10], xlabel: 'graad', ylabel: 'fout', height: 240, aria: 'fouten per graad', series: [
+          { pts: E.map((e, d) => [d, e[0]]), color: 'var(--accent)', marker: true, r: 2.5, label: 'op de metingen' },
+          { pts: E.map((e, d) => [d, Math.min(0.8, e[1])]), color: 'var(--ok)', marker: true, r: 2.5, label: 'tegenover sin(2πx)' },
+          { pts: [[deg, train]], noLine: true, marker: true, r: 6, color: 'var(--accent)' },
+          { pts: [[deg, Math.min(0.8, tru)]], noLine: true, marker: true, r: 6, color: 'var(--ok)' }] })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Graad ${deg} ligt het dichtst bij sin(2πx), met fout ${nl(tru, 3)}. ${lam ? '' : 'Hogere graden volgen de metingen beter, maar de functie slechter.'}`
+            : `Graad ${deg}${lam ? ` met λ = ${lam}` : ''}. Fout op de metingen ${nl(train, 3)}, tegenover sin(2πx) ${nl(tru, 3)}. Dat is ${kind}.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'graad', min: 0, max: 10, step: 1, value: 5, fmt: v => String(v) }, v => { deg = v; draw(); });
+      ui.select(c, 'λ', ['0', '0.0001', '0.001', '0.01'].map(v => ({ v, t: v })), v => { lam = +v; draw(); }, '0');
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 3));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij deze metingen is graad 3 de beste keuze. De fout op de metingen daalt altijd als de graad stijgt, en bij graad 10 is ze nul, want dan interpoleer je. De fout tegenover de echte functie daalt eerst en stijgt dan weer. Graad 0 en 1 gooien het signaal weg. Dat is oversmoothing. Graad 10 volgt elke meetfout en schommelt tussen de punten. Dat is overfitting. Met een andere steekproef van de ruis kan de beste graad iets verschuiven, de cursus noemt graad 5. Het patroon blijft hetzelfde. Zet je de graad op 10 en kies je \(\lambda=0.0001\), dan halveert de fout tegenover \(\sin(2\pi x)\). De strafterm houdt de coëfficiënten klein en temt zo de schommelingen. Dat is regularisatie, verderop in deze les en in hoofdstuk 7. In de praktijk ken je de echte functie niet. Je ziet dan enkel de blauwe curve, en die zegt niets over overfitting.</p></div>`);
 
     add(root, B('voorbeeld', ': oversmoothing en overfitting op drie punten', tex`<p><b>Gegeven.</b> \((0;\,0.05)\), \((1;\,1.10)\), \((2;\,-0.05)\): ruwweg een piek rond \(x=1\).</p>
 <h4>1. Graad 0</h4>

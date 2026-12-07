@@ -48,21 +48,36 @@ $$v=\underbrace{\Big(1-\frac1\eta\Big)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_
 <p>Voor \(\eta=10^{-4}\): \(c_1=-9999\), \(c_2=10000\). Twee grote getallen van tegengesteld teken die elkaar bijna opheffen: een <b>gevaarlijke aftrekking</b> (catastrophic cancellation). Een relatieve fout van 1% op \(c_1\) geeft een relatieve fout van \(99.99/\sqrt3\approx58\) op \(v\). Met de orthonormale basis \(q_1=[1\ 0\ 0]^T\), \(q_2=[0\ \ \tfrac1{\sqrt2}\ \ \tfrac1{\sqrt2}]^T\) is \(v=q_1+\sqrt2\,q_2\), en geeft 1% fout op de eerste coëfficiënt slechts \(0.01/\sqrt3\) relatieve fout op \(v\).</p></div>`);
 
     // ---- demo: eta ----
-    const d = ui.demo(root, 'Tabel 2.1, interactief', 'Hoe scheef mag een basis zijn?',
-      tex`Basis (2.6) en \(v=[1\ 1\ 1]^T\). We verstoren de eerste coëfficiënt met 1% en kijken naar de relatieve fout op \(v\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let le = -1;
-    const draw = () => {
-      const eta = 10 ** le, A = [[1, 1], [0, eta], [0, eta]], G = matmul(T(A), A);
-      const th = Math.acos(1 / Math.sqrt(1 + 2 * eta * eta)), kA = cond2(A), kG = condSym(G);
-      const c1 = 1 - 1 / eta, c2 = 1 / eta, errSkew = Math.abs(0.01 * c1) / Math.sqrt(3), errOrth = 0.01 / Math.sqrt(3);
-      out.innerHTML = `<div class="scroll-x"><table class="data"><thead><tr><th>η</th><th>hoek θ</th><th>κ(A)</th><th>κ(G)</th><th>c₁, c₂</th></tr></thead><tbody>
-        <tr><td>${eta.toExponential(1)}</td><td>${th.toExponential(3)}</td><td>${kA.toExponential(3)}</td><td>${kG.toExponential(3)}</td><td>${fmt(c1, 4, 'exp')}, ${fmt(c2, 4, 'exp')}</td></tr></tbody></table></div>
-        <div class="readout"><span class="chip warn"><b>rel. fout op v, scheve basis</b>${errSkew.toExponential(2)}</span><span class="chip good"><b>rel. fout op v, orthonormale basis</b>${errOrth.toExponential(2)}</span><span class="chip"><b>κ(G) / κ(A)²</b>${nl(kG / kA ** 2, 4)}</span></div>`;
-    };
-    ui.slider(c, { label: 'log₁₀ η', min: -5, max: 0, step: 0.25, value: -1, fmt: v => v.toFixed(2) }, v => { le = v; draw(); });
-    draw();
-    ui.info(d, 'Voor kleine η is de hoek θ ≈ √2·η, κ(A) ≈ √2/η en κ(G) ≈ 2/η². De relatieve fout op v groeit als 1/η, terwijl ze bij de orthonormale basis constant 0.0058 blijft.');
+    add(root, tex`<div class="prose"><h2>Demo, hoe scheef mag een basis zijn?</h2>
+<p><b>De vraag.</b> Neem de basis (2.6) en \(v=[1\ 1\ 1]^T\). Je maakt een fout van 1% op de eerste coëfficiënt \(c_1\). Hoe klein mag \(\eta\) worden zodat de relatieve fout op \(v\) onder 10% blijft?</p>
+<p><b>Wat je ziet.</b> Links de relatieve fout op \(v\) als functie van \(\eta\), voor de scheve basis (oranje) en voor de orthonormale basis \(q_1,q_2\) (blauw). Beide assen zijn logaritmisch. De stippellijn staat op 10%. De stip hoort bij de gekozen \(\eta\). De tabel geeft de getallen van Tabel 2.1 voor die \(\eta\).</p>
+<p><b>Probeer dit.</b> Maak \(\eta\) stap voor stap kleiner. Volg de coëfficiënten \(c_1\) en \(c_2\) in de tabel. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const errSkew = eta => (0.01 * Math.abs(1 - 1 / eta)) / Math.sqrt(3), errOrth = 0.01 / Math.sqrt(3);
+      const curve = linspace(-5, 0, 101).map(l => [l, Math.max(1e-4, errSkew(10 ** l))]);
+      const draw = le => {
+        const eta = 10 ** le, A = [[1, 1], [0, eta], [0, eta]], G = matmul(T(A), A);
+        const th = Math.acos(1 / Math.sqrt(1 + 2 * eta * eta)), kA = cond2(A), kG = condSym(G);
+        const c1 = 1 - 1 / eta, c2 = 1 / eta, e = errSkew(eta), ok = e <= 0.1 && errSkew(10 ** (le - 0.25)) > 0.1;
+        out.innerHTML = ui.plot({ x: [-5, 0], y: [1e-4, 1e3], ylog: true, xticks: [-5, -4, -3, -2, -1, 0], xlabel: 'log₁₀ η', ylabel: 'relatieve fout op v', height: 230, aria: 'relatieve fout op v als functie van eta', series: [
+          { pts: curve, color: 'var(--warm)', width: 2, label: 'scheve basis (2.6)' },
+          { pts: [[-5, errOrth], [0, errOrth]], color: 'var(--accent)', width: 2, label: 'orthonormale basis' },
+          { pts: [[-5, 0.1], [0, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '10%' },
+          { pts: [[le, Math.max(1e-4, e)]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : e > 0.1 ? 'var(--hot)' : 'var(--warm)' }] })
+          + `<div class="scroll-x"><table class="data" aria-label="Tabel 2.1 voor de gekozen eta"><thead><tr><th>η</th><th>hoek θ</th><th>κ(A)</th><th>κ(G)</th><th>c₁</th><th>c₂</th></tr></thead><tbody>
+          <tr><td>${eta.toExponential(1)}</td><td>${th.toExponential(2)}</td><td>${kA.toExponential(2)}</td><td>${kG.toExponential(2)}</td><td>${fmt(c1, 4, 'exp')}</td><td>${fmt(c2, 4, 'exp')}</td></tr></tbody></table></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij η = ${nl(eta, 3)} is de fout op v ${nl(100 * e, 1)}%. Nog een stap kleiner en ze gaat boven 10%. De grens ligt bij η ≈ 0.055.`
+            : e > 0.1
+              ? `Bij η = ${eta.toExponential(1)} wordt 1% fout op c₁ een fout van ${nl(100 * e, 0)}% op v. Dat is te veel. Maak η groter.`
+              : `Bij η = ${nl(eta, 3)} wordt 1% fout op c₁ een fout van ${nl(100 * e, 1)}% op v. Dat mag nog. Maak η kleiner.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'log₁₀ η', min: -5, max: 0, step: 0.25, value: -0.5, fmt: v => v.toFixed(2) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, -1.25));
+      draw(-0.5);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De grens ligt bij \(\eta\approx0.055\). Daar is \(|c_1|=1/\eta-1\approx17\), en \(0.01\cdot17/\sqrt3\approx0.1\). Voor kleinere \(\eta\) groeit de fout op \(v\) als \(1/\eta\). De coëfficiënten worden groot en heffen elkaar bijna op. Een kleine fout op één ervan blijft dan als grote fout over. Bij de orthonormale basis blijft de fout \(0.0058\), hoe klein \(\eta\) ook is. De tabel toont het in conditiegetallen. Voor kleine \(\eta\) is \(\theta\approx\sqrt2\,\eta\), \(\kappa(A)\approx\sqrt2/\eta\) en \(\kappa(G)\approx2/\eta^2=\kappa(A)^2\). Wie via de grammatrix rekent, kwadrateert de conditie.</p></div>`);
 
     add(root, B('voorbeeld', ': conditie van A en G bij η = 0.1', tex`<p><b>Gegeven.</b> (2.6) met \(\eta=0.1\).</p>
 <h4>1. Grammatrix</h4>
