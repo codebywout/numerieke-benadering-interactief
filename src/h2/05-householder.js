@@ -2,27 +2,39 @@
    Hoofdstuk 2 · stap 5: QR met Householder-transformaties (§2.3.4)
    ===================================================================== */
 lessons.push({
-  id: 'h2-householder', title: 'QR met Householder-spiegelingen',
-  lead: 'Een spiegeling maakt in één klap alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper dan Givens, en de standaardmethode voor volle matrices.',
+  id: 'h2-householder', title: 'QR met Householder-transformaties',
+  lead: 'Kan het met minder stappen dan Givens? Ja. Een spiegeling maakt in één keer alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper, en even stabiel. Daarom is Householder de standaard voor volle matrices.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>Naast rotaties is er een tweede soort orthogonale transformatie: de <b>spiegeling</b>. (In \(\mathbb R^n\) is elke orthogonale transformatie een samenstelling van rotaties en spiegelingen.) Ook een spiegeling kan nullen maken, en zelfs meerdere tegelijk.</p></div>`);
-    add(root, B('voorbeeld', ': Voorbeeld 2.8, spiegelen in plaats van draaien', tex`<p>Ook</p>
-$$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
-<p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\), net als de rotatie uit Voorbeeld 2.6. \(F\) heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\) en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ \ {-1}]^T\). \(v_1\) is de spiegelas; \(v_2\) is de richting waarin gespiegeld wordt.</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p>
+<p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden, op de positieve of de negatieve as. Je kiest het beeld dat het verst van de kolom ligt. Zo vermijd je een gevaarlijke aftrekking.</p>
 
-    add(root, tex`<div class="prose"><h2>De reflector</h2>
-<p>De orthogonale projector op het complement van \(\langle v\rangle\) is (2.14): \(P_{\langle v\rangle^\perp}=I-\dfrac{vv^*}{v^*v}\). In \(\mathbb R^3\) is dat de projectie op het vlak met normaal \(v\). Spiegelen is twee keer zo ver gaan: \(x\mapsto x+2(P_{\langle v\rangle^\perp}x-x)\), dus</p>
+<h2>Spiegelen in plaats van draaien</h2>
+<p>Haal opnieuw inspiratie uit afbeeldingen in het vlak, zoals bij Givens. Naast een rotatie is er nog een tweede soort orthogonale transformatie, een <b>spiegeling</b>. Men kan bewijzen dat in \(\mathbb{R}^n\) elke orthogonale transformatie een opeenvolging is van rotaties en spiegelingen. Ook met een spiegeling kan je een nul maken. Kom terug op Voorbeeld 2.6.</p>
+<p><b>Voorbeeld 2.8.</b> Ook de orthogonale matrix</p>
+$$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
+<p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p>
+
+<h2>De reflector</h2>
+<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\) en de projector op het orthogonaal complement van \(\langle v\rangle\). In een reële driedimensionale ruimte is dat complement het vlak met normaal \(v\). Volgens (2.14) is die projector</p>
+$$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
+<p>De <b>reflector</b> of spiegeling \(R_{\langle v\rangle^\perp}\) ten opzichte van dat complement, in de richting van \(v\), beeldt \(x\) af op \(x+2(P_{\langle v\rangle^\perp}x-x)\). Je gaat van \(x\) naar het vlak, en dan nog eens even ver verder. Dus</p>
 $$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
-<p>Deze matrix is Hermitisch en unitair: \(R^*R=R^2=I\) (twee keer spiegelen brengt je terug).</p>
-<h3>Een kolom naar \(e_1\) spiegelen</h3>
-<p>Zoek een reflector die de laatste \(m-1\) componenten van \(x\in\mathbb C^m\) nul maakt. Normen blijven bewaard, dus</p>
-$$R_{\langle v\rangle^\perp}x=\pm\|x\|_2e_1. \tag{2.37}$$
-<p>De spiegelrichting is \(x-R_{\langle v\rangle^\perp}x\):</p>
-$$v=x\mp\|x\|_2e_1. \tag{2.38}$$
-<p>Beide tekens werken. Kies het teken dat \(\|v\|_2\) zo groot mogelijk maakt: dan is de eerste component \(x_1+\mathrm{sign}(x_1)\|x\|_2\) een <em>som</em> van twee getallen met hetzelfde teken, en vermijd je een gevaarlijke aftrekking. Met \(\mathrm{sign}(x)=1\) voor \(x\ge0\) en \(-1\) voor \(x\lt0\) geeft dat de <b>Householder-transformatie</b></p>
-$$F_m=I_m-2\frac{vv^*}{v^*v},\qquad v=x+\mathrm{sign}(x_1)\,\|x\|_2\,e_1. \tag{2.39}$$
-<p>Dan is \(F_mx=-\mathrm{sign}(x_1)\|x\|_2e_1\), en \(F_m=F_m^*=F_m^{-1}\).</p></div>`);
+<p>Figuur 2.3 van de cursus tekent dat. Je gaat gemakkelijk na dat \(R_{\langle v\rangle^\perp}\) unitair is. Ze is Hermitisch, want \((vv^*)^*=vv^*\). En haar kwadraat is</p>
+$$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I.$$
+<p>Twee keer spiegelen brengt je dus terug, en \(R^*R=R^2=I\).</p>
+
+<h2>Een reflector die nullen maakt</h2>
+<p>Bouw nu een reflector die nullen maakt in een vector, en later in een matrix. Anders dan bij Givens-rotaties kan je meerdere nullen tegelijk maken. Zoek voor een gegeven \(x\in\mathbb{C}^m\) een reflector die de laatste \(m-1\) componenten van \(x\) nul maakt.</p>
+$$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
+<p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\) de eerste eenheidsvector. Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De richting \(v\) van de spiegeling is die van \(x-R_{\langle v\rangle^\perp}x\). Dat geeft</p>
+$$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
+<p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p>
+<p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
+$$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
+<p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p>
+<p>Waarom dat teken? In de eerste component van \(v\) tel je \(x_1\) en \(\operatorname{sign}(x_1)\|x\|_2\) op. Die hebben hetzelfde teken, dus je telt twee getallen van hetzelfde teken op. Met het andere teken zou je ze aftrekken. Ligt \(x\) bijna langs \(e_1\), dan is \(|x_1|\approx\|x\|_2\) en zou je bijna alle beduidende cijfers verliezen.</p>
+<p>Een klein voorbeeld. Neem \(x=[3\ 4]^T\), met \(\|x\|_2=5\). Volgens (2.39) is \(v=x+5e_1=[8\ 4]^T\), met \(v^Tv=80\) en \(v^Tx=40\). Dus \(Fx=x-2\tfrac{40}{80}v=x-v=[-5\ 0]^T\). De andere keuze geeft \(v=[-2\ 4]^T\), met \(v^Tv=20\). Die vector is kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed. De demo toont wat er gebeurt als \(x\) bijna langs \(e_1\) ligt.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Demo, waarom het teken in (2.39) ertoe doet</h2>
 <p><b>De vraag.</b> Neem \(x=[1\ \ \delta]^T\) met kleine \(\delta\). Een spiegeling moet de tweede component nul maken. Bereken \(Fx\) in dubbele precisie met de keuze uit (2.39), \(v=x+\|x\|_2e_1\), en met het andere teken, \(v=x-\|x\|_2e_1\). Vanaf welke \(\delta\) doet de spiegeling met het verkeerde teken helemaal niets meer, zodat de "nul" even groot blijft als \(\delta\) zelf?</p>
@@ -55,28 +67,25 @@ $$F_m=I_m-2\frac{vv^*}{v^*v},\qquad v=x+\mathrm{sign}(x_1)\,\|x\|_2\,e_1. \tag{2
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(\delta\approx10^{-8}\) werkt de verkeerde keuze niet meer. Met dat teken is \(v_1=1-\sqrt{1+\delta^2}\approx-\delta^2/2\). Je trekt twee bijna gelijke getallen af, een gevaarlijke aftrekking. Al voor grotere \(\delta\) verlies je zo cijfers, want de fractie die blijft staan groeit zodra \(\delta\) kleiner wordt dan \(10^{-2}\). Onder \(\delta\approx10^{-8}\) is \(\delta^2\) kleiner dan de machineprecisie, en wordt \(v_1\) exact nul. Met de keuze uit (2.39) is \(v_1=1+\sqrt{1+\delta^2}\approx2\), een som van twee positieve getallen. Daar gaat niets verloren, en de tweede component wordt nul op machineprecisie na.</p></div>`);
 
-    add(root, B('voorbeeld', ': Householder in ℝ², de tekenkeuze', tex`<p><b>Gegeven.</b> \(x=[3\ 4]^T\), \(\|x\|_2=5\).</p>
-<h4>1. Keuze volgens (2.39)</h4>
-<p>\(v=x+\mathrm{sign}(3)\cdot5\,e_1=[8\ 4]^T\), \(v^Tv=80\), \(v^Tx=40\). Dus</p>
-$$Fx=x-2\frac{v^Tx}{v^Tv}v=x-v=[-5\ \ 0]^T .$$
-<h4>2. De andere keuze</h4>
-<p>\(v=x-5e_1=[-2\ 4]^T\) met \(v^Tv=20\): kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed, maar voor \(x\) bijna evenwijdig met \(e_1\) verlies je zo cijfers.</p>
-<p><b>Besluit.</b> De tekenregel maximaliseert \(\|v\|_2\) en vermijdt gevaarlijke aftrekking.</p>`));
-    add(root, B('voorbeeld', ': Householder op [1 2 2]ᵀ', tex`<p><b>Gegeven.</b> \(x=[1\ 2\ 2]^T\), \(\|x\|_2=3\).</p>
-<h4>Uitwerking</h4>
-<p>\(v=x+3e_1=[4\ 2\ 2]^T\), \(v^Tv=24\), dus voor elke \(q\):</p>
-$$Fq=q-\frac{v^Tq}{12}\,v .$$
-<p>Op \(x\) zelf: \(v^Tx=12\), dus \(Fx=x-v=[-3\ 0\ 0]^T\).</p>
-<p><b>Besluit.</b> Twee nullen in één stap, lengte 3 bewaard. \(F\) zelf hoef je niet als volle matrix te vormen.</p>`));
 
     add(root, tex`<div class="prose"><h2>Van spiegeling naar QR</h2>
-<p>Maak kolom per kolom de nullen onder de diagonaal, met transformaties die de vorige rijen met rust laten:</p>
-$$Q_{1,m}^*=F_m,\qquad Q_{k,m}^*=\begin{bmatrix}I_{k-1}&0\\0&F_{m-k+1}\end{bmatrix}.$$
-<p>Hier bouw je \(F_{m-k+1}\) uit de onderste \(m-k+1\) elementen van kolom \(k\) van de huidige matrix. Voor een \(4\times3\)-matrix:</p>
-$$\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}\xrightarrow{Q_{1,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}$$
-$$\xrightarrow{Q_{2,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\xrightarrow{Q_{3,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}$$
-$$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\quad\Longrightarrow\quad A=(Q_{1,4}Q_{2,4}Q_{3,4})R=QR.$$
-<p>Drie spiegelingen in plaats van zes rotaties.</p></div>`);
+<p>Gebruik nu de reflectoren in een algoritme voor de QR-factorisatie. Vertrek van \(A\) en maak kolom per kolom nullen onder de diagonaal. Je past daarvoor links de transformaties \(Q_{1,m}^*,\ldots,Q_{n,m}^*\) toe, met \(Q_{1,m}^*=F_m\) en</p>
+$$Q_{2,m}^*=\begin{bmatrix}1&0^T\\0&F_{m-1}\end{bmatrix},\qquad Q_{3,m}^*=\begin{bmatrix}I_2&0\\0&F_{m-2}\end{bmatrix},$$
+<p>enzovoort tot</p>
+$$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
+<p>De matrix \(F_{m-j+1}\) werkt op kolom \(j\), vanaf rij \(j\). De eenheidsmatrix links boven laat de eerste \(j-1\) rijen ongemoeid. Zo blijven de nullen in de vorige kolommen staan. Voor een \(4\times3\)-matrix gaat dat zo.</p>
+$$\begin{aligned}A=\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}&\xrightarrow{Q_{1,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{Q_{2,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\xrightarrow{Q_{3,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}\end{aligned}$$
+<p>Samengevat</p>
+$$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
+
+<h2>Voorbeeld 2.9</h2>
+<p>Vertrek van de matrix (2.33). In de eerste stap is</p>
+$$x=a_1,\qquad v=x+\operatorname{sign}(x_1)\|x\|_2e_1=x+\sqrt{15}\begin{bmatrix}1\\0\\0\\0\end{bmatrix}=\begin{bmatrix}4.8730\\1.0000\\2.0000\\-3.0000\end{bmatrix},$$
+<p>zodat</p>
+$$Q_{1,4}^*a_1=\begin{bmatrix}-3.8730\\0\\0\\0\end{bmatrix}=-\operatorname{sign}(x_1)\|x\|_2e_1.$$
+<p>Het effect op de hele matrix is</p>
+$$\begin{aligned}Q_{1,4}^*A&\to\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&-2.0067&4.1724\\0&4.9865&-0.6552\\0&1.0202&4.4827\end{bmatrix}\\[4pt]&\xrightarrow{Q_{2,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&2.9885\\0&0&5.2282\end{bmatrix}\\[4pt]&\xrightarrow{Q_{3,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&-6.0220\\0&0&0\end{bmatrix}.\end{aligned}$$
+<p>Vergelijk met (2.34) bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Demo, Voorbeeld 2.9 stap voor stap</h2>
 <p><b>De vraag.</b> Householder maakt dezelfde matrix (2.33) bovendriehoeks als Givens in Voorbeeld 2.7. Hoeveel stappen heb je nu nodig, en welk deel van de matrix verandert bij elke stap?</p>
@@ -101,46 +110,28 @@ $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\quad\Longrightarrow\quad A=(Q_{1,4}Q_{2,4}Q_{3,
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Householder heeft drie stappen nodig in plaats van zes. Elke spiegeling maakt alle nullen van een kolom tegelijk, en raakt de rijen erboven niet aan. Rij 1 en rij 3 van \(R\) hebben een ander teken dan bij Givens. Dat volgt uit de tekenkeuze in (2.39), die \(r_{jj}=-\mathrm{sign}(x_1)\|x\|_2\) geeft. De QR-factorisatie is maar uniek op tekens na. Draai je het teken van een rij van \(R\) om, en ook van de overeenkomstige kolom van \(Q\), dan blijft \(QR\) gelijk.</p></div>`);
 
-    add(root, tex`<div class="prose"><h2>Efficiënt rekenen: nooit \(F\) vormen</h2>
-<p>Het product met een vector vraagt enkel \(v\):</p>
-$$F_mq=q-2\frac{v^*q}{v^*v}\,v. \tag{2.40}$$
-<p>Dat kost \(O(m)\) in plaats van \(O(m^2)\). Ook \(Q\) hoef je niet te vormen: \(Qw=Q_{1,m}\cdots Q_{n,m}w\) reken je van rechts naar links uit met (2.40). Wil je \(Q\) toch expliciet, reken dan \(Qe_i\) uit voor \(i=1,\dots,m\).</p></div>`);
+
+    add(root, tex`<div class="prose"><h2>Efficiënt rekenen, zonder \(F\) te vormen</h2>
+<p>Voor een efficiënte implementatie is het belangrijk dat je het product van \(F_m\) met een vector \(q\) zo kan uitrekenen.</p>
+$$F_mq=q-2\frac{(v^*q)}{v^*v}\,v \tag{2.40}$$
+<p>Je hebt enkel \(v\) nodig. Je moet \(F_m\) niet expliciet vormen. Dat kost \(O(m)\) bewerkingen in plaats van \(O(m^2)\). Dat is niet alleen belangrijk om \(R\) te berekenen, maar ook voor \(Q\). Heb je enkel producten met \(Q\) nodig, dan bereken je \(Qw\) voor \(w\in\mathbb{C}^m\) als</p>
+$$\begin{aligned}Qw&=Q_{1,m}\cdots Q_{n-1,m}Q_{n,m}w\\&=Q_{1,m}\cdots\begin{bmatrix}I_{n-2}&\\&F_{m-n+2}\end{bmatrix}\begin{bmatrix}I_{n-1}&\\&F_{m-n+1}\end{bmatrix}w,\end{aligned}$$
+<p>en gebruik je telkens (2.40). Wil je \(Q\) expliciet, dan bereken je bijvoorbeeld \(Qw\) voor \(w\in\{e_1,\ldots,e_m\}\), met \(e_j\) de \(j\)-de eenheidsvector. Noteer \(A_{i:j,k}\) voor de vector met het \(i\)-de tot het \(j\)-de element van kolom \(k\) van \(A\), en \(w_{i:j}\) voor het \(i\)-de tot het \(j\)-de element van \(w\). Zo kom je tot Algoritme 4. In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\) en (2.40) eenvoudiger wordt.</p></div>`);
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
     alg.highlight([4, 8]); root.appendChild(alg);
-    add(root, tex`<div class="prose"><h3>Kosten</h3>
-<p>Enkel \(R\) (regels 1–10): \(\sim2mn^2-\tfrac23n^3\). Met \(Q\):</p>
-$$\sim4m^2n-\tfrac23n^3. \tag{2.41}$$
-<p>Vergelijk met (2.35): veel nullen tegelijk maken is fors goedkoper dan Givens. Daarom is Householder de standaard voor volle matrices zonder structuur. (Bij \(w=e_1\) hoeft de lus 13–15 zelfs enkel voor \(k=1\); dat is in (2.41) nog niet benut.)</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>methode</th><th>enkel \(R\) of \(\hat Q\)</th><th>met volle \(Q\)</th><th>orthogonaliteit</th></tr></thead><tbody>
-<tr><td>Gram-Schmidt (CGS/MGS)</td><td>\(2mn^2\)</td><td>n.v.t.</td><td>gaat verloren</td></tr>
-<tr><td>Givens</td><td>\(3mn^2-n^3\)</td><td>\(6m^2n-n^3\)</td><td>machineprecisie</td></tr>
-<tr><td>Householder</td><td>\(2mn^2-\tfrac23n^3\)</td><td>\(4m^2n-\tfrac23n^3\)</td><td>machineprecisie</td></tr></tbody></table></div></div>`);
-    add(root, B('opmerking', ': Opmerking 2.2, rijen of kolommen', tex`<p>Givens en Householder vermenigvuldigen \(A\) <b>links</b> met unitaire matrices: bewerkingen op rijen. Je bouwt \(Q^*\) op zodat \(Q^*A=R\).</p>
-<p>Gram-Schmidt werkt op <b>kolommen</b>, wat neerkomt op rechts vermenigvuldigen. Impliciet bouw je \(\hat R\) zodat \(A\hat R^{-1}=\hat Q\). Dat verklaart de problemen als \(A\) numeriek niet van volle kolomrang is: \(\hat R^{-1}\) is dan slecht geconditioneerd.</p>`));
-    ui.quiz(root, { q: 'Je wil de QR-factorisatie van een volle 1000 × 50-matrix, en je hebt enkel R nodig. Welke methode kies je?',
-      opts: ['Givens, want die maakt elke nul afzonderlijk', 'Householder: stabiel en het goedkoopst voor een volle matrix', 'Klassiek Gram-Schmidt, want die is lineair in m'], correct: 1,
-      why: 'Householder kost ∼2mn² − ⅔n³ en is stabiel. Givens kost ∼3mn² − n³. CGS kost ∼2mn², maar verliest orthogonaliteit; dat is pas een goede keuze met herorthogonalisatie, of als de kolommen één voor één binnenkomen.' });
+    add(root, tex`<div class="prose"><h2>Kosten</h2>
+<p>Om enkel \(R\) te berekenen, regels 1 tot 10, heb je \(2mn^2-\tfrac23n^3\) elementaire bewerkingen nodig. Om zowel \(R\) als \(Q\) te berekenen, zijn het er</p>
+$$4m^2n-\tfrac23n^3. \tag{2.41}$$
+<p>Vergelijk met (2.35). Meerdere nullen tegelijk maken in een kolom bespaart veel rekenwerk tegenover Algoritme 3. Onder meer daarom kies je bij volle matrices zonder speciale structuur voor Algoritme 4. In (2.41) is zelfs nog geen rekening gehouden met de structuur van \(w\) in regel 12. Voor \(w=e_1\) moet de lus van regels 13 tot 15 bijvoorbeeld enkel voor \(k=1\) uitgevoerd worden.</p></div>`);
+    add(root, tex`<div class="scroll-x"><table class="data" aria-label="vergelijking van de QR-algoritmes" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">methode</th><th scope="col">enkel \(R\) of \(\hat Q\)</th><th scope="col">met volle \(Q\)</th><th scope="col" style="text-align:left">orthogonaliteit van \(Q\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">Gram-Schmidt</td><td>\(2mn^2\)</td><td>niet zinvol</td><td style="text-align:left;font-family:inherit">gaat verloren</td></tr>
+<tr><td style="text-align:left;font-family:inherit">Givens</td><td>\(3mn^2-n^3\)</td><td>\(6m^2n-n^3\)</td><td style="text-align:left;font-family:inherit">op machineprecisie</td></tr>
+<tr><td style="text-align:left;font-family:inherit">Householder</td><td>\(2mn^2-\tfrac23n^3\)</td><td>\(4m^2n-\tfrac23n^3\)</td><td style="text-align:left;font-family:inherit">op machineprecisie</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><h2>Rijen of kolommen</h2>
+<p><b>Opmerking 2.2.</b> De algoritmes met unitaire transformaties, Algoritme 3 en 4, vertrekken van \(A\) en maken er geleidelijk een driehoeksmatrix \(R\) van door links te vermenigvuldigen. Dat zijn bewerkingen op rijen. Je bouwt \(Q^*\) op zodat \(Q^*A=R\).</p>
+<p>De algoritmes van Gram-Schmidt, Algoritme 1 en 2, maken van \(A\) geleidelijk de matrix \(\hat Q\) door bewerkingen op kolommen. Dat is rechts vermenigvuldigen met een matrix. Je bouwt dus impliciet \(\hat R\) op zodat \(A\hat R^{-1}=\hat Q\). Dat verklaart ook de numerieke problemen als \(A\) numeriek geen volle kolomrang heeft. Dan heeft \(\hat R\) zeer kleine diagonaalelementen, en vermenigvuldigen met \(\hat R^{-1}\) vergroot de fouten.</p></div>`);
+    ui.quiz(root, { q: 'Je wil de QR-factorisatie van een volle 1000 × 50-matrix, en je hebt enkel \\(R\\) nodig. Welke methode kies je?',
+      opts: ['Klassiek Gram-Schmidt, want dat is het goedkoopst.', 'Householder, stabiel en goedkoper dan Givens.', 'Givens, want die maakt de meeste nullen per stap.'], correct: 1,
+      why: 'Householder kost \\(2mn^2-\\tfrac23n^3\\) en is stabiel. Givens kost \\(3mn^2-n^3\\), want het maakt één nul per rotatie. Gram-Schmidt is niet stabiel.' });
   },
-  kern: [
-    tex`Reflector \(I-2vv^*/v^*v\) (2.36): Hermitisch, unitair, zijn eigen inverse. Spiegelt in de richting \(v\) ten opzichte van \(\langle v\rangle^\perp\).`,
-    tex`Householder (2.39): \(v=x+\mathrm{sign}(x_1)\|x\|_2e_1\) geeft \(F_mx=-\mathrm{sign}(x_1)\|x\|_2e_1\). Het teken maximaliseert \(\|v\|_2\) en vermijdt een gevaarlijke aftrekking.`,
-    tex`QR: per kolom \(j\) één spiegeling \(\mathrm{diag}(I_{j-1},F_{m-j+1})\). Vorm \(F\) nooit: \(Fq=q-2\frac{v^*q}{v^*v}v\) (2.40).`,
-    tex`Kost \(\sim2mn^2-\tfrac23n^3\) voor \(R\), \(\sim4m^2n-\tfrac23n^3\) met \(Q\) (2.41): goedkoper dan Givens; standaard voor volle matrices.`,
-    tex`Givens/Householder: links vermenigvuldigen (rijen), \(Q^*A=R\). Gram-Schmidt: rechts (kolommen), \(A\hat R^{-1}=\hat Q\) (Opmerking 2.2).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bepaal de Householder-vector voor \(x=[-2\ 1\ 2]^T\) volgens (2.39), en bereken \(Fx\).</p>`,
-      a: tex`<p>\(\|x\|_2=3\), \(\mathrm{sign}(-2)=-1\), dus \(v=x-3e_1=[-5\ 1\ 2]^T\), \(v^Tv=30\), \(v^Tx=10+1+4=15\).</p>
-<p>\(Fx=x-2\cdot\tfrac{15}{30}v=x-v\) \(=[3\ 0\ 0]^T=-\mathrm{sign}(x_1)\|x\|_2e_1\). ✓</p>` },
-    { t: 'begrip', q: tex`<p>Toon aan dat \(F=I-2\dfrac{vv^*}{v^*v}\) Hermitisch en unitair is, en dat \(Fv=-v\) en \(Fw=w\) als \(w\perp v\).</p>`,
-      a: tex`<p>\((vv^*)^*=vv^*\), dus \(F^*=F\). \(F^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I\), dus \(F^*F=I\).</p>
-<p>\(Fv=v-2v=-v\); voor \(w\perp v\) is \(v^*w=0\), dus \(Fw=w\). Eigenwaarden: \(-1\) (één keer) en \(1\) (\(m-1\) keer).</p>` },
-    { t: 'reken', q: tex`<p>Bereken met Householder de QR-factorisatie van \(A=\begin{bmatrix}3&1\\4&2\end{bmatrix}\). Vergelijk met de Givens-uitkomst \(R=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}\).</p>`,
-      a: tex`<p>\(v=[8\ 4]^T\), \(v^Tv=80\). Kolom 1: \(Fa_1=[-5\ 0]^T\). Kolom 2: \(v^Ta_2=16\), \(Fa_2=a_2-\tfrac{32}{80}v\) \(=[1-3.2\ \ 2-1.6]^T=[-\tfrac{11}5\ \ \tfrac25]^T\).</p>
-<p>\(R=\begin{bmatrix}-5&-11/5\\0&2/5\end{bmatrix}\), \(Q=F=\tfrac15\begin{bmatrix}-3&-4\\-4&3\end{bmatrix}\). De eerste rij van \(R\) en de eerste kolom van \(Q\) hebben een ander teken dan bij Givens; het product is hetzelfde.</p>` },
-    { t: 'examen', q: tex`<p>Vergelijk Gram-Schmidt, Givens en Householder voor de QR-factorisatie: kost, stabiliteit en typisch gebruik. Wanneer kies je welke?</p>`,
-      a: tex`<p><b>Gram-Schmidt</b>: \(\sim2mn^2\), levert \(\hat Q\) rechtstreeks, maar verliest orthogonaliteit (CGS sterk, MGS minder); met herorthogonalisatie bruikbaar. Kies het als \(m\gg n\), als de kolommen één voor één komen (Arnoldi), of als je enkel \(\hat Q\) wil.</p>
-<p><b>Givens</b>: \(\sim3mn^2-n^3\) voor \(R\), stabiel. Kies het als er weinig nullen te maken zijn (Hessenberg, bijna-driehoekige of ijle matrices), of om een QR bij te werken na een kleine wijziging.</p>
-<p><b>Householder</b>: \(\sim2mn^2-\tfrac23n^3\) voor \(R\), stabiel. Standaard voor volle matrices.</p>` },
-  ],
 });

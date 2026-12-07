@@ -3,49 +3,69 @@
    ===================================================================== */
 lessons.push({
   id: 'h2-basissen', title: 'Orthogonale en scheve basissen',
-  lead: 'Met loodrechte basisvectoren is rekenen eenvoudig en stabiel. Bijna evenwijdige basisvectoren maken een kleine fout groot.',
+  lead: 'Waarom werk je liefst met loodrechte basisvectoren? Omdat inwendige producten, coëfficiënten en normen dan eenvoudig worden, en omdat kleine fouten niet uitvergroot worden. Een scheve basis kan een fout van 1% opblazen tot een veelvoud.',
   build(root) {
-    add(root, B('intuitie', ': waar gaat dit hoofdstuk over?', tex`<p>Een vector is een lijst getallen, te tekenen als een pijl. Je kiest enkele toegestane richtingen en zoekt de combinatie daarvan die het dichtst bij je vector ligt. <b>Loodrechte</b> richtingen maken dat rekenwerk eenvoudig en stabiel; <b>scheve</b> richtingen maken het ziek: een kleine meetfout wordt een groot antwoord. De QR-factorisatie is het recept dat van scheve richtingen loodrechte maakt.</p>`));
-    add(root, tex`<div class="prose">
-<p>We werken in \(\mathbb{C}^m\) met het inwendig product en de bijbehorende 2-norm</p>
-$$(x,y)=x^*y=\sum_{i=1}^m\overline{x}_iy_i,\qquad\|x\|_2=\sqrt{x^*x}=\sqrt{\textstyle\sum_i|x_i|^2},$$
-<p>met \(x^*\) de complex toegevoegde getransponeerde (appendix A). Alles geldt ook in \(\mathbb{R}^m\); de algoritmen geven reële uitvoer bij reële invoer, en de tekeningen zijn reëel.</p>
-<h2>Basis en grammatrix</h2>
-<p>Vectoren \(a_1,\dots,a_n\) (\(n\le m\)) vormen een basis van de deelruimte \(\mathcal D\) als ze lineair onafhankelijk zijn en</p>
-$$\langle a_1,\dots,a_n\rangle:=\Big\{\sum_{i=1}^nc_ia_i:c_i\in\mathbb{C}\Big\}=\mathcal D. \tag{2.1}$$
-<p>Met \(A=[a_1\ \cdots\ a_n]\) is dat \(R(A)=\mathcal D\) (het bereik of de kolomruimte). De basis heet <b>orthogonaal</b> (of <b>orthonormaal</b>) als de \(a_i\) onderling loodrecht staan (en lengte 1 hebben), anders <b>scheef</b> (Definitie 2.1.1).</p>
-<p>Schrijf twee vectoren van \(\mathcal D\) in de basis:</p>
-$$v=Ac=\sum_ic_ia_i,\qquad w=Ad=\sum_id_ia_i. \tag{2.2}$$
-<p>Dan is \(v^*w=c^*Gd\), met de <b>grammatrix</b></p>
-$$G=\begin{bmatrix}a_1^*a_1&\cdots&a_1^*a_n\\\vdots&\ddots&\vdots\\a_n^*a_1&\cdots&a_n^*a_n\end{bmatrix}=A^*A. \tag{2.3}$$</div>`);
-    add(root, tex`<div class="prose"><h2>Drie voordelen van een orthogonale basis</h2>
-<p><b>1. Inproduct en norm op de coëfficiënten.</b> Bij een orthogonale basis is \(G\) diagonaal, bij een orthonormale basis \(G=I_n\). Dan is \(v^*w=c^*d\) en</p>
-$$\|v\|_2=\|c\|_2. \tag{2.4}$$
-<p><b>2. Coëfficiënten zonder stelsel.</b> Vermenigvuldig \(v=\sum_ic_ia_i\) links met \(a_j^*\), voor \(j=1,\dots,n\):</p>
-$$Gc=A^*v. \tag{2.5}$$
-<p>In het algemeen moet je dus een stelsel oplossen (later: het normaalstelsel). Bij een orthogonale basis valt het uiteen in losse vergelijkingen:</p>
-$$c_j=\frac{a_j^*v}{a_j^*a_j}=\frac{a_j^*v}{\|a_j\|_2^2},$$
-<p>en bij een orthonormale basis gewoon \(c_j=a_j^*v\).</p>
-<p><b>3. Numerieke stabiliteit.</b> \(v=Ac\) uitrekenen uit gegeven \(c\) is een matrix-vectorproduct met relatief conditiegetal begrensd door \(\kappa(A)=\|A\|_2\|A^+\|_2\) (appendix B). De omgekeerde vraag, \(c\) uit \(v\), is slecht geconditioneerd als \(\kappa(G)\) groot is. Bij een orthonormale basis is \(\kappa(A)=\kappa(G)=1\).</p></div>`);
-    add(root, B('voorbeeld', ': scheve basis, alle stappen', tex`<p><b>Gegeven.</b> \(a_1=[1\ \ 0]^T\), \(a_2=[1\ \ 1]^T\), \(v=[3\ \ 1]^T\).</p>
-<h4>1. Grammatrix</h4>
-<p>\(a_1^Ta_2=1\ne0\): scheef. \(G=A^TA=\begin{bmatrix}1&1\\1&2\end{bmatrix}\).</p>
-<h4>2. Stelsel (2.5)</h4>
-<p>\(A^Tv=[3\ \ 4]^T\), dus \(c_1+c_2=3\) en \(c_1+2c_2=4\): \(c_2=1\), \(c_1=2\). Controle: \(2a_1+a_2=[3\ \ 1]^T\).</p>
-<h4>3. De valkuil</h4>
-<p>De formule \(c_j=a_j^Tv/\|a_j\|^2\) gaf hier \(3\) en \(2\): fout.</p>
-<p><b>Besluit.</b> Die deling geldt enkel bij een orthogonale basis.</p>`));
-    add(root, B('voorbeeld', ': dezelfde vector met een orthonormale basis', tex`<p><b>Gegeven.</b> \(v=[3\ \ 1]^T\), \(q_1=[1\ \ 0]^T\), en het stuk van \([1\ \ 1]^T\) loodrecht op \(q_1\).</p>
-<h4>Uitwerking</h4>
-<p>\([1\ \ 1]^T-(q_1^T[1\ \ 1]^T)\,q_1=[0\ \ 1]^T\), met lengte 1, dus \(q_2=[0\ \ 1]^T\). Nu is \(G=I\), \(q_1^Tv=3\), \(q_2^Tv=1\): \(v=3q_1+q_2\). Controle met (2.4): \(3^2+1^2=10=\|v\|_2^2\).</p>
-<p><b>Besluit.</b> De vector is dezelfde; enkel de coëfficiënten hangen van de basis af.</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Een vector is een lijst getallen, die je kan tekenen als een pijl. Een deelruimte beschrijf je met een paar basisvectoren. Elke vector van die deelruimte is dan een combinatie van de basisvectoren, met coëfficiënten.</p>
+<p>Staan de basisvectoren loodrecht op elkaar, dan is alles eenvoudig. Je vindt elke coëfficiënt apart met één inwendig product. Wijzen twee basisvectoren bijna dezelfde kant op, dan wordt het gevaarlijk. De coëfficiënten worden groot en heffen elkaar bijna op. Een kleine fout op één ervan geeft dan een grote fout op het resultaat. Dit hoofdstuk leert hoe je van een scheve basis een loodrechte maakt, en hoe je daarmee de beste benadering van een vector berekent.</p>
 
-    add(root, tex`<div class="prose"><h2>Voorbeeld 2.1: bijna evenwijdige basisvectoren</h2>
-<p>Neem de deelruimte \(\mathcal D=\{v\in\mathbb{R}^3:v_2=v_3\}\) met basis</p>
-$$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad a_2=\begin{bmatrix}1\\\eta\\\eta\end{bmatrix},\qquad\eta\gt0. \tag{2.6}$$
-<p>Voor kleine \(\eta\) wijzen beide bijna dezelfde kant op. De vector \(v=[1\ \ 1\ \ 1]^T\) wordt</p>
-$$v=\underbrace{\Big(1-\frac1\eta\Big)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_2. \tag{2.7}$$
-<p>Voor \(\eta=10^{-4}\): \(c_1=-9999\), \(c_2=10000\). Twee grote getallen van tegengesteld teken die elkaar bijna opheffen: een <b>gevaarlijke aftrekking</b> (catastrophic cancellation). Een relatieve fout van 1% op \(c_1\) geeft een relatieve fout van \(99.99/\sqrt3\approx58\) op \(v\). Met de orthonormale basis \(q_1=[1\ 0\ 0]^T\), \(q_2=[0\ \ \tfrac1{\sqrt2}\ \ \tfrac1{\sqrt2}]^T\) is \(v=q_1+\sqrt2\,q_2\), en geeft 1% fout op de eerste coëfficiënt slechts \(0.01/\sqrt3\) relatieve fout op \(v\).</p></div>`);
+<h2>Waarover gaat dit hoofdstuk?</h2>
+<p>Dit hoofdstuk gaat over het benaderen van vectoren in deelruimten van \(\mathbb{C}^m\), de \(m\)-dimensionale vectorruimte over de complexe getallen. Deze les toont het belang van orthogonale basissen. De volgende les gaat over projectoren. Dat begrip staat centraal in de hele methode. Daarna komen algoritmes die een basis van een deelruimte vervangen door een orthonormale basis. De laatste les zoekt de beste benadering van een vector in een deelruimte.</p>
+<p>In \(\mathbb{C}^m\) definieer je het inwendig product</p>
+$$(x,y)=x^*y=\sum_{i=1}^{m}\overline{x}_iy_i,\qquad x,y\in\mathbb{C}^m.$$
+<p>Hier is \(x^*\) de complex toegevoegde getransponeerde van \(x\). De bijbehorende norm is de 2-norm,</p>
+$$\|x\|_2=\sqrt{(x,x)}=\sqrt{x^*x}=\sqrt{\sum_{i=1}^{m}|x_i|^2},\qquad x\in\mathbb{C}^m,$$
+<p>waarbij \(|\cdot|\) de modulus is. Appendix A geeft een overzicht van termen, definities en eigenschappen van complexe vectoren en matrices.</p>
+<p>Alles in dit hoofdstuk geldt ook in de Euclidische ruimte \(\mathbb{R}^m\). Een Euclidische ruimte is een eindigdimensionale vectorruimte over de reële getallen. De factorisaties en algoritmes zijn zo opgebouwd dat reële invoer reële uitvoer geeft, met enkel bewerkingen op reële getallen. In de tekeningen en de meetkundige uitleg werken we daarom altijd met reële matrices.</p>
+
+<h2>Basis en grammatrix</h2>
+<p>Neem een deelruimte \(\mathcal D\subseteq\mathbb{C}^m\). Vectoren \(a_1,\ldots,a_n\) met \(n\le m\) vormen een <b>basis</b> van \(\mathcal D\) als ze lineair onafhankelijk zijn en</p>
+$$\langle a_1,\ldots,a_n\rangle:=\Bigl\{\sum_{i=1}^{n}c_ia_i\;\Big|\;c_i\in\mathbb{C},\ i=1,\ldots,n\Bigr\}=\mathcal D. \tag{2.1}$$
+<p>Je noemt \(n\) de dimensie van \(\mathcal D\). Zet de basisvectoren in een matrix \(A=[a_1\ \cdots\ a_n]\in\mathbb{C}^{m\times n}\). Dan zegt (2.1) hetzelfde als \(R(A)=\mathcal D\). Hier is \(R(\cdot)\) het bereik of de kolomruimte.</p></div>`);
+    add(root, B('definitie', ' 2.1.1: orthogonale en orthonormale basis', tex`<p>Een basis heet <b>orthogonaal</b>, respectievelijk <b>orthonormaal</b>, als de basisvectoren \(a_1,\ldots,a_n\) orthogonaal, respectievelijk orthonormaal zijn. Is een basis niet orthogonaal, dan heet ze een <b>scheve basis</b>.</p>`));
+    add(root, tex`<div class="prose"><p>Een orthogonale basis heeft drie voordelen.</p>
+
+<h2>Eerste voordeel, inwendig product en norm op de coëfficiënten</h2>
+<p>Neem een basis \(a_1,\ldots,a_n\) van \(\mathcal D\) en twee vectoren \(v,w\in\mathcal D\), geschreven als</p>
+$$v=Ac=\sum_{i=1}^{n}c_ia_i,\qquad w=Ad=\sum_{i=1}^{n}d_ia_i. \tag{2.2}$$
+<p>Werk het inwendig product uit. Elke term \(\overline c_i\,a_i^*a_j\,d_j\) komt erin voor.</p>
+$$(v,w)=v^*w=\Bigl(\sum_{i=1}^{n}\overline{c}_ia_i^*\Bigr)\Bigl(\sum_{j=1}^{n}d_ja_j\Bigr)=c^*Gd$$
+<p>Hier is \(G\) de <b>grammatrix</b> van de basis.</p>
+$$G=\begin{bmatrix}a_1^*a_1&\cdots&a_1^*a_n\\\vdots&\ddots&\vdots\\a_n^*a_1&\cdots&a_n^*a_n\end{bmatrix}=A^*A \tag{2.3}$$
+<p>Is de basis orthogonaal, dan is \(G\) een diagonaalmatrix. Is ze orthonormaal, dan is \(G=I_n\). In dat laatste geval is</p>
+$$v^*w=c^*d=\sum_{i=1}^{n}\overline{c}_id_i\qquad\text{en}\qquad\|v\|_2=\sqrt{v^*v}=\sqrt{c^*c}=\|c\|_2. \tag{2.4}$$
+<p>Je kan inwendig product en norm dus berekenen op de vectoren van coëfficiënten.</p>
+
+<h2>Tweede voordeel, coëfficiënten zonder stelsel</h2>
+<p>Stel dat je de coëfficiënten \(c_i\) van \(v\) in (2.2) niet kent en wil berekenen. Vermenigvuldig de gelijkheid links met \(a_j^*\), voor een \(j\in\{1,\ldots,n\}\). Dat is het inwendig product van beide leden met \(a_j\).</p>
+$$\sum_{i=1}^{n}(a_j^*a_i)\,c_i=a_j^*v$$
+<p>Schrijf die gelijkheid voor \(j=1,\ldots,n\) onder elkaar. In matrixvorm wordt dat</p>
+$$Gc=A^*v. \tag{2.5}$$
+<p>Om de coëfficiënten te vinden, moet je dus een stelsel oplossen. Later blijkt dat het normaalstelsel te zijn. Bij een orthogonale basis is er een zeer eenvoudige uitdrukking. De \(j\)-de vergelijking wordt dan \((a_j^*a_j)\,c_j=a_j^*v\), dus</p>
+$$c_j=\frac{a_j^*v}{a_j^*a_j}=\frac{a_j^*v}{\|a_j\|_2^2},\qquad j=1,\ldots,n.$$
+<p>Is de basis ook orthonormaal, dan is gewoon \(c_j=a_j^*v\).</p>
+<p>Een klein voorbeeld toont het verschil. Neem \(a_1=(1,0)\), \(a_2=(1,1)\) en \(v=(3,1)\). Die basis is scheef, want \(a_1^Ta_2=1\). Dan is \(G=\begin{bmatrix}1&1\\1&2\end{bmatrix}\) en \(A^Tv=(3,4)\). Het stelsel (2.5) geeft \(c_1+c_2=3\) en \(c_1+2c_2=4\), dus \(c_2=1\) en \(c_1=2\). De formule \(c_j=a_j^Tv/\|a_j\|^2\) zou hier \(3\) en \(2\) geven, en dat is fout. Ze geldt enkel voor een orthogonale basis. Met de orthonormale basis \(q_1=(1,0)\), \(q_2=(0,1)\) van hetzelfde vlak vind je meteen \(v=3q_1+q_2\), en \(3^2+1^2=10=\|v\|_2^2\), zoals (2.4) zegt.</p>
+
+<h2>Derde voordeel, numerieke stabiliteit</h2>
+<p>Neem een basis \(a_1,\ldots,a_n\) en stel de volgende vraag. Gegeven de coëfficiënten \(c_i\), bereken \(v=\sum_{i=1}^{n}c_ia_i\). Dat is het matrix-vectorproduct \(Ac\). Het conditiegetal voor relatieve fouten van dat product is begrensd door het conditiegetal \(\kappa(A)=\|A\|_2\|A^+\|_2\). Zie Voorbeeld B.1 in Appendix B. Bij een scheve basis kan dat probleem zeer slecht geconditioneerd zijn, zoals Voorbeeld 2.1 toont. Dan verwacht je grote relatieve fouten, ook met een achterwaarts stabiel algoritme.</p>
+<p>Ook het omgekeerde probleem, de coëfficiënten \(c\) bepalen voor een gegeven \(v\), is bij een scheve basis slecht geconditioneerd als \(\kappa(G)\) groot is. Bij een orthonormale basis is daarentegen \(\kappa(A)=1\) en \(\kappa(G)=1\).</p>
+
+<h2>Voorbeeld 2.1, bijna evenwijdige basisvectoren</h2>
+<p>Bekijk de deelruimte \(\mathcal D=\{(v_1,v_2,v_3)\in\mathbb{R}^3\mid v_2=v_3\}\). Een basis is \(\{a_1,a_2\}\) met</p>
+$$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad a_2=\begin{bmatrix}1\\\eta\\\eta\end{bmatrix}, \tag{2.6}$$
+<p>waarbij \(\eta\gt0\) een parameter is. Die basis is niet orthogonaal, want \(a_1^Ta_2=1\). Voor kleine \(\eta\) wijzen beide basisvectoren bijna dezelfde kant op. De tabel geeft de hoek \(\theta\) tussen \(a_1\) en \(a_2\) en de conditiegetallen \(\kappa(A)\) en \(\kappa(G)\) voor verschillende \(\eta\). De hoek tussen \(x,y\in\mathbb{R}^n\) is \(\theta=\arccos\bigl(x^Ty/(\|x\|_2\|y\|_2)\bigr)\).</p></div>`);
+    add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 2.1, conditiegetallen bij basis 2.6" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">\(\eta\)</th><th scope="col">\(10^{-1}\)</th><th scope="col">\(10^{-2}\)</th><th scope="col">\(10^{-3}\)</th><th scope="col">\(10^{-4}\)</th><th scope="col">\(10^{-5}\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(\theta\)</td><td>\(1.4049\cdot10^{-1}\)</td><td>\(1.4141\cdot10^{-2}\)</td><td>\(1.4142\cdot10^{-3}\)</td><td>\(1.4142\cdot10^{-4}\)</td><td>\(1.4142\cdot10^{-5}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(\kappa(A)\)</td><td>\(1.4213\cdot10^{1}\)</td><td>\(1.4143\cdot10^{2}\)</td><td>\(1.4142\cdot10^{3}\)</td><td>\(1.4142\cdot10^{4}\)</td><td>\(1.4142\cdot10^{5}\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(\kappa(G)\)</td><td>\(2.0202\cdot10^{2}\)</td><td>\(2.0002\cdot10^{4}\)</td><td>\(2.0000\cdot10^{6}\)</td><td>\(2.0000\cdot10^{8}\)</td><td>\(2.0000\cdot10^{10}\)</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><p>Dat is Tabel 2.1 van de cursus, met \(A=[a_1\ a_2]\) en \(G=A^*A\). Je ziet dat \(\kappa(A)\approx\sqrt2/\eta\) en \(\kappa(G)\approx2/\eta^2\). Het conditiegetal van \(G\) is dus het kwadraat van dat van \(A\). Reken het na voor \(\eta=0.1\). Dan is \(G=\begin{bmatrix}1&1\\1&1.02\end{bmatrix}\), met eigenwaarden \(2.01005\) en \(0.00995\). Hun quotiënt is \(\kappa(G)\approx202\). De singuliere waarden van \(A\) zijn de wortels van die eigenwaarden, dus \(\kappa(A)=\sqrt{202}\approx14.2\).</p>
+<p>Neem nu \(v=[1\ 1\ 1]^T\in\mathcal D\). Je schrijft die vector als</p>
+$$v=\underbrace{\Bigl(1-\frac1\eta\Bigr)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_2. \tag{2.7}$$
+<p>Voor kleine \(\eta\) zijn beide coëfficiënten groot, met een verschillend teken. Voor \(\eta=10^{-4}\) is bijvoorbeeld \(c_1=-9999\) en \(c_2=10000\). Stel dat de coëfficiënten gegeven zijn en dat je \(v\) moet berekenen. Een relatieve fout van \(0.01\) op \(c_1\) geeft dan een relatieve fout van \(-99.99/\sqrt3\) op \(v\). Waarom? De fout op \(c_1\) is \(-99.99\), dus de fout op \(v\) is \(-99.99\,a_1\). Deel door \(\|v\|_2=\sqrt3\).</p>
+<p>Bij het uitrekenen van het rechterlid van (2.7) treedt een <b>gevaarlijke aftrekking</b> op, in het Engels <em>catastrophic cancellation</em>. Je trekt twee ongeveer even grote getallen af waar fouten op zitten. Dan blaas je de relatieve fout op het resultaat op.</p>
+<p>De basis \(\{q_1,q_2\}\) met</p>
+$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad q_2=\begin{bmatrix}0\\1/\sqrt2\\1/\sqrt2\end{bmatrix}$$
+<p>is daarentegen orthonormaal, zodat \(\kappa([q_1\ q_2])=1\). Nu is \(v=d_1q_1+d_2q_2\) met \((d_1,d_2)=(1,\sqrt2)\). Merk op dat \(d_1^2+d_2^2=3=\|v\|_2^2\), zoals (2.4) zegt. Een relatieve fout van \(0.01\) op de eerste coëfficiënt geeft nu een relatieve fout van \(0.01/\sqrt3\) op \(v\). Figuur 2.1 van de cursus tekent \(\mathcal D\) en de twee basissen voor \(\eta=0.1\). In de demo zie je zelf hoe de fout groeit als \(\eta\) kleiner wordt.</p></div>`);
 
     // ---- demo: eta ----
     add(root, tex`<div class="prose"><h2>Demo, hoe scheef mag een basis zijn?</h2>
@@ -79,45 +99,18 @@ $$v=\underbrace{\Big(1-\frac1\eta\Big)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De grens ligt bij \(\eta\approx0.055\). Daar is \(|c_1|=1/\eta-1\approx17\), en \(0.01\cdot17/\sqrt3\approx0.1\). Voor kleinere \(\eta\) groeit de fout op \(v\) als \(1/\eta\). De coëfficiënten worden groot en heffen elkaar bijna op. Een kleine fout op één ervan blijft dan als grote fout over. Bij de orthonormale basis blijft de fout \(0.0058\), hoe klein \(\eta\) ook is. De tabel toont het in conditiegetallen. Voor kleine \(\eta\) is \(\theta\approx\sqrt2\,\eta\), \(\kappa(A)\approx\sqrt2/\eta\) en \(\kappa(G)\approx2/\eta^2=\kappa(A)^2\). Wie via de grammatrix rekent, kwadrateert de conditie.</p></div>`);
 
-    add(root, B('voorbeeld', ': conditie van A en G bij η = 0.1', tex`<p><b>Gegeven.</b> (2.6) met \(\eta=0.1\).</p>
-<h4>1. Grammatrix</h4>
-$$G=A^TA=\begin{bmatrix}1&1\\1&1.02\end{bmatrix}.$$
-<h4>2. Eigenwaarden</h4>
-<p>De wortels van \(\lambda^2-2.02\lambda+0.02=0\) zijn \(\lambda_\pm=\frac{2.02\pm\sqrt{4.0004}}2\approx2.01005\) en \(0.00995\), dus \(\kappa(G)=\lambda_+/\lambda_-\approx202\).</p>
-<h4>3. Conditie van \(A\)</h4>
-<p>De singuliere waarden van \(A\) zijn \(\sqrt{\lambda_\pm}\), dus \(\kappa(A)=\sqrt{\kappa(G)}\approx14.2\).</p>
-<p><b>Besluit.</b> Altijd geldt \(\kappa(A^*A)=\kappa(A)^2\): wie via de grammatrix rekent, kwadrateert de conditie.</p>`));
-    add(root, B('voorbeeld', ': 1% fout bij η = 0.001', tex`<p><b>Gegeven.</b> \(v=[1\ 1\ 1]^T\) en (2.7) met \(\eta=10^{-3}\).</p>
-<h4>1. Scheve basis</h4>
-<p>\(c_1=-999\), \(c_2=1000\). Verstoor \(c_1\) tot \(-999\cdot1.01=-1008.99\). Dan is \(c_1a_1+c_2a_2=[-8.99\ \ 1\ \ 1]^T\): de fout is \([-9.99\ \ 0\ \ 0]^T\), relatieve fout \(9.99/\sqrt3\approx5.77\).</p>
-<h4>2. Orthonormale basis</h4>
-<p>\(v=q_1+\sqrt2\,q_2\). 1% fout op de eerste coëfficiënt geeft fout \([0.01\ \ 0\ \ 0]^T\), relatieve fout \(\approx0.0058\).</p>
-<p><b>Besluit.</b> De scheve basis blaast een procentfout op tot 577%, de orthonormale niet.</p>`));
-    add(root, tex`<div class="prose"><h2>Voorbeeld 2.2: de Krylovbasis</h2>
-<p>Het algoritme van Arnoldi (hoofdstuk 9) zoekt eigenvectoren in de Krylovruimte \(\mathcal K_n(M,v_0)=\langle v_0,Mv_0,\dots,M^{n-1}v_0\rangle\). De voor de hand liggende basis \(A_n=\big[\tfrac{v_0}{\|v_0\|}\ \ \tfrac{Mv_0}{\|Mv_0\|}\ \cdots\big]\) heeft kolommen van lengte 1, maar ze worden snel bijna evenwijdig: ze draaien allemaal naar de dominante eigenvector. Met \(M\in\mathbb{R}^{102\times102}\) en eigenwaarden \(200,150,100,99,\dots,1\) (zodat \(\kappa(M)=200\)):</p></div>`);
-    add(root, tex`<div class="scroll-x"><table class="data"><thead><tr><th>\(n\)</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody>
-<tr><td>\(\kappa(A_n)\)</td><td>\(1.9\cdot10^2\)</td><td>\(1.1\cdot10^3\)</td><td>\(9.8\cdot10^3\)</td><td>\(9.8\cdot10^4\)</td><td>\(9.9\cdot10^5\)</td><td>\(1.0\cdot10^7\)</td></tr></tbody></table></div>`);
-    add(root, tex`<div class="prose"><p>Daarom bouwt Arnoldi een <b>orthogonale</b> basis van de Krylovruimte. Hoe je dat doet, is het onderwerp van de volgende stappen; eerst hebben we projectoren nodig.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Voorbeeld 2.2, de Krylovbasis</h2>
+<p>In hoofdstuk 9 komt het algoritme van Arnoldi. Het berekent iteratief extreme eigenwaarden van een grote matrix \(M\in\mathbb{R}^{m\times m}\). Het zoekt benaderingen van eigenvectoren in een <b>Krylovruimte</b></p>
+$$\mathcal K_n(M,v_0)=\langle v_0,Mv_0,M^2v_0,\ldots,M^{n-1}v_0\rangle,$$
+<p>met \(v_0\) een willekeurig gekozen startvector en \(n\ll m\). Een voor de hand liggende basis bestaat uit de genormaliseerde vectoren \(a_i=M^{i-1}v_0/\|M^{i-1}v_0\|_2\), \(i=1,\ldots,n\). Zet ze in een matrix.</p>
+$$A_n=\Bigl[\tfrac{v_0}{\|v_0\|_2}\ \ \tfrac{Mv_0}{\|Mv_0\|_2}\ \ \cdots\ \ \tfrac{M^{n-1}v_0}{\|M^{n-1}v_0\|_2}\Bigr]$$
+<p>Neem als numeriek experiment \(M=QDQ^T\), met \(Q\in\mathbb{R}^{102\times102}\) orthogonaal en \(D\) diagonaal met diagonaalelementen \(200,150,100,99,\ldots,2,1\). Kies \(v_0\) zo dat \(Q^Tv_0=[1\ \cdots\ 1]^T\). Je gaat eenvoudig na dat \(\kappa(M)=200\). Dat wijst op een goede conditie. De tabel geeft het conditiegetal van \(A_n\) voor verschillende \(n\).</p></div>`);
+    add(root, tex`<div class="scroll-x"><table class="data" aria-label="conditiegetal van de Krylovbasis" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">\(n\)</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(\kappa(A_n)\)</td><td>\(1.877\cdot10^{2}\)</td><td>\(1.097\cdot10^{3}\)</td><td>\(9.838\cdot10^{3}\)</td><td>\(9.780\cdot10^{4}\)</td><td>\(9.923\cdot10^{5}\)</td><td>\(1.013\cdot10^{7}\)</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><p>De kolommen van \(A_n\) hebben lengte 1, maar ze zijn verre van orthogonaal. Elke vermenigvuldiging met \(M\) draait de vector verder naar de eigenvector bij de grootste eigenwaarde, dus de kolommen gaan steeds meer op elkaar lijken. Met elke extra kolom wordt \(\kappa(A_n)\) ongeveer tien keer groter. Om numerieke problemen te vermijden, bouwt het algoritme van Arnoldi daarom een orthogonale basis van \(\mathcal K_n(M,v_0)\).</p>
+<p>De volgende lessen gaan over algoritmes die zo'n orthogonale basis bouwen. Eerst bekijken we projectoren. Dat is een klasse van matrices die een belangrijke rol speelt bij het opbouwen en begrijpen van die algoritmes.</p></div>`);
     ui.quiz(root, { q: 'De basis \\(a_1,a_2\\) is orthogonaal maar niet genormeerd, met \\(\\|a_1\\|_2=2\\). Wat is de coëfficiënt \\(c_1\\) van \\(v\\) in die basis?',
       opts: ['\\(a_1^*v\\)', '\\(a_1^*v/2\\)', '\\(a_1^*v/4\\)'], correct: 2,
-      why: 'Bij een orthogonale basis is \\(c_j=a_j^*v/\\|a_j\\|_2^2\\). Hier is \\(\\|a_1\\|_2^2=4\\).' });
+      why: 'Bij een orthogonale basis is \\(c_j=a_j^*v/\\|a_j\\|_2^2\\). Met \\(\\|a_1\\|_2=2\\) deel je dus door 4. Enkel bij een orthonormale basis is \\(c_j=a_j^*v\\).' });
   },
-  kern: [
-    tex`Grammatrix (2.3): \(G=A^*A\). Inproducten: \(v^*w=c^*Gd\). Coëfficiënten: \(Gc=A^*v\) (2.5).`,
-    tex`Orthogonale basis: \(G\) diagonaal, \(c_j=a_j^*v/\|a_j\|_2^2\). Orthonormaal: \(G=I\), \(c_j=a_j^*v\) en \(\|v\|_2=\|c\|_2\) (2.4).`,
-    tex`Een scheve basis maakt \(c\mapsto v\) slecht geconditioneerd (\(\kappa(A)\) groot) en \(v\mapsto c\) nog slechter (\(\kappa(G)=\kappa(A)^2\)).`,
-    tex`Voorbeeld 2.1: \(a_2=[1\ \eta\ \eta]^T\) bijna evenwijdig aan \(a_1\): grote coëfficiënten met tegengesteld teken, gevaarlijke aftrekking, \(\kappa(A)\approx\sqrt2/\eta\).`,
-    tex`Voorbeeld 2.2: de Krylovbasis wordt snel bijna afhankelijk; Arnoldi orthogonaliseert daarom.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bepaal de coëfficiënten van \(v=[5\ \ 1]^T\) in de basis \(a_1=[1\ \ 1]^T\), \(a_2=[1\ \ -1]^T\). Is die basis orthogonaal? Controleer (2.4).</p>`,
-      a: tex`<p>\(a_1^Ta_2=0\): orthogonaal (niet genormeerd, \(\|a_j\|^2=2\)). \(c_1=6/2=3\), \(c_2=4/2=2\). Controle: \(3a_1+2a_2=[5\ \ 1]^T\).</p>
-<p>(2.4) geldt enkel bij een orthonormale basis: \(\|v\|^2=26\), terwijl \(c_1^2+c_2^2=13\). Met \(G=2I\) is \(\|v\|^2=c^TGc=2\cdot13=26\). ✓</p>` },
-    { t: 'reken', q: tex`<p>Bereken voor basis (2.6) met \(\eta=0.01\) de coëfficiënten van \(v=[1\ 1\ 1]^T\) en de relatieve fout op \(v\) als \(c_1\) 1% fout heeft.</p>`,
-      a: tex`<p>\(c_1=1-100=-99\), \(c_2=100\). Fout op \(c_1\): \(0.99\), dus fout op \(v\): \([0.99\ 0\ 0]^T\). Relatieve fout \(0.99/\sqrt3\approx0.57\): 57%.</p>` },
-    { t: 'begrip', q: tex`<p>Toon aan dat \(\kappa(G)=\kappa(A)^2\) voor \(G=A^*A\) met \(A\) van volle kolomrang.</p>`,
-      a: tex`<p>Met de singulierewaardenontbinding \(A=U\Sigma V^*\) is \(G=V\Sigma^*\Sigma V^*\): de eigenwaarden van \(G\) zijn \(\sigma_i^2\). \(G\) is Hermitisch positief definiet, dus \(\kappa(G)=\sigma_1^2/\sigma_n^2\) \(=(\sigma_1/\sigma_n)^2=\kappa(A)^2\).</p>` },
-    { t: 'examen', q: tex`<p>Leg met Voorbeeld 2.1 uit waarom het werken met een scheve basis numeriek gevaarlijk is, en wat een orthonormale basis daaraan verandert.</p>`,
-      a: tex`<p>Bij bijna evenwijdige basisvectoren moet je, om een gewone vector als \(v=[1\ 1\ 1]^T\) te maken, twee grote, bijna gelijke vectoren met tegengesteld teken optellen. Een kleine relatieve fout op een coëfficiënt is dan een grote absolute fout, die na de aftrekking blijft staan: een gevaarlijke aftrekking. Formeel: \(\kappa(A)\approx\sqrt2/\eta\) is groot. Bij een orthonormale basis is \(\kappa=1\), zijn de coëfficiënten nooit groter dan \(\|v\|\) (want \(\|c\|=\|v\|\)), en blijft een relatieve fout op de coëfficiënten even groot op \(v\).</p>` },
-  ],
 });
