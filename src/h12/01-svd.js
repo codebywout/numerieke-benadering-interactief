@@ -1,12 +1,33 @@
 /* =====================================================================
    Hoofdstuk 12 · stap 1: De singuliere-waardenontbinding (§12.1)
    ===================================================================== */
-function svdPanel(pts, arrows, R, label, point) {
+// hoekboogje (of rechte-hoekteken) tussen twee vectoren, in pixels rond de oorsprong
+function h12AngleMark(X, Y, a, b, txt) {
+  const na = Math.hypot(...a), nb = Math.hypot(...b);
+  if (na < 1e-9 || nb < 1e-9) return '';
+  const ox = X(0), oy = Y(0), ua = [a[0] / na, a[1] / na], ub = [b[0] / nb, b[1] / nb];
+  const cosg = ua[0] * ub[0] + ua[1] * ub[1];
+  if (Math.abs(cosg) < 0.013) {
+    const s = 13, P = (p, q) => `${(ox + s * (p * ua[0] + q * ub[0])).toFixed(1)},${(oy - s * (p * ua[1] + q * ub[1])).toFixed(1)}`;
+    return `<polyline points="${P(1, 0)} ${P(1, 1)} ${P(0, 1)}" style="fill:none;stroke:var(--ok);stroke-width:2.2"/>`;
+  }
+  const t0 = Math.atan2(ua[1], ua[0]);
+  let d = Math.atan2(ub[1], ub[0]) - t0;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d <= -Math.PI) d += 2 * Math.PI;
+  const rr = 24, pts = linspace(0, 1, 25).map(t => `${(ox + rr * Math.cos(t0 + t * d)).toFixed(1)},${(oy - rr * Math.sin(t0 + t * d)).toFixed(1)}`);
+  const m = t0 + d / 2, lx = ox + (rr + 16) * Math.cos(m), ly = oy - (rr + 16) * Math.sin(m);
+  return `<polyline points="${pts.join(' ')}" style="fill:none;stroke:var(--hot);stroke-width:2"/>`
+    + (txt ? `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--hot);paint-order:stroke;stroke:var(--surface,#fff);stroke-width:3px">${txt}</text>` : '');
+}
+
+function svdPanel(pts, arrows, R, label, point, extra) {
   const S = 220, X = x => S / 2 + x / R * (S / 2 - 10), Y = y => S / 2 - y / R * (S / 2 - 10);
   let s = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:260px;display:block;margin:0 auto" role="img" aria-label="${label}">`
     + `<defs><marker id="h12ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`
     + `<line x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/><line y1="0" y2="${S}" x1="${X(0)}" x2="${X(0)}" style="stroke:var(--line)"/>`
     + `<polygon points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" style="fill:var(--accent);fill-opacity:0.1;stroke:var(--accent);stroke-width:1.5"/>`;
+  if (extra) s += extra(X, Y);
   arrows.forEach(a => {
     const lx = Math.max(4, Math.min(S - 44, X(a.v[0] * 1.15) + 2)), ly = Math.max(12, Math.min(S - 4, Y(a.v[1] * 1.15) + 4));
     s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a.v[0]).toFixed(1)}" y2="${Y(a.v[1]).toFixed(1)}" style="stroke:${a.c};stroke-width:2.4" marker-end="url(#h12ah)"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="font-size:12px;font-weight:600;fill:${a.c}">${a.t}</text>`;
@@ -34,27 +55,58 @@ $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0,\qquad p=\min(m,n).$$
 <p>\(\Sigma\) heeft dezelfde vorm als \(A\). Alleen de elementen \(\sigma_{ii}\) op de diagonaal kunnen verschillen van nul. Is \(m>n\), dan staan onder het vierkante diagonaalblok nog \(m-n\) nulrijen. Is \(m\lt n\), dan staan rechts nulkolommen.</p>
 <p>De <b>rang</b> \(r\) van \(A\) is het aantal singuliere waarden dat niet nul is. Dus \(\sigma_1\ge\dots\ge\sigma_r>0\) en \(\sigma_{r+1}=\dots=\sigma_p=0\).</p>
 
-<h2>Demo, een cirkel wordt een ellips</h2>
-<p>Stel de vier elementen van een \(2\times2\)-matrix \(A\) in. Links zie je de eenheidscirkel met de invoerrichtingen \(v_1\) en \(v_2\). Rechts zie je het beeld van die cirkel onder \(A\). Dat is een ellips met halve assen \(\sigma_1u_1\) en \(\sigma_2u_2\).</p></div>`);
+<h2>Demo, welke richtingen blijven loodrecht?</h2>
+<p>Dit is de kern van de SVD. Neem twee invoervectoren \(x\) en \(y\) die loodrecht op elkaar staan. Meestal staan \(Ax\) en \(Ay\) daarna <em>niet</em> meer loodrecht. De matrix trekt ze scheef. De SVD zegt dat er toch één paar loodrechte invoerrichtingen bestaat waarvoor de uitvoer ook loodrecht blijft. Dat paar is \(v_1,v_2\). De uitvoer is dan \(\sigma_1u_1\) en \(\sigma_2u_2\).</p>
+<p>Draai het loodrechte paar \(x\) (blauw) en \(y\) (oranje) met de hoek \(\theta\). Links zie je de invoer op de eenheidscirkel, rechts de uitvoer op de ellips. Zoek de hoek waarbij \(Ax\) en \(Ay\) loodrecht staan. Kijk dan ook naar de lengtes.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      const a = [1.5, 0.8, 0.3, 1.0];
-      const draw = () => {
-        const A = [[a[0], a[1]], [a[2], a[3]]], S = svdJacobi(A), th = linspace(0, 2 * Math.PI, 121);
-        const v1 = [S.V[0][0], S.V[1][0]], v2 = [S.V[0][1], S.V[1][1]], u1 = [S.U[0][0], S.U[1][0]], u2 = [S.U[0][1], S.U[1][1]];
-        const R = Math.max(1.4, 1.3 * S.s[0]), rank = S.s[1] < 1e-9 ? (S.s[0] < 1e-9 ? 0 : 1) : 2;
-        out.innerHTML = `<div class="split"><div>${svdPanel(th.map(t => [Math.cos(t), Math.sin(t)]), [{ v: v1, c: 'var(--accent)', t: 'v₁' }, { v: v2, c: 'var(--warm)', t: 'v₂' }], 1.4, 'eenheidscirkel met v₁ en v₂')}<p class="caption" style="text-align:center">invoer, de eenheidscirkel</p></div>`
-          + `<div>${svdPanel(th.map(t => [A[0][0] * Math.cos(t) + A[0][1] * Math.sin(t), A[1][0] * Math.cos(t) + A[1][1] * Math.sin(t)]), [{ v: u1.map(x => x * S.s[0]), c: 'var(--accent)', t: 'σ₁u₁' }, { v: u2.map(x => x * S.s[1]), c: 'var(--warm)', t: 'σ₂u₂' }], R, 'beeld van de cirkel onder A')}<p class="caption" style="text-align:center">uitvoer, het beeld onder A</p></div></div>`
-          + `<div class="readout"><span class="chip"><b>σ₁</b>${nl(S.s[0], 3)}</span><span class="chip"><b>σ₂</b>${nl(S.s[1], 3)}</span><span class="chip ${rank < 2 ? 'warn' : ''}"><b>rang</b>${rank}</span><span class="chip"><b>‖A‖₂ = σ₁</b>${nl(S.s[0], 3)}</span><span class="chip"><b>|det A| = σ₁σ₂</b>${nl(Math.abs(a[0] * a[3] - a[1] * a[2]), 3)}</span></div>`;
+      const presets = { vb: [[1.5, 0], [2, 2.5]], schuif: [[1, 1], [0, 1]], sing: [[1, 2], [0.5, 1]] };
+      let key = 'vb', th = 0;
+      const deg = r => r * 180 / Math.PI;
+      const info = () => {
+        const A = presets[key], S = svdJacobi(A), t1 = ((deg(Math.atan2(S.V[1][0], S.V[0][0])) % 180) + 180) % 180;
+        return { A, S, t1 };
       };
-      ['a₁₁', 'a₁₂', 'a₂₁', 'a₂₂'].forEach((l, i) => ui.slider(c, { label: l, min: -2, max: 2, step: 0.1, value: a[i], fmt: v => nl(v, 1) }, v => { a[i] = v; draw(); }));
+      const meas = (A, t) => {
+        const r = t * Math.PI / 180, x = [Math.cos(r), Math.sin(r)], y = [-Math.sin(r), Math.cos(r)];
+        const Ax = [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]], Ay = [A[0][0] * y[0] + A[0][1] * y[1], A[1][0] * y[0] + A[1][1] * y[1]];
+        const nx = Math.hypot(...Ax), ny = Math.hypot(...Ay), ang = nx > 1e-9 && ny > 1e-9 ? deg(Math.acos(Math.max(-1, Math.min(1, (Ax[0] * Ay[0] + Ax[1] * Ay[1]) / (nx * ny))))) : NaN;
+        return { x, y, Ax, Ay, nx, ny, ang };
+      };
+      let jump = null;
+      const draw = () => {
+        const { A, S, t1 } = info(), M = meas(A, th), circ = linspace(0, 2 * Math.PI, 121), R = Math.max(1.4, 1.25 * S.s[0]);
+        const near = d => Math.min(Math.abs(th - d), 180 - Math.abs(th - d)) < 0.75;
+        const atV1 = near(t1), atV2 = near((t1 + 90) % 180);
+        const found = atV1 || atV2, nm = atV1 ? ['v₁', 'v₂', 'σ₁u₁', 'σ₂u₂'] : atV2 ? ['v₂', 'v₁', 'σ₂u₂', 'σ₁u₁'] : ['x', 'y', 'Ax', 'Ay'];
+        const axes = (X, Y) => [0, 1].map(i => { const u = [S.U[0][i] * S.s[i], S.U[1][i] * S.s[i]]; return `<line x1="${X(-u[0]).toFixed(1)}" y1="${Y(-u[1]).toFixed(1)}" x2="${X(u[0]).toFixed(1)}" y2="${Y(u[1]).toFixed(1)}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>`; }).join('');
+        const left = svdPanel(circ.map(t => [Math.cos(t), Math.sin(t)]), [{ v: M.x, c: 'var(--accent)', t: nm[0] }, { v: M.y, c: 'var(--warm)', t: nm[1] }], 1.4, 'invoer x en y op de eenheidscirkel', null, (X, Y) => h12AngleMark(X, Y, M.x, M.y, ''));
+        const right = svdPanel(circ.map(t => [A[0][0] * Math.cos(t) + A[0][1] * Math.sin(t), A[1][0] * Math.cos(t) + A[1][1] * Math.sin(t)]), [{ v: M.Ax, c: 'var(--accent)', t: nm[2] }, { v: M.Ay, c: 'var(--warm)', t: nm[3] }], R, 'uitvoer Ax en Ay op de ellips', null, (X, Y) => axes(X, Y) + h12AngleMark(X, Y, M.Ax, M.Ay, found ? '' : nl(M.ang, 0) + '°'));
+        const ts = [...Array(181).keys()], ms = ts.map(t => meas(A, t));
+        const vline = (d, top) => ({ pts: [[d, 0], [d, top]], color: 'var(--ok)', dash: '4 3' });
+        const lmax = 1.15 * S.s[0];
+        const note = atV1 || atV2
+          ? `Gevonden. Nu is x = ${atV1 ? 'v₁' : 'v₂'} en y = ${atV1 ? 'v₂' : 'v₁'} (op het teken na). Ax en Ay staan loodrecht en liggen langs de assen van de ellips. Hun lengtes zijn de singuliere waarden σ₁ = ${nl(S.s[0], 3)} en σ₂ = ${nl(S.s[1], 3)}.`
+          : Number.isNaN(M.ang) ? 'Een van de twee uitvoervectoren is nul. Deze matrix drukt die richting volledig plat.'
+            : `De hoek tussen Ax en Ay is ${nl(M.ang, 1)}°, niet 90°. De matrix trekt dit paar scheef. Draai verder.`;
+        out.innerHTML = `<div class="split"><div>${left}<p class="caption" style="text-align:center">invoer, x en y staan altijd loodrecht</p></div><div>${right}<p class="caption" style="text-align:center">uitvoer Ax en Ay, stippellijnen zijn de assen van de ellips</p></div></div>`
+          + `<p style="margin:6px 0;font-weight:600;${atV1 || atV2 ? 'color:var(--ok)' : ''}">${note}</p>`
+          + `<div class="split"><div>${ui.plot({ x: [0, 180], y: [0, 180], xlabel: 'θ in graden', ylabel: 'hoek tussen Ax en Ay', width: 420, height: 240, xticks: [0, 45, 90, 135, 180], yticks: [0, 45, 90, 135, 180],
+            series: [{ pts: [[0, 90], [180, 90]], color: 'var(--muted)', width: 1, dash: '2 3' }, { pts: ts.map((t, i) => [t, ms[i].ang]), color: 'var(--ink)', width: 2, label: 'hoek tussen Ax en Ay' }, vline(t1, 180), vline((t1 + 90) % 180, 180), { pts: [[th, Number.isNaN(M.ang) ? 90 : M.ang]], color: 'var(--hot)', marker: true, noLine: true, r: 6 }] })}</div>`
+          + `<div>${ui.plot({ x: [0, 180], y: [0, lmax], xlabel: 'θ in graden', ylabel: 'lengte', width: 420, height: 240, xticks: [0, 45, 90, 135, 180],
+            series: [{ pts: ts.map((t, i) => [t, ms[i].nx]), color: 'var(--accent)', width: 2, label: '‖Ax‖' }, { pts: ts.map((t, i) => [t, ms[i].ny]), color: 'var(--warm)', width: 2, label: '‖Ay‖' }, vline(t1, lmax), vline((t1 + 90) % 180, lmax), { pts: [[th, M.nx]], color: 'var(--accent)', marker: true, noLine: true, r: 6 }, { pts: [[th, M.ny]], color: 'var(--warm)', marker: true, noLine: true, r: 6 }] })}</div></div>`
+          + `<p class="caption" style="margin:2px 0 6px">De groene stippellijnen staan bij de richtingen v₁ en v₂.</p>`
+          + `<div class="readout"><span class="chip"><b>θ</b>${th}°</span><span class="chip ${atV1 || atV2 ? 'good' : ''}"><b>hoek tussen Ax en Ay</b>${Number.isNaN(M.ang) ? 'niet bepaald' : nl(M.ang, 1) + '°'}</span><span class="chip"><b>‖Ax‖</b>${nl(M.nx, 3)}</span><span class="chip"><b>‖Ay‖</b>${nl(M.ny, 3)}</span></div>`;
+      };
+      ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1.5, 0) en (2, 2.5)' }, { v: 'schuif', t: 'schuifmatrix, rijen (1, 1) en (0, 1)' }, { v: 'sing', t: 'singulier, rijen (1, 2) en (0.5, 1)' }], v => { key = v; draw(); }, key);
+      const sl = ui.slider(c, { label: 'hoek θ', min: 0, max: 179, step: 1, value: th, fmt: v => v + '°' }, v => { th = v; draw(); });
+      jump = add(c, '<button type="button" class="pbtn" style="padding:4px 10px">toon v₁</button>');
+      jump.addEventListener('click', () => { th = Math.round(info().t1) % 180; const inp = sl.querySelector('input'); inp.value = th; sl.querySelector('output').textContent = th + '°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>De blauwe pijl \(v_1\) gaat naar de lange as \(\sigma_1u_1\). De oranje pijl \(v_2\) gaat naar de korte as \(\sigma_2u_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\). Probeer drie dingen.</p>
-<ul><li>Zet alle vier de elementen op 1. Dan is \(\sigma_2=0\) en klapt de ellips dicht tot een lijnstuk. De rang is 1, en \(v_2\) wijst langs de nulruimte.</li>
-<li>Kies \(a_{11}=a_{22}=0.6\), \(a_{12}=-0.8\) en \(a_{21}=0.8\). Dat is een rotatie. De ellips is weer een cirkel en \(\sigma_1=\sigma_2=1\).</li>
-<li>Vergelijk telkens \(\sigma_1\sigma_2\) met \(|\det A|\). Ze zijn altijd gelijk. De oppervlakte van de ellips is \(\pi\sigma_1\sigma_2\).</li></ul>
+    add(root, tex`<div class="prose"><p>Wat je ziet. Voor bijna elke hoek is de lijn in de linkse grafiek niet op 90°. Ze raakt 90° precies bij de groene stippellijnen. Daar is \(x=v_1\) en \(y=v_2\), of omgekeerd. Kijk dan naar de rechtse grafiek. Bij \(v_1\) is \(\|Ax\|\) maximaal. Dat maximum is \(\sigma_1=\|A\|_2\). Bij \(v_2\) is de lengte minimaal, en dat minimum is \(\sigma_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\).</p>
+<p>Bij de singuliere matrix is \(\sigma_2=0\). De ellips is dan een lijnstuk, en bij \(v_2\) is de uitvoer nul. Die richting vormt de nulruimte. Bij de schuifmatrix zie je dat \(v_1\) niet langs een as ligt, ook al is de matrix bovendriehoeks.</p>
 
 <h2>Drie stappen na elkaar</h2>
 <p>De formule \(Ax=U\Sigma V^*x\) lees je van rechts naar links. Eerst werkt \(V^*\) op \(x\), dan \(\Sigma\), en pas daarna \(U\). De unitaire matrices \(V^*\) en \(U\) draaien (of spiegelen) enkel. Ze veranderen geen lengtes. Alle uitrekking zit in \(\Sigma\). In formules ziet dat er zo uit.</p></div>`);
@@ -63,7 +115,7 @@ $$Ax=\sum_{i=1}^r\sigma_i\,(v_i^*x)\,u_i.$$
 <p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) langs \(v_i\) wijst. \(A\) vermenigvuldigt dat stuk met \(\sigma_i\) en zet het langs \(u_i\).</p>`));
     add(root, tex`<div class="prose"><p>De speler toont de drie stappen op de matrix</p>
 $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
-<p>Voor deze matrix is \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\), \(u_2=(-3,1)^T/\sqrt{10}\), \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\). Verderop reken je dat zelf uit. Kies een punt \(x\) op de cirkel en volg het zwarte punt door de stappen.</p></div>`);
+<p>Voor deze matrix is \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\), \(u_2=(-3,1)^T/\sqrt{10}\), \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\). Verderop reken je dat zelf uit. De vier panelen tonen de figuur na elke stap, op dezelfde schaal. Kies een punt \(x\) op de cirkel en volg het zwarte punt van links naar rechts.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -73,18 +125,29 @@ $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
       const mtv = (M, x) => [M[0][0] * x[0] + M[1][0] * x[1], M[0][1] * x[0] + M[1][1] * x[1]];
       const stage = (x, k) => { let y = x; if (k >= 1) y = mtv(V, y); if (k >= 2) y = [Sg[0] * y[0], Sg[1] * y[1]]; if (k >= 3) y = mv(U, y); return y; };
       const txt = [
-        'Begin. De eenheidscirkel met de invoerrichtingen v₁ en v₂ en het punt x.',
+        'Begin. De eenheidscirkel met de invoerrichtingen v₁ en v₂ en het punt x. Druk op Volgende om de drie stappen een voor een toe te passen.',
         'Stap 1, vermenigvuldig met Vᵀ. Alles draait zodat v₁ op e₁ valt en v₂ op e₂. De cirkel blijft een cirkel. De coördinaten van x worden v₁ᵀx en v₂ᵀx.',
         `Stap 2, vermenigvuldig met Σ. De eerste as rekt uit met σ₁ ≈ ${nl(Sg[0], 3)}, de tweede met σ₂ ≈ ${nl(Sg[1], 3)}. Nu pas verandert de vorm. De cirkel wordt een ellips met assen langs e₁ en e₂.`,
         'Stap 3, vermenigvuldig met U. De ellips draait zodat e₁ naar u₁ gaat en e₂ naar u₂. Het punt ligt nu op Ax, net alsof je A rechtstreeks toepast.',
       ];
       let phi = 60, k = 0;
       const draw = () => {
-        const th = linspace(0, 2 * Math.PI, 121), x = [Math.cos(phi * Math.PI / 180), Math.sin(phi * Math.PI / 180)];
-        const names = [['v₁', 'v₂'], ['e₁', 'e₂'], ['σ₁e₁', 'σ₂e₂'], ['σ₁u₁', 'σ₂u₂']][k];
-        const arrows = [[V[0][0], V[1][0]], [V[0][1], V[1][1]]].map((v, i) => ({ v: stage(v, k), c: i ? 'var(--warm)' : 'var(--accent)', t: names[i] }));
-        const px = stage(x, k), Ax = mv([[1.5, 0], [2, 2.5]], x);
-        out.innerHTML = `<div class="split"><div>${svdPanel(th.map(t => stage([Math.cos(t), Math.sin(t)], k)), arrows, 4.4, 'stap ' + k + ' van de SVD', px)}</div><div><p style="margin-top:0">${txt[k]}</p><div class="readout"><span class="chip"><b>x</b>(${nl(x[0], 3)}, ${nl(x[1], 3)})</span><span class="chip"><b>na deze stap</b>(${nl(px[0], 3)}, ${nl(px[1], 3)})</span>${k === 3 ? `<span class="chip good"><b>Ax rechtstreeks</b>(${nl(Ax[0], 3)}, ${nl(Ax[1], 3)})</span>` : ''}</div></div></div>`;
+        const th = linspace(0, 2 * Math.PI, 121), x = [Math.cos(phi * Math.PI / 180), Math.sin(phi * Math.PI / 180)], Ax = mv([[1.5, 0], [2, 2.5]], x);
+        const allNames = [['v₁', 'v₂'], ['e₁', 'e₂'], ['σ₁e₁', 'σ₂e₂'], ['σ₁u₁', 'σ₂u₂']];
+        const heads = ['x', 'Vᵀx', 'ΣVᵀx', 'UΣVᵀx = Ax'], ops = ['', 'Vᵀ, draaien', 'Σ, uitrekken', 'U, draaien'];
+        const panel = j => {
+          const arrows = [[V[0][0], V[1][0]], [V[0][1], V[1][1]]].map((v, i) => ({ v: stage(v, j), c: i ? 'var(--warm)' : 'var(--accent)', t: allNames[j][i] }));
+          const prev = j ? (X, Y) => `<polyline points="${th.map(t => stage([Math.cos(t), Math.sin(t)], j - 1)).map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ')}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>` : null;
+          const active = j <= k, cur = j === k;
+          return `<div style="opacity:${active ? 1 : 0.25};border:2px solid ${cur ? 'var(--accent)' : 'transparent'};border-radius:10px;padding:4px">`
+            + `<div style="text-align:center;font:600 13px var(--font-body);color:${cur ? 'var(--accent)' : 'var(--muted)'};min-height:1.3em">${j ? 'na ' + ops[j] : 'begin'}</div>`
+            + svdPanel(th.map(t => stage([Math.cos(t), Math.sin(t)], j)), arrows, 3.6, 'stap ' + j + ' van de SVD', stage(x, j), prev)
+            + `<div style="text-align:center;font:13px var(--font-mono)">${heads[j]}</div></div>`;
+        };
+        const px = stage(x, k);
+        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:start">${[0, 1, 2, 3].map(panel).join('')}</div>`
+          + `<p style="margin:10px 0 6px">${txt[k]}</p><p class="caption" style="margin:0 0 6px">De stippellijn is de figuur van de vorige stap. Het zwarte punt volgt x.</p>`
+          + `<div class="readout"><span class="chip"><b>x</b>(${nl(x[0], 3)}, ${nl(x[1], 3)})</span><span class="chip"><b>na deze stap</b>(${nl(px[0], 3)}, ${nl(px[1], 3)})</span><span class="chip"><b>lengte</b>${nl(Math.hypot(...px), 3)}</span>${k === 3 ? `<span class="chip good"><b>Ax rechtstreeks</b>(${nl(Ax[0], 3)}, ${nl(Ax[1], 3)})</span>` : ''}</div>`;
       };
       ui.slider(c, { label: 'punt x op de cirkel', min: 0, max: 355, step: 5, value: phi, fmt: v => v + '°' }, v => { phi = v; draw(); });
       ui.stepper(ctl, 4, i => { k = i; draw(); }, { label: 'Stap', speed: 1500 });
@@ -163,13 +226,15 @@ $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_
         const r = both(p), cl = v => Math.min(1e4, Math.max(1e-17, v));
         out.innerHTML = ui.plot({ x: [0, 12], y: [1e-17, 1e4], ylog: true, xlabel: 'p, met σ₂ = 10⁻ᵖ', ylabel: 'relatieve fout op σ₂', height: 270,
           series: [{ pts: curve.map(q => [q.p, cl(q.eA)]), color: 'var(--hot)', width: 2, label: 'via AᵀA' }, { pts: curve.map(q => [q.p, cl(q.eH)]), color: 'var(--ok)', width: 2, label: 'via H' },
-            { pts: [[p, 1e-17], [p, 1e4]], color: 'var(--muted)', width: 1, dash: '3 3' }] })
+            { pts: curve.map(q => [q.p, cl(1.1e-16 * 10 ** (2 * q.p))]), color: 'var(--hot)', width: 1, dash: '5 4', label: 'verwacht ε/σ₂²' }, { pts: curve.map(q => [q.p, cl(1.1e-16 * 10 ** q.p)]), color: 'var(--ok)', width: 1, dash: '5 4', label: 'verwacht ε/σ₂' },
+            { pts: [[p, 1e-17], [p, 1e4]], color: 'var(--muted)', width: 1, dash: '3 3' }, { pts: [[p, cl(r.eA)]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }, { pts: [[p, cl(r.eH)]], color: 'var(--ok)', marker: true, noLine: true, r: 5 }] })
+          + `<p style="margin:6px 0;font-weight:600">${r.eA >= 0.5 ? `Hier is σ₂² kleiner dan ε. Via AᵀA blijft er geen enkel correct cijfer over. Via H zijn er nog ${digits(r.eH)}.` : `Via AᵀA zijn er ${digits(r.eA)} correcte cijfers, via H ${digits(r.eH)}. Kwadrateren kost ongeveer ${nl(Math.max(0, digits(r.eH) - digits(r.eA)), 0)} cijfers extra.`}</p>`
           + `<div class="readout"><span class="chip"><b>echte σ₂</b>${r.s2.toExponential(9)}</span><span class="chip ${r.eA > 1e-6 ? 'hot' : ''}"><b>via AᵀA</b>${r.viaAtA.toExponential(9)}</span><span class="chip good"><b>via H</b>${r.viaH.toExponential(9)}</span><span class="chip"><b>correcte cijfers</b>${digits(r.eA)} via AᵀA, ${digits(r.eH)} via H</span></div>`;
       };
-      ui.slider(c, { label: 'p', min: 0, max: 12, step: 0.25, value: p, fmt: v => nl(v, 2) }, v => { p = v; draw(); });
+      ui.slider(c, { label: 'p, met σ₂ = 10⁻ᵖ', min: 0, max: 12, step: 0.25, value: p, fmt: v => nl(v, 2) }, v => { p = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>Via \(A^TA\) is de fout op \(\sigma_2^2\) van de orde \(\epsilon\). De relatieve fout op \(\sigma_2\) is dan ongeveer \(\epsilon/\sigma_2^2\). De rode lijn stijgt daarom twee keer zo snel als de groene. Vanaf \(\sigma_2\approx10^{-8}\) is \(\sigma_2^2\) kleiner dan \(\epsilon\) en blijft er niets over. Via \(H\) is de fout op \(\sigma_2\) zelf van de orde \(\epsilon\). De relatieve fout is dan ongeveer \(\epsilon/\sigma_2\). Bij \(p=9\) zie je de zeven correcte cijfers uit het voorbeeld.</p></div>`);
+    add(root, tex`<div class="prose"><p>Via \(A^TA\) is de fout op \(\sigma_2^2\) van de orde \(\epsilon\). De relatieve fout op \(\sigma_2\) is dan ongeveer \(\epsilon/\sigma_2^2\). De rode lijn stijgt daarom twee keer zo snel als de groene. De dunne stippellijnen tonen die twee voorspellingen, met \(\epsilon\approx1.1\cdot10^{-16}\). De gemeten fouten springen wat op en neer, maar volgen ze goed. Vanaf \(\sigma_2\approx10^{-8}\) is \(\sigma_2^2\) kleiner dan \(\epsilon\) en blijft er niets over. Via \(H\) is de fout op \(\sigma_2\) zelf van de orde \(\epsilon\). De relatieve fout is dan ongeveer \(\epsilon/\sigma_2\). Bij \(p=9\) zie je de zeven correcte cijfers uit het voorbeeld.</p></div>`);
     ui.quiz(root, { q: 'Een 5×3-matrix heeft singuliere waarden 4, 1 en 0. Wat is de dimensie van de nulruimte, en wat is ‖A‖_F?',
       opts: ['1 en √17', '2 en 5', '1 en 4', '3 en √17'], correct: 0,
       why: 'Er zijn twee singuliere waarden verschillend van nul, dus de rang is 2. De nulruimte heeft dimensie n − r = 3 − 2 = 1. Verder is ‖A‖_F = √(16 + 1) = √17.' });

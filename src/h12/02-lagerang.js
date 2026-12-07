@@ -48,18 +48,31 @@ $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{
 <p>Bij echte data zijn kolommen zelden exacte veelvouden. Dan kies je een kleine rang \(k\) en zoek je de matrix van rang hoogstens \(k\) die het dichtst bij \(A\) ligt. Dat is een <b>lage-rangbenadering</b>. Deze les beantwoordt drie vragen. Hoe meet je hoe dicht een benadering ligt? Hoe vind je een goede benadering? En wat is de beste?</p>
 
 <h2>Demo, een eerste benadering</h2>
-<p>De matrix hieronder heeft singuliere waarden 7 en 1. Kies de rang \(k\). Je ziet de benadering en de restfout, het verschil tussen \(A\) en de benadering.</p></div>`);
+<p>De matrix hieronder heeft singuliere waarden 7 en 1. De SVD schrijft haar als een som van twee lagen van rang 1, een sterke en een zwakke. Dat zie je in les 1 en verderop in deze les. Kies de rang \(k\). De eerste \(k\) lagen worden bewaard (blauwe rand), de andere weggelaten (rode stippelrand). De benadering is de som van wat je bewaart. De fout is de som van wat je weglaat.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
       const A = [[4, 3], [3, 4]], S = svdJacobi(A);
+      const layer = i => S.U.map(u => S.V.map(v => S.s[i] * u[i] * v[i]));
+      const Ls = [layer(0), layer(1)];
+      // kleine matrix met kleur per element: blauw positief, oranje negatief
+      const mat = (M, title, sub, state) => {
+        const bd = state === 'kept' ? 'var(--accent)' : state === 'drop' ? 'var(--hot)' : 'var(--line)';
+        const cells = M.map(r => `<tr>${r.map(v => { const z = Math.abs(v) < 1e-10 ? 0 : v, al = Math.min(1, Math.abs(z) / 4) * 0.55; return `<td style="width:clamp(31px,8.6vw,48px);height:clamp(30px,8vw,38px);padding:0;text-align:center;border:1px solid var(--line);font:600 clamp(12px,3.4vw,15px) var(--font-mono);background:color-mix(in srgb, ${z >= 0 ? 'var(--accent)' : 'var(--warm)'} ${Math.round(100 * al)}%, transparent)">${nl(z, 1)}</td>`; }).join('')}</tr>`).join('');
+        return `<div style="text-align:center;opacity:${state === 'drop' ? 0.75 : 1}"><div style="font:600 13px var(--font-body);color:var(--muted);margin-bottom:4px">${title}</div><table aria-label="${title}" style="border-collapse:collapse;margin:0 auto;outline:2.5px ${state === 'drop' ? 'dashed' : 'solid'} ${bd};outline-offset:3px">${cells}</table><div style="font:600 12px var(--font-body);margin-top:8px;color:${state === 'kept' ? 'var(--accent)' : state === 'drop' ? 'var(--hot)' : 'var(--muted)'}">${sub}</div></div>`;
+      };
+      const op = t => `<div style="align-self:center;font:600 20px var(--font-body);color:var(--muted)">${t}</div>`;
       let k = 1;
       const draw = () => {
         const Ak = lowRank(S, k), E = A.map((row, i) => row.map((v, j) => v - Ak[i][j]));
-        const note = k === 0 ? 'Rang 0 bewaart niets. De benadering is de nulmatrix.'
-          : k === 1 ? 'Rang 1 bewaart enkel het sterkste patroon, met σ₁ = 7. Wat overblijft is klein, want σ₂ = 1.'
-            : 'Rang 2 bewaart beide patronen. Voor een 2×2-matrix is de benadering dan exact.';
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:16px;align-items:start">${h12MatrixView(A, 'gegeven matrix A')}${h12MatrixView(Ak, `benadering van rang ${k}`)}${h12MatrixView(E, 'restfout')}</div><p style="margin:8px 0 4px">${note}</p><div class="readout"><span class="chip"><b>fout in 2-norm</b>${nl(S.s[k] || 0, 3)}</span><span class="chip"><b>fout in Frobeniusnorm</b>${nl(fro(E), 3)}</span><span class="chip"><b>behouden energie</b>${nl(100 * S.s.slice(0, k).reduce((q, v) => q + v * v, 0) / 50, 0)}%</span></div>`;
+        const st = i => (i < k ? 'kept' : 'drop'), lab = i => (i < k ? 'bewaard' : 'weggelaten');
+        const note = k === 0 ? 'Rang 0 bewaart geen enkele laag. De benadering is de nulmatrix en de fout is A zelf.'
+          : k === 1 ? 'Rang 1 bewaart de sterke laag met σ₁ = 7. Alle elementen worden 3.5, het gemiddelde patroon. De zwakke laag met σ₂ = 1 is weggelaten. Zij is precies de fout.'
+            : 'Rang 2 bewaart beide lagen. Voor een 2×2-matrix is de benadering dan exact en de fout nul.';
+        out.innerHTML = `<div class="scroll-x"><div style="display:flex;gap:clamp(4px,1.5vw,10px);justify-content:center;align-items:flex-start;min-width:max-content;padding:6px 4px">`
+          + mat(A, 'A', 'gegeven', '') + op('=') + mat(Ls[0], 'laag 1, σ₁ = 7', lab(0), st(0)) + op('+') + mat(Ls[1], 'laag 2, σ₂ = 1', lab(1), st(1)) + `</div></div>`
+          + `<div class="split" style="margin-top:12px"><div>${mat(Ak, `benadering van rang ${k}`, 'som van de bewaarde lagen', '')}</div><div>${mat(E, 'fout A − Aₖ', 'som van de weggelaten lagen', '')}</div></div>`
+          + `<p style="margin:10px 0 6px;font-weight:600">${note}</p><div class="readout"><span class="chip"><b>fout in 2-norm</b>${nl(S.s[k] || 0, 3)}</span><span class="chip"><b>fout in Frobeniusnorm</b>${nl(fro(E), 3)}</span><span class="chip ${k ? 'good' : ''}"><b>behouden energie</b>${nl(100 * S.s.slice(0, k).reduce((q, v) => q + v * v, 0) / 50, 0)}%</span></div>`;
       };
       ui.slider(c, { label: 'rang k', min: 0, max: 2, step: 1, value: k, fmt: v => v }, v => { k = v; draw(); });
       draw();
@@ -98,7 +111,7 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
       'A P − Q_k R_k = [0 … 0  c_{k+1} … c_n]  (de restkolommen)',
     ]));
     add(root, tex`<div class="prose"><h2>Een voorbeeld stap voor stap</h2>
-<p>Neem de \(4\times3\)-matrix met kolommen \(a_1=(3,0,4,0)^T\), \(a_2=(1,1,1,1)^T\) en \(a_3=(2,1,2,1)^T\). De speler toont na elke stap de restkolommen met hun norm. Oranje is de kolom die gekozen wordt, blauw zijn de vectoren \(q_j\) die al vastliggen.</p></div>`);
+<p>Neem de \(4\times3\)-matrix met kolommen \(a_1=(3,0,4,0)^T\), \(a_2=(1,1,1,1)^T\) en \(a_3=(2,1,2,1)^T\). De speler toont na elke stap de restkolommen. Onder elke kolom staat een staaf met haar norm. De langste restkolom (oranje) wordt gekozen. Blauw zijn de vectoren \(q_j\) die al vastliggen.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -129,7 +142,7 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
         const H = hist[s];
         let t = `<div class="scroll-x"><table aria-label="restkolommen" style="border-collapse:collapse;margin:4px auto"><tr>${H.lab.map((l, c) => `<th style="${td};font-weight:600">${c < s ? 'q' + '₁₂₃'[c] + ' (uit ' + l + ')' : 'rest van ' + l}</th>`).join('')}</tr>`;
         for (let i = 0; i < 4; i++) t += `<tr>${H.C.map((col, c) => `<td style="${td};${c < s ? 'background:var(--accent-soft)' : c === H.best ? 'background:var(--warm-soft);font-weight:600' : ''}">${nl(col[i], 3)}</td>`).join('')}</tr>`;
-        t += `<tr>${H.C.map((col, c) => `<td style="${td};color:var(--muted)">${c < s ? '' : 'norm ' + nl(Math.hypot(...col), 4)}</td>`).join('')}</tr></table></div>`;
+        t += `<tr>${H.C.map((col, c) => { const nn = Math.hypot(...col); return `<td style="${td};color:var(--muted);vertical-align:bottom">${c < s ? 'vast' : `<div style="height:${Math.max(2, 46 * nn / 5).toFixed(0)}px;width:26px;margin:0 auto 4px;border-radius:3px;background:${c === H.best ? 'var(--warm)' : 'var(--muted)'}"></div>norm ${nl(nn, 4)}`}</td>`; }).join('')}</tr></table></div>`;
         const Rv = H.R.map((r, i) => r.map(v => (i < s ? v : 0)));
         out.innerHTML = t + `<p style="margin:8px 0">${txt[s]}</p><div class="split"><div>${h12MatrixView(Rv, s ? 'R, eerste ' + s + (s === 1 ? ' rij' : ' rijen') : 'R, nog leeg')}</div><div class="readout" style="align-content:start">`
           + (s === 3 ? `<span class="chip"><b>rang 1, fout QR</b>${nl(errK(1), 4)}</span><span class="chip good"><b>rang 1, fout SVD</b>${nl(Math.hypot(sQ[1], sQ[2]), 4)}</span><span class="chip"><b>rang 2, fout QR</b>${nl(errK(2), 4)}</span><span class="chip good"><b>rang 2, fout SVD</b>${nl(sQ[2], 4)}</span>`
@@ -146,7 +159,7 @@ $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}
 <p>Een voorbeeld. Een matrix heeft singuliere waarden 5, 3 en 1. Hou je één laag, dan is de fout 3 in de 2-norm en \(\sqrt{9+1}=\sqrt{10}\) in de Frobeniusnorm. Hou je twee lagen, dan is de fout 1 in beide normen. De energie is \(25+9+1=35\). Rang 1 behoudt \(25/35\approx71\%\), rang 2 behoudt \(34/35\approx97\%\). De 2-norm kijkt enkel naar de grootste weggelaten laag. De Frobeniusnorm telt alle weggelaten lagen samen.</p>
 
 <h2>Demo, laag per laag</h2>
-<p>Een klein beeld van \(24\times24\) pixels is een matrix. Loop met de speler door de lagen. Links staat de laag \(\sigma_ku_kv_k^T\) zelf. Grijs is nul, licht is positief, donker is negatief. In het midden staat de som van de eerste \(k\) lagen, rechts het origineel.</p></div>`);
+<p>Een klein beeld van \(24\times24\) pixels is een matrix. Loop met de speler door de lagen. Links staat de laag \(\sigma_ku_kv_k^T\) zelf. Grijs is nul, licht is positief, donker is negatief. In het midden staat de som van de eerste \(k\) lagen, rechts het origineel. De staafjes eronder tonen hoe sterk elke laag is. De oranje rand duidt de huidige laag aan.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -163,6 +176,7 @@ $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}
         const k = i + 1, ks = sub(k), L = S.U.map(u => S.V.map(v => u[i] * S.s[i] * v[i])), mx = Math.max(...L.flat().map(Math.abs)) || 1;
         const kept = S.s.slice(0, k).reduce((q, v) => q + v * v, 0) / tot;
         out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start">${[[L.map(r => r.map(v => 128 + 127 * v / mx)), `laag ${k}`], [clamp255(lowRank(S, k)), `som van ${k} ${k === 1 ? 'laag' : 'lagen'}`], [IMG, 'origineel']].map(([M, t]) => `<div>${imgTag(M, t, 170)}<p class="caption" style="text-align:center">${t}</p></div>`).join('')}</div>`
+          + `<div style="margin:10px 0 4px;font:600 13px var(--font-body);color:var(--muted)">sterkte σᵢ/σ₁ van de eerste 12 lagen (blauw zit in de som)</div><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:70px">${S.s.slice(0, 12).map((v, q) => `<div title="σ${sub(q + 1)}" style="height:${Math.max(2, 64 * v / S.s[0]).toFixed(0)}px;border-radius:3px 3px 0 0;background:${q < k ? 'var(--accent)' : 'var(--line)'};${q === i ? 'outline:2px solid var(--warm);outline-offset:1px' : ''}"></div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font:11px var(--font-mono);color:var(--muted)">${S.s.slice(0, 12).map((_, q) => `<span>${q + 1}</span>`).join('')}</div>`
           + `<div class="readout"><span class="chip"><b>σ${ks}/σ₁</b>${nl(S.s[i] / S.s[0], 3)}</span><span class="chip ${kept > 0.99 ? 'good' : ''}"><b>behouden energie</b>${nl(100 * kept, 2)}%</span><span class="chip"><b>fout in 2-norm = σ${sub(k + 1)}/σ₁</b>${nl((S.s[k] || 0) / S.s[0], 3)}</span></div>`;
       }, { label: 'Laag', fmt: i => i + 1, speed: 1300 });
     }
@@ -196,28 +210,41 @@ $$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\til
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      let k = 10;
+      let k = 5;
+      const I = () => h12Image();
       const draw = () => {
-        const I = h12Image(), n = 96;
-        const As = clamp255(lowRank(I.S, k)), Aq = clamp255(qrApprox(I.F, k, n, n));
-        const diff = X => fro(X.map((r, i) => r.map((v, j) => v - I.A[i][j]))) / I.nA;
+        const D = I(), n = 96;
+        const As = clamp255(lowRank(D.S, k)), Aq = clamp255(qrApprox(D.F, k, n, n));
+        const Es = D.A.map((r, i) => r.map((v, j) => v - As[i][j]));
+        const showE = Es.map(r => r.map(v => 128 + 2 * v));
+        const rel = X => fro(X.map((r, i) => r.map((v, j) => v - D.A[i][j]))) / D.nA;
+        const es = rel(As), eq = rel(Aq), store = k * (2 * n + 1), frac = store / (n * n);
         const ks = [...Array(40).keys()].map(i => i + 1);
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start">${[[I.A, 'origineel'], [As, `SVD, rang ${k}`], [Aq, `QR, rang ${k}`]].map(([M, t]) => `<div>${imgTag(M, t, 170)}<p class="caption" style="text-align:center">${t}</p></div>`).join('')}</div>`
-          + `<div class="split"><div>${ui.plot({ x: [1, 40], y: [1e-3, 1], ylog: true, xlabel: 'rang k', ylabel: 'relatieve fout', width: 420, height: 280,
-            series: [{ pts: ks.map(j => [j, Math.max(1e-3, I.Q.fro[j - 1] / I.nA)]), color: 'var(--hot)', width: 2, label: 'QR, Frobenius' },
-              { pts: ks.map(j => [j, Math.max(1e-3, I.sfro[j - 1] / I.nA)]), color: 'var(--accent)', width: 2, label: 'SVD, Frobenius' },
-              { pts: ks.map(j => [j, Math.max(1e-3, I.Q.two[j - 1] / I.n2)]), color: 'var(--warm)', dash: '5 3', label: 'QR, 2-norm' },
-              { pts: ks.map(j => [j, Math.max(1e-3, I.S.s[j] / I.n2)]), color: 'var(--ok)', dash: '5 3', label: 'SVD, 2-norm' },
-              { pts: [[k, 1e-3], [k, 1]], color: 'var(--muted)', width: 1 }] })}</div>`
-          + `<div>${ui.plot({ x: [1, 96], y: [1e-1, 1e5], ylog: true, xlabel: 'i', width: 420, height: 280,
-            series: [{ pts: I.S.s.map((s, i) => [i + 1, Math.max(0.1, s)]), color: 'var(--accent)', width: 2, label: 'σᵢ' },
-              { pts: I.Q.rdiag.map((r, i) => [i + 1, Math.max(0.1, r)]), color: 'var(--hot)', marker: true, r: 2.5, label: '|rᵢᵢ|, eerste 40' }] })}</div></div>`
-          + `<div class="readout"><span class="chip good"><b>SVD, relatieve fout F</b>${nl(diff(As), 4)}</span><span class="chip"><b>QR, relatieve fout F</b>${nl(diff(Aq), 4)}</span><span class="chip"><b>opslag</b>${k * (2 * n + 1)} i.p.v. ${n * n} getallen</span></div>`;
+        const tile = (M, t, sub) => `<div>${imgTag(M, t, 200)}<p class="caption" style="text-align:center;margin:4px 0 0"><b>${t}</b>${sub ? '<br>' + sub : ''}</p></div>`;
+        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start">`
+          + tile(D.A, 'origineel', '9216 getallen')
+          + tile(As, `SVD, rang ${k}`, `fout ${nl(100 * es, 1)}%`)
+          + tile(clamp255(showE), 'wat de SVD mist', 'A − A' + String(k).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[d]).join('') + ', grijs is nul')
+          + tile(Aq, `QR, rang ${k}`, `fout ${nl(100 * eq, 1)}%`)
+          + `</div>`
+          + `<div style="margin:12px 0 4px"><div class="caption">opslag: ${store} van ${n * n} getallen (${nl(100 * frac, 1)}%)</div><div style="height:12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden"><div style="height:100%;width:${Math.min(100, 100 * frac).toFixed(1)}%;background:var(--accent)"></div></div></div>`
+          + `<div class="split"><div>${ui.plot({ x: [1, 96], y: [1e-1, 1e5], ylog: true, xlabel: 'i', ylabel: 'σᵢ', width: 420, height: 260,
+            series: [{ pts: D.S.s.slice(0, k).map((s, i) => [i + 1, Math.max(0.1, s)]), color: 'var(--accent)', marker: true, noLine: true, r: 3, label: `bewaard (${k})` },
+              { pts: D.S.s.slice(k).map((s, i) => [i + k + 1, Math.max(0.1, s)]), color: 'var(--muted)', marker: true, noLine: true, r: 2.2, label: 'weggelaten, dat is de fout' },
+              { pts: [[k + 0.5, 1e-1], [k + 0.5, 1e5]], color: 'var(--hot)', width: 1.5, dash: '4 3' }] })}</div>`
+          + `<div>${ui.plot({ x: [1, 40], y: [1e-3, 1], ylog: true, xlabel: 'rang k', ylabel: 'relatieve fout', width: 420, height: 260,
+            series: [{ pts: ks.map(j => [j, Math.max(1e-3, D.Q.fro[j - 1] / D.nA)]), color: 'var(--hot)', width: 2, label: 'QR, Frobenius' },
+              { pts: ks.map(j => [j, Math.max(1e-3, D.sfro[j - 1] / D.nA)]), color: 'var(--accent)', width: 2, label: 'SVD, Frobenius' },
+              { pts: ks.map(j => [j, Math.max(1e-3, D.Q.two[j - 1] / D.n2)]), color: 'var(--warm)', dash: '5 3', label: 'QR, 2-norm' },
+              { pts: ks.map(j => [j, Math.max(1e-3, D.S.s[j] / D.n2)]), color: 'var(--ok)', dash: '5 3', label: 'SVD, 2-norm' },
+              { pts: [[k, 1e-3], [k, 1]], color: 'var(--muted)', width: 1 }] })}</div></div>`;
       };
       ui.slider(c, { label: 'rang k', min: 1, max: 40, step: 1, value: k, fmt: v => v }, v => { k = v; draw(); });
+      [1, 5, 20].forEach(v => { const b = add(c, `<button type="button" class="pbtn" style="padding:4px 10px">k = ${v}</button>`); b.addEventListener('click', () => { k = v; const inp = c.querySelector('input'); inp.value = v; c.querySelector('output').textContent = v; draw(); }); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>De gestreepte groene lijn is \(\sigma_{k+1}/\sigma_1\), de 2-normfout van de SVD uit (12.7). De QR-lijnen liggen er telkens boven, maar volgen hetzelfde verloop. Dat komt doordat \(|r_{ii}|\) ongeveer zoals \(\sigma_i\) daalt. Bij rang 1 zie je enkel horizontale en verticale strepen, net zoals bij de lagen hierboven.</p></div>`);
+    add(root, tex`<div class="prose"><p>Wat je ziet. Bij \(k=1\) bestaat het beeld enkel uit horizontale en verticale strepen, één laag \(\sigma_1u_1v_1^T\). Bij \(k=5\) herken je de lucht, de heuvels en de zon. Het foutbeeld toont wat nog ontbreekt, vooral de randen van het bootje en de textuur. Bij \(k=20\) is het beeld goed herkenbaar en is het foutbeeld bijna overal grijs, terwijl je maar ongeveer 40% van de getallen bewaart.</p>
+<p>De linkse grafiek toont alle singuliere waarden. De blauwe bewaar je, de grijze laat je weg. Volgens (12.7) bepalen precies die grijze punten de fout. Ze dalen snel, en daarom werkt de compressie. In de rechtse grafiek is de gestreepte groene lijn \(\sigma_{k+1}/\sigma_1\), de 2-normfout van de SVD. De QR-lijnen liggen telkens boven de SVD-lijnen, zoals de stelling voorspelt, maar volgen hetzelfde verloop.</p></div>`);
     ui.quiz(root, { q: 'Een matrix heeft singuliere waarden 6, 2, 2 en 1. Wat is ‖A − A₂‖_F voor de beste benadering van rang 2?',
       opts: ['√5', '2', '3', '√45'], correct: 0,
       why: 'Volgens (12.7) is ‖A − A₂‖_F = √(σ₃² + σ₄²) = √(4 + 1) = √5. In de 2-norm is de fout σ₃ = 2.' });

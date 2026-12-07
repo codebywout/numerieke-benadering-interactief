@@ -32,7 +32,8 @@ $$X=\begin{bmatrix}x_1^{(1)}&x_2^{(1)}&\cdots&x_n^{(1)}\\x_1^{(2)}&x_2^{(2)}&\cd
 $$\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2=\|Xr\|_2^2=r^TX^TXr.$$
 
 <h2>Demo, zoek zelf de beste richting</h2>
-<p>Twaalf gecentreerde punten in het vlak. De blauwe rechte heeft richting \(r=(\cos\theta,\sin\theta)\). Draai \(\theta\) en kijk hoe ver de projecties (blauw) uit elkaar liggen. De grafiek toont \(\|Xr\|_2^2\) voor elke hoek. Zoek de top.</p></div>`);
+<p>Twaalf gecentreerde punten in het vlak. De blauwe rechte heeft richting \(r=(\cos\theta,\sin\theta)\). Draai \(\theta\) en kijk hoe ver de projecties (blauw) uit elkaar liggen. Onder de figuur staan ze als getallen op één rechte. De blauwe curve toont \(\|Xr\|_2^2\) voor elke hoek. Zoek de top.</p>
+<p>Let ook op de rode stippellijnen. Dat is wat je verliest als je elk punt vervangt door zijn projectie. Volgens Pythagoras is voor elk punt het kwadraat van de lengte gelijk aan het kwadraat van de projectie plus het kwadraat van de rode afstand. Opgeteld over alle punten is behouden plus verloren dus altijd gelijk aan \(\|X\|_F^2\). De richting met de meeste spreiding is daarom ook de richting met het kleinste verlies.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -46,28 +47,42 @@ $$\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2=\|Xr\|_2^2=r^TX^TXr.$$
       const f = deg => { const t = deg * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t); return sA[0] * cs * cs + 2 * sA[1] * cs * sn + sA[2] * sn * sn; };
       const thMax = ((Math.atan2(E.v1[1], E.v1[0]) * 180 / Math.PI) + 360) % 180;
       let th = 120;
+      const tot = sA[0] + sA[2];
       const draw = () => {
         const t = th * Math.PI / 180, r = [Math.cos(t), Math.sin(t)], S = 300, R = 4.2, X = x => S / 2 + x / R * (S / 2), Y = y => S / 2 - y / R * (S / 2);
-        let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:320px;display:block;margin:0 auto" role="img" aria-label="punten en hun projectie op de gekozen richting">`
+        let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:320px;display:block;margin:0 auto" role="img" aria-label="punten en hun projectie op de gekozen richting"><defs><clipPath id="h12pz"><rect width="${S}" height="${S}"/></clipPath></defs><g clip-path="url(#h12pz)">`
           + `<line x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/><line y1="0" y2="${S}" x1="${X(0)}" x2="${X(0)}" style="stroke:var(--line)"/>`
           + `<line x1="${X(-9 * r[0])}" y1="${Y(-9 * r[1])}" x2="${X(9 * r[0])}" y2="${Y(9 * r[1])}" style="stroke:var(--accent);stroke-width:1.6"/>`;
-        pts.forEach(p => {
-          const cc = r[0] * p[0] + r[1] * p[1], q = [cc * r[0], cc * r[1]];
-          svg += `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" style="stroke:var(--muted);stroke-dasharray:3 2"/><circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3.4" style="fill:var(--accent)"/><circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.4" style="fill:var(--warm)"/>`;
+        const cs = pts.map(p => r[0] * p[0] + r[1] * p[1]);
+        pts.forEach((p, i) => {
+          const q = [cs[i] * r[0], cs[i] * r[1]];
+          svg += `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" style="stroke:var(--hot);stroke-width:1.4;stroke-dasharray:3 2"/><circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3.4" style="fill:var(--accent)"/><circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.4" style="fill:var(--warm)"/>`;
         });
-        svg += '</svg>';
-        const val = f(th), dist = Math.min(Math.abs(th - thMax), 180 - Math.abs(th - thMax));
-        const note = dist <= 2.5 ? 'Je zit op de top. Dit is de eerste hoofdrichting v₁. Geen andere richting geeft meer spreiding.'
-          : Math.abs(dist - 90) <= 2.5 ? 'Je zit in het dal. Dit is v₂, loodrecht op v₁. Hier liggen de projecties het dichtst bij elkaar.'
-            : `Je zit nog ${nl(dist, 0)}° van de top.`;
-        out.innerHTML = `<div class="split"><div>${svg}<p class="caption" style="text-align:center">oranje is een datapunt, blauw zijn projectie op ⟨r⟩</p></div><div>${ui.plot({ x: [0, 180], y: [0, 1.1 * E.l1], xlabel: 'θ in graden', ylabel: '‖Xr‖²', width: 420, height: 300, xticks: [0, 30, 60, 90, 120, 150, 180],
-          series: [{ pts: [...Array(181).keys()].map(d => [d, f(d)]), color: 'var(--accent)', width: 2, label: '‖Xr‖²' }, { pts: [[thMax, 0], [thMax, 1.1 * E.l1]], color: 'var(--ok)', dash: '4 3', label: 'richting v₁' }, { pts: [[th, val]], color: 'var(--warm)', marker: true, r: 6, noLine: true }] })}</div></div>`
-          + `<p style="margin:6px 0">${note}</p><div class="readout"><span class="chip"><b>‖Xr‖²</b>${nl(val, 2)}</span><span class="chip good"><b>top σ₁²</b>${nl(E.l1, 2)} bij ${nl(thMax, 1)}°</span><span class="chip"><b>dal σ₂²</b>${nl(E.l2, 2)}</span></div>`;
+        svg += '</g></svg>';
+        // getallenlijn met de projecties rᵀx⁽ⁱ⁾
+        const NW = 300, NX = v => NW / 2 + v / R * (NW / 2);
+        let line = `<svg viewBox="0 0 ${NW} 46" style="width:100%;max-width:320px;display:block;margin:4px auto 0" role="img" aria-label="de projecties als getallen op een rechte"><line x1="6" x2="${NW - 6}" y1="18" y2="18" style="stroke:var(--accent);stroke-width:1.4"/><line x1="${NX(0)}" x2="${NX(0)}" y1="12" y2="24" style="stroke:var(--muted)"/>`;
+        const lo = Math.min(...cs), hi = Math.max(...cs);
+        line += `<rect x="${NX(lo).toFixed(1)}" y="12" width="${(NX(hi) - NX(lo)).toFixed(1)}" height="12" rx="3" style="fill:var(--accent);fill-opacity:0.12"/>`;
+        cs.forEach(v => { line += `<circle cx="${NX(v).toFixed(1)}" cy="18" r="3.4" style="fill:var(--accent)"/>`; });
+        line += `<text x="${NW / 2}" y="40" text-anchor="middle" style="font-size:11px;fill:var(--muted)">de getallen rᵀx⁽ⁱ⁾ op de blauwe rechte</text></svg>`;
+        const val = f(th), loss = tot - val, dist = Math.min(Math.abs(th - thMax), 180 - Math.abs(th - thMax));
+        const found = dist <= 1.5, worst = Math.abs(dist - 90) <= 1.5;
+        const note = found ? 'Gevonden. Dit is de eerste hoofdrichting v₁. De blauwe punten liggen zo ver mogelijk uit elkaar, en de rode stippellijnen zijn samen zo kort mogelijk.'
+          : worst ? 'Dit is v₂, loodrecht op v₁. Hier liggen de projecties het dichtst bij elkaar. Het verlies is maximaal.'
+            : `Je zit nog ${nl(dist, 0)}° van de top. Draai verder, of druk op "toon v₁".`;
+        // gestapelde staaf: behouden + verloren = totaal
+        const bar = `<div style="margin:8px 0 2px;font:600 12px var(--font-body);color:var(--muted)">totale spreiding ‖X‖<sub>F</sub>² = ${nl(tot, 2)}, verdeeld in</div><div style="display:flex;height:18px;border-radius:5px;overflow:hidden;border:1px solid var(--line)"><div style="width:${(100 * val / tot).toFixed(1)}%;background:var(--accent)"></div><div style="width:${(100 * loss / tot).toFixed(1)}%;background:var(--hot);opacity:0.75"></div></div><div style="display:flex;justify-content:space-between;font:12px var(--font-body);margin-top:3px"><span style="color:var(--accent)">behouden ‖Xr‖² = ${nl(val, 2)}</span><span style="color:var(--hot)">verloren = ${nl(loss, 2)}</span></div>`;
+        out.innerHTML = `<div class="split"><div>${svg}${line}<p class="caption" style="text-align:center">oranje zijn de datapunten, blauw hun projecties op ⟨r⟩, rood de afstand tot de rechte</p></div><div>${ui.plot({ x: [0, 180], y: [0, 1.05 * tot], xlabel: 'θ in graden', ylabel: 'kwadratensom', width: 420, height: 280, xticks: [0, 30, 60, 90, 120, 150, 180],
+          series: [{ pts: [...Array(181).keys()].map(d => [d, f(d)]), color: 'var(--accent)', width: 2, label: 'behouden ‖Xr‖²' }, { pts: [...Array(181).keys()].map(d => [d, tot - f(d)]), color: 'var(--hot)', width: 2, dash: '5 3', label: 'verloren, som van rood²' }, { pts: [[thMax, 0], [thMax, 1.05 * tot]], color: 'var(--ok)', dash: '4 3', label: 'richting v₁' }, { pts: [[th, val]], color: 'var(--accent)', marker: true, r: 6, noLine: true }, { pts: [[th, loss]], color: 'var(--hot)', marker: true, r: 5, noLine: true }] })}${bar}</div></div>`
+          + `<p style="margin:8px 0 6px;font-weight:600;${found ? 'color:var(--ok)' : ''}">${note}</p><div class="readout"><span class="chip ${found ? 'good' : ''}"><b>‖Xr‖²</b>${nl(val, 2)}</span><span class="chip"><b>top σ₁²</b>${nl(E.l1, 2)}</span><span class="chip"><b>dal σ₂²</b>${nl(E.l2, 2)}</span></div>`;
       };
-      ui.slider(c, { label: 'hoek θ', min: 0, max: 180, step: 1, value: th, fmt: v => v + '°' }, v => { th = v; draw(); });
+      let sl = null;
+      sl = ui.slider(c, { label: 'hoek θ', min: 0, max: 180, step: 1, value: th, fmt: v => v + '°' }, v => { th = v; draw(); });
+      add(c, '<button type="button" class="pbtn" style="padding:4px 10px">toon v₁</button>').addEventListener('click', () => { th = Math.round(thMax); sl.querySelector('input').value = th; sl.querySelector('output').textContent = th + '°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>De grafiek is een golf. Haar top \(\sigma_1^2\) ligt bij de eerste hoofdrichting \(v_1\). Haar dal \(\sigma_2^2\) ligt precies 90° verder, bij \(v_2\). Dat de top en het dal de singuliere waarden in het kwadraat zijn, volgt uit de afleiding hieronder.</p>
+    add(root, tex`<div class="prose"><p>De blauwe curve is een golf. De rode is haar spiegelbeeld. Samen geven ze altijd \(\|X\|_F^2\). De top \(\sigma_1^2\) ligt bij de eerste hoofdrichting \(v_1\). Het dal \(\sigma_2^2\) ligt precies 90° verder, bij \(v_2\). Dat de top en het dal de singuliere waarden in het kwadraat zijn, volgt uit de afleiding hieronder.</p>
 
 <h2>De hoofdrichtingen zijn de rechter singuliere vectoren</h2>
 <p>De <b>eerste hoofdrichting</b> \(r_1\), of principal component, is de richting met de grootste variantie.</p>
@@ -94,41 +109,50 @@ $$X_cv_2=\tfrac1{\sqrt2}(0,-1,1)^T.$$
 <p><b>Eén richting bewaren.</b> Laat \(v_2\) weg. Elk punt wordt dan vervangen door zijn projectie op \(\langle v_1\rangle\). Dat geeft \(X_cv_1v_1^T\), met rijen \((-1,1)\), \((\tfrac12,-\tfrac12)\) en \((\tfrac12,-\tfrac12)\). De fout is \(\sigma_2=1\), en je behoudt 75% van de spreiding. Elk punt heeft nu nog één coördinaat in plaats van twee.</p></div>`);
     add(root, B('letop', ': eerst centreren', tex`<p>Voor de ruwe \(X\) hierboven is \(X^TX\) gelijk aan \(\begin{bmatrix}14&11\\11&14\end{bmatrix}\). De eigenwaarden zijn 25 en 3, en de eerste eigenvector is \((1,1)^T/\sqrt2\). Dat is de richting van het gemiddelde \((2,2)\). De grote waarde 25 meet vooral hoe ver de punten van de oorsprong liggen, niet hoe ze onderling verschillen. Na centreren was de hoofdrichting \((1,-1)^T/\sqrt2\), loodrecht daarop. Zonder Veronderstelling 12.1 vind je dus de verkeerde richting.</p>`));
     add(root, tex`<div class="prose"><h2>Demo, met en zonder centreren</h2>
-<p>Een wolk van 60 punten met gemiddelde \((3,2)\). Draai en rek de wolk. De pijlen zijn de hoofdrichtingen, met lengte twee standaardafwijkingen. Zet centreren uit en kijk waar \(v_1\) dan naartoe wijst. Zet de projectie aan om elk punt vervangen te zien door zijn component langs \(v_1\).</p></div>`);
+<p>Een wolk van 60 punten met gemiddelde \((3,2)\). Links bereken je \(v_1\) uit de ruwe \(X\), rechts uit de gecentreerde \(X\). De grijze streepjeslijn is de lange as van de wolk, de richting die je zoekt. Draai en rek de wolk, en vergelijk telkens links en rechts. Zet de projectie aan om elk punt vervangen te zien door zijn component langs \(v_1\).</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      let ang = 30, ratio = 3, cen = 'ja', proj = 'nee';
+      let ang = -60, ratio = 3, proj = 'nee';
       const base = (() => { const r = rng(7); return Array.from({ length: 60 }, () => [gauss(r), gauss(r)]); })();
-      const draw = () => {
-        const th = ang * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th), m = base.length;
-        const pts = base.map(([a, b]) => [3 + ct * ratio * 0.5 * a - st * 0.5 * b, 2 + st * ratio * 0.5 * a + ct * 0.5 * b]);
-        const mu = [pts.reduce((s, p) => s + p[0], 0) / m, pts.reduce((s, p) => s + p[1], 0) / m];
-        const o = cen === 'ja' ? mu : [0, 0], Xc = pts.map(p => [p[0] - o[0], p[1] - o[1]]);
-        const E = eig2sym(Xc.reduce((s, p) => s + p[0] * p[0], 0), Xc.reduce((s, p) => s + p[0] * p[1], 0), Xc.reduce((s, p) => s + p[1] * p[1], 0));
-        const s1 = Math.sqrt(E.l1 / m), s2 = Math.sqrt(Math.max(E.l2, 0) / m);
-        const S = 300, R = 4.6, X = x => S / 2 + (x - 2.4) / R * (S / 2), Y = y => S / 2 - (y - 1.7) / R * (S / 2);
-        let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:340px;display:block;margin:0 auto" role="img" aria-label="puntenwolk met hoofdrichtingen"><defs><clipPath id="h12pc"><rect width="${S}" height="${S}"/></clipPath><marker id="h12pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs><g clip-path="url(#h12pc)">`
-          + `<line x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/><line y1="0" y2="${S}" x1="${X(0)}" x2="${X(0)}" style="stroke:var(--line)"/><text x="${X(0) + 3}" y="${Y(0) + 12}" style="font-size:10px;fill:var(--muted)">0</text>`;
+      const panel = (pts, cenOn, ct, st, id) => {
+        const m = pts.length, mu = [pts.reduce((q, p) => q + p[0], 0) / m, pts.reduce((q, p) => q + p[1], 0) / m];
+        const o = cenOn ? mu : [0, 0], Xc = pts.map(p => [p[0] - o[0], p[1] - o[1]]);
+        const E = eig2sym(Xc.reduce((q, p) => q + p[0] * p[0], 0), Xc.reduce((q, p) => q + p[0] * p[1], 0), Xc.reduce((q, p) => q + p[1] * p[1], 0));
+        const s1 = Math.sqrt(E.l1 / m);
+        const S = 280, R = 4.6, X = x => S / 2 + (x - 2.2) / R * (S / 2), Y = y => S / 2 - (y - 1.6) / R * (S / 2);
+        let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:320px;display:block;margin:0 auto" role="img" aria-label="puntenwolk met hoofdrichtingen"><defs><clipPath id="h12pc${id}"><rect width="${S}" height="${S}"/></clipPath><marker id="h12pa${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs><g clip-path="url(#h12pc${id})">`
+          + `<line x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/><line y1="0" y2="${S}" x1="${X(0)}" x2="${X(0)}" style="stroke:var(--line)"/><text x="${X(0) + 4}" y="${Y(0) + 13}" style="font-size:11px;fill:var(--muted)">oorsprong</text>`;
+        // lange as van de wolk, ter vergelijking
+        svg += `<line x1="${X(mu[0] - 9 * ct)}" y1="${Y(mu[1] - 9 * st)}" x2="${X(mu[0] + 9 * ct)}" y2="${Y(mu[1] + 9 * st)}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:6 4"/>`;
         Xc.forEach((p, i) => {
           const sc = p[0] * E.v1[0] + p[1] * E.v1[1], q = [o[0] + sc * E.v1[0], o[1] + sc * E.v1[1]];
           if (proj === 'ja') svg += `<line x1="${X(pts[i][0]).toFixed(1)}" y1="${Y(pts[i][1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" style="stroke:var(--muted);stroke-opacity:0.5"/><circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.6" style="fill:var(--accent)"/>`;
           svg += `<circle cx="${X(pts[i][0]).toFixed(1)}" cy="${Y(pts[i][1]).toFixed(1)}" r="2.6" style="fill:var(--warm);fill-opacity:${proj === 'ja' ? 0.45 : 0.9}"/>`;
         });
-        const arr = (v, s, col, t) => `<line x1="${X(o[0])}" y1="${Y(o[1])}" x2="${X(o[0] + s * v[0]).toFixed(1)}" y2="${Y(o[1] + s * v[1]).toFixed(1)}" style="stroke:${col};stroke-width:2.6" marker-end="url(#h12pa)"/><text x="${(X(o[0] + 1.15 * s * v[0]) + 3).toFixed(1)}" y="${(Y(o[1] + 1.15 * s * v[1]) + 4).toFixed(1)}" style="font-size:12px;font-weight:600;fill:${col}">${t}</text>`;
-        svg += arr(E.v1, 2 * s1, 'var(--accent)', 'v₁') + arr(E.v2, Math.max(2 * s2, 0.25), 'var(--hot)', 'v₂');
-        svg += `<circle cx="${X(mu[0])}" cy="${Y(mu[1])}" r="4" style="fill:none;stroke:var(--ink);stroke-width:1.5"/></g></svg>`;
-        const share = E.l1 / (E.l1 + E.l2), cosang = Math.abs(E.v1[0] * ct + E.v1[1] * st);
-        out.innerHTML = svg + `<p class="caption" style="text-align:center">Het open bolletje is het gemiddelde. ${cen === 'ja' ? 'De pijlen vertrekken in het gemiddelde.' : 'Zonder centreren vertrekken de pijlen in de oorsprong.'}</p>`
-          + `<div class="readout"><span class="chip"><b>aandeel langs v₁</b>${nl(100 * share, 1)}%</span><span class="chip ${cosang < 0.95 ? 'warn' : 'good'}"><b>hoek tussen v₁ en de lange as</b>${nl(Math.acos(Math.min(1, cosang)) * 180 / Math.PI, 1)}°</span></div>`;
+        const L1 = cenOn ? 2 * s1 : 1.15 * Math.hypot(...mu);
+        const arr = (v, len, col, t) => `<line x1="${X(o[0])}" y1="${Y(o[1])}" x2="${X(o[0] + len * v[0]).toFixed(1)}" y2="${Y(o[1] + len * v[1]).toFixed(1)}" style="stroke:${col};stroke-width:2.6" marker-end="url(#h12pa${id})"/><text x="${(X(o[0] + 1.12 * len * v[0]) + 3).toFixed(1)}" y="${(Y(o[1] + 1.12 * len * v[1]) + 4).toFixed(1)}" style="font-size:12px;font-weight:600;fill:${col}">${t}</text>`;
+        const sgn = E.v1[0] * ct + E.v1[1] * st < 0 && cenOn ? -1 : 1, v1 = E.v1.map(x => sgn * x);
+        const sgn0 = !cenOn && v1[0] * mu[0] + v1[1] * mu[1] < 0 ? -1 : 1, v1b = v1.map(x => sgn0 * x);
+        svg += arr(v1b, L1, 'var(--accent)', 'v₁');
+        svg += `<circle cx="${X(mu[0])}" cy="${Y(mu[1])}" r="4.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.8"/></g></svg>`;
+        const cosang = Math.abs(E.v1[0] * ct + E.v1[1] * st), angd = Math.acos(Math.min(1, cosang)) * 180 / Math.PI;
+        return { svg, angd, share: E.l1 / (E.l1 + E.l2) };
       };
-      ui.slider(c, { label: 'draai', min: -90, max: 90, step: 5, value: ang, fmt: v => v + '°' }, v => { ang = v; draw(); });
+      const draw = () => {
+        const th = ang * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+        const pts = base.map(([a, b]) => [3 + ct * ratio * 0.5 * a - st * 0.5 * b, 2 + st * ratio * 0.5 * a + ct * 0.5 * b]);
+        const P0 = panel(pts, false, ct, st, 'a'), P1 = panel(pts, true, ct, st, 'b');
+        const head = (t, P) => `<div style="text-align:center;font:600 14px var(--font-body);margin-bottom:4px">${t}</div>${P.svg}<div class="readout" style="justify-content:center"><span class="chip ${P.angd > 10 ? 'hot' : 'good'}"><b>hoek met de lange as</b>${nl(P.angd, 1)}°</span></div>`;
+        out.innerHTML = `<div class="split"><div>${head('zonder centreren', P0)}</div><div>${head('met centreren', P1)}</div></div>`
+          + `<p class="caption" style="text-align:center;margin-top:6px">Het open bolletje is het gemiddelde (3, 2). De grijze streepjeslijn is de lange as van de wolk. Zonder centreren vertrekt de pijl v₁ in de oorsprong, met centreren in het gemiddelde.</p>`;
+      };
+      ui.slider(c, { label: 'draai de wolk', min: -90, max: 90, step: 5, value: ang, fmt: v => v + '°' }, v => { ang = v; draw(); });
       ui.slider(c, { label: 'uitrekking', min: 1, max: 5, step: 0.25, value: ratio, fmt: v => nl(v, 2) }, v => { ratio = v; draw(); });
-      ui.select(c, 'centreren', [{ v: 'ja', t: 'aan' }, { v: 'nee', t: 'uit' }], v => { cen = v; draw(); }, cen);
       ui.select(c, 'projectie op v₁', [{ v: 'nee', t: 'uit' }, { v: 'ja', t: 'aan' }], v => { proj = v; draw(); }, proj);
       draw();
     }
-    add(root, tex`<div class="prose"><p>Met centreren volgt \(v_1\) de lange as van de wolk. Zet centreren uit en draai naar \(-60^\circ\). Dan wijst \(v_1\) grotendeels naar het gemiddelde \((3,2)\), en de hoek met de lange as wordt groot. Zet de uitrekking op 1. De wolk is dan rond, \(\sigma_1\approx\sigma_2\), en de richting van \(v_1\) is toevallig.</p>
+    add(root, tex`<div class="prose"><p>Rechts volgt \(v_1\) altijd de lange as. Links wijst \(v_1\) grotendeels naar het gemiddelde \((3,2)\). Bij \(-60^\circ\) staat de wolk bijna loodrecht op die richting, en dan is de fout links het grootst. Draai naar \(30^\circ\). Dan valt de lange as toevallig bijna samen met de richting van het gemiddelde, en lijken beide panelen goed. Zet de uitrekking op 1. De wolk is dan rond, \(\sigma_1\approx\sigma_2\), en de richting van \(v_1\) is rechts toevallig.</p>
 
 <h2>Coördinaten en dimensiereductie</h2>
 <p>In Voorbeeld 12.2 van de cursus is \(X\in\mathbb R^{200\times3}\), een puntenwolk in de ruimte met drie hoofdrichtingen. Uit de SVD van \(X\) volgt</p>
@@ -139,7 +163,7 @@ $$\begin{aligned}x^{(j)}&=(\sigma_1u_{1j})v_1+(\sigma_2u_{2j})v_2+\dots\\&\quad+
 <p>Om de dimensie te verkleinen, hou je in (12.9) en (12.10) enkel de eerste \(k\lt n\) termen. Dat is precies de afgeknotte SVD, \(X\approx X_k^{\mathrm{swo}}\). Voorbeeld 12.3 toont \(X_2^{\mathrm{swo}}\), met alle punten in het vlak \(\langle v_1,v_2\rangle\), en \(X_1^{\mathrm{swo}}\), met alle punten op de rechte \(\langle v_1\rangle\).</p>
 
 <h2>Demo, Voorbeelden 12.2 en 12.3</h2>
-<p>200 gecentreerde punten in de ruimte. De pijlen zijn \(v_1\), \(v_2\) en \(v_3\), met lengte twee standaardafwijkingen. Draai de wolk om haar vorm te zien. Rond 300° kijk je op de rand en zie je hoe dun ze is. Kies daarna hoeveel richtingen je bewaart. De lichte punten tonen dan de oorspronkelijke data.</p></div>`);
+<p>200 gecentreerde punten in de ruimte. De pijlen zijn \(v_1\), \(v_2\) en \(v_3\), met lengte twee standaardafwijkingen. Draai de wolk om haar vorm te zien. Rond 300° kijk je op de rand en zie je hoe dun ze is. Kies daarna hoeveel richtingen je bewaart. De lichte punten tonen dan de oorspronkelijke data, en een grijs lijntje toont hoe elk punt loodrecht naar zijn projectie schuift. Rechts zie je welk deel van de spreiding elke richting draagt.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -159,17 +183,22 @@ $$\begin{aligned}x^{(j)}&=(\sigma_1u_{1j})v_1+(\sigma_2u_{2j})v_2+\dots\\&\quad+
         const P = x => { const a = Math.cos(f) * x[0] + Math.sin(f) * x[1], b = -Math.sin(f) * x[0] + Math.cos(f) * x[1]; return [S / 2 + a / R * (S / 2), S / 2 - (x[2] * Math.cos(el) - b * Math.sin(el)) / R * (S / 2)]; };
         let svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:360px;display:block;margin:0 auto" role="img" aria-label="puntenwolk in drie dimensies"><defs><marker id="h12p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`;
         [[1, 0, 0, 'x₁'], [0, 1, 0, 'x₂'], [0, 0, 1, 'x₃']].forEach(([a, b, cc, t]) => { const o = P([0, 0, 0]), e = P([5 * a, 5 * b, 5 * cc]); svg += `<line x1="${o[0]}" y1="${o[1]}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" style="stroke:var(--line)"/><text x="${(e[0] + 3).toFixed(1)}" y="${(e[1] + 4).toFixed(1)}" style="font-size:10px;fill:var(--muted)">${t}</text>`; });
-        if (k < 3) XB.forEach(x => { const q = P(x); svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2" style="fill:var(--muted);fill-opacity:0.25"/>`; });
-        proj(k).forEach(x => { const q = P(x); svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.3" style="fill:var(--warm);fill-opacity:0.85"/>`; });
+        const PJ = proj(k);
+        if (k < 3) XB.forEach((x, i) => { const q = P(x), e = P(PJ[i]); svg += `<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" style="stroke:var(--muted);stroke-opacity:0.35"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2" style="fill:var(--muted);fill-opacity:0.3"/>`; });
+        PJ.forEach(x => { const q = P(x); svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.3" style="fill:var(--warm);fill-opacity:0.85"/>`; });
         const cols = ['var(--accent)', 'var(--ok)', 'var(--hot)'];
         for (let i = 0; i < 3; i++) { const L = 2 * SB.s[i] / Math.sqrt(m), o = P([0, 0, 0]), e = P([0, 1, 2].map(j => L * SB.V[j][i])); svg += `<line x1="${o[0]}" y1="${o[1]}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" style="stroke:${cols[i]};stroke-width:2.6" marker-end="url(#h12p3)"/><text x="${(e[0] + 4).toFixed(1)}" y="${(e[1] - 3).toFixed(1)}" style="font-size:12px;fill:${cols[i]};font-weight:600">v${'₁₂₃'[i]}</text>`; }
         svg += '</svg>';
         const kept = SB.s.slice(0, k).reduce((q, v) => q + v * v, 0) / tot;
-        out.innerHTML = svg + `<p class="caption" style="text-align:center">${k === 3 ? 'de oorspronkelijke dataset X' : k === 2 ? 'X₂, elk punt geprojecteerd op het vlak ⟨v₁, v₂⟩' : 'X₁, elk punt geprojecteerd op de rechte ⟨v₁⟩'}</p>`
-          + `<div class="readout"><span class="chip"><b>aandeel langs v₁, v₂, v₃</b>${SB.s.map(v => nl(100 * v * v / tot, 1) + '%').join(', ')}</span><span class="chip ${kept > 0.95 ? 'good' : 'warn'}"><b>behouden spreiding</b>${nl(100 * kept, 1)}%</span><span class="chip"><b>getallen per punt</b>${k} in plaats van 3</span></div>`;
+        const shares = SB.s.map(v => v * v / tot);
+        const bars = `<div style="font:600 13px var(--font-body);color:var(--muted);margin:2px 0 6px">aandeel van de spreiding per richting</div>` + shares.map((q, i) => `<div style="display:grid;grid-template-columns:28px 1fr 64px;gap:8px;align-items:center;margin:5px 0;opacity:${i < k ? 1 : 0.4}"><b style="color:${cols[i]}">v${'₁₂₃'[i]}</b><div style="height:16px;background:var(--surface-2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${(100 * q).toFixed(1)}%;min-width:2px;background:${cols[i]}"></div></div><span style="font:13px var(--font-mono)">${nl(100 * q, 1)}%</span></div>`).join('')
+          + `<div style="font:12px var(--font-body);color:var(--muted);margin-top:6px">${k === 3 ? 'Alle drie de richtingen worden bewaard.' : `Doorzichtig is weggelaten. Dat deel van de spreiding gaat verloren.`}</div>`;
+        out.innerHTML = `<div class="split"><div>${svg}</div><div style="align-self:center">${bars}</div></div>` + `<p class="caption" style="text-align:center">${k === 3 ? 'de oorspronkelijke dataset X' : k === 2 ? 'X₂, elk punt geprojecteerd op het vlak ⟨v₁, v₂⟩' : 'X₁, elk punt geprojecteerd op de rechte ⟨v₁⟩'}</p>`
+          + `<div class="readout"><span class="chip ${kept > 0.95 ? 'good' : 'warn'}"><b>behouden spreiding</b>${nl(100 * kept, 1)}%</span><span class="chip"><b>getallen per punt</b>${k} in plaats van 3</span></div>`;
       };
-      ui.slider(c, { label: 'draai de wolk', min: 0, max: 360, step: 5, value: az, fmt: v => v + '°' }, v => { az = v; draw(); });
+      const azs = ui.slider(c, { label: 'draai de wolk', min: 0, max: 360, step: 5, value: az, fmt: v => v + '°' }, v => { az = v; draw(); });
       ui.select(c, 'bewaar', [{ v: 3, t: '3 richtingen' }, { v: 2, t: '2 richtingen (vlak)' }, { v: 1, t: '1 richting (rechte)' }], v => { k = +v; draw(); }, k);
+      add(c, '<button type="button" class="pbtn" style="padding:4px 10px">kijk op de rand</button>').addEventListener('click', () => { az = 300; azs.querySelector('input').value = 300; azs.querySelector('output').textContent = '300°'; draw(); });
       draw();
     }
     add(root, tex`<div class="prose"><p>De wolk is een platte, langgerekte schijf. Bewaar je twee richtingen, dan schuift elk punt loodrecht naar het vlak van \(v_1\) en \(v_2\). Je ziet bijna geen verschil, want langs \(v_3\) zit maar ongeveer 1% van de spreiding. Bewaar je één richting, dan ligt alles op een rechte en verlies je ook de spreiding langs \(v_2\).</p>

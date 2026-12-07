@@ -81,7 +81,7 @@ $$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
 <p>De fout is \(\|a-\tilde a\|_2=|b_3|\approx0.1585\), precies de weggelaten coëfficiënt. Met de helft van de getallen behoud je \(29.975/30\approx99.9\%\) van de energie. Een traag veranderend signaal heeft vooral lage frequenties nodig.</p>
 
 <h2>Demo, bewaar de grootste coëfficiënten</h2>
-<p>Een signaal van 16 waarden en zijn 16 DCT-coëfficiënten. Kies een signaal en het aantal bewaarde coëfficiënten \(K\). Bovenaan zie je het signaal (oranje) en de reconstructie (blauw). Onderaan zie je alle coëfficiënten. Blauw is bewaard, grijs is op nul gezet.</p></div>`);
+<p>Een signaal van 16 waarden en zijn 16 DCT-coëfficiënten. Kies een signaal en het aantal bewaarde coëfficiënten \(K\). Bovenaan zie je het signaal (oranje), de reconstructie (blauw) en de fout per punt (rood). Onderaan zie je alle coëfficiënten. Onder elke staaf staat de golf waarmee die coëfficiënt vermenigvuldigd wordt. Blauw is bewaard, grijs is op nul gezet. De reconstructie is de som van de blauwe golven, elk maal zijn coëfficiënt.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -99,17 +99,19 @@ $$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
         const bt = b.map((v, k) => (keep.has(k) ? v : 0)), at = a.map((_, i) => C16.reduce((q, r, k) => q + r[i] * bt[k], 0));
         const err = Math.hypot(...a.map((v, i) => v - at[i])), en = b.reduce((q, v) => q + v * v, 0);
         const lo = Math.floor(Math.min(...a, ...at) - 1), hi = Math.ceil(Math.max(...a, ...at) + 1);
-        const W = 680, H = 210, ml = 40, mr = 10, mt = 22, mb = 42, bm = Math.max(...b.slice(1).map(Math.abs), 1e-9) * 1.15;
+        const W = 560, H = 250, ml = 30, mr = 8, mt = 22, mb = 80, bm = Math.max(...b.slice(1).map(Math.abs), 1e-9) * 1.15;
         const X = k => ml + (k + 0.5) / 16 * (W - ml - mr), Y = v => mt + (H - mt - mb) * (1 - (v + bm) / (2 * bm)), bw = (W - ml - mr) / 16 * 0.62;
         let bars = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="DCT-coëfficiënten"><line class="axis" x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
         b.forEach((v, k) => {
           const vc = Math.max(-bm, Math.min(bm, v)), y0 = Y(Math.max(vc, 0)), h = Math.abs(Y(vc) - Y(0));
-          bars += `<rect x="${(X(k) - bw / 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.8).toFixed(1)}" style="fill:${keep.has(k) ? 'var(--accent)' : 'var(--line)'}"/><text x="${X(k).toFixed(1)}" y="${H - 24}" text-anchor="middle">${k}</text>`;
+          bars += `<rect x="${(X(k) - bw / 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.8).toFixed(1)}" style="fill:${keep.has(k) ? 'var(--accent)' : 'var(--line)'}"/><text x="${X(k).toFixed(1)}" y="${H - 58}" text-anchor="middle">${k}</text>`;
+          const gw = (W - ml - mr) / 16 * 0.8;
+          bars += `<polyline points="${[...Array(61).keys()].map(q => { const u = q / 60; return `${(X(k) - gw / 2 + u * gw).toFixed(1)},${(H - 34 - 10 * Math.cos(u * k * Math.PI)).toFixed(1)}`; }).join(' ')}" style="fill:none;stroke:${keep.has(k) ? 'var(--accent)' : 'var(--muted)'};stroke-width:1.5;opacity:${keep.has(k) ? 1 : 0.5}"/>`;
           if (vc !== v) bars += `<text x="${(X(k) + bw / 2 + 3).toFixed(1)}" y="${(v > 0 ? mt + 10 : H - mb - 2).toFixed(1)}" style="font-size:12px;fill:var(--muted)">${nl(v, 1)} (afgekapt)</text>`;
         });
-        bars += `<text x="${ml + (W - ml - mr) / 2}" y="${H - 4}" text-anchor="middle">k, het aantal halve golven</text></svg>`;
-        out.innerHTML = ui.plot({ x: [-0.5, 15.5], y: [lo, hi], xlabel: 'i', height: 230, xticks: [0, 3, 6, 9, 12, 15],
-          series: [{ pts: a.map((v, i) => [i, v]), color: 'var(--warm)', marker: true, noLine: true, r: 4.5, label: 'signaal a' }, { pts: at.map((v, i) => [i, v]), color: 'var(--accent)', marker: true, r: 3, label: `reconstructie met ${K} coëfficiënten` }] })
+        bars += `<text x="${ml + (W - ml - mr) / 2}" y="${H - 6}" text-anchor="middle">k, met onder elke staaf zijn golf (k halve golven)</text></svg>`;
+        out.innerHTML = ui.plot({ x: [-0.5, 15.5], y: [lo, hi], xlabel: 'i', width: 560, height: 230, xticks: [0, 3, 6, 9, 12, 15],
+          series: [...a.map((v, i) => ({ pts: [[i, v], [i, at[i]]], color: 'var(--hot)', width: 2, label: i ? undefined : 'fout' })), { pts: a.map((v, i) => [i, v]), color: 'var(--warm)', marker: true, noLine: true, r: 4.5, label: 'signaal a' }, { pts: at.map((v, i) => [i, v]), color: 'var(--accent)', marker: true, r: 3, label: `reconstructie met ${K} coëfficiënten` }] })
           + `<p class="caption" style="margin:6px 0 0">DCT-coëfficiënten bₖ (blauw is bewaard)</p>${bars}`
           + `<div class="readout"><span class="chip"><b>bewaard</b>${K} van 16</span><span class="chip"><b>fout ‖a − ã‖₂</b>${nl(err, 4)}</span><span class="chip ${err * err / en < 1e-3 ? 'good' : ''}"><b>behouden energie</b>${nl(100 * (1 - err * err / en), 2)}%</span></div>`;
       };
@@ -152,7 +154,7 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
 <p>Zet de twaalf details van stap 1 op nul. Elk blok van \(2\times2\) wordt dan constant, met rijen \((8,8,4,4)\), \((8,8,4,4)\), \((6,6,2,2)\) en \((6,6,2,2)\). Elk weggelaten detail \(\pm0.5\) verandert vier pixels met 0.5. Het draagt dus \(4\cdot0.25=1\) bij tot de kwadratensom van de fout. Zes zulke details geven \(\|A-\tilde A\|_F=\sqrt6\approx2.449\). Met \(\|A\|_F^2=486\) is de relatieve fout \(\sqrt6/\sqrt{486}=1/9\approx11\%\).</p>
 
 <h2>Demo, Haar stap voor stap</h2>
-<p>Een klein beeld van \(8\times8\) grijswaarden. Kies het aantal stappen \(L\). In de middelste tabel staan linksboven de gemiddelden (blauw). Daarrond staan de details, horizontaal rechtsboven, verticaal linksonder en diagonaal rechtsonder. Met de drempel \(\tau\) zet je details met \(|d|\le\tau\) op nul. Rechts zie je wat je daarmee terugrekent.</p></div>`);
+<p>Een klein beeld van \(8\times8\) grijswaarden. Kies het aantal stappen \(L\). In tabel 2 staan linksboven de gemiddelden (blauw). Daarrond staan de details, horizontaal rechtsboven, verticaal linksonder en diagonaal rechtsonder. Met de drempel \(\tau\) zet je details met \(|d|\le\tau\) op nul. Tabel 3 toont wat je daarmee terugrekent.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -173,8 +175,8 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
         }
         return M;
       };
-      const f2 = v => { const z = Math.abs(v) < 1e-12 ? 0 : v; return Number.isInteger(z) ? String(z) : String(+z.toFixed(3)); };
-      const grid = (M, title, cls) => `<div style="min-width:0"><div class="caption" style="margin-bottom:4px;text-align:center">${title}</div><table aria-label="${title}" style="border-collapse:collapse;margin:0 auto">${M.map((r, i) => `<tr>${r.map((v, j) => `<td style="width:34px;height:28px;padding:0;text-align:center;border:1px solid var(--line);font:12px var(--font-mono);${cls(i, j, v)}">${f2(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      const f2 = v => { const z = Math.abs(v) < 1e-12 ? 0 : v; return Number.isInteger(z) ? String(z) : String(+z.toFixed(2)); };
+      const grid = (M, title, cls) => `<div style="min-width:0"><div class="caption" style="margin-bottom:4px;text-align:center">${title}</div><table aria-label="${title}" style="border-collapse:collapse;margin:0 auto">${M.map((r, i) => `<tr>${r.map((v, j) => `<td style="width:28px;height:26px;padding:0;text-align:center;border:1px solid var(--line);font:${f2(v).length > 4 ? 8.5 : f2(v).length > 3 ? 9.5 : 11}px var(--font-mono);${cls(i, j, v)}">${f2(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
       const grey = v => { const g = Math.round(255 - 22 * Math.max(0, Math.min(10, v))); return `background:rgb(${g},${g},${g});color:${g < 140 ? '#fff' : '#111'}`; };
       let L = 1, tau = 0;
       const draw = () => {
@@ -187,8 +189,9 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
         const nz = flatT.filter(v => Math.abs(v) > 1e-12).length, dropped = flat.filter((v, q) => Math.abs(v) > 1e-12 && Math.abs(flatT[q]) < 1e-12).length;
         const err = fro(R.map((r, i) => r.map((v, j) => v - IMG8[i][j]))) / fro(IMG8);
         const coef = (i, j, v) => (i < sm && j < sm ? 'background:var(--accent-soft);font-weight:600' : Math.abs(v) < 1e-12 ? 'color:var(--muted)' : Math.abs(v) <= tau ? 'color:var(--muted);text-decoration:line-through' : 'background:var(--warm-soft);font-weight:600');
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px;align-items:start">${grid(IMG8, 'origineel', grey)}${grid(W, L ? `coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}` : 'geen stap', L ? coef : grey)}${grid(R, 'teruggerekend', grey)}</div>`
-          + `<p class="caption" style="margin:8px 0;text-align:center">blauw zijn gemiddelden (${sm}×${sm}), oranje zijn bewaarde details, doorstreept zijn details onder de drempel</p>`
+        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px;align-items:start">${grid(IMG8, '1. origineel', (i, j, v) => grey(v))}${grid(W, L ? `2. coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}` : '2. geen stap', L ? coef : (i, j, v) => grey(v))}${grid(R, '3. teruggerekend', (i, j, v) => grey(v) + (Math.abs(v - IMG8[i][j]) > 1e-9 ? ';outline:2.5px solid var(--hot);outline-offset:-3px' : ''))}</div>`
+          + `<p class="caption" style="margin:8px 0;text-align:center">blauw zijn gemiddelden (${sm}×${sm}), oranje zijn bewaarde details, doorstreept zijn details onder de drempel. Een rode rand in 3 betekent dat die pixel veranderd is.</p>`
+          + `<p style="margin:4px 0 8px;font-weight:600">${tau === 0 ? `Zonder drempel is het teruggerekende beeld exact gelijk aan het origineel. Toch zijn ${64 - nz} van de 64 coëfficiënten nul.` : dropped ? `Je zet ${dropped} ${dropped === 1 ? 'detail' : 'details'} op nul. Je bewaart nog ${nz} getallen, en de relatieve fout is ${nl(100 * err, 1)}%.` : 'Geen enkel detail ligt onder deze drempel. Er verandert nog niets.'}</p>`
           + `<div class="readout"><span class="chip"><b>getallen verschillend van nul</b>${nz} van 64</span><span class="chip ${dropped ? 'warn' : ''}"><b>weggelaten details</b>${dropped}</span><span class="chip ${err < 1e-12 ? 'good' : ''}"><b>relatieve fout</b>${nl(err, 4)}</span></div>`;
       };
       ui.slider(c, { label: 'stappen L', min: 0, max: 3, step: 1, value: L, fmt: v => v }, v => { L = v; draw(); });
@@ -198,7 +201,7 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
     add(root, tex`<div class="prose"><p>Zonder drempel is de reconstructie exact. De transformatie verliest niets, ze herschikt enkel de informatie. Toch zijn na de stappen veel coëfficiënten nul. Binnen een blok zijn de pixels vaak gelijk, en dan zijn alle details nul. Enkel waar een rand door een blok loopt, verschijnt een detail. De twee losse pixels in rij 1 en rij 6 geven kleine details. Die verdwijnen als eerste als je de drempel verhoogt.</p>
 
 <h2>Demo, resolutie per stap</h2>
-<p>Hetzelfde idee op een beeld van \(96\times96\) pixels. Na \(L\) stappen bewaar je enkel de gemiddelden. Links het beeld dat je daaruit krijgt. Rechts de volledige matrix van coëfficiënten. Linksboven staan de gemiddelden, daarrond de details per stap, versterkt weergegeven. Grijs betekent nul.</p></div>`);
+<p>Hetzelfde idee op een beeld van \(96\times96\) pixels. Na \(L\) stappen bewaar je enkel de gemiddelden. In het midden zie je het beeld dat je daaruit krijgt. Rechts staat de volledige matrix van coëfficiënten. Linksboven in het blauwe vierkant staan de gemiddelden, daarrond de details per stap, versterkt weergegeven. Grijs betekent nul.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -206,8 +209,16 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
       const draw = () => {
         const F = h12Freq(), A = F.I.A, b = 2 ** L, Ab = blockAvg(A, b), W = haar2(A, L), s = 96 / b;
         const show = W.map((r, i) => r.map((v, j) => (i < s && j < s ? v / b : 128 + 1.2 * v)));
-        out.innerHTML = `<div class="split"><div>${imgTag(Ab, 'beeld op lagere resolutie', 220)}<p class="caption" style="text-align:center">${L ? `${s}×${s} gemiddelden, blokken van ${b}×${b}` : 'origineel'}</p></div><div>${imgTag(clamp255(show), 'Haar-coëfficiënten', 220)}<p class="caption" style="text-align:center">coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}</p></div></div>`
-          + `<div class="readout"><span class="chip"><b>gemiddelden</b>${s * s} van ${96 * 96}</span><span class="chip"><b>relatieve fout</b>${nl(fro(Ab.map((r, i) => r.map((v, j) => v - A[i][j]))) / F.I.nA, 4)}</span></div>`;
+        // raster over de coëfficiënten: per stap de grens tussen gemiddelden en details
+        let grid = '';
+        for (let l = 1; l <= L; l++) { const h = 96 / 2 ** l; grid += `<path d="M${h},0V${2 * h}M0,${h}H${2 * h}" style="fill:none;stroke:var(--warm);stroke-width:0.7"/>`; }
+        if (L) grid += `<rect x="0.4" y="0.4" width="${s - 0.8}" height="${s - 0.8}" style="fill:none;stroke:var(--accent);stroke-width:1.4"/>`;
+        const over = `<div style="position:relative;max-width:220px;margin:0 auto">${imgTag(clamp255(show), 'Haar-coëfficiënten', 220)}<svg viewBox="0 0 96 96" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">${grid}</svg></div>`;
+        const err = fro(Ab.map((r, i) => r.map((v, j) => v - A[i][j]))) / F.I.nA;
+        const tile = (h, t) => `<div>${h}<p class="caption" style="text-align:center">${t}</p></div>`;
+        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start">${tile(imgTag(A, 'origineel', 220), 'origineel, 96×96 pixels')}${tile(imgTag(Ab, 'beeld op lagere resolutie', 220), L ? `enkel de ${s}×${s} gemiddelden, blokken van ${b}×${b}` : 'nog geen stap')}${tile(over, L ? `alle coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}` : 'coëfficiënten = pixels')}</div>`
+          + `<p style="margin:8px 0 6px;font-weight:600">${L === 0 ? 'Zonder stap zijn de coëfficiënten gewoon de pixels.' : `Na ${L} ${L === 1 ? 'stap' : 'stappen'} staan de gemiddelden in het blauwe vierkant linksboven. De oranje lijnen scheiden de details van elke stap. Gooi je alle details weg, dan hou je ${s * s} van de ${96 * 96} getallen over (${nl(100 * s * s / 9216, 1)}%).`}</p>`
+          + `<div class="readout"><span class="chip"><b>gemiddelden</b>${s * s} van ${96 * 96}</span><span class="chip ${err < 0.1 ? 'good' : err > 0.2 ? 'warn' : ''}"><b>relatieve fout zonder details</b>${nl(err, 4)}</span></div>`;
       };
       ui.slider(c, { label: 'stappen L', min: 0, max: 5, step: 1, value: L, fmt: v => v }, v => { L = v; draw(); });
       draw();
@@ -215,24 +226,34 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
     add(root, tex`<div class="prose"><p>Bij drie stappen, zoals in de cursus, blijft van elk blok van \(8\times8\) pixels enkel het gemiddelde over. Dat zijn 144 getallen in plaats van 9216, en het beeld is nog herkenbaar. In de rechterfiguur zijn de details bijna overal grijs. Enkel langs randen, zoals de horizon en het bootje, zijn ze groot.</p>
 
 <h2>Demo, drie methodes met evenveel getallen</h2>
-<p>Een benadering van rang \(k\) kost \(k(2n+1)\) getallen. Bewaar evenveel DCT-coëfficiënten of Haar-coëfficiënten, telkens de grootste, en reken terug. Zo vergelijk je de drie methodes eerlijk. Rechts zie je hoe groot de DCT-coëfficiënten zijn. Donker is groot.</p></div>`);
+<p>Een benadering van rang \(k\) kost \(k(2n+1)\) getallen. Bewaar evenveel DCT-coëfficiënten of Haar-coëfficiënten, telkens de grootste, en reken terug. Zo vergelijk je de drie methodes eerlijk. De grafiek toont de relatieve fout van elke methode voor elke \(k\). De stippellijn staat bij de gekozen \(k\).</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      let k = 4;
+      let k = 4, curves = null;
+      // fout na het bewaren van de K grootste coëfficiënten in een orthonormale basis = norm van de rest
+      const tailErr = (M, nA) => { const sq = M.flat().map(v => v * v).sort((p, q) => q - p), tail = new Float64Array(sq.length + 1); for (let i = sq.length - 1; i >= 0; i--) tail[i] = tail[i + 1] + sq[i]; return K => Math.sqrt(tail[Math.min(K, sq.length)]) / nA; };
       const draw = () => {
         const F = h12Freq(), n = 96, K = k * (2 * n + 1), A = F.I.A, nA = F.I.nA;
+        if (!curves) {
+          const eD = tailErr(F.Bd, nA), eH = tailErr(F.Hw, nA), sv = F.I.S.s;
+          const eS = kk => Math.sqrt(sv.slice(kk).reduce((q, v) => q + v * v, 0)) / nA;
+          curves = [...Array(20).keys()].map(i => i + 1).map(kk => ({ kk, d: eD(kk * 193), h: eH(kk * 193), s: eS(kk) }));
+        }
+        const cur = curves[k - 1], ed = cur.d, eh = cur.h, es = cur.s, best = Math.min(ed, eh, es);
         const Ad = clamp255(matMul(matMul(tr(F.C), keepLargest(F.Bd, K)), F.C)), Ah = clamp255(ihaar2(keepLargest(F.Hw, K), 5)), As = clamp255(lowRank(F.I.S, k));
-        const er = X => fro(X.map((r, i) => r.map((v, j) => v - A[i][j]))) / nA;
-        const ed = er(Ad), eh = er(Ah), es = er(As), best = Math.min(ed, eh, es);
-        const mag = F.Bd.map(r => r.map(v => 255 * Math.max(0, Math.min(1, 1 - (Math.log10(1 + Math.abs(v)) - 0.9) / 3.2))));
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:start">${[[Ad, `DCT, ${K} coëfficiënten`], [Ah, `Haar, ${K} coëfficiënten`], [As, `SVD, rang ${k}`], [mag, 'grootte van de DCT-coëfficiënten']].map(([M, t]) => `<div>${imgTag(M, t, 170)}<p class="caption" style="text-align:center">${t}</p></div>`).join('')}</div>`
-          + `<div class="readout"><span class="chip"><b>bewaard</b>${K} van ${n * n} getallen</span><span class="chip ${ed === best ? 'good' : ''}"><b>fout DCT</b>${nl(ed, 4)}</span><span class="chip ${eh === best ? 'good' : ''}"><b>fout Haar</b>${nl(eh, 4)}</span><span class="chip ${es === best ? 'good' : ''}"><b>fout SVD</b>${nl(es, 4)}</span></div>`;
+        const tile = (M, t, e) => `<div>${imgTag(M, t, 200)}<p class="caption" style="text-align:center;margin-bottom:0">${t}</p>${e < 0 ? '' : `<p style="text-align:center;margin:0;font:600 13px var(--font-mono);color:${e === best ? 'var(--ok)' : 'var(--muted)'}">fout ${nl(100 * e, 1)}%${e === best ? ', de beste' : ''}</p>`}</div>`;
+        const name = ed === best ? 'de DCT' : eh === best ? 'Haar' : 'de SVD';
+        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:start">${tile(A, 'origineel', -1)}${tile(Ad, `DCT, ${K} coëfficiënten`, ed)}${tile(Ah, `Haar, ${K} coëfficiënten`, eh)}${tile(As, `SVD, rang ${k}`, es)}</div>`
+          + ui.plot({ x: [1, 20], y: [0, Math.max(...curves.map(q => Math.max(q.d, q.h, q.s))) * 1.05], xlabel: 'rang k (DCT en Haar bewaren k·193 getallen)', ylabel: 'relatieve fout', width: 560, height: 260, xticks: [1, 5, 10, 15, 20],
+            series: [{ pts: curves.map(q => [q.kk, q.d]), color: 'var(--accent)', width: 2, label: 'DCT' }, { pts: curves.map(q => [q.kk, q.h]), color: 'var(--warm)', width: 2, label: 'Haar' }, { pts: curves.map(q => [q.kk, q.s]), color: 'var(--hot)', width: 2, label: 'SVD' },
+              { pts: [[k, 0], [k, 1]], color: 'var(--muted)', width: 1, dash: '3 3' }, { pts: [[k, ed]], color: 'var(--accent)', marker: true, noLine: true, r: 5 }, { pts: [[k, eh]], color: 'var(--warm)', marker: true, noLine: true, r: 5 }, { pts: [[k, es]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })
+          + `<p style="margin:6px 0;font-weight:600">Met ${K} van de ${n * n} getallen (${nl(100 * K / (n * n), 1)}%) geeft ${name} hier de kleinste fout.</p>`;
       };
       ui.slider(c, { label: 'rang k', min: 1, max: 20, step: 1, value: k, fmt: v => `${v} (${v * 193} getallen)` }, v => { k = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>De fouten zijn relatief, in de Frobeniusnorm. De kaart van de DCT-coëfficiënten is linksboven donker. De trage golven zijn groot, de rest is klein. Daarom wint de DCT bij weinig opslag van de SVD. Haar doet het goed bij scherpe randen, maar geeft zichtbare blokjes. Eén kanttekening. Bij DCT en Haar moet je ook bijhouden welke coëfficiënten je bewaart. JPEG lost dat op met vaste blokken van \(8\times8\) en een vaste volgorde.</p></div>`);
+    add(root, tex`<div class="prose"><p>De fouten zijn relatief, in de Frobeniusnorm. Omdat de DCT- en de Haar-basis orthonormaal zijn, is hun fout gewoon de norm van de weggelaten coëfficiënten. Bij weinig opslag liggen de blauwe en de oranje lijn onder de rode. Een vaste basis wint dan van de SVD. Dat komt omdat bijna alle DCT-coëfficiënten klein zijn, behalve die van de trage golven. Haar doet het goed bij scherpe randen, zoals de horizon, maar geeft zichtbare blokjes. Eén kanttekening. Bij DCT en Haar moet je ook bijhouden welke coëfficiënten je bewaart. JPEG lost dat op met vaste blokken van \(8\times8\) en een vaste volgorde.</p></div>`);
     ui.quiz(root, { q: 'Waarom is de fout van een ijle DCT-benadering gelijk aan de norm van de weggelaten coëfficiënten?',
       opts: ['Omdat de DCT-basis orthonormaal is', 'Omdat de DCT lineair is', 'Omdat de coëfficiënten positief zijn', 'Omdat B₀₀ het gemiddelde is'], correct: 0,
       why: 'B = C A Cᵀ met C orthogonaal bewaart de Frobeniusnorm. De fout in A is dus even groot als de fout in B, en dat is de norm van wat je op nul zet. Daarom is het bewaren van de K grootste de beste keuze van K coëfficiënten in die basis.' });
