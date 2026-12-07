@@ -353,7 +353,56 @@ const ui = {
     return node;
   },
 
-  /* Studiehulp per les: kernpunten en oefenvragen onderaan (data in h9/98-studeren.js). */
+  /* Ronde 9: een stelling, eigenschap of definitie die als lopende tekst geschreven is
+     (<p><b>Stelling 3.4.9 (titel).</b> …</p>) wordt dezelfde kaart als ui.box('stelling', …).
+     Eindigt de zin niet op een punt, dan hoort de formule erna nog bij de kaart.
+     De rest van de .prose komt in een nieuw .prose-blok na de kaart, zodat een
+     volgend bewijs (ui.proof) in de kaart kan schuiven. */
+  promoteStatements(root) {
+    const RE = /^(Stelling|Eigenschap|Definitie)\s+([\dA-Z][\d.]*?)\.?\s*(?:\((.+)\))?\.?$/;
+    $$('.prose > p', root).forEach(p => {
+      const b = p.firstElementChild;
+      if (!b || b.tagName !== 'B' || p.firstChild !== b) return;
+      const m = RE.exec(b.textContent.trim()); if (!m) return;
+      const prose = p.parentNode, take = [p];
+      const ends = p.textContent.trim().replace(/\\\)$/, '').trim();
+      if (!/[.!?]$/.test(ends)) { // "… als en slechts als" + $$formule$$
+        let n = p.nextSibling;
+        while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+        if (n && n.nodeType === 3 && /^\s*\$\$/.test(n.nodeValue)) {
+          const s = n.nodeValue, end = s.indexOf('$$', s.indexOf('$$') + 2) + 2;
+          if (end > 1) { if (end < s.length) n.splitText(end); take.push(n); }
+        }
+      }
+      b.remove();
+      const type = { Stelling: 'stelling', Eigenschap: 'eigenschap', Definitie: 'definitie' }[m[1]];
+      const holder = document.createElement('div'); take.forEach(x => holder.appendChild(x.cloneNode(true)));
+      holder.firstChild.innerHTML = holder.firstChild.innerHTML.replace(/^\s+/, '');
+      const card = el(ui.box(type, m[2], holder.innerHTML, m[3] || ''));
+      // splitsen: alles na het laatste overgenomen knooppunt naar een nieuw prose-blok
+      const tail = document.createElement('div'); tail.className = prose.className;
+      let n = take[take.length - 1].nextSibling;
+      while (n) { const nx = n.nextSibling; tail.appendChild(n); n = nx; }
+      take.forEach(x => x.remove());
+      prose.after(card);
+      if (tail.textContent.trim() || tail.children.length) card.after(tail);
+      if (!prose.textContent.trim() && !prose.children.length) prose.remove();
+    });
+  },
+
+  /* Demo-uitleg in vaste stappen (De vraag. / Het idee. / Wat je ziet. / Probeer dit. / Wat je leert.):
+     het vetgedrukte begin wordt een label, zodat je de structuur in één oogopslag ziet. */
+  labelSteps(root) {
+    const RE = /^(De vraag|Het idee|Wat je ziet|Probeer dit|Wat je leert|Wat de demo doet|Wat verwacht je\?)\.?$/;
+    $$('.prose > p', root).forEach(p => {
+      const b = p.firstElementChild;
+      if (!b || b.tagName !== 'B' || p.firstChild !== b) return;
+      const m = RE.exec(b.textContent.trim()); if (!m) return;
+      p.classList.add('lp', 'lp-' + m[1].toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, ''));
+      b.className = 'lp-lbl'; b.textContent = m[1].replace(/\.$/, '');
+    });
+  },
+
   /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
     $$('.voorbeeld > .fold-body', root).forEach(b => ui.shapeExample(b));
@@ -590,7 +639,7 @@ const App = {
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
-    try { lesson.build(body); ui.studyBottom(body, lesson); ui.autoTerms(body); ui.folding(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen
     const h2s = $$(':scope > h2, :scope > .prose > h2', body);
     if (h2s.length >= 2) {
@@ -610,7 +659,18 @@ const App = {
     const prev = ls[index - 1], next = ls[index + 1];
     const pager = el(`<nav class="pager">${prev ? `<a href="#${prev.id}"><small>← Vorige stap</small>${prev.title}</a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}" data-done="${lesson.id}"><small>Volgende stap →</small>${next.title}</a>` : `<a class="next" href="#" data-done="${lesson.id}"><small>Hoofdstuk afgerond →</small>Terug naar het overzicht</a>`}</nav>`);
     pager.addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
-    main.appendChild(pager);
+    body.appendChild(pager); // in de leeskolom, even breed als de tekst
+    // wie tot onderaan gelezen heeft, heeft de stap afgerond (ook zonder op "Volgende" te klikken)
+    if (this._doneIO) this._doneIO.disconnect();
+    if ('IntersectionObserver' in window) {
+      this._doneIO = new IntersectionObserver(es => {
+        if (es.some(x => x.isIntersecting) && window.scrollY > 200 && !this.done[lesson.id]) {
+          this.markDone(lesson.id); this.renderSidebar(lesson.id);
+          const s = $(`.segbar a[href="#${lesson.id}"]`); if (s) s.classList.add('done');
+        }
+      });
+      this._doneIO.observe(pager);
+    }
     this.renderSidebar(lesson.id);
     document.title = `${lesson.title} · H${ch.num}`;
     ui.typeset(main);
@@ -620,7 +680,7 @@ const App = {
     const h = location.hash.slice(1);
     const found = h ? this.findLesson(h) : null;
     if (found) this.renderLesson(found); else this.renderHome();
-    $('#sidebar').classList.remove('open');
+    if (this._menu) this._menu(false); else $('#sidebar').classList.remove('open');
     window.scrollTo(0, 0);
     store.set('last', h);
   },
@@ -652,7 +712,22 @@ const App = {
   init() {
     this.initTooltips();
     window.addEventListener('hashchange', () => this.route());
-    $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+    // gsm: inhoud schuift over de les; een donkere achtergrond erachter sluit hem bij een tik
+    const scrim = el('<div class="scrim" hidden></div>'); document.body.appendChild(scrim);
+    const menu = open => { $('#sidebar').classList.toggle('open', open); scrim.hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); };
+    this._menu = menu;
+    $('#menuBtn').addEventListener('click', () => menu(!$('#sidebar').classList.contains('open')));
+    scrim.addEventListener('click', () => menu(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) menu(false); });
+    // leesvoortgang: dun balkje onderaan de kopbalk
+    const rb = el('<div class="readbar" aria-hidden="true"><i></i></div>'); $('.topbar').appendChild(rb);
+    const upd = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      rb.hidden = !location.hash.slice(1) || h < 300;
+      $('i', rb).style.width = (h > 0 ? Math.min(100, 100 * scrollY / h) : 0) + '%';
+    };
+    window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+    window.addEventListener('hashchange', () => setTimeout(upd, 50)); setTimeout(upd, 50);
     $('#topnav').addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
     this.route();
   },

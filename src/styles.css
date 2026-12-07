@@ -796,3 +796,34 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 /* statische figuur (grafiek) in doorlopende tekst */
 .fig-plot { margin: 12px 0 16px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .fig-plot figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
+
+/* ---------- Ronde 9: lees- en leerhulp ---------- */
+/* bewijs-knop na lopende tekst: niet meer tegen de laatste regel */
+.prose + details.proof:not(.in-th) { margin-top: 2px; }
+.prose > p:last-child { margin-bottom: 1em; }
+/* een stelling die als kaart volgt op tekst: wat lucht erboven */
+.prose + .box.th { margin-top: 18px; }
+
+/* demo-uitleg in vaste stappen: label boven de alinea, gekleurde streep links */
+.lp { --lc: var(--accent); position: relative; padding-left: 16px; border-left: 3px solid color-mix(in srgb, var(--lc) 45%, transparent); }
+.lp .lp-lbl { display: block; font: 650 11.5px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--lc); margin: 0 0 4px; }
+.lp-het-idee { --lc: var(--muted); }
+.lp-wat-je-ziet, .lp-wat-de-demo-doet { --lc: var(--muted); }
+.lp-probeer-dit, .lp-wat-verwacht-je { --lc: var(--warm); background: color-mix(in srgb, var(--warm-soft) 45%, transparent); padding-block: 8px; border-radius: 0 8px 8px 0; }
+.lp-wat-je-leert { --lc: var(--ok); background: color-mix(in srgb, var(--ok-soft) 45%, transparent); padding-block: 8px; border-radius: 0 8px 8px 0; }
+
+/* vorige/volgende staat in de leeskolom */
+.lesson > .pager { margin-top: 64px; }
+
+/* leesvoortgang onder de kopbalk */
+.readbar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
+.readbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+
+/* gsm: donkere achtergrond achter het geopende inhoudsmenu */
+.scrim { position: fixed; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0 0; z-index: 15; background: rgba(8, 12, 20, .45); }
+@media (min-width: 901px) { .scrim { display: none; } }
+
+/* tabellen: kopcellen lijnen uit zoals hun kolom; de eerste kolom links */
+table.data th:first-child, table.data td:first-child { text-align: left; }
+/* algoritme: lucht tot de tekst erna */
+.algo { margin-bottom: 1em; }
