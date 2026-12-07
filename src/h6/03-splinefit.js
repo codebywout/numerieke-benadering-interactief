@@ -3,54 +3,54 @@
    ===================================================================== */
 lessons.push({
   id: 'h6-splinefit', title: 'Splines door meetpunten',
-  lead: 'Een kleinste-kwadratenspline heeft een klein, bandvormig normaalstelsel. De moeilijke keuze is niet de rekenmethode, maar waar je de knooppunten legt.',
+  lead: 'Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Probleemstelling</h2>
-<p>Gegeven meetpunten \((x_r,f_r)\), \(r=1,\dots,N\), zoek een functie \(y\) die er goed bij aansluit. Ligt de vorm niet vast door de toepassing, dan kies je een veelterm of, voor moeilijkere data, een spline. Dan moet je kiezen:</p>
-<ul><li>de <b>graad</b>: bijna altijd kubisch; graad 5 als je ook hogere afgeleiden nodig hebt;</li>
-<li>het <b>aantal en de ligging van de knooppunten</b>;</li>
-<li>de <b>coëfficiënten</b> in de gekozen voorstelling (B-splines).</li></ul>
-<h2>Kleinste kwadraten met vaste knooppunten</h2>
-<p>Met gegeven knooppunten zoeken we \(s\) die</p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Voor moeilijke data is één veelterm niet soepel genoeg. Dan neem je een spline. Je kiest de graad en de knooppunten zelf. Daarna zoek je de B-splinecoëfficiënten met kleinste kwadraten, net als bij veeltermen.</p>
+<p>Elke B-spline is maar op een klein stukje verschillend van nul. Daardoor is het normaalstelsel een bandmatrix. Ook de rechthoekige matrix van het overgedetermineerde stelsel bevat bijna enkel nullen. Dat maakt het rekenen goedkoop. Het echte werk zit in een goede keuze van de knooppunten.</p>
+<h2>Probleemstelling</h2>
+<p>Gegeven zijn meetpunten \((x_r,f_r)\), \(r=1,2,\ldots,N\). Je zoekt een functie \(y(x)\) waarvan de grafiek goed aansluit bij die gegevens. Ligt de vorm van \(y\) niet vast door de toepassing, dan kies je meestal een veelterm of een spline. Voor moeilijke problemen heb je splines nodig. Dan moet je de volgende dingen bepalen.</p>
+<ul><li>De graad van de spline.</li>
+<li>Het aantal en de ligging van de knooppunten.</li>
+<li>De coëfficiënten in de gekozen voorstelling, bijvoorbeeld van de B-splines of van de afgeknotte machten.</li></ul>
+<p>De graad is meestal geen probleem. In de praktijk werk je bijna altijd met kubische splines. Enkel als je ook hogere afgeleiden nodig hebt, neem je een hogere graad, bijvoorbeeld 5.</p>
+<h2>Het kleinste-kwadratencriterium en het normaalstelsel</h2>
+<p>Neem voor de eenvoud aan dat de knooppunten \(t_j\) gegeven zijn. Je zoekt dan \(s(x)\) zodat</p>
 $$\sum_{r=1}^Nw_r\bigl(f_r-s(x_r)\bigr)^2 \tag{6.21}$$
-<p>minimaliseert. In de B-splinevoorstelling \(s=\sum_{i=-k}^{n-1}c_iN_{i,k+1}\) is dat het normaalstelsel \(Gc=b\) van orde \(n+k\), met</p>
-$$g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r),$$
-$$b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r .$$
-<p>\(G\) is symmetrisch en positief semidefiniet, maar niet altijd definiet.</p></div>`);
-    add(root, B('stelling', ': Schoenberg–Whitney', tex`<p>\(G\) is regulier (dus SPD) als er meetpunten \(u_{-k}\lt u_{-k+1}\lt\dots\lt u_{n-1}\) uit \(\{x_1,\dots,x_N\}\) bestaan met</p>
-$$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,\dots,n-1 .$$
-<p>In woorden: je kan aan elke B-spline een eigen meetpunt binnen zijn drager toewijzen, in volgorde.</p>`));
-    add(root, B('intuitie', ': waarom dat nodig is', tex`<p>Ligt er geen enkel meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline in alle \(x_r\) nul: de kolom van \(A\) is nul, en \(c_j\) kan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier. Schoenberg–Whitney vraagt iets meer: niet alleen minstens één punt per drager, maar genoeg verschillende punten om alle B-splines tegelijk te "zien".</p>`));
-    add(root, tex`<div class="prose"><p>Omdat \(N_{i,k+1}N_{j,k+1}\equiv0\) als hun dragers niet overlappen, is</p>
-$$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k :$$
-<p>\(G\) is een <b>bandmatrix</b> (\(2k+1\) diagonalen), op te lossen met Cholesky voor bandmatrices.</p></div>`);
-    add(root, B('voorbeeld', ': hoe groot is het stelsel?', tex`<p><b>Gegeven.</b> Kubische splines (\(k=3\)), \(n=5\) intervallen (4 inwendige knooppunten), \(N=30\) meetpunten.</p>
-<h4>Uitwerking</h4>
-<p>\(n+k=8\) coëfficiënten, dus \(G\) is \(8\times8\), ongeacht \(N\). Hoogstens \(2k+1=7\) diagonalen zijn niet nul.</p>
-<p><b>Besluit.</b> Meer meetpunten maken de sommen langer, niet het stelsel groter.</p>`));
-    add(root, B('voorbeeld', ': Schoenberg–Whitney nagaan', tex`<p><b>Gegeven.</b> \(k=1\), knooppunten \(t_0=0\), \(t_1=1\), \(t_2=2\) (met extra knooppunten \(t_{-1}\), \(t_3\)), meetpunten \(0.3\), \(0.8\), \(1.5\).</p>
-<h4>Uitwerking</h4>
-<p>B-splines \(j=-1,0,1\) met dragers \((t_{-1},t_1)\), \((t_0,t_2)\), \((t_1,t_3)\). Kies \(u_{-1}=0.3\), \(u_0=0.8\), \(u_1=1.5\): ze liggen elk in hun drager en stijgen.</p>
-<p><b>Besluit.</b> Voldaan, dus \(G\) is SPD. Zonder \(1.5\) zou \(N_{1,2}\) (drager \((1,3)\) binnen \([0,2]\): enkel \((1,2]\)) geen punt zien.</p>`));
-
-    add(root, tex`<div class="prose"><h2>Als overgedetermineerd stelsel</h2>
-<p>Het normaalstelsel is</p>
-$$A^TWAc=A^TWf,\qquad W=D^2=\operatorname{diag}(w_r), \tag{6.26}$$
-<p>met \(A_{r,i}=N_{i,k+1}(x_r)\), een \(N\times(n+k)\)-matrix. Het hoort bij het overgedetermineerde stelsel \(DAc=Df\):</p>
-$$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,N. \tag{6.27}$$
-<p>Stabieler dan de normaalvergelijkingen is QR op \(DA\) (Givens of Householder), en de structuur van \(A\) helpt:</p>
-<ol><li>rij \(r\) heeft hoogstens \(k+1\) niet-nul elementen, in opeenvolgende kolommen (\(k\) als \(x_r\) een knooppunt is);</li>
-<li>met stijgende \(x_r\) schuift het eerste niet-nul element van een rij nooit naar links.</li></ol>
-<p>Met Givens-rotaties elimineer je de elementen onder de diagonaal één voor één, en de spaarsheid blijft bewaard: \(R=\begin{bmatrix}\bar R\\0\end{bmatrix}\) met \(\bar R\) bovendriehoeks met bovenbandbreedte \(k+1\). Daarna los je \(\bar Rc=(Q^TDf)_{1:n+k}\) op met achterwaartse substitutie.</p></div>`);
-    add(root, B('voorbeeld', ' 6.1: de structuur van A', tex`<p><b>Gegeven.</b> 12 meetpunten, knooppunten \(t_0,\dots,t_6\) (\(n=6\)), kubisch: \(n+k=9\) onbekenden \(c_{-3},\dots,c_5\).</p>
-<h4>Uitwerking</h4>
-<p>Elke rij heeft hoogstens \(k+1=4\) niet-nullen, dus hoogstens \(12\cdot4=48\) van de \(12\cdot9=108\) elementen. De niet-nullen vormen een "trap" die naar rechts zakt: in rij \(r\) staan ze in de kolommen \(j-3,\dots,j\) als \(x_r\in[t_j,t_{j+1})\). Na QR is \(\bar R\) een \(9\times9\)-bovendriehoek met hoogstens 4 elementen per rij.</p>
-<p><b>Besluit.</b> De lokale drager van B-splines maakt QR veel goedkoper dan voor een volle matrix. De demo hieronder toont het patroon voor je eigen keuze.</p>`));
-    add(root, B('opmerking', ': knooppunten kiezen', tex`<ul><li>Te weinig knooppunten in een gebied: de spline volgt de data daar niet. Te veel: hij volgt de ruis. Figuur 6.1 (en de demo) toont hoeveel de ligging uitmaakt.</li>
-<li>Samenvallende knooppunten zijn een voordeel als de functie een knik of sprong heeft: \(l\) samenvallende knooppunten geven een sprong in de afgeleide van orde \(k+1-l\).</li>
-<li>Meestal zijn er veel minder knooppunten dan meetpunten: dat is ook <b>gegevensreductie</b>.</li>
-<li>Knooppunten mee optimaliseren maakt (6.21) een <b>niet-lineair</b> probleem met veel lokale minima en zadelpunten, en met de beperking \(t_0\le t_1\le\dots\le t_n\). Dat vraagt veel rekentijd en goede startwaarden.</li></ul>`));
-
+<p>minimaal is. De gebruiker geeft de gewichten \(w_r\) op. Zo kan hij aangeven dat sommige meetpunten nauwkeuriger zijn dan andere. In de B-splinevoorstelling \(s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x)\) wordt dat het normaalstelsel \(Gc=b\). Het heeft dimensie \(n+k\), met</p>
+$$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{en}\\& b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r.\end{aligned} \tag{6.22}$$
+<p>De vector \(c=(c_{-k},c_{-k+1},\ldots,c_{n-1})^T\) bevat de gezochte coëfficiënten. Het aantal meetpunten \(N\) maakt de sommen langer, maar het stelsel niet groter. Kubische splines met \(n=5\) geven bijvoorbeeld altijd een \(8\times8\)-stelsel, of je nu 30 of 3000 meetpunten hebt.</p>
+<p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus SPD, als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
+$$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
+<p>zodat</p>
+$$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
+<p>In het basisgebied van elke B-spline moet dus minstens één meetpunt liggen. Bovendien moet je aan elke B-spline een eigen punt kunnen toewijzen, in stijgende volgorde. Waarom is dat nodig? Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline nul in alle \(x_r\). De coëfficiënt \(c_j\) mag dan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier.</p>
+<p>Een voorbeeld. Neem \(k=1\), de knooppunten \(t_0=0\), \(t_1=1\), \(t_2=2\) met extra knooppunten \(t_{-1}\) en \(t_3\), en de meetpunten \(0.3\), \(0.8\), \(1.5\). De B-splines \(j=-1,0,1\) hebben dragers \((t_{-1},t_1)\), \((t_0,t_2)\) en \((t_1,t_3)\). Kies \(u_{-1}=0.3\), \(u_0=0.8\) en \(u_1=1.5\). Ze stijgen en liggen elk in hun drager. De voorwaarden zijn voldaan. Zonder het punt \(1.5\) zou \(N_{1,2}\) geen enkel meetpunt zien.</p>
+<p>De normaalmatrix heeft ook een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
+$$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
+<p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
+<h2>Een overgedetermineerd stelsel</h2>
+<p>Je kan het normaalstelsel ook zo schrijven.</p>
+$$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
+<p>Hier is \(A\) een rechthoekige \(N\times(n+k)\)-matrix met \(A_{r,i}=N_{i,k+1}(x_r)\), en \(f=(f_1,\ldots,f_N)^T\). Dit is het normaalstelsel van het overgedetermineerde stelsel \(DAc=Df\), of uitgeschreven</p>
+$$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,2,\ldots,N. \tag{6.27}$$
+<p>In hoofdstuk 3 zag je al dat de oplossing van (6.26) gelijk is aan de kleinste-kwadratenoplossing van (6.27). Een numeriek stabiele manier om dit op te lossen, zonder de normaalmatrix op te bouwen, is de QR-factorisatie van \(DA\). Dat kan met Givens-rotaties of met Householder-transformaties. Ook hier kan je de structuur van de matrix uitbuiten. Uit de eigenschappen van B-splines volgt het volgende.</p>
+<ol><li>Rij \(r\) van \(DA\) bevat maar \(k+1\) elementen verschillend van nul. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\). Die elementen staan in opeenvolgende kolommen.</li>
+<li>Zijn de \(x_r\) stijgend gerangschikt, dan ligt het eerste niet-nul element van rij \(r\) nooit links van het eerste niet-nul element van rij \(r-1\).</li></ol>
+<h2>Voorbeeld 6.1</h2>
+<p>Bekijk een probleem met 12 meetpunten. Men koos 7 knooppunten \(t_0,\ldots,t_6\), dus \(n=6\), en benadert met kubische splines. Er zijn dus \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). De cursus toont in een figuur waar de \(x_r\) en de \(t_j\) liggen. De structuur van \(DA\) ziet er dan zo uit.</p>
+$$\begin{bmatrix}\bullet&\bullet&\bullet&&&&&&\\\bullet&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&&\bullet&\bullet&\bullet&&&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&&\bullet&\bullet&\bullet&\bullet\\&&&&&\bullet&\bullet&\bullet&\bullet\end{bmatrix}$$
+<p>De kolommen horen bij \(c_{-3},\ldots,c_5\). Ga na dat dit klopt. Ligt \(x_r\) strikt binnen \((t_j,t_{j+1})\), dan zijn \(N_{j-3,4},\ldots,N_{j,4}\) er niet nul. Dat geeft vier opeenvolgende bolletjes. Valt \(x_r\) op een knooppunt \(t_j\), dan is ook \(N_{j,4}\) er nul. Zijn drager begint immers pas in \(t_j\). Dan zijn er maar drie bolletjes, in de kolommen van \(c_{j-3},\ldots,c_{j-1}\). Lees je de figuur zo, dan ligt \(x_1\) op \(t_0\), \(x_3\) op \(t_1\) en \(x_8\) op \(t_3\). Verder ligt \(x_2\) in \((t_0,t_1)\), liggen \(x_4\) en \(x_5\) in \((t_1,t_2)\) en \(x_6\) en \(x_7\) in \((t_2,t_3)\). Binnen \((t_3,t_4)\) ligt geen enkel punt. Tot slot liggen \(x_9\) en \(x_{10}\) in \((t_4,t_5)\) en \(x_{11}\) en \(x_{12}\) in \((t_5,t_6)\). Je ziet ook eigenschap 2. Het eerste bolletje schuift van rij tot rij nooit naar links.</p>
+<p>Die structuur maakt Givens-rotaties bijzonder aantrekkelijk. Met Givens elimineer je de elementen onder de hoofddiagonaal van \(DA\) één voor één. Een rotatie combineert twee rijen waarvan de bolletjes in bijna dezelfde kolommen staan. Buiten de band ontstaan dus geen nieuwe elementen. Zo buit je de spaarsheid volledig uit. Na de QR-factorisatie heb je een \(N\times(n+k)\)-matrix</p>
+$$R=\begin{bmatrix}\bar R\\0\end{bmatrix},$$
+<p>met \(\bar R\) een \((n+k)\times(n+k)\)-bovendriehoeksmatrix met bovenbandbreedte \(k+1\). Op elke rij staan hoogstens \(k+1\) elementen verschillend van nul. Uit het stelsel</p>
+$$Rc=Q^TDf, \tag{6.28}$$
+<p>met een driehoeksmatrix, vind je dan makkelijk de kleinste-kwadratenoplossing \(c\). Je gebruikt enkel de eerste \(n+k\) vergelijkingen, en lost ze op met achterwaartse substitutie.</p>
+<h2>Opmerkingen</h2>
+<ul><li>Je moet zelf het aantal knooppunten en hun ligging kiezen. Dat is niet altijd eenvoudig. Leg je te weinig knooppunten in een deelgebied, dan sluit de benadering daar onvoldoende aan bij de meetgegevens. Leg je er te veel, dan volgt de benadering te veel de fouten op de gegevens. Figuur 6.1 van de cursus toont hoe belangrijk de ligging is. Een dertigtal meetpunten wordt er benaderd met een kubische spline met 4 inwendige knooppunten (\(n=5\)). De randknooppunten zijn telkens viervoudig, dus \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\). Bovenaan liggen de inwendige knooppunten equidistant, onderaan niet. De demo hieronder laat je dat zelf proberen.</li>
+<li>Dat je de knooppunten zelf kiest, kan ook een voordeel zijn. Laat je \(l\) knooppunten samenvallen in een punt, dan heeft \(s\) daar een discontinuïteit in de afgeleide van orde \(k+1-l\). Dat is handig als de te benaderen functie zo een discontinuïteit heeft.</li>
+<li>Normaal heb je veel minder knooppunten nodig dan er meetpunten zijn. Dat is interessant voor de rekentijd en voor gegevensreductie.</li>
+<li>Sommige kleinste-kwadratenprogramma's proberen ook de ligging van de knooppunten automatisch te bepalen. Je neemt dan een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_j\) onbekenden. Zulke programma's vragen veel rekentijd, en succes is niet gegarandeerd. Het probleem is nu immers niet-lineair. De te minimaliseren functie heeft veel lokale extrema en zadelpunten. Je hebt dus goede startwaarden nodig voor \(t_1,t_2,\ldots,t_{n-1}\). Bovendien zijn er beperkingen, want er moet altijd \(t_0\le t_1\le t_2\le\cdots\le t_n\) gelden. Meer daarover vind je in [Die95, Ch. 4].</li></ul></div>`);
     add(root, tex`<div class="prose"><h2>Demo, knooppunten tellen en plaatsen</h2>
 <p><b>De vraag.</b> Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit een kubische spline met \(m\) inwendige knooppunten. Hoeveel knooppunten heb je minstens nodig, en waar zet je ze, zodat de spline overal binnen \(0.07\) van de echte functie blijft?</p>
 <p><b>Wat je ziet.</b> Links de meetpunten, de echte functie (gestreept), de knooppunten (grijze lijnen) en de kleinste-kwadratenspline. Rechts het patroon van de niet-nul elementen van \(A^T\). Elke rij is een B-spline, elke kolom een meetpunt.</p>
@@ -100,18 +100,4 @@ $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,
     ui.quiz(root, { q: 'Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?',
       opts: ['3', '4', '7'], correct: 2, why: 'g_{i,j} = 0 als |i − j| > k = 3, dus de hoofddiagonaal en 3 diagonalen aan elke kant: 7.' });
   },
-  kern: [
-    tex`KK-spline met vaste knooppunten: \(Gc=b\) van orde \(n+k\), \(g_{ij}=\sum w_rN_iN_j(x_r)\); bandmatrix (\(g_{ij}=0\) als \(|i-j|\gt k\)).`,
-    tex`Schoenberg–Whitney: elke B-spline een eigen meetpunt in zijn drager (in volgorde) \(\Rightarrow\) \(G\) SPD.`,
-    tex`Beter: QR (Givens) op \(DA\); elke rij heeft \(\le k+1\) opeenvolgende niet-nullen, \(\bar R\) heeft bandbreedte \(k+1\).`,
-    tex`Knooppunten kiezen: te weinig volgt de data niet, te veel volgt de ruis; vrije knooppunten maken het probleem niet-lineair.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Kubische KK-spline op \([0,10]\) met inwendige knooppunten \(2,4,6,8\) en 200 meetpunten. Hoe groot is \(G\) en hoeveel elementen ervan zijn hoogstens niet nul?</p>`,
-      a: tex`<p>\(n=5\), \(n+k=8\): \(8\times8\). Band met 7 diagonalen: \(8+2(7+6+5)=44\) van de 64 elementen.</p>` },
-    { t: 'begrip', q: tex`<p>Je meetpunten liggen allemaal in \([0,0.5]\), maar je kiest knooppunten tot 1. Wat gebeurt er?</p>`,
-      a: tex`<p>De B-splines met drager in \((0.5,1]\) zien geen meetpunt: hun kolommen in \(A\) zijn nul, \(G\) is singulier (Schoenberg–Whitney geschonden) en hun coëfficiënten liggen niet vast.</p>` },
-    { t: 'examen', q: tex`<p>Leg uit hoe je een kleinste-kwadratenspline door meetpunten berekent met QR, en welke structuur je daarbij uitbuit.</p>`,
-      a: tex`<p>Stel \(DA\) op (\(A_{ri}=N_{i,k+1}(x_r)\), \(D=\sqrt W\)). Elke rij heeft hoogstens \(k+1\) opeenvolgende niet-nullen, en bij gesorteerde \(x_r\) schuift dat blok naar rechts. Elimineer met Givens-rotaties rij per rij; de vulling blijft binnen de band, zodat \(\bar R\) bovendriehoeks is met bandbreedte \(k+1\). Los \(\bar Rc=(Q^TDf)_{1:n+k}\) op. Zo vermijd je het kwadrateren van het conditiegetal in \(A^TWA\).</p>` },
-  ],
 });
