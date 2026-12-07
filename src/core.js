@@ -581,45 +581,56 @@ const ui = {
   /* Stappenspeler: knoppen ◀ ▶, schuifbalk, afspelen. onShow(i) tekent stap i. */
   stepper(parent, n, onShow, o = {}) {
     const id = 's' + Math.random().toString(36).slice(2, 8);
+    /* Ronde 13: stappen zetten met pijltjes (chevrons), afspelen met een driehoek. Zo lijkt de
+       afspeelknop niet langer op "volgende". Vorige en Afspelen dragen een woord (op gsm enkel het icoon). */
+    const sv = d => `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
     const ico = {
-      first: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10M13 3L6 8l7 5z"/></svg>',
-      prev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3L4 8l7 5z"/></svg>',
-      next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l7 5-7 5z"/></svg>',
-      play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>',
-      pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>',
+      first: sv('<path class="st" d="M3.5 3.5v9M12 3.5L7.5 8l4.5 4.5"/>'),
+      prev: sv('<path class="st" d="M10 3.5L5.5 8l4.5 4.5"/>'),
+      next: sv('<path class="st" d="M6 3.5L10.5 8 6 12.5"/>'),
+      play: sv('<path d="M4.5 2.8l8.6 5.2-8.6 5.2z"/>'),
+      pause: sv('<path d="M4 3h3v10H4zM9 3h3v10H9z"/>'),
     };
-    const node = el(`<div class="player">
+    const node = el(`<div class="player" role="group" aria-label="Stappenspeler">
       <div class="player-btns">
-        <button class="pbtn" type="button" data-a="first" aria-label="Naar het begin" title="Naar het begin">${ico.first}</button>
-        <button class="pbtn" type="button" data-a="prev" aria-label="Vorige stap" title="Vorige stap">${ico.prev}</button>
-        <button class="pbtn play" type="button" data-a="play" aria-label="Afspelen" title="Afspelen">${ico.play}</button>
-        <button class="pbtn primary" type="button" data-a="next" aria-label="Volgende stap" title="Volgende stap">Volgende ${ico.next}</button>
+        <button class="pbtn" type="button" data-a="first" aria-label="Naar het begin" title="Naar het begin (Home)">${ico.first}</button>
+        <button class="pbtn" type="button" data-a="prev" aria-label="Vorige stap" title="Vorige stap (←)">${ico.prev}<span class="lbl">Vorige</span></button>
+        <button class="pbtn primary" type="button" data-a="next" aria-label="Volgende stap" title="Volgende stap (→)">Volgende ${ico.next}</button>
+        <button class="pbtn play" type="button" data-a="play" aria-label="Alle stappen afspelen" title="Alle stappen na elkaar afspelen"><span class="pi">${ico.play}</span><span class="lbl lbl-play"><span>Afspelen</span><span>Pauze</span></span></button>
       </div>
       <input id="${id}" type="range" min="0" max="${n - 1}" value="0" aria-label="${o.label || 'Stap'}">
       <output for="${id}" class="player-count"></output>
     </div>`);
     parent.appendChild(node);
     const rng = $('input', node), out = $('output', node), playBtn = $('[data-a=play]', node);
+    const bFirst = $('[data-a=first]', node), bPrev = $('[data-a=prev]', node), bNext = $('[data-a=next]', node);
+    ui._rangeFx(rng);
     let i = 0, timer = null;
     const F = k => String(o.fmt ? o.fmt(k) : k);
     // Ronde 12: de teller heeft een vaste breedte, zodat de schuifbalk ernaast niet verspringt
     const fixW = () => out.style.setProperty('--pcw', `${Math.max(F(0).length, F(n - 1).length, 1)}ch`);
     /* Ronde 12: de speler schuift nooit naar boven. Wordt de inhoud erboven korter, dan houdt een
        marge de knoppen op hun plaats, zodat je kan blijven klikken zonder te mikken. */
-    let maxTop = 0, hostW = 0;
+    let maxTop = 0, hostW = 0, dock = null;
     const hold = () => {
       const h = node.closest('.demo-body, figure, .fig-plot') || node.parentElement;
       if (!h || !node.offsetParent) return; // ingeklapt: later
       if (h.clientWidth !== hostW) { hostW = h.clientWidth; maxTop = 0; }
+      // meet de gewone plaats, niet de plaats waar de speler onderaan het scherm vastzit (sticky)
+      const ps = dock ? dock.style.position : ''; if (dock) dock.style.position = 'static';
       node.style.marginTop = '';
       const top = node.getBoundingClientRect().top - h.getBoundingClientRect().top;
       if (top >= maxTop - 0.5) maxTop = Math.max(maxTop, top);
       else node.style.marginTop = `${(parseFloat(getComputedStyle(node).marginTop) || 0) + maxTop - top}px`;
+      if (dock) dock.style.position = ps;
     };
+    /* Ronde 13: aan het begin en op het einde zijn de knoppen die niets meer doen grijs. We gebruiken
+       aria-disabled (geen disabled), zodat een knop met focus zijn focus houdt. */
+    const off = (b, v) => b.setAttribute('aria-disabled', v ? 'true' : 'false');
     const show = k => {
       i = Math.max(0, Math.min(n - 1, k)); rng.value = i;
       out.innerHTML = `<span>${o.label || 'Stap'}</span> <span class="pc-i">${F(i)}</span><span class="of"> / ${F(n - 1)}</span>`;
-      rng.style.setProperty('--fill', `${n > 1 ? 100 * i / (n - 1) : 0}%`);
+      off(bFirst, i <= 0); off(bPrev, i <= 0); off(bNext, i >= n - 1);
       onShow(i);
       hold();
     };
@@ -635,25 +646,63 @@ const ui = {
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); premeasure(); } }, { rootMargin: '400px 0px' });
       requestAnimationFrame(() => node.isConnected && io.observe(node));
     }
-    const stop = () => { clearInterval(timer); timer = null; playBtn.innerHTML = ico.play; playBtn.setAttribute('aria-label', 'Afspelen'); };
+    const stop = () => {
+      clearInterval(timer); timer = null;
+      playBtn.classList.remove('playing'); $('.pi', playBtn).innerHTML = ico.play;
+      playBtn.setAttribute('aria-label', 'Alle stappen afspelen');
+    };
+    const play = () => {
+      if (timer) return stop();
+      if (i >= n - 1) show(0);
+      playBtn.classList.add('playing'); $('.pi', playBtn).innerHTML = ico.pause;
+      playBtn.setAttribute('aria-label', 'Pauzeren');
+      timer = setInterval(() => { if (i >= n - 1 || !node.isConnected) stop(); else show(i + 1); }, o.speed || 900);
+    };
     node.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
       if (a === 'first') { stop(); show(0); }
       if (a === 'prev') { stop(); show(i - 1); }
       if (a === 'next') { stop(); show(i + 1); }
-      if (a === 'play') {
-        if (timer) return stop();
-        if (i >= n - 1) show(0);
-        playBtn.innerHTML = ico.pause; playBtn.setAttribute('aria-label', 'Pauzeren');
-        timer = setInterval(() => { if (i >= n - 1) stop(); else show(i + 1); }, o.speed || 900);
-      }
+      if (a === 'play') play();
+    });
+    /* Ronde 13: met de pijltjestoetsen stap je door de speler (en niet naar een andere les) */
+    node.addEventListener('keydown', e => {
+      if (e.target === rng || e.altKey || e.ctrlKey || e.metaKey) return; // de schuifbalk regelt zijn pijltjes zelf
+      const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key];
+      if (d || e.key === 'Home' || e.key === 'End') { e.preventDefault(); stop(); show(e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : i + d); }
     });
     rng.addEventListener('input', () => { stop(); show(+rng.value); });
-    node.setMax = m => { n = m; rng.max = m - 1; fixW(); if (i > m - 1) show(m - 1); };
+    node.setMax = m => { n = m; rng.max = m - 1; rng._fx(); fixW(); if (i > m - 1) show(m - 1); };
     node.show = show;
+    /* Ronde 13: is de figuur hoger dan het scherm, dan blijft de speler onderaan in beeld zolang je
+       naar de figuur kijkt (CSS sticky). Zit de speler alleen in een eigen omhulsel, dan schuift dat mee. */
+    dock = node;
+    while (dock.parentElement && dock.parentElement.children.length === 1 && !dock.parentElement.matches('.demo-body, figure, .fig-plot, .controls, .lesson')) dock = dock.parentElement;
+    dock.classList.add('dock');
+    if (ui._dockIO) ui._dockIO.observe(dock);
     fixW();
     show(o.start || 0);
     return node;
+  },
+
+  /* Ronde 13: een schuifregelaar toont met een gevulde baan hoe ver hij staat en, als er weinig standen
+     zijn, een streepje per stand. Ook als een demo de waarde zelf zet (input.value = …), volgt de baan. */
+  _rangeFx(inp) {
+    const paint = () => {
+      const mn = +inp.min || 0, mx = inp.max === '' ? 100 : +inp.max, v = +inp.value;
+      inp.style.setProperty('--p', (mx > mn ? Math.max(0, Math.min(1, (v - mn) / (mx - mn))) : 0).toFixed(4));
+    };
+    const ticks = () => {
+      const st = inp.step === 'any' ? 0 : (+inp.step || 1), n = st ? Math.round(((inp.max === '' ? 100 : +inp.max) - (+inp.min || 0)) / st) : 0;
+      const on = n >= 2 && n <= 12;
+      inp.classList.toggle('ticks', on);
+      if (on) inp.style.setProperty('--n', n); else inp.style.removeProperty('--n');
+    };
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (d && d.set) Object.defineProperty(inp, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); paint(); } });
+    inp.addEventListener('input', paint);
+    inp._fx = () => { ticks(); paint(); };
+    inp._fx();
   },
 
   /* Ronde 12: een demo wordt tijdens het gebruik nooit korter. Zo springt de tekst eronder niet op en
@@ -678,6 +727,12 @@ const ui = {
         e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < 70 && e.boundingClientRect.bottom > 52)),
         { rootMargin: '-52px 0px 0px 0px', threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] }));
       $$('.demo-body > .controls, .fig-plot > .controls:first-child', root).forEach(c => io.observe(c));
+      /* Ronde 13: een stappenspeler die onderaan het scherm vastzit, krijgt een schaduw erboven */
+      const iob = ui._dockIO || (ui._dockIO = new IntersectionObserver(es => es.forEach(e => {
+        const r = e.boundingClientRect;
+        e.target.classList.toggle('stuck', e.intersectionRatio > 0 && e.intersectionRatio < 1 && r.bottom > innerHeight - 4 && r.top < innerHeight - 10);
+      }), { rootMargin: '0px 0px -2px 0px', threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] }));
+      $$('.dock', root).forEach(d => iob.observe(d));
     }
     root.addEventListener('click', e => {
       const u = e.target.closest('[data-a=reset]')?.closest('.demo-body, figure');
@@ -701,6 +756,7 @@ const ui = {
     for (let k = 0; k <= n; k += jump) w = Math.max(w, len(+(mn + k * st).toFixed(10)));
     w = Math.max(w, len(+max), len(+value));
     out.style.minWidth = `${w + 0.3}ch`;
+    ui._rangeFx(inp);
     show();
     inp.addEventListener('input', upd);
     node.init = upd;
@@ -709,6 +765,34 @@ const ui = {
 
   select(parent, label, options, onChange, value) {
     const id = 'q' + Math.random().toString(36).slice(2, 8);
+    /* Ronde 13: weinig korte keuzes staan als knoppenrij naast elkaar. Je ziet meteen alle keuzes
+       en kiest met één klik. Lange of veel keuzes blijven een keuzelijst. */
+    const len = t => String(t).replace(/<[^>]+>/g, '').length;
+    const est = options.reduce((a, o) => a + len(o.t) * 6.8 + 22, 6);
+    if (options.length >= 2 && options.length <= 6 && est <= 320) {
+      const cur = String(value !== undefined ? value : options[0].v);
+      const has = options.some(o => String(o.v) === cur);
+      const node = el(`<div class="sel seg-sel"><span class="sl-t" id="${id}">${label}</span><div class="seg" role="radiogroup" aria-labelledby="${id}">${options.map((o, k) => {
+        const on = has ? String(o.v) === cur : k === 0;
+        return `<button type="button" role="radio" data-v="${String(o.v).replace(/"/g, '&quot;')}" aria-checked="${on}" tabindex="${on ? 0 : -1}">${o.t}</button>`;
+      }).join('')}</div></div>`);
+      parent.appendChild(node);
+      const bs = $$('.seg button', node);
+      const pick = (b, focus) => {
+        if (focus) b.focus();
+        if (b.getAttribute('aria-checked') === 'true') return;
+        bs.forEach(x => { const on = x === b; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; });
+        onChange(b.dataset.v);
+      };
+      node.addEventListener('click', e => { const b = e.target.closest('.seg button'); if (b) pick(b); });
+      node.addEventListener('keydown', e => {
+        const k = bs.indexOf(document.activeElement); if (k < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (d) { e.preventDefault(); pick(bs[(k + d + bs.length) % bs.length], true); }
+        else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(bs[e.key === 'Home' ? 0 : bs.length - 1], true); }
+      });
+      return node;
+    }
     const node = el(`<label class="sel" for="${id}"><span class="sl-t">${label}</span> <select id="${id}">${options.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}</select></label>`);
     parent.appendChild(node);
     const s = $('select', node);
@@ -982,6 +1066,8 @@ const App = {
       const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]');
       if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); Zoek.open(); return; }
       if (typing || Zoek.isOpen() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Ronde 13: staat de focus in een demo (knop, keuzerij, speler), dan horen de pijltjes bij die demo
+      if (e.target.closest && e.target.closest('.demo, .fig-plot, figure, .controls, .player')) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const a = $(`#topnav a.tnav[data-dir="${e.key === 'ArrowLeft' ? 'prev' : 'next'}"]:not(.off)`);
         if (a) { e.preventDefault(); a.click(); }

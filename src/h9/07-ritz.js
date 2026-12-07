@@ -173,7 +173,7 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
       );
       const pic = add(
         panel,
-        '<div style="touch-action:none;cursor:grab;user-select:none;padding-top:8px"></div>',
+        '<div style="touch-action:pan-y;cursor:grab;user-select:none;padding-top:8px"></div>',
       );
       const sw = (col, w = 22) =>
         `<svg width="${w}" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="${w - 1}" y2="4" style="stroke:var(${col});stroke-width:3"/></svg>`;

@@ -361,7 +361,7 @@ function arnPlayer(parent, A, b, mode = "arnoldi") {
       );
       const pic = add(
         wrap,
-        '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:none;cursor:grab;user-select:none;padding-top:8px"></div>',
+        '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:pan-y;cursor:grab;user-select:none;padding-top:8px"></div>',
       );
       add(
         wrap,

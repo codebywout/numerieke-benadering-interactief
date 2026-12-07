@@ -1028,3 +1028,107 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
 .more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+
+/* ---------- Ronde 13: bediening van de demo's ---------- */
+/* schuifregelaar: een dunne baan die meekleurt tot aan de knop (--p, gezet in ui._rangeFx),
+   een witte knop met een blauwe rand, en bij weinig standen een streepje per stand */
+.controls input[type="range"], .player input[type="range"] {
+  --th: 18px; --tr: 4px;
+  -webkit-appearance: none; appearance: none; height: 26px; margin: 0; padding: 0;
+  background: transparent; cursor: pointer;
+}
+.controls input[type="range"]::-webkit-slider-runnable-track, .player input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--tr); border: 0; border-radius: 99px;
+  background: linear-gradient(to right, var(--accent) 0 calc(var(--th) / 2 + var(--p, 0) * (100% - var(--th))), var(--line) 0);
+}
+.controls input[type="range"]::-webkit-slider-thumb, .player input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--th); height: var(--th);
+  margin-top: calc((var(--tr) - var(--th)) / 2); border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(15, 25, 45, .28);
+  transition: box-shadow .15s, transform .15s;
+}
+.controls input[type="range"]::-moz-range-track, .player input[type="range"]::-moz-range-track { height: var(--tr); border: 0; border-radius: 99px; background: var(--line); }
+.controls input[type="range"]::-moz-range-progress, .player input[type="range"]::-moz-range-progress { height: var(--tr); border-radius: 99px; background: var(--accent); }
+.controls input[type="range"]::-moz-range-thumb, .player input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box; width: var(--th); height: var(--th); border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(15, 25, 45, .28);
+  transition: box-shadow .15s, transform .15s;
+}
+.controls input[type="range"]:hover::-webkit-slider-thumb, .player input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent), 0 1px 3px rgba(15, 25, 45, .28); }
+.controls input[type="range"]:hover::-moz-range-thumb, .player input[type="range"]:hover::-moz-range-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent), 0 1px 3px rgba(15, 25, 45, .28); }
+.controls input[type="range"]:active::-webkit-slider-thumb, .player input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+.controls input[type="range"]:active::-moz-range-thumb, .player input[type="range"]:active::-moz-range-thumb { transform: scale(1.12); }
+.controls input[type="range"]:focus-visible, .player input[type="range"]:focus-visible { outline: none; }
+.controls input[type="range"]:focus-visible::-webkit-slider-thumb, .player input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent); }
+.controls input[type="range"]:focus-visible::-moz-range-thumb, .player input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent); }
+/* een streepje per stand onder de baan (klasse .ticks en --n gezet in ui._rangeFx, bij 3 tot 13 standen) */
+.controls input[type="range"].ticks, .player input[type="range"].ticks {
+  background: repeating-linear-gradient(to right, color-mix(in srgb, var(--muted) 55%, transparent) 0 2px, transparent 2px calc((100% - 2px) / var(--n)))
+    calc(var(--th) / 2 - 1px) calc(50% + 7px) / calc(100% - var(--th) + 2px) 4px no-repeat;
+}
+
+/* weinig korte keuzes: een knoppenrij (ui.select); de gekozen knop is wit met blauwe tekst */
+.controls div.seg-sel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: 14.5px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); }
+.seg button { height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 500 14px/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(15, 25, 45, .1); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* lange keuzelijst: zelfde hoogte en rand als de knoppen, met een eigen pijltje */
+.controls select {
+  -webkit-appearance: none; appearance: none; height: 32px; padding: 0 30px 0 10px;
+  border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: 14px var(--font-body); cursor: pointer; text-overflow: ellipsis;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%238a94a6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 12px;
+}
+.controls select:hover { border-color: var(--accent); }
+.controls select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* aan/uit: een schakelaar in plaats van een klein vinkje */
+.controls input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 34px; height: 20px; margin: 0;
+  border-radius: 99px; background: var(--line); cursor: pointer; transition: background .15s;
+}
+.controls input[type="checkbox"]::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(15, 25, 45, .35); transition: transform .15s;
+}
+.controls input[type="checkbox"]:checked { background: var(--accent); }
+.controls input[type="checkbox"]:checked::before { transform: translateX(14px); }
+
+/* stappenspeler: pijltjes om te stappen, een driehoek om af te spelen, grijze knoppen die niets meer doen */
+.pbtn svg .st { fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pbtn .pi { display: inline-flex; }
+.lbl-play { display: inline-grid; }
+.lbl-play > span { grid-area: 1 / 1; }
+.pbtn.play:not(.playing) .lbl-play > span + span, .pbtn.play.playing .lbl-play > span:first-child { visibility: hidden; }
+.pbtn[aria-disabled="true"] { opacity: .4; cursor: default; }
+.pbtn[aria-disabled="true"]:hover { border-color: var(--line); color: var(--ink); }
+.pbtn.primary[aria-disabled="true"]:hover { border-color: var(--accent); color: var(--surface); filter: none; }
+.pbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* is de figuur hoger dan het scherm, dan blijft de speler onderaan in beeld (ui.stepper zet .dock) */
+.lesson .demo { overflow: clip; }
+.dock { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding-bottom: 8px; }
+.demo-body > .dock { margin-inline: -20px; padding-inline: 20px; }
+.fig-plot > .dock { margin-inline: -12px; padding-inline: 12px; }
+.demo-body > .dock:last-child, .fig-plot > .dock:last-child { margin-bottom: -8px; }
+.dock.stuck { box-shadow: 0 -12px 16px -14px rgba(15, 25, 45, .45); }
+
+@media (max-width: 600px) {
+  .demo-body > .dock { margin-inline: -14px; padding-inline: 14px; }
+  /* gsm: Vorige en Afspelen enkel als icoon, zodat de knoppen op één regel passen */
+  .pbtn .lbl { display: none; }
+  .player { gap: 8px 10px; }
+}
+
+/* aanraakscherm: grotere knoppen, knoppenrijen en schuifknoppen */
+@media (pointer: coarse) {
+  .pbtn { height: 40px; min-width: 40px; }
+  .seg button { height: 34px; padding: 0 12px; }
+  .controls select { height: 40px; }
+  .controls input[type="range"], .player input[type="range"], .controls label.sl input[type="range"] { --th: 24px; height: 36px; }
+  .controls input[type="checkbox"] { width: 42px; height: 26px; }
+  .controls input[type="checkbox"]::before { width: 22px; height: 22px; }
+  .controls input[type="checkbox"]:checked::before { transform: translateX(16px); }
+}
