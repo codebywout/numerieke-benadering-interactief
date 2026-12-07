@@ -1,50 +1,89 @@
 /* =====================================================================
-   Hoofdstuk 3 · stap 2: Genormeerde ruimte en lengte (§3.2.1–3.2.2)
+   Hoofdstuk 3 · stap 2: Genormeerde ruimte en lengte (§3.2.1–3.2.3)
    ===================================================================== */
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
-  lead: 'Een norm is een lengte in een vectorruimte. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
+  lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>Vanaf nu is de ruimte \(V\) een <b>vectorruimte</b> over \(F=\mathbb R\) of \(\mathbb C\): je kan vectoren optellen en met scalairen vermenigvuldigen, met de gewone rekenregels (associatief en commutatief optellen, een nulvector, tegengestelden, en distributiviteit, Definitie 3.2.3). Elementen noteren we als vectoren \(\mathbf x\), maar in een functieruimte is \(\mathbf x\) een functie.</p></div>`);
-    add(root, B('definitie', ': Definitie 3.2.4, norm', tex`<p>Een <b>norm</b> op \(V\) is een functionaal \(V\to\mathbb R\) met</p>
-<ol><li>\(\|\mathbf x\|\ge0\);</li><li>\(\|\mathbf x\|=0\) als en slechts als \(\mathbf x=\mathbf 0\);</li><li>\(\|a\mathbf x\|=|a|\,\|\mathbf x\|\) (homogeniteit);</li><li>\(\|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|\) (driehoeksongelijkheid).</li></ol>
-<p>Een vectorruimte met een norm heet een <b>genormeerde ruimte</b>. Uit de driehoeksongelijkheid volgt ook \(\big|\|\mathbf x\|-\|\mathbf y\|\big|\le\|\mathbf x-\mathbf y\|\).</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Een afstand kan je op elke verzameling definiëren. Een norm vraagt meer. Je moet kunnen optellen en vermenigvuldigen, dus je werkt in een vectorruimte. Een norm meet de lengte van één vector. De afstand tussen twee vectoren is dan de lengte van hun verschil, zoals in het vlak.</p>
+<p>Niet elke afstand past in dat patroon. Een afstand die van een norm komt, verandert niet als je beide punten even ver verschuift. En ze wordt dubbel zo groot als je beide punten met 2 vermenigvuldigt. Afstanden zonder die twee eigenschappen komen niet van een norm.</p>
+<h2>Vectorruimten</h2>
+<p>In de rest van het hoofdstuk is de ruimte \(V\) een vectorruimte, ook lineaire ruimte genoemd. We herhalen de definitie over een veld \(F\). In deze cursus is altijd \(F=\mathbb C\) of \(F=\mathbb R\).</p></div>`);
+    add(root, B('definitie', ' 3.2.3: vectorruimte', tex`<p>Een <b>vectorruimte</b> \(V\) over het veld \(F\) is een verzameling elementen (vectoren) met een optelling en een scalaire vermenigvuldiging met elementen uit \(F\), die voldoen aan</p>
+<ol><li>\(\mathbf u+\mathbf v\in V\) voor alle \(\mathbf u,\mathbf v\in V\);</li>
+<li>\(\mathbf u+(\mathbf v+\mathbf w)=(\mathbf u+\mathbf v)+\mathbf w\) voor alle \(\mathbf u,\mathbf v,\mathbf w\in V\);</li>
+<li>er is een \(\mathbf 0\in V\) met \(\mathbf 0+\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\);</li>
+<li>voor elke \(\mathbf v\in V\) is er een \(-\mathbf v\in V\) met \(\mathbf v+(-\mathbf v)=\mathbf 0\);</li>
+<li>\(\mathbf u+\mathbf v=\mathbf v+\mathbf u\) voor alle \(\mathbf u,\mathbf v\in V\);</li>
+<li>\(f\mathbf v\in V\) voor alle \(f\in F\) en \(\mathbf v\in V\);</li>
+<li>\(f(g\mathbf v)=(fg)\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\);</li>
+<li>\(1\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\), met \(1\) het eenheidselement van \(F\);</li>
+<li>\(f(\mathbf u+\mathbf v)=f\mathbf u+f\mathbf v\) voor alle \(f\in F\) en \(\mathbf u,\mathbf v\in V\);</li>
+<li>\((f+g)\mathbf v=f\mathbf v+g\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\).</li></ol>`));
+    add(root, tex`<div class="prose"><p>In hoofdstuk 2 zag je al twee vectorruimten, \(\mathbb C^m\) over \(\mathbb C\) en \(\mathbb R^m\) over \(\mathbb R\). Ook \(C[a,b]\) is een vectorruimte. De som van twee continue functies is continu, en een veelvoud van een continue functie ook. De nulvector is de nulfunctie. Vanaf nu noteren we elementen van een vectorruimte als vectoren, zoals \(\mathbf x\). Wat \(\mathbf x\) concreet is, hangt af van de ruimte. In \(\mathbb R^n\) is het een klassieke vector, in een functieruimte een functie.</p>
+<h2>Het begrip norm</h2></div>`);
+    add(root, B('definitie', ' 3.2.4: norm en genormeerde ruimte', tex`<p>Een <b>norm</b> over de vectorruimte \(V\) is een functionaal van \(V\) naar \(\mathbb R\) waarvan de beelden \(\|\mathbf x\|\) voldoen aan</p>
+$$\begin{aligned}&1.\ \ \|\mathbf x\|\ge0,\\&2.\ \ \|\mathbf x\|=0\ \text{als en slechts als}\ \mathbf x=\mathbf 0,\\&3.\ \ \|a\mathbf x\|=|a|\,\|\mathbf x\|,\\&4.\ \ \|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|.\end{aligned} \tag{3.19}$$
+<p>Een vectorruimte met een norm heet een <b>genormeerde ruimte</b>.</p>`));
+    add(root, tex`<div class="prose"><p>De eerste twee eisen zeggen dat de norm positief definiet is. De derde heet de <b>homogeniteit</b>, de vierde de <b>driehoeksongelijkheid</b>. Uit de driehoeksongelijkheid volgt</p>
+$$\bigl|\|\mathbf x\|-\|\mathbf y\|\bigr|\le\|\mathbf x-\mathbf y\|. \tag{3.20}$$
+<p>Ga dat zo na. Schrijf \(\mathbf x=(\mathbf x-\mathbf y)+\mathbf y\). De driehoeksongelijkheid geeft \(\|\mathbf x\|\le\|\mathbf x-\mathbf y\|+\|\mathbf y\|\), dus \(\|\mathbf x\|-\|\mathbf y\|\le\|\mathbf x-\mathbf y\|\). Wissel de rollen van \(\mathbf x\) en \(\mathbf y\) om. Dan krijg je \(\|\mathbf y\|-\|\mathbf x\|\le\|\mathbf y-\mathbf x\|=\|\mathbf x-\mathbf y\|\), want \(\|-\mathbf z\|=|-1|\,\|\mathbf z\|=\|\mathbf z\|\). Samen is dat (3.20).</p>
 
-    add(root, tex`<div class="prose"><h2>Van norm naar afstand, en terug</h2>
-<p><b>Stelling 3.2.1.</b> Elke genormeerde ruimte is metrisch, met de <b>natuurlijke</b> (geïnduceerde) afstand</p>
-$$\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\|.$$</div>`);
-    add(root, P(tex`<p>De eerste drie eisen volgen direct. Voor de driehoeksongelijkheid \(\|\mathbf x-\mathbf y\|\le\|\mathbf x-\mathbf z\|+\|\mathbf y-\mathbf z\|\): pas de driehoeksongelijkheid van de norm toe op \(\boldsymbol\alpha=\mathbf x-\mathbf z\) en \(\boldsymbol\beta=\mathbf z-\mathbf y\), en gebruik \(\|\mathbf z-\mathbf y\|=\|\mathbf y-\mathbf z\|\).</p>`));
-    add(root, tex`<div class="prose"><p><b>Stelling 3.2.2.</b> Een metrische vectorruimte kan genormeerd worden met \(\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\|\) als en slechts als</p>
-<ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) (<b>translatie-invariant</b>, of supermetrisch);</li>
-<li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor \(a\gt0\) (<b>homogeen</b>).</li></ol>
-<p>De norm is dan \(\|\mathbf x\|=\rho(\mathbf x,\mathbf 0)\). (Het technische bewijs laten we weg.) Daarom komen deze afstanden <em>niet</em> van een norm:</p>
-<ul><li>de chordale afstand (niet translatie-invariant), de triviale afstand (niet homogeen) en de Silverman-afstand (verzamelingen vormen geen vectorruimte);</li>
-<li>\(\rho(x,y)=\dfrac{|x-y|}{1+|x-y|}\) op \(\mathbb R\): translatie-invariant, maar niet homogeen (ze blijft altijd onder 1).</li></ul>
-<p>Spreek je in een genormeerde ruimte over afstand, dan bedoel je altijd de natuurlijke afstand.</p>
+<h2>Verband met metrische ruimten</h2>
+<p>De klassieke norm in het vlak geeft ook een afstand tussen punten. Dat geldt voor elke norm. Omgekeerd komt niet elke afstand van een norm.</p></div>`);
+    add(root, B('stelling', ' 3.2.1', tex`<p>Als een vectorruimte genormeerd is, dan is ze ook metrisch. De functie</p>
+$$\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\| \tag{3.21}$$
+<p>voldoet aan de definitie van afstand.</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Elke eis van een afstand volgt uit de overeenkomstige eis van een norm, toegepast op een verschil.</p>
+<p>De eerste drie eisen zijn eenvoudig. \(\|\mathbf x-\mathbf y\|\ge0\), en \(\|\mathbf x-\mathbf y\|=0\) precies als \(\mathbf x-\mathbf y=\mathbf 0\). Symmetrie volgt uit \(\|\mathbf y-\mathbf x\|=|-1|\,\|\mathbf x-\mathbf y\|\). De driehoeksongelijkheid die je moet bewijzen is</p>
+$$\|\mathbf x-\mathbf y\|\le\|\mathbf x-\mathbf z\|+\|\mathbf y-\mathbf z\|. \tag{3.22}$$
+<p>Pas de driehoeksongelijkheid van de norm, \(\|\boldsymbol\alpha+\boldsymbol\beta\|\le\|\boldsymbol\alpha\|+\|\boldsymbol\beta\|\), toe met \(\boldsymbol\alpha=\mathbf x-\mathbf z\) en \(\boldsymbol\beta=\mathbf z-\mathbf y\). Dan is \(\boldsymbol\alpha+\boldsymbol\beta=\mathbf x-\mathbf y\), en \(\|\mathbf z-\mathbf y\|=\|\mathbf y-\mathbf z\|\).</p>`));
+    add(root, tex`<div class="prose"><p>In een willekeurige metrische ruimte kan je niet altijd een norm vinden die via (3.21) bij de afstand past. De ruimte moet minstens een vectorruimte zijn, een metrische vectorruimte dus. En de afstand moet nog twee extra eigenschappen hebben.</p></div>`);
+    add(root, B('stelling', ' 3.2.2', tex`<p>Een metrische vectorruimte kan genormeerd worden met een norm die voldoet aan (3.21), als en slechts als de afstand voldoet aan</p>
+<ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);</li>
+<li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).</li></ol>`));
+    add(root, tex`<div class="prose"><p>Een afstand met de eerste eigenschap heet <b>translatie-invariant</b> of supermetrisch. Een afstand met de tweede heet <b>homogeen</b>. Figuur 3.3 van de cursus illustreert beide.</p></div>`);
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Als er een norm is, kan je die terugvinden als de afstand tot de nulvector.</p>
+<p>De cursus laat de technische details weg. Het bewijs heeft twee stappen. Eerst toon je aan dat \(\|\mathbf x-\mathbf y\|\) altijd homogeen en supermetrisch is. Dat is direct, want \((\mathbf x+\mathbf z)-(\mathbf y+\mathbf z)=\mathbf x-\mathbf y\) en \(\|a\mathbf x-a\mathbf y\|=a\|\mathbf x-\mathbf y\|\) voor \(a\gt0\). Omgekeerd toon je aan dat \(\rho(\mathbf x,\mathbf 0)\) een norm is als \(\rho\) beide eigenschappen heeft.</p>`));
+    add(root, tex`<div class="prose"><p>Uit deze stellingen, en uit het feit dat de verzameling een vectorruimte moet zijn, volgt dat deze afstanden niet van een norm komen.</p>
+<ul><li>De chordale afstand.</li><li>De triviale afstand (3.6). Ze is niet homogeen, want \(\rho(2x,2y)=1\ne2\).</li><li>De Silverman-afstand (3.7). Verzamelingen vormen geen vectorruimte.</li>
+<li>De afstand
+$$\rho(x,y)=\frac{|x-y|}{1+|x-y|},\qquad x,y\in\mathbb R.$$
+Ze is supermetrisch, want ze hangt enkel af van \(x-y\). Maar ze is niet homogeen, want ze blijft altijd onder 1.</li></ul>
+<p>In een vectorruimte kan je veel normen en afstanden definiëren. Spreek je in een genormeerde ruimte over afstand, dan bedoel je altijd de afstand die via (3.21) bij de norm hoort. Die heet de <b>natuurlijke</b> of <b>geïnduceerde</b> afstand.</p>
+
 <h2>Voorbeelden van genormeerde ruimten</h2>
-<p><b>In \(\mathbb R^n\) en \(\mathbb C^n\)</b>:</p>
-$$\|\mathbf x\|_\infty=\max_i|x_i|,\qquad\|\mathbf x\|_1=\sum_i|x_i|,$$
-$$\|\mathbf x\|_p=\Big(\sum_i|x_i|^p\Big)^{1/p}\ \ (p\ge1).$$
-<p>De \(\infty\)-norm heet ook max-norm, de 1-norm de Manhattan-norm.</p>
-<p><b>In \(B[a,b]\)</b> (begrensde functies) is \(\sup_{[a,b]}|f|\) een norm; <b>in \(C[a,b]\)</b> wordt dat \(\max_{[a,b]}|f|\), de continue maximumnorm. Daarmee is ook bewezen dat de maximumafstand een afstand is.</p>
-<p><b>In \(C[a,b]\)</b> is ook</p>
-$$\|f\|_p=\Big(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Big)^{1/p},\qquad p\ge1,\ w\gt0,$$
-<p>een norm. De driehoeksongelijkheid is de <b>ongelijkheid van Minkowski</b>. Met \(w\equiv1\) in \(L^p[a,b]\) heet dit de \(L^p\)-norm (\(p=2\): kwadratische norm); met een ander gewicht een gewogen \(L^p\)-norm.</p>
-<p><b>Rijen.</b> In \(l^\infty\) is \(\sup_i|x_i|\) een norm, in \(l^p\) is \(\big(\sum_i|x_i|^p\big)^{1/p}\) dat (discrete Minkowski).</p>
-<p><b>Eindige dimensie.</b> Elke \(n\)-dimensionale ruimte over \(\mathbb R\) (\(\mathbb C\)) is isomorf met \(\mathbb R^n\) (\(\mathbb C^n\)), en alle normen zijn er <b>equivalent</b>: convergentie in de ene norm geeft convergentie in elke andere.</p></div>`);
-    add(root, P(tex`<p><b>Driehoeksongelijkheid voor \(\sup|f|\) in \(B[a,b]\).</b> Voor elke \(x\) is \(|f(x)+g(x)|\le|f(x)|+|g(x)|\) \(\le\sup|f|+\sup|g|\). Het rechterlid is een eindige bovengrens die voor alle \(x\) geldt, dus ook \(\sup|f+g|\le\sup|f|+\sup|g|\).</p>`));
-    add(root, B('voorbeeld', ': equivalentie van normen op ℝ²', tex`<p><b>Gegeven.</b> \(\mathbf x=(x_1,x_2)\), de 1-, 2- en \(\infty\)-norm.</p>
-<h4>Uitwerking</h4>
-$$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\infty .$$
-<p>Voor \((1,1)\): \(1\le\sqrt2\le2\le2\). Voor \((1,0)\) zijn de drie normen gelijk. De constanten zijn dus scherp.</p>
-<p><b>Besluit.</b> In eindige dimensie zijn normen equivalent, maar de constanten hangen van de dimensie af: in \(\mathbb R^n\) is \(\|\mathbf x\|_1\le n\|\mathbf x\|_\infty\).</p>`));
-    add(root, B('voorbeeld', ': xⁿ op [0, 1], twee normen, twee limieten', tex`<p><b>Gegeven.</b> \(f_n(x)=x^n\) op \([0,1]\).</p>
-<h4>Uitwerking</h4>
-<p>\(\|f_n\|_\infty=1\) voor elke \(n\), maar</p>
-$$\|f_n\|_2=\Big(\int_0^1x^{2n}\,\mathrm dx\Big)^{1/2}=\frac1{\sqrt{2n+1}}\to0 .$$
-<p><b>Besluit.</b> In \(C[0,1]\) volgt uit convergentie in de kwadratische norm géén convergentie in de maximumnorm. Oneindigdimensionale ruimten zijn dus anders: daar zijn normen niet equivalent.</p>`));
-
+<p><b>1. De \(n\)-koppels.</b> In de lineaire algebra toont men aan dat dit normen zijn op de reële of complexe \(n\)-koppels \(\mathbf x=(x_1,\dots,x_n)\).</p>
+$$\begin{aligned}\|\mathbf x\|_\infty&=\max\{|x_1|,|x_2|,\dots,|x_n|\},\\\|\mathbf x\|_1&=|x_1|+|x_2|+\dots+|x_n|,\\\|\mathbf x\|_p&=\bigl(|x_1|^p+\dots+|x_n|^p\bigr)^{1/p},\ p\ge1.\end{aligned}$$
+<p>Dat zijn de vergelijkingen (3.23), (3.24) en (3.25) van de cursus. De eerste heet de \(\infty\)-norm, de discrete maximumnorm of max-norm. De laatste heet de discrete \(p\)-norm. De 1-norm heet soms de Manhattan-norm.</p>
+<p><b>2. De begrensde functies.</b> In \(B[a,b]\) is \(\sup_{x\in[a,b]}|f(x)|\) een norm. Het supremum bestaat, anders zou \(f\) niet begrensd zijn. De functionaal is dus gedefinieerd in elk punt \(f\) van \(B[a,b]\). De eerste drie eisen zijn eenvoudig na te gaan. De driehoeksongelijkheid bewijs je zo. Voor elke \(x\in[a,b]\) is</p>
+$$|f(x)|\le\sup_{x\in[a,b]}|f(x)|\quad\text{en}\quad|g(x)|\le\sup_{x\in[a,b]}|g(x)|.$$
+<p>Dus geldt</p>
+$$\begin{aligned}|f(x)+g(x)|&\le|f(x)|+|g(x)|\\&\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.\end{aligned}$$
+<p>Het rechterlid is eindig. Omdat die bovengrens voor alle \(x\in[a,b]\) geldt, volgt</p>
+$$\sup_{x\in[a,b]}|f(x)+g(x)|\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.$$
+<p><b>3. De continue maximumnorm.</b> In \(C[a,b]\) is</p>
+$$\|f\|=\max_{x\in[a,b]}|f(x)| \tag{3.26}$$
+<p>een norm, de continue maximumnorm of max-norm. Daarmee is ook bewezen dat (3.11) een afstand is in \(C[a,b]\). Dat hadden we in de vorige les nog niet bewezen.</p>
+<p><b>4. De \(L^p\)-norm.</b> In \(C[a,b]\) is</p>
+$$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p},\quad p\ge1,\ w(x)\gt0, \tag{3.27}$$
+<p>een norm. De driehoeksongelijkheid is hier de <b>ongelijkheid van Minkowski</b>, die in de analyse bewezen wordt (bijvoorbeeld [NS82, p. 548]).</p>
+$$\begin{aligned}\Bigl(\int_a^bw\,|f+g|^p\,\mathrm dx\Bigr)^{1/p}&\le\Bigl(\int_a^bw\,|f|^p\,\mathrm dx\Bigr)^{1/p}\\&\quad+\Bigl(\int_a^bw\,|g|^p\,\mathrm dx\Bigr)^{1/p}.\end{aligned}$$
+<p>Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
+<p><b>5. De ruimten \(L^p[a,b]\).</b> Voor \(1\le p\lt\infty\) is (3.27) met \(w(x)\equiv1\) een klassieke norm op \(L^p[a,b]\). Dat is de \(L^p\)-norm. Het geval \(p=2\) heet de kwadratische norm. Met een ander gewicht spreek je van een gewogen \(L^p\)-norm.</p>
+<p><b>6. Begrensde rijen.</b> In \(l^\infty\), de rijen met \(\sup_i|x_i|\lt\infty\), is \(\sup_i|x_i|\) een norm.</p>
+<p><b>7. Sommeerbare rijen.</b> In \(l^p\), de \(p\)-sommeerbare rijen, is</p>
+$$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty, \tag{3.28}$$
+<p>een norm. Dat steunt op de discrete ongelijkheid van Minkowski.</p>
+$$\Bigl(\sum_{i=1}^\infty|f_i+g_i|^p\Bigr)^{1/p}\le\Bigl(\sum_{i=1}^\infty|f_i|^p\Bigr)^{1/p}+\Bigl(\sum_{i=1}^\infty|g_i|^p\Bigr)^{1/p}.$$
+<p><b>8. Eindigdimensionale deelruimten.</b> Ook alle eindigdimensionale deelruimten van deze ruimten zijn genormeerd. In de lineaire algebra toont men aan dat alle eindigdimensionale genormeerde ruimten in zekere zin gelijk zijn. Elke \(n\)-dimensionale vectorruimte over \(\mathbb R\) (\(\mathbb C\)) is isomorf met \(\mathbb R^n\) (\(\mathbb C^n\)). Ook de normen zijn er equivalent. Convergeert een rij volgens één norm, dan convergeert ze volgens elke andere norm. Dat heet de stelling van de <b>equivalentie van normen</b>.</p>
+<p>In \(\mathbb R^2\) zie je dat concreet. Voor elke \(\mathbf x\) geldt</p>
+$$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\infty.$$
+<p>Voor \((1,1)\) staat er \(1\le\sqrt2\le2\le2\). Voor \((1,0)\) zijn de drie normen gelijk. In \(\mathbb R^n\) wordt de laatste constante \(n\), want \(\|\mathbf x\|_1\le n\|\mathbf x\|_\infty\).</p>
+<p>In oneindige dimensie geldt die equivalentie niet. Neem \(f_n(x)=x^n\) op \([0,1]\). Dan is \(\|f_n\|_\infty=1\) voor elke \(n\), maar</p>
+$$\|f_n\|_2=\Bigl(\int_0^1x^{2n}\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt{2n+1}}\to0.$$
+<p>In de kwadratische norm gaat \(f_n\) naar de nulfunctie, in de maximumnorm niet. De demo laat dat zien.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, dezelfde functie, drie lengtes</h2>
 <p><b>De vraag.</b> Neem de rij \(f_n(x)=x^n\) op \([0,1]\). Vanaf welke \(n\) is \(f_n\) in de kwadratische norm dichter dan \(0.1\) bij de nulfunctie, dus \(\|f_n\|_2\lt0.1\)? Hoe ver ligt \(f_n\) dan van nul in de maximumnorm?</p>
 <p><b>Wat je ziet.</b> Links de grafiek van \(x^n\). Rechts de drie normen \(\|x^n\|_1=1/(n+1)\) (oranje), \(\|x^n\|_2=1/\sqrt{2n+1}\) (blauw) en \(\|x^n\|_\infty=1\) (rood), voor \(n\) van 1 tot 60. De stippen horen bij de gekozen \(n\), de stippellijn staat op \(0.1\).</p>
@@ -72,21 +111,4 @@ $$\|f_n\|_2=\Big(\int_0^1x^{2n}\,\mathrm dx\Big)^{1/2}=\frac1{\sqrt{2n+1}}\to0 .
       opts: ['Ze is niet translatie-invariant', 'Ze is niet homogeen: ρ(2x, 2y) ≠ 2ρ(x, y)', 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
       why: 'Ze hangt enkel af van x − y, dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus ρ(ax, ay) = aρ(x, y) kan niet voor grote a. Volgens Stelling 3.2.2 komt ze dan niet van een norm.' });
   },
-  kern: [
-    tex`Norm (Definitie 3.2.4): positief, nul enkel voor \(\mathbf 0\), homogeen \(\|a\mathbf x\|=|a|\|\mathbf x\|\), driehoeksongelijkheid.`,
-    tex`Elke norm geeft een afstand \(\|\mathbf x-\mathbf y\|\) (Stelling 3.2.1). Een afstand komt van een norm als en slechts als ze translatie-invariant en homogeen is (Stelling 3.2.2).`,
-    tex`Voorbeelden: \(\|\cdot\|_1,\|\cdot\|_2,\|\cdot\|_p,\|\cdot\|_\infty\) in \(\mathbb R^n\); max-norm in \(C[a,b]\); gewogen \(L^p\)-norm (Minkowski); \(l^p\) en \(l^\infty\) voor rijen.`,
-    tex`In eindige dimensie zijn alle normen equivalent; in functieruimten niet: \(\|x^n\|_2\to0\) terwijl \(\|x^n\|_\infty=1\).`,
-  ],
-  oefen: [
-    { t: 'begrip', q: tex`<p>Toon aan dat \(\big|\|\mathbf x\|-\|\mathbf y\|\big|\le\|\mathbf x-\mathbf y\|\).</p>`,
-      a: tex`<p>\(\|\mathbf x\|=\|(\mathbf x-\mathbf y)+\mathbf y\|\) \(\le\|\mathbf x-\mathbf y\|+\|\mathbf y\|\), dus \(\|\mathbf x\|-\|\mathbf y\|\le\|\mathbf x-\mathbf y\|\). Verwissel \(\mathbf x\) en \(\mathbf y\) (en gebruik \(\|\mathbf y-\mathbf x\|=\|\mathbf x-\mathbf y\|\)) voor de andere ongelijkheid.</p>` },
-    { t: 'reken', q: tex`<p>Bereken \(\|\mathbf x\|_1\), \(\|\mathbf x\|_2\), \(\|\mathbf x\|_4\) en \(\|\mathbf x\|_\infty\) voor \(\mathbf x=(3,-4,0,1)\).</p>`,
-      a: tex`<p>\(\|\mathbf x\|_1=8\), \(\|\mathbf x\|_2=\sqrt{26}\approx5.099\), \(\|\mathbf x\|_4=(81+256+1)^{1/4}\) \(=338^{1/4}\approx4.288\), \(\|\mathbf x\|_\infty=4\). De \(p\)-norm daalt naar de max-norm als \(p\) groeit.</p>` },
-    { t: 'reken', q: tex`<p>Bewijs dat in \(\mathbb R^n\) geldt: \(\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\sqrt n\,\|\mathbf x\|_\infty\). Wanneer gelden de gelijkheden?</p>`,
-      a: tex`<p>\(\max_i|x_i|^2\le\sum_i|x_i|^2\) \(\le n\max_i|x_i|^2\); neem wortels. Links gelijkheid als hoogstens één component niet nul is, rechts als alle \(|x_i|\) gelijk zijn.</p>` },
-    { t: 'examen', q: tex`<p>Laat zien dat \(\|f\|=|f(0)|+\max_{[0,1]}|f'|\) een norm is op \(C^1[0,1]\). Is \(\max_{[0,1]}|f'|\) alleen ook een norm?</p>`,
-      a: tex`<p>Positief en homogeen is duidelijk; de driehoeksongelijkheid volgt uit die van \(|\cdot|\) en de max-norm. Als \(\|f\|=0\), dan \(f'\equiv0\) en \(f(0)=0\), dus \(f\equiv0\).</p>
-<p>\(\max|f'|\) alleen is geen norm: voor \(f\equiv1\) is het nul terwijl \(f\ne0\). Het is een seminorm.</p>` },
-  ],
 });
