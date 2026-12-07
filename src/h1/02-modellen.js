@@ -2,62 +2,46 @@
    Hoofdstuk 1 · stap 2: Van data naar model (§1.3)
    ===================================================================== */
 lessons.push({
-  id: 'h1-modellen', title: 'Van data naar model: lineair en niet-lineair',
-  lead: 'Een benadering is een combinatie van basisfuncties. De keuze van die basis komt uit de vorm van de data, de fysica of de numeriek.',
+  id: 'h1-modellen', title: 'Lineaire en niet-lineaire modellen',
+  lead: 'Hoe kies je de functies waarmee je benadert? Je neemt een combinatie van basisfuncties. De vorm van de data, de fysica of de numeriek bepaalt welke basis het best past.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>We zien data als een <b>steekproef</b> van een onderliggende, meestal ongekende functie. Twee principes:</p>
-<ol><li>Gebruik kennis van het probleem (de aard van de data en de structuur die je zoekt) om te kiezen welk soort functie je zoekt.</li>
-<li>De functies leggen een (meestal laagdimensionale) structuur bloot. Er zijn twee afbeeldingen: <b>compressie</b> van de hoogdimensionale data naar een laagdimensionale voorstelling, en <b>reconstructie</b> terug.</li></ol>
-<h2>Vectoren benaderen (hoofdstuk 2)</h2>
-<p>Twee problemen met dezelfde wiskunde:</p>
-<ul><li>een gemeten signaal \(b\in\mathbb{R}^m\) en enkele vooropgestelde signalen \(a_1,\dots,a_n\): in welke mate zitten die in \(b\)?</li>
-<li>de filmscores \(b\in\mathbb{R}^m\) van één persoon en de scores \(a_1,\dots,a_n\) van referentiepersonen: hoe is die persoon "samengesteld" uit de referenties?</li></ul>
-<p>Beide keren zoek je de beste benadering van \(b\) in de deelruimte \(D=\langle a_1,\dots,a_n\rangle\), met \(m\gt n\):</p>
-$$b\approx\sum_{i=1}^{n}x_i\,a_i.$$
-<p>De vector \(x\in\mathbb{R}^n\) is de laagdimensionale voorstelling van de hoogdimensionale \(b\).</p></div>`);
-    add(root, B('voorbeeld', ': beste combinatie van twee referentievectoren', tex`<p><b>Gegeven.</b> \(b=[3\ \ 1\ \ 2]^T\), \(a_1=[1\ \ 0\ \ 1]^T\), \(a_2=[0\ \ 1\ \ 0]^T\), Euclidische norm.</p>
-<h4>1. Normaalstelsel</h4>
-<p>Met \(A=[a_1\ a_2]\):</p>
-$$A^TA=\begin{bmatrix}2&0\\0&1\end{bmatrix},\qquad A^Tb=\begin{bmatrix}5\\1\end{bmatrix}.$$
-<p>Dus \(2x_1=5\) en \(x_2=1\): \(x=[\tfrac52\ \ 1]^T\).</p>
-<h4>2. Benadering en residu</h4>
-<p>\(\hat b=\tfrac52a_1+a_2=[\tfrac52\ \ 1\ \ \tfrac52]^T\), residu \(b-\hat b=[\tfrac12\ \ 0\ \ {-\tfrac12}]^T\).</p>
-<h4>3. Controle</h4>
-<p>\((b-\hat b)^Ta_1=\tfrac12-\tfrac12=0\) en \((b-\hat b)^Ta_2=0\): het residu staat loodrecht op \(D\).</p>
-<p><b>Besluit.</b> De beste benadering is de orthogonale projectie op \(D\). Dat werkt hoofdstuk 2 uit.</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je ziet de data als een <b>steekproef</b> uit een onderliggende functie, die je meestal niet kent. Je zoekt een functie die op die data lijkt. Die functie bouw je met een paar vaste bouwstenen, de <b>basisfuncties</b>. Je moet dan enkel nog uitzoeken hoeveel van elke bouwsteen je nodig hebt. Dat zijn de coëfficiënten.</p>
+<p>De keuze van de bouwstenen is belangrijk. Met de juiste bouwstenen volstaan een paar termen. Met de verkeerde heb je er veel nodig, of wordt het rekenwerk onnauwkeurig.</p>
 
-    add(root, tex`<div class="prose"><h2>Functies lineair benaderen</h2>
-<p>Een gegeven functie \(f(x)\) benader je vaak met een eindig aantal lineair onafhankelijke <b>basisfuncties</b> \(\varphi_k\):</p>
+<h2>Van data naar functiebenadering</h2>
+<p>Bij het opstellen van een wiskundig model volg je twee principes.</p>
+<ol><li>Je gebruikt kennis van het probleem om aan te geven wat voor soort functie je zoekt. Daarmee bedoelen we zowel de aard van de beschikbare data als de structuur die je met de benadering wil blootleggen.</li>
+<li>De functies beelden een invoer af op een uitvoer en leggen de structuur van het probleem bloot. Die structuur is meestal laagdimensionaal. Er zijn twee functies. De <b>compressie</b> beeldt de hoogdimensionale data af op de laagdimensionale benadering. De <b>reconstructie</b> maakt van die laagdimensionale compressie weer hoogdimensionale data.</li></ol>
+<p>Drie soorten voorbeelden maken dat concreet. Elk leidt naar enkele hoofdstukken van de cursus.</p>
+
+<h2>Benadering van vectoren in eindigdimensionale ruimtes</h2>
+<p>Bekijk twee problemen.</p>
+<ul><li>Je hebt een signaal \(b=(b_1,b_2,\ldots,b_m)\in\mathbb{R}^m\). De componenten zijn de waarden van een opgemeten signaal of tijdsreeks. Je hebt ook een paar vooropgestelde signalen \(a_1,\ldots,a_n\in\mathbb{R}^m\). In welke mate zitten die in je tijdsreeks?</li>
+<li>Je verzamelt de scores die één persoon geeft aan een reeks films in een vector \(b\in\mathbb{R}^m\). Je hebt ook de scores \(a_1,\ldots,a_n\in\mathbb{R}^m\) van referentiepersonen uit verschillende doelgroepen. Hoe is die persoon samengesteld uit de referentiepersonen?</li></ul>
+<p>Beide problemen zijn abstract hetzelfde. Je zoekt de beste benadering van de vector \(b\) in de deelruimte \(D\subseteq\mathbb{R}^m\) die opgespannen wordt door \(a_1,\ldots,a_n\).</p>
+$$D=\langle a_1,\ldots,a_n\rangle$$
+<p>We veronderstellen \(m\gt n\). Het resultaat is een vector \(x=(x_1,\ldots,x_n)\) met</p>
+$$b\approx\sum_{i=1}^{n}x_i\,a_i.$$
+<p>De vector \(x\) is dus de laagdimensionale voorstelling van de beste benadering van de hoogdimensionale vector \(b\) in \(D\). Hoofdstuk 2 bekijkt dit probleem in detail. Daar zie je in welke zin een benadering de "beste" is, en hoe je ze goed berekent.</p>
+<p>Een klein voorbeeld. Neem \(b=(3,1,2)\), \(a_1=(1,0,1)\) en \(a_2=(0,1,0)\). Met de gewone afstand is de beste benadering \(\tfrac52a_1+a_2=(\tfrac52,1,\tfrac52)\), dus \(x=(\tfrac52,1)\). Het verschil \(b-\tfrac52a_1-a_2=(\tfrac12,0,-\tfrac12)\) staat loodrecht op \(a_1\) en op \(a_2\). Dat is geen toeval. Hoofdstuk 2 toont dat de beste benadering altijd zo'n loodrechte projectie is.</p>
+
+<h2>Lineaire benadering van functies</h2>
+<p>Een belangrijk probleem in de benaderingstheorie is een gegeven functie \(f(x)\) benaderen met een eindig aantal basisfuncties. Dat heb je bij veel numerieke methodes nodig, zoals bij het benaderen van de oplossing van een differentiaalvergelijking. Vaak neem je een <b>lineaire benadering</b> van de vorm</p>
 $$y_n(x)=\sum_{k=0}^{n}a_k\varphi_k(x). \tag{1.1}$$
-<p>"Lineair" betekent: lineair in de onbekende coëfficiënten \(a_k\). Welke basis kies je? Drie soorten redenen:</p>
-<h3>1. De vorm van de kromme</h3>
-<ul><li>Veeltermen, \(\varphi_k(x)=x^k\) (hoofdstuk 4).</li>
-<li>Periodieke functies: <b>trigonometrische</b> benaderingen met
-$$\begin{aligned}&1,\ \cos(\omega x),\ \cos(2\omega x),\dots,\\&\sin(\omega x),\ \sin(2\omega x),\dots\end{aligned} \tag{1.2}$$
-en \(\omega=2\pi/T\), \(T\) de periode. Bijvoorbeeld een afgebroken Fourierreeks.</li>
-<li>Een kromme die lijkt op \(a+b/x+c/x^2\) (Figuur 1.1): negatieve machten,
-$$y_n(x)=a_0+a_1x^{-1}+a_2x^{-2}+\dots+a_nx^{-n}. \tag{1.3}$$
-Met minder termen even nauwkeurig als veeltermen.</li>
-<li>Soms halve machten:
-$$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\dots \tag{1.4}$$</li>
-<li><b>Splines</b>: een veelterm per deelinterval (hoofdstuk 5).</li></ul>
-<h3>2. De fysica</h3>
-<p>Het verval van een radioactief mengsel is exponentieel:</p>
-$$y(t)=\sum_{k=0}^{n}a_ke^{-\lambda_kt}. \tag{1.5}$$
-<p>Ken je de stoffen, dan ken je de vervalconstanten \(\lambda_k\), en zoek je enkel de \(a_k\): de beginhoeveelheden. Dan heb je niet alleen een benadering, maar ook een <b>interpretatie</b> van het experiment.</p>
-<h3>3. De numeriek</h3>
-<p>Het minimalisatieprobleem leidt tot een lineair stelsel. Voor sommige bases is dat stelsel slecht geconditioneerd: afrondingsfouten planten zich sterk voort en je verliest veel beduidende cijfers (zie hoofdstuk 4 en appendix B).</p></div>`);
-    add(root, B('voorbeeld', ': beginhoeveelheden bij gekende vervalconstanten', tex`<p><b>Gegeven.</b> Model \(y(t)=a_0e^{-t}+a_1e^{-2t}\), metingen \((t,f)=(0;\,5.1)\), \((1;\,1.4)\), \((2;\,0.5)\), alle gewichten 1.</p>
-<h4>1. Inproducten</h4>
-<p>Met \(\varphi_0=e^{-t}\), \(\varphi_1=e^{-2t}\) en \((u,v)=\sum_iu(t_i)v(t_i)\):</p>
-$$\begin{aligned}(\varphi_0,\varphi_0)&=1+e^{-2}+e^{-4}\approx1.1537,\\(\varphi_0,\varphi_1)&=1+e^{-3}+e^{-6}\approx1.0523,\\(\varphi_1,\varphi_1)&=1+e^{-4}+e^{-8}\approx1.0187,\\(f,\varphi_0)&\approx5.683,\qquad(f,\varphi_1)\approx5.299.\end{aligned}$$
-<h4>2. Normaalstelsel</h4>
-$$\begin{bmatrix}1.1537&1.0523\\1.0523&1.0187\end{bmatrix}\begin{bmatrix}a_0\\a_1\end{bmatrix}=\begin{bmatrix}5.683\\5.299\end{bmatrix}$$
-<p>geeft \(a_0\approx3.14\) en \(a_1\approx1.96\).</p>
-<h4>3. Controle</h4>
-<p>\(y(0)\approx5.10\), \(y(1)\approx1.42\), \(y(2)\approx0.46\): alle residu's kleiner dan \(0.05\).</p>
-<p><b>Besluit.</b> De coëfficiënten zijn de beginhoeveelheden van de twee stoffen. De basis kwam uit de fysica, niet uit de vorm van de data. Merk ook op dat de matrix bijna singulier is (de kolommen lijken sterk op elkaar): een eerste voorbode van slechte conditie.</p>`));
+<p>De \(\varphi_k(x)\) zijn gegeven, lineair onafhankelijke functies. "Lineair" slaat op de coëfficiënten \(a_k\). De benadering hangt lineair van hen af, ook al zijn de \(\varphi_k\) zelf niet lineair in \(x\). Een populaire keuze zijn veeltermen, zoals de monomen \(\varphi_k(x)=x^k\). Les 3 gaat daar dieper op in, en hoofdstuk 4 gaat er volledig over. Er zijn drie soorten redenen om een andere basis te kiezen.</p>
+
+<h3>Een eerste reden, de vorm van de kromme</h3>
+<p>Periodieke functies benader je best met een lineaire combinatie van</p>
+$$\begin{aligned}&1,\ \cos(\omega x),\ \cos(2\omega x),\ \ldots,\\&\sin(\omega x),\ \sin(2\omega x),\ \ldots\end{aligned}\qquad\text{met }\omega=2\pi/T \tag{1.2}$$
+<p>Hier is \(T\) de periode. Dat heten <b>trigonometrische benaderingen</b>. Je vindt ze bijvoorbeeld door de Fourierreeks van de functie op te stellen en af te breken.</p>
+<p>Figuur 1.1 van de cursus toont een kromme die niet op een veelterm lijkt. Ze daalt eerst steil en vlakt dan af. Zo'n kromme, transcendent of experimenteel opgemeten, lijkt sterk op de krommen van de familie</p>
+$$y(x)=a+\frac bx+\frac c{x^2}.$$
+<p>Je benadert ze dan best met negatieve machten van \(x\).</p>
+$$y_n(x)=a_0+a_1x^{-1}+a_2x^{-2}+\cdots+a_nx^{-n} \tag{1.3}$$
+<p>Met minder termen haal je dan dezelfde nauwkeurigheid als met een veelterm. Soms benader je met halve machten van \(x\).</p>
+$$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
+<p>Ook <b>splinebenaderingen</b> zijn geschikt als de functie zich niet als een veelterm gedraagt. Je verdeelt het interval in deelintervallen en zoekt op elk deelinterval een veelterm. Dat is hoofdstuk 5. Welke basis je kiest, is meestal een kwestie van ervaring.</p></div>`);
 
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
@@ -92,30 +76,22 @@ $$\begin{bmatrix}1.1537&1.0523\\1.0523&1.0187\end{bmatrix}\begin{bmatrix}a_0\\a_
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. Rechts zie je dat de fout bij negatieve machten met elke extra term ongeveer tien keer kleiner wordt. Bij gewone machten zakt ze maar traag. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
 
-    add(root, tex`<div class="prose"><h2>Niet-lineaire benaderingen</h2>
-<p>Een benadering die niet van de vorm (1.1) is met vooraf gekende \(\varphi_k\), heet <b>niet-lineair</b>. Voorbeeld: (1.5) als ook de \(\lambda_k\) onbekend zijn. Zulke problemen komen vaak voor bij het interpreteren van experimenten, maar zijn dikwijls slecht geconditioneerd: zeer gevoelig voor fouten op de gegevens. Het bekendst zijn <b>rationale</b> benaderingen</p>
-$$y_{m,n}(x)=\frac{a_0+a_1x+\dots+a_mx^m}{b_0+b_1x+\dots+b_nx^n}, \tag{1.6}$$
-<p>geschikt in het complexe vlak of voor functies met singuliere punten in of nabij het interval. Ook diepe neurale netwerken zijn niet-lineaire benaderingen (deel III, hoofdstuk 10).</p></div>`);
+    add(root, tex`<div class="prose"><h3>Een tweede reden, de fysica</h3>
+<p>Stel dat je experimenteel het verval van een radioactief mengsel meet. Door de fysische wetten achter het verschijnsel zijn vervalkrommen exponentieel. Je neemt dan liever een benadering van de vorm</p>
+$$y(t)=\sum_{k=0}^{n}a_ke^{-\lambda_kt}. \tag{1.5}$$
+<p>Weet je uit welke stoffen het mengsel bestaat, dan ken je de vervalconstanten \(\lambda_k\). Je moet dan enkel de coëfficiënten \(a_k\) zo bepalen dat (1.5) goed bij de meting past. Die \(a_k\) zijn de beginhoeveelheden van de stoffen in het mengsel. Je hebt dan niet alleen een formeel benaderingsprobleem opgelost. Je hebt ook een interpretatie van het experiment gevonden.</p>
+<p>Een klein voorbeeld. Neem het model \(y(t)=a_0e^{-t}+a_1e^{-2t}\) en de metingen \((0,\,5.1)\), \((1,\,1.4)\) en \((2,\,0.5)\). De kleinste-kwadratenoplossing is \(a_0\approx3.14\) en \(a_1\approx1.96\). Het model geeft dan \(y(0)\approx5.10\), \(y(1)\approx1.42\) en \(y(2)\approx0.46\). De twee getallen zijn de beginhoeveelheden van de twee stoffen. De twee kolommen \(e^{-t_i}\) en \(e^{-2t_i}\) lijken wel sterk op elkaar. Dat is een eerste voorbode van de derde reden.</p>
+
+<h3>Een derde reden, de numeriek</h3>
+<p>Om de beste coëfficiënten te vinden, moet je doorgaans lineaire stelsels oplossen. Voor sommige basisfuncties zijn die stelsels bijzonder slecht geconditioneerd. Afrondingsfouten planten zich dan heel sterk voort, en je verliest veel beduidende cijfers. Hoofdstuk 4 toont dat voor de monomen \(1,x,x^2,\ldots\)</p>
+
+<h2>Niet-lineaire benaderingen</h2>
+<p>Een benadering die niet van de vorm (1.1) is met vooraf gegeven \(\varphi_k\), heet <b>niet-lineair</b>. Als in (1.5) ook de \(\lambda_k\) onbekend zijn, heb je een niet-lineair benaderingsprobleem. Zulke problemen komen vaak voor bij het interpreteren van fysische experimenten. Ze zijn wel dikwijls slecht geconditioneerd, dat wil zeggen zeer gevoelig voor fouten op de gegevens.</p>
+<p>Het bekendst zijn de <b>rationale benaderingen</b>.</p>
+$$y_{m,n}(x)=\frac{a_0+a_1x+\cdots+a_mx^m}{b_0+b_1x+\cdots+b_nx^n} \tag{1.6}$$
+<p>Ze zijn zeer geschikt om te benaderen in het complexe vlak. Ze zijn ook geschikt voor reële functies met singuliere punten in het benaderingsinterval of er vlakbij. Ook diepe neurale netwerken zijn niet-lineaire benaderingen. Die komen aan bod in het derde deel van de cursus.</p></div>`);
     ui.quiz(root, { q: 'Welke benadering is lineair in de zin van (1.1)?',
       opts: ['\\(a_0+a_1e^{-\\lambda t}\\) met onbekende \\(a_0,a_1,\\lambda\\)', '\\(a_0+a_1\\sqrt x+a_2x\\) met onbekende \\(a_0,a_1,a_2\\)', '\\(\\dfrac{a_0+a_1x}{1+b_1x}\\) met onbekende \\(a_0,a_1,b_1\\)'], correct: 1,
-      why: 'De basisfuncties \\(1,\\sqrt x,x\\) liggen vast; de onbekenden staan er lineair voor. In de andere twee zit een onbekende in een exponent of in de noemer.' });
+      why: 'De basisfuncties \\(1,\\sqrt x,x\\) liggen vast, en de onbekenden staan er lineair voor. In de andere twee zit een onbekende in een exponent of in de noemer.' });
   },
-  kern: [
-    tex`Data = steekproef van een onderliggende functie. Een benadering comprimeert naar weinig parameters en reconstrueert terug.`,
-    tex`Vector benaderen: beste \(x\) met \(b\approx\sum_ix_ia_i\) in \(D=\langle a_1,\dots,a_n\rangle\), \(m\gt n\). Bij de Euclidische norm is het residu loodrecht op \(D\).`,
-    tex`Lineaire benadering (1.1): \(y_n=\sum_ka_k\varphi_k\) met gekende basisfuncties. Lineair in de \(a_k\).`,
-    tex`De basis kiezen om de vorm (veeltermen, trigonometrisch (1.2), negatieve of halve machten (1.3)–(1.4), splines), de fysica (exponentiëlen (1.5)) of de numeriek (goed geconditioneerde stelsels).`,
-    tex`Niet-lineair: onbekenden in de basisfuncties, bv. onbekende \(\lambda_k\) in (1.5), rationale functies (1.6), neurale netwerken. Vaak slecht geconditioneerd.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Benader \(b=[1\ \ 2\ \ 4]^T\) in de ruimte opgespannen door \(a_1=[1\ \ 1\ \ 1]^T\). Bereken \(x_1\), de benadering en het residu, en controleer de loodrechtheid.</p>`,
-      a: tex`<p>\(a_1^Ta_1=3\), \(a_1^Tb=7\), dus \(x_1=\tfrac73\): het gemiddelde van de componenten.</p>
-<p>\(\hat b=\tfrac73[1\ 1\ 1]^T\), residu \(b-\hat b=[-\tfrac43\ \ {-\tfrac13}\ \ \tfrac53]^T\). Controle: \(-\tfrac43-\tfrac13+\tfrac53=0\).</p>` },
-    { t: 'begrip', q: tex`<p>Een fysicus meet het verval van een mengsel van drie gekende isotopen. Welk model kies je, is het lineair, en wat betekenen de coëfficiënten?</p>`,
-      a: tex`<p>\(y(t)=a_0e^{-\lambda_0t}+a_1e^{-\lambda_1t}+a_2e^{-\lambda_2t}\) met gekende \(\lambda_k\) (uit de halfwaardetijden). Dat is lineair in \(a_0,a_1,a_2\): één kleinste-kwadratenprobleem. De \(a_k\) zijn de beginhoeveelheden (activiteiten) van de drie isotopen.</p>` },
-    { t: 'examen', q: tex`<p>Geef drie redenen om een andere basis dan de monomialen \(x^k\) te kiezen, elk met een voorbeeld.</p>`,
-      a: tex`<ul><li>De vorm van de functie: periodieke data met sinussen en cosinussen (1.2); een kromme als \(a+b/x\) met negatieve machten (1.3).</li>
-<li>De fysica: exponentiëlen (1.5) bij radioactief verval; de coëfficiënten krijgen dan een betekenis.</li>
-<li>De numeriek: monomialen van hoge graad geven slecht geconditioneerde stelsels; orthogonale veeltermen (hoofdstuk 4) vermijden dat.</li></ul>` },
-  ],
 });
