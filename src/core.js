@@ -859,33 +859,40 @@ const App = {
   renderHome() {
     const main = $('#content');
     document.body.classList.add('is-home'); // de kaarten zijn de inhoudstafel: geen tweede lijst links
-    // beschikbare hoofdstukken groot, de rest compact per deel
-    let feat = '', parts = '';
+    /* Ronde 14: per deel een lijst met hoofdstukken. Elke rij toont nummer, titel, aantal stappen en
+       voortgang, met één knop om te beginnen of verder te gaan. De stappen zelf klap je open. */
+    let feat = '', total = 0, totalDone = 0, first = null;
     COURSE.parts.forEach(p => {
-      let items = '', cards = '';
+      let rows = '';
       p.chapters.forEach(c => {
         const ch = c.id && CHAPTERS[c.id];
-        if (ch) {
-          const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-          const nxt = ls.find(l => !this.done[l.id]) || ls[0];
-          cards += `<a class="feat" href="#${nxt.id}">
-            <div class="feat-top"><span class="feat-num">${chapLabel(c.num)}</span>${nd === ls.length ? '<span class="feat-badge done">afgerond</span>' : ''}</div>
-            <div class="feat-ttl">${c.title}</div>
-            <div class="feat-desc">${ls.map(l => l.title).join(' · ')}</div>
-            <div class="sb-prog"><div style="width:${100 * nd / ls.length}%"></div></div>
-            <div class="feat-foot"><span>${nd} van ${ls.length} afgerond</span><span class="feat-go">${nd ? 'Verder met stap ' + (ls.indexOf(nxt) + 1) : 'Begin'} →</span></div></a>`;
-          items += `<li class="avail"><span class="num">${c.num}</span><a href="#${nxt.id}">${c.title}</a></li>`;
-        } else items += `<li><span class="num">${c.num}</span><span>${c.title}</span></li>`;
+        if (!ch) return;
+        const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
+        const nxt = ls.find(l => !this.done[l.id]) || ls[0];
+        total += ls.length; totalDone += nd; if (!first) first = ls[0];
+        const all = nd === ls.length, sid = 'hs-' + c.id;
+        const num = String(c.num).replace(/^Bijlage\s*/i, '');
+        rows += `<li class="hc${all ? ' all' : ''}">
+          <a class="hc-main" href="#${nxt.id}">
+            <span class="hc-num" aria-hidden="true">${all ? '✓' : num}</span>
+            <span class="hc-txt"><span class="hc-lbl">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
+              <span class="hc-meta">${ls.length} stappen${nd ? ` · ${nd} afgerond` : ''}</span></span>
+            <span class="hc-go">${all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}<span aria-hidden="true"> →</span></span>
+          </a>
+          ${nd && !all ? `<div class="hc-bar" aria-hidden="true"><div style="width:${100 * nd / ls.length}%"></div></div>` : ''}
+          <button class="hc-tog" type="button" aria-expanded="false" aria-controls="${sid}">Toon de ${ls.length} stappen</button>
+          <ol class="hc-steps" id="${sid}" hidden>${ls.map(l => `<li class="${this.done[l.id] ? 'done' : ''}"><a href="#${l.id}">${l.title}</a></li>`).join('')}</ol>
+        </li>`;
       });
-      parts += `<div class="toc-part"><div class="part-title">${p.title}</div><ul>${items}</ul></div>`;
-      if (cards) feat += `<h2 class="home-part">${p.title}</h2><div class="feats">${cards}</div>`;
+      if (rows) feat += `<section class="hpart"><h2 class="home-part">${p.title}</h2><ul class="hlist">${rows}</ul></section>`;
     });
     // verder waar je was: de laatst geopende stap, en als het kan de sectie waar je zat
     const last = store.get('last', ''), pos = store.get('pos', null), rf = last && this.findLesson(last);
     const ps = rf && pos && pos.id === last ? pos : null;
     const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${rf.lesson.title}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '';
     main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
-      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume}</div>
+      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">Nog niet begonnen</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
+      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} afgerond` : ''}</p></div>
       ${feat}
       <p class="muted small" style="margin-top:28px">Je voortgang wordt bewaard in deze browser. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>`;
     this.renderSidebar(null);
@@ -893,6 +900,12 @@ const App = {
     window.removeEventListener('scroll', this._spy);
     document.title = COURSE.short;
     const rs = $('.resume', main); if (rs) ui.typeset(rs);
+    if (!main._hcTog) main._hcTog = main.addEventListener('click', e => {
+      const t = e.target.closest('.hc-tog'); if (!t) return;
+      const open = t.getAttribute('aria-expanded') !== 'true', ol = $('#' + t.getAttribute('aria-controls'));
+      t.setAttribute('aria-expanded', open); ol.hidden = !open;
+      t.textContent = open ? 'Verberg de stappen' : `Toon de ${ol.children.length} stappen`;
+    }) || true;
   },
 
   renderLesson(found) {
