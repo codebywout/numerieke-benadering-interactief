@@ -40,7 +40,11 @@ lessons.push({
   id: 'h12-svd', title: 'De singuliere-waardenontbinding',
   lead: 'Wat doet een matrix met een vector? Ze draait hem en rekt hem uit. De singuliere-waardenontbinding (SVD) splitst dat op in drie eenvoudige stappen en toont in welke richtingen de matrix het sterkst uitrekt.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+    add(root, tex`<div class="prose"><h2>Waar gaat dit hoofdstuk over?</h2>
+<p>Data en functies worden vaak voorgesteld door een grote matrix. Toch is niet elk getal in die matrix even belangrijk. Dit hoofdstuk behandelt technieken die het belangrijke van het onbelangrijke scheiden. Ze doen dat met een transformatie of een ontbinding die een <b>ijle</b> structuur zichtbaar maakt. Ijl betekent dat enkele getallen bijna alle informatie dragen, en dat de rest bijna nul is. Wie enkel die enkele getallen bewaart, heeft een goede benadering met veel minder getallen.</p>
+<p>Het hoofdstuk heeft vier delen. Deze les behandelt de singuliere-waardenontbinding (SVD), het gereedschap voor de rest (§12.1). Les 2 gebruikt ze om een matrix te benaderen door een matrix van lage rang (§12.2). Les 3 gebruikt ze om de dimensie van een dataset te verkleinen, met principal component analysis (§12.3). Les 4 bekijkt twee andere manieren om ijlheid te vinden, via golven (Fourier) en via resolutie (wavelets) (§12.4).</p>
+
+<h2>Het idee in gewone woorden</h2>
 <p>Een matrix \(A\) neemt een vector \(x\) en geeft een nieuwe vector \(Ax\). Meestal wordt \(x\) daarbij gedraaid én uitgerekt. Dat lijkt ingewikkeld. De SVD toont dat het eigenlijk eenvoudig is.</p>
 <p>Er bestaan loodrechte invoerrichtingen \(v_1,v_2,\dots\) met een bijzondere eigenschap. \(A\) stuurt elke \(v_i\) naar een veelvoud van een uitvoerrichting \(u_i\). Ook die uitvoerrichtingen staan loodrecht op elkaar. Het veelvoud is een getal \(\sigma_i\ge0\), de singuliere waarde. Het zegt hoe sterk \(A\) in die richting uitrekt.</p>
 <p>Elke vector \(x\) is een combinatie van de \(v_i\). Wat \(A\) met \(x\) doet, volgt dus uit drie stappen. Eerst bepaal je hoeveel \(x\) langs elke \(v_i\) wijst. Dan vermenigvuldig je elk stuk met zijn \(\sigma_i\). Ten slotte zet je elk stuk langs de bijhorende \(u_i\).</p>
@@ -175,6 +179,13 @@ $$Av_i=\sigma_iu_i. \tag{12.2}$$</li>
     add(root, tex`<div class="prose"><p>Lees die lijst zo. Hoeveel onafhankelijke richtingen laat \(A\) door? Dat is de rang, het aantal \(\sigma_i>0\). Welke invoer verdwijnt? Dat zijn de \(v_i\) met \(\sigma_i=0\). Welke uitvoer kan \(A\) maken? Dat zijn de combinaties van de \(u_i\) met \(\sigma_i>0\). Hoe sterk rekt \(A\) maximaal uit? Dat is \(\sigma_1\). De Frobeniusnorm telt alle uitrekkingen samen in een kwadratensom.</p>
 <p>Waarom verschijnt \(A^*A\)? De lengte van \(Ax\) is \(\|Ax\|_2^2=x^*A^*Ax\). De matrix \(A^*A\) beschrijft dus hoe sterk \(A\) elke richting uitrekt. Haar eigenvectoren zijn de \(v_i\), en haar eigenwaarden de \(\sigma_i^2\). Bij een berekening met de hand zoek je daarom eerst de eigenwaarden van \(A^*A\). Hun vierkantswortels zijn de \(\sigma_i\). Daarna vind je elke \(u_i\) met (12.2), als \(u_i=Av_i/\sigma_i\).</p>
 
+<h2>Waarom kloppen die eigenschappen?</h2>
+<p>Elke eigenschap volgt in één of twee regels uit \(A=U\Sigma V^*\). Het helpt om ze één keer zelf af te leiden. Dan hoef je ze niet van buiten te leren.</p>
+<p><b>Kolomruimte en nulruimte.</b> Schrijf \(Ax=U\Sigma(V^*x)\). De vector \(\Sigma(V^*x)\) heeft enkel in de eerste \(r\) plaatsen iets dat niet nul kan zijn, want \(\sigma_{r+1}=\dots=0\). Dus is \(Ax\) altijd een combinatie van \(u_1,\dots,u_r\). Omgekeerd is \(u_i=Av_i/\sigma_i\) voor \(i\le r\). De kolomruimte is dus precies \(\langle u_1,\dots,u_r\rangle\). Voor \(i>r\) is \(Av_i=\sigma_iu_i=0\). Die \(n-r\) vectoren liggen dus in de nulruimte. Omdat de rang \(r\) is, heeft de nulruimte dimensie \(n-r\), en vormen ze er een basis van.</p>
+<p><b>Som van rang-1-matrices.</b> Schrijf het product \(U\Sigma V^*\) kolom maal rij uit. Kolom \(i\) van \(U\Sigma\) is \(\sigma_iu_i\), en rij \(i\) van \(V^*\) is \(v_i^*\). Een product van matrices is de som van de producten kolom maal rij, dus \(A=\sum_i\sigma_iu_iv_i^*\). Termen met \(\sigma_i=0\) vallen weg.</p>
+<p><b>Formule (12.1).</b> Bereken \(A^*A=(U\Sigma V^*)^*(U\Sigma V^*)=V\Sigma^*U^*U\Sigma V^*\). Omdat \(U^*U=I\), is dat \(V\Sigma^*\Sigma V^*\). Vermenigvuldig rechts met \(V\) en gebruik \(V^*V=I\). Dan krijg je \(A^*AV=V\Sigma^*\Sigma\). Kolom \(i\) zegt \(A^*Av_i=\sigma_i^2v_i\). De matrix \(\Sigma^*\Sigma\) is een \(n\times n\)-diagonaalmatrix met \(\sigma_1^2,\dots,\sigma_p^2\) en verder nullen.</p>
+<p><b>Normen.</b> Unitaire matrices veranderen geen lengtes, dus \(\|Ax\|_2=\|\Sigma V^*x\|_2\). Met \(y=V^*x\), ook van lengte 1, is \(\|\Sigma y\|_2^2=\sum_i\sigma_i^2|y_i|^2\le\sigma_1^2\). Gelijkheid geldt voor \(y=e_1\), dus voor \(x=v_1\). Daarom is \(\|A\|_2=\sigma_1\). Unitaire matrices veranderen ook de Frobeniusnorm niet. Dus is \(\|A\|_F=\|\Sigma\|_F=\sqrt{\sigma_1^2+\dots+\sigma_r^2}\).</p>
+
 <h2>Een klein voorbeeld</h2>
 <p>Neem \(A\) met rijen \((0,2)\) en \((0,0)\). Er geldt \(Ae_1=0\) en \(Ae_2=(2,0)^T\). De richting \(e_2\) wordt dus twee keer zo lang en gaat naar \(e_1\). De richting \(e_1\) verdwijnt.</p>
 <p>De SVD zegt hetzelfde. \(A^TA=\operatorname{diag}(0,4)\) heeft eigenwaarde 4 bij \(e_2\) en eigenwaarde 0 bij \(e_1\). Dus \(\sigma_1=2\), \(\sigma_2=0\), \(v_1=e_2\) en \(v_2=e_1\). Uit (12.2) volgt \(u_1=Av_1/2=e_1\). Door \(\sigma_2=0\) kan je niet delen. Vul \(u_1\) daarom aan tot een orthonormale basis met \(u_2=e_2\). Zo krijg je</p>
@@ -198,6 +209,13 @@ $$\sigma_2u_2v_2^T=\begin{bmatrix}1.5&-1.5\\-0.5&0.5\end{bmatrix}.$$
 <p>De SVD van \(A^*\) volgt uit die van \(A\). Neem dus \(m\ge n\). In de eerste fase vermenigvuldig je \(A\) links en rechts met orthogonale matrices tot</p>
 $$Q_l^*AQ_r=\begin{bmatrix}A_0\\0\end{bmatrix},$$
 <p>met \(A_0\) vierkant en <b>bidiagonaal</b>. Enkel de diagonaal en de eerste bovendiagonaal zijn niet nul. Bij de Hessenberg-reductie van §9.2.1 moest dezelfde \(Q\) links en rechts staan. Hier mogen \(Q_l\) en \(Q_r\) verschillen. Een Householder-spiegeling links maakt een kolom nul onder de diagonaal. Een Householder-spiegeling rechts maakt een rij nul rechts van de bovendiagonaal. Ze verstoren elkaars nullen niet. Daarom kom je tot bidiagonaal, en niet enkel tot Hessenberg.</p>
+<p>De cursus vraagt dit na te gaan. Volg het patroon voor een \(4\times3\)-matrix. Een kruisje is een element dat niet nul hoeft te zijn. Eerst maakt een spiegeling links kolom 1 nul onder de diagonaal.</p>
+$$\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}$$
+<p>Dan maakt een spiegeling rechts rij 1 nul vanaf kolom 3. Die spiegeling werkt enkel op kolom 2 en 3. Kolom 1 verandert dus niet, en de nullen erin blijven staan. Daarna maakt een spiegeling links kolom 2 nul onder de diagonaal. Die werkt enkel op rij 2 tot 4, dus rij 1 blijft zoals ze was.</p>
+$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}$$
+<p>Een laatste spiegeling links maakt het element op rij 4 in kolom 3 nul. Het resultaat is bidiagonaal, met daaronder een nulrij.</p>
+$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}$$
+<p>Waarom lukt dat niet bij eigenwaarden? Daar moet je links en rechts dezelfde \(Q\) gebruiken, om een gelijkvormige matrix te krijgen. Een spiegeling die kolom 1 nul maakt vanaf rij 2, werkt rechts dan ook op kolom 1 en vult die nullen weer op. Daarom laat je daar het element op rij 2 staan. De spiegeling werkt dan enkel op rij 2 tot \(n\), en rechts enkel op kolom 2 tot \(n\). Kolom 1 blijft zo ongemoeid, maar je komt maar tot Hessenberg. Bij de SVD mag \(Q_l\) verschillen van \(Q_r\), want \(Q_l^*AQ_r\) heeft dezelfde singuliere waarden als \(A\).</p>
 <p>In de tweede fase berekent een iteratief algoritme</p>
 $$A_0=U_0\Sigma_0V_0^*. \tag{12.3}$$
 <p>Dan is \(A=Q_l\begin{bmatrix}U_0\\0\end{bmatrix}\Sigma_0V_0^*Q_r^*\). Hier is de \(U\)-factor \(m\times n\). Dat heet de dunne SVD.</p>
@@ -209,6 +227,7 @@ $$A_0=U_0\Sigma_0V_0^*. \tag{12.3}$$
 $$H=\begin{bmatrix}0&A_0^*\\A_0&0\end{bmatrix}.$$
 <p>Daarvoor is geen matrixproduct nodig. Er geldt</p>
 $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}\begin{bmatrix}\Sigma_0&0\\0&-\Sigma_0\end{bmatrix}.$$
+<p>Je gaat dat na per kolom. Neem de kolom \((v_i,u_i)\). Dan is \(H\begin{bmatrix}v_i\\u_i\end{bmatrix}=\begin{bmatrix}A_0^*u_i\\A_0v_i\end{bmatrix}\). Uit \(A_0=U_0\Sigma_0V_0^*\) volgt \(A_0v_i=\sigma_iu_i\) en \(A_0^*u_i=\sigma_iv_i\). Het resultaat is dus \(\sigma_i\) maal de kolom zelf. Met \((v_i,-u_i)\) krijg je op dezelfde manier \(-\sigma_i\) maal de kolom.</p>
 <p>De eigenwaarden van \(H\) zijn dus \(\pm\sigma_1,\dots,\pm\sigma_n\). De eigenvectoren bevatten zowel de linker als de rechter singuliere vectoren. De fout is nu van de orde \(\epsilon\|A_0\|_2\approx10^{-16}\) op \(\sigma_2=10^{-9}\). Er blijven ongeveer zeven correcte cijfers over. Kwadrateren verdubbelt dus het aantal verloren cijfers.</p>
 
 <h2>Demo, zelf meten</h2>
