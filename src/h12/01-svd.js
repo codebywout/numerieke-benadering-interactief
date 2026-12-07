@@ -56,8 +56,10 @@ $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0,\qquad p=\min(m,n).$$
 <p>De <b>rang</b> \(r\) van \(A\) is het aantal singuliere waarden dat niet nul is. Dus \(\sigma_1\ge\dots\ge\sigma_r>0\) en \(\sigma_{r+1}=\dots=\sigma_p=0\).</p>
 
 <h2>Demo, welke richtingen blijven loodrecht?</h2>
-<p>Dit is de kern van de SVD. Neem twee invoervectoren \(x\) en \(y\) die loodrecht op elkaar staan. Meestal staan \(Ax\) en \(Ay\) daarna <em>niet</em> meer loodrecht. De matrix trekt ze scheef. De SVD zegt dat er toch één paar loodrechte invoerrichtingen bestaat waarvoor de uitvoer ook loodrecht blijft. Dat paar is \(v_1,v_2\). De uitvoer is dan \(\sigma_1u_1\) en \(\sigma_2u_2\).</p>
-<p>Draai het loodrechte paar \(x\) (blauw) en \(y\) (oranje) met de hoek \(\theta\). Links zie je de invoer op de eenheidscirkel, rechts de uitvoer op de ellips. Zoek de hoek waarbij \(Ax\) en \(Ay\) loodrecht staan. Kijk dan ook naar de lengtes.</p></div>`);
+<p><b>De vraag.</b> \(A\) maakt van de eenheidscirkel een ellips. Welke invoerrichtingen komen terecht op de assen van die ellips? Het antwoord zijn \(v_1\) en \(v_2\). In deze demo zoek je ze zelf.</p>
+<p><b>Het idee.</b> Neem twee invoervectoren \(x\) en \(y\) die loodrecht op elkaar staan. Meestal staan \(Ax\) en \(Ay\) daarna <em>niet</em> meer loodrecht. De matrix trekt het paar scheef. Er is één uitzondering. Voor het paar \(v_1,v_2\) blijft de uitvoer loodrecht. \(Av_1\) en \(Av_2\) liggen dan precies langs de assen van de ellips. Hun lengtes zijn \(\sigma_1\) en \(\sigma_2\).</p>
+<p><b>Wat je ziet.</b> Links staan \(x\) (blauw) en \(y\) (oranje) op de eenheidscirkel. Het groene hoekje toont dat ze loodrecht staan. Met de hoek \(\theta\) draai je het paar rond. Rechts staan \(Ax\) en \(Ay\) op de ellips. Het rode boogje toont de hoek tussen hen. De grijze stippellijnen zijn de assen van de ellips. De twee grafieken eronder tonen, voor elke \(\theta\), de hoek tussen \(Ax\) en \(Ay\) en de lengtes \(\|Ax\|\) en \(\|Ay\|\). De stippen staan bij de \(\theta\) die je nu gekozen hebt.</p>
+<p><b>Probeer dit.</b> Begin bij \(\theta=0^\circ\). Dan is \(x=e_1\) en \(y=e_2\). De hoek tussen \(Ax\) en \(Ay\) is maar \(36.9^\circ\). Draai \(\theta\) langzaam groter. Bij \(\theta=45^\circ\) wordt het rode boogje een groen rechte-hoekteken. \(Ax\) en \(Ay\) liggen dan op de stippellijnen. Lees hun lengtes af, 3.354 en 1.118. Kies daarna een andere matrix en zoek opnieuw. Lukt het niet, druk dan op "toon v₁".</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -105,8 +107,9 @@ $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0,\qquad p=\min(m,n).$$
       jump.addEventListener('click', () => { th = Math.round(info().t1) % 180; const inp = sl.querySelector('input'); inp.value = th; sl.querySelector('output').textContent = th + '°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>Wat je ziet. Voor bijna elke hoek is de lijn in de linkse grafiek niet op 90°. Ze raakt 90° precies bij de groene stippellijnen. Daar is \(x=v_1\) en \(y=v_2\), of omgekeerd. Kijk dan naar de rechtse grafiek. Bij \(v_1\) is \(\|Ax\|\) maximaal. Dat maximum is \(\sigma_1=\|A\|_2\). Bij \(v_2\) is de lengte minimaal, en dat minimum is \(\sigma_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\).</p>
-<p>Bij de singuliere matrix is \(\sigma_2=0\). De ellips is dan een lijnstuk, en bij \(v_2\) is de uitvoer nul. Die richting vormt de nulruimte. Bij de schuifmatrix zie je dat \(v_1\) niet langs een as ligt, ook al is de matrix bovendriehoeks.</p>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Kijk naar de linkse grafiek. Voor bijna elke \(\theta\) ligt de hoek tussen \(Ax\) en \(Ay\) niet op 90°. Hij raakt 90° maar op twee plaatsen, bij de groene stippellijnen. Daar is \(x=v_1\) en \(y=v_2\). Bij de tweede stippellijn, 90° verder, zijn de rollen gewoon omgewisseld.</p>
+<p>Kijk dan naar de rechtse grafiek. Op dezelfde plaatsen is \(\|Ax\|\) maximaal of minimaal. Het maximum is \(\sigma_1\). Geen enkele vector van lengte 1 wordt verder uitgerekt, dus \(\sigma_1=\|A\|_2\). Het minimum is \(\sigma_2\). Samen zeggen de twee grafieken dat \(Av_i\) een veelvoud \(\sigma_i\) is van een eenheidsvector \(u_i\), en dat \(u_1\) loodrecht staat op \(u_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\).</p>
+<p>De andere twee matrices tonen bijzondere gevallen. Bij de singuliere matrix is \(\sigma_2=0\). De ellips klapt dicht tot een lijnstuk. Bij \(v_2\) is de uitvoer nul, en die richting vormt de nulruimte. Bij de schuifmatrix ligt \(v_1\) bij ongeveer \(58^\circ\), dus niet langs een as, ook al is de matrix bovendriehoeks. Je kan de singuliere richtingen dus niet zomaar uit de vorm van \(A\) aflezen.</p>
 
 <h2>Drie stappen na elkaar</h2>
 <p>De formule \(Ax=U\Sigma V^*x\) lees je van rechts naar links. Eerst werkt \(V^*\) op \(x\), dan \(\Sigma\), en pas daarna \(U\). De unitaire matrices \(V^*\) en \(U\) draaien (of spiegelen) enkel. Ze veranderen geen lengtes. Alle uitrekking zit in \(\Sigma\). In formules ziet dat er zo uit.</p></div>`);
@@ -115,7 +118,9 @@ $$Ax=\sum_{i=1}^r\sigma_i\,(v_i^*x)\,u_i.$$
 <p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) langs \(v_i\) wijst. \(A\) vermenigvuldigt dat stuk met \(\sigma_i\) en zet het langs \(u_i\).</p>`));
     add(root, tex`<div class="prose"><p>De speler toont de drie stappen op de matrix</p>
 $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
-<p>Voor deze matrix is \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\), \(u_2=(-3,1)^T/\sqrt{10}\), \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\). Verderop reken je dat zelf uit. De vier panelen tonen de figuur na elke stap, op dezelfde schaal. Kies een punt \(x\) op de cirkel en volg het zwarte punt van links naar rechts.</p></div>`);
+<p>Voor deze matrix is \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\), \(u_2=(-3,1)^T/\sqrt{10}\), \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\). Verderop reken je dat zelf uit. </p>
+<p><b>Wat je ziet.</b> Vier panelen naast elkaar, één per toestand, allemaal op dezelfde schaal. Het eerste paneel is de eenheidscirkel met \(v_1\) en \(v_2\). De andere tonen de figuur na \(V^T\), na \(\Sigma\) en na \(U\). De stippellijn in een paneel is de figuur van het vorige paneel, zodat je ziet wat de stap verandert. Het zwarte punt is één vector \(x\), die je met de schuifregelaar kiest.</p>
+<p><b>Probeer dit.</b> Druk op Volgende en kijk telkens naar het omkaderde paneel. Na \(V^T\) is de cirkel nog altijd een cirkel. Enkel de pijlen zijn gedraaid naar \(e_1\) en \(e_2\). Na \(\Sigma\) wordt de cirkel een liggende ellips. Na \(U\) draait die ellips naar haar eindpositie. Volg ook de lengte van het zwarte punt in de grijze labels.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -152,7 +157,7 @@ $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
       ui.slider(c, { label: 'punt x op de cirkel', min: 0, max: 355, step: 5, value: phi, fmt: v => v + '°' }, v => { phi = v; draw(); });
       ui.stepper(ctl, 4, i => { k = i; draw(); }, { label: 'Stap', speed: 1500 });
     }
-    add(root, tex`<div class="prose"><p>Lengtes veranderen enkel in stap 2. Daarom rekt \(A\) een vector hoogstens met de factor \(\sigma_1\) uit. Kies \(x=v_1\), dus 45°. Na stap 1 ligt het punt op \(e_1\), na stap 2 op \(\sigma_1e_1\) en na stap 3 op \(\sigma_1u_1\).</p>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De lengte van het zwarte punt verandert enkel bij \(\Sigma\). Draaien en spiegelen bewaren lengtes. Na \(V^T\) heeft de vector coördinaten \(v_1^Tx\) en \(v_2^Tx\). \(\Sigma\) vermenigvuldigt de eerste met \(\sigma_1\) en de tweede met \(\sigma_2\). Daarom rekt \(A\) een vector hoogstens met de factor \(\sigma_1\) uit. Dat gebeurt als al zijn lengte in de eerste coördinaat zit, dus als \(x=v_1\). Zet het punt op 45° en controleer het. Na \(V^T\) ligt het op \(e_1\), na \(\Sigma\) op \(\sigma_1e_1\) en na \(U\) op \(\sigma_1u_1\).</p>
 
 <h2>Eigenschappen</h2>
 <p>Uit de definitie volgen meteen enkele eigenschappen. Elke eigenschap beantwoordt een vraag over \(A\).</p></div>`);
@@ -207,7 +212,10 @@ $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_
 <p>De eigenwaarden van \(H\) zijn dus \(\pm\sigma_1,\dots,\pm\sigma_n\). De eigenvectoren bevatten zowel de linker als de rechter singuliere vectoren. De fout is nu van de orde \(\epsilon\|A_0\|_2\approx10^{-16}\) op \(\sigma_2=10^{-9}\). Er blijven ongeveer zeven correcte cijfers over. Kwadrateren verdubbelt dus het aantal verloren cijfers.</p>
 
 <h2>Demo, zelf meten</h2>
-<p>Je browser rekent in dubbele precisie. De demo maakt een \(2\times2\)-matrix met \(\sigma_1=1\) en \(\sigma_2=10^{-p}\). Daarna berekent ze \(\sigma_2\) op twee manieren met de methode van Jacobi, een stabiel eigenwaardenalgoritme. Eén keer uit \(A^TA\), één keer uit \(H\). Het algoritme is telkens hetzelfde. Alleen de matrix verschilt.</p></div>`);
+<p><b>De vraag.</b> Hoeveel nauwkeurigheid kost de omweg via \(A^TA\) echt? Je browser rekent in dubbele precisie, net als Matlab. Je kan het dus gewoon meten.</p>
+<p><b>Wat de demo doet.</b> Ze maakt een \(2\times2\)-matrix waarvan je de singuliere waarden kent, \(\sigma_1=1\) en \(\sigma_2=10^{-p}\). Daarna berekent ze \(\sigma_2\) op twee manieren met de methode van Jacobi, een stabiel eigenwaardenalgoritme. Eén keer uit de eigenwaarden van \(A^TA\), één keer uit die van \(H\). Het algoritme is telkens hetzelfde. Alleen de matrix verschilt.</p>
+<p><b>Wat je ziet.</b> De grafiek toont de relatieve fout op \(\sigma_2\) voor elke \(p\), op een logaritmische schaal. Rood is via \(A^TA\), groen via \(H\). Hoe lager, hoe beter. Een fout van \(10^{-10}\) betekent ongeveer tien correcte cijfers. De dunne stippellijnen zijn de voorspelling uit de tekst hierboven. Onder de grafiek staan de berekende waarden zelf.</p>
+<p><b>Probeer dit.</b> Begin bij \(p=6\). Via \(A^TA\) zijn er nog vijf correcte cijfers, via \(H\) tien. Schuif naar \(p=9\). Via \(A^TA\) blijft er niets over, via \(H\) nog zeven cijfers. Vergelijk ook de helling van de twee lijnen.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -234,7 +242,7 @@ $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_
       ui.slider(c, { label: 'p, met σ₂ = 10⁻ᵖ', min: 0, max: 12, step: 0.25, value: p, fmt: v => nl(v, 2) }, v => { p = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>Via \(A^TA\) is de fout op \(\sigma_2^2\) van de orde \(\epsilon\). De relatieve fout op \(\sigma_2\) is dan ongeveer \(\epsilon/\sigma_2^2\). De rode lijn stijgt daarom twee keer zo snel als de groene. De dunne stippellijnen tonen die twee voorspellingen, met \(\epsilon\approx1.1\cdot10^{-16}\). De gemeten fouten springen wat op en neer, maar volgen ze goed. Vanaf \(\sigma_2\approx10^{-8}\) is \(\sigma_2^2\) kleiner dan \(\epsilon\) en blijft er niets over. Via \(H\) is de fout op \(\sigma_2\) zelf van de orde \(\epsilon\). De relatieve fout is dan ongeveer \(\epsilon/\sigma_2\). Bij \(p=9\) zie je de zeven correcte cijfers uit het voorbeeld.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Via \(A^TA\) is de fout op \(\sigma_2^2\) van de orde \(\epsilon\). De relatieve fout op \(\sigma_2\) is dan ongeveer \(\epsilon/\sigma_2^2\). De rode lijn stijgt daarom twee keer zo snel als de groene. De dunne stippellijnen tonen die twee voorspellingen, met \(\epsilon\approx1.1\cdot10^{-16}\). De gemeten fouten springen wat op en neer, maar volgen ze goed. Vanaf \(\sigma_2\approx10^{-8}\) is \(\sigma_2^2\) kleiner dan \(\epsilon\) en blijft er niets over. Via \(H\) is de fout op \(\sigma_2\) zelf van de orde \(\epsilon\). De relatieve fout is dan ongeveer \(\epsilon/\sigma_2\). Bij \(p=9\) zie je de zeven correcte cijfers uit het voorbeeld.</p></div>`);
     ui.quiz(root, { q: 'Een 5×3-matrix heeft singuliere waarden 4, 1 en 0. Wat is de dimensie van de nulruimte, en wat is ‖A‖_F?',
       opts: ['1 en √17', '2 en 5', '1 en 4', '3 en √17'], correct: 0,
       why: 'Er zijn twee singuliere waarden verschillend van nul, dus de rang is 2. De nulruimte heeft dimensie n − r = 3 − 2 = 1. Verder is ‖A‖_F = √(16 + 1) = √17.' });
