@@ -56,32 +56,41 @@ $$t_{-k},\dots,t_{-1},\ t_0,\dots,t_n,\ t_{n+1},\dots,t_{n+k}.$$
 <p>\(N_{0,2}(x)=(2-0)\cdot\tfrac x2=x\). Voor \(x\in[1,2)\) geeft dezelfde berekening \(g(1)=0\), \(g[0,1]=0\), \(g[1,2]=2-x\), \(g[0,1,2]=\tfrac{2-x}2\), dus \(N_{0,2}=2-x\).</p>
 <p><b>Besluit.</b> \(N_{0,2}\) is het "hoedje" dat stijgt van 0 naar 1 op \([0,1]\) en daalt naar 0 op \([1,2]\).</p>`));
 
-    const d = ui.demo(root, 'Definitie 5.3.5, interactief', 'Een B-spline uit een differentietabel',
-      tex`Kies \(k\) en een \(x\). De tabel bevat de gedeelde differenties van \(g(t)=(t-x)_+^k\) over de knooppunten \(0,1,\dots,k+1\). De laatste waarde is \(M_{0,k+1}(x)\); maal \(t_{k+1}-t_0=k+1\) geeft \(N_{0,k+1}(x)\), het punt op de grafiek.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let k = 2, x = 1.3;
-    const draw = () => {
-      const T = Array.from({ length: k + 2 }, (_, i) => i), g = t => t > x ? Math.pow(t - x, k) : 0;
-      const tab = divdiff(T, g);
-      let h = '<div class="scroll-x"><table class="data"><tr><th>t</th><th>g(t)</th>';
-      for (let r = 1; r <= k + 1; r++) h += `<th>orde ${r}</th>`;
-      h += '</tr>';
-      for (let i = 0; i <= k + 1; i++) {
-        h += `<tr><td>${i}</td>`;
-        for (let r = 0; r <= k + 1; r++) h += r <= i ? `<td>${nl(tab[r][i - r], 4)}</td>` : '<td></td>';
+    add(root, tex`<div class="prose"><h2>Demo, een B-spline uit een differentietabel</h2>
+<p><b>De vraag.</b> Neem de knooppunten \(0,1,\dots,k+1\). De laatste gedeelde differentie van \(g(t)=(t-x)_+^k\) is \(M_{0,k+1}(x)\), en \(N_{0,k+1}(x)=(k+1)\,M_{0,k+1}(x)\). Zoek voor \(k=2\) de \(x\) waar \(N_{0,3}\) het grootst is. Hoe groot is die waarde?</p>
+<p><b>Wat je ziet.</b> Boven de differentietabel voor de gekozen \(x\). De eerste kolom bevat \(g(t)\), de laatste waarde onderaan rechts is \(M_{0,k+1}(x)\). Onder de grafiek van \(N_{0,k+1}\), met het punt dat uit de tabel volgt.</p>
+<p><b>Probeer dit.</b> Schuif \(x\) en kijk hoe de laatste waarde van de tabel verandert. Zet \(x\) ook eens buiten \([0,k+1]\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let k = 2, x = 0.6;
+      const draw = () => {
+        const T = Array.from({ length: k + 2 }, (_, i) => i), g = t => (t > x ? Math.pow(t - x, k) : 0);
+        const tab = divdiff(T, g);
+        let h = '<div class="scroll-x"><table class="data" aria-label="gedeelde differenties"><tr><th>t</th><th>g(t)</th>';
+        for (let r = 1; r <= k + 1; r++) h += `<th>orde ${r}</th>`;
         h += '</tr>';
-      }
-      h += '</table></div>';
-      const M = tab[k + 1][0], Nv = (k + 1) * M, xs = linspace(-0.3, k + 1.3, 301), TT = [...T];
-      const curve = xs.map(z => [z, z < 0 || z >= k + 1 ? 0 : Nrec(TT, 0, k + 1, z)]);
-      out.innerHTML = h + ui.plot({ x: [-0.3, k + 1.3], y: [-0.05, 1.05], xlabel: 'x', height: 200,
-        series: [{ pts: curve, color: 'var(--accent)', label: `N₀,${SUB(k + 1)}(x)` }, { pts: [[x, 0], [x, Nv]], color: 'var(--muted)', dash: '2 3' }, { pts: [[x, Nv]], color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'uit de tabel' }] })
-        + `<div class="readout"><span class="chip"><b>M₀,${SUB(k + 1)}(${nl(x, 2)})</b>${nl(M, 5)}</span><span class="chip good"><b>N = ${k + 1}·M</b>${nl(Nv, 5)}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: 2 }, v => { k = v; draw(); });
-    ui.slider(c, { label: 'x', min: 0, max: 5, step: 0.05, value: 1.3, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
-    draw();
-    ui.info(d, 'Voor x buiten [0, k + 1] is de laatste differentie 0: links omdat g dan een gewone veelterm van graad k in t is (orde k + 1 geeft 0), rechts omdat alle g(tₛ) nul zijn. Dat is de lokale drager van de volgende les.');
+        for (let i = 0; i <= k + 1; i++) {
+          h += `<tr><td>${i}</td>`;
+          for (let r = 0; r <= k + 1; r++) h += r <= i ? `<td${r === k + 1 ? ' style="font-weight:700;color:var(--hot)"' : ''}>${nl(tab[r][i - r], 4)}</td>` : '<td></td>';
+          h += '</tr>';
+        }
+        h += '</table></div>';
+        const M = tab[k + 1][0], Nv = (k + 1) * M, xs = linspace(-0.5, k + 1.5, 301), mid = (k + 1) / 2, ok = Math.abs(x - mid) < 0.026;
+        const curve = xs.map(z => [z, z < 0 || z >= k + 1 ? 0 : Nrec(T, 0, k + 1, z)]);
+        out.innerHTML = h + ui.plot({ x: [-0.5, k + 1.5], y: [-0.05, 1.05], xlabel: 'x', height: 190, aria: 'B-spline en het punt uit de tabel',
+          series: [{ pts: curve, color: 'var(--accent)', width: 2, label: `N₀,${SUB(k + 1)}(x)` }, { pts: [[x, 0], [x, Nv]], color: 'var(--muted)', dash: '2 3', width: 1 }, { pts: [[x, Nv]], color: ok ? 'var(--ok)' : 'var(--hot)', marker: true, r: 5, noLine: true, label: 'uit de tabel' }] })
+          + DEMO.note(ok
+            ? `Gevonden. In x = ${nl(x, 2)}, het midden van de drager, is N₀,${SUB(k + 1)} = ${k + 1} · ${nl(M, 4)} = ${nl(Nv, 4)}.`
+            : x <= 0 || x >= k + 1
+              ? `In x = ${nl(x, 2)} is de laatste differentie 0. ${x <= 0 ? 'Links is g(t) = (t − x)ᵏ een gewone veelterm van graad k, en de differentie van orde k + 1 daarvan is 0.' : 'Rechts zijn alle g(tᵢ) nul.'}`
+              : `In x = ${nl(x, 2)} is M₀,${SUB(k + 1)} = ${nl(M, 4)} en N₀,${SUB(k + 1)} = ${nl(Nv, 4)}.`, ok);
+      };
+      ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: 2, fmt: v => String(v) }, v => { k = v; draw(); });
+      const sl = ui.slider(c, { label: 'x', min: -0.5, max: 5.5, step: 0.05, value: 0.6, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, (k + 1) / 2));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(k=2\) is \(N_{0,3}\) het grootst in het midden \(x=1.5\), met waarde \(\tfrac34\). De B-spline is symmetrisch omdat de knooppunten equidistant zijn. Buiten \([0,k+1]\) is de laatste differentie nul. Links van 0 is \(g(t)=(t-x)^k\) voor alle knooppunten een gewone veelterm van graad \(k\), en de gedeelde differentie van orde \(k+1\) van zo'n veelterm is nul. Rechts van \(k+1\) zijn alle \(g(t_i)\) nul. Dat is de lokale drager die de volgende les uitwerkt. Voor elke \(k\) ligt het maximum in het midden \((k+1)/2\).</p></div>`);
     ui.quiz(root, { q: 'Hoeveel knooppunten heb je in totaal nodig voor een B-splinebasis van kubische splines op t₀, …, t₈?',
       opts: ['9', '12', '15'], correct: 2, why: 'n = 8, k = 3: n + 2k + 1 = 15 knooppunten (3 extra links, 3 extra rechts), die n + k = 11 B-splines bepalen.' });
   },

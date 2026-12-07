@@ -77,29 +77,37 @@ $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12
 <p>\(a_0=\dfrac{(1,f)}{(1,1)}=\tfrac32\), \(a_1=\dfrac{(x,f)}{(x,x)}=\dfrac{5/6}{1/3}=\tfrac52\), dus \(\tfrac32+\tfrac52x\ne f\).</p>
 <p><b>Besluit.</b> \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt enkel bij een <b>orthogonale</b> basis.</p>`));
 
-    const d = ui.demo(root, 'Voorbeeld 4.1, interactief', 'Hoeveel cijfers verlies je met de monomiale basis?',
-      tex`We benaderen \(f(x)=1+x+\dots+x^n\) op \([0,1]\) in de monomiale basis. Het rechterlid \(d_j=(x^j,f)\) is exact bekend; we lossen \(Ga=d\) op in dubbele precisie en vergelijken met de exacte \(a=(1,\dots,1)\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const rows = [];
-    for (let n = 1; n <= 14; n++) {
-      const N = n + 1, G = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => 1 / (i + j + 1)));
-      const dd = G.map(r => r.reduce((s, v) => s + v, 0)), a = LA.solve(G, dd);
-      const ev = LA.eigSym(G), kap = ev[N - 1] / ev[0];
-      rows.push({ n, kap: n <= 11 ? kap : NaN, err: Math.max(Math.max(...a.map(v => Math.abs(v - 1))), 1e-17) });
+    add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je met de monomiale basis?</h2>
+<p><b>De vraag.</b> Benader \(f(x)=1+x+\dots+x^n\) op \([0,1]\) in de monomiale basis, zoals in Voorbeeld 4.1. De grammatrix is de Hilbert-matrix. Het rechterlid \(d_j=(x^j,f)\) is exact bekend, en de exacte oplossing is \(a=(1,\dots,1)\). Vanaf welke graad is geen enkel cijfer van de berekende coëfficiënten nog juist, met een fout van minstens 1?</p>
+<p><b>Wat je ziet.</b> Voor elke graad het conditiegetal \(\kappa_2(G)\) (rood), de grootste fout op de coëfficiënten (blauw) en de voorspelling \(\kappa_2(G)\cdot\epsilon\) (grijze streepjes), op een logaritmische schaal. De stippen horen bij de gekozen graad. De stippellijn staat op 1.</p>
+<p><b>Probeer dit.</b> Verhoog de graad en volg de blauwe stip. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const rows = [];
+      for (let n = 1; n <= 14; n++) {
+        const N = n + 1, G = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => 1 / (i + j + 1)));
+        const dd = G.map(r => r.reduce((s, v) => s + v, 0)), a = LA.solve(G, dd);
+        const ev = LA.eigSym(G), kap = ev[N - 1] / ev[0];
+        rows.push({ n, kap: n <= 11 ? kap : NaN, err: Math.max(Math.max(...a.map(v => Math.abs(v - 1))), 1e-17) });
+      }
+      const draw = n => {
+        const r = rows[n - 1], ok = r.err >= 1 && rows[n - 2].err < 1, dig = Math.max(0, Math.floor(-Math.log10(r.err)));
+        out.innerHTML = ui.plot({ x: [1, 14], y: [1e-17, 1e18], ylog: true, xticks: [1, 2, 4, 6, 8, 10, 12, 14], xlabel: 'graad n', ylabel: '', height: 240, aria: 'conditiegetal en fout per graad',
+          series: [{ pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap]), color: 'var(--hot)', marker: true, r: 2.5, label: 'κ₂(G)' },
+            { pts: rows.map(q => [q.n, q.err]), color: 'var(--accent)', marker: true, r: 2.5, label: 'max |aₖ − 1|' },
+            { pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap * 1.1e-16]), color: 'var(--muted)', dash: '4 4', width: 1.4, label: 'κ₂(G)·ε' },
+            { pts: [[1, 1], [14, 1]], color: 'var(--muted)', dash: '2 3', width: 1 },
+            { pts: [[n, r.err]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Bij graad ${n} is de fout op de coëfficiënten ${fmt(r.err, 1, 'exp')}. Geen enkel cijfer is nog juist. κ₂(G) is hier groter dan 1/ε ≈ 10¹⁶.`
+            : r.err >= 1 ? `Bij graad ${n} is er al geen juist cijfer meer. De grens ligt lager.`
+            : `Bij graad ${n} is κ₂(G) ≈ ${fmt(r.kap, 1, 'exp')} en is de fout ${fmt(r.err, 1, 'exp')}. Je houdt ongeveer ${dig} juiste cijfers over.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'n', min: 1, max: 14, step: 1, value: 4, fmt: v => String(v) }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 12));
+      draw(4);
     }
-    let nSel = 4;
-    const draw = () => {
-      const r = rows[nSel - 1];
-      out.innerHTML = ui.plot({ x: [1, 14], y: [1e-17, 1e18], ylog: true, xlabel: 'graad n', ylabel: '', height: 240,
-        series: [{ pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap]), color: 'var(--hot)', marker: true, r: 2.5, label: 'κ₂(G)' },
-          { pts: rows.map(q => [q.n, q.err]), color: 'var(--accent)', marker: true, r: 2.5, label: 'max |aₖ − 1|' },
-          { pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap * 1.1e-16]), color: 'var(--muted)', dash: '4 4', label: 'κ₂(G)·ε' },
-          { pts: [[nSel, 1e-17], [nSel, 1e18]], color: 'var(--muted)', dash: '2 4' }] })
-        + `<div class="readout"><span class="chip"><b>n</b>${nSel}</span><span class="chip warn"><b>κ₂(G)</b>${r.kap === r.kap ? fmt(r.kap, 2, 'exp') : '> 10¹⁶'}</span><span class="chip"><b>fout op de coëfficiënten</b>${fmt(r.err, 1, 'exp')}</span><span class="chip"><b>juiste cijfers</b>≈ ${Math.max(0, Math.round(-Math.log10(r.err)))}</span></div>`;
-    };
-    ui.slider(c, { label: 'n', min: 1, max: 14, step: 1, value: 4 }, v => { nSel = v; draw(); });
-    draw();
-    ui.info(d, 'De fout groeit mee met κ₂(G)·ε, met ε ≈ 1.1·10⁻¹⁶. Vanaf n ≈ 12 is κ₂(G) groter dan 1/ε en zit er geen enkel juist cijfer meer in de coëfficiënten. (Boven n = 11 kan ook de berekening van κ zelf niet meer in dubbele precisie.)');
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 12. De fout groeit mee met \(\kappa_2(G)\cdot\epsilon\), met \(\epsilon\approx1.1\cdot10^{-16}\). Per graad wordt \(\kappa_2(G)\) ongeveer dertig keer groter, dus verlies je anderhalf cijfer extra. Bij graad 11 is \(\kappa_2(G)\) al bijna \(10^{16}\). Daarna kan de computer zelfs het conditiegetal niet meer uitrekenen. Het probleem zit niet in \(f\), want \(f\) is een eenvoudige veelterm. Het zit in de basis. Met een orthogonale basis is \(G\) diagonaal, en dan is er geen stelsel meer op te lossen.</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });

@@ -98,43 +98,51 @@ $$r_n(x)\simeq a_{n+1}T_{n+1}(x),$$
 <li>wijkt ook de veelterm die <b>interpoleert in de \(n+1\) nulpunten van \(T_{n+1}\)</b> maar weinig af van de minimaxbenadering.</li></ul>
 <p>Die laatste observatie, samen met snelle FFT-algoritmen om te wisselen tussen functiewaarden in Chebyshev-punten en Chebyshev-coëfficiënten, is de basis van het veelvuldig gebruik van Chebyshev-interpolatie, bijvoorbeeld in Chebfun.</p></div>`);
 
-    const d = ui.demo(root, 'Figuur 4.3, interactief', 'Hoe dicht zit Chebyshev bij minimax?',
-      tex`Het residu van drie benaderingen van graad \(n\) op \([-1,1]\): Chebyshev-kleinste-kwadraten, interpolatie in de nulpunten van \(T_{n+1}\), en Legendre-kleinste-kwadraten. Bij de minimaxbenadering zou het residu \(n+2\) keer afwisselend dezelfde maximale waarde bereiken.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const FS = { exp: ['eˣ', Math.exp], runge: ['1/(1 + 6x²)', x => 1 / (1 + 6 * x * x)], atan: ['arctan(3x)', x => Math.atan(3 * x)], sqrt: ['√(x + 1.1)', x => Math.sqrt(x + 1.1)] };
-    let fk = 'exp', n = 4;
-    const ql = makeQuad('leg'), stl = stieltjes(ql, 14);
-    const chebLS = (f, m) => {
-      const N = 400, a = [];
-      for (let k = 0; k <= m; k++) { let s = 0; for (let i = 0; i < N; i++) { const th = Math.PI * (i + 0.5) / N; s += f(Math.cos(th)) * Math.cos(k * th); } a.push((k ? 2 : 1) * s / N); }
-      return x => { const th = Math.acos(Math.max(-1, Math.min(1, x))); return a.reduce((s, v, k) => s + v * Math.cos(k * th), 0); };
-    };
-    const alternations = r => {
-      const M = Math.max(...r.map(Math.abs)), ext = [];
-      for (let i = 0; i < r.length; i++) {
-        const isExt = (i === 0 || i === r.length - 1) || (Math.abs(r[i]) >= Math.abs(r[i - 1]) && Math.abs(r[i]) >= Math.abs(r[i + 1]));
-        if (isExt && Math.abs(r[i]) > 0.5 * M) ext.push(Math.sign(r[i]));
-      }
-      let cnt = ext.length ? 1 : 0; for (let i = 1; i < ext.length; i++) if (ext[i] !== ext[i - 1]) cnt++;
-      return cnt;
-    };
-    const draw = () => {
-      const f = FS[fk][1], xs = linspace(-1, 1, 801);
-      const yc = chebLS(f, n), yi = interp(chebZeros(n + 1), f), yl = lsOrtho(f, ql, n, stl).y;
-      const rc = xs.map(x => f(x) - yc(x)), ri = xs.map(x => f(x) - yi(x)), rl = xs.map(x => f(x) - yl(x));
-      const mc = Math.max(...rc.map(Math.abs)), mi = Math.max(...ri.map(Math.abs)), ml = Math.max(...rl.map(Math.abs));
-      const Y = Math.max(mc, mi, ml) * 1.1;
-      out.innerHTML = ui.plot({ x: [-1, 1], y: [-Y, Y], xlabel: 'x', height: 250,
-        series: [{ pts: [[-1, mc], [1, mc]], color: 'var(--line)', dash: '3 3' }, { pts: [[-1, -mc], [1, -mc]], color: 'var(--line)', dash: '3 3' },
-          { pts: xs.map((x, i) => [x, rl[i]]), color: 'var(--muted)', label: 'Legendre KK' },
-          { pts: xs.map((x, i) => [x, ri[i]]), color: 'var(--warm)', dash: '5 4', label: 'interpolatie in nulpunten Tₙ₊₁' },
-          { pts: xs.map((x, i) => [x, rc[i]]), color: 'var(--accent)', width: 2.5, label: 'Chebyshev KK' }] })
-        + `<div class="readout"><span class="chip good"><b>max |r| Chebyshev KK</b>${fmt(mc, 2, 'exp')}</span><span class="chip"><b>interpolatie</b>${fmt(mi, 2, 'exp')}</span><span class="chip warn"><b>Legendre KK</b>${fmt(ml, 2, 'exp')}</span><span class="chip"><b>afwisselende extrema (Chebyshev KK)</b>${alternations(rc)} · nodig voor minimax: ${n + 2}</span></div>`;
-    };
-    ui.select(c, 'f', Object.keys(FS).map(k => ({ v: k, t: FS[k][0] })), v => { fk = v; draw(); }, 'exp');
-    ui.slider(c, { label: 'n', min: 1, max: 12, step: 1, value: 4 }, v => { n = v; draw(); });
-    draw();
-    ui.info(d, 'Bij eˣ heeft het Chebyshev-residu n + 2 extrema van bijna gelijke hoogte: bijna minimax. Legendre-kleinste-kwadraten is in het midden beter, maar aan de randen tot een factor 2 à 3 slechter in de maximumnorm. Bij √(x + 1.1), met een singulariteit vlak naast het interval, zijn de extrema minder gelijk: de schatting rₙ ≈ aₙ₊₁Tₙ₊₁ is daar ruwer.');
+    add(root, tex`<div class="prose"><h2>Demo, hoe dicht zit Chebyshev bij minimax?</h2>
+<p><b>De vraag.</b> Bij de minimaxbenadering van graad \(n\) bereikt het residu \(n+2\) keer afwisselend dezelfde maximale waarde. Het residu van de Chebyshev-kleinste-kwadratenbenadering komt daar dicht bij, omdat \(r_n\approx a_{n+1}T_{n+1}\). Bij welke van de vier functies hieronder zijn de toppen van dat residu het minst gelijk, zodat Chebyshev het verst van minimax ligt?</p>
+<p><b>Wat je ziet.</b> Het residu van drie benaderingen van graad \(n\), zoals in Figuur 4.3. Blauw is Chebyshev-kleinste-kwadraten, oranje interpolatie in de nulpunten van \(T_{n+1}\) en grijs Legendre-kleinste-kwadraten. De stippellijnen tonen de grootste Chebyshev-fout. De zin eronder geeft de kleinste top gedeeld door de grootste. Bij minimax is dat 1.</p>
+<p><b>Probeer dit.</b> Overloop de vier functies bij \(n=4\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const FS = { exp: ['eˣ', Math.exp], runge: ['1/(1 + 6x²)', x => 1 / (1 + 6 * x * x)], atan: ['arctan(3x)', x => Math.atan(3 * x)], sqrt: ['√(x + 1.1)', x => Math.sqrt(x + 1.1)] };
+      let fk = 'exp', n = 4;
+      const ql = makeQuad('leg'), stl = stieltjes(ql, 14), xs = linspace(-1, 1, 801);
+      const chebLS = (f, m) => {
+        const N = 400, a = [];
+        for (let k = 0; k <= m; k++) { let s = 0; for (let i = 0; i < N; i++) { const th = Math.PI * (i + 0.5) / N; s += f(Math.cos(th)) * Math.cos(k * th); } a.push((k ? 2 : 1) * s / N); }
+        return x => { const th = Math.acos(Math.max(-1, Math.min(1, x))); return a.reduce((s, v, k) => s + v * Math.cos(k * th), 0); };
+      };
+      /* toppen van |r|: lokale maxima en de twee randen; verhouding kleinste/grootste van de n + 2 hoogste */
+      const evenness = r => {
+        const pk = [];
+        for (let i = 0; i < r.length; i++) {
+          const a = Math.abs(r[i]);
+          if (i === 0 || i === r.length - 1 || (a >= Math.abs(r[i - 1]) && a >= Math.abs(r[i + 1]))) pk.push(a);
+        }
+        pk.sort((u, v) => v - u); const top = pk.slice(0, n + 2);
+        return top[top.length - 1] / top[0];
+      };
+      const resid = (k, m) => { const f = FS[k][1], yc = chebLS(f, m); return xs.map(x => f(x) - yc(x)); };
+      const draw = () => {
+        const f = FS[fk][1], yi = interp(chebZeros(n + 1), f), yl = lsOrtho(f, ql, n, stl).y;
+        const rc = resid(fk, n), ri = xs.map(x => f(x) - yi(x)), rl = xs.map(x => f(x) - yl(x));
+        const mc = Math.max(...rc.map(Math.abs)), ml = Math.max(...rl.map(Math.abs)), Y = Math.max(mc, ml, ...ri.map(Math.abs)) * 1.1;
+        const ev = Object.keys(FS).map(k => [k, evenness(resid(k, n))]), worst = ev.reduce((a, b) => (b[1] < a[1] ? b : a))[0], e = ev.find(q => q[0] === fk)[1], ok = fk === worst;
+        out.innerHTML = ui.plot({ x: [-1, 1], y: [-Y, Y], xlabel: 'x', height: 250, aria: 'residu van drie benaderingen',
+          series: [{ pts: [[-1, mc], [1, mc]], color: 'var(--muted)', dash: '3 3', width: 1 }, { pts: [[-1, -mc], [1, -mc]], color: 'var(--muted)', dash: '3 3', width: 1 },
+            { pts: xs.map((x, i) => [x, rl[i]]), color: 'var(--muted)', width: 1.6, label: 'Legendre KK' },
+            { pts: xs.map((x, i) => [x, ri[i]]), color: 'var(--warm)', dash: '5 4', width: 1.8, label: 'interpolatie in nulpunten Tₙ₊₁' },
+            { pts: xs.map((x, i) => [x, rc[i]]), color: 'var(--accent)', width: 2.5, label: 'Chebyshev KK' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Bij ${FS[fk][0]} is de kleinste top maar ${nl(100 * e, 0)}% van de grootste. Daar is de schatting rₙ ≈ aₙ₊₁Tₙ₊₁ het ruwst.`
+            : `Bij ${FS[fk][0]} is de kleinste van de ${n + 2} hoogste toppen ${nl(100 * e, 0)}% van de grootste. Legendre heeft een fout van ${fmt(ml, 1, 'exp')}, Chebyshev ${fmt(mc, 1, 'exp')}.`, ok);
+      };
+      const sel = ui.select(c, 'f', Object.keys(FS).map(k => ({ v: k, t: FS[k][0] })), v => { fk = v; draw(); }, 'exp');
+      ui.slider(c, { label: 'n', min: 1, max: 12, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { const xsA = Object.keys(FS); let best = xsA[0], bv = 2; xsA.forEach(k => { const v = evenness(resid(k, n)); if (v < bv) { bv = v; best = k; } }); DEMO.setSelect(sel, best); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(e^x\) zijn de \(n+2\) toppen van het Chebyshev-residu bijna even hoog, dus de benadering ligt vlak bij minimax. De functie \(\sqrt{x+1.1}\) heeft een singulariteit vlak naast het interval, in \(x=-1.1\). Haar Chebyshev-coëfficiënten dalen traag, dus \(a_{n+1}T_{n+1}\) is maar een ruwe schatting van het residu. Dan zijn de toppen ongelijker. Interpolatie in de nulpunten van \(T_{n+1}\) volgt de Chebyshev-kleinste-kwadraten op de voet. Legendre-kleinste-kwadraten is in het midden beter, maar aan de randen tot een factor 2 à 3 slechter in de maximumnorm.</p></div>`);
     ui.quiz(root, { q: 'Een veelterm y₃ van graad 3 benadert f. De fout bereikt zijn maximum in 5 punten met afwisselend teken. Wat besluit je?',
       opts: ['y₃ is de minimaxbenadering van graad 3', 'y₃ is de kleinste-kwadratenbenadering', 'Niets, je hebt 4 punten nodig'], correct: 0,
       why: 'Equioscillatiestelling: n + 2 = 5 afwisselende extremaalpunten is nodig en voldoende voor de minimaxbenadering.' });

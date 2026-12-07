@@ -105,31 +105,39 @@ $$\pm0.90617984593866,\qquad\pm0.53846931010568,$$
 <p>\(P_5=x\bigl(x^4-\tfrac{10}9x^2+\tfrac5{21}\bigr)\): met \(u=x^2\) is \(u=\tfrac59\pm\sqrt{\tfrac{25}{81}-\tfrac5{21}}\) \(\approx0.5556\pm0.2655\), dus \(x=\pm\sqrt{0.8211}=\pm0.9062\) en \(x=\pm\sqrt{0.2901}=\pm0.5385\). ✓</p>
 <p><b>Besluit.</b> Vijf enkelvoudige nulpunten in \((-1,1)\), dichter opeen naar de randen toe; en \(P_5(1)=\tfrac8{63}\ne0\).</p>`));
 
-    const d = ui.demo(root, 'Stieltjes-procedure', 'Recursiecoëfficiënten en nulpunten voor elk gewicht',
-      tex`De recursie (4.10) met (4.11), monisch, uitgerekend met numerieke integratie voor het gekozen gewicht. De nulpunten van \(\varphi_n\) komen uit de eigenwaarden van de (gesymmetriseerde) Jacobi-matrix; de grafiek toont \(\varphi_n\) en die eigenwaarden.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let key = 'leg', n = 5;
-    const quads = {};
-    const draw = () => {
-      const q = quads[key] || (quads[key] = makeQuad(key)), st = stieltjes(q, 10);
-      const J = LA.zeros(n, n);
-      for (let k = 0; k < n; k++) { J[k][k] = st.alpha[k + 1]; if (k + 1 < n) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
-      const z = LA.eigSym(J).slice().sort((u, v) => u - v);
-      const xs = linspace(q.a, q.b, 301), ys = xs.map(x => evalOrtho(st, n, x)[n]), M = Math.max(...ys.map(Math.abs));
-      const res = Math.max(...z.map(x => Math.abs(evalOrtho(st, n, x)[n]))) / M;
-      let tbl = '<div class="scroll-x"><table class="data"><tr><th>k</th>';
-      for (let k = 1; k <= n; k++) tbl += `<th>${k}</th>`;
-      tbl += '</tr><tr><td>αₖ</td>' + st.alpha.slice(1, n + 1).map(v => `<td>${nl(Math.abs(v) < 5e-12 ? 0 : v, 4)}</td>`).join('') + '</tr><tr><td>βₖ</td>' + st.beta.slice(1, n + 1).map(v => `<td>${nl(v, 4)}</td>`).join('') + '</tr></table></div>';
-      out.innerHTML = ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 220,
-        series: [{ pts: [[q.a, 0], [q.b, 0]], color: 'var(--line)' }, { pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', label: `φ${'₀₁₂₃₄₅₆₇₈₉'[n]}(x), geschaald` },
-          { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4, noLine: true, label: 'eigenwaarden van J' }] })
-        + tbl + `<p class="caption">Nulpunten: ${z.map(v => nl(Math.abs(v) < 5e-12 ? 0 : v, 6)).join(' · ')}</p>`
-        + `<div class="readout"><span class="chip good"><b>max |φₙ(eigenwaarde)| / max |φₙ|</b>${fmt(res, 1, 'exp')}</span></div>`;
-    };
-    ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
-    ui.slider(c, { label: 'n', min: 1, max: 9, step: 1, value: 5 }, v => { n = v; draw(); });
-    draw();
-    ui.info(d, 'Bij een symmetrisch gewicht op [−1, 1] zijn alle αₖ nul en liggen de nulpunten symmetrisch. Het gewicht (1 + x)² trekt de nulpunten naar rechts. Bij Chebyshev (β₂ = 1/2, daarna βₖ = 1/4) liggen ze dichter bij de randen dan bij Legendre.');
+    add(root, tex`<div class="prose"><h2>Demo, recursiecoëfficiënten en nulpunten voor elk gewicht</h2>
+<p><b>De vraag.</b> Bij een symmetrisch gewicht op een symmetrisch interval zijn alle \(\alpha_k\) nul. Zoek het gewicht op \([-1,1]\) waarbij dat niet zo is. Waar liggen de nulpunten van \(\varphi_n\) dan?</p>
+<p><b>Wat je ziet.</b> De monische \(\varphi_n\) (blauw, geschaald), uitgerekend met de recursie (4.10) en (4.11) en numerieke integratie. De rode stippen zijn de eigenwaarden van de gesymmetriseerde Jacobi-matrix. De tabel geeft de \(\alpha_k\) en \(\beta_k\).</p>
+<p><b>Probeer dit.</b> Wissel van gewicht en kijk naar de rij \(\alpha_k\) en naar de stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let key = 'leg', n = 5;
+      const quads = {};
+      const draw = () => {
+        const q = quads[key] || (quads[key] = makeQuad(key)), st = stieltjes(q, 10);
+        const J = LA.zeros(n, n);
+        for (let k = 0; k < n; k++) { J[k][k] = st.alpha[k + 1]; if (k + 1 < n) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
+        const z = LA.eigSym(J).slice().sort((u, v) => u - v);
+        const xs = linspace(q.a, q.b, 301), ys = xs.map(x => evalOrtho(st, n, x)[n]), M = Math.max(...ys.map(Math.abs));
+        const sym = q.a === -q.b, aNul = st.alpha.slice(1, n + 1).every(v => Math.abs(v) < 5e-10), ok = sym && !aNul;
+        const mean = z.reduce((s, v) => s + v, 0) / z.length;
+        let tbl = '<div class="scroll-x"><table class="data" aria-label="recursiecoëfficiënten"><tr><th>k</th>';
+        for (let k = 1; k <= n; k++) tbl += `<th>${k}</th>`;
+        tbl += '</tr><tr><td>αₖ</td>' + st.alpha.slice(1, n + 1).map(v => `<td>${nl(Math.abs(v) < 5e-12 ? 0 : v, 4)}</td>`).join('') + '</tr><tr><td>βₖ</td>' + st.beta.slice(1, n + 1).map(v => `<td>${nl(v, 4)}</td>`).join('') + '</tr></table></div>';
+        out.innerHTML = ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 210, aria: 'orthogonale veelterm en haar nulpunten',
+          series: [{ pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', width: 2, label: `φ${'₀₁₂₃₄₅₆₇₈₉'[n]}(x), geschaald` },
+            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4, noLine: true, label: 'eigenwaarden van J' }] })
+          + tbl + DEMO.note(ok
+            ? `Gevonden. Met w(x) = (1 + x)² zijn de αₖ niet nul. De nulpunten schuiven naar rechts, hun gemiddelde is ${nl(mean, 3)}.`
+            : !sym ? `Op [0, 1] zijn de αₖ niet nul, maar dat interval is niet symmetrisch rond 0. Zoek een gewicht op [−1, 1].`
+            : `Met dit gewicht zijn alle αₖ nul. De nulpunten liggen symmetrisch rond 0, de buitenste op ±${nl(z[z.length - 1], 3)}.`, ok);
+      };
+      const sel = ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
+      ui.slider(c, { label: 'n', min: 1, max: 9, step: 1, value: 5, fmt: v => String(v) }, v => { n = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(sel, 'rechts'));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Het gewicht \((1+x)^2\) is niet symmetrisch. Het weegt de rechterkant zwaarder, en daar komen de nulpunten dichter op elkaar te liggen. De \(\alpha_k\) zijn dan niet nul. Bij een symmetrisch gewicht is \(x\varphi_{k-1}^2\) oneven, dus \(\alpha_k=0\) en liggen de nulpunten symmetrisch. Vergelijk ook Legendre met Chebyshev. Bij Chebyshev is \(\beta_2=\tfrac12\) en daarna \(\beta_k=\tfrac14\), en liggen de buitenste nulpunten dichter bij de randen. De eigenwaarden van de Jacobi-matrix vallen telkens precies op de nulpunten van \(\varphi_n\).</p></div>`);
     ui.quiz(root, { q: 'Hoeveel nieuwe scalaire producten kost φₖ met de drietermsrecursie?',
       opts: ['Eén', 'Twee (voor αₖ en βₖ), plus de norm', 'k, één per vorige veelterm'], correct: 1,
       why: 'αₖ en βₖ uit (4.11) en de norm (φₖ₋₁, φₖ₋₁): een vast aantal per stap, dus O(n) in totaal. Gram-Schmidt heeft er k nodig, O(n²) in totaal.' });

@@ -53,49 +53,47 @@ $$\begin{aligned}s'(x)&=\sum_ic_i\,k\Bigl(\frac{N_{i,k}}{t_{i+k}-t_i}-\frac{N_{i
 <h4>3. Controle</h4>
 <p>Op \([2,3)\) is \(s=\tfrac12(3-x)^2+4N_{1,3}+(x-2)^2\) met \(N_{1,3}'(2.5)=0\), dus \(s'(2.5)=-0.5+0+1=0.5\). ✓</p>`));
 
-    const d = ui.demo(root, 'Stelling 5.3.3, interactief', 'De Boor stap voor stap',
-      tex`Een spline van graad \(k\) op de knooppunten van Voorbeeld 5.1. De punten zijn de coëfficiënten \(c_i\), uitgezet boven het gemiddelde van de \(k\) inwendige knooppunten van \(N_{i,k+1}\) (het <b>controlepolygoon</b>). Kies een coëfficiënt en verander hem: de spline verandert enkel op \(k+1\) intervallen.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const t = [0, 0.1, 0.3, 0.5, 0.8, 1];
-    let k = 3, x = 0.42, sel = 3;
-    const base = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5, 1.2, 0.1];
-    let cc = base.slice();
-    let valCtl;
-    const draw = () => {
-      const T = extend(t, k, 0.1), m = T.length - k - 1, cs = cc.slice(0, m);
-      const xs = linspace(0, 1, 301), sv = xs.map(z => splineVal(T, cs, k, z));
-      const gre = cs.map((_, j) => { let s = 0; for (let q = 1; q <= k; q++) s += T[j + q]; return s / k; });
-      const db = deBoor(T, cs, k, x), D = derivCoef(T, cs, k);
-      const dv = xs.map(z => splineVal(D.T, D.c, D.k, z));
-      const lo = Math.min(...cs, ...sv) - 0.2, hi = Math.max(...cs, ...sv) + 0.2;
-      let tbl = '<div class="scroll-x"><table class="data"><tr><th></th>';
-      for (let r = 0; r <= k; r++) tbl += `<th>r = ${r}</th>`;
-      tbl += '</tr>';
-      for (let q = 0; q <= k; q++) {
-        tbl += `<tr><th>c${SUB(db.J - k + q - k)}</th>`;
-        for (let r = 0; r <= k; r++) tbl += r <= q ? `<td>${nl(db.tab[r][q - r], 4)}</td>` : '<td></td>';
+    add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
+<p><b>De vraag.</b> Een kubische spline \(s=\sum_ic_iN_{i,4}\) op de knooppunten van Voorbeeld 5.1. Om \(s(x)\) uit te rekenen gebruikt de Boor enkel de \(k+1=4\) coëfficiënten die in \(x\) meetellen. Zoek een \(x\) in \([0,1]\) waar \(s(x)\) niet afhangt van de rode coëfficiënt \(c_0\).</p>
+<p><b>Wat je ziet.</b> De spline (blauw) en haar <b>controlepolygoon</b> (grijs). Elke \(c_i\) staat boven het gemiddelde van de \(k\) inwendige knooppunten van \(N_{i,4}\). De grijze strook is de drager van \(N_{0,4}\), daar hangt \(s\) van \(c_0\) af. Onder de driehoekstabel van de Boor voor de gekozen \(x\). Elke kolom is een convexe combinatie van de vorige, de laatste waarde is \(s(x)\).</p>
+<p><b>Probeer dit.</b> Verander eerst de waarde van \(c_0\) en kijk waar de spline beweegt. Schuif dan \(x\) tot \(c_0\) uit de tabel verdwijnt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1), m = T.length - k - 1, sel = k;
+      let x = 0.42;
+      const cc = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5, 1.2].slice(0, m);
+      const xs = linspace(0, 1, 301), gre = cc.map((_, j) => { let s = 0; for (let q = 1; q <= k; q++) s += T[j + q]; return s / k; });
+      const lowAff = Math.max(0, T[sel]), hiAff = Math.min(1, T[sel + k + 1]);
+      const draw = () => {
+        const sv = xs.map(z => splineVal(T, cc, k, z)), db = deBoor(T, cc, k, x), used = [db.J - k, db.J], ok = sel < used[0] || sel > used[1];
+        const lo = Math.min(...cc, ...sv) - 0.3, hi = Math.max(...cc, ...sv) + 0.2;
+        let tbl = '<div class="scroll-x"><table class="data" aria-label="driehoekstabel van de Boor"><tr><th></th>';
+        for (let r = 0; r <= k; r++) tbl += `<th>r = ${r}</th>`;
         tbl += '</tr>';
-      }
-      tbl += '</table></div>';
-      const lowAff = T[sel], hiAff = T[sel + k + 1];
-      out.innerHTML = ui.plot({ x: [-0.05, 1.05], y: [lo, hi], xlabel: 'x', height: 240,
-        series: [{ pts: [[Math.max(0, lowAff), lo], [Math.max(0, lowAff), hi]], color: 'var(--line)', dash: '2 3' }, { pts: [[Math.min(1, hiAff), lo], [Math.min(1, hiAff), hi]], color: 'var(--line)', dash: '2 3' },
-          { pts: gre.map((g, j) => [g, cs[j]]).filter(p => p[0] > -0.06 && p[0] < 1.06), color: 'var(--muted)', dash: '4 3', marker: true, r: 3, label: 'controlepolygoon' },
-          { pts: xs.map((z, i) => [z, sv[i]]), color: 'var(--accent)', width: 2.5, label: `s(x), graad ${k}` },
-          { pts: [[gre[sel], cs[sel]]], color: 'var(--hot)', marker: true, r: 5, noLine: true, label: `c${SUB(sel - k)}` },
-          { pts: [[x, db.val]], color: 'var(--ink)', marker: true, r: 4.5, noLine: true, label: 's(x) via de Boor' },
-          { pts: t.map(z => [z, lo]), color: 'var(--ink)', marker: true, r: 2.5, noLine: true }] })
-        + tbl
-        + ui.plot({ x: [-0.05, 1.05], y: [Math.min(...dv) - 0.5, Math.max(...dv) + 0.5], xlabel: 'x', height: 150,
-          series: [{ pts: xs.map((z, i) => [z, dv[i]]), color: 'var(--warm)', label: `s′(x): spline van graad ${k - 1} (5.36)` }, { pts: [[x, splineVal(D.T, D.c, D.k, x)]], color: 'var(--ink)', marker: true, r: 4, noLine: true }] })
-        + `<div class="readout"><span class="chip"><b>x ∈ [t${SUB(db.J - k)}, t${SUB(db.J - k + 1)})</b>j = ${db.J - k}</span><span class="chip good"><b>s(x)</b>${nl(db.val, 5)}</span><span class="chip"><b>s′(x)</b>${nl(splineVal(D.T, D.c, D.k, x), 4)}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: 3 }, v => { k = v; sel = Math.min(sel, t.length - 2 + k); draw(); });
-    ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: 0.42, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
-    ui.slider(c, { label: 'welke cᵢ (intern)', min: 0, max: 8, step: 1, value: 3, fmt: v => 'c' + SUB(v - k) }, v => { sel = Math.min(v, t.length - 2 + k); const vi = valCtl.querySelector('input'); vi.value = cc[sel]; valCtl.querySelector('output').textContent = nl(cc[sel], 2); draw(); });
-    valCtl = ui.slider(c, { label: 'waarde', min: -1.5, max: 2, step: 0.05, value: base[3], fmt: v => nl(v, 2) }, v => { cc[sel] = v; draw(); });
-    draw();
-    ui.info(d, 'In de tabel staan enkel de k + 1 coëfficiënten die in x meetellen; elke kolom is een convexe combinatie van de vorige. Een coëfficiënt wijzigen verandert s enkel tussen de grijze lijnen (de drager van zijn B-spline). De spline volgt het controlepolygoon, maar gladder; voor k = 1 vallen ze samen.');
+        for (let q = 0; q <= k; q++) {
+          const idx = db.J - k + q, red = idx === sel ? ' style="color:var(--hot);font-weight:700"' : '';
+          tbl += `<tr><th${red}>c${SUB(idx - k)}</th>`;
+          for (let r = 0; r <= k; r++) tbl += r <= q ? `<td${r === 0 ? red : r === k && q === k ? ' style="font-weight:700"' : ''}>${nl(db.tab[r][q - r], 4)}</td>` : '<td></td>';
+          tbl += '</tr>';
+        }
+        tbl += '</table></div>';
+        out.innerHTML = ui.plot({ x: [-0.05, 1.05], y: [lo, hi], xlabel: 'x', height: 240, aria: 'spline met controlepolygoon',
+          series: [{ pts: [[lowAff, lo + 0.04], [hiAff, lo + 0.04]], color: 'color-mix(in srgb, var(--hot) 35%, transparent)', width: 8, label: 'drager van N₀,₄' },
+            { pts: gre.map((g, j) => [g, cc[j]]).filter(p => p[0] > -0.06 && p[0] < 1.06), color: 'var(--muted)', dash: '4 3', marker: true, r: 3, width: 1.4, label: 'controlepolygoon' },
+            { pts: xs.map((z, i) => [z, sv[i]]), color: 'var(--accent)', width: 2.5, label: 's(x)' },
+            { pts: [[gre[sel], cc[sel]]], color: 'var(--hot)', marker: true, r: 6, noLine: true, label: 'c₀' },
+            { pts: [[x, db.val]], color: ok ? 'var(--ok)' : 'var(--ink)', marker: true, r: 5, noLine: true },
+            { pts: t.map(z => [z, lo + 0.04]), color: 'var(--ink)', marker: true, r: 2.5, noLine: true }] })
+          + tbl + DEMO.note(ok
+            ? `Gevonden. x = ${nl(x, 2)} ligt in [t${SUB(db.J - k)}, t${SUB(db.J - k + 1)}), buiten de drager [0, 0.8] van N₀,₄. De Boor gebruikt c${SUB(used[0] - k)} tot c${SUB(used[1] - k)}, en s(x) = ${nl(db.val, 4)} verandert niet als je c₀ verschuift.`
+            : `x = ${nl(x, 2)} ligt in [t${SUB(db.J - k)}, t${SUB(db.J - k + 1)}). De Boor gebruikt c${SUB(used[0] - k)} tot c${SUB(used[1] - k)}, ook c₀. Hier is s(x) = ${nl(db.val, 4)}.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: 0.42, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
+      ui.slider(c, { label: 'waarde c₀', min: -1.5, max: 2, step: 0.05, value: cc[sel], fmt: v => nl(v, 2) }, v => { cc[sel] = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 0.9));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(x\in[0.8,1]\) speelt \(c_0\) geen rol. De drager van \(N_{0,4}\) is \([t_0,t_4]=[0,0.8]\), dus enkel daar verandert de spline als je \(c_0\) verschuift. In elk punt doen maar vier coëfficiënten mee. Dat is de lokale controle van een spline. De Boor maakt daar handig gebruik van. Hij zoekt het interval \([t_j,t_{j+1})\) van \(x\), neemt \(c_{j-3},\dots,c_j\) en combineert ze drie keer na elkaar. Elk getal in de tabel ligt tussen de twee getallen links ervan. De spline volgt het controlepolygoon, maar gladder.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel coëfficiënten heb je nodig om een kubische spline in één punt te evalueren met de Boor?',
       opts: ['3', '4', 'alle n + 3'], correct: 1, why: 'In een punt zijn hoogstens k + 1 = 4 B-splines niet nul, dus enkel c_{j−3}, …, c_j doen mee.' });
   },

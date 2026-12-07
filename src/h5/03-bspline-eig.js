@@ -53,30 +53,35 @@ $$\begin{aligned}N_{i,k+1}'(x)&=-k\,(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(
 <h4>3. Wat je op de grafiek ziet</h4>
 <p>Elke B-spline is niet nul op \(k+1\) intervallen en wordt bepaald door \(k+2\) knooppunten. In een punt dat geen knooppunt is, zijn er precies \(k+1\) niet nul; in een knooppunt maar \(k\). Enkel het stuk binnen \([0,1]\) telt.</p>`));
 
-    const d = ui.demo(root, 'Figuren 5.3–5.5, interactief', 'Een B-splinebasis bekijken',
-      tex`Alle genormaliseerde B-splines van graad \(k\) voor de gekozen knooppunten (met \(k\) extra knooppunten aan elke kant, stap 0.1). Schuif met \(x\): de tabel toont welke B-splines daar niet nul zijn, en hun som.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const KN = { vb51: ['Voorbeeld 5.1', [0, 0.1, 0.3, 0.5, 0.8, 1]], unif: ['uniform, h = 0.2', [0, 0.2, 0.4, 0.6, 0.8, 1]] };
-    let kn = 'vb51', k = 2, x = 0.42;
-    const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--ink)', 'var(--muted)'];
-    const draw = () => {
-      const t = KN[kn][1], T = extend(t, k, 0.1), m = T.length - k - 1, xs = linspace(T[0], T[T.length - 1], 401);
-      const ser = [{ pts: [[0, 0], [0, 1.05]], color: 'var(--line)', dash: '2 3' }, { pts: [[1, 0], [1, 1.05]], color: 'var(--line)', dash: '2 3' }];
-      for (let j = 0; j < m; j++) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k + 1, z)]), color: cols[j % cols.length], width: 1.8, label: `N${SUB(j - k)},${SUB(k + 1)}` });
-      const sum = xs.filter(z => z >= 0 && z <= 1).map(z => [z, Nall(T, k, z).reduce((s, v) => s + v, 0)]);
-      ser.push({ pts: sum, color: 'var(--ink)', dash: '5 3', label: 'som op [0, 1]' });
-      ser.push({ pts: [[x, 0], [x, 1.05]], color: 'var(--muted)', dash: '2 4' });
-      ser.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3, noLine: true });
-      const vals = Nall(T, k, x), nz = vals.map((v, j) => [j - k, v]).filter(q => q[1] > 1e-12);
-      out.innerHTML = ui.plot({ x: [T[0], T[T.length - 1]], y: [0, 1.08], xlabel: 'x', height: 240, series: ser })
-        + `<div class="scroll-x"><table class="data"><tr><th>i</th>${nz.map(q => `<td>${q[0]}</td>`).join('')}<th>som</th></tr><tr><th>N<sub>i,${k + 1}</sub>(${nl(x, 2)})</th>${nz.map(q => `<td>${nl(q[1], 4)}</td>`).join('')}<td><b>${nl(vals.reduce((s, v) => s + v, 0), 4)}</b></td></tr></table></div>`
-        + `<div class="readout"><span class="chip"><b>dimensie n + k</b>${m}</span><span class="chip good"><b>niet nul in x</b>${nz.length}</span></div>`;
-    };
-    ui.select(c, 'knooppunten', Object.keys(KN).map(q => ({ v: q, t: KN[q][0] })), v => { kn = v; draw(); }, 'vb51');
-    ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: 2 }, v => { k = v; draw(); });
-    ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: 0.42, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
-    draw();
-    ui.info(d, 'Schuif x op een knooppunt (bv. 0.30 of 0.50): dan zijn er maar k B-splines niet nul, anders k + 1. De som (streepjes) is op [0, 1] overal 1, maar daarbuiten niet: daar ontbreken B-splines.');
+    add(root, tex`<div class="prose"><h2>Demo, een B-splinebasis bekijken</h2>
+<p><b>De vraag.</b> In een punt \(x\) zijn hoogstens \(k+1\) B-splines van graad \(k\) niet nul. Zoek een \(x\) in \([0,1]\) waar er maar \(k\) niet nul zijn.</p>
+<p><b>Wat je ziet.</b> Alle genormaliseerde B-splines van graad \(k\) voor de knooppunten van Voorbeeld 5.1, met \(k\) extra knooppunten aan elke kant op afstand 0.1, zoals in Figuren 5.3 tot 5.5. De zwarte streepjes zijn hun som, de zwarte stippen de knooppunten. De tabel toont welke B-splines in \(x\) niet nul zijn, en hun som.</p>
+<p><b>Probeer dit.</b> Schuif \(x\) langzaam en tel de kolommen van de tabel. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const t = [0, 0.1, 0.3, 0.5, 0.8, 1];
+      let k = 2, x = 0.42;
+      const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--ink)', 'var(--muted)'];
+      const draw = () => {
+        const T = extend(t, k, 0.1), m = T.length - k - 1, xs = linspace(T[0], T[T.length - 1], 401);
+        const ser = [];
+        for (let j = 0; j < m; j++) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k + 1, z)]), color: cols[j % cols.length], width: 1.8 });
+        ser.push({ pts: xs.filter(z => z >= 0 && z <= 1).map(z => [z, Nall(T, k, z).reduce((s, v) => s + v, 0)]), color: 'var(--ink)', dash: '5 3', width: 1.5, label: 'som op [0, 1]' });
+        ser.push({ pts: [[x, 0], [x, 1.05]], color: 'var(--muted)', dash: '2 4', width: 1 });
+        ser.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3, noLine: true, label: 'knooppunten' });
+        const vals = Nall(T, k, x), nz = vals.map((v, j) => [j - k, v]).filter(q => q[1] > 1e-12), ok = nz.length === k;
+        out.innerHTML = ui.plot({ x: [T[0], T[T.length - 1]], y: [0, 1.08], xlabel: 'x', height: 230, aria: 'B-splinebasis', series: ser })
+          + `<div class="scroll-x"><table class="data" aria-label="B-splines die niet nul zijn in x"><tr><th>i</th>${nz.map(q => `<td>${q[0]}</td>`).join('')}<th>som</th></tr><tr><th>N<sub>i,${k + 1}</sub>(${nl(x, 2)})</th>${nz.map(q => `<td>${nl(q[1], 4)}</td>`).join('')}<td><b>${nl(vals.reduce((s, v) => s + v, 0), 4)}</b></td></tr></table></div>`
+          + DEMO.note(ok
+            ? `Gevonden. x = ${nl(x, 2)} is een knooppunt. Daar zijn maar ${k} B-splines niet nul, want de volgende begint er net met de waarde 0. De som is nog altijd 1.`
+            : `In x = ${nl(x, 2)} zijn ${nz.length} B-splines niet nul, samen ${nl(vals.reduce((s, v) => s + v, 0), 4)}. De basis heeft dimensie n + k = ${m}.`, ok);
+      };
+      ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: 2, fmt: v => String(v) }, v => { k = v; draw(); });
+      const sl = ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: 0.42, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 0.3));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> In een knooppunt, bijvoorbeeld \(x=0.3\) of \(x=0.5\), zijn er maar \(k\) B-splines niet nul. Op elk ander punt zijn het er \(k+1\). Elke B-spline is niet nul op \(k+1\) intervallen en wordt bepaald door \(k+2\) knooppunten. Op \([0,1]\) is de som overal 1, de partitie van de eenheid. Buiten \([0,1]\) is dat niet zo, want daar ontbreken B-splines. Daarom zijn de \(k\) extra knooppunten aan elke kant nodig.</p></div>`);
     ui.quiz(root, { q: 'Op hoeveel deelintervallen is de kubische B-spline N₂,₄ niet nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'De drager is [t₂, t₆]: k + 1 = 4 intervallen, bepaald door k + 2 = 5 knooppunten.' });
   },

@@ -40,30 +40,36 @@ $$N_{0,3}(x)=\begin{cases}x^2,&0\le x\lt1,\\(2-x)^2,&1\le x\lt2.\end{cases}$$
 <p>\(N_{0,2}=\frac{x-0}{0-0}N_{0,1}+\frac{1-x}{1-0}N_{1,1}\); de eerste term valt weg (\(N_{0,1}\) leeft op het lege interval \([0,0)\)). Dus \(N_{0,2}=1-x\) op \([0,1)\) en 0 links van 0.</p>
 <p><b>Besluit.</b> \(N_{0,2}\) springt in 0 van 0 naar 1: in een \((k+1)\)-voudig knooppunt mag de spline discontinu zijn. Zo laat je in de praktijk een spline op de rand "starten" met een willekeurige waarde (de "geklemde" knooppuntenrij met \(k+1\)-voudige randen).</p>`));
 
-    const d1 = ui.demo(root, 'Figuren 5.6 en 5.7, interactief', 'Hoe meervoudigheid de gladheid verlaagt',
-      tex`Knooppunten \(0,1,2,3,4\), waarvan \(2\) met meervoudigheid \(m\). Alle B-splines van graad \(k\) over die rij, en een spline (dik) met afwisselende coëfficiënten. Kijk naar wat er in \(x=2\) gebeurt.`);
-    const c1 = add(d1, '<div class="controls"></div>'), o1 = add(d1, '<div></div>');
-    let k1 = 3, m1 = 2;
+    add(root, tex`<div class="prose"><h2>Demo, hoe meervoudigheid de gladheid verlaagt</h2>
+<p><b>De vraag.</b> Neem de knooppunten \(0,1,2,3,4\), waarvan \(2\) met meervoudigheid \(m\). Hoe vaak moet je het knooppunt \(2\) herhalen opdat een kubische spline daar mag springen?</p>
+<p><b>Wat je ziet.</b> Alle B-splines van graad \(k\) over die rij (dun) en een spline met afwisselende coëfficiënten (dik), zoals in Figuren 5.6 en 5.7. De zin eronder zegt hoe glad de spline in \(x=2\) is.</p>
+<p><b>Probeer dit.</b> Verhoog \(m\) en kijk wat er in \(x=2\) gebeurt. Probeer ook \(k=1\) en \(k=2\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
     const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)', 'var(--ink)'];
-    const draw1 = () => {
-      const T = [-3, -2, -1, 0, 1, ...Array(m1).fill(2), 3, 4, 5, 6, 7], nb = T.length - k1 - 1, xs = linspace(0, 3.999, 500);
-      const ser = [];
-      if (nb <= 0) { o1.innerHTML = '<p class="caption">Te weinig knooppunten voor deze graad.</p>'; return; }
-      for (let j = 0; j < nb; j++) if (T[j + k1 + 1] > 0 && T[j] < 4) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k1 + 1, z)]), color: cols[j % cols.length], width: 1.5 });
-      const cf = Array.from({ length: nb }, (_, j) => (j % 2 ? 0.25 : 1));
-      const sv = xs.map(z => [z, cf.reduce((s, cj, j) => s + cj * Nrec(T, j, k1 + 1, z), 0)]);
-      const br = []; for (let i = 0; i < sv.length; i++) { if (i && sv[i - 1][0] < 2 && sv[i][0] >= 2) br.push(null); br.push(sv[i]); }
-      const segs = [[], []]; let sIdx = 0; br.forEach(p => { if (p === null) sIdx = 1; else segs[sIdx].push(p); });
-      ser.push({ pts: segs[0], color: 'var(--ink)', width: 3, label: 'spline' }, { pts: segs[1], color: 'var(--ink)', width: 3 });
-      ser.push({ pts: [0, 1, 2, 3, 4].map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3, noLine: true });
-      const cont = k1 - m1;
-      o1.innerHTML = ui.plot({ x: [0, 4], y: [-0.03, 1.05], xlabel: 'x', height: 240, series: ser })
-        + `<div class="readout"><span class="chip"><b>meervoudigheid van x = 2</b>${m1}</span><span class="chip ${cont < 0 ? 'warn' : 'good'}"><b>gladheid in x = 2</b>${cont < 0 ? 'mogelijk discontinu' : cont === 0 ? 'C⁰ (knik)' : 'C' + '⁰¹²³'[cont]}</span></div>`;
-    };
-    ui.slider(c1, { label: 'graad k', min: 1, max: 3, step: 1, value: 3 }, v => { k1 = v; draw1(); });
-    ui.slider(c1, { label: 'meervoud m', min: 1, max: 4, step: 1, value: 2 }, v => { m1 = v; draw1(); });
-    draw1();
-    ui.info(d1, 'Met m = 1 is alles C^{k−1}. Elke extra kopie van het knooppunt 2 haalt er één orde gladheid af; bij m = k + 1 springt de spline. Met m = k + 2 zou er een B-spline identiek nul worden. De rij loopt links en rechts verder, zodat je enkel het effect in x = 2 ziet.');
+    {
+      const { c, out } = DEMO.fig(root);
+      let k1 = 3, m1 = 1;
+      const draw1 = () => {
+        const T = [-3, -2, -1, 0, 1, ...Array(m1).fill(2), 3, 4, 5, 6, 7], nb = T.length - k1 - 1, xs = linspace(0, 3.999, 500);
+        const ser = [];
+        for (let j = 0; j < nb; j++) if (T[j + k1 + 1] > 0 && T[j] < 4) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k1 + 1, z)]), color: cols[j % cols.length], width: 1.3 });
+        const cf = Array.from({ length: nb }, (_, j) => (j % 2 ? 0.25 : 1));
+        const sv = xs.map(z => [z, cf.reduce((s, cj, j) => s + cj * Nrec(T, j, k1 + 1, z), 0)]);
+        ser.push({ pts: sv.filter(p => p[0] < 2), color: 'var(--ink)', width: 3, label: 'spline' }, { pts: sv.filter(p => p[0] >= 2), color: 'var(--ink)', width: 3 });
+        ser.push({ pts: [0, 1, 2, 3, 4].map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3, noLine: true });
+        const cont = k1 - m1, ok = m1 === k1 + 1;
+        const word = cont < 0 ? 'mag discontinu zijn' : cont === 0 ? 'enkel continu, met een knik' : `C${'⁰¹²³'[cont]}, continu tot en met de ${cont}e afgeleide`;
+        out.innerHTML = ui.plot({ x: [0, 4], y: [-0.03, 1.05], xlabel: 'x', height: 240, aria: 'B-splines met een meervoudig knooppunt', series: ser })
+          + DEMO.note(ok
+            ? `Gevonden. Met graad ${k1} en meervoudigheid ${m1} = k + 1 mag de spline in x = 2 springen.`
+            : m1 > k1 + 1 ? `Met meervoudigheid ${m1} > k + 1 wordt een B-spline identiek nul. Dat is zinloos.`
+            : `Graad ${k1}, meervoudigheid ${m1}. In x = 2 is de spline ${word}.`, ok);
+      };
+      const slk = ui.slider(c, { label: 'graad k', min: 1, max: 3, step: 1, value: 3, fmt: v => String(v) }, v => { k1 = v; draw1(); });
+      const slm = ui.slider(c, { label: 'meervoud m', min: 1, max: 4, step: 1, value: 1, fmt: v => String(v) }, v => { m1 = v; draw1(); });
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSlider(slk, 3); DEMO.setSlider(slm, 4); });
+      draw1();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vier keer, dus \(k+1\). Met \(m=1\) is een kubische spline \(C^2\). Elke extra kopie van het knooppunt haalt er één orde gladheid af. Bij \(m=2\) is ze \(C^1\), bij \(m=3\) enkel continu, met een knik, en bij \(m=4\) mag ze springen. In het algemeen is een spline van graad \(k\) in een \(l\)-voudig knooppunt \(C^{k-l}\). Bij \(m=k+2\) zou een B-spline identiek nul worden. De rij loopt links en rechts verder, zodat je enkel het effect in \(x=2\) ziet.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Periodieke splines</h2>
 <p>Periodieke splines (Definitie 5.2.3) gebruik je voor gesloten krommen en oppervlakken: \(s^{(j)}(a)=s^{(j)}(b)\) voor \(j=0,\dots,k-1\). Die \(k\) extra voorwaarden verlagen de dimensie van \(n+k\) naar \(n\). Neem \(n\ge k\), zodat elke B-spline hoogstens in één van beide randpunten niet nul is.</p>
@@ -82,28 +88,38 @@ $$B_{i,k+1}=\begin{cases}N_{i,k+1},&i\lt n-k,\\N_{i,k+1}+N_{i-n,k+1},&i\ge n-k,\
 <h4>2. n = 4, k = 2</h4>
 <p>Gewoon: \(6\). Periodiek: \(s(a)=s(b)\) en \(s'(a)=s'(b)\), dus \(4\). Met \(d_{-2}=c_2\) en \(d_{-1}=c_3\) zijn er precies 4 vrije coëfficiënten \(c_0,\dots,c_3\).</p>`));
 
-    const d2 = ui.demo(root, 'Figuur 5.9, interactief', 'Een gesloten kromme met periodieke splines',
-      tex`Twee periodieke kubische splines \(x(u)\) en \(y(u)\) op de knooppunten \(0,1,\dots,n\), met coëfficiënten die rond een cirkel liggen (plus een vervorming). Volgens (5.41) herhalen de eerste drie coëfficiënten de laatste drie, zodat de kromme glad sluit.`);
-    const c2 = add(d2, '<div class="controls"></div>'), o2 = add(d2, '<div></div>');
-    let n2 = 10, sh = 'ster';
-    const shapes = { cirkel: () => 1, ster: j => (j % 2 ? 0.35 : 1), golf: j => 1 + 0.35 * Math.sin(3 * j) };
-    const draw2 = () => {
-      const k = 3, T = Array.from({ length: n2 + 2 * k + 1 }, (_, i) => i - k);
-      const cx = [], cy = [];
-      for (let j = 0; j < n2; j++) { const r = shapes[sh](j), a = 2 * Math.PI * j / n2; cx.push(r * Math.cos(a)); cy.push(r * Math.sin(a)); }
-      const dx = [...cx.slice(n2 - k), ...cx], dy = [...cy.slice(n2 - k), ...cy];
-      const us = linspace(0, n2, 400), pts = us.map(u => { const v = Nall(T, k, u); return [v.reduce((s, q, j) => s + dx[j] * q, 0), v.reduce((s, q, j) => s + dy[j] * q, 0)]; });
-      const basis = [];
-      for (let i = 0; i < n2; i++) basis.push({ pts: us.map(u => { const v = Nall(T, k, u); return [u, v[i + k] + (i >= n2 - k ? v[i + k - n2] : 0)]; }), color: cols[i % cols.length], width: 1.5, label: `B${SUB(i)}` });
-      o2.innerHTML = '<div class="split">' + ui.plot({ x: [-1.3, 1.3], y: [-1.3, 1.3], height: 260,
-        series: [{ pts: [...cx.map((x, j) => [x, cy[j]]), [cx[0], cy[0]]], color: 'var(--muted)', dash: '4 3', marker: true, r: 3, label: 'coëfficiënten' }, { pts, color: 'var(--accent)', width: 2.5, label: 'gesloten spline' }] })
-        + ui.plot({ x: [0, n2], y: [0, 0.75], xlabel: 'u', height: 260, series: basis }) + '</div>'
-        + `<div class="readout"><span class="chip"><b>dimensie</b>n = ${n2} (i.p.v. n + k = ${n2 + 3})</span></div>`;
-    };
-    ui.select(c2, 'vorm', [{ v: 'cirkel', t: 'cirkel' }, { v: 'ster', t: 'ster' }, { v: 'golf', t: 'golvend' }], v => { sh = v; draw2(); }, 'ster');
-    ui.slider(c2, { label: 'n', min: 4, max: 12, step: 1, value: 10 }, v => { n2 = v; draw2(); });
-    draw2();
-    ui.info(d2, 'Rechts de periodieke basis (5.41): de laatste k = 3 basisfuncties lopen over de rand heen en komen links terug. Elke Bᵢ is in u = 0 en u = n gelijk, net als zijn eerste en tweede afgeleide, dus de kromme sluit zonder knik.');
+    add(root, tex`<div class="prose"><h2>Demo, een gesloten kromme met periodieke splines</h2>
+<p><b>De vraag.</b> Twee kubische splines \(x(u)\) en \(y(u)\) op de knooppunten \(0,1,\dots,n\) tekenen een kromme, zoals in Figuur 5.9. De coëfficiënten \(c_0,\dots,c_{n-1}\) liggen rond een cirkel. Wat moet je met de eerste drie coëfficiënten \(d_{-3},d_{-2},d_{-1}\) doen opdat de kromme glad sluit?</p>
+<p><b>Wat je ziet.</b> Links de coëfficiënten (grijs) en de kromme (blauw). De rode stip is het begin \(u=0\), de groene het einde \(u=n\). Rechts de basisfuncties. Kies je de eerste drie coëfficiënten vrij, dan nemen we ze gelijk aan \(c_0\).</p>
+<p><b>Probeer dit.</b> Wissel tussen "vrij" en "herhaald" en kijk naar het begin en het einde van de kromme. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let n2 = 10, sh = 'ster', per = 'vrij';
+      const shapes = { cirkel: () => 1, ster: j => (j % 2 ? 0.35 : 1), golf: j => 1 + 0.35 * Math.sin(3 * j) };
+      const draw2 = () => {
+        const k = 3, T = Array.from({ length: n2 + 2 * k + 1 }, (_, i) => i - k);
+        const cx = [], cy = [];
+        for (let j = 0; j < n2; j++) { const r = shapes[sh](j), a = 2 * Math.PI * j / n2; cx.push(r * Math.cos(a)); cy.push(r * Math.sin(a)); }
+        const ok = per === 'ja';
+        const dx = ok ? [...cx.slice(n2 - k), ...cx] : [cx[0], cx[0], cx[0], ...cx], dy = ok ? [...cy.slice(n2 - k), ...cy] : [cy[0], cy[0], cy[0], ...cy];
+        const us = linspace(0, n2 - 1e-9, 400), pts = us.map(u => { const v = Nall(T, k, u); return [v.reduce((s, q, j) => s + dx[j] * q, 0), v.reduce((s, q, j) => s + dy[j] * q, 0)]; });
+        const gap = Math.hypot(pts[0][0] - pts[399][0], pts[0][1] - pts[399][1]);
+        const basis = [];
+        for (let i = 0; i < n2 + (ok ? 0 : k); i++) basis.push({ pts: us.map(u => { const v = Nall(T, k, u); return [u, ok ? v[i + k] + (i >= n2 - k ? v[i + k - n2] : 0) : v[i]]; }), color: cols[i % cols.length], width: 1.5 });
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1.3, 1.3], y: [-1.3, 1.3], equal: true, width: 300, height: 300, aria: 'kromme met periodieke splines',
+          series: [{ pts: [...cx.map((x, j) => [x, cy[j]]), [cx[0], cy[0]]], color: 'var(--muted)', dash: '4 3', marker: true, r: 3, width: 1.2, label: 'coëfficiënten' }, { pts, color: 'var(--accent)', width: 2.5, label: 'kromme' },
+            { pts: [pts[0]], noLine: true, marker: true, r: 5.5, color: 'var(--hot)' }, { pts: [pts[399]], noLine: true, marker: true, r: 5.5, color: 'var(--ok)' }] })}</div><div>${ui.plot({ x: [0, n2], y: [0, 1.05], xlabel: 'u', height: 260, aria: 'basisfuncties', series: basis })}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Met d₋₃, d₋₂, d₋₁ gelijk aan c${SUB(n2 - 3)}, c${SUB(n2 - 2)}, c${SUB(n2 - 1)} sluit de kromme glad. Er zijn ${n2} vrije coëfficiënten in plaats van ${n2 + 3}.`
+            : `Met vrije beginwaarden sluit de kromme niet. Begin en einde liggen ${nl(gap, 2)} uit elkaar, en de richtingen passen niet.`, ok);
+      };
+      ui.select(c, 'vorm', [{ v: 'cirkel', t: 'cirkel' }, { v: 'ster', t: 'ster' }, { v: 'golf', t: 'golvend' }], v => { sh = v; draw2(); }, 'ster');
+      const selP = ui.select(c, 'eerste drie d', [{ v: 'vrij', t: 'vrij' }, { v: 'ja', t: 'herhaald' }], v => { per = v; draw2(); }, 'vrij');
+      ui.slider(c, { label: 'n', min: 4, max: 12, step: 1, value: 10, fmt: v => String(v) }, v => { n2 = v; draw2(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selP, 'ja'));
+      draw2();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De eerste drie coëfficiënten moeten de laatste drie herhalen, \(d_{i-n}=c_i\) voor \(i=n-3,\dots,n-1\). Met de periodieke knooppunten (5.39) zijn de B-splines aan beide kanten verschoven kopieën. Dan zijn \(s\), \(s'\) en \(s''\) in \(u=0\) en \(u=n\) gelijk, en sluit de kromme zonder knik. Rechts zie je dan de periodieke basis (5.41). De laatste drie basisfuncties lopen over de rand heen en komen links terug. Die drie voorwaarden verlagen de dimensie van \(n+3\) naar \(n\).</p></div>`);
     ui.quiz(root, { q: 'Een kubische spline heeft in x = 2 een drievoudig knooppunt. Wat is daar gegarandeerd continu?',
       opts: ['s, s′ en s″', 's alleen', 'niets'], correct: 1, why: 'Bij een l-voudig knooppunt is s continu tot orde k − l = 3 − 3 = 0: enkel s zelf. Pas bij een viervoudig (k + 1) knooppunt mag s springen.' });
   },

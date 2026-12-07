@@ -33,32 +33,38 @@ $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0
 <p>Met \(w(x)=1/\sqrt{1-x^2}\) krijgen de uiteinden meer gewicht en wordt de fout gelijkmatiger verdeeld. De bijbehorende orthogonale veeltermen zijn de Chebyshev-veeltermen (§4.4). Probeer het in de demo hieronder.</p>`));
     add(root, B('opmerking', ' 4.2', tex`<p>Werk je op een ander interval \([a,b]\), transformeer dan eerst naar \([-1,1]\) met \(t=\dfrac{2x-a-b}{b-a}\), zodat je de bekende veeltermen en tabellen kan hergebruiken.</p>`));
 
-    const d1 = ui.demo(root, 'Foutenkromme', 'Waar is de kleinste-kwadratenfout nul?',
-      tex`Het residu \(r_n=f-y_n\) (volle lijn) en de schatting \(a_{n+1}\varphi_{n+1}\) uit (4.24) (streepjes). De punten zijn de nulpunten van \(\varphi_{n+1}\): het residu snijdt de as telkens vlak in de buurt.`);
-    const c1 = add(d1, '<div class="controls"></div>'), o1 = add(d1, '<div></div>');
-    const FS = { exp: ['eˣ', Math.exp], runge: ['1/(1 + 6x²)', x => 1 / (1 + 6 * x * x)], abs: ['|x|', Math.abs], sin: ['sin(3x)', x => Math.sin(3 * x)] };
-    let f1 = 'exp', w1 = 'leg', n1 = 4;
+    add(root, tex`<div class="prose"><h2>Demo, waar is de kleinste-kwadratenfout nul?</h2>
+<p><b>De vraag.</b> Benader \(e^x\) met graad 4 op \([-1,1]\). Met \(w\equiv1\) is de fout aan de randen ongeveer 2.4 keer groter dan binnenin. Zoek het gewicht waarbij alle toppen van de fout ongeveer even hoog zijn.</p>
+<p><b>Wat je ziet.</b> Het residu \(r_n=f-y_n\) (blauw) en de schatting \(a_{n+1}\varphi_{n+1}\) uit (4.24) (oranje streepjes). De rode punten zijn de nulpunten van \(\varphi_{n+1}\). Het residu snijdt de as telkens vlak in de buurt. De zin eronder vergelijkt de grootste fout aan de randen met die binnenin.</p>
+<p><b>Probeer dit.</b> Wissel van gewicht. Verander daarna de graad of de functie. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    const FS = { exp: ['eˣ', Math.exp], sin: ['sin(3x)', x => Math.sin(3 * x)] };
     const qs = { leg: makeQuad('leg'), cheb: makeQuad('cheb') };
-    const draw1 = () => {
-      const q = qs[w1], st = stieltjes(q, n1 + 1), ls = lsOrtho(FS[f1][1], q, n1 + 1, st);
-      const xs = linspace(-1, 1, 401), r = xs.map(x => { const v = evalOrtho(st, n1 + 1, x); let y = 0; for (let k = 0; k <= n1; k++) y += ls.a[k] * v[k]; return FS[f1][1](x) - y; });
-      const est = xs.map(x => ls.a[n1 + 1] * evalOrtho(st, n1 + 1, x)[n1 + 1]);
-      const J = LA.zeros(n1 + 1, n1 + 1);
-      for (let k = 0; k <= n1; k++) { J[k][k] = st.alpha[k + 1]; if (k < n1) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
-      const z = LA.eigSym(J);
-      const M = Math.max(...r.map(Math.abs)) * 1.15 || 1;
-      let sc = 0; for (let i = 1; i < r.length; i++) if (r[i] * r[i - 1] < 0) sc++;
-      o1.innerHTML = ui.plot({ x: [-1, 1], y: [-M, M], xlabel: 'x', height: 240,
-        series: [{ pts: [[-1, 0], [1, 0]], color: 'var(--line)' }, { pts: xs.map((x, i) => [x, r[i]]), color: 'var(--accent)', label: 'rₙ(x)' },
-          { pts: xs.map((x, i) => [x, est[i]]), color: 'var(--warm)', dash: '5 4', label: 'aₙ₊₁ φₙ₊₁(x)' },
-          { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 3.5, noLine: true, label: 'nulpunten φₙ₊₁' }] })
-        + `<div class="readout"><span class="chip"><b>max |rₙ|</b>${fmt(Math.max(...r.map(Math.abs)), 2, 'exp')}</span><span class="chip good"><b>tekenwissels</b>${sc} (≥ ${n1 + 1})</span></div>`;
-    };
-    ui.select(c1, 'f', Object.keys(FS).map(k => ({ v: k, t: FS[k][0] })), v => { f1 = v; draw1(); }, 'exp');
-    ui.select(c1, 'gewicht', [{ v: 'leg', t: 'Legendre: 1' }, { v: 'cheb', t: 'Chebyshev: 1/√(1 − x²)' }], v => { w1 = v; draw1(); }, 'leg');
-    ui.slider(c1, { label: 'n', min: 0, max: 10, step: 1, value: 4 }, v => { n1 = v; draw1(); });
-    draw1();
-    ui.info(d1, 'Bij eˣ valt de schatting (4.24) bijna samen met het echte residu. Met het Chebyshev-gewicht is de fout aan de randen kleiner en zijn de toppen ongeveer even hoog. Bij |x| (niet glad) en de oneven functie sin(3x) zie je dat het aantal tekenwissels groter kan zijn dan n + 1: sommige aₖ zijn nul.');
+    {
+      const { c, out } = DEMO.fig(root);
+      let f1 = 'exp', w1 = 'leg', n1 = 4;
+      const draw1 = () => {
+        const q = qs[w1], st = stieltjes(q, n1 + 1), ls = lsOrtho(FS[f1][1], q, n1 + 1, st);
+        const xs = linspace(-1, 1, 401), r = xs.map(x => { const v = evalOrtho(st, n1 + 1, x); let y = 0; for (let k = 0; k <= n1; k++) y += ls.a[k] * v[k]; return FS[f1][1](x) - y; });
+        const est = xs.map(x => ls.a[n1 + 1] * evalOrtho(st, n1 + 1, x)[n1 + 1]);
+        const J = LA.zeros(n1 + 1, n1 + 1);
+        for (let k = 0; k <= n1; k++) { J[k][k] = st.alpha[k + 1]; if (k < n1) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
+        const z = LA.eigSym(J), Mr = Math.max(...r.map(Math.abs)), M = Mr * 1.15 || 1;
+        const ends = Math.max(Math.abs(r[0]), Math.abs(r[400])), inner = Math.max(...r.slice(40, 361).map(Math.abs)), ratio = ends / inner, ok = w1 === 'cheb' && ratio < 1.15;
+        out.innerHTML = ui.plot({ x: [-1, 1], y: [-M, M], xlabel: 'x', height: 240, aria: 'residu en schatting',
+          series: [{ pts: xs.map((x, i) => [x, r[i]]), color: 'var(--accent)', width: 2, label: 'rₙ(x)' },
+            { pts: xs.map((x, i) => [x, est[i]]), color: 'var(--warm)', dash: '5 4', width: 1.8, label: 'aₙ₊₁ φₙ₊₁(x)' },
+            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 3.5, noLine: true, label: 'nulpunten φₙ₊₁' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Met het Chebyshev-gewicht is de fout aan de randen ${nl(ratio, 2)} keer die binnenin. De toppen zijn bijna even hoog, de grootste fout is ${fmt(Mr, 2, 'exp')}.`
+            : `De fout aan de randen is ${nl(ratio, 2)} keer de grootste fout binnenin. De grootste fout is ${fmt(Mr, 2, 'exp')}.`, ok);
+      };
+      ui.select(c, 'f', Object.keys(FS).map(k => ({ v: k, t: FS[k][0] })), v => { f1 = v; draw1(); }, 'exp');
+      const selW = ui.select(c, 'gewicht', [{ v: 'leg', t: 'w = 1' }, { v: 'cheb', t: 'Chebyshev' }], v => { w1 = v; draw1(); }, 'leg');
+      ui.slider(c, { label: 'n', min: 1, max: 10, step: 1, value: 4, fmt: v => String(v) }, v => { n1 = v; draw1(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selW, 'cheb'));
+      draw1();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Het Chebyshev-gewicht \(1/\sqrt{1-x^2}\) laat de randen zwaar doorwegen. Daardoor krimpt de fout daar, en worden alle toppen ongeveer even hoog. In elk geval is het residu nul in minstens \(n+1\) punten, zoals Stelling 4.3.6 zegt. Die punten liggen vlak bij de nulpunten van \(\varphi_{n+1}\), want het residu lijkt sterk op \(a_{n+1}\varphi_{n+1}\). Bij \(e^x\) valt de schatting (4.24) bijna samen met het echte residu. Bij \(\sin(3x)\) zijn de even coëfficiënten nul. Voor even \(n\) is \(a_{n+1}\varphi_{n+1}\) dan een goede schatting, voor oneven \(n\) is \(a_{n+1}=0\) en zegt (4.24) niets.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Een benadering evalueren: het schema van Smith</h2>
 <p>De voor de hand liggende manier is \(y_n\) herschrijven als \(\sum c_kx^k\) en Horner toepassen. Maar die omzetting is net de slecht geconditioneerde monomiale basis die we wilden vermijden. Beter is \(y_n=\sum a_k\varphi_k\) rechtstreeks te evalueren, enkel met de \(a_k\) en de recursieparameters \(\lambda_k,\alpha_k,\beta_k\):</p>
@@ -90,31 +96,38 @@ $$\begin{aligned}y_4(x)={}&1.000000+0.997963\,x+0.499663\,x^2\\&+0.176126\,x^3+0
 <p>De coëfficiënten verschillen pas in de vierde decimaal. Ter vergelijking, Taylor: \(1,\ 1,\ 0.5,\ 0.1667,\ 0.0417\).</p>
 <p><b>Besluit.</b> Interpoleren in de nulpunten van \(P_{n+1}\) is een goedkope en goede vervanger van de kleinste-kwadratenbenadering.</p>`));
 
-    const d2 = ui.demo(root, 'Figuren 4.4 en 4.5', 'Equidistant of in de Legendre-nulpunten interpoleren?',
-      tex`Maximale fout van de interpolerende veelterm van graad \(n\) op \([-1,1]\), in \(n+1\) equidistante punten en in de \(n+1\) nulpunten van \(P_{n+1}\). Ter vergelijking ook de kleinste-kwadratenbenadering (\(w\equiv1\)).`);
-    const c2 = add(d2, '<div class="controls"></div>'), o2 = add(d2, '<div></div>');
-    let f2 = 'runge', n2 = 10;
-    const ql = qs.leg, stl = stieltjes(ql, 26);
-    const draw2 = () => {
-      const f = FS[f2][1], eq = [], lg = [], lsq = [];
+    add(root, tex`<div class="prose"><h2>Demo, equidistant of in de Legendre-nulpunten interpoleren?</h2>
+<p><b>De vraag.</b> Interpoleer \(f(x)=1/(1+6x^2)\) met graad \(n\) op \([-1,1]\), zoals in Figuren 4.4 en 4.5. Vanaf welke graad is de grootste fout bij interpolatie in de nulpunten van \(P_{n+1}\) kleiner dan \(10^{-3}\)? Wat doen equidistante punten dan?</p>
+<p><b>Wat je ziet.</b> Boven de grootste fout voor elke graad, bij equidistante punten (rood), in de Legendre-nulpunten (blauw) en voor de kleinste-kwadratenbenadering (groen). De stippen horen bij de gekozen graad, de stippellijn staat op \(10^{-3}\). Onder de functie en de twee interpolanten.</p>
+<p><b>Probeer dit.</b> Verhoog de graad en vergelijk de rode en de blauwe stip. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const runge6 = x => 1 / (1 + 6 * x * x), ql = qs.leg, stl = stieltjes(ql, 26);
+      const eq = [], lg = [], lsq = [];
       for (let n = 1; n <= 24; n++) {
-        const xe = linspace(-1, 1, n + 1);
-        eq.push([n, Math.max(maxErr(f, interp(xe, f)), 1e-17)]);
-        lg.push([n, Math.max(maxErr(f, interp(legendreZeros(n + 1), f)), 1e-17)]);
-        lsq.push([n, Math.max(maxErr(f, lsOrtho(f, ql, n, stl).y), 1e-17)]);
+        eq.push([n, Math.max(maxErr(runge6, interp(linspace(-1, 1, n + 1), runge6)), 1e-17)]);
+        lg.push([n, Math.max(maxErr(runge6, interp(legendreZeros(n + 1), runge6)), 1e-17)]);
+        lsq.push([n, Math.max(maxErr(runge6, lsOrtho(runge6, ql, n, stl).y), 1e-17)]);
       }
-      const xs = linspace(-1, 1, 301), pe = interp(linspace(-1, 1, n2 + 1), f), pl = interp(legendreZeros(n2 + 1), f);
-      o2.innerHTML = ui.plot({ x: [1, 24], y: [1e-16, 1e3], ylog: true, xlabel: 'graad n', ylabel: 'max |f − p|', height: 230,
-        series: [{ pts: eq, color: 'var(--hot)', dash: '4 3', marker: true, r: 2, label: 'equidistant' }, { pts: lg, color: 'var(--accent)', marker: true, r: 2, label: 'Legendre-nulpunten' },
-          { pts: lsq, color: 'var(--ok)', dash: '2 3', label: 'kleinste kwadraten' }, { pts: [[n2, 1e-16], [n2, 1e3]], color: 'var(--muted)', dash: '2 4' }] })
-        + ui.plot({ x: [-1, 1], y: f2 === 'runge' ? [-1, 1.6] : [-0.2, 3], xlabel: 'x', height: 200,
-          series: [{ pts: xs.map(x => [x, f(x)]), color: 'var(--ink)', label: 'f' }, { pts: xs.map(x => [x, Math.max(-5, Math.min(5, pe(x)))]), color: 'var(--hot)', dash: '4 3', label: `equidistant, n = ${n2}` }, { pts: xs.map(x => [x, pl(x)]), color: 'var(--accent)', label: `Legendre, n = ${n2}` }] })
-        + `<div class="readout"><span class="chip warn"><b>equidistant</b>${fmt(eq[n2 - 1][1], 2, 'exp')}</span><span class="chip good"><b>Legendre</b>${fmt(lg[n2 - 1][1], 2, 'exp')}</span><span class="chip"><b>kleinste kwadraten</b>${fmt(lsq[n2 - 1][1], 2, 'exp')}</span></div>`;
-    };
-    ui.select(c2, 'f', [{ v: 'exp', t: 'eˣ' }, { v: 'runge', t: '1/(1 + 6x²)' }], v => { f2 = v; draw2(); }, 'runge');
-    ui.slider(c2, { label: 'n', min: 1, max: 24, step: 1, value: 10 }, v => { n2 = v; draw2(); });
-    draw2();
-    ui.info(d2, 'Voor 1/(1 + 6x²) groeit de fout bij equidistante punten met de graad (het Runge-verschijnsel): de interpolant slingert wild aan de randen. In de Legendre-nulpunten, die naar de randen toe dichter liggen, daalt de fout gestaag en volgt ze de kleinste-kwadratenbenadering op de voet. Bij eˣ convergeren beide, tot de afrondingsfout (≈ 10⁻¹⁵) bereikt is.');
+      const xs = linspace(-1, 1, 301);
+      const draw2 = n => {
+        const pe = interp(linspace(-1, 1, n + 1), runge6), pl = interp(legendreZeros(n + 1), runge6);
+        const el = lg[n - 1][1], ee = eq[n - 1][1], ok = el < 1e-3 && lg[n - 2][1] >= 1e-3;
+        out.innerHTML = ui.plot({ x: [1, 24], y: [1e-5, 10], ylog: true, xticks: [1, 4, 8, 12, 16, 20, 24], xlabel: 'graad n', ylabel: 'max |f − p|', height: 220, aria: 'grootste fout per graad',
+          series: [{ pts: eq, color: 'var(--hot)', marker: true, r: 2, label: 'equidistant' }, { pts: lg, color: 'var(--accent)', marker: true, r: 2, label: 'Legendre-nulpunten' },
+            { pts: lsq, color: 'var(--ok)', dash: '3 3', width: 1.6, label: 'kleinste kwadraten' }, { pts: [[1, 1e-3], [24, 1e-3]], color: 'var(--muted)', dash: '2 3', width: 1 },
+            { pts: [[n, ee]], noLine: true, marker: true, r: 6, color: 'var(--hot)' }, { pts: [[n, el]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })
+          + ui.plot({ x: [-1, 1], y: [-1, 1.6], xlabel: 'x', height: 190, aria: 'functie en twee interpolanten',
+            series: [{ pts: xs.map(x => [x, runge6(x)]), color: 'var(--ink)', width: 2, label: 'f' }, { pts: xs.map(x => [x, Math.max(-5, Math.min(5, pe(x)))]), color: 'var(--hot)', width: 1.8, label: 'equidistant' }, { pts: xs.map(x => [x, pl(x)]), color: 'var(--accent)', width: 1.8, label: 'Legendre' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Bij graad ${n} is de fout in de Legendre-nulpunten ${fmt(el, 1, 'exp')}. Met equidistante punten is ze ${fmt(ee, 1, 'exp')}, en die daalt nooit onder 0.09.`
+            : `Bij graad ${n} is de grootste fout ${fmt(ee, 1, 'exp')} met equidistante punten en ${fmt(el, 1, 'exp')} in de Legendre-nulpunten.${el < 1e-3 ? ' De grens ligt lager.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'n', min: 2, max: 24, step: 1, value: 6, fmt: v => String(v) }, draw2);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 19));
+      draw2(6);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 19. In de Legendre-nulpunten daalt de fout gestaag en volgt ze de kleinste-kwadratenbenadering op de voet, zoals Voorbeeld 4.5 voorspelt. Met equidistante punten daalt de fout eerst wat, en vanaf ongeveer graad 8 groeit ze weer. Bij graad 24 is ze 0.75. Dat is het verschijnsel van Runge, de interpolant slingert wild aan de randen. De Legendre-nulpunten liggen naar de randen toe dichter bij elkaar, en houden de interpolant daar vast.</p></div>`);
     ui.quiz(root, { q: 'De beste benadering van graad 3 van een continue f: in hoeveel punten van (a, b) is de fout minstens nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'Stelling 4.3.6: minstens n + 1 = 4 punten, omdat het residu loodrecht staat op alle veeltermen van graad ≤ 3.' });
   },
