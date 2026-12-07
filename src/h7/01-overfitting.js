@@ -58,46 +58,56 @@ $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i
 <tr><td>2</td><td>\(\tfrac32x-\tfrac12x^2\)</td><td>\(0\)</td><td>\(4\)</td></tr></tbody></table></div>
 <p><b>Besluit.</b> \(E_{\text{training}}\) daalt monotoon; \(E_{\text{test}}\) is minimaal bij graad 1.</p>`));
 
-    const d = ui.demo(root, 'Overfitting', 'Trainings- en testfout bij stijgende graad',
-      tex`De data van de cursus: \(\sin(2\pi x)\) in 11 equidistante punten met ruis \(\sigma\). Kies de graad en kijk naar de fouten. De testfout gebruikt 100 nieuwe, willekeurige punten met dezelfde ruis.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let n = 3, sig = 0.1, seed = 3;
-    const xx = linspace(0, 1, 301);
-    const draw = () => {
-      const D = sinData(sig, seed), err = [], loo = [];
-      for (let m = 0; m <= 10; m++) {
-        const y = evalC(ridge(design(D.xs, m, 'leg'), D.fs, 0), 'leg');
-        err.push([mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]);
-        if (m <= 9) {
-          let s = 0;
-          for (let j = 0; j < 11; j++) {
-            const xs = D.xs.filter((_, i) => i !== j), fs = D.fs.filter((_, i) => i !== j);
-            s += (D.fs[j] - evalC(ridge(design(xs, m, 'leg'), fs, 0), 'leg')(D.xs[j])) ** 2;
+    add(root, tex`<div class="prose"><h2>Demo, trainings- en testfout bij stijgende graad</h2>
+<p><b>De vraag.</b> Neem de data van de cursus, \(\sin(2\pi x)\) in 11 equidistante punten met ruis \(\sigma=0.1\). Welke graad heeft de kleinste testfout? En wijst leave-one-out, dat geen extra data gebruikt, dezelfde graad aan?</p>
+<p><b>Wat je ziet.</b> Boven de trainingspunten (oranje), 100 nieuwe testpunten (grijs) en de kleinste-kwadratenveelterm \(y_n\). Onder de gemiddelde kwadratische fout per graad, op de training (blauw), op de test (rood) en met leave-one-out (groen, gestreept). De stippellijn is \(\sigma^2\).</p>
+<p><b>Probeer dit.</b> Schuif de graad naar het minimum van de rode curve. Verander daarna de ruisrealisatie en kijk of de beste graad verspringt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const sig = 0.1, xx = linspace(0, 1, 301), cache = {};
+      let n = 1, seed = 3;
+      const errors = s => {
+        if (cache[s]) return cache[s];
+        const D = sinData(sig, s), err = [], loo = [];
+        for (let m = 0; m <= 10; m++) {
+          const y = evalC(ridge(design(D.xs, m, 'leg'), D.fs, 0), 'leg');
+          err.push([mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]);
+          if (m <= 9) {
+            let q = 0;
+            for (let j = 0; j < 11; j++) {
+              const xs = D.xs.filter((_, i) => i !== j), fs = D.fs.filter((_, i) => i !== j);
+              q += (D.fs[j] - evalC(ridge(design(xs, m, 'leg'), fs, 0), 'leg')(D.xs[j])) ** 2;
+            }
+            loo.push(q / 11);
           }
-          loo.push(s / 11);
         }
-      }
-      const y = evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg'), cl = v => Math.min(Math.max(v, 2e-4), 50);
-      const best = err.reduce((b, e, k) => (e[1] < err[b][1] ? k : b), 0);
-      out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 220,
-        series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-          { pts: D.xt.map((x, i) => [x, D.ft[i]]), color: 'var(--muted)', marker: true, r: 1.6, noLine: true, label: 'testpunten' },
-          { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'trainingspunten' },
-          { pts: xx.map(x => [x, Math.max(-1.6, Math.min(1.6, y(x)))]), color: 'var(--accent)', width: 2.5, label: `y${SUB(n)}` }] })
-        + ui.plot({ x: [0, 10], y: [2e-4, 50], ylog: true, xlabel: 'graad n', ylabel: 'gem. kwadr. fout', height: 190,
-          series: [{ pts: err.map((e, k) => [k, cl(e[0])]), color: 'var(--accent)', marker: true, r: 3, label: 'training' },
-            { pts: err.map((e, k) => [k, cl(e[1])]), color: 'var(--hot)', marker: true, r: 3, label: 'test' },
-            { pts: loo.map((e, k) => [k, cl(e)]), color: 'var(--ok)', dash: '4 3', marker: true, r: 2.5, label: 'leave-one-out' },
-            { pts: [[0, sig * sig], [10, sig * sig]], color: 'var(--muted)', dash: '2 4', label: 'σ²' },
-            { pts: [[n, 2e-4], [n, 50]], color: 'var(--muted)', dash: '2 4' }] })
-        + `<div class="readout"><span class="chip"><b>training</b>${fmt(err[n][0], 2, 'exp')}</span><span class="chip ${n === best ? 'good' : 'warn'}"><b>test</b>${fmt(err[n][1], 2, 'exp')}</span><span class="chip"><b>beste graad (test)</b>${best}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad n', min: 0, max: 10, step: 1, value: 3 }, v => { n = v; draw(); });
-    ui.slider(c, { label: 'ruis σ', min: 0.01, max: 0.4, step: 0.01, value: 0.1, fmt: v => nl(v, 2) }, v => { sig = v; draw(); });
-    ui.slider(c, { label: 'ruisrealisatie', min: 1, max: 20, step: 1, value: 3 }, v => { seed = v; draw(); });
-    draw();
-    ui.info(d, 'De fouten zijn gemiddelden (gedeeld door het aantal punten), zodat training en test vergelijkbaar zijn. De trainingsfout daalt altijd en wordt nul bij graad 10 (interpolatie). De testfout kan niet onder σ² zakken: zelfs de echte functie maakt die fout op ruizige testpunten. De groene curve schat de testfout zonder extra data, met leave-one-out. Verander de ruisrealisatie: de beste graad springt heen en weer.');
-
+        const best = err.reduce((b, e, k) => (e[1] < err[b][1] ? k : b), 0), bestL = loo.reduce((b, e, k) => (e < loo[b] ? k : b), 0);
+        return (cache[s] = { D, err, loo, best, bestL });
+      };
+      const draw = () => {
+        const { D, err, loo, best, bestL } = errors(seed), ok = n === best, cl = v => Math.min(Math.max(v, 2e-4), 50);
+        const y = evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
+        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 210, aria: 'data en benadering',
+          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
+            { pts: D.xt.map((x, i) => [x, D.ft[i]]), color: 'var(--muted)', marker: true, r: 1.6, noLine: true, label: 'testpunten' },
+            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'trainingspunten' },
+            { pts: xx.map(x => [x, Math.max(-1.6, Math.min(1.6, y(x)))]), color: 'var(--accent)', width: 2.5, label: `y${SUB(n)}` }] })
+          + ui.plot({ x: [0, 10], y: [2e-4, 50], ylog: true, xlabel: 'graad n', ylabel: 'gem. kwadr. fout', height: 190, aria: 'fouten per graad',
+            series: [{ pts: err.map((e, k) => [k, cl(e[0])]), color: 'var(--accent)', marker: true, r: 3, label: 'training' },
+              { pts: err.map((e, k) => [k, cl(e[1])]), color: 'var(--hot)', marker: true, r: 3, label: 'test' },
+              { pts: loo.map((e, k) => [k, cl(e)]), color: 'var(--ok)', dash: '4 3', marker: true, r: 2.5, label: 'leave-one-out' },
+              { pts: [[0, sig * sig], [10, sig * sig]], color: 'var(--muted)', dash: '2 4', label: 'σ²' },
+              { pts: [[n, 2e-4], [n, 50]], color: 'var(--muted)', dash: '2 4' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Graad ${n} heeft de kleinste testfout, ${fmt(err[n][1], 2, 'exp')}. Leave-one-out kiest graad ${bestL}${bestL === best ? ', dezelfde' : ''}.`
+            : `Graad ${n} heeft trainingsfout ${fmt(err[n][0], 2, 'exp')} en testfout ${fmt(err[n][1], 2, 'exp')}.${n === 10 ? ' Je interpoleert de 11 punten.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 10, step: 1, value: 1 }, v => { n = v; draw(); });
+      ui.slider(c, { label: 'ruisrealisatie', min: 1, max: 20, step: 1, value: 3 }, v => { seed = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, errors(seed).best));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De trainingsfout daalt altijd en wordt nul bij graad 10, want dan interpoleer je. De testfout daalt sterk tot graad 3 en blijft dan een tijd vlak, net boven \(\sigma^2\). Lager kan ze niet, want ook de echte functie maakt die fout op ruizige testpunten. Bij graad 9 en 10 stijgt ze weer. Dat is overfitting. Welke graad precies de kleinste testfout heeft, hangt af van de ruis. Meestal is het graad 5 of 6. Leave-one-out kiest meestal graad 3. Dat is voorzichtiger, maar de testfout is daar bijna even klein. En leave-one-out waarschuwt heel duidelijk voor de hoge graden.</p></div>`);
     add(root, B('voorbeeld', ': leave-one-out op drie punten', tex`<p><b>Gegeven.</b> Training \((0,0)\), \((1,1)\), \((2,1)\); kandidaten constant en lineair. Laat telkens één punt weg, fit op de andere twee en meet de fout in het weggelaten punt.</p>
 <h4>1. Constant</h4>
 <p>Zonder \((0,0)\): \(\hat c=1\), fout 1. Zonder \((1,1)\): \(\hat c=\tfrac12\), fout \(\tfrac12\). Zonder \((2,1)\): \(\hat c=\tfrac12\), fout \(\tfrac12\). Score \(1+\tfrac14+\tfrac14=\tfrac32\).</p>

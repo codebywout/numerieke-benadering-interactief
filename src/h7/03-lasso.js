@@ -79,47 +79,63 @@ $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr)
 <p>Bij \(\|c\|_1\le2\) is \(\tau=\tfrac12\) en \(c^*=(0.5,\ 1.5)\): geen nul meer. Alleen bij een voldoende klein budget (hier \(\le1\)) landt de oplossing in een hoek.</p>
 <p><b>Besluit.</b> De hoeken van de \(\ell_1\)-bal verklaren de ijle oplossingen; de ronde \(\ell_2\)-bal heeft geen hoeken.</p>`));
 
-    const d = ui.demo(root, 'Meetkunde', 'Schijf of diamant: waar raakt de ellips?',
-      tex`Links de beperking \(\|c\|_2\le t\) (ridge), rechts \(\|c\|_1\le t\) (LASSO). De rode ellips is de laagste niveaukromme van \(E(c)=(c-\hat c)^TG(c-\hat c)\) die de bal raakt; het rode punt is de oplossing. De correlatie \(\rho\) zit in \(G\) (enen op de diagonaal, \(\rho\) ernaast) en komt van niet-orthogonale kolommen van \(A\).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let c1 = 1, c2 = 2, rho = 0, t = 1;
-    const draw = () => {
-      const L2 = geoPanel([c1, c2], rho, t, 'l2'), L1 = geoPanel([c1, c2], rho, t, 'l1');
-      const fz = v => (Math.abs(v) < 1e-9 ? '0' : nl(v, 2)), zero = L1.sol.some(v => Math.abs(v) < 1e-9);
-      out.innerHTML = `<div class="split"><div>${L2.svg}<p class="caption">ridge: c* = (${fz(L2.sol[0])}, ${fz(L2.sol[1])})</p></div><div>${L1.svg}<p class="caption">LASSO: c* = (${fz(L1.sol[0])}, ${fz(L1.sol[1])})</p></div></div>`
-        + `<div class="readout"><span class="chip ${zero ? 'good' : ''}"><b>LASSO</b>${zero ? 'een coëfficiënt exact 0' : 'geen nul'}</span><span class="chip"><b>ridge</b>${L2.sol.some(v => Math.abs(v) < 1e-9) ? 'een coëfficiënt 0' : 'geen nul'}</span></div>`;
-    };
-    ui.slider(c, { label: 'ĉ₁', min: -2.5, max: 2.5, step: 0.1, value: 1, fmt: v => nl(v, 1) }, v => { c1 = v; draw(); });
-    ui.slider(c, { label: 'ĉ₂', min: -2.5, max: 2.5, step: 0.1, value: 2, fmt: v => nl(v, 1) }, v => { c2 = v; draw(); });
-    ui.slider(c, { label: 'budget t', min: 0.2, max: 3, step: 0.1, value: 1, fmt: v => nl(v, 1) }, v => { t = v; draw(); });
-    ui.slider(c, { label: 'correlatie ρ', min: -0.9, max: 0.9, step: 0.05, value: 0, fmt: v => nl(v, 2) }, v => { rho = v; draw(); });
-    draw();
-    ui.info(d, 'Het startpunt is het voorbeeld hierboven: ridge geeft (0.45, 0.89), LASSO de hoek (0, 1). Vergroot t tot boven 1: de LASSO-oplossing verlaat de hoek. Zet ĉ dicht bij een as (bijvoorbeeld ĉ = (0.3, 2)): dan blijft LASSO bij veel budgetten in de hoek. Met correlatie ρ ≠ 0 worden de cirkels schuine ellipsen, zoals bij niet-orthogonale kolommen; ook dan landt LASSO vaak in een hoek.');
-
-    const d2 = ui.demo(root, 'LASSO-pad', 'Ridge en LASSO op de veelterm van graad 9',
-      tex`De data van stap 1 (\(\sin(2\pi x)\), 11 punten), graad 9 in de Legendre-basis. Onderaan de coëfficiënten als functie van \(\lambda\) (het "pad"): bij LASSO vallen ze één voor één op exact nul, bij ridge krimpen ze allemaal geleidelijk.`);
-    const c2b = add(d2, '<div class="controls"></div>'), out2 = add(d2, '<div></div>');
-    let lg = -1, paths = null;
-    const D = sinData(0.1, 3), A = design(D.xs, 9, 'leg'), grid = linspace(1, -6, 57).map(v => +v.toFixed(3)), xx = linspace(0, 1, 301);
-    const compute = () => { let w = null; const las = grid.map(g => (w = lasso(A, D.fs, 10 ** g, w))); return { las, rid: grid.map(g => ridge(A, D.fs, 10 ** g)) }; };
-    const draw2 = () => {
-      paths = paths || compute();
-      const cL = lasso(A, D.fs, 10 ** lg, paths.las[grid.reduce((b, g, i) => (Math.abs(g - lg) < Math.abs(grid[b] - lg) ? i : b), 0)]), cR = ridge(A, D.fs, 10 ** lg);
-      const yL = evalC(cL, 'leg'), yR = evalC(cR, 'leg'), nz = cL.filter(v => Math.abs(v) > 1e-10).length;
-      const pathPlot = (P, ttl) => ui.plot({ x: [-6, 1], y: [-1.2, 1.2], xlabel: 'log₁₀ λ', ylabel: ttl, height: 175,
-        series: Array.from({ length: 10 }, (_, k) => ({ pts: grid.map((g, i) => [g, P[i][k]]), color: pal(k), width: 1.6 })).concat([{ pts: [[lg, -1.2], [lg, 1.2]], color: 'var(--muted)', dash: '2 4' }]) });
-      out2.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 200,
-        series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-          { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
-          { pts: xx.map(x => [x, yR(x)]), color: 'var(--accent)', width: 2, label: 'ridge' },
-          { pts: xx.map(x => [x, yL(x)]), color: 'var(--hot)', width: 2, label: 'LASSO' }] })
-        + `<div class="split"><div>${pathPlot(paths.las, 'cₖ (LASSO)')}</div><div>${pathPlot(paths.rid, 'cₖ (ridge)')}</div></div>`
-        + `<div class="readout"><span class="chip good"><b>LASSO: niet-nul</b>${nz} van 10</span><span class="chip"><b>test LASSO</b>${fmt(mse(yL, D.xt, D.ft), 2, 'exp')}</span><span class="chip"><b>test ridge</b>${fmt(mse(yR, D.xt, D.ft), 2, 'exp')}</span></div>`
-        + `<p class="caption">LASSO-coëfficiënten: ${cL.map((v, k) => `c${SUB(k)} = ${Math.abs(v) < 1e-10 ? '0' : nl(v, 3)}`).join(', ')}</p>`;
-    };
-    ui.slider(c2b, { label: 'log₁₀ λ', min: -6, max: 1, step: 0.125, value: -1, fmt: v => nl(v, 2) }, v => { lg = v; draw2(); });
-    draw2();
-    ui.info(d2, 'Rond log₁₀ λ = 0 blijven bij LASSO enkel c₁ en c₃ over: sin(2πx) is op [0,1] oneven rond x = ½, dus enkel de oneven Legendre-veeltermen P₁, P₃, P₅, … zijn echt nodig. LASSO vindt die structuur zelf; ridge houdt alle tien coëfficiënten. Bij heel grote λ verdwijnen bij LASSO ook die laatste termen.');
+    add(root, tex`<div class="prose"><h2>Demo, schijf of diamant</h2>
+<p><b>De vraag.</b> Neem de KK-oplossing \(\hat c=(1,2)\) uit het voorbeeld. Wat is het grootste budget \(t\) waarbij LASSO, met \(\|c\|_1\le t\), nog een coëfficiënt exact nul maakt?</p>
+<p><b>Wat je ziet.</b> Links de beperking \(\|c\|_2\le t\) van ridge, rechts \(\|c\|_1\le t\) van LASSO. De rode ellips is de laagste niveaukromme van \(E(c)=(c-\hat c)^TG(c-\hat c)\) die de bal raakt. Het rode punt is de oplossing. De correlatie \(\rho\) staat naast de diagonaal van \(G\) en komt van niet-orthogonale kolommen van \(A\).</p>
+<p><b>Probeer dit.</b> Verhoog \(t\) tot de LASSO-oplossing de hoek verlaat. Zet daarna \(\rho\) op \(0.5\) of \(-0.5\) en zoek opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const ch = [1, 2], r1 = v => Math.round(v * 10) / 10;
+      let rho = 0, t = 0.6;
+      const hasZero = (tt, rr) => geoPanel(ch, rr, tt, 'l1').sol.some(v => Math.abs(v) < 1e-9);
+      const tMax = rr => { let best = null; for (let s = 2; s <= 30; s++) if (hasZero(s / 10, rr)) best = s / 10; return best; };
+      const draw = () => {
+        const L2 = geoPanel(ch, rho, t, 'l2'), L1 = geoPanel(ch, rho, t, 'l1');
+        const fz = v => (Math.abs(v) < 1e-9 ? '0' : nl(v, 2)), zero = L1.sol.some(v => Math.abs(v) < 1e-9);
+        const ok = zero && !hasZero(r1(t + 0.1), rho);
+        out.innerHTML = `<div class="split"><div>${L2.svg}<p class="caption">ridge, c* = (${fz(L2.sol[0])}, ${fz(L2.sol[1])})</p></div><div>${L1.svg}<p class="caption">LASSO, c* = (${fz(L1.sol[0])}, ${fz(L1.sol[1])})</p></div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij t = ${nl(t, 1)} ligt de LASSO-oplossing nog in de hoek (${fz(L1.sol[0])}, ${fz(L1.sol[1])}). Bij t = ${nl(r1(t + 0.1), 1)} verlaat ze de hoek.`
+            : zero
+              ? `Bij t = ${nl(t, 1)} ligt de LASSO-oplossing in een hoek, dus een coëfficiënt is exact 0. Ridge heeft geen nul.`
+              : `Bij t = ${nl(t, 1)} heeft de LASSO-oplossing geen nul meer.${L1.sol[0] === ch[0] && L1.sol[1] === ch[1] ? ' Het budget is zo groot dat ĉ zelf binnen de bal ligt.' : ''}`, ok);
+      };
+      const slT = ui.slider(c, { label: 'budget t', min: 0.2, max: 3, step: 0.1, value: 0.6, fmt: v => nl(v, 1) }, v => { t = v; draw(); });
+      ui.slider(c, { label: 'correlatie ρ', min: -0.9, max: 0.9, step: 0.05, value: 0, fmt: v => nl(v, 2) }, v => { rho = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(slT, tMax(rho)));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met \(\rho=0\) is het grootste budget \(t=1\), zoals in het voorbeeld. Daar raakt de cirkel de diamant in de hoek \((0,1)\). Voor een groter budget verlaat de oplossing de hoek. Ridge geeft voor geen enkel budget een nul, want de schijf heeft geen hoeken. Met correlatie worden de cirkels schuine ellipsen, en het grootste budget verschuift. Ook dan landt LASSO bij een klein budget in een hoek. Dat is de reden waarom LASSO ijle oplossingen geeft.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, het LASSO-pad</h2>
+<p><b>De vraag.</b> Neem weer \(\sin(2\pi x)\) in 11 punten, nu met een veelterm van graad 9 in de Legendre-basis. Voor welke \(\lambda\) houdt LASSO maar twee van de tien coëfficiënten over? Welke twee zijn dat?</p>
+<p><b>Wat je ziet.</b> Boven de data met de ridge-benadering (blauw) en de LASSO-benadering (rood). Onder de coëfficiënten als functie van \(\lambda\), het pad, links voor LASSO en rechts voor ridge. De stippellijn is de gekozen \(\lambda\).</p>
+<p><b>Probeer dit.</b> Verhoog \(\lambda\) en volg hoe de LASSO-coëfficiënten één voor één op nul vallen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let lg = -3, paths = null;
+      const D = sinData(0.1, 3), A = design(D.xs, 9, 'leg'), grid = linspace(1, -6, 57).map(v => +v.toFixed(3)), xx = linspace(0, 1, 301);
+      const compute = () => { let w = null; const las = grid.map(g => (w = lasso(A, D.fs, 10 ** g, w))); return { las, rid: grid.map(g => ridge(A, D.fs, 10 ** g)) }; };
+      const draw = () => {
+        paths = paths || compute();
+        const cL = lasso(A, D.fs, 10 ** lg, paths.las[grid.reduce((b, g, i) => (Math.abs(g - lg) < Math.abs(grid[b] - lg) ? i : b), 0)]), cR = ridge(A, D.fs, 10 ** lg);
+        const yL = evalC(cL, 'leg'), yR = evalC(cR, 'leg'), keep = cL.map((v, k) => (Math.abs(v) > 1e-10 ? k : -1)).filter(k => k >= 0), ok = keep.length === 2;
+        const pathPlot = (P, ttl) => ui.plot({ x: [-6, 1], y: [-1.2, 1.2], xlabel: 'log₁₀ λ', ylabel: ttl, height: 175, aria: `pad van de coëfficiënten, ${ttl}`,
+          series: Array.from({ length: 10 }, (_, k) => ({ pts: grid.map((g, i) => [g, P[i][k]]), color: pal(k), width: 1.6 })).concat([{ pts: [[lg, -1.2], [lg, 1.2]], color: 'var(--muted)', dash: '2 4' }]) });
+        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 200, aria: 'data met ridge en LASSO',
+          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
+            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
+            { pts: xx.map(x => [x, yR(x)]), color: 'var(--accent)', width: 2, label: 'ridge' },
+            { pts: xx.map(x => [x, yL(x)]), color: 'var(--hot)', width: 2, label: 'LASSO' }] })
+          + `<div class="split"><div>${pathPlot(paths.las, 'cₖ (LASSO)')}</div><div>${pathPlot(paths.rid, 'cₖ (ridge)')}</div></div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} blijven enkel ${keep.map(k => 'c' + SUB(k)).join(' en ')} over. Ridge houdt alle tien coëfficiënten.`
+            : `Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} zijn ${keep.length} LASSO-coëfficiënten niet nul${keep.length && keep.length <= 5 ? ', namelijk ' + keep.map(k => 'c' + SUB(k)).join(', ') : ''}. Ridge heeft er 10.`, ok);
+      };
+      const sl = ui.slider(c, { label: 'log₁₀ λ', min: -6, max: 1, step: 0.125, value: -3, fmt: v => nl(v, 2) }, v => { lg = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 0));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(\log_{10}\lambda\) tussen ongeveer \(-0.4\) en \(0.5\) blijven enkel \(c_1\) en \(c_3\) over. Dat is geen toeval. Op \([0,1]\) is \(\sin(2\pi x)\) oneven rond \(x=\tfrac12\), en daarom zijn enkel de oneven Legendre-veeltermen \(P_1,P_3,P_5,\dots\) echt nodig. LASSO vindt die structuur zelf. Ridge krimpt alle coëfficiënten geleidelijk, maar maakt er geen enkele exact nul. Bij nog grotere \(\lambda\) verdwijnen bij LASSO ook de laatste termen.</p></div>`);
     ui.quiz(root, { q: 'Een KK-coëfficiënt in een orthonormale basis is ĉₖ = 0.3. Bij welke λ wordt hij nul met LASSO (7.16)?',
       opts: ['λ ≥ 0.3', 'λ ≥ 0.6', 'Nooit, hij krimpt enkel', 'λ ≥ 0.15'], correct: 1,
       why: 'Soft-thresholding met τ = λ/2: de coëfficiënt is nul zodra |ĉₖ| ≤ λ/2, dus λ ≥ 0.6. "Nooit" is het antwoord voor ridge.' });

@@ -57,31 +57,45 @@ $$A^TWAc=A^TWf\qquad\text{met }W=D^2. \tag{6.10}$$
 <p>\(Ac=\bigl(\tfrac43,\tfrac73,\tfrac{10}3\bigr)^T\), \(r=f-Ac=\bigl(-\tfrac13,\tfrac23,-\tfrac13\bigr)^T\), en \(A^Tr=(0,0)^T\) ✓; \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\).</p>
 <p><b>Besluit.</b> Het residu staat loodrecht op de kolommen van \(A\): de meetkundige kern van kleinste kwadraten. (De cursus geeft \(\tfrac{10}9\) voor \(\|r\|^2\); dat moet \(\tfrac69=\tfrac23\) zijn.)</p>`));
 
-    const d = ui.demo(root, 'Drie basissen', 'Hoe goed geconditioneerd is het normaalstelsel?',
-      tex`\(N\) equidistante punten op het gekozen interval. We vergelijken \(\kappa_2(G)\) voor de monomen \(x^k\), de Legendre-veeltermen (na herschalen naar \([-1,1]\)) en de discreet orthogonale veeltermen van Forsythe (diagonaal, dus \(\kappa\) = verhouding van de normen; na normeren 1).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let iv = 'sym', N = 30, nSel = 6;
-    const IV = { sym: ['[−1, 1]', -1, 1], nul1: ['[0, 1]', 0, 1], tien: ['[0, 10]', 0, 10] };
-    const leg = (k, x) => { let p0 = 1, p1 = x; if (k === 0) return 1; for (let j = 2; j <= k; j++) { const p2 = ((2 * j - 1) * x * p1 - (j - 1) * p0) / j; p0 = p1; p1 = p2; } return p1; };
-    const draw = () => {
-      const [, a, b] = IV[iv], xs = linspace(a, b, N), w = xs.map(() => 1), mono = [], lg = [], fo = [];
-      for (let n = 1; n <= Math.min(16, N - 2); n++) {
-        const G1 = [], G2 = [];
-        for (let k = 0; k <= n; k++) { G1.push([]); G2.push([]); for (let l = 0; l <= n; l++) { let s1 = 0, s2 = 0; for (const x of xs) { s1 += Math.pow(x, k + l); const t = (2 * x - a - b) / (b - a); s2 += leg(k, t) * leg(l, t); } G1[k].push(s1); G2[k].push(s2); } }
-        mono.push([n, Math.min(cond2(G1), 1e18)]); lg.push([n, cond2(G2)]);
-        const F = forsythe(xs, w, n); fo.push([n, Math.max(...F.nrm) / Math.min(...F.nrm)]);
-      }
-      const r = q => q.find(p => p[0] === nSel)?.[1];
-      out.innerHTML = ui.plot({ x: [1, Math.min(16, N - 2)], y: [1, 1e18], ylog: true, xlabel: 'graad n', ylabel: 'κ₂(G)', height: 240,
-        series: [{ pts: mono, color: 'var(--hot)', marker: true, r: 2.5, label: 'monomen' }, { pts: lg, color: 'var(--warm)', marker: true, r: 2.5, label: 'Legendre' }, { pts: fo, color: 'var(--accent)', marker: true, r: 2.5, label: 'Forsythe (monisch)' },
-          { pts: [[nSel, 1], [nSel, 1e18]], color: 'var(--muted)', dash: '2 4' }] })
-        + `<div class="readout"><span class="chip warn"><b>monomen</b>${r(mono) >= 1e17 ? '> 10¹⁷' : fmt(r(mono), 1, 'exp')}</span><span class="chip"><b>Legendre</b>${fmt(r(lg), 2)}</span><span class="chip good"><b>Forsythe genormeerd</b>1</span></div>`;
-    };
-    ui.select(c, 'interval', Object.keys(IV).map(k => ({ v: k, t: IV[k][0] })), v => { iv = v; draw(); }, 'sym');
-    ui.slider(c, { label: 'N punten', min: 6, max: 60, step: 1, value: 30 }, v => { N = v; nSel = Math.min(nSel, N - 2); draw(); });
-    ui.slider(c, { label: 'n', min: 1, max: 16, step: 1, value: 6 }, v => { nSel = v; draw(); });
-    draw();
-    ui.info(d, 'Op [0, 10] zijn de monomen rampzalig: de kolommen 1, x, …, x¹⁰ verschillen in grootte met factoren 10¹⁰. Herschalen naar [−1, 1] helpt al veel, Legendre nog meer (bijna diagonaal). De discreet orthogonale veeltermen maken G exact diagonaal: normeer je ze, dan is κ = 1. De monische versie (blauw) heeft normen die sterk dalen, maar dat is enkel een schaal: elke coëfficiënt is toch één deling.');
+    add(root, tex`<div class="prose"><h2>Demo, monomen of orthogonale veeltermen in de punten</h2>
+<p><b>De vraag.</b> Je fit een veelterm door \(N=30\) equidistante punten. Met de monomen \(1,x,\dots,x^n\) los je het normaalstelsel \(Gc=b\) op. Op welk interval, en tot welke graad, blijft \(\kappa_2(G)\) onder \(10^4\), zodat je hoogstens vier cijfers verliest?</p>
+<p><b>Wat je ziet.</b> De grafiek toont \(\kappa_2(G)\) per graad voor drie basissen. Rood zijn de monomen. Oranje zijn de Legendre-veeltermen na herschalen naar \([-1,1]\). Blauw zijn de discreet orthogonale veeltermen van Forsythe, genormeerd. Hun \(G\) is de eenheidsmatrix, dus \(\kappa_2(G)=1\). De stippellijn is de grens \(10^4\).</p>
+<p><b>Probeer dit.</b> Kies een interval en schuif de graad zo hoog mogelijk terwijl de monomen onder de grens blijven. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let iv = 'tien', nSel = 3;
+      const N = 30, IV = { sym: ['[−1, 1]', -1, 1], nul1: ['[0, 1]', 0, 1], tien: ['[0, 10]', 0, 10] };
+      const leg = (k, x) => { let p0 = 1, p1 = x; if (k === 0) return 1; for (let j = 2; j <= k; j++) { const p2 = ((2 * j - 1) * x * p1 - (j - 1) * p0) / j; p0 = p1; p1 = p2; } return p1; };
+      const cache = {};
+      const curves = key => {
+        if (cache[key]) return cache[key];
+        const [, a, b] = IV[key], xs = linspace(a, b, N), mono = [], lg = [];
+        for (let n = 1; n <= 10; n++) {
+          const G1 = [], G2 = [];
+          for (let k = 0; k <= n; k++) { G1.push([]); G2.push([]); for (let l = 0; l <= n; l++) { let s1 = 0, s2 = 0; for (const x of xs) { s1 += Math.pow(x, k + l); const t = (2 * x - a - b) / (b - a); s2 += leg(k, t) * leg(l, t); } G1[k].push(s1); G2[k].push(s2); } }
+          mono.push([n, Math.min(cond2(G1), 1e15)]); lg.push([n, cond2(G2)]);
+        }
+        return (cache[key] = { mono, lg });
+      };
+      const kTxt = v => (v >= 1e13 ? 'meer dan 10¹³' : fmt(v, 2, 'exp'));
+      const draw = () => {
+        const { mono, lg } = curves(iv), km = mono[nSel - 1][1], kNext = nSel < 10 ? mono[nSel][1] : Infinity;
+        const ok = iv === 'sym' && km < 1e4 && kNext >= 1e4;
+        out.innerHTML = ui.plot({ x: [1, 10], y: [1, 1e15], ylog: true, xlabel: 'graad n', ylabel: 'κ₂(G)', height: 240, aria: 'conditiegetal per graad',
+          series: [{ pts: mono, color: 'var(--hot)', marker: true, r: 2.5, label: 'monomen' }, { pts: lg, color: 'var(--warm)', marker: true, r: 2.5, label: 'Legendre' },
+            { pts: [[1, 1], [10, 1]], color: 'var(--accent)', width: 2.5, label: 'Forsythe, genormeerd' },
+            { pts: [[1, 1e4], [10, 1e4]], color: 'var(--muted)', dash: '4 3', label: 'grens 10⁴' },
+            { pts: [[nSel, 1], [nSel, 1e15]], color: 'var(--muted)', dash: '2 4' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Op [−1, 1] is κ₂(G) = ${kTxt(km)} bij graad ${nSel}. Bij graad ${nSel + 1} is het al ${kTxt(kNext)}.`
+            : `Op ${IV[iv][0]} is κ₂(G) = ${kTxt(km)} voor de monomen bij graad ${nSel}, tegen ${fmt(lg[nSel - 1][1], 2)} voor Legendre.${km < 1e4 ? ' Dat is onder de grens. Kan het nog hoger?' : ''}`, ok);
+      };
+      const sel = ui.select(c, 'interval', Object.keys(IV).map(k => ({ v: k, t: IV[k][0] })), v => { iv = v; draw(); }, 'tien');
+      const sl = ui.slider(c, { label: 'graad n', min: 1, max: 10, step: 1, value: 3 }, v => { nSel = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(sel, 'sym'); DEMO.setSlider(sl, 6); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Op \([-1,1]\) gaat het tot graad 6, met \(\kappa_2(G)\approx8.6\cdot10^3\). Op \([0,1]\) lukt het maar tot graad 2, en op \([0,10]\) zelfs maar tot graad 1. Op \([0,10]\) verschillen de kolommen \(1,x,\dots,x^n\) in grootte met factoren \(10^n\). Herschalen naar \([-1,1]\) helpt dus al veel. De Legendre-veeltermen zijn in de punten bijna orthogonaal, en hun \(\kappa_2(G)\) groeit maar traag. De discreet orthogonale veeltermen maken \(G\) exact diagonaal. Daarom gebruikt de volgende les de methode van Forsythe.</p></div>`);
     ui.quiz(root, { q: 'Je fit een veelterm van graad 3 door 10 meetpunten. Hoe groot is het normaalstelsel?',
       opts: ['3 × 3', '4 × 4', '10 × 10'], correct: 1, why: 'Er zijn n + 1 = 4 onbekende coëfficiënten. N = 10 bepaalt enkel hoeveel termen elke som heeft.' });
   },

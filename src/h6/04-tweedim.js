@@ -37,37 +37,44 @@ $$a_{k,l}=\frac{\sum_jw_j^{(2)}\,b_{k,j}\,q_l(y_j)}{\|q_l\|^2},\qquad b_{k,j}=\f
 <h4>4. Resultaat</h4>
 <p>\(z=\tfrac52+2(x-\tfrac12)+(y-\tfrac12)\) \(=1+2x+y\), en \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde \(a_{k,l}\).</p>`));
 
-    const d = ui.demo(root, 'Figuur 6.5, interactief', 'Een oppervlak benaderen met herhaalde 1D-fits',
-      tex`\(41\times41\) roosterpunten op \([-1,1]^2\) met ruis. Herhaalde Forsythe met graad \(m\) in \(x\) en \(y\). Van links naar rechts: de data, de benadering en het residu (rood positief, blauw negatief).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const M = 41, xs = linspace(-1, 1, M), F0 = (x, y) => Math.exp(-2 * (x * x + y * y)) * Math.cos(3 * x) + 0.3 * y + 0.2 * x * y;
-    const r = rng(5), Fd = xs.map(x => xs.map(y => F0(x, y) + 0.05 * gauss(r)));
-    let deg = 6;
-    const heat = (Z, mx, title) => {
-      const S = 3;
-      let s = `<div><p class="caption">${title}</p><svg class="plot" viewBox="0 0 ${M * S} ${M * S}" style="max-width:150px" role="img" aria-label="${title}">`;
-      for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
-        const v = Math.max(-1, Math.min(1, Z[i][j] / mx)), h = v >= 0 ? 8 : 215, l = 96 - 50 * Math.abs(v);
-        s += `<rect x="${i * S}" y="${(M - 1 - j) * S}" width="${S + 0.3}" height="${S + 0.3}" style="fill:hsl(${h},70%,${l}%)"/>`;
-      }
-      return s + '</svg></div>';
-    };
-    const draw = () => {
-      const w = xs.map(() => 1), Fx = forsythe(xs, w, deg);
-      const bkj = [];
-      for (let k = 0; k <= deg; k++) { bkj.push([]); for (let j = 0; j < M; j++) { let s = 0; for (let i = 0; i < M; i++) s += Fd[i][j] * Fx.P[k][i]; bkj[k].push(s / Fx.nrm[k]); } }
-      const akl = bkj.map(row => { const a = []; for (let l = 0; l <= deg; l++) { let s = 0; for (let j = 0; j < M; j++) s += row[j] * Fx.P[l][j]; a.push(s / Fx.nrm[l]); } return a; });
-      const Z = xs.map((_, i) => xs.map((_, j) => { let s = 0; for (let k = 0; k <= deg; k++) for (let l = 0; l <= deg; l++) s += akl[k][l] * Fx.P[k][i] * Fx.P[l][j]; return s; }));
-      const R = Fd.map((row, i) => row.map((v, j) => v - Z[i][j]));
-      const mx = Math.max(...Fd.flat().map(Math.abs)), rmx = Math.max(...R.flat().map(Math.abs));
-      const rms = Math.sqrt(R.flat().reduce((s, v) => s + v * v, 0) / (M * M)), trueErr = Math.max(...Z.map((row, i) => Math.max(...row.map((v, j) => Math.abs(v - F0(xs[i], xs[j]))))));
-      out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${heat(Fd, mx, 'data f')}${heat(Z, mx, `benadering, graad ${deg}`)}${heat(R, rmx, `residu (schaal ±${nl(rmx, 2)})`)}</div>`
-        + `<div class="readout"><span class="chip"><b>coëfficiënten</b>${(deg + 1) ** 2}</span><span class="chip"><b>1D-fits</b>${M} + ${deg + 1}</span><span class="chip"><b>rms residu</b>${nl(rms, 3)}</span><span class="chip good"><b>max fout t.o.v. functie</b>${nl(trueErr, 3)}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad m = n', min: 0, max: 14, step: 1, value: 6 }, v => { deg = v; draw(); });
-    draw();
-    ui.info(d, 'Bij lage graad zit de structuur van het oppervlak nog in het residu; vanaf graad 8 à 10 is het residu enkel nog ruis (rms ≈ 0.05, het ruisniveau). De cursus gebruikt in Figuur 6.5 graad 7 met 8 × 8 coëfficiënten voor 41 × 41 punten: 1681 getallen samengevat in 64.');
-
+    add(root, tex`<div class="prose"><h2>Demo, een oppervlak benaderen met herhaalde 1D-fits</h2>
+<p><b>De vraag.</b> Je hebt \(41\times41\) roosterpunten op \([-1,1]^2\) met ruis \(\sigma=0.05\). Je benadert ze met herhaalde Forsythe, graad \(m\) in \(x\) en in \(y\). Vanaf welke graad zit er geen structuur meer in het residu, zodat het enkel nog ruis is?</p>
+<p><b>Wat je ziet.</b> Van links naar rechts de data, de benadering en het residu. Rood is positief en blauw negatief. Het residu heeft zijn eigen kleurschaal.</p>
+<p><b>Probeer dit.</b> Verhoog de graad tot het residu eruitziet als losse ruis zonder vlekken, en de rms van het residu bij \(\sigma=0.05\) komt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const M = 41, xs = linspace(-1, 1, M), F0 = (x, y) => Math.exp(-2 * (x * x + y * y)) * Math.cos(3 * x) + 0.3 * y + 0.2 * x * y;
+      const r = rng(5), Fd = xs.map(x => xs.map(y => F0(x, y) + 0.05 * gauss(r)));
+      const heat = (Z, mx, title) => {
+        const S = 3;
+        let s = `<div><p class="caption">${title}</p><svg class="plot" viewBox="0 0 ${M * S} ${M * S}" style="max-width:150px" role="img" aria-label="${title}">`;
+        for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+          const v = Math.max(-1, Math.min(1, Z[i][j] / mx)), h = v >= 0 ? 8 : 215, l = 96 - 50 * Math.abs(v);
+          s += `<rect x="${i * S}" y="${(M - 1 - j) * S}" width="${S + 0.3}" height="${S + 0.3}" style="fill:hsl(${h},70%,${l}%)"/>`;
+        }
+        return s + '</svg></div>';
+      };
+      const fitDeg = deg => {
+        const Fx = forsythe(xs, xs.map(() => 1), deg), bkj = [];
+        for (let k = 0; k <= deg; k++) { bkj.push([]); for (let j = 0; j < M; j++) { let s = 0; for (let i = 0; i < M; i++) s += Fd[i][j] * Fx.P[k][i]; bkj[k].push(s / Fx.nrm[k]); } }
+        const akl = bkj.map(row => { const a = []; for (let l = 0; l <= deg; l++) { let s = 0; for (let j = 0; j < M; j++) s += row[j] * Fx.P[l][j]; a.push(s / Fx.nrm[l]); } return a; });
+        const Z = xs.map((_, i) => xs.map((_, j) => { let s = 0; for (let k = 0; k <= deg; k++) for (let l = 0; l <= deg; l++) s += akl[k][l] * Fx.P[k][i] * Fx.P[l][j]; return s; }));
+        const R = Fd.map((row, i) => row.map((v, j) => v - Z[i][j]));
+        return { Z, R, rms: Math.sqrt(R.flat().reduce((s, v) => s + v * v, 0) / (M * M)) };
+      };
+      const draw = deg => {
+        const { Z, R, rms } = fitDeg(deg), ok = deg === 6;
+        const mx = Math.max(...Fd.flat().map(Math.abs)), rmx = Math.max(...R.flat().map(Math.abs));
+        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${heat(Fd, mx, 'data f')}${heat(Z, mx, `benadering, graad ${deg}`)}${heat(R, rmx, `residu (schaal ±${nl(rmx, 2)})`)}</div>`
+          + DEMO.note(ok
+            ? `Gevonden. Bij graad 6 is de rms van het residu ${nl(rms, 3)}, het ruisniveau. Met ${(deg + 1) ** 2} coëfficiënten vat je ${M * M} getallen samen.`
+            : `Bij graad ${deg} is de rms van het residu ${nl(rms, 3)}, met ${(deg + 1) ** 2} coëfficiënten.${deg > 6 ? ' Het residu is al ruis. Een hogere graad volgt enkel nog de ruis.' : ' Er zit nog structuur in het residu.'}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'graad m = n', min: 0, max: 14, step: 1, value: 2 }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 6));
+      draw(2);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 6 is de rms van het residu ongeveer \(0.05\), het ruisniveau. Bij lagere graad zie je de vorm van het oppervlak nog in het residu. De cursus gebruikt in Figuur 6.5 graad 7, met \(8\times8=64\) coëfficiënten voor \(41\times41=1681\) punten. Het rekenwerk blijft klein. Je doet 41 fits langs \(x\) en dan \(m+1\) fits langs \(y\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Tensorproduct-splines</h2>
 <p>Ook splines breiden zo uit. We beperken ons tot bivariate splines op een rechthoekig rooster van knooppunten (voor driehoeksroosters, zie [Die95]).</p></div>`);
     add(root, B('definitie', ' 6.3.1: tensorproduct-spline', tex`<p>Op \(R=[a,b]\times[c,d]\) met strikt stijgende rijen \(a=\lambda_0\lt\dots\lt\lambda_g=b\) en \(c=\mu_0\lt\dots\lt\mu_h=d\) is \(s(x,y)\) een tensorproduct-spline van graad \(k\) in \(x\) en \(l\) in \(y\) als</p>

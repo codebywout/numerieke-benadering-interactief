@@ -69,35 +69,43 @@ $$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2 \tag{7.15}$$
 <p>\(c_2=4-2c_1\) invullen: \(c_1+24-12c_1=2\), dus \(c_1=2\), \(c_2=0\).</p>
 <p><b>Besluit.</b> Enkel \(c_2\) wordt gestraft, en die was al 0: de oplossing blijft \((2,0)^T\). Vergelijk met ridge \(\lambda=1\), dat ook \(c_1\) kromp en \(c_2\) weg van 0 duwde.</p>`));
 
-    const d = ui.demo(root, 'Ridge regression', 'λ kiezen met de testfout',
-      tex`Dezelfde data als in de vorige stap (\(\sin(2\pi x)\), 11 punten, \(\sigma=0.1\)), nu met een vaste, hoge graad en ridge-regularisatie. Schuif \(\lambda\) en volg de trainings- en testfout. Wissel ook van basis: met regularisatie geeft dat een andere benadering.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let n = 10, lg = -1, basis = 'leg';
-    const D = sinData(0.1, 3), xx = linspace(0, 1, 301), grid = linspace(-12, 2, 57);
-    const draw = () => {
-      const A = design(D.xs, n, basis), fitL = l => evalC(ridge(A, D.fs, l), basis);
-      const curve = grid.map(g => { const y = fitL(10 ** g); return [g, mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]; });
-      const cc = ridge(A, D.fs, 10 ** lg), y = evalC(cc, basis), y0 = fitL(0);
-      const et = mse(y, D.xs, D.fs), ev = mse(y, D.xt, D.ft), best = curve.reduce((b, e) => (e[2] < b[2] ? e : b));
-      const cl = v => Math.min(Math.max(v, 1e-5), 3);
-      out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 210,
-        series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-          { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
-          { pts: xx.map(x => [x, Math.max(-1.6, Math.min(1.6, y0(x)))]), color: 'var(--muted)', width: 1.2, label: 'λ = 0' },
-          { pts: xx.map(x => [x, Math.max(-1.6, Math.min(1.6, y(x)))]), color: 'var(--accent)', width: 2.5, label: 'ridge' }] })
-        + `<div class="split">` + ui.plot({ x: [-12, 2], y: [1e-5, 3], ylog: true, xlabel: 'log₁₀ λ', ylabel: 'gem. kwadr. fout', height: 180,
-          series: [{ pts: curve.map(e => [e[0], cl(e[1])]), color: 'var(--accent)', label: 'training' }, { pts: curve.map(e => [e[0], cl(e[2])]), color: 'var(--hot)', label: 'test' },
-            { pts: [[lg, 1e-5], [lg, 3]], color: 'var(--muted)', dash: '2 4' }] })
-        + ui.plot({ x: [0, n], y: [1e-4, 1e7], ylog: true, xlabel: 'k', ylabel: '|cₖ|', height: 180,
-          series: [{ pts: ridge(A, D.fs, 0).map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--muted)', marker: true, r: 2.5, dash: '2 3', label: 'λ = 0' },
-            { pts: cc.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--accent)', marker: true, r: 3, label: 'ridge' }] }) + `</div>`
-        + `<div class="readout"><span class="chip"><b>training</b>${fmt(et, 2, 'exp')}</span><span class="chip ${ev < 1.5 * best[2] ? 'good' : 'warn'}"><b>test</b>${fmt(ev, 2, 'exp')}</span><span class="chip"><b>‖c‖₂</b>${fmt(Math.hypot(...cc), 3)}</span><span class="chip"><b>beste log₁₀ λ</b>${nl(best[0], 2)}</span></div>`;
-    };
-    ui.slider(c, { label: 'log₁₀ λ', min: -12, max: 2, step: 0.25, value: -1, fmt: v => nl(v, 2) }, v => { lg = v; draw(); });
-    ui.slider(c, { label: 'graad n', min: 3, max: 10, step: 1, value: 10 }, v => { n = v; draw(); });
-    ui.select(c, 'basis', [{ v: 'leg', t: 'Legendre Pₖ(2x − 1)' }, { v: 'mono', t: 'monomen xᵏ' }], v => { basis = v; draw(); }, 'leg');
-    draw();
-    ui.info(d, 'Links (of boven) de fouten als functie van λ: rechts gaat de testfout omhoog omdat alles naar nul krimpt (underfitting), helemaal links heb je de gewone KK-benadering van graad n. Rechts (of onder) de grootte van de coëfficiënten. Zet de basis op monomen: zonder regularisatie zijn de coëfficiënten dan enorm (bij graad 9 tot ongeveer 10⁵), en dezelfde λ krimpt ze heel anders. Met graad 10 (interpolatie) is regularisatie het enige wat overfitting tegenhoudt.');
+    add(root, tex`<div class="prose"><h2>Demo, λ kiezen met de testfout</h2>
+<p><b>De vraag.</b> Neem dezelfde data, \(\sin(2\pi x)\) in 11 punten met \(\sigma=0.1\), en een veelterm van graad 10. Zonder regularisatie interpoleer je de ruis. Welke \(\lambda\) geeft met ridge de kleinste testfout?</p>
+<p><b>Wat je ziet.</b> Boven de trainingspunten, de benadering zonder regularisatie (grijs) en de ridge-benadering (blauw). Links onder de trainings- en testfout als functie van \(\log_{10}\lambda\). Rechts onder de grootte van de coëfficiënten, zonder regularisatie (grijs) en met ridge (blauw).</p>
+<p><b>Probeer dit.</b> Schuif \(\lambda\) naar het minimum van de rode curve. Kies daarna de monomen als basis en zoek opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const n = 10, D = sinData(0.1, 3), xx = linspace(0, 1, 301), grid = linspace(-12, 2, 57), cache = {};
+      let lg = -6, basis = 'leg';
+      const curveOf = b => {
+        if (cache[b]) return cache[b];
+        const A = design(D.xs, n, b), curve = grid.map(g => { const y = evalC(ridge(A, D.fs, 10 ** g), b); return [g, mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]; });
+        return (cache[b] = { A, curve, best: curve.reduce((p, q) => (q[2] < p[2] ? q : p)), c0: ridge(A, D.fs, 0) });
+      };
+      const draw = () => {
+        const { A, curve, best, c0 } = curveOf(basis), cc = ridge(A, D.fs, 10 ** lg), y = evalC(cc, basis), y0 = evalC(c0, basis);
+        const ev = mse(y, D.xt, D.ft), ok = ev <= 1.1 * best[2], cl = v => Math.min(Math.max(v, 1e-5), 3), cp = v => Math.max(-1.6, Math.min(1.6, v));
+        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 200, aria: 'data en ridge-benadering',
+          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
+            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
+            { pts: xx.map(x => [x, cp(y0(x))]), color: 'var(--muted)', width: 1.2, label: 'λ = 0' },
+            { pts: xx.map(x => [x, cp(y(x))]), color: 'var(--accent)', width: 2.5, label: 'ridge' }] })
+          + `<div class="split">` + ui.plot({ x: [-12, 2], y: [1e-5, 3], ylog: true, xlabel: 'log₁₀ λ', ylabel: 'gem. kwadr. fout', height: 180, aria: 'fouten als functie van lambda',
+            series: [{ pts: curve.map(e => [e[0], cl(e[1])]), color: 'var(--accent)', label: 'training' }, { pts: curve.map(e => [e[0], cl(e[2])]), color: 'var(--hot)', label: 'test' },
+              { pts: [[lg, 1e-5], [lg, 3]], color: 'var(--muted)', dash: '2 4' }] })
+          + ui.plot({ x: [0, n], y: [1e-4, 1e7], ylog: true, xlabel: 'k', ylabel: '|cₖ|', height: 180, aria: 'grootte van de coëfficiënten',
+            series: [{ pts: c0.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--muted)', marker: true, r: 2.5, dash: '2 3', label: 'λ = 0' },
+              { pts: cc.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--accent)', marker: true, r: 3, label: 'ridge' }] }) + `</div>`
+          + DEMO.note(ok
+            ? `Gevonden. In de ${basis === 'leg' ? 'Legendre-basis' : 'monomiale basis'} geeft log₁₀ λ = ${nl(lg, 2).replace('-', '−')} de testfout ${fmt(ev, 2, 'exp')}, tegen ${fmt(curve[0][2], 2, 'exp')} zonder regularisatie.`
+            : `Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} is de testfout ${fmt(ev, 2, 'exp')} en ‖c‖₂ = ${fmt(Math.hypot(...cc), 3)}.${lg > 0 ? ' Alles krimpt naar nul, dat is underfitting.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'log₁₀ λ', min: -12, max: 2, step: 0.25, value: -6, fmt: v => nl(v, 2) }, v => { lg = v; draw(); });
+      ui.select(c, 'basis', [{ v: 'leg', t: 'Legendre' }, { v: 'mono', t: 'monomen' }], v => { basis = v; draw(); }, 'leg');
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, curveOf(basis).best[0]));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> In de Legendre-basis ligt het minimum rond \(\lambda=10^{-0.75}\approx0.18\). De testfout zakt dan van ongeveer \(0.9\) naar \(0.02\). Links gaat de testfout omhoog door overfitting, rechts door underfitting, want dan krimpt alles naar nul. In de monomiale basis ligt de testfout laag voor \(\lambda\) tussen ongeveer \(10^{-10}\) en \(10^{-4}\), heel andere waarden. Zonder regularisatie zijn de monomiale coëfficiënten enorm, en dezelfde straf \(\|c\|^2\) werkt er dus anders. Met regularisatie hangt het resultaat af van de basis.</p></div>`);
     ui.quiz(root, { q: 'Wat gebeurt er met het conditiegetal van het stelsel (7.14) als λ groter wordt?',
       opts: ['Het stijgt', 'Het daalt', 'Het blijft gelijk'], correct: 1,
       why: 'De eigenwaarden van AᵀWA + λI zijn μᵢ + λ. Het quotiënt (μ_max + λ)/(μ_min + λ) daalt naar 1 als λ groeit. Regularisatie maakt het stelsel dus ook numeriek beter.' });

@@ -51,42 +51,52 @@ $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,\dots,
 <li>Meestal zijn er veel minder knooppunten dan meetpunten: dat is ook <b>gegevensreductie</b>.</li>
 <li>Knooppunten mee optimaliseren maakt (6.21) een <b>niet-lineair</b> probleem met veel lokale minima en zadelpunten, en met de beperking \(t_0\le t_1\le\dots\le t_n\). Dat vraagt veel rekentijd en goede startwaarden.</li></ul>`));
 
-    const d = ui.demo(root, 'Figuur 6.1, interactief', 'Knooppunten tellen en plaatsen',
-      tex`Dertig meetpunten met ruis van een functie met een steile overgang. We fitten een kubische spline (geklemde rij: viervoudige randknooppunten) met \(m\) inwendige knooppunten, equidistant of verdicht rond de overgang. Daaronder het patroon van niet-nul elementen van \(A\) (getransponeerd).`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    const fn = x => Math.tanh(10 * (x - 0.35)) + 0.6 * x, N = 30;
-    const xs = linspace(0, 1, N).map((x, i) => i === 0 || i === N - 1 ? x : x + 0.012 * Math.sin(7 * i)), fdat = noisyData(fn, xs, 0.06, 11);
-    let m = 4, plaats = 'equi';
-    const knots = () => {
-      if (plaats === 'equi') return linspace(0, 1, m + 2).slice(1, -1);
-      const G = 400, dens = linspace(0, 1, G).map(x => 1 + 10 * Math.exp(-(((x - 0.35) / 0.09) ** 2))), cum = [0];
-      for (let i = 1; i < G; i++) cum.push(cum[i - 1] + (dens[i] + dens[i - 1]) / 2);
-      const tot = cum[G - 1], out = [];
-      for (let q = 1; q <= m; q++) { const tgt = tot * q / (m + 1); let i = 1; while (cum[i] < tgt) i++; out.push((i - 1 + (tgt - cum[i - 1]) / (cum[i] - cum[i - 1])) / (G - 1)); }
-      return out;
-    };
-    const draw = () => {
-      const k = 3, inner = knots(), T = clamped(0, 1, inner, k), w = xs.map(() => 1);
-      const { y, A } = splineFit(xs, fdat, w, T, k), xx = linspace(0, 1, 301);
-      const nc = A[0].length, emptyCols = [];
-      for (let j = 0; j < nc; j++) if (A.every(r => Math.abs(r[j]) < 1e-14)) emptyCols.push(j);
-      const rms = Math.sqrt(xs.reduce((s, x, i) => s + (fdat[i] - y(x)) ** 2, 0) / N), err = Math.max(...xx.map(x => Math.abs(y(x) - fn(x))));
-      const S = 6, W = N * S + 2, H = nc * S + 2;
-      let sp = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.6}px" role="img" aria-label="spaarsheidspatroon">`;
-      A.forEach((row, r) => row.forEach((v, j) => { if (Math.abs(v) > 1e-14) sp += `<rect x="${1 + r * S}" y="${1 + j * S}" width="${S - 1}" height="${S - 1}" style="fill:var(--accent)"/>`; }));
-      sp += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" style="fill:none;stroke:var(--line)"/></svg>`;
-      out.innerHTML = '<div class="split">' + ui.plot({ x: [0, 1], y: [-1.3, 1.9], xlabel: 'x', height: 250,
-        series: [...inner.map(t => ({ pts: [[t, -1.3], [t, 1.9]], color: 'var(--line)', dash: '3 3' })),
-          { pts: xs.map((x, i) => [x, fdat[i]]), color: 'var(--muted)', marker: true, r: 2.6, noLine: true, label: 'meetpunten' },
-          { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'zonder ruis' },
-          { pts: xx.map(x => [x, emptyCols.length ? NaN : y(x)]).filter(p => p[1] === p[1]), color: 'var(--accent)', width: 2.5, label: 'kubische KK-spline' }] })
-        + `<div><p class="caption">Aᵀ (rij = B-spline, kolom = meetpunt): ${A.flat().filter(v => Math.abs(v) > 1e-14).length} niet-nullen van ${N * nc}</p>${sp}</div></div>`
-        + `<div class="readout"><span class="chip"><b>onbekenden n + k</b>${nc}</span><span class="chip ${emptyCols.length ? 'warn' : ''}"><b>Schoenberg–Whitney</b>${emptyCols.length ? 'geschonden: ' + emptyCols.length + ' B-spline(s) zonder punt' : 'oké'}</span><span class="chip"><b>rms residu</b>${nl(rms, 3)}</span><span class="chip good"><b>max fout t.o.v. functie</b>${nl(err, 3)}</span></div>`;
-    };
-    ui.slider(c, { label: 'knooppunten m', min: 0, max: 22, step: 1, value: 4 }, v => { m = v; draw(); });
-    ui.select(c, 'plaatsing', [{ v: 'equi', t: 'equidistant' }, { v: 'dicht', t: 'verdicht rond de overgang' }], v => { plaats = v; draw(); }, 'equi');
-    draw();
-    ui.info(d, 'Met 2 of 3 equidistante knooppunten mist de spline de steile overgang; verdicht rond x = 0.35 lukt het met evenveel knooppunten veel beter (vergelijk de maximale fout). Met veel knooppunten (15+) gaat de spline de ruis volgen: het residu daalt, maar de fout ten opzichte van de echte functie stijgt. Bij heel veel knooppunten raken sommige B-splines zonder meetpunt en is G singulier.');
+    add(root, tex`<div class="prose"><h2>Demo, knooppunten tellen en plaatsen</h2>
+<p><b>De vraag.</b> Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit een kubische spline met \(m\) inwendige knooppunten. Hoeveel knooppunten heb je minstens nodig, en waar zet je ze, zodat de spline overal binnen \(0.07\) van de echte functie blijft?</p>
+<p><b>Wat je ziet.</b> Links de meetpunten, de echte functie (gestreept), de knooppunten (grijze lijnen) en de kleinste-kwadratenspline. Rechts het patroon van de niet-nul elementen van \(A^T\). Elke rij is een B-spline, elke kolom een meetpunt.</p>
+<p><b>Probeer dit.</b> Verhoog \(m\) met equidistante knooppunten tot de fout onder \(0.07\) zakt. Kies dan "verdicht" en probeer het met minder. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const fn = x => Math.tanh(10 * (x - 0.35)) + 0.6 * x, N = 30, k = 3;
+      const xs = linspace(0, 1, N).map((x, i) => i === 0 || i === N - 1 ? x : x + 0.012 * Math.sin(7 * i)), fdat = noisyData(fn, xs, 0.06, 11);
+      let m = 2, plaats = 'equi';
+      const knots = () => {
+        if (plaats === 'equi') return linspace(0, 1, m + 2).slice(1, -1);
+        const G = 400, dens = linspace(0, 1, G).map(x => 1 + 10 * Math.exp(-(((x - 0.35) / 0.09) ** 2))), cum = [0];
+        for (let i = 1; i < G; i++) cum.push(cum[i - 1] + (dens[i] + dens[i - 1]) / 2);
+        const tot = cum[G - 1], res = [];
+        for (let q = 1; q <= m; q++) { const tgt = tot * q / (m + 1); let i = 1; while (cum[i] < tgt) i++; res.push((i - 1 + (tgt - cum[i - 1]) / (cum[i] - cum[i - 1])) / (G - 1)); }
+        return res;
+      };
+      /* Schoenberg–Whitney: elke B-spline krijgt, in volgorde, een eigen meetpunt binnen zijn drager */
+      const sw = T => { const nc = T.length - k - 1; let r = -1; for (let j = 0; j < nc; j++) { let q = r + 1; while (q < N && !(T[j] < xs[q] && xs[q] < T[j + k + 1])) q++; if (q >= N) return false; r = q; } return true; };
+      const draw = () => {
+        const inner = knots(), T = clamped(0, 1, inner, k), okSW = sw(T), xx = linspace(0, 1, 301);
+        const { y, A } = splineFit(xs, fdat, xs.map(() => 1), T, k), nc = A[0].length;
+        const err = okSW ? Math.max(...xx.map(x => Math.abs(y(x) - fn(x)))) : Infinity, ok = err < 0.07 && m <= 4;
+        const S = 6, W = N * S + 2, H = nc * S + 2;
+        let sp = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.6}px" role="img" aria-label="patroon van niet-nul elementen">`;
+        A.forEach((row, r) => row.forEach((v, j) => { if (Math.abs(v) > 1e-14) sp += `<rect x="${1 + r * S}" y="${1 + j * S}" width="${S - 1}" height="${S - 1}" style="fill:var(--accent)"/>`; }));
+        sp += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" style="fill:none;stroke:var(--line)"/></svg>`;
+        const cl = v => Math.max(-1.3, Math.min(1.9, v));
+        out.innerHTML = '<div class="split">' + ui.plot({ x: [0, 1], y: [-1.3, 1.9], xlabel: 'x', height: 250, aria: 'meetpunten en kleinste-kwadratenspline',
+          series: [...inner.map(t => ({ pts: [[t, -1.3], [t, 1.9]], color: 'var(--line)', dash: '3 3' })),
+            { pts: xs.map((x, i) => [x, fdat[i]]), color: 'var(--muted)', marker: true, r: 2.6, noLine: true, label: 'meetpunten' },
+            { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'zonder ruis' },
+            ...(okSW ? [{ pts: xx.map(x => [x, cl(y(x))]), color: 'var(--accent)', width: 2.5, label: 'kubische spline' }] : [])] })
+          + `<div><p class="caption">Aᵀ, ${A.flat().filter(v => Math.abs(v) > 1e-14).length} niet-nullen van ${N * nc}</p>${sp}</div></div>`
+          + DEMO.note(!okSW
+            ? `Met ${m} verdichte knooppunten krijgt niet elke B-spline een eigen meetpunt. De voorwaarde van Schoenberg–Whitney faalt en G is singulier.`
+            : ok
+              ? `Gevonden. Met ${m} verdichte knooppunten blijft de spline binnen ${nl(err, 3)} van de functie. Equidistant heb je er 8 nodig.`
+              : `Met ${m} ${plaats === 'equi' ? 'equidistante' : 'verdichte'} knooppunten wijkt de spline hoogstens ${nl(err, 3)} af, met ${nc} onbekenden.${err < 0.07 ? ' Dat is genoeg. Lukt het met minder knooppunten?' : err > 1 ? ' De spline schiet uit, want sommige B-splines zien maar weinig meetpunten.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'knooppunten m', min: 0, max: 22, step: 1, value: 2 }, v => { m = v; draw(); });
+      const sel = ui.select(c, 'plaatsing', [{ v: 'equi', t: 'equidistant' }, { v: 'dicht', t: 'verdicht' }], v => { plaats = v; draw(); }, 'equi');
+      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(sel, 'dicht'); DEMO.setSlider(sl, 4); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Equidistant heb je 8 knooppunten nodig. Verdicht rond de overgang lukt het al met 4, dus met 8 in plaats van 12 onbekenden. Waar de functie snel verandert, heb je knooppunten nodig. Met veel equidistante knooppunten, vanaf ongeveer 17, gaat de spline de ruis volgen en stijgt de fout weer. Met veel verdichte knooppunten zien sommige B-splines bijna geen meetpunten meer. Dan wordt het stelsel slecht geconditioneerd, en vanaf 14 faalt Schoenberg–Whitney. Het patroon rechts toont de bandstructuur. Elke kolom heeft hoogstens \(k+1=4\) niet-nullen, en het blok schuift naar onder als \(x\) stijgt.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?',
       opts: ['3', '4', '7'], correct: 2, why: 'g_{i,j} = 0 als |i − j| > k = 3, dus de hoofddiagonaal en 3 diagonalen aan elke kant: 7.' });
   },

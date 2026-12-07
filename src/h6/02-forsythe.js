@@ -72,28 +72,33 @@ $$f_i=\frac1m\sum_{k=1}^mf_{i,k},\qquad s_i=\sqrt{\frac{\sum_k(f_{i,k}-f_i)^2}{m
 <p>Absoluut: \(|r_i/f_i|\approx0.071,\ 0.054,\ 0.010\). Relatief: \(\approx0.019,\ 0.057,\ 0.033\).</p>
 <p><b>Besluit.</b> Met \(w^\star\) verschuift de nadruk naar het kleine punt \((1,2)\), waar dezelfde absolute fout relatief het zwaarst weegt; de relatieve fouten worden gelijkmatiger.</p>`));
 
-    const d = ui.demo(root, 'Forsythe op meetdata', 'Graad kiezen met de coëfficiënten',
-      tex`\(N\) meetpunten van een gladde functie met ruis \(\sigma\) (in het tweede deel van het interval \(\sigma\) keer de factor). Forsythe geeft de coëfficiënten \(a_k\) één voor één; zodra ze op het ruisniveau komen, voegt een hogere graad niets meer toe.`);
-    const c = add(d, '<div class="controls"></div>'), out = add(d, '<div></div>');
-    let n = 6, sig = 0.05, fac = 1, wt = 'gelijk';
-    const fn = x => Math.sin(2.5 * x) + 0.4 * Math.cos(7 * x), N = 60, xs = linspace(-1, 1, N), e = noisyData(() => 0, xs, 1, 3);
-    const draw = () => {
-      const s = xs.map(x => sig * (x > 0 ? fac : 1)), f = xs.map((x, i) => fn(x) + s[i] * e[i]);
-      const w = wt === 'gelijk' ? xs.map(() => 1) : wt === 'stat' ? s.map(v => 1 / (v * v)) : xs.map(x => 1 / Math.sqrt(Math.max(1 - x * x, 0.02)));
-      const fit = forsytheFit(xs, f, w, 18), fitN = forsytheFit(xs, f, w, n), xx = linspace(-1, 1, 301);
-      const nrmA = fit.a.map((a, k) => [k, Math.max(Math.abs(a) * Math.sqrt(fit.F.nrm[k] / fit.F.nrm[0]), 1e-12)]), floor = sig / Math.sqrt(N);
-      out.innerHTML = ui.plot({ x: [-1, 1], y: [-1.9, 1.9], xlabel: 'x', height: 220,
-        series: [{ pts: xs.map((x, i) => [x, f[i]]), color: 'var(--muted)', marker: true, r: 2.2, noLine: true, label: 'meetpunten' }, { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'echte functie' }, { pts: xx.map(x => [x, fitN.y(x)]), color: 'var(--accent)', width: 2.5, label: `y${String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])}` }] })
-        + ui.plot({ x: [0, 18], y: [1e-4, 10], ylog: true, xlabel: 'k', ylabel: 'rms van term k', height: 170,
-          series: [{ pts: nrmA, color: 'var(--accent)', marker: true, r: 3, label: 'bijdrage van term k' }, { pts: [[0, floor], [18, floor]], color: 'var(--hot)', dash: '4 3', label: 'ruisniveau σ/√N' }, { pts: [[n, 1e-4], [n, 10]], color: 'var(--muted)', dash: '2 4' }] })
-        + `<div class="readout"><span class="chip"><b>max |y − f| (echt)</b>${fmt(Math.max(...xx.map(x => Math.abs(fitN.y(x) - fn(x)))), 2, 'exp')}</span><span class="chip"><b>gewogen residu</b>${fmt(Math.sqrt(fitN.r.reduce((q, v, i) => q + w[i] * v * v, 0) / w.reduce((q, v) => q + v, 0)), 2, 'exp')}</span></div>`;
-    };
-    ui.slider(c, { label: 'graad n', min: 0, max: 18, step: 1, value: 6 }, v => { n = v; draw(); });
-    ui.slider(c, { label: 'ruis σ', min: 0.005, max: 0.3, step: 0.005, value: 0.05, fmt: v => nl(v, 3) }, v => { sig = v; draw(); });
-    ui.slider(c, { label: 'factor rechts', min: 1, max: 8, step: 0.5, value: 1, fmt: v => '×' + v }, v => { fac = v; draw(); });
-    ui.select(c, 'gewichten', [{ v: 'gelijk', t: 'wᵢ = 1' }, { v: 'stat', t: 'wᵢ = 1/sᵢ²' }, { v: 'cheb', t: 'wᵢ = (1 − xᵢ²)^(−½)' }], v => { wt = v; draw(); }, 'gelijk');
-    draw();
-    ui.info(d, 'Onderaan de bijdrage van elke term (|aₖ|·‖pₖ‖/√N, de rms van aₖpₖ in de punten). Zolang die boven het ruisniveau σ/√N ligt, beschrijft de term echt signaal; daarna fit je ruis. Voor deze functie gebeurt dat rond k ≈ 10. Zet "factor rechts" op 6 en vergelijk wᵢ = 1 met wᵢ = 1/sᵢ²: met statistische gewichten volgt de benadering links de nauwkeurige punten beter.');
+    add(root, tex`<div class="prose"><h2>Demo, de graad kiezen met de coëfficiënten</h2>
+<p><b>De vraag.</b> Je hebt 60 meetpunten van een gladde functie met ruis \(\sigma=0.05\). Welke graad \(n\) geeft de beste benadering van de echte functie? En kan je dat zien zonder die functie te kennen?</p>
+<p><b>Wat je ziet.</b> Boven de meetpunten, de echte functie (gestreept) en de benadering \(y_n\) van Forsythe. Onder de bijdrage van elke term \(a_kp_k\), gemeten als rms in de punten. De rode lijn is het ruisniveau \(\sigma/\sqrt N\). De zin eronder geeft de grootste afwijking van \(y_n\) tegenover de echte functie.</p>
+<p><b>Probeer dit.</b> Verhoog \(n\) en zoek de graad met de kleinste afwijking. Kijk dan waar die graad ligt in de onderste grafiek. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const sig = 0.05, fn = x => Math.sin(2.5 * x) + 0.4 * Math.cos(7 * x), N = 60, xs = linspace(-1, 1, N), e = noisyData(() => 0, xs, 1, 3);
+      const f = xs.map((x, i) => fn(x) + sig * e[i]), w = xs.map(() => 1), xx = linspace(-1, 1, 301);
+      const fit = forsytheFit(xs, f, w, 18), floor = sig / Math.sqrt(N);
+      const bijdr = fit.a.map((a, k) => [k, Math.max(Math.abs(a) * Math.sqrt(fit.F.nrm[k] / N), 1e-4)]);
+      const errs = Array.from({ length: 19 }, (_, n) => { const F = forsytheFit(xs, f, w, n); return Math.max(...xx.map(x => Math.abs(F.y(x) - fn(x)))); });
+      const emin = Math.min(...errs);
+      const draw = n => {
+        const fitN = forsytheFit(xs, f, w, n), ok = errs[n] <= 1.05 * emin;
+        out.innerHTML = ui.plot({ x: [-1, 1], y: [-1.9, 1.9], xlabel: 'x', height: 210, aria: 'meetpunten en benadering',
+          series: [{ pts: xs.map((x, i) => [x, f[i]]), color: 'var(--muted)', marker: true, r: 2.2, noLine: true, label: 'meetpunten' }, { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'echte functie' }, { pts: xx.map(x => [x, fitN.y(x)]), color: 'var(--accent)', width: 2.5, label: `y${String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])}` }] })
+          + ui.plot({ x: [0, 18], y: [1e-4, 10], ylog: true, xlabel: 'k', ylabel: 'rms van aₖpₖ', height: 170, aria: 'bijdrage per term',
+            series: [{ pts: bijdr, color: 'var(--accent)', marker: true, r: 3, label: 'bijdrage van term k' }, { pts: [[0, floor], [18, floor]], color: 'var(--hot)', dash: '4 3', label: 'ruisniveau σ/√N' }, { pts: [[n, 1e-4], [n, 10]], color: 'var(--muted)', dash: '2 4' }] })
+          + DEMO.note(ok
+            ? `Gevonden. Met graad ${n} wijkt y${String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])} hoogstens ${nl(errs[n], 3)} af van de echte functie. Dat is ongeveer σ. Een hogere graad helpt niet meer.`
+            : `Met graad ${n} wijkt de benadering hoogstens ${nl(errs[n], 3)} af van de echte functie.${n > 12 ? ' De extra termen volgen de ruis.' : ''}`, ok);
+      };
+      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 18, step: 1, value: 4 }, draw);
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 10));
+      draw(4);
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Graad 10 tot 12 geeft de kleinste afwijking, ongeveer \(0.05\). Dat zie je ook zonder de echte functie. Term 10 is de laatste term die duidelijk boven het ruisniveau ligt. Daarna beschrijven de termen enkel nog ruis. Met Forsythe kost elke extra graad maar één stap, en de vorige \(a_k\) blijven gelijk. Je kan dus de graad verhogen tot de coëfficiënten op het ruisniveau komen. De termen 7 en 9 zijn klein. Ze zijn oneven, net als \(\sin(2.5x)\), en dat stuk is al goed benaderd. Het even stuk \(0.4\cos(7x)\) schommelt sneller en vraagt meer termen.</p></div>`);
     ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
