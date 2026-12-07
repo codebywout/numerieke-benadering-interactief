@@ -3,43 +3,47 @@
    ===================================================================== */
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
-  lead: 'Laat je knooppunten samenvallen, dan verlies je gladheid precies waar je dat wil: een knik of zelfs een sprong. En met periodieke knooppunten maak je gesloten krommen.',
+  lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Samenvallende knooppunten</h2>
-<p>Om knooppunten te laten samenvallen, moet eerst de gedeelde differentie gedefinieerd zijn voor gelijke punten. Neem de \(x_i\) gerangschikt; dan</p>
-$$f[x_i..x_j]=\begin{cases}\dfrac{f[x_{i+1}..x_j]-f[x_i..x_{j-1}]}{x_j-x_i},\\[0.6em]\qquad\text{als }x_i\lt x_j,\\[0.4em]\dfrac{f^{(j-i)}(x_i)}{(j-i)!},\\[0.6em]\qquad\text{als }x_i=\dots=x_j.\end{cases} \tag{5.38}$$
-<p>Dat is de natuurlijke limiet: als punten naar elkaar toe schuiven, gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\), en in het algemeen \(f[x_i,\dots,x_j]\) naar \(f^{(j-i)}/(j-i)!\). De tabel voor \(f[a,a,a,b,b]\):</p>
-$$\begin{array}{llllll}a&f(a)\\a&f(a)&f'(a)\\a&f(a)&f'(a)&\tfrac12f''(a)\\b&f(b)&f[a,b]&f[a,a,b]&f[a,a,a,b]\\b&f(b)&f'(b)&f[a,b,b]&f[a,a,b,b]&f[a,a,a,b,b]\end{array}$$</div>`);
-    add(root, B('stelling', ': eigenschappen bij samenvallende punten', tex`<ol><li><b>Interpolatie (Hermite).</b> Met \(a_k=f[x_i,\dots,x_{i+k}]\) is de Newton-veelterm \(p(x)=a_0+a_1(x-x_i)+\dots\) de veelterm die in een \((l+1)\)-voudig punt \(x_s\) de waarde én de afgeleiden tot orde \(l\) van \(f\) overneemt: \(p^{(r)}(x_s)=f^{(r)}(x_s)\), \(r=0,\dots,l\).</li>
-<li><b>Lineaire combinatie.</b> \(f[x_i,\dots,x_j]\) is een lineaire combinatie van de \(f(x_s)\) in enkelvoudige punten en van \(f(x_s),\dots,f^{(l)}(x_s)\) in een \((l+1)\)-voudig punt.</li></ol>`));
-    add(root, B('voorbeeld', ': een differentietabel met een dubbel punt', tex`<p><b>Gegeven.</b> \(f(x)=x^3\) in de punten \(0,0,1\).</p>
-<h4>1. Tabel</h4>
-<p>\(f[0]=0\), \(f[0,0]=f'(0)=0\), \(f[0,1]=1\), \(f[0,0,1]=\dfrac{f[0,1]-f[0,0]}{1-0}=1\).</p>
-<h4>2. Newton-vorm</h4>
-<p>\(p(x)=0+0\cdot x+1\cdot x\cdot x=x^2\).</p>
-<h4>3. Controle</h4>
-<p>\(p(0)=0=f(0)\), \(p'(0)=0=f'(0)\), \(p(1)=1=f(1)\). ✓</p>
-<p><b>Besluit.</b> Een dubbel punt laat de interpolant ook de afgeleide overnemen.</p>`));
-    add(root, tex`<div class="prose"><p>B-splines definieer je nu net als vroeger, \(M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^k\), maar met de veralgemeende differentie. Door eigenschap 2 is \(M_{i,k+1}\) dan een combinatie van termen \((t_s-x)_+^{k-r}\), \(r=0,\dots,l\), bij een \((l+1)\)-voudig knooppunt \(t_s\). Die afgeknotte machten van lagere graad zijn minder glad in \(t_s\). Een spline is een combinatie van zulke B-splines, met deze continuïteit:</p>
-<ul><li>in een <b>enkelvoudig</b> knooppunt: continu tot en met afgeleide \(k-1\);</li>
-<li>in een <b>\(l\)-voudig</b> knooppunt (\(l\le k\)): continu tot en met afgeleide \(k-l\);</li>
-<li>in een <b>\((k+1)\)-voudig</b> knooppunt: mogelijk <b>discontinu</b>;</li>
-<li>meervoudigheid \(k+2\) of meer geeft een B-spline die identiek nul is; dat sluiten we uit.</li></ul>
-<p>Evalueren gaat zoals voorheen: zoek \(j\) met \(x\in[t_j,t_{j+1})\) (nu met \(t_j\lt t_{j+1}\)) en pas de Boor toe. Zo modelleer je functies en krommen met knikken of sprongen.</p></div>`);
-    add(root, B('voorbeeld', ': een dubbel knooppunt geeft een knik', tex`<p><b>Gegeven.</b> \(k=2\), knooppunten \(0,1,1,2\) (dubbel in 1). Bereken \(N_{0,3}\) met de recursie (termen met noemer 0 laat je weg; de bijbehorende B-spline is dan toch nul).</p>
-<h4>1. Graad 1</h4>
-<p>Over \(0,1,1\): \(N_{0,2}=x\) op \([0,1)\). Over \(1,1,2\): \(N_{1,2}=2-x\) op \([1,2)\).</p>
-<h4>2. Graad 2</h4>
-$$N_{0,3}(x)=\frac{x-0}{1-0}N_{0,2}(x)+\frac{2-x}{2-1}N_{1,2}(x),$$
-$$N_{0,3}(x)=\begin{cases}x^2,&0\le x\lt1,\\(2-x)^2,&1\le x\lt2.\end{cases}$$
-<h4>3. Gladheid in x = 1</h4>
-<p>Waarde: \(1\) aan beide kanten. Afgeleide: \(2\) links, \(-2\) rechts.</p>
-<p><b>Besluit.</b> In een dubbel knooppunt is een kwadratische spline nog \(C^{k-2}=C^0\): een knik. Elke extra samenvallende knoop verlaagt de gladheid met één orde.</p>`));
-    add(root, B('voorbeeld', ': een (k + 1)-voudig knooppunt geeft een sprong', tex`<p><b>Gegeven.</b> \(k=1\), knooppunten \(0,0,1\).</p>
-<h4>Uitwerking</h4>
-<p>\(N_{0,2}=\frac{x-0}{0-0}N_{0,1}+\frac{1-x}{1-0}N_{1,1}\); de eerste term valt weg (\(N_{0,1}\) leeft op het lege interval \([0,0)\)). Dus \(N_{0,2}=1-x\) op \([0,1)\) en 0 links van 0.</p>
-<p><b>Besluit.</b> \(N_{0,2}\) springt in 0 van 0 naar 1: in een \((k+1)\)-voudig knooppunt mag de spline discontinu zijn. Zo laat je in de praktijk een spline op de rand "starten" met een willekeurige waarde (de "geklemde" knooppuntenrij met \(k+1\)-voudige randen).</p>`));
-
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Tot nu toe lagen alle knooppunten apart. Je mag ze ook laten samenvallen. Dan verliest de spline daar gladheid. Een dubbel knooppunt in een kubische spline laat een sprong in de tweede afgeleide toe. Een viervoudig knooppunt laat zelfs een sprong in de functie toe. Zo modelleer je hoeken en breuken.</p>
+<p>Om dat netjes te definiëren heb je gedeelde differenties nodig in gelijke punten. Daar neem je gewoon de limiet. Twee punten die naar elkaar schuiven, geven een afgeleide.</p>
+<p>Periodieke splines dienen voor gesloten krommen. Het begin en het einde moeten dan naadloos aansluiten. Dat lukt door de extra knooppunten links een verschoven kopie te maken van die rechts.</p>
+<h2>Splinefuncties met samenvallende knooppunten</h2>
+<p>Splinefuncties kan je ook definiëren als meerdere knooppunten samenvallen. Daarvoor pas je eerst de definitie van gedeelde differenties (5.11) aan. Neem de \(x_i\) gerangschikt volgens toenemende grootte. De nieuwe definitie luidt als volgt.</p>
+$$\begin{aligned}&f[x_i,x_{i+1},\ldots,x_j]=\\&\begin{cases}\dfrac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}, & x_i\lt x_j,\\[1em]\dfrac{f^{(j-i)}(x_i)}{(j-i)!}, & x_i=\cdots=x_j.\end{cases}\end{aligned} \tag{5.38}$$
+<p>Waarom die tweede regel? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
+<p>Als voorbeeld de tabel voor \(f[a,a,a,b,b]\). In de eerste drie rijen staan enkel gelijke punten. Daar gebruik je afgeleiden. In de andere vakjes gebruik je de gewone breuk.</p>
+$$\begin{array}{llllll}a&f(a)\\a&f(a)&f'(a)\\a&f(a)&f'(a)&f''(a)/2\\b&f(b)&f[a,b]&f[a,a,b]&f[a,a,a,b]\\b&f(b)&f'(b)&f[a,b,b]&f[a,a,b,b]&f[a,a,a,b,b]\end{array}$$
+<p>Twee eigenschappen uit §5.3.1 gelden nu ook in dit algemenere geval. De cursus geeft ze zonder bewijs. De eerste verklaart waarom de aangepaste definitie (5.38) de juiste keuze is. De tweede heb je nodig voor de gladheid van splines met samenvallende knooppunten.</p></div>`);
+    add(root, B('eigenschap', ' 1: interpolatie-eigenschap', tex`<p>Zij \(a_k=f[x_i,x_{i+1},\ldots,x_{i+k}]\). Bekijk de veelterm</p>
+$$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qquad\cdots+a_{j-i}(x-x_i)(x-x_{i+1})\cdots(x-x_{j-1}).\end{aligned}$$
+<p>Heeft het knooppunt \(x_s\) meervoudigheid \(l+1\), dus \(x_s=x_{s+1}=\cdots=x_{s+l}\), dan geldt</p>
+$$p_{j-i}^{(r)}(x_s)=f^{(r)}(x_s)\quad\text{voor}\quad r=0,\ldots,l.$$`));
+    add(root, B('eigenschap', ' 2: lineaire-samenstellingseigenschap', tex`<p>De gedeelde differentie \(f[x_i,\ldots,x_j]\) is een lineaire combinatie van de functiewaarden \(f(x_s)\) in de enkelvoudige knooppunten. In een \((l+1)\)-voudig knooppunt \(x_s\) doen ook de afgeleiden mee. Daar gaat het om \(f^{(r)}(x_s)\) met \(r=0,\ldots,l\).</p>`));
+    add(root, tex`<div class="prose"><h2>Een klein voorbeeld van de interpolatie-eigenschap</h2>
+<p>Neem \(f(x)=x^3\) in de punten \(0,0,1\). Het punt \(0\) is dubbel. De tabel geeft \(f[0]=0\) en \(f[0,0]=f'(0)=0\). Verder is \(f[0,1]=1\). Dan volgt</p>
+$$f[0,0,1]=\frac{f[0,1]-f[0,0]}{1-0}=1.$$
+<p>De Newton-veelterm is dus \(p(x)=0+0\cdot x+1\cdot x\cdot x=x^2\). Controleer. \(p(0)=0=f(0)\) en \(p(1)=1=f(1)\). Ook \(p'(0)=0=f'(0)\). Het dubbele punt laat de veelterm dus ook de afgeleide overnemen, zoals eigenschap 1 zegt.</p>
+<h2>B-splines met samenvallende knooppunten</h2>
+<p>Een B-spline definieer je zoals vroeger.</p>
+$$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\ldots,t_{i+k+1})(t-x)_+^k.$$
+<p>Alleen gebruik je nu de veralgemeende definitie (5.38). Neem aan dat \(t_s\) een \((l+1)\)-voudig knooppunt is. Uit eigenschap 2 volgt dan dat \(M_{i,k+1}(x)\) een lineaire combinatie is van termen van de vorm \((t_s-x)_+^{k-r}\), met \(r=0,\ldots,l\). Dat zijn afgeknotte machten van lagere graad. Die zijn in \(t_s\) minder glad.</p>
+<p>Een splinefunctie definieer je het makkelijkst als een lineaire combinatie van zulke B-splines. Uit de gladheid van de afgeknotte machten volgt de gladheid van de spline zelf.</p>
+<ul><li>In een enkelvoudig knooppunt is de spline continu, en ook zijn afgeleiden tot en met orde \(k-1\).</li>
+<li>In een \(l\)-voudig knooppunt met \(l\le k\) zijn de afgeleiden continu tot en met orde \(k-l\).</li>
+<li>In een \((k+1)\)-voudig knooppunt is de spline mogelijk discontinu.</li>
+<li>Heeft een knooppunt meervoudigheid \(k+2\) of meer, dan hoort er een B-spline bij die overal nul is. Dat geval sluiten we verder uit.</li></ul>
+<p>Waarom \(k-l\)? Een \(l\)-voudig knooppunt geeft termen tot \((t_s-x)_+^{k-l+1}\). Die macht heeft continue afgeleiden tot en met orde \(k-l\). Bij \(l=k+1\) krijg je \((t_s-x)_+^0\). Dat is een sprongfunctie.</p>
+<p>Figuur 5.6 van de cursus toont kwadratische B-splines \(N_{-2,3}(x)\) met knooppunten \(0,1,2,3\), telkens met een andere meervoudigheid. Figuur 5.7 doet hetzelfde voor kubische B-splines \(N_{-3,4}(x)\) met knooppunten \(0,1,2,3,4\). De demo hieronder toont zulke B-splines.</p>
+<h2>Een dubbel knooppunt geeft een knik</h2>
+<p>Neem \(k=2\) en de knooppunten \(0,1,1,2\). Het knooppunt \(1\) is dubbel. Bereken \(N_{0,3}\) met de recursie. Een term met noemer \(0\) laat je weg, want de bijbehorende B-spline is dan toch nul. Over \(0,1,1\) is \(N_{0,2}(x)=x\) op \([0,1)\). Over \(1,1,2\) is \(N_{1,2}(x)=2-x\) op \([1,2)\). Dan is</p>
+$$N_{0,3}(x)=\frac{x-0}{1-0}N_{0,2}(x)+\frac{2-x}{2-1}N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt 1,\\(2-x)^2, & 1\le x\lt 2.\end{cases}$$
+<p>In \(x=1\) is de waarde aan beide kanten \(1\). De afgeleide is links \(2\) en rechts \(-2\). De spline is daar dus enkel \(C^{k-2}=C^0\). Je ziet een knik.</p>
+<h2>Een (k+1)-voudig knooppunt geeft een sprong</h2>
+<p>Neem \(k=1\) en de knooppunten \(0,0,1\). De eerste term van de recursie valt weg, want \(N_{0,1}\) leeft op het lege interval \([0,0)\). Dus \(N_{0,2}(x)=1-x\) op \([0,1)\) en \(0\) links van \(0\). In \(x=0\) springt \(N_{0,2}\) van \(0\) naar \(1\). In een \((k+1)\)-voudig knooppunt mag de spline dus springen. Daarom neemt men in de praktijk vaak \((k+1)\)-voudige randknooppunten. Dan begint de spline aan de rand met een willekeurige waarde.</p>
+<h2>Evalueren</h2>
+<p>Je evalueert zulke splines met de methodes van vroeger. Hun afleiding blijft geldig met de veralgemeende gedeelde differenties. Voor een punt \(x\) zoek je eerst een knooppuntinterval met \(x\in[t_j,t_{j+1})\). Daarna pas je bijvoorbeeld het schema van de Boor toe. Figuur 5.8 van de cursus toont enkele kubische splines met samenvallende knooppunten, telkens met de knooppuntenrij \(t\) en de coëfficiënten \(c\). Zulke splines laten toe functies en krommen te modelleren met sprongen in de functiewaarde of in de afgeleiden.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoe meervoudigheid de gladheid verlaagt</h2>
 <p><b>De vraag.</b> Neem de knooppunten \(0,1,2,3,4\), waarvan \(2\) met meervoudigheid \(m\). Hoe vaak moet je het knooppunt \(2\) herhalen opdat een kubische spline daar mag springen?</p>
 <p><b>Wat je ziet.</b> Alle B-splines van graad \(k\) over die rij (dun) en een spline met afwisselende coëfficiënten (dik), zoals in Figuren 5.6 en 5.7. De zin eronder zegt hoe glad de spline in \(x=2\) is.</p>
@@ -70,24 +74,26 @@ $$N_{0,3}(x)=\begin{cases}x^2,&0\le x\lt1,\\(2-x)^2,&1\le x\lt2.\end{cases}$$
       draw1();
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vier keer, dus \(k+1\). Met \(m=1\) is een kubische spline \(C^2\). Elke extra kopie van het knooppunt haalt er één orde gladheid af. Bij \(m=2\) is ze \(C^1\), bij \(m=3\) enkel continu, met een knik, en bij \(m=4\) mag ze springen. In het algemeen is een spline van graad \(k\) in een \(l\)-voudig knooppunt \(C^{k-l}\). Bij \(m=k+2\) zou een B-spline identiek nul worden. De rij loopt links en rechts verder, zodat je enkel het effect in \(x=2\) ziet.</p></div>`);
-
-    add(root, tex`<div class="prose"><h2>Periodieke splines</h2>
-<p>Periodieke splines (Definitie 5.2.3) gebruik je voor gesloten krommen en oppervlakken: \(s^{(j)}(a)=s^{(j)}(b)\) voor \(j=0,\dots,k-1\). Die \(k\) extra voorwaarden verlagen de dimensie van \(n+k\) naar \(n\). Neem \(n\ge k\), zodat elke B-spline hoogstens in één van beide randpunten niet nul is.</p>
-<p>Voor een basis kies je de extra knooppunten niet vrij, maar <b>periodiek</b>:</p>
-$$t_{-i}=t_{n-i}-(b-a),\qquad t_{n+i}=t_i+(b-a), \tag{5.39}$$
-<p>voor \(i=1,\dots,k\).</p>
-<p>Dan zijn de B-splines aan beide kanten verschoven kopieën:</p>
-$$N_{-i,k+1}(x)=N_{n-i,k+1}(x+b-a), \tag{5.40}$$
-<p>zodat \(N_{-i,k+1}^{(j)}(a)=N_{n-i,k+1}^{(j)}(b)\). Een basis van \(n\) periodieke splines is dan (beperkt tot \([a,b]\))</p>
-$$B_{i,k+1}=\begin{cases}N_{i,k+1},&i\lt n-k,\\N_{i,k+1}+N_{i-n,k+1},&i\ge n-k,\end{cases} \tag{5.41}$$
-<p>voor \(i=0,\dots,n-1\).</p>
-<p>Een periodieke spline is \(s=\sum_{i=0}^{n-1}c_iB_{i,k+1}\), of in de gewone B-splines \(s=\sum_{i=-k}^{n-1}d_iN_{i,k+1}\) met \(d_i=c_i\) voor \(i=0,\dots,n-1\) en \(d_{i-n}=c_i\) voor \(i=n-k,\dots,n-1\): de eerste \(k\) coëfficiënten herhalen de laatste \(k\).</p></div>`);
-    add(root, B('voorbeeld', ': periodieke dimensies', tex`<p><b>Gegeven.</b> Twee gevallen.</p>
-<h4>1. n = 6, k = 3</h4>
-<p>Gewoon: \(n+k=9\). Periodiek: \(3\) voorwaarden (\(s,s',s''\)), dus \(6=n\).</p>
-<h4>2. n = 4, k = 2</h4>
-<p>Gewoon: \(6\). Periodiek: \(s(a)=s(b)\) en \(s'(a)=s'(b)\), dus \(4\). Met \(d_{-2}=c_2\) en \(d_{-1}=c_3\) zijn er precies 4 vrije coëfficiënten \(c_0,\dots,c_3\).</p>`));
-
+    add(root, tex`<div class="prose"><h2>Periodieke splinefuncties</h2>
+<p>Periodieke splines gebruik je om gesloten krommen en gesloten oppervlakken te benaderen en te modelleren. In §5.2.1 (Definitie 5.2.3) zag je ze als splines op \([a,b]\) die aan de randen voldoen aan</p>
+$$s^{(j)}(a)=s^{(j)}(b)\quad\text{voor}\quad j=0,\ldots,k-1.$$
+<p>Dat zijn \(k\) extra voorwaarden. Ze verlagen de dimensie van de splineruimte van graad \(k\) van \(n+k\) naar \(n\). Neem verder aan dat \(n\ge k\). Dan is elke B-spline in hoogstens één van beide randpunten verschillend van nul.</p>
+<p>Twee kleine gevallen. Met \(n=6\) en \(k=3\) heeft de gewone ruimte dimensie \(9\). Periodiek komen er drie voorwaarden bij, voor \(s\), \(s'\) en \(s''\). Er blijft dimensie \(6\) over. Met \(n=4\) en \(k=2\) gaat de dimensie van \(6\) naar \(4\).</p>
+<h3>Een basis</h3>
+<p>Voor een basis neem je links en rechts van \([a,b]\) telkens \(k\) extra knooppunten. Die moeten voldoen aan</p>
+$$\begin{aligned}&t_{-i}=t_{n-i}-(b-a)\quad\text{en}\quad t_{n+i}=t_i+(b-a),\\&i=1,\ldots,k.\end{aligned} \tag{5.39}$$
+<p>De ligging van de extra knooppunten volgt dus uit de ligging van de inwendige knooppunten. Je mag ze niet vrij kiezen. Uit (5.39) volgt</p>
+$$N_{-i,k+1}(x)=N_{n-i,k+1}(x+b-a),\qquad i=1,\ldots,k. \tag{5.40}$$
+<p>Beide B-splines hebben precies dezelfde vorm. Ze zijn enkel verschoven over de lengte van het interval. Ze hebben dus dezelfde waarde en afgeleiden in \(a\) en in \(b\).</p>
+$$N_{-i,k+1}^{(j)}(a)=N_{n-i,k+1}^{(j)}(b),\qquad i=1,\ldots,k,\quad j=0,\ldots,k-1.$$
+<p>Een basis van \(n\) splinefuncties vind je nu als volgt.</p>
+$$B_{i,k+1}(x)=\begin{cases}N_{i,k+1}(x),\\\quad i=0,\ldots,n-k-1,\\N_{i,k+1}(x)+N_{i-n,k+1}(x),\\\quad i=n-k,\ldots,n-1.\end{cases} \tag{5.41}$$
+<p>De functies worden telkens beperkt tot het interval \([a,b]\). Elke \(B_{i,k+1}\) voldoet aan de periodiciteitsvoorwaarden. De eerste soort is nul in \(a\) en in \(b\), met al zijn afgeleiden tot orde \(k-1\). Bij de tweede soort is \(N_{i,k+1}\) nul in \(a\) en \(N_{i-n,k+1}\) nul in \(b\). Door (5.40) neemt de som dan in \(a\) en in \(b\) dezelfde waarden en afgeleiden aan. Samen vormen ze een basis van de ruimte. Figuur 5.9 van de cursus toont zo een basis voor kubische periodieke splines met de knooppunten \(0,1,2,3,4,5,6\).</p>
+<p>Een spline \(s(x)\) is periodiek als je hem kan schrijven als</p>
+$$s(x)=\sum_{i=0}^{n-1}c_iB_{i,k+1}(x). \tag{5.42}$$
+<p>Je kan hem ook schrijven met de gewone B-splines.</p>
+$$\begin{aligned}&s(x)=\sum_{i=-k}^{n-1}d_iN_{i,k+1}(x)\quad\text{met}\\&\begin{cases}d_i=c_i, & i=0,\ldots,n-k-1,\\d_i=d_{i-n}=c_i, & i=n-k,\ldots,n-1.\end{cases}\end{aligned} \tag{5.43}$$
+<p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, een gesloten kromme met periodieke splines</h2>
 <p><b>De vraag.</b> Twee kubische splines \(x(u)\) en \(y(u)\) op de knooppunten \(0,1,\dots,n\) tekenen een kromme, zoals in Figuur 5.9. De coëfficiënten \(c_0,\dots,c_{n-1}\) liggen rond een cirkel. Wat moet je met de eerste drie coëfficiënten \(d_{-3},d_{-2},d_{-1}\) doen opdat de kromme glad sluit?</p>
 <p><b>Wat je ziet.</b> Links de coëfficiënten (grijs) en de kromme (blauw). De rode stip is het begin \(u=0\), de groene het einde \(u=n\). Rechts de basisfuncties. Kies je de eerste drie coëfficiënten vrij, dan nemen we ze gelijk aan \(c_0\).</p>
@@ -120,22 +126,7 @@ $$B_{i,k+1}=\begin{cases}N_{i,k+1},&i\lt n-k,\\N_{i,k+1}+N_{i-n,k+1},&i\ge n-k,\
       draw2();
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De eerste drie coëfficiënten moeten de laatste drie herhalen, \(d_{i-n}=c_i\) voor \(i=n-3,\dots,n-1\). Met de periodieke knooppunten (5.39) zijn de B-splines aan beide kanten verschoven kopieën. Dan zijn \(s\), \(s'\) en \(s''\) in \(u=0\) en \(u=n\) gelijk, en sluit de kromme zonder knik. Rechts zie je dan de periodieke basis (5.41). De laatste drie basisfuncties lopen over de rand heen en komen links terug. Die drie voorwaarden verlagen de dimensie van \(n+3\) naar \(n\).</p></div>`);
-    ui.quiz(root, { q: 'Een kubische spline heeft in x = 2 een drievoudig knooppunt. Wat is daar gegarandeerd continu?',
-      opts: ['s, s′ en s″', 's alleen', 'niets'], correct: 1, why: 'Bij een l-voudig knooppunt is s continu tot orde k − l = 3 − 3 = 0: enkel s zelf. Pas bij een viervoudig (k + 1) knooppunt mag s springen.' });
+    ui.quiz(root, { q: 'Een kubische spline heeft in x = 2 een drievoudig knooppunt. Wat is daar zeker continu?',
+      opts: ['s, s′ en s″', 's alleen', 'niets'], correct: 1, why: 'Bij een l-voudig knooppunt is s continu tot orde k − l = 3 − 3 = 0. Dat is enkel s zelf. Pas bij een viervoudig knooppunt, dus k + 1, mag s springen.' });
   },
-  kern: [
-    tex`Samenvallende punten: \(f[x_i,..,x_j]=f^{(j-i)}(x_i)/(j-i)!\) als alle punten gelijk zijn; dat geeft Hermite-interpolatie.`,
-    tex`\(l\)-voudig knooppunt: spline is \(C^{k-l}\); \((k+1)\)-voudig: mogelijk discontinu; meer is zinloos.`,
-    tex`Periodiek: dimensie \(n\); extra knooppunten periodiek (5.39); basis \(B_i=N_i+N_{i-n}\) voor de laatste \(k\) (5.41); coëfficiënten \(d_{i-n}=c_i\).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bereken \(f[1,1,1]\) en \(f[0,1,1]\) voor \(f(x)=x^3\).</p>`,
-      a: tex`<p>\(f[1,1,1]=f''(1)/2=3\). \(f[0,1]=1\), \(f[1,1]=f'(1)=3\), dus \(f[0,1,1]=\dfrac{3-1}{1-0}=2\).</p>` },
-    { t: 'reken', q: tex`<p>Welke gladheid heeft een kwintische spline (\(k=5\)) in een drievoudig knooppunt? En hoeveel keer moet je een knooppunt herhalen om er een sprong toe te laten?</p>`,
-      a: tex`<p>\(C^{5-3}=C^2\). Een sprong vraagt meervoudigheid \(k+1=6\).</p>` },
-    { t: 'begrip', q: tex`<p>Waarom mag je bij periodieke splines de extra knooppunten niet vrij kiezen?</p>`,
-      a: tex`<p>Omdat \(N_{-i,k+1}\) in \(a\) dezelfde waarde en afgeleiden moet hebben als \(N_{n-i,k+1}\) in \(b\). Dat lukt enkel als de ene een verschoven kopie van de andere is, dus als de knooppunten links een verschoven kopie zijn van die rechts (5.39).</p>` },
-    { t: 'examen', q: tex`<p>Beschrijf hoe je een basis voor de periodieke splines van graad \(k\) op \([a,b]\) opstelt, en toon dat de dimensie \(n\) is.</p>`,
-      a: tex`<p>Neem periodieke extra knooppunten (5.39). Dan is \(N_{-i,k+1}(x)=N_{n-i,k+1}(x+b-a)\), dus \(B_i=N_i+N_{i-n}\) (voor \(i=n-k..n-1\)) heeft gelijke afgeleiden tot orde \(k-1\) in \(a\) en \(b\); samen met \(N_0..N_{n-k-1}\) (nul in beide randen) geeft dat \(n\) onafhankelijke periodieke splines. De gewone ruimte heeft dimensie \(n+k\), en periodiciteit legt \(k\) onafhankelijke voorwaarden op: \(n\).</p>` },
-  ],
 });
