@@ -142,6 +142,65 @@ $$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\si
 <h2>Het verschil met een lineair probleem</h2>
 <p>Bij een lineair kleinste-kwadratenprobleem kan dit niet gebeuren. Kijk naar \(a\) alleen, met \(\omega\) vast. De kwadratensom is dan een parabool in \(a\), met een positieve coëfficiënt voor \(a^2\). Zo'n parabool heeft maar één dal, zonder putjes ernaast. Met meer lineaire parameters wordt het een kom in meer dimensies, maar nog steeds met één bodem. Elke dalende stap brengt je dichter bij dat ene minimum, en het normaalstelsel geeft het meteen. De putjes ontstaan pas doordat \(\omega\) in de sinus zit.</p></div>`,
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, waar kom je uit?</h2>
+<p><b>De vraag.</b> Een iteratieve methode start bij een frequentie \(\omega_0\) en zet telkens een kleine stap in de richting waarin de kwadratensom daalt, tot dat niet meer kan. Van welke startwaarden vindt ze de echte frequentie \(\omega\approx1.2\)? Zoek de grootste startwaarde die nog werkt.</p>
+<p><b>Wat je ziet.</b> Boven de kwadratensom met de beste \(a\), met de start (grijs), de weg van de methode (rood) en het eindpunt (groen). Onder de meetpunten en de golf die de methode vindt.</p>
+<p><b>Probeer dit.</b> Start bij \(\omega_0=1\) en schuif dan stap voor stap naar rechts, tot de methode in een ander putje blijft steken. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
+    {
+      const { c, out } = DEMO.fig(root);
+      const S = H10_SIN, h = 0.005;
+      const descend = (w) => {
+        const path = [[w, S.resid(w)]];
+        for (let k = 0; k < 4000; k++) {
+          const l = S.resid(w - h), m = S.resid(w), r = S.resid(w + h);
+          if (l < m && l <= r) w -= h;
+          else if (r < m) w += h;
+          else break;
+          path.push([w, S.resid(w)]);
+        }
+        return { w, path };
+      };
+      const works = (w0) => Math.abs(descend(w0).w - 1.2) < 0.1;
+      const draw = (w0) => {
+        const { w, path } = descend(w0), F = S.resid(w), a = S.fitA(w), ok = works(w0) && !works(Math.round((w0 + 0.05) * 100) / 100);
+        const deep = F < 5;
+        out.innerHTML =
+          ui.plot({
+            x: [0, 14], y: [0, 35], xlabel: "ω", ylabel: "kwadratensom", height: 200, aria: "kwadratensom met start en eindpunt",
+            series: [
+              { pts: S.curve, color: "var(--accent)", width: 1.4, label: "kwadratensom" },
+              { pts: path, color: "var(--hot)", width: 3, label: "weg van de methode" },
+              { pts: [[w0, S.resid(w0)]], color: "var(--muted)", marker: true, r: 5, noLine: true, label: "start" },
+              { pts: [[w, F]], color: "var(--ok)", marker: true, r: 5, noLine: true, label: "eindpunt" },
+            ],
+          }) +
+          ui.plot({
+            x: [0, 12], y: [-2.3, 2.3], xlabel: "t", ylabel: "y", height: 170, aria: "meetpunten en gevonden golf",
+            series: [
+              { pts: S.golf(w), color: deep ? "var(--ok)" : "var(--warm)", label: `ω = ${w.toFixed(2)}, a = ${a.toFixed(2)}` },
+              { pts: S.T.map((t, i) => [t, S.Y[i]]), noLine: true, marker: true, r: 3.5, label: "meetpunten" },
+            ],
+          }) +
+          DEMO.note(
+            ok
+              ? `Gevonden. Vanaf ω₀ = ${w0.toFixed(2)} komt de methode nog bij ω = ${w.toFixed(2)} uit. Vanaf ${(w0 + 0.05).toFixed(2)} blijft ze in een ander putje steken.`
+              : Math.abs(w - 1.2) < 0.1
+                ? `Vanaf ω₀ = ${w0.toFixed(2)} vindt de methode ω = ${w.toFixed(2)}, met kwadratensom ${F.toFixed(1)}. Probeer een grotere startwaarde.`
+                : `Vanaf ω₀ = ${w0.toFixed(2)} stopt de methode bij ω = ${w.toFixed(2)}, met kwadratensom ${F.toFixed(1)}.${deep ? " Ook een diep minimum, maar met een andere frequentie." : " Dat is een lokaal minimum."}`,
+            ok,
+          );
+      };
+      const sl = ui.slider(c, { label: "start ω₀", min: 0.1, max: 14, step: 0.05, value: 3, fmt: (v) => v.toFixed(2) }, draw);
+      DEMO.answer(c, "toon het antwoord", () => DEMO.setSlider(sl, 1.45));
+      draw(3);
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel startwaarden tussen ongeveer \(1.0\) en \(1.45\) leiden naar \(\omega\approx1.2\). Dat is een smal venster van een halve eenheid op een bereik van 14. Daarbuiten blijft de methode in een van de vele kleine putjes steken, met een kwadratensom rond 29. Start je dicht bij \(11.37\) of \(13.77\), dan vind je wel een diep minimum, maar met een andere golf die door dezelfde meetpunten gaat. Bij een niet-lineair probleem is een goede startwaarde dus even belangrijk als de methode zelf.</p></div>`,
+    );
     ui.quiz(root, {
       q: "Welk model is lineair in zijn onbekende parameters?",
       opts: [

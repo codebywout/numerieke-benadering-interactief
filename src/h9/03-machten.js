@@ -91,6 +91,55 @@ ${VB91.map((r) => `<tr><td style="text-align:left;font-family:inherit">${r.k}</t
         tex`<p>In de cursustabel staat op rij 10 een tikfout. Daar moet \(x_2^{(10)}=1.392444297\) staan in plaats van \(1.392444307\).</p>`,
       ),
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, hoe snel convergeert de methode van de machten?</h2>
+<p><b>De vraag.</b> Neem \(A=\operatorname{diag}(1,\ r,\ r/2)\) met \(0\lt r\lt1\), en start met \(x^{(0)}=[1\ \ 1\ \ 1]^T\). De convergentiefactor is \(|\lambda_2/\lambda_1|=r\). Hoe klein moet \(r\) zijn opdat de richting na 20 stappen tot op \(10^{-6}\) klopt?</p>
+<p><b>Wat je ziet.</b> De fout op de richting van \(x^{(i)}\) per stap, op een logaritmische as. De stippellijn is \(r^i\). De horizontale lijn is de doelfout \(10^{-6}\), de verticale lijn stap 20.</p>
+<p><b>Probeer dit.</b> Verlaag \(r\) tot de curve de doellijn haalt vóór stap 20. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
+    {
+      const { c, out } = DEMO.fig(root);
+      const run = (r) => {
+        const lam = [1, r, r / 2], err = [];
+        let x = [1, 1, 1], hit = null;
+        for (let i = 0; i <= 40; i++) {
+          const n = Math.hypot(...x), e = Math.hypot(x[1], x[2]) / Math.abs(x[0]);
+          err.push([i, Math.max(e, 1e-16)]);
+          if (hit === null && e < 1e-6) hit = i;
+          x = x.map((v, k) => (lam[k] * v) / n);
+        }
+        return { err, hit };
+      };
+      const draw = (r) => {
+        const { err, hit } = run(r), ok = hit !== null && hit <= 20 && (run(Math.round((r + 0.05) * 100) / 100).hit ?? 99) > 20;
+        out.innerHTML =
+          ui.plot({
+            x: [0, 40], y: [1e-12, 10], ylog: true, xlabel: "stap i", ylabel: "fout op de richting", height: 230, aria: "fout per stap",
+            series: [
+              { pts: err, color: "var(--accent)", marker: true, r: 2.5, label: "fout" },
+              { pts: err.map(([i]) => [i, Math.max(r ** i, 1e-16)]), color: "var(--muted)", dash: "5 4", label: "rⁱ" },
+              { pts: [[0, 1e-6], [40, 1e-6]], color: "var(--hot)", dash: "2 4", label: "10⁻⁶" },
+              { pts: [[20, 1e-12], [20, 10]], color: "var(--muted)", dash: "2 4" },
+            ],
+          }) +
+          DEMO.note(
+            ok
+              ? `Gevonden. Met r = ${r.toFixed(2)} klopt de richting na ${hit} stappen tot op 10⁻⁶. Met r = ${(r + 0.05).toFixed(2)} lukt het niet meer in 20 stappen.`
+              : hit === null
+                ? `Met r = ${r.toFixed(2)} is de fout na 40 stappen nog ${err[40][1].toExponential(1).replace("-", "−")}.`
+                : `Met r = ${r.toFixed(2)} haal je 10⁻⁶ na ${hit} stappen.${hit <= 20 ? " Dat lukt, maar ook een grotere r volstaat." : ""}`,
+            ok,
+          );
+      };
+      const sl = ui.slider(c, { label: "r = |λ₂/λ₁|", min: 0.1, max: 0.95, step: 0.05, value: 0.8, fmt: (v) => v.toFixed(2) }, draw);
+      DEMO.answer(c, "toon het antwoord", () => DEMO.setSlider(sl, 0.5));
+      draw(0.8);
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt \(r\le0.5\) nodig, want \(0.5^{20}\approx9.5\cdot10^{-7}\). Elke stap vermenigvuldigt de fout met ongeveer \(r\), dus per stap win je \(-\log_{10}r\) cijfers. Bij \(r=0.9\) is dat maar \(0.046\) cijfer per stap, en dan heb je ongeveer 130 stappen nodig. Enkel de verhouding van de twee grootste eigenwaarden telt. De derde eigenwaarde \(r/2\) verdwijnt veel sneller en speelt na een paar stappen geen rol meer.</p></div>`,
+    );
     ui.quiz(root, {
       q: "Een matrix heeft eigenwaarden \\(10\\), \\(-9.5\\) en \\(1\\). Hoe snel convergeert de methode van de machten?",
       opts: [

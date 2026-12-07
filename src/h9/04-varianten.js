@@ -36,6 +36,65 @@ $$\sigma_1=r(x^{(0)})=\frac{2+2\cdot1\cdot0.2+2\cdot0.2^2}{1+0.2^2}=\frac{2.48}{
 <tr><td style="text-align:left;font-family:inherit">3</td><td>2.998648</td><td>\(6.2\cdot10^{-10}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">4</td><td>3.000000</td><td>machineprecisie</td></tr></tbody></table></div></div>`,
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, de verschuiving kiezen</h2>
+<p><b>De vraag.</b> Neem een matrix met eigenwaarden \(1\), \(2\) en \(5\). Je zoekt de eigenvector bij \(\lambda=2\) met inverse iteratie met verschuiving \(\sigma\). Kies \(\sigma\) zo dat 5 stappen volstaan voor een fout onder \(10^{-8}\).</p>
+<p><b>Wat je ziet.</b> Boven de convergentiefactor \(|\sigma-\lambda_{\text{dichtst}}|/|\sigma-\lambda_{\text{tweede dichtst}}|\) als functie van \(\sigma\). De kleur toont naar welke eigenwaarde de iteratie gaat. Onder de fout per stap voor de gekozen \(\sigma\).</p>
+<p><b>Probeer dit.</b> Schuif \(\sigma\) en kijk hoe de factor daalt als \(\sigma\) dichter bij 2 komt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
+    {
+      const { c, out } = DEMO.fig(root);
+      const lam = [1, 2, 5], col = ["var(--warm)", "var(--accent)", "var(--ok)"];
+      const info = (s) => {
+        const d = lam.map((l) => Math.abs(s - l)), o = d.map((_, i) => i).sort((a, b) => d[a] - d[b]);
+        return { t: o[0], f: d[o[0]] / d[o[1]] };
+      };
+      const curve = [0, 1, 2].map(() => []);
+      for (let k = 0; k <= 600; k++) {
+        const s = k / 100, { t, f } = info(s);
+        curve[t].push([s, Math.max(f, 1e-4)]);
+      }
+      const draw = (s) => {
+        const { t, f } = info(s), err = [];
+        let x = [1, 1, 1], hit = null;
+        for (let i = 0; i <= 12; i++) {
+          const n = Math.hypot(...x), e = Math.hypot(...x.filter((_, k) => k !== t)) / Math.abs(x[t]);
+          err.push([i, Math.max(e, 1e-16)]);
+          if (hit === null && e < 1e-8) hit = i;
+          x = x.map((v, k) => v / (s - lam[k] || 1e-14) / n);
+        }
+        const ok = t === 1 && hit !== null && hit <= 5;
+        out.innerHTML =
+          ui.plot({
+            x: [0, 6], y: [1e-4, 1], ylog: true, xlabel: "σ", ylabel: "factor", height: 180, aria: "convergentiefactor als functie van sigma",
+            series: [
+              ...curve.map((p, i) => ({ pts: p, color: col[i], width: 2.2, label: `naar λ = ${lam[i]}` })),
+              { pts: [[s, Math.max(f, 1e-4)]], color: "var(--hot)", marker: true, r: 5, noLine: true },
+            ],
+          }) +
+          ui.plot({
+            x: [0, 12], y: [1e-16, 10], ylog: true, xlabel: "stap", ylabel: "fout", height: 170, aria: "fout per stap",
+            series: [
+              { pts: err, color: col[t], marker: true, r: 2.5, label: `fout, naar λ = ${lam[t]}` },
+              { pts: [[0, 1e-8], [12, 1e-8]], color: "var(--hot)", dash: "2 4", label: "10⁻⁸" },
+            ],
+          }) +
+          DEMO.note(
+            ok
+              ? `Gevonden. Met σ = ${s.toFixed(2)} is de factor ${f.toExponential(1).replace("-", "−")}, en na ${hit} stappen is de fout onder 10⁻⁸.`
+              : `Met σ = ${s.toFixed(2)} gaat de iteratie naar λ = ${lam[t]}, met factor ${f.toFixed(3)}.${t === 1 ? ` Na 5 stappen is de fout nog ${err[5][1].toExponential(1).replace("-", "−")}.` : ""}`,
+            ok,
+          );
+      };
+      const sl = ui.slider(c, { label: "σ", min: 0, max: 6, step: 0.01, value: 2.6, fmt: (v) => v.toFixed(2) }, draw);
+      DEMO.answer(c, "toon het antwoord", () => DEMO.setSlider(sl, 1.98));
+      draw(2.6);
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Na 5 stappen is de fout ongeveer factor tot de vijfde. Voor \(10^{-8}\) moet de factor dus onder \(10^{-8/5}\approx0.025\). Dat lukt voor \(\sigma\) tussen ongeveer \(1.98\) en \(2.02\). Hoe dichter \(\sigma\) bij 2 ligt, hoe sneller. Ligt \(\sigma\) dichter bij 1 of bij 5, dan convergeert de iteratie naar een andere eigenvector. Bij \(\sigma=1.5\) en \(\sigma=3.5\) zijn twee eigenwaarden even ver, en is de factor 1. Daar convergeert de iteratie niet. Rayleigh-quotiënt-iteratie past \(\sigma\) in elke stap aan, en komt zo vanzelf heel dicht bij de eigenwaarde.</p></div>`,
+    );
     ui.quiz(root, {
       q: "Waarom is Rayleigh-quotiënt-iteratie veel sneller dan inverse iteratie met een vaste verschuiving?",
       opts: [

@@ -225,6 +225,52 @@ ${paItem(
 )}
 <p>In beide gevallen knipt het teken van de Fiedler-vector precies één boog door, en dat is het minimum. Bij de twee driehoeken hebben de brugknopen 3 en 4 de kleinste componenten, omdat ze tussen de twee groepen in liggen.</p></div>`,
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, knippen volgens de Fiedler-vector</h2>
+<p><b>De vraag.</b> Sorteer de knopen van de graaf hierboven volgens hun waarde in de eigenvector bij \(\lambda_{N-1}\). Zet de \(k\) kleinste in \(K_1\) en de rest in \(K_2\). Welke \(k\) geeft twee even grote delen met zo weinig mogelijk doorgeknipte bogen?</p>
+<p><b>Wat je ziet.</b> Links de graaf. Blauw is \(K_1\), oranje is \(K_2\), en de doorgeknipte bogen zijn rood gestreept. Rechts de waarden \(x_i\) van de eigenvector, gesorteerd van klein naar groot. De zin eronder telt de doorgeknipte bogen.</p>
+<p><b>Probeer dit.</b> Schuif \(k\) en tel telkens de rode bogen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
+    {
+      const { c, out } = DEMO.fig(root);
+      const L = laplacian(adjFromEdges(G84.n, G84.E)), { V } = jacobiEig(L), n = G84.n;
+      const f = V.map((r) => r[1]), s0 = f[0] < 0 ? 1 : -1, fx = f.map((v) => s0 * v);
+      const order = fx.map((_, i) => i).sort((a, b) => fx[a] - fx[b]);
+      const cutOf = (k) => { const S = new Set(order.slice(0, k)); return G84.E.filter(([i, j]) => S.has(i) !== S.has(j)).length; };
+      let best = 99;
+      for (let m = 0; m < 1 << n; m++) {
+        let cnt = 0;
+        for (let i = 0; i < n; i++) cnt += (m >> i) & 1;
+        if (cnt === n / 2) best = Math.min(best, G84.E.filter(([i, j]) => ((m >> i) & 1) !== ((m >> j) & 1)).length);
+      }
+      const draw = (k) => {
+        const S = new Set(order.slice(0, k)), x = Array.from({ length: n }, (_, i) => (S.has(i) ? 1 : -1)), cut = cutOf(k), ok = k === n / 2;
+        const W = 300, H = 150, bw = (W - 20) / n, mx = Math.max(...fx.map(Math.abs));
+        let sv = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:360px;display:block;margin:0 auto" role="img" aria-label="gesorteerde waarden van de eigenvector"><line x1="10" x2="${W - 10}" y1="${H / 2}" y2="${H / 2}" style="stroke:var(--muted)"/>`;
+        order.forEach((i, r) => {
+          const v = fx[i], h = ((H / 2 - 18) * Math.abs(v)) / mx, xx = 10 + r * bw;
+          sv += `<rect x="${(xx + 3).toFixed(1)}" y="${(v > 0 ? H / 2 - h : H / 2).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${h.toFixed(1)}" style="fill:${S.has(i) ? "var(--accent)" : "var(--warm)"}"/>` +
+            `<text x="${(xx + bw / 2).toFixed(1)}" y="${(v > 0 ? H / 2 + 13 : H / 2 - 5).toFixed(1)}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${i + 1}</text>`;
+        });
+        sv += `<line x1="${(10 + k * bw).toFixed(1)}" x2="${(10 + k * bw).toFixed(1)}" y1="6" y2="${H - 6}" style="stroke:var(--hot);stroke-width:1.5;stroke-dasharray:4 3"/></svg>`;
+        out.innerHTML =
+          `<div class="split"><div>${paFig(G84.pos, G84.E, x, { w: 240, h: 170 }).replace(/\\\(K_(\d)\\\)/g, (_, d) => 'K' + '₀₁₂'[d])}</div><div>${sv}</div></div>` +
+          DEMO.note(
+            ok
+              ? `Gevonden. Met k = 5 zijn beide delen even groot, en worden maar ${cut} bogen doorgeknipt. Geen enkele verdeling in 5 + 5 doet beter, want het minimum is ${best}.`
+              : `Met k = ${k} krijgt K₁ ${k} knopen en K₂ ${n - k}. Er worden ${cut} bogen doorgeknipt.${cut <= best ? " Weinig bogen, maar de delen zijn niet even groot." : ""}`,
+            ok,
+          );
+      };
+      const sl = ui.slider(c, { label: "k knopen in K₁", min: 1, max: n - 1, step: 1, value: 2 }, draw);
+      DEMO.answer(c, "toon het antwoord", () => DEMO.setSlider(sl, n / 2));
+      draw(2);
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Met \(k=5\) knip je maar 2 bogen door. Met een computer kan je alle \(\tbinom{10}{5}/2=126\) verdelingen in twee groepen van 5 nagaan, en 2 is ook het minimum. De relaxatie geeft hier dus de beste verdeling, zonder al die gevallen te proberen. Knopen met een waarde dicht bij nul, zoals knoop 7, liggen op de grens tussen de twee groepen. Voor een grote graaf is nagaan van alle verdelingen onmogelijk, en is de eigenvector de praktische weg.</p></div>`,
+    );
     ui.quiz(root, {
       q: "Een geconnecteerde graaf met N = 12 heeft λ_{N−1} = 0.9. Wat weet je over elke gebalanceerde snede?",
       opts: [

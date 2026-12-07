@@ -429,5 +429,52 @@ $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
         tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4), want de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
       ),
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, hoeveel teleportatie?</h2>
+<p><b>De vraag.</b> In Voorbeeld 8.1 vormen de pagina's 4, 5 en 6 bijna een gesloten groep. Er gaat maar één link naar binnen, en er komt geen enkele uit. Zonder teleportatie krijgt die groep dus alle score. Zoek de kleinste \(\alpha\) waarbij de groep samen hoogstens \(\tfrac23\) van de score krijgt.</p>
+<p><b>Wat je ziet.</b> Links de graaf van Voorbeeld 8.1. De grootte van elke knoop volgt zijn score. Rechts de PageRank-vector \(\Pi\), berekend met de methode van de machten op \(\hat A^T\). De zin eronder geeft ook hoeveel stappen die methode nodig had voor 8 juiste cijfers.</p>
+<p><b>Probeer dit.</b> Verhoog \(\alpha\) en kijk hoe de scores gelijker worden, en hoe het aantal stappen daalt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
+    {
+      const { c, out } = DEMO.fig(root);
+      const G = PR_GRAPHS.vb81, N = G.n, nout = new Array(N).fill(0);
+      G.E.forEach(([i]) => nout[i]++);
+      const At = Array.from({ length: N }, () => new Array(N).fill(0));
+      G.E.forEach(([i, j]) => (At[i][j] = 1 / nout[i]));
+      for (let i = 0; i < N; i++) if (!nout[i]) At[i].fill(1 / N);
+      const pagerank = (al) => {
+        let p = new Array(N).fill(1 / N), it = 0;
+        for (; it < 3000; it++) {
+          const q = new Array(N).fill(al / N);
+          for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) q[j] += (1 - al) * At[i][j] * p[i];
+          const d = Math.max(...q.map((v, k) => Math.abs(v - p[k])));
+          p = q;
+          if (d < 1e-9) break;
+        }
+        return { p, it: it + 1 };
+      };
+      const groep = (al) => { const { p } = pagerank(al); return p[3] + p[4] + p[5]; };
+      const draw = (al) => {
+        const { p, it } = pagerank(al), g = p[3] + p[4] + p[5];
+        const ok = g <= 2 / 3 && (al < 0.05 || groep(Math.round((al - 0.05) * 100) / 100) > 2 / 3);
+        out.innerHTML =
+          `<div class="split"><div>${drawGraph({ pos: G.pos, edges: G.E, directed: true, w: 240, h: 170, r: (i) => 9 + 30 * Math.sqrt(p[i]), fill: (i) => (i >= 3 ? "var(--warm)" : "var(--accent)"), aria: "webgraaf van Voorbeeld 8.1" })}</div>` +
+          `<div>${bars(p, { max: 0.5, color: (i) => (i >= 3 ? "var(--warm)" : "var(--accent)"), aria: "PageRank-scores" })}</div></div>` +
+          DEMO.note(
+            ok
+              ? `Gevonden. Met α = ${al.toFixed(2)} krijgt de groep 4, 5, 6 samen ${g.toFixed(3)}, net onder ⅔. De methode van de machten had ${it} stappen nodig.`
+              : `Met α = ${al.toFixed(2)} krijgt de groep 4, 5, 6 samen ${g.toFixed(3)} van de score. De methode van de machten had ${it} stappen nodig.${g <= 2 / 3 ? " Dat is onder ⅔, maar het kan met minder teleportatie." : ""}`,
+            ok,
+          );
+      };
+      const sl = ui.slider(c, { label: "α", min: 0, max: 0.9, step: 0.05, value: 0.1, fmt: (v) => v.toFixed(2) }, draw);
+      DEMO.answer(c, "toon het antwoord", () => DEMO.setSlider(sl, 0.4));
+      draw(0.1);
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(\alpha=0.4\) krijgt de groep hoogstens \(\tfrac23\). Bij \(\alpha=0\) zit alle score in de gesloten groep, en krijgen de pagina's 1, 2 en 3 score 0. Teleportatie maakt \(\hat A\) irreduceerbaar en geeft elke pagina minstens \(\alpha/N\). Hoe groter \(\alpha\), hoe gelijker de scores, en hoe minder ze nog van de links afhangen. Bij \(\alpha=0.9\) zijn ze bijna allemaal \(\tfrac16\). Een grotere \(\alpha\) maakt de methode van de machten wel sneller. Bij \(\alpha=0.1\) zijn er ongeveer 40 stappen nodig, bij \(\alpha=0.9\) maar een handvol. Je kiest \(\alpha\) dus klein, maar niet nul.</p></div>`,
+    );
   },
 });
