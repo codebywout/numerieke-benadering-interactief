@@ -64,13 +64,6 @@ $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
         "end for",
       ]),
     );
-    /* figuur: CG en steilste afdaling op A = diag(2,1), b = (2,1), vanuit 0 */
-    const sd = sdExact([2, 1], [-1, -1], 8).map((z) => [z[0] + 1, z[1] + 1]);
-    const cgPath = [
-      [0, 0],
-      [10 / 9, 5 / 9],
-      [1, 1],
-    ];
     add(
       root,
       tex`<div class="prose"><h2>Een klein voorbeeld</h2>
@@ -84,23 +77,113 @@ $$x^{(2)}=\left(\tfrac{10}9,\tfrac59\right)+\tfrac9{10}\left(-\tfrac{10}{81},\tf
 <p>Na twee stappen is de oplossing exact. Steilste afdaling neemt in de tweede stap gewoon \(p=r^{(1)}\). Met \(\alpha=\tfrac{r^{(1)T}r^{(1)}}{r^{(1)T}Ar^{(1)}}=\tfrac{20/81}{24/81}=\tfrac56\) komt die in</p>
 $$\left(\tfrac{10}9,\tfrac59\right)+\tfrac56\left(-\tfrac29,\tfrac49\right)=\left(\tfrac{25}{27},\tfrac{25}{27}\right)$$
 <p>terecht. Dat is nog niet \((1,1)\), en daarna blijft het zigzaggen.</p>
-<figure class="fig-plot">${contourSVG({
-        f: (x, y) => (x - 1) ** 2 + 0.5 * (y - 1) ** 2,
-        x: [-0.3, 2.1],
-        yc: 0.7,
-        levels: [0.02, 0.08, 0.2, 0.4, 0.7, 1.1, 1.6],
-        paths: [
-          { pts: sd, color: "var(--hot)", width: 1.6 },
-          { pts: cgPath, color: "var(--accent)", width: 2.4 },
-        ],
-        points: [
-          { at: [0, 0], color: "var(--warm)" },
-          { at: [1, 1], color: "var(--ok)", r: 3 },
-        ],
-        xl: "x₁",
-        yl: "x₂",
-        aria: "paden van toegevoegde gradiënten en steilste afdaling",
-      })}<figcaption>Hoogtelijnen van \(f\) voor \(A=\operatorname{diag}(2,1)\) en \(b=(2,1)^T\). In het blauw de toegevoegde gradiënten, in twee stappen exact. In het rood steilste afdaling, die zigzagt. De eerste stap is voor beide dezelfde.</figcaption></figure></div>`,
+<h2>Demo, steilste afdaling naast toegevoegde gradiënten</h2>
+<p><b>De vraag.</b> Neem \(A=\operatorname{diag}(\kappa,1)\) en kies waar de oplossing \(x^*\) ligt, dan is \(b=Ax^*\). Zoek de ligging van \(x^*\) waarvoor steilste afdaling de meeste stappen nodig heeft. Hoeveel stappen hebben de toegevoegde gradiënten dan nodig?</p>
+<p><b>Wat je ziet.</b> Links steilste afdaling, rechts de toegevoegde gradiënten, allebei vanuit \(x^{(0)}=0\) (oranje) op dezelfde hoogtelijnen van \(f\). Het groene punt is \(x^*\). Onder de figuren staan de stappen van de toegevoegde gradiënten met hun \(\alpha\) en \(\beta\). De laatste regel controleert Eigenschap 11.3 hieronder. De zin eronder telt de stappen tot \(\|r^{(k)}\|_2/\|b\|_2\lt10^{-6}\).</p>
+<p><b>Probeer dit.</b> Je start bij het voorbeeld hierboven, met \(\kappa=2\) en \(x^*=(1,1)\), dus \(b=(2,1)\). Draai \(x^*\) rond en maak \(\kappa\) groter. Lukt het niet, druk dan op "toon het slechtste geval".</p></div>`,
+    );
+    {
+      const KS = [1, 2, 5, 10, 20];
+      const box = add(root, '<figure class="fig-plot"></figure>');
+      const c = add(box, '<div class="controls"></div>'),
+        out = add(box, "<div></div>");
+      let ki = 1,
+        deg = 45;
+      const solve = (kap, d, cg) => {
+        const t = (d * Math.PI) / 180,
+          xs = [Math.SQRT2 * Math.cos(t), Math.SQRT2 * Math.sin(t)],
+          b = [kap * xs[0], xs[1]],
+          Av = (v) => [kap * v[0], v[1]],
+          nb = Math.hypot(...b);
+        let x = [0, 0],
+          r = b.slice(),
+          p = b.slice(),
+          rr = dotv(r, r);
+        const pts = [x.slice()],
+          rows = [],
+          rs = [r.slice()],
+          ps = [p.slice()];
+        for (let k = 1; k <= 3000 && Math.sqrt(rr) / nb > 1e-6; k++) {
+          const d0 = cg ? p : r,
+            Ad = Av(d0),
+            a = rr / dotv(d0, Ad);
+          x = [x[0] + a * d0[0], x[1] + a * d0[1]];
+          r = [r[0] - a * Ad[0], r[1] - a * Ad[1]];
+          const rn = dotv(r, r),
+            be = rn / rr;
+          if (cg) p = [r[0] + be * p[0], r[1] + be * p[1]];
+          rows.push({ a, be, x: x.slice(), rn: Math.sqrt(rn) / nb });
+          rr = rn;
+          pts.push(x.slice());
+          rs.push(r.slice());
+          ps.push(p.slice());
+        }
+        return { xs, pts, rows, rs, ps, kap, steps: rows.length };
+      };
+      const worst = (kap) => {
+        let bd = 0,
+          bn = -1;
+        for (let d = 0; d <= 90; d += 5) {
+          const n = solve(kap, d, false).steps;
+          if (n > bn) {
+            bn = n;
+            bd = d;
+          }
+        }
+        return bd;
+      };
+      const pic = (S, col, name) =>
+        `<div><div style="font:600 13px var(--font-body);color:var(--muted);text-align:center">${name}</div>${contourSVG({
+          f: (x, y) => 0.5 * (S.kap * (x - S.xs[0]) ** 2 + (y - S.xs[1]) ** 2),
+          x: [-0.4, 1.8],
+          yc: 0.7,
+          W: 300,
+          H: 260,
+          levels: levelsFor(0, 0.5 * (S.kap * S.xs[0] ** 2 + S.xs[1] ** 2) * 1.6, 9),
+          paths: [{ pts: S.pts.slice(0, 40), color: col, width: 2 }],
+          points: [{ at: [0, 0], color: "var(--warm)" }, { at: S.xs, color: "var(--ok)", r: 4 }],
+          xl: "x₁",
+          yl: "x₂",
+          aria: "pad van " + name,
+        })}</div>`;
+      const draw = () => {
+        const kap = KS[ki],
+          SD = solve(kap, deg, false),
+          CG = solve(kap, deg, true),
+          w = worst(kap),
+          hit = deg === w && kap > 1;
+        const f3 = (v) => nl(v, 3);
+        const rows = CG.rows.map((q, k) => [k + 1, f3(q.a), k + 1 < CG.rows.length ? f3(q.be) : "", `(${nl(q.x[0], 2)}, ${nl(q.x[1], 2)})`]);
+        const chk = CG.steps >= 2 ? `<div class="readout"><span class="chip good"><b>r⁽⁰⁾ᵀr⁽¹⁾</b>${nl(Math.abs(dotv(CG.rs[0], CG.rs[1])) < 1e-12 ? 0 : dotv(CG.rs[0], CG.rs[1]), 3)}</span><span class="chip good"><b>p⁽⁰⁾ᵀAp⁽¹⁾</b>${nl(Math.abs(kap * CG.ps[0][0] * CG.ps[1][0] + CG.ps[0][1] * CG.ps[1][1]) < 1e-12 ? 0 : kap * CG.ps[0][0] * CG.ps[1][0] + CG.ps[0][1] * CG.ps[1][1], 3)}</span></div>` : "";
+        const note =
+          kap === 1
+            ? "Met κ = 1 is A = I. De hoogtelijnen zijn cirkels, −∇f wijst altijd naar x*, en beide methodes zijn in één stap klaar. Maak κ groter."
+            : CG.steps === 1
+              ? `Hier ligt x* op een as. Dan is b een eigenvector van A en zijn beide methodes in één stap klaar. Draai x* weg van de as.`
+              : hit
+                ? `Gevonden. Bij κ = ${kap} heeft steilste afdaling met x* onder ${deg}° het meeste werk, ${SD.steps} stappen. De toegevoegde gradiënten hebben er nog altijd maar 2 nodig.`
+                : `Steilste afdaling heeft ${SD.steps} stappen nodig, de toegevoegde gradiënten 2. Zoek een ligging van x* waarbij steilste afdaling nog trager is.`;
+        out.innerHTML = `<div class="split">${pic(SD, "var(--hot)", "steilste afdaling")}${pic(CG, "var(--accent)", "toegevoegde gradiënten")}</div>` + stepTable(["k", "α⁽ᵏ⁾", "β⁽ᵏ⁾", "x⁽ᵏ⁾"], rows, rows.length - 1, "stappen van de toegevoegde gradiënten") + chk + noteP(note, hit);
+      };
+      ui.slider(c, { label: "κ", min: 0, max: KS.length - 1, step: 1, value: ki, fmt: (v) => KS[v] }, (v) => {
+        ki = v;
+        draw();
+      });
+      const sl = ui.slider(c, { label: "hoek van x*", min: 0, max: 90, step: 5, value: deg, fmt: (v) => v + "°" }, (v) => {
+        deg = v;
+        draw();
+      });
+      answerBtn(c, "toon het slechtste geval", () => {
+        if (KS[ki] === 1) ki = 3;
+        c.querySelector("input").value = ki;
+        c.querySelector("output").textContent = KS[ki];
+        setSlider(sl, worst(KS[ki]));
+      });
+      draw();
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Hoe je \(\kappa\) en \(x^*\) ook kiest, de toegevoegde gradiënten zijn na hoogstens twee stappen exact. Steilste afdaling heeft er soms tientallen nodig, en meer naarmate \(\kappa\) groter wordt. De eerste stap is voor beide methodes dezelfde. Pas vanaf de tweede stap neemt de nieuwe methode een stukje \(\beta^{(1)}p^{(0)}\) van de vorige richting mee, en dat volstaat. De twee getallen onder de tabel zijn telkens nul. Het nieuwe residu staat loodrecht op het vorige, en de twee zoekrichtingen zijn \(A\)-toegevoegd. Waarom dat altijd zo is, zegt Eigenschap 11.3. Waarom je dan na twee stappen klaar bent in \(\mathbb R^2\), zie je in de volgende les.</p></div>`,
     );
     add(
       root,
@@ -118,6 +201,10 @@ $$\begin{aligned}\mathcal K_k(A,b)&=\langle b,Ab,\dots,A^{k-1}b\rangle\\&=\langl
     );
     add(
       root,
+      tex`<div class="prose"><p>Waarom geldt (11.6)? Kijk naar de eerste stappen. Er is \(x^{(1)}=\alpha^{(1)}b\), \(r^{(0)}=p^{(0)}=b\) en \(r^{(1)}=b-\alpha^{(1)}Ab\). Daarna is \(p^{(1)}=r^{(1)}+\beta^{(1)}b\), een combinatie van \(b\) en \(Ab\). In elke volgende stap komt er hoogstens één factor \(A\) bij, namelijk in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus allemaal in \(\langle b,Ab,\dots,A^{k-1}b\rangle\). Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3 hieronder, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p></div>`,
+    );
+    add(
+      root,
       B(
         "eigenschap",
         "11.3",
@@ -128,7 +215,12 @@ $$p^{(k)T}Ap^{(j)}=0,\qquad j=0,\dots,k-1. \tag{11.8}$$`,
     );
     add(
       root,
-      P(tex`<p>Het bewijs gaat met inductie op \(k\). Voor \(k=1\) kan je (11.7) en (11.8) zelf nagaan. Neem nu aan dat ze gelden voor alle kleinere waarden van \(k\).</p>
+      P(tex`<p><b>Idee van het bewijs.</b> Je toont beide relaties tegelijk aan met inductie op \(k\). Neem het inwendig product van de nieuwe vector met een oude. Voor de oudere vectoren is het nul door de inductiehypothese. Voor de vorige vector is het nul precies omdat \(\alpha^{(k)}\) en \(\beta^{(k)}\) zo gekozen zijn.</p>
+<p>Het bewijs gaat met inductie op \(k\). Neem eerst \(k=1\). Er is \(r^{(1)}=b-\alpha^{(1)}Ab\) met \(\alpha^{(1)}=b^Tb/b^TAb\). Dan is</p>
+$$r^{(1)T}r^{(0)}=b^Tb-\alpha^{(1)}b^TAb=b^Tb-b^Tb=0.$$
+<p>Verder is \(p^{(1)}=r^{(1)}+\beta^{(1)}b\). Uit \(r^{(1)}=b-\alpha^{(1)}Ab\) volgt \(Ab=(b-r^{(1)})/\alpha^{(1)}\). Dus</p>
+$$p^{(1)T}Ap^{(0)}=\frac{(r^{(1)}+\beta^{(1)}b)^T(b-r^{(1)})}{\alpha^{(1)}}=\frac{-r^{(1)T}r^{(1)}+\beta^{(1)}b^Tb}{\alpha^{(1)}}=0,$$
+<p>want \(r^{(1)T}b=0\) en \(\beta^{(1)}=r^{(1)T}r^{(1)}/b^Tb\). Neem nu aan dat (11.7) en (11.8) gelden voor alle kleinere waarden van \(k\).</p>
 <p><b>Relatie (11.7).</b> Neem het inwendig product van lijn 5 met \(r^{(j)}\).</p>
 $$r^{(k)T}r^{(j)}=r^{(k-1)T}r^{(j)}-\alpha^{(k)}r^{(j)T}Ap^{(k-1)} \tag{11.9}$$
 <p>Stel eerst \(j\lt k-1\). Uit (11.6) volgt \(r^{(j)}\in\mathcal K_{j+1}(A,b)=\langle p^{(0)},\dots,p^{(j)}\rangle\). Door de inductiehypothese zijn dan beide termen in het rechterlid nul.</p>
@@ -136,7 +228,7 @@ $$r^{(k)T}r^{(j)}=r^{(k-1)T}r^{(j)}-\alpha^{(k)}r^{(j)T}Ap^{(k-1)} \tag{11.9}$$
 $$\alpha^{(k)}=\frac{r^{(k-1)T}r^{(k-1)}}{r^{(k-1)T}Ap^{(k-1)}} . \tag{11.10}$$
 <p>Dat is inderdaad zo. Er is \(r^{(k-1)}=p^{(k-1)}-\beta^{(k-1)}p^{(k-2)}\), en \(p^{(k-2)}\in\mathcal K_{k-1}(A,b)=\langle r^{(0)},\dots,r^{(k-2)}\rangle\). Uit de inductiehypothese volgt dan</p>
 $$r^{(k-1)T}r^{(k-1)}=r^{(k-1)T}p^{(k-1)} . \tag{11.11}$$
-<p>Op dezelfde manier toon je aan dat \(r^{(k-1)T}Ap^{(k-1)}=p^{(k-1)T}Ap^{(k-1)}\). Dus (11.10) stemt overeen met de definitie van \(\alpha^{(k)}\) op lijn 3.</p>
+<p>Op dezelfde manier is \(r^{(k-1)T}Ap^{(k-1)}=p^{(k-1)T}Ap^{(k-1)}\). Vul weer \(r^{(k-1)}=p^{(k-1)}-\beta^{(k-1)}p^{(k-2)}\) in. De extra term \(\beta^{(k-1)}p^{(k-2)T}Ap^{(k-1)}\) is nul door (11.8) uit de inductiehypothese. Dus (11.10) stemt overeen met de definitie van \(\alpha^{(k)}\) op lijn 3.</p>
 <p><b>Relatie (11.8).</b> Neem het inwendig product van lijn 7 met \(Ap^{(j)}\).</p>
 $$p^{(k)T}Ap^{(j)}=r^{(k)T}Ap^{(j)}+\beta^{(k)}p^{(j)T}Ap^{(k-1)} \tag{11.12}$$
 <p>Stel eerst \(j\lt k-1\). Uit (11.6) volgt \(Ap^{(j)}\in\mathcal K_{j+2}(A,b)=\langle r^{(0)},\dots,r^{(j+1)}\rangle\). Door (11.7) en de inductiehypothese is het rechterlid dan nul.</p>

@@ -241,3 +241,24 @@ const VB111 = {
     -13.94, -13.94, -13.94,
   ],
 };
+
+/* ---- demo-bouwstenen (zoals h12): één vraag, een antwoordknop, een meeveranderende zin ---- */
+/* vetgedrukte zin onder de figuur; groen als het doel bereikt is */
+const noteP = (txt, ok) =>
+  `<p style="margin:8px 0 6px;font-weight:600;${ok ? "color:var(--ok)" : ""}">${txt}</p>`;
+/* knop die het antwoord toont */
+const answerBtn = (parent, label, fn) =>
+  add(parent, `<button type="button" class="pbtn" style="padding:4px 10px">${label}</button>`).addEventListener("click", fn);
+/* schuifregelaar op een waarde zetten en de figuur bijwerken */
+const setSlider = (sl, v) => {
+  sl.querySelector("input").value = v;
+  sl.init();
+};
+/* kleine tabel met de stappen: huidige rij omkaderd, latere rijen vervaagd */
+const stepTable = (head, rows, cur, aria) =>
+  `<div class="scroll-x"><table class="data" aria-label="${aria || "stappen"}" style="margin:6px auto"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows
+    .map(
+      (r, i) =>
+        `<tr style="${i === cur ? "outline:2.5px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)" : i > cur ? "opacity:0.35" : ""}">${r.map((c) => `<td>${c}</td>`).join("")}</tr>`,
+    )
+    .join("")}</tbody></table></div>`;

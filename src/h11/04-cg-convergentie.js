@@ -34,11 +34,13 @@ $$\|e^{(k)}\|_A\le\|e^{(k-1)}\|_A , \tag{11.15}$$
     );
     add(
       root,
-      P(tex`<p>Uit (11.6) volgt \(x^{(k)}\in\mathcal K_k(A,b)\). Elke \(x\in\mathcal K_k(A,b)\) kan je dan schrijven als \(x=x^{(k)}+\Delta x\), met ook \(\Delta x\in\mathcal K_k(A,b)\). Dan is \(x-x^*=\Delta x+e^{(k)}\), zodat</p>
+      P(tex`<p><b>Idee van het bewijs.</b> Schrijf een willekeurig punt van de Krylov-ruimte als \(x^{(k)}\) plus een verschuiving. De kruisterm in de \(A\)-norm valt weg, omdat het residu loodrecht staat op de hele ruimte. Wat overblijft, is de fout van \(x^{(k)}\) plus iets dat nooit negatief is.</p>
+<p>Uit (11.6) volgt \(x^{(k)}\in\mathcal K_k(A,b)\). Elke \(x\in\mathcal K_k(A,b)\) kan je dan schrijven als \(x=x^{(k)}+\Delta x\), met ook \(\Delta x\in\mathcal K_k(A,b)\). Dan is \(x-x^*=\Delta x+e^{(k)}\), zodat</p>
 $$\begin{aligned}&\min_{x\in\mathcal K_k(A,b)}(x-x^*)^TA(x-x^*)\\&=\min_{\Delta x\in\mathcal K_k(A,b)}(\Delta x+e^{(k)})^TA(\Delta x+e^{(k)})\\&=\min_{\Delta x\in\mathcal K_k(A,b)}\Big(e^{(k)T}Ae^{(k)}+2e^{(k)T}A\Delta x+\Delta x^TA\Delta x\Big).\end{aligned} \tag{11.16}$$
 <p>Nu is \(Ae^{(k)}=Ax^{(k)}-b=-r^{(k)}\). Uit (11.7) en (11.6) volgt dan dat \(Ae^{(k)}\) loodrecht staat op \(\langle r^{(0)},\dots,r^{(k-1)}\rangle=\mathcal K_k(A,b)\), en dus op \(\Delta x\). De tweede term in (11.16) is dus altijd nul. De derde term voldoet aan \(\Delta x^TA\Delta x\ge0\). Het minimum wordt dus bereikt voor \(\Delta x=0\), of \(x=x^{(k)}\).</p>
 <p>De monotoniciteit (11.15) volgt uit \(\mathcal K_{k-1}(A,b)\subseteq\mathcal K_k(A,b)\). Een minimum over een grotere ruimte is nooit groter.</p>
-<p>Stel ten slotte dat de fout na \(m-1\) iteraties nog niet nul is, dus \(r^{(m-1)}\ne0\). In de \(m\)-de iteratie is dan \(\mathcal K_m(A,b)=\langle r^{(0)},\dots,r^{(m-1)}\rangle=\mathbb R^m\), want de \(m\) residu's zijn orthogonaal en niet nul. Het minimum over heel \(\mathbb R^m\) is nul.</p>`),
+<p>Stel ten slotte dat de fout na \(m-1\) iteraties nog niet nul is, dus \(r^{(m-1)}\ne0\). In de \(m\)-de iteratie is dan \(\mathcal K_m(A,b)=\langle r^{(0)},\dots,r^{(m-1)}\rangle=\mathbb R^m\), want de \(m\) residu's zijn orthogonaal en niet nul. Het minimum over heel \(\mathbb R^m\) is nul, want \(x^*\) zelf ligt in \(\mathbb R^m\).</p>
+<p>De cursus schrijft hier \(e^{(n)}=0\) voor een waarde \(n\ge m\). Het argument toont dat het al gebeurt voor een \(n\le m\). Na hoogstens \(m\) stappen is de fout nul.</p>`),
     );
     add(
       root,
@@ -59,7 +61,8 @@ $$\|e^{(k)}\|_A^2=\min_{p\in N_k}\big\|p(A)e^{(0)}\big\|_A^2 , \tag{11.17}$$
     );
     add(
       root,
-      P(tex`<p>Omdat \(x^{(0)}=0\), is \(e^{(0)}=-x^*\) en dus \(b=Ax^*=-Ae^{(0)}\). Voor elke \(x\in\mathcal K_k(A,b)\) bestaan er dan getallen \(c_1,\dots,c_k\) zodat</p>
+      P(tex`<p><b>Idee van het bewijs.</b> Elk punt van \(\mathcal K_k(A,b)\) is een veelterm in \(A\) toegepast op \(b\). Omdat \(b=-Ae^{(0)}\), is de fout van zo'n punt een veelterm in \(A\) toegepast op \(e^{(0)}\). Die veelterm heeft graad hoogstens \(k\) en waarde \(1\) in \(0\). Het minimum uit Stelling 11.3.3 wordt dan een minimum over zulke veeltermen.</p>
+<p>Omdat \(x^{(0)}=0\), is \(e^{(0)}=-x^*\) en dus \(b=Ax^*=-Ae^{(0)}\). Voor elke \(x\in\mathcal K_k(A,b)\) bestaan er dan getallen \(c_1,\dots,c_k\) zodat</p>
 $$\begin{aligned}x&=c_1b+c_2Ab+\dots+c_kA^{k-1}b\\&=-c_1Ae^{(0)}-c_2A^2e^{(0)}-\dots-c_kA^ke^{(0)} .\end{aligned}$$
 <p>Daaruit volgt</p>
 $$\begin{aligned}x-x^*&=e^{(0)}-c_1Ae^{(0)}-c_2A^2e^{(0)}-\dots-c_kA^ke^{(0)}\\&=\big(I-c_1A-c_2A^2-\dots-c_kA^k\big)e^{(0)}:=\hat p(A)e^{(0)}\end{aligned}$$
@@ -80,6 +83,113 @@ $$\|e^{(k)}\|_A^2=\min_{p\in N_k}\left\|X\begin{bmatrix}p(\lambda_1)&&\\&\ddots&
 <p><b>Stap 2.</b> Er is \(p^{(1)T}Ap^{(1)}=\tfrac{324+324+3\cdot144}{625}=\tfrac{1080}{625}\), dus \(\alpha^{(2)}=\tfrac{600/625}{1080/625}=\tfrac59\). Dan is</p>
 $$x^{(2)}=\left(\tfrac35+\tfrac25,\ \tfrac35+\tfrac25,\ \tfrac35-\tfrac4{15}\right)=\left(1,1,\tfrac13\right).$$
 <p>Na twee stappen is de oplossing exact, en niet pas na drie. De veelterm achter dat resultaat is \(p(\lambda)=(1-\lambda)(1-\tfrac\lambda3)\). Die heeft graad twee, voldoet aan \(p(0)=1\) en is nul in beide eigenwaarden.</p>
+
+<h2>Demo, clusters van eigenwaarden</h2>
+<p><b>De vraag.</b> Een diagonaalmatrix \(A\) van \(60\times60\) heeft haar eigenwaarden in \(c\) groepjes. Na hoeveel stappen zijn de toegevoegde gradiënten klaar als elk groepje uit één enkele eigenwaarde bestaat? En wat gebeurt er als de groepjes wat uitgesmeerd zijn?</p>
+<p><b>Wat je ziet.</b> Bovenaan de 60 eigenwaarden als stippen op de \(\lambda\)-as, tussen 1 en 10. Onderaan het relatieve residu \(\|r^{(k)}\|_2/\|b\|_2\) na elke stap, op een logaritmische schaal, met \(b=(1,\dots,1)^T\). De grijze curve is ter vergelijking een matrix met 60 eigenwaarden die gelijkmatig verspreid liggen tussen 1 en 10. De stippellijn staat bij stap \(c\).</p>
+<p><b>Probeer dit.</b> Zet de spreiding op 0 en kies \(c=1,2,3,\dots\) Kijk bij welke stap het residu instort. Maak daarna de spreiding groter. Druk op "toon de veelterm" om te zien waarom.</p></div>`,
+    );
+    {
+      const m = 60,
+        SPR = [0, 0.001, 0.01, 0.03, 0.1],
+        r0 = rng(7),
+        u = Array.from({ length: m }, () => 2 * r0() - 1);
+      const box = add(root, '<figure class="fig-plot"></figure>');
+      const c = add(box, '<div class="controls"></div>'),
+        out = add(box, "<div></div>");
+      let nc = 3,
+        si = 0,
+        showP = false;
+      const centers = (n) => (n === 1 ? [5.5] : Array.from({ length: n }, (_, j) => 1 + (9 * j) / (n - 1)));
+      const eigs = (n, sp) => {
+        const C = centers(n);
+        return Array.from({ length: m }, (_, i) => C[i % n] * (1 + sp * u[i]));
+      };
+      const cg = (lam, K) => {
+        let x = new Array(m).fill(0),
+          r = new Array(m).fill(1),
+          p = r.slice(),
+          rr = m;
+        const res = [1];
+        for (let k = 1; k <= K; k++) {
+          const Ap = p.map((v, i) => lam[i] * v),
+            pAp = dotv(p, Ap);
+          if (!(pAp > 0) || rr < 1e-300) {
+            res.push(res[res.length - 1]);
+            continue;
+          }
+          const a = rr / pAp;
+          x = x.map((v, i) => v + a * p[i]);
+          r = r.map((v, i) => v - a * Ap[i]);
+          const rn = dotv(r, r);
+          p = r.map((v, i) => v + (rn / rr) * p[i]);
+          rr = rn;
+          res.push(Math.max(Math.sqrt(rn / m), 1e-17));
+        }
+        return res;
+      };
+      const ref = cg(linspace(1, 10, m), 60),
+        need = (res) => res.findIndex((v) => v < 1e-8);
+      const draw = () => {
+        const sp = SPR[si],
+          lam = eigs(nc, sp),
+          res = cg(lam, 60),
+          C = centers(nc),
+          at = res[nc];
+        const pol = showP
+          ? [{ pts: linspace(0, 11, 441).map((l) => [l, Math.max(-1.6, Math.min(1.6, C.reduce((q, mu) => q * (1 - l / mu), 1)))]), color: "var(--warm)", width: 2, label: "p(λ) = ∏(1 − λ/μⱼ)" }]
+          : [];
+        const note =
+          sp === 0
+            ? `A heeft ${nc} verschillende ${nc === 1 ? "eigenwaarde" : "eigenwaarden"}. Na ${nc} ${nc === 1 ? "stap" : "stappen"} is het residu ${at.toExponential(0)}, dus nul op afrondingsfouten na. Zoveel stappen als er verschillende eigenwaarden zijn.`
+            : `De groepjes zijn uitgesmeerd met ±${100 * sp}%. Na ${nc} ${nc === 1 ? "stap" : "stappen"} is het residu ${at.toExponential(1)}, niet meer nul. Om 10⁻⁸ te halen heb je ${need(res) < 0 ? "meer dan 60" : need(res)} stappen nodig, tegen ${need(ref)} bij 60 verspreide eigenwaarden.`;
+        out.innerHTML =
+          ui.plot({
+            x: [0, 11],
+            y: showP ? [-1.6, 1.6] : [-0.5, 0.5],
+            yticks: showP ? [-1, 0, 1] : [0],
+            xlabel: "λ",
+            ylabel: showP ? "p(λ)" : "",
+            width: 520,
+            height: showP ? 200 : 120,
+            aria: "eigenwaarden van A",
+            series: [...pol, { pts: lam.map((l) => [l, 0]), color: "var(--accent)", marker: true, r: 3.5, noLine: true, label: "eigenwaarden" }],
+          }) +
+          ui.plot({
+            x: [0, 24],
+            y: [1e-16, 2],
+            ylog: true,
+            xticks: [0, 4, 8, 12, 16, 20, 24],
+            xlabel: "stap k",
+            ylabel: "‖r⁽ᵏ⁾‖₂ / ‖b‖₂",
+            width: 520,
+            height: 250,
+            aria: "residu per stap",
+            series: [
+              { pts: ref.slice(0, 25).map((v, k) => [k, v]), color: "var(--muted)", width: 1.6, label: "60 verspreide eigenwaarden" },
+              { pts: res.slice(0, 25).map((v, k) => [k, v]), color: "var(--accent)", width: 2.2, marker: true, r: 2.5, label: "jouw matrix" },
+              { pts: [[nc, 1e-16], [nc, 2]], color: "var(--ok)", width: 1.2, dash: "4 3", label: "stap c" },
+            ],
+          }) +
+          noteP(note, sp === 0);
+      };
+      ui.slider(c, { label: "aantal groepjes c", min: 1, max: 8, step: 1, value: nc }, (v) => {
+        nc = v;
+        draw();
+      });
+      ui.slider(c, { label: "spreiding", min: 0, max: SPR.length - 1, step: 1, value: 0, fmt: (v) => "±" + 100 * SPR[v] + "%" }, (v) => {
+        si = v;
+        draw();
+      });
+      answerBtn(c, "toon de veelterm", () => {
+        showP = !showP;
+        draw();
+      });
+      draw();
+    }
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Met \(c\) verschillende eigenwaarden \(\mu_1,\dots,\mu_c\) is de methode exact na \(c\) stappen, ook al is \(m=60\). De oranje veelterm \(p(\lambda)=\prod_j(1-\lambda/\mu_j)\) verklaart dat. Ze heeft graad \(c\), voldoet aan \(p(0)=1\) en is nul in elke eigenwaarde. Volgens (11.18) is de fout na \(c\) stappen dan nul. Zijn de groepjes uitgesmeerd, dan is dezelfde veelterm niet meer nul, maar wel klein op elk smal groepje. Met drie groepjes van \(\pm0.1\%\) haal je \(10^{-8}\) na 10 stappen, tegen 27 stappen bij eigenwaarden die gelijkmatig verspreid liggen. Hoe minder en hoe smaller de groepjes, hoe sneller het gaat. Bij verspreide eigenwaarden bestaat er geen veelterm van lage graad die overal klein is. Daarom daalt de grijze curve trager. Dit is precies wat een preconditioner probeert te verbeteren.</p>
 
 <h2>Voorbeeld 11.1</h2>
 <p>Neem het stelsel (11.3) met \(m=1000\) en</p>
@@ -174,7 +284,7 @@ $$b_i=1,\qquad A_{ij}=\begin{cases}\dfrac{m-|i-j|}{4},&i\ne j,\\[0.4em] m+2i,&i=
 <h2>Voorconditionering</h2>
 <p>Neem een inverteerbare matrix \(D\in\mathbb R^{m\times m}\). Dan is het stelsel</p>
 $$\big(D^{-1}AD^{-T}\big)y=D^{-1}b,\qquad \text{met }D^{-T}y=x,$$
-<p>equivalent met (11.3). Vul maar \(y=D^Tx\) in en vermenigvuldig links met \(D\). Bovendien is \(D^{-1}AD^{-T}\gt0\) als \(A\gt0\). Kan je producten met \(D^{-1}\) en \(D^{-T}\) gemakkelijk berekenen, dan kan je Algoritme 12 toepassen op \(D^{-1}AD^{-T}\) en \(D^{-1}b\).</p>
+<p>equivalent met (11.3). Vul \(y=D^Tx\) in. Dan is \(D^{-1}AD^{-T}D^Tx=D^{-1}Ax\), en de vergelijking wordt \(D^{-1}Ax=D^{-1}b\). Vermenigvuldig links met \(D\) en je krijgt \(Ax=b\). Bovendien is \(D^{-1}AD^{-T}\gt0\) als \(A\gt0\). Ze is symmetrisch, want \((D^{-1}AD^{-T})^T=D^{-1}A^TD^{-T}=D^{-1}AD^{-T}\). En voor \(y\ne0\) is \(z=D^{-T}y\ne0\), zodat \(y^TD^{-1}AD^{-T}y=z^TAz\gt0\). Kan je producten met \(D^{-1}\) en \(D^{-T}\) gemakkelijk berekenen, dan kan je Algoritme 12 toepassen op \(D^{-1}AD^{-T}\) en \(D^{-1}b\).</p>
 <p>De eigenwaarden van \(D^{-1}AD^{-T}\) zijn in het algemeen verschillend van die van \(A\). Zijn ze beter geclusterd, dan kan dat de convergentie versnellen, zoals volgt uit (11.18). De matrix \(D\) heet een <b>preconditioner</b>. De cursus gaat hier niet verder op in en geeft enkel een illustratie.</p>
 
 <h2>Voorbeeld 11.2</h2>
