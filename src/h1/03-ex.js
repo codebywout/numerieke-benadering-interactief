@@ -3,58 +3,47 @@
    ===================================================================== */
 lessons.push({
   id: 'h1-ex', title: 'Vier veeltermbenaderingen van e^x',
-  lead: 'Taylor, interpolatie, minimax en kleinste kwadraten: zelfde graad, heel ander foutenverloop. Het criterium maakt het verschil.',
+  lead: 'Maakt het uit hoe je een veelterm van graad 4 voor \\(e^x\\) kiest? Ja. Taylor, interpolatie, minimax en kleinste kwadraten geven elk een ander foutenverloop. Het criterium maakt het verschil.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>We benaderen \(e^x\) op \([-1,1]\) met een veelterm van graad 4. Wat we hier zien, geldt veel algemener.</p>
-<h2>1. De Maclaurinreeks afbreken</h2>
-<p>Breek de reeks af na vijf termen:</p>
-$$\begin{aligned}y_4(x)&=1+x+\tfrac12x^2+\tfrac1{3!}x^3+\tfrac1{4!}x^4\\&\approx1+x+0.5\,x^2+0.1666667\,x^3+0.0416667\,x^4.\end{aligned}$$
-<p>In \(x=0.1\) is de fout kleiner dan \(10^{-7}\), maar in \(x=1\) ongeveer \(10^{-2}\). De foutenkromme \(r(x)=e^x-y_4(x)\) (Figuur 1.2):</p>
-<ul><li>is nul in de oorsprong en stijgt in absolute waarde met \(|x|\);</li>
-<li>is daar heel vlak, omdat de eerste vier afgeleiden van \(y_4\) en \(e^x\) samenvallen;</li>
-<li>is maximaal aan de rand \(x=1\).</li></ul>
-<p>Dat is typisch voor elke afgebroken Taylorreeks: uitstekend rond het ontwikkelpunt, slecht aan de randen. Om de randfout klein te krijgen moet je een hoge graad nemen, en dan is de benadering in het midden veel nauwkeuriger dan nodig. Meestal wil je liever een fout die <b>gelijkmatig</b> verspreid is.</p></div>`);
-    add(root, B('voorbeeld', ': de restterm van Lagrange, graad 4 en graad 2', tex`<p><b>Gegeven.</b> \(f(x)=e^x\) op \([-1,1]\).</p>
-<h4>1. Graad 4</h4>
-<p>De restterm is \(r(x)=\dfrac{e^{\xi}}{5!}x^5\) voor een \(\xi\) tussen \(0\) en \(x\). Op \([-1,1]\) is \(e^{\xi}\le e\), dus</p>
-$$|r(x)|\le\frac{e}{120}\approx0.0227.$$
-<p>De werkelijke fout in \(x=1\) is \(e-\tfrac{65}{24}\approx0.00995\): dezelfde grootte-orde.</p>
-<h4>2. Graad 2</h4>
-<p>\(y_2=1+x+\tfrac12x^2\), restterm \(\dfrac{e^{\xi}}{6}x^3\), dus \(|r(x)|\le e/6\approx0.453\). In \(x=1\): \(|e-2.5|\approx0.218\), binnen de grens.</p>
-<p><b>Besluit.</b> Lagere graad geeft een grotere randfout. De grens is een bovengrens: hij overschat de echte fout ongeveer met een factor 2.</p>`));
-    add(root, B('voorbeeld', ': graad 6 in x = 1', tex`<p><b>Gegeven.</b> De Maclaurinveelterm van graad 6, geëvalueerd in \(x=1\).</p>
-<h4>Uitwerking</h4>
-$$y_6(1)=\sum_{k=0}^{6}\frac1{k!}=\frac{1957}{720}\approx2.7180556,$$
-<p>dus \(|e-y_6(1)|\approx2.26\cdot10^{-4}\). Voor graad 4 was dat \(9.95\cdot10^{-3}\).</p>
-<p><b>Besluit.</b> Twee graden meer maakt de fout ongeveer 44 keer kleiner, maar ze blijft het grootst aan de rand.</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>De vorige les ging over de vraag wat je benadert, waarom en waarmee. Deze les toont waarom ook de laatste twee vragen ertoe doen, het criterium en het algoritme. We houden alles vast behalve het criterium. We benaderen \(e^x\) op het interval \([-1,1]\) telkens met een veelterm van graad 4.</p>
+<p>Je ziet vier manieren. Ze geven vier verschillende veeltermen met een heel ander foutenverloop. Een afgebroken Taylorreeks is uitstekend in het midden en slecht aan de rand. Interpolatie gebruikt maar vijf punten. Minimax en kleinste kwadraten gebruiken het hele interval. Wat je hier ziet, geldt ook in het algemeen en komt later in de cursus terug.</p>
 
-    add(root, tex`<div class="prose"><h2>2. Interpoleren</h2>
-<p>Kies punten \(x_1,\dots,x_N\) met functiewaarden \(f_1,\dots,f_N\). De <b>interpolerende veelterm</b> van graad \(N-1\) gaat door alle punten:</p>
-$$y_{N-1}(x_i)=f_i,\qquad i=1,\dots,N. \tag{1.7}$$
-<p>Hij bestaat en is uniek. In de vorm van Lagrange:</p>
-$$y_{N-1}(x)=\sum_{k=1}^{N}\ell_k(x)\,f_k, \tag{1.8}$$
-<p>met \(\ell_k\) de veelterm van graad \(N-1\) die \(1\) is in \(x_k\) en \(0\) in de andere punten:</p>
-$$\ell_k(x)=\prod_{j\ne k}\frac{x-x_j}{x_k-x_j}. \tag{1.9}$$
-<p>Compacter: met \(\pi(x)=(x-x_1)\cdots(x-x_N)\) (1.11) is \(\ell_k(x)=\dfrac{\pi(x)}{(x-x_k)\,\pi'(x_k)}\) (1.10).</p>
-<p>Met vijf equidistante punten \(-1,-\tfrac12,0,\tfrac12,1\) (Tabel 1.1) vind je</p>
-$$\begin{aligned}y_4(x)={}&1+0.997854\,x+0.499645\,x^2\\&+0.177347\,x^3+0.043436\,x^4.\end{aligned}$$
-<p>De maximale fout is nu ongeveer \(0.001\) in plaats van \(0.01\) (Figuur 1.3). Equidistante punten zijn trouwens niet de beste keuze (hoofdstuk 4). Je moet de functie wel nauwkeurig kunnen uitrekenen in de gekozen punten; hoe snel dat gaat, maakt minder uit.</p></div>`);
-    add(root, B('voorbeeld', ': de fout van lineaire interpolatie', tex`<p><b>Gegeven.</b> \(f(x)=e^x\) op \([0,1]\), interpolatie in \(x_0=0\) en \(x_1=1\).</p>
-<h4>1. Interpolant</h4>
-<p>\(y_1(x)=1+(e-1)x\).</p>
-<h4>2. Foutformule</h4>
-$$\begin{aligned}f(x)-y_1(x)&=\frac{f''(\xi)}{2}\,x(x-1)\\&=\frac{e^{\xi}}{2}\,x(x-1),\qquad\xi\in(0,1).\end{aligned}$$
-<p>Op \([0,1]\) is \(|x(x-1)|\le\tfrac14\) (in \(x=\tfrac12\)) en \(e^{\xi}\le e\), dus \(|f-y_1|\le e/8\approx0.340\).</p>
-<h4>3. Controle in het midden</h4>
-<p>\(y_1(\tfrac12)=(1+e)/2\approx1.859\) en \(e^{1/2}\approx1.649\): fout \(\approx0.210\).</p>
-<p><b>Besluit.</b> De fout is nul in de knooppunten en het grootst ertussen. De a-priorigrens is hier een factor \(1.6\) te pessimistisch.</p>`));
-    add(root, B('voorbeeld', ': de functie van Runge', tex`<p><b>Gegeven.</b> \(f(x)=\dfrac1{1+25x^2}\) op \([-1,1]\), knooppunten \(-1,0,1\).</p>
-<h4>1. Interpolant</h4>
-<p>\(f(\pm1)=\tfrac1{26}\), \(f(0)=1\). Omdat \(f\) even is, is \(y_2=a+bx^2\). Uit \(y_2(0)=1\) volgt \(a=1\), uit \(y_2(1)=\tfrac1{26}\) volgt \(b=-\tfrac{25}{26}\).</p>
-<h4>2. Fout in \(x=\tfrac12\)</h4>
-<p>\(f(\tfrac12)=\tfrac4{29}\approx0.138\), maar \(y_2(\tfrac12)=1-\tfrac{25}{104}=\tfrac{79}{104}\approx0.760\). De fout \(0.622\) is vier keer groter dan de functiewaarde.</p>
-<p><b>Besluit.</b> Meer equidistante knooppunten maakt het hier niet beter maar erger: de interpolant gaat wild schommelen aan de randen (het verschijnsel van Runge, zie de demo hieronder en hoofdstuk 4).</p>`));
+<h2>Machtreeksontwikkeling</h2>
+<p>Om \(e^x\) op \([-1,1]\) te berekenen, kan je de Maclaurinreeks opstellen en afbreken. Breek ze af na de vijfde term. Dan krijg je een veelterm van graad 4.</p>
+$$\begin{aligned}y_4(x)&=1+x+\frac12x^2+\frac1{3!}x^3+\frac1{4!}x^4\\&\simeq1+x+0.5\,x^2+0.16666666\,x^3+0.04166666\,x^4\end{aligned}$$
+<p>Vlak bij de oorsprong voldoet die benadering wellicht. In \(x=0.1\) is de fout kleiner dan \(10^{-7}\). In \(x=1\) is ze ongeveer \(10^{-2}\), en dat is voor sommige toepassingen veel te groot. Figuur 1.2 van de cursus toont de foutenkromme</p>
+$$r(x)=e^x-y_4(x).$$
+<p>Je ziet ze ook in de demo verderop, bij "Taylor". Je merkt vier dingen op.</p>
+<ul><li>De fout is nul in de oorsprong en stijgt monotoon in absolute waarde als \(|x|\) stijgt.</li>
+<li>Rond de oorsprong verandert de fout weinig. Dat komt doordat de eerste tot de vierde afgeleide van de benadering gelijk zijn aan die van de functie.</li>
+<li>De fout stijgt sneller naarmate je verder van de oorsprong gaat.</li>
+<li>De grootste fout zit aan de intervalgrens \(x=1\).</li></ul>
+<p>Dat verloop is typisch voor elke afgebroken Maclaurin- of Taylorreeks. In het punt waarrond je ontwikkelt, is de benadering gelijk aan de functie, en ook de eerste afgeleiden zijn gelijk. Daar is de benadering dus zeer goed. Aan de grenzen is ze het slechtst. Het nadeel is dat je vaak een hoge graad moet nemen om de fout aan de uiteinden binnen redelijke grenzen te houden. In het midden is de benadering dan veel nauwkeuriger dan gevraagd. Meestal wil je een fout die gelijkmatiger over het hele interval verspreid is.</p>
+<p>Je kan de grootte van die randfout ook vooraf schatten met de restterm van Lagrange. Voor graad 4 is \(r(x)=\dfrac{e^{\xi}}{5!}x^5\) voor een \(\xi\) tussen \(0\) en \(x\). Op \([-1,1]\) is \(e^{\xi}\le e\), dus \(|r(x)|\le e/120\approx0.023\). De echte fout in \(x=1\) is \(e-\tfrac{65}{24}\approx0.0099\), van dezelfde grootte-orde.</p>
+<p>Een Taylorbenadering opstellen vraagt vooral symbolisch rekenwerk. Heeft de functie een moeilijk voorschrift, dan gebruik je daarvoor best een formulemanipulator zoals Mathematica of Maple.</p>
+
+<h2>Veelterminterpolatie</h2>
+<p>Je kan ook vertrekken van een tabel met de waarden van \(e^x\) in een aantal abscissen \(x_1,\ldots,x_N\). Noem de functiewaarden \(f_1,\ldots,f_N\). De <b>interpolerende veelterm</b> van graad \(N-1\) is de veelterm \(y_{N-1}(x)\) die in elk punt \(x_i\) de waarde \(f_i\) aanneemt.</p>
+$$y_{N-1}(x_i)=f_i\qquad\text{voor }i=1,\ldots,N \tag{1.7}$$
+<p>Men bewijst dat die veelterm bestaat en uniek is. Je kan hem op verschillende manieren schrijven, bijvoorbeeld met gedeelde differenties of met de veeltermen van Lagrange. De interpolatieformule van Lagrange geeft een expliciete uitdrukking.</p>
+$$y_{N-1}(x)=\sum_{k=1}^{N}\ell_k(x)\,f_k \tag{1.8}$$
+<p>De basisfuncties \(\ell_k(x)\) zijn de <b>Lagrangeveeltermen</b> voor de gegeven abscissen. De veelterm \(\ell_k\) heeft graad \(N-1\), is \(1\) in \(x_k\) en \(0\) in de andere punten. Je vindt hem zo.</p>
+$$\ell_k(x)=\frac{(x-x_1)\cdots(x-x_{k-1})(x-x_{k+1})\cdots(x-x_N)}{(x_k-x_1)\cdots(x_k-x_{k-1})(x_k-x_{k+1})\cdots(x_k-x_N)} \tag{1.9}$$
+<p>De teller is nul in alle punten behalve \(x_k\). De noemer is de teller ingevuld in \(x_k\), zodat \(\ell_k(x_k)=1\). Korter schrijf je</p>
+$$\ell_k(x)=\frac{\pi(x)}{(x-x_k)\,\pi'(x_k)} \tag{1.10}$$
+<p>met</p>
+$$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
+<p>Waarom klopt (1.10)? Deel \(\pi(x)\) door \((x-x_k)\), dan hou je de teller van (1.9) over. Leid \(\pi\) af met de productregel en vul \(x_k\) in. Elke term die de factor \((x-x_k)\) nog bevat, valt weg. Wat overblijft, is \(\pi'(x_k)=\prod_{j\ne k}(x_k-x_j)\), de noemer van (1.9).</p>
+<p>Om aan te sluiten bij het vorige voorbeeld neem je vijf equidistante punten in \([-1,1]\).</p></div>`);
+    add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 1.1, interpolatiepunten voor e^x" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">\(i\)</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(x_i\)</td><td>−1</td><td>−0.5</td><td>0</td><td>0.5</td><td>1</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(f_i\)</td><td>0.36787944</td><td>0.60653066</td><td>1.00000000</td><td>1.64872127</td><td>2.71828183</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><p>Dat is Tabel 1.1 van de cursus. Je krijgt de vierdegraadsbenadering</p>
+$$y_4(x)=1+0.997854\,x+0.499645\,x^2+0.177347\,x^3+0.043436\,x^4.$$
+<p>Figuur 1.3 van de cursus toont de foutenkromme. Vergelijk ze met die van de Maclaurinreeks. De interpolerende veelterm van dezelfde graad doet het al veel beter, behalve vlak bij de oorsprong. De grootste fout is nu van grootte-orde \(0.001\) in plaats van \(0.01\).</p>
+<p>Wellicht kan het nog beter met andere interpolatiepunten. Er is geen enkele reden om te denken dat equidistante punten optimaal zijn, en dat zijn ze ook niet. Hoe je de punten dan wel kiest, is voorlopig nog niet duidelijk. De demo hieronder geeft al een idee, en hoofdstuk 4 legt het uit.</p>
+<p>Om interpolatie te gebruiken, moet je de functie wel nauwkeurig kunnen uitrekenen in de gekozen punten. Hoe snel dat gaat, maakt niet zoveel uit. Voor \(e^x\) kan je de reeksontwikkeling gebruiken, afgebroken na voldoende veel termen.</p></div>`);
 
     // ---- demo: Runge ----
     add(root, tex`<div class="prose"><h2>Demo, interpoleren met meer punten</h2>
@@ -93,19 +82,23 @@ $$\begin{aligned}f(x)-y_1(x)&=\frac{f''(\xi)}{2}\,x(x-1)\\&=\frac{e^{\xi}}{2}\,x
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met equidistante punten lukt het niet. De fout is het kleinst bij \(N=8\), ongeveer \(0.25\). Daarna wordt ze groter. Bij \(N=21\) is ze bijna \(60\). De interpolant schommelt steeds wilder aan de randen. Dat is het verschijnsel van Runge. Met Chebyshevpunten daalt de fout wel, ook al schommelt ze licht tussen even en oneven \(N\). Vanaf \(N=13\) zit ze onder \(0.1\). Die punten liggen dichter bij elkaar aan de randen, precies waar de equidistante interpolant ontspoort. Meer gegevens helpen dus enkel als je ze op de goede plaats neemt. Hoofdstuk 4 legt uit waarom.</p></div>`);
 
-    add(root, tex`<div class="prose"><h2>3. Criteria die het hele interval gebruiken</h2>
-<p>Met vijf punten laat je de rest van de kromme ongebruikt. Het meest voor de hand liggend: kies de veelterm waarvan de <b>grootste</b> afwijking zo klein mogelijk is,</p>
-$$\min_{a_0,\dots,a_4}\ \max_{x\in[-1,1]}\big|e^x-(a_0+a_1x+\dots+a_4x^4)\big|. \tag{1.12}$$
-<p>Dat is het <b>minimaxcriterium</b>. Het geeft een vrij moeilijk minimalisatieprobleem in \(\mathbb{R}^5\). Veel eenvoudiger is het <b>kleinste-kwadratencriterium</b>:</p>
-$$\min\int_{-1}^{1}w(x)\big(e^x-(a_0+\dots+a_4x^4)\big)^2\,dx, \tag{1.13}$$
-<p>met \(w(x)\gt0\) een <b>gewichtsfunctie</b>: waar \(w\) groot is, sluit de benadering dichter aan. Met \(w\equiv1\):</p>
-$$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x\\&+0.499352\,x^2+0.176139\,x^3\\&+0.043597\,x^4.\end{aligned} \tag{1.14}$$
-<p>De fout is nog steeds het grootst aan de randen (Figuur 1.4). Met de <b>Chebyshev-gewichtsfunctie</b>, die de randen zwaar laat doorwegen,</p>
-$$w(x)=\frac1{\sqrt{1-x^2}}, \tag{1.15}$$
-<p>vind je</p>
-$$\begin{aligned}y_4(x)={}&1.000045+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3\\&+0.043794\,x^4.\end{aligned} \tag{1.16}$$
-<p>De coëfficiënten verschillen weinig, maar de maximale fout daalt van \(0.0012\) naar \(0.00059\), en de fout is nu zeer gelijkmatig verspreid (Figuur 1.5).</p></div>`);
-    add(root, B('letop', '', tex`<p>De cursus verwijst hier naar "figuur 4.2", "figuur 4.3" en "(4.26)": dat zijn Figuur 1.4, Figuur 1.5 en (1.14). De constante term van (1.16) is volgens onze herberekening \(1.000045\) (de cursus geeft \(1.000048\)); de maximale fouten kloppen wel.</p>`));
+
+    add(root, tex`<div class="prose"><h2>Andere benaderingscriteria</h2>
+<p>Er bestaan vermoedelijk betere benaderingen dan de interpolant. Als je van de hele kromme van \(e^x\) op \([-1,1]\) maar vijf punten gebruikt, laat je veel informatie liggen. Je wil een methode die alle functiewaarden op het hele interval in rekening brengt.</p>
+<p>Het meest voor de hand liggende criterium is dit. Zoek onder alle veeltermen van graad 4 de veelterm die het minst afwijkt van \(e^x\). Meer precies zoek je de veelterm waarvoor de grootste afwijking \(e^x-y_4(x)\) zo klein mogelijk is. Bepaal dus \(a_0,a_1,a_2,a_3,a_4\) zodat</p>
+$$\max_{x\in[-1,1]}\bigl|e^x-(a_0+a_1x+a_2x^2+a_3x^3+a_4x^4)\bigr|\quad\text{minimaal is.} \tag{1.12}$$
+<p>Dat heet het <b>minimaxcriterium</b>. Het leidt tot een vrij moeilijk minimalisatieprobleem, hier in de vijfdimensionale ruimte van de \((a_0,a_1,a_2,a_3,a_4)\).</p>
+<p>Een ander criterium gebruikt ook alle functiewaarden op het hele interval.</p>
+$$\begin{aligned}\text{minimaliseer}\quad\int_{-1}^{1}w(x)\bigl(e^x-{}&(a_0+a_1x+a_2x^2\\&+a_3x^3+a_4x^4)\bigr)^2\,dx\end{aligned} \tag{1.13}$$
+<p>Hier is \(w(x)\) een strikt positieve functie. Daarmee geef je sommige punten of stukken van het interval meer of minder gewicht. Waar \(w(x)\) groot is, sluit de benadering dichter aan bij de functie. Je noemt \(w(x)\) de <b>gewichtsfunctie</b>, en het criterium heet het <b>kleinste-kwadratencriterium</b>. Ook dat geeft een minimalisatieprobleem. Je zal verder zien dat het veel gemakkelijker op te lossen is dan het minimaxprobleem.</p>
+<p>De cursus geeft alvast de oplossing. Met \(w(x)\equiv1\) vind je</p>
+$$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x\\&+0.499352\,x^2+0.176139\,x^3+0.043597\,x^4.\end{aligned} \tag{1.14}$$
+<p>Figuur 1.4 van de cursus toont de fout. Ze is nog altijd het grootst aan de randen van het interval. Ter vergelijking neem je ook de gewichtsfunctie</p>
+$$w(x)=\frac1{\sqrt{1-x^2}}. \tag{1.15}$$
+<p>Die geeft een zeer groot gewicht aan de randen van het interval. Ze heet de <b>Chebyshev-gewichtsfunctie</b>. De benadering wordt dan</p>
+$$\begin{aligned}y_4(x)={}&1.000048+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3+0.043794\,x^4.\end{aligned} \tag{1.16}$$
+<p>De coëfficiënten van (1.16) verschillen maar weinig van die van (1.14). Toch is de nauwkeurigheid veel beter. De grootste fout is ongeveer \(0.00059\) in plaats van \(0.0012\). Figuur 1.5 van de cursus toont dat de fout zeer gelijkmatig over het interval verspreid is.</p>
+<p>Twee kleine fouten in de cursus. Ze verwijst hier naar "figuur 4.2", "figuur 4.3" en "(4.26)". Bedoeld zijn Figuur 1.4, Figuur 1.5 en (1.14). En als je (1.16) herberekent, vind je als constante term \(1.000045\) in plaats van \(1.000048\). De grootste fouten kloppen wel.</p></div>`);
 
     // ---- demo: de vier methodes ----
     add(root, tex`<div class="prose"><h2>Demo, vier criteria naast elkaar</h2>
@@ -145,42 +138,13 @@ $$\begin{aligned}y_4(x)={}&1.000045+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3\\
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 6. De drie criteria die het hele interval gebruiken zitten al bij graad 5 onder \(10^{-3}\), maar Taylor heeft een graad meer nodig. Links zie je waarom. Taylor is uitstekend rond \(x=0\) en slecht aan de rand, want alle afgeleiden kloppen enkel in het ontwikkelpunt. Interpolatie en kleinste kwadraten met \(w\equiv1\) spreiden de fout, maar ze is nog het grootst aan de randen. Het Chebyshevgewicht laat de randen zwaar doorwegen. Daardoor zijn de toppen van de fout bijna even hoog. Zo'n gelijkmatig verdeelde fout is typisch voor de minimaxbenadering (1.12). De kleinste-kwadratenbenaderingen zijn hier berekend op een fijn rooster. Voor het Chebyshevgewicht zijn dat de punten \(\cos((j+\tfrac12)\pi/M)\), wat precies overeenkomt met de integraal met gewicht \(1/\sqrt{1-x^2}\).</p></div>`);
 
-    add(root, B('voorbeeld', ': de beste constante voor e^x op [0, 1]', tex`<p><b>Gegeven.</b> \(f(x)=e^x\) op \([0,1]\), benaderd door een constante \(a\).</p>
-<h4>1. Minimax</h4>
-<p>De grootste fout \(\max|e^x-a|\) is minimaal als \(a\) het midden is van het bereik \([1,e]\):</p>
-$$a_\infty=\frac{1+e}2\approx1.859,$$
-<p>met maximale fout</p>
-$$\max|e^x-a_\infty|=\frac{e-1}2\approx0.859.$$
-<h4>2. Kleinste kwadraten (\(w\equiv1\))</h4>
-<p>Afleiden van \(\int_0^1(e^x-a)^2dx\) naar \(a\) en nul stellen geeft het gemiddelde:</p>
-$$a_2=\int_0^1e^x\,dx=e-1\approx1.718.$$
-<p>Dan is \(|1-a_2|\approx0.282\) maar \(|e-a_2|=1\), dus \(\max|e^x-a_2|=1\gt0.859\).</p>
-<p><b>Besluit.</b> Elk criterium is optimaal voor zijn eigen maat. De KK-constante heeft de kleinste kwadratische fout, de minimaxconstante de kleinste maximale fout.</p>`));
+
+    add(root, tex`<div class="prose"><h2>Elk criterium meet iets anders</h2>
+<p>Een klein voorbeeld maakt duidelijk dat elk criterium optimaal is voor zijn eigen maat. Benader \(e^x\) op \([0,1]\) door één constante \(a\).</p>
+<p>Bij <b>minimax</b> neem je het midden van het bereik \([1,e]\). Dan is \(a_\infty=\tfrac{1+e}2\approx1.859\) en is de grootste fout \(\tfrac{e-1}2\approx0.859\).</p>
+<p>Bij <b>kleinste kwadraten</b> met \(w\equiv1\) leid je \(\int_0^1(e^x-a)^2\,dx\) af naar \(a\) en stel je dat gelijk aan nul. Je vindt het gemiddelde \(a_2=\int_0^1e^x\,dx=e-1\approx1.718\). De grootste fout is dan \(|e-a_2|=1\), groter dan \(0.859\). De kwadratische fout is wel de kleinste.</p></div>`);
     ui.quiz(root, { q: 'Waarom is een afgebroken Taylorreeks meestal geen goede benadering op een heel interval?',
-      opts: ['Omdat ze niet door de functiewaarden gaat.', 'Omdat de fout geconcentreerd is aan de randen: om die klein te krijgen heb je een hoge graad nodig, terwijl het midden al veel te nauwkeurig is.', 'Omdat de coëfficiënten moeilijk te berekenen zijn.'], correct: 1,
-      why: 'Taylor is perfect rond het ontwikkelpunt (alle afgeleiden tot graad n kloppen) en het slechtst aan de rand. Een criterium dat het hele interval gebruikt, spreidt de fout gelijkmatiger.' });
+      opts: ['Omdat ze niet door de functiewaarden gaat.', 'Omdat de fout geconcentreerd is aan de randen. Om die klein te krijgen heb je een hoge graad nodig, terwijl het midden al veel te nauwkeurig is.', 'Omdat de coëfficiënten moeilijk te berekenen zijn.'], correct: 1,
+      why: 'Taylor is perfect rond het ontwikkelpunt, want alle afgeleiden tot graad \\(n\\) kloppen daar. Aan de rand is de fout het grootst. Een criterium dat het hele interval gebruikt, spreidt de fout gelijkmatiger.' });
   },
-  kern: [
-    tex`<b>Taylor:</b> zeer nauwkeurig rond het ontwikkelpunt, fout het grootst aan de rand. Restterm \(\frac{f^{(n+1)}(\xi)}{(n+1)!}x^{n+1}\); voor \(e^x\), graad 4 op \([-1,1]\): \(|r|\le e/120\approx0.023\).`,
-    tex`<b>Interpolatie</b> (1.7)–(1.11): de unieke veelterm van graad \(N-1\) door \(N\) punten, bv. in de vorm van Lagrange. Fout nul in de knooppunten. Equidistante punten zijn niet optimaal (Runge).`,
-    tex`<b>Minimax</b> (1.12): minimaliseer de grootste fout. Moeilijk op te lossen.`,
-    tex`<b>Kleinste kwadraten</b> (1.13): minimaliseer \(\int w\,(f-y)^2\). Veel eenvoudiger. Het Chebyshevgewicht (1.15) spreidt de fout gelijkmatig en komt dicht bij minimax.`,
-    tex`Voor \(e^x\), graad 4: maximale fout Taylor \(\approx10^{-2}\), interpolatie \(\approx1.1\cdot10^{-3}\), KK \(\approx1.2\cdot10^{-3}\), KK met Chebyshevgewicht \(\approx5.9\cdot10^{-4}\).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Hoe hoog moet de graad \(n\) van de Maclaurinveelterm van \(e^x\) minstens zijn om op \([-1,1]\) een fout kleiner dan \(10^{-6}\) te garanderen?</p>`,
-      a: tex`<p>Restgrens \(\dfrac{e}{(n+1)!}\lt10^{-6}\), dus \((n+1)!\gt2.72\cdot10^6\). \(9!=362\,880\) is te klein, \(10!=3\,628\,800\) volstaat: \(n+1=10\), dus \(n=9\).</p>` },
-    { t: 'reken', q: tex`<p>Stel de Lagrangeveeltermen op voor de knooppunten \(0,1,2\) en interpoleer \(f=(1,3,2)\). Bereken \(y_2(1.5)\).</p>`,
-      a: tex`<p>\(\ell_0=\dfrac{(x-1)(x-2)}{2}\), \(\ell_1=-x(x-2)\), \(\ell_2=\dfrac{x(x-1)}2\).</p>
-<p>In \(x=1.5\): \(\ell_0=-0.125\), \(\ell_1=0.75\), \(\ell_2=0.375\). Dus \(y_2(1.5)=-0.125+2.25+0.75\) \(=2.875\).</p>
-<p>Controle: \(\ell_0+\ell_1+\ell_2=1\), zoals altijd (interpolatie van de constante 1).</p>` },
-    { t: 'reken', q: tex`<p>Bereken de beste constante voor \(f(x)=x^2\) op \([0,1]\) volgens minimax en volgens kleinste kwadraten (\(w\equiv1\)), en de maximale fout van elk.</p>`,
-      a: tex`<p>Minimax: midden van het bereik \([0,1]\): \(a_\infty=\tfrac12\), maximale fout \(\tfrac12\).</p>
-<p>KK: \(a_2=\int_0^1x^2dx=\tfrac13\), maximale fout \(\max(\tfrac13,\tfrac23)=\tfrac23\gt\tfrac12\).</p>` },
-    { t: 'examen', q: tex`<p>Vergelijk Taylor, interpolatie, minimax en kleinste kwadraten: welke informatie over \(f\) heeft elke methode nodig, en hoe ziet de foutenkromme eruit?</p>`,
-      a: tex`<ul><li>Taylor: afgeleiden in één punt. Fout nul en vlak in dat punt, het grootst aan de rand.</li>
-<li>Interpolatie: functiewaarden in \(N\) punten. Fout nul in die punten, ertussen bogen; bij equidistante punten grote schommelingen aan de rand.</li>
-<li>Minimax: de hele functie op het interval. De fout is gelijkmatig: ze haalt haar maximum meerdere keren met wisselend teken. Moeilijk te berekenen.</li>
-<li>Kleinste kwadraten: de hele functie (integralen). Kleine gemiddelde fout; met een geschikt gewicht (Chebyshev) bijna even gelijkmatig als minimax, en veel eenvoudiger te berekenen (een lineair stelsel).</li></ul>` },
-  ],
 });
