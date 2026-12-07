@@ -3,80 +3,59 @@
    ===================================================================== */
 lessons.push({
   id: 'h4-criterium', title: 'Kleinste kwadraten met veeltermen',
-  lead: 'Een veeltermbenadering vervangt een functie door een formule zoals 3 + 2x + x². In de basis 1, x, x², … wordt het normaalstelsel al snel onbetrouwbaar.',
+  lead: 'Welke veelterm benadert een functie het best? Die met de kleinste gewogen kwadratische fout over het interval. In de gewone basis 1, x, x², … is het normaalstelsel daarvoor wel heel slecht geconditioneerd.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>Een functie benaderen is een andere functie zoeken die makkelijker te gebruiken is en "goed genoeg" overeenkomt. In dit hoofdstuk is die andere functie een <b>veelterm</b>: eenvoudig te evalueren, af te leiden en te integreren. Om van "beste" benadering te spreken heb je een criterium nodig, en dat moet realistisch zijn:</p>
-<ol><li>het heeft een <b>praktische betekenis</b>;</li>
-<li>het <b>ordent</b> de kandidaten: je kan altijd zeggen welke van twee beter is (bv. via een afstand);</li>
-<li>het is <b>niet te streng</b>: eisen dat één benadering in elk punt beter is dan alle andere, is onhaalbaar;</li>
-<li>de beste benadering bestaat én is <b>berekenbaar</b>, met een eindig of iteratief algoritme.</li></ol>
-<p>Hier gebruiken we het <b>kleinste-kwadratencriterium</b>: minimaliseer</p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je wil een ingewikkelde functie vervangen door een veelterm. Een veelterm is eenvoudig te evalueren, af te leiden en te integreren. Maar welke veelterm is de beste? Daarvoor heb je een maat voor de fout nodig. In dit hoofdstuk is dat de kwadratische fout, opgeteld over het hele interval. Dat is de afstand uit hoofdstuk 3, en die komt van een scalair product. Alles van projecteren werkt dus meteen.</p>
+<p>Blijft de vraag in welke basis je de veelterm schrijft. De gewone machten \(1,x,x^2,\dots\) lijken de natuurlijke keuze. Toch zijn ze een slechte keuze. Op \([0,1]\) lijken \(x^{10}\) en \(x^{11}\) bijna op elkaar. Het normaalstelsel wordt dan zo slecht geconditioneerd dat je bijna alle cijfers verliest.</p>
+<h2>Het kleinste-kwadratencriterium</h2>
+<p>Een functie benaderen betekent een andere functie zoeken die beter geschikt is voor verdere bewerkingen en die goed genoeg met de gegeven functie overeenstemt. In dit hoofdstuk moet die benadering een veelterm zijn, omdat veeltermen eenvoudig te evalueren en te bewerken zijn. Meestal wil je zelfs de beste benadering uit een gegeven verzameling.</p>
+<p>"Goed genoeg" en "beste" hebben pas zin als je een criterium opgeeft. Dat criterium meet de afwijking tussen de te benaderen functie \(f(x)\) en een mogelijke benadering \(y(x)\). Het moet op vier manieren realistisch zijn.</p>
+<ul><li><b>Het heeft een praktische betekenis.</b> Soms volgt de eis uit fysische overwegingen. Meestal volgt ze uit een intuïtief idee van wat een goede benadering is.</li>
+<li><b>Het ordent de kandidaten.</b> Voor twee benaderingen \(y_1(x)\) en \(y_2(x)\) uit de verzameling \(Y\) van alle mogelijke benaderingen moet je kunnen zeggen welke beter is. Dat lukt bijvoorbeeld als het criterium van een afstand in een metrische ruimte komt.</li>
+<li><b>Het is niet te streng.</b> Er moet een redelijke kans zijn dat je eraan kan voldoen. Eisen dat een benadering in elk punt van het interval een kleinere fout heeft dan alle andere benaderingen, is te streng. In de praktijk lukt dat nooit.</li>
+<li><b>De beste benadering is ook te vinden.</b> Er moet een algoritme zijn dat ze berekent. Soms lukt dat in een eindig aantal stappen, soms enkel met een iteratief algoritme.</li></ul>
+<p>In dit hoofdstuk gebruiken we het <b>kleinste-kwadratencriterium</b>. Het steunt op de gewogen kwadratische afstand in een unitaire ruimte van continue functies. Als afwijking tussen \(f(x)\) en \(y(x)\) neem je de integraal</p>
 $$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
-<p>Het telt de fout over het hele interval mee, ordent de kandidaten met één reëel getal, heeft onder zeer brede voorwaarden een unieke oplossing (want de afstand komt van een scalair product, zie hoofdstuk 3) en is eenvoudig toe te passen.</p></div>`);
-    add(root, B('voorbeeld', ': beste constante voor x en x² op [0, 1]', tex`<p><b>Gegeven.</b> \(w\equiv1\) op \([0,1]\). Zoek de constante \(c\) die \(E(c)=\int_0^1(f-c)^2\,\mathrm dx\) minimaliseert.</p>
-<h4>1. f(x) = x, door af te leiden</h4>
-$$E(c)=\int_0^1(x^2-2cx+c^2)\,\mathrm dx=\tfrac13-c+c^2,$$
-$$E'(c)=-1+2c=0\ \Rightarrow\ c=\tfrac12 .$$
-<p>\(E''=2\gt0\): een minimum, met \(E(\tfrac12)=\tfrac13-\tfrac12+\tfrac14=\tfrac1{12}\).</p>
-<h4>2. Via het scalair product</h4>
-<p>\(c=\dfrac{(x,1)}{(1,1)}=\dfrac{1/2}1=\tfrac12\): hetzelfde, zonder afleiden.</p>
-<h4>3. f(x) = x²</h4>
-<p>\(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13=\dfrac{(x^2,1)}{(1,1)}\), met fout \(E(\tfrac13)=\tfrac15-\tfrac29+\tfrac19=\tfrac4{45}\).</p>
-<p><b>Besluit.</b> De beste constante is het gemiddelde van \(f\), niet het midden \(\tfrac12\) van het bereik.</p>`));
+<p>Dit criterium voldoet aan de vier voorwaarden.</p>
+<ul><li>De praktische betekenis is dat de fout in het hele interval, of in alle gegeven punten, meetelt.</li>
+<li>De integraal is een reëel getal. Van twee benaderingen is de beste dus die met de kleinste integraal.</li>
+<li>Onder zeer brede voorwaarden op \(w(x)\), \(f(x)\) en \(Y\) bestaat er een oplossing, en die is uniek. Dat komt doordat de afstand (4.1) van een scalair product komt.</li>
+<li>Het criterium is zeer eenvoudig toe te passen.</li></ul>
+<p>Een eerste voorbeeld. Zoek de constante \(c\) die \(f(x)=x\) op \([0,1]\) het best benadert, met \(w\equiv1\). De fout is</p>
+$$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2.$$
+<p>Uit \(E'(c)=-1+2c=0\) volgt \(c=\tfrac12\), met fout \(E(\tfrac12)=\tfrac1{12}\). Voor \(f(x)=x^2\) is \(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13\). De beste constante is het gemiddelde van \(f\) over het interval. Met het scalair product vind je dat zonder af te leiden, want \(c=(1,f)/(1,1)\).</p>
 
-    add(root, tex`<div class="prose"><h2>De unitaire ruimte</h2>
-<p>We werken in \(C[a,b]\) of \(L^2[a,b]\), reëel, met het scalair product</p>
-$$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx, \tag{4.2}$$
-<p>met een positieve, integreerbare gewichtsfunctie:</p>
-$$w(x)\gt0\ \text{op}\ [a,b],\qquad\int_a^bw(x)\,\mathrm dx\lt\infty. \tag{4.3}$$
-<p>Het interval mag ook (half)oneindig zijn; dan eisen we dat alle <b>momenten</b></p>
+<h2>Een unitaire ruimte</h2>
+<p>Meestal benaderen we functies uit \(C[a,b]\), de continue functies, of uit de ruimere \(L^2[a,b]\), de functies waarvoor \(\int_a^b|f(x)|^2\,\mathrm dx\) bestaat en eindig is. Het interval \([a,b]\) mag eindig, halfoneindig of oneindig zijn. We beperken ons tot reële functieruimten. Daarin is</p>
+$$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{4.2}$$
+<p>een scalair product. Hier is \(w(x)\) een gegeven, positieve en integreerbare gewichtsfunctie.</p>
+$$w(x)\gt0\ \text{voor}\ x\in[a,b]\quad\text{en}\quad\int_a^bw(x)\,\mathrm dx\lt\infty. \tag{4.3}$$
+<p>Is het interval halfoneindig of oneindig, dan eisen we ook dat alle integralen</p>
 $$m_k=\int_a^bw(x)\,x^k\,\mathrm dx,\qquad k=0,1,2,\dots \tag{4.4}$$
-<p>bestaan, zodat alle veeltermen in de ruimte zitten. (4.1) is de natuurlijke afstand (in het kwadraat) bij (4.2). We zoeken dus</p>
+<p>bestaan. Ze heten de <b>momenten</b> van de gewichtsfunctie. Ze garanderen dat alle veeltermen tot de gewogen \(L^2\)-ruimte behoren. Zonder die voorwaarde kan je niet met veeltermen benaderen. Op \([0,\infty)\) met \(w(x)=e^{-x}\) is bijvoorbeeld \(m_k=k!\), dus alle momenten bestaan.</p>
+<p>De afstand (4.1) is de natuurlijke afstand, in het kwadraat, bij het scalair product (4.2). Het centrale probleem van dit hoofdstuk is dus het volgende. Zoek een veelterm van graad \(n\) die de afstand (4.1) minimaal maakt. Zo'n veelterm schrijf je als</p>
 $$y_n(x)=\sum_{k=0}^na_k\varphi_k(x),$$
-<p>met \(\varphi_0,\dots,\varphi_n\) een basis van \(\mathcal P_n[a,b]\), die (4.1) minimaal maakt.</p></div>`);
-    add(root, B('voorbeeld', ': het gewicht verschuift de beste constante', tex`<p><b>Gegeven.</b> \(f(x)=x\) op \([0,1]\), eerst met \(w\equiv1\), dan met \(w(x)=x\).</p>
-<h4>1. Zonder gewicht</h4>
-<p>\(c=\tfrac12\) (vorig voorbeeld).</p>
-<h4>2. Met w(x) = x</h4>
-$$c=\frac{(x,1)_w}{(1,1)_w}=\frac{\int_0^1x\cdot x\,\mathrm dx}{\int_0^1x\,\mathrm dx}=\frac{1/3}{1/2}=\frac23 .$$
-<h4>3. Controle door af te leiden</h4>
-<p>\(E(c)=\int_0^1x(x-c)^2\,\mathrm dx\) \(=\tfrac14-\tfrac23c+\tfrac12c^2\), \(E'(c)=-\tfrac23+c=0\) bij \(c=\tfrac23\).</p>
-<p><b>Besluit.</b> Het gewicht legt meer nadruk op de rechterkant en trekt de constante van \(\tfrac12\) naar \(\tfrac23\).</p>`));
-    add(root, B('voorbeeld', ': gewicht w(x) = x, beste rechte voor x²', tex`<p><b>Gegeven.</b> Op \([0,1]\) met \(w(x)=x\): zoek \(y=a+bx\) voor \(f(x)=x^2\).</p>
-<h4>1. Momenten</h4>
-<p>\((1,1)_w=\tfrac12\), \((1,x)_w=\tfrac13\), \((x,x)_w=\tfrac14\), \((x^2,1)_w=\tfrac14\), \((x^2,x)_w=\tfrac15\).</p>
-<h4>2. Normaalstelsel</h4>
-$$\begin{bmatrix}1/2&1/3\\1/3&1/4\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}1/4\\1/5\end{bmatrix}\quad\overset{\times12}{\Longrightarrow}\quad\begin{aligned}6a+4b&=3,\\4a+3b&=\tfrac{12}5.\end{aligned}$$
-<h4>3. Eliminatie</h4>
-<p>\(a=\tfrac12-\tfrac23b\); invullen: \(2-\tfrac83b+3b=\tfrac{12}5\), dus \(\tfrac13b=\tfrac25\), \(b=\tfrac65\) en \(a=\tfrac12-\tfrac45=-\tfrac3{10}\).</p>
-<h4>4. Controle</h4>
-<p>\(6\cdot(-\tfrac3{10})+4\cdot\tfrac65=-\tfrac95+\tfrac{24}5=3\) en \(4\cdot(-\tfrac3{10})+3\cdot\tfrac65=\tfrac{12}5\). ✓</p>
-<p><b>Besluit.</b> \(y(x)=-\tfrac3{10}+\tfrac65x\). Het gewicht trekt de rechte naar rechts: grotere helling, negatieve asafsnede.</p>`));
+<p>met \(\{\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\}\) een basis van \(\mathcal P_n[a,b]\).</p>
+<p>Het gewicht bepaalt waar de fout zwaar doorweegt. Neem opnieuw \(f(x)=x\) op \([0,1]\), maar nu met \(w(x)=x\). Dan is de beste constante</p>
+$$c=\frac{(1,x)}{(1,1)}=\frac{\int_0^1x\cdot x\,\mathrm dx}{\int_0^1x\,\mathrm dx}=\frac{1/3}{1/2}=\frac23.$$
+<p>Het gewicht legt meer nadruk op de rechterkant van het interval, en trekt de constante van \(\tfrac12\) naar \(\tfrac23\).</p>
 
-    add(root, tex`<div class="prose"><h2>De monomiale basis</h2>
-<p>De voor de hand liggende keuze is \(\varphi_k(x)=x^k\) (4.5). Dan zijn de coëfficiënten de oplossing van het normaalstelsel met de grammatrix. Maar (Voorbeeld 3.3) die basis vermijd je best.</p>
-<p><b>Voorbeeld 4.1.</b> Op \([0,1]\) met \(w\equiv1\) is \((\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\dfrac1{j+k+1}\), dus</p>
-$$G=\begin{bmatrix}1&1/2&\cdots&1/(n+1)\\1/2&1/3&\cdots&1/(n+2)\\\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&\cdots&1/(2n+1)\end{bmatrix}, \tag{4.6}$$
-<p>de <b>Hilbert-matrix</b> van orde \(n+1\), een berucht slecht geconditioneerde matrix. Voor \(n=4\) is</p>
-$$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}:$$
-<p>grote getallen met wisselend teken, dus afrondingsfouten in het rechterlid worden sterk opgeblazen.</p></div>`);
-    add(root, B('letop', ': conditiegetallen in de cursus', tex`<p>De cursus geeft \(\kappa(G)=47661\) voor \(n=4\); dat moet \(\kappa_2(G)\approx4.766\cdot10^5\) zijn (er valt een cijfer weg). Voor \(n=10\) (orde 11) is \(\kappa_2(G)\approx5.2\cdot10^{14}\); de cursus vermeldt \(10^{13}\), wat bij orde 10 hoort. De boodschap blijft: je kan tot 13 à 14 decimale cijfers verliezen.</p>`));
-    add(root, B('voorbeeld', ': hoe de inverse een fout uitvergroot', tex`<p><b>Gegeven.</b> \(n=4\) op \([0,1]\): \(G\) is Hilbert van orde 5. Een fout \(\varepsilon=10^{-6}\) in enkel de eerste component van het rechterlid \(d\).</p>
-<h4>Uitwerking</h4>
-<p>\(\Delta a=G^{-1}(\varepsilon,0,0,0,0)^T=\varepsilon\cdot\)(eerste kolom van \(G^{-1}\)). De coëfficiënt van \(x^2\) verschuift met \(1050\cdot10^{-6}\approx1.05\cdot10^{-3}\), die van \(x^3\) met \(-1.4\cdot10^{-3}\).</p>
-<p><b>Besluit.</b> Een fout van orde \(10^{-6}\) in \(d\) wordt een fout van orde \(10^{-3}\) in de coëfficiënten.</p>`));
-    add(root, B('voorbeeld', ': Hilbert 2 × 2 met een kleine verstoring', tex`<p><b>Gegeven.</b> Graad 1 op \([0,1]\): \(G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\), \(\det G=\tfrac1{12}\), \(G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}\). Voor \(f=1\) is \(d=(1,\tfrac12)^T\) en \(a=(1,0)^T\).</p>
-<h4>Uitwerking</h4>
-<p>Verstoor \(d\) met \(\varepsilon(1,0)^T\), \(\varepsilon=10^{-4}\): \(\Delta a=(4\varepsilon,-6\varepsilon)^T\), dus \(\tilde y(x)=1+4\cdot10^{-4}-6\cdot10^{-4}x\).</p>
-<p><b>Besluit.</b> De lineaire coëfficiënt was exact 0 en wordt \(-6\cdot10^{-4}\). Al bij de kleinste Hilbert-matrix vergroot de fout met factoren 4 en 6; bij grotere \(n\) exploderen die.</p>`));
-    add(root, B('voorbeeld', ': de delingsformule op een scheve basis', tex`<p><b>Gegeven.</b> \(f(x)=1+x\) op \([0,1]\), basis \(\{1,x\}\). Let op: \((1,x)=\tfrac12\ne0\).</p>
-<h4>1. Correct, via het normaalstelsel</h4>
-<p>\(d=\big((1,f),(x,f)\big)^T=(\tfrac32,\tfrac56)^T\) en \(G^{-1}d=\bigl(4\cdot\tfrac32-6\cdot\tfrac56,\) \(-6\cdot\tfrac32+12\cdot\tfrac56\bigr)^T\) \(=(1,1)^T\). Dus \(y=1+x=f\). ✓</p>
-<h4>2. Fout: blind delen</h4>
-<p>\(a_0=\dfrac{(1,f)}{(1,1)}=\tfrac32\), \(a_1=\dfrac{(x,f)}{(x,x)}=\dfrac{5/6}{1/3}=\tfrac52\), dus \(\tfrac32+\tfrac52x\ne f\).</p>
-<p><b>Besluit.</b> \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt enkel bij een <b>orthogonale</b> basis.</p>`));
-
+<h2>De klassieke monomiale basis</h2>
+<p>De meest voor de hand liggende basis is de klassieke monomiale basis,</p>
+$$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
+<p>Deze functies zijn lineair onafhankelijk en spannen een eindigdimensionale ruimte op. We werken in een unitaire ruimte, dus de theorie van hoofdstuk 3 geldt zonder meer. De coëfficiënten van de benadering in de basis (4.5) zijn de oplossing van het normaalstelsel (3.47). Voorbeeld 3.3 toonde al dat je de monomiale basis best vermijdt. Hier volgt een tweede illustratie, op een ander interval.</p>
+<h2>Voorbeeld 4.1, de Hilbert-matrix</h2>
+<p>Benader een functie \(f(x)\) door een veelterm van graad \(n\) op \([0,1]\), met \(w(x)\equiv1\). Dan is</p>
+$$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
+<p>De coëfficiëntenmatrix van het normaalstelsel, de grammatrix, is dan</p>
+$$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
+<p>Dat is een <b>Hilbert-matrix</b> van orde \(n+1\). Hilbert-matrices zijn uiterst slecht geconditioneerd. Voor \(n=4\) is de inverse</p>
+$$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
+<p>Die inverse bevat zeer grote getallen, met wisselend teken. Afrondingsfouten in het rechterlid van het normaalstelsel planten zich dus zeer sterk voort. Een fout \(\varepsilon\) in de eerste component van het rechterlid verschuift de coëfficiënt van \(x^3\) bijvoorbeeld met \(-1400\,\varepsilon\).</p>
+<p>De cursus geeft \(\kappa(G)=47661\) voor \(n=4\). Reken je het na, dan vind je \(\kappa_2(G)\approx4.766\cdot10^5\). Er valt in de cursus dus een cijfer weg. Voor \(n=10\) vermeldt de cursus \(\kappa(G)=10^{13}\). Voor de Hilbert-matrix van orde 11 is \(\kappa_2(G)\approx5.2\cdot10^{14}\), en \(10^{13}\) hoort bij orde 10. De boodschap blijft dezelfde. Bij het oplossen van het stelsel kan je 13 of meer van de ongeveer 16 decimale cijfers verliezen.</p>
+<p>Al bij graad 1 zie je het effect. Dan is \(G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\) en \(G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}\). Een fout \(10^{-4}\) in de eerste component van het rechterlid geeft fouten \(4\cdot10^{-4}\) en \(-6\cdot10^{-4}\) in de coëfficiënten. Bij hogere graad worden die factoren enorm.</p>
+<p>Let ook op met de formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\). Ze geldt enkel als de basis orthogonaal is. Neem \(f(x)=1+x\) op \([0,1]\) in de basis \(\{1,x\}\). Het normaalstelsel geeft correct \(a_0=a_1=1\). Blind delen geeft \(a_0=\tfrac{3/2}1=\tfrac32\) en \(a_1=\tfrac{5/6}{1/3}=\tfrac52\), en dat is fout, want \((1,x)=\tfrac12\ne0\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je met de monomiale basis?</h2>
 <p><b>De vraag.</b> Benader \(f(x)=1+x+\dots+x^n\) op \([0,1]\) in de monomiale basis, zoals in Voorbeeld 4.1. De grammatrix is de Hilbert-matrix. Het rechterlid \(d_j=(x^j,f)\) is exact bekend, en de exacte oplossing is \(a=(1,\dots,1)\). Vanaf welke graad is geen enkel cijfer van de berekende coëfficiënten nog juist, met een fout van minstens 1?</p>
 <p><b>Wat je ziet.</b> Voor elke graad het conditiegetal \(\kappa_2(G)\) (rood), de grootste fout op de coëfficiënten (blauw) en de voorspelling \(\kappa_2(G)\cdot\epsilon\) (grijze streepjes), op een logaritmische schaal. De stippen horen bij de gekozen graad. De stippellijn staat op 1.</p>
@@ -112,21 +91,4 @@ $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
   },
-  kern: [
-    tex`Kleinste-kwadratencriterium (4.1): minimaliseer \(\int_a^bw|f-y|^2\). Het komt van het scalair product \((f,g)=\int_a^bwfg\) (4.2), dus de beste benadering bestaat en is uniek.`,
-    tex`Gewicht \(w\gt0\), integreerbaar; op (half)oneindige intervallen moeten de momenten \(m_k=\int wx^k\) bestaan (4.4). Het gewicht bepaalt waar de fout klein moet zijn.`,
-    tex`Beste constante \(=(f,1)/(1,1)\): het gewogen gemiddelde van \(f\).`,
-    tex`Monomiale basis op \([0,1]\): \(G\) is de Hilbert-matrix (4.6), extreem slecht geconditioneerd; je verliest tot \(\log_{10}\kappa(G)\) cijfers.`,
-    tex`\(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt enkel voor een orthogonale basis.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bepaal op \([0,1]\), met \(w\equiv1\), het beste veelvoud \(bx\) van \(x\) voor \(f(x)=x^2\).</p>`,
-      a: tex`<p>\(b=\dfrac{(x,x^2)}{(x,x)}=\dfrac{1/4}{1/3}=\tfrac34\). Controle: \(E(b)=\tfrac15-\tfrac12b+\tfrac13b^2\), \(E'(b)=-\tfrac12+\tfrac23b=0\) bij \(b=\tfrac34\).</p>` },
-    { t: 'reken', q: tex`<p>Bepaal de beste constante voor \(f(x)=x^3\) op \([-1,1]\) (\(w\equiv1\)) en geef de minimale fout.</p>`,
-      a: tex`<p>\((x^3,1)=0\), dus \(c=0\). Voor elke \(c\): \(\int_{-1}^1(x^3-c)^2\,\mathrm dx=\tfrac27+2c^2\ge\tfrac27\).</p>` },
-    { t: 'reken', q: tex`<p>Bepaal de beste constante voor \(f(x)=x\) op \([0,1]\) met gewicht \(w(x)=1-x\). Leg uit waarom ze kleiner is dan \(\tfrac12\).</p>`,
-      a: tex`<p>\(c=\dfrac{\int_0^1x(1-x)\,\mathrm dx}{\int_0^1(1-x)\,\mathrm dx}=\dfrac{1/6}{1/2}=\tfrac13\). Het gewicht legt de nadruk links, waar \(f\) klein is.</p>` },
-    { t: 'examen', q: tex`<p>Leg uit waarom het normaalstelsel met de monomiale basis voor veeltermbenadering op \([0,1]\) een slecht idee is. Wat is \(G\), hoe groot is \(\kappa(G)\) ongeveer voor \(n=4\) en \(n=10\), en wat betekent dat concreet?</p>`,
-      a: tex`<p>\(G_{jk}=1/(j+k+1)\): de Hilbert-matrix. \(\kappa_2(G)\approx4.8\cdot10^5\) voor \(n=4\) en \(\approx5\cdot10^{14}\) voor \(n=10\). Fouten in het rechterlid (afronding bij het uitrekenen van de integralen) worden met die factor vergroot: met \(\epsilon_{\text{mach}}\approx10^{-16}\) hou je bij \(n=10\) hoogstens één à twee juiste cijfers over. De monomen \(x^k\) lijken voor grote \(k\) sterk op elkaar (bijna afhankelijk). Gebruik een orthogonale basis: dan is \(G\) diagonaal.</p>` },
-  ],
 });
