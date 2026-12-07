@@ -1,125 +1,134 @@
 /* =====================================================================
-   Hoofdstuk 2 · stap 6: Beste benadering en kleinste kwadraten (§2.4)
+   Hoofdstuk 2 · stap 6: Beste benadering, kleinste kwadraten (§2.4)
    ===================================================================== */
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
-  lead: 'De beste benadering van b in een deelruimte is de orthogonale projectie. Bereken ze via QR, niet via het normaalstelsel: dat kwadrateert het conditiegetal.',
+  lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>Neem een deelruimte \(\mathcal D=\langle a_1,\dots,a_n\rangle\subset\mathbb C^m\) met \(m\gt n\), en een vector \(b\in\mathbb C^m\). Zoek de beste benadering van \(b\) in \(\mathcal D\) in de 2-norm. Met \(A=[a_1\ \cdots\ a_n]\) en \(R(A)=\mathcal D\) wordt dat: zoek \(\hat x\in\mathbb C^n\) waarvoor</p>
-$$\min_{x\in\mathbb C^n}\|Ax-b\|_2 \tag{2.42}$$
-<p>bereikt wordt. Dan is \(\hat y=A\hat x\) de beste benadering. Dit is het <b>kleinste-kwadratenprobleem</b>.</p></div>`);
-    add(root, B('voorbeeld', ': Voorbeeld 2.10, meetgegevens vereffenen', tex`<p><b>Gegeven.</b> Meetpunten \((x_i,y_i)\), \(i=1,\dots,m\), en basisfuncties \(g_1,\dots,g_n\). Zoek</p>
-$$f(x)\approx V(x)=c_1g_1(x)+\dots+c_ng_n(x). \tag{2.43}$$
-<h4>1. Overgedetermineerd stelsel</h4>
-<p>Voor \(m\gt n\) is interpolatie \(V(x_i)=y_i\) te streng. Vraag \(V(x_i)\approx y_i\):</p>
-$$\underbrace{\begin{bmatrix}g_1(x_1)&\cdots&g_n(x_1)\\\vdots&&\vdots\\g_1(x_m)&\cdots&g_n(x_m)\end{bmatrix}}_{A}\underbrace{\begin{bmatrix}c_1\\\vdots\\c_n\end{bmatrix}}_{x}\approx\underbrace{\begin{bmatrix}y_1\\\vdots\\y_m\end{bmatrix}}_{b}.$$
-<h4>2. Waarom "kleinste kwadraten"</h4>
-$$\|Ax-b\|_2^2=\sum_{i=1}^m\big(y_i-V(x_i)\big)^2 .$$
-<p>Je minimaliseert de som van de kwadraten van de afwijkingen tussen meting en model. (In de cursus loopt de som tot \(n\); dat moet \(m\) zijn: er zijn \(m\) meetpunten.)</p>`));
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je hebt een vector \(b\) en een deelruimte \(\mathcal D\). Welk punt van \(\mathcal D\) ligt het dichtst bij \(b\)? Laat een loodlijn vallen van \(b\) op \(\mathcal D\). Het voetpunt is de beste benadering. Het verschil tussen \(b\) en dat voetpunt staat loodrecht op \(\mathcal D\).</p>
+<p>Uit die loodrechte stand volgt een stelsel, het normaalstelsel. Je kan het rechtstreeks oplossen, maar dan verlies je nauwkeurigheid. Het is beter om eerst een orthonormale basis van \(\mathcal D\) te maken met een QR-factorisatie. Dan blijft er enkel een driehoeksstelsel over.</p>
 
-    add(root, tex`<div class="prose"><h2>Karakterisering: loodrecht residu</h2>
-<p><b>Stelling 2.4.1.</b> \(\hat y\in\mathcal D\) is een beste benadering van \(b\) als \(b-\hat y\perp\mathcal D\).</p></div>`);
-    add(root, P(tex`<p>Neem een willekeurige \(y\in\mathcal D\). Dan ligt \(y-\hat y\) in \(\mathcal D\), dus loodrecht op \(b-\hat y\). Pythagoras geeft</p>
+<h2>Het kleinste-kwadratenprobleem</h2>
+<p>Bekijk een deelruimte \(\mathcal D\) in \(\mathbb{C}^m\), opgespannen door \(a_1,\ldots,a_n\).</p>
+$$\mathcal D=\langle a_1,\ldots,a_n\rangle$$
+<p>We veronderstellen \(m\gt n\) en stellen de vraag. Zoek de beste benadering van een vector \(b\in\mathbb{C}^m\) in \(\mathcal D\), volgens de 2-norm. Neem \(A=[a_1\ \ldots\ a_n]\). Omdat \(R(A)=\mathcal D\), kan je het probleem ook zo stellen. Bepaal \(\hat x\in\mathbb{C}^n\) zodat het minimum</p>
+$$\min_{x\in\mathbb{C}^n}\|Ax-b\|_2 \tag{2.42}$$
+<p>bereikt wordt voor \(x=\hat x\). De vector \(\hat y=A\hat x\) is dan een beste benadering van \(b\). Het zoeken naar \(\hat x\) heet het <b>kleinste-kwadratenprobleem</b>. Je komt het tegen bij het vereffenen van meetgegevens en bij wiskundige modellering.</p>
+
+<h2>Voorbeeld 2.10, meetgegevens vereffenen</h2>
+<p>Stel dat je meetwaarden \((x_i,y_i)\) hebt, \(i=1,2,\ldots,m\). Je wil de functie erachter vinden of benaderen als een lineaire combinatie van gegeven basisfuncties \(g_1,\ldots,g_n\). Je zoekt dus coëfficiënten \(c_1,\ldots,c_n\) zodat</p>
+$$f(x)\approx V(x):=c_1g_1(x)+c_2g_2(x)+\cdots+c_ng_n(x). \tag{2.43}$$
+<p>Voor \(m\gt n\) is de interpolatie-eis \(V(x_i)=y_i\), \(i=1,\ldots,m\), te streng. Je zwakt ze af tot \(V(x_i)\approx y_i\). In matrixvorm is dat</p>
+$$\underbrace{\begin{bmatrix}g_1(x_1)&g_2(x_1)&\cdots&g_n(x_1)\\g_1(x_2)&g_2(x_2)&\cdots&g_n(x_2)\\\vdots&\vdots&&\vdots\\g_1(x_m)&g_2(x_m)&\cdots&g_n(x_m)\end{bmatrix}}_{A\in\mathbb{R}^{m\times n}}\underbrace{\begin{bmatrix}c_1\\c_2\\\vdots\\c_n\end{bmatrix}}_{x}\approx\underbrace{\begin{bmatrix}y_1\\y_2\\\vdots\\y_m\end{bmatrix}}_{b}.$$
+<p>Je kan het overgedetermineerde stelsel \(Ax=b\) benaderend oplossen door de \(x\in\mathbb{R}^n\) te zoeken die de doelfunctie in (2.42) minimaal maakt. Dat heeft een meetkundige betekenis, want</p>
+$$\begin{aligned}\|Ax-b\|_2^2&=\sum_{i=1}^{m}\bigl(y_i-(c_1g_1(x_i)+\cdots+c_ng_n(x_i))\bigr)^2\\&=\sum_{i=1}^{m}\bigl(y_i-V(x_i)\bigr)^2.\end{aligned}$$
+<p>Je minimaliseert dus de som van de kwadraten van de afwijkingen tussen de meetwaarden \(y_i\) en wat het model \(V\) voorspelt. Vandaar de naam kleinste kwadraten. De cursus laat de som hier lopen tot \(n\), maar er zijn \(m\) meetpunten, dus de som loopt tot \(m\).</p>
+
+<h2>Karakterisering door het normaalstelsel</h2></div>`);
+    add(root, B('stelling', ' 2.4.1', tex`<p>De vector \(\hat y\) is een beste benadering van \(b\) in de deelruimte \(\mathcal D\) als \(b-\hat y\) loodrecht staat op \(\mathcal D\).</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Vergelijk \(\hat y\) met een ander punt \(y\) van \(\mathcal D\). Van \(b\) naar \(y\) ga je via \(\hat y\), en die twee stukken staan loodrecht op elkaar. Pythagoras zegt dan dat de weg naar \(y\) langer is.</p>
+<p>Neem een willekeurige \(y\in\mathcal D\). Omdat \(y-\hat y\) in \(\mathcal D\) ligt, staat het loodrecht op \(b-\hat y\). Volgens de stelling van Pythagoras is</p>
 $$\|b-y\|_2^2=\|b-\hat y\|_2^2+\|y-\hat y\|_2^2\ge\|b-\hat y\|_2^2. \tag{2.44}$$
-<p>Geen enkele \(y\) doet beter dan \(\hat y\).</p>`));
-    add(root, B('voorbeeld', ': controle via Pythagoras', tex`<p><b>Gegeven.</b> \(b=[1\ 2\ 3]^T\), \(\mathcal D=\{x_3=0\}\), \(\hat y=[1\ 2\ 0]^T\), kandidaat \(y=0\).</p>
-<h4>Uitwerking</h4>
-<p>\(\|b-y\|_2^2=14\) en \(\|b-\hat y\|_2^2+\|y-\hat y\|_2^2=9+5=14\).</p>
-<p><b>Besluit.</b> Elke andere kandidaat in het vlak maakt de tweede term strikt positief.</p>`));
-    add(root, tex`<div class="prose"><p><b>Stelling 2.4.2 (orthogonale projectiestelling).</b> De beste benadering van \(b\) in \(\mathcal D\) bestaat en is uniek:</p>
+<p>Dus \(y\) benadert \(b\) niet beter dan \(\hat y\).</p>`));
+    add(root, tex`<div class="prose"><p>Een klein voorbeeld. Neem \(b=[1\ 2\ 3]^T\) en \(\mathcal D=\{x\mid x_3=0\}\). Dan is \(\hat y=[1\ 2\ 0]^T\), want \(b-\hat y=[0\ 0\ 3]^T\) staat loodrecht op het vlak. Kies een ander punt, bijvoorbeeld \(y=[0\ 0\ 0]^T\). Dan is \(\|b-y\|^2=14\), en dat is \(\|b-\hat y\|^2+\|y-\hat y\|^2=9+5\), zoals (2.44) zegt.</p>
+<p>Door het volgende resultaat mag je spreken van <em>de</em> beste benadering.</p></div>`);
+    add(root, B('stelling', ' 2.4.2: orthogonale projectiestelling', tex`<p>De beste benadering van \(b\) in de deelruimte \(\mathcal D\) bestaat en is uniek. Ze is</p>
 $$\hat y=P_{\mathcal D}b, \tag{2.45}$$
-<p>met \(P_{\mathcal D}\) de orthogonale projector op \(\mathcal D\).</p></div>`);
-    add(root, P(tex`<p>Volgens (2.8) is \(b=P_{\mathcal D}b+(I-P_{\mathcal D})b\), dus \(b-\hat y=(I-P_{\mathcal D})b\in N(P_{\mathcal D})=\mathcal D^\perp\). Stelling 2.4.1 zegt dat \(\hat y\) een beste benadering is. Uniciteit: als ook \(y\) optimaal is, dan geeft (2.44) \(\|y-\hat y\|_2=0\).</p>`));
-    add(root, tex`<div class="prose"><p><b>Stelling 2.4.3 (normaalstelsel).</b> \(\hat x\) lost (2.42) op als en slechts als</p>
-$$A^*A\,x=A^*b. \tag{2.46}$$</div>`);
-    add(root, P(tex`<p><b>Nodig.</b> Als \(A\hat x=\hat y\), dan \(b-A\hat x\perp\mathcal D\), dus \(a_i^*(b-A\hat x)=0\) voor \(i=1,\dots,n\). In matrixvorm is dat (2.46).</p>
-<p><b>Voldoende.</b> (2.46) zegt \(A^*(A\hat x-b)=0\), dus \(A\hat x-b\perp\mathcal D\). Volgens de vorige stellingen is \(A\hat x=\hat y\).</p>`));
-    add(root, tex`<div class="prose"><p>\(A^*A\) is de grammatrix \(G\) van de basis. Is \(A\) van volle kolomrang, dan is ze inverteerbaar en</p>
+<p>met \(P_{\mathcal D}\) de orthogonale projector op \(\mathcal D\).</p>`));
+    add(root, P(tex`<p>Zoals in les 2 kan je \(b\) ontbinden als</p>
+$$b=\underbrace{P_{\mathcal D}b}_{\in R(P_{\mathcal D})}+\underbrace{(I-P_{\mathcal D})b}_{\in N(P_{\mathcal D})}.$$
+<p>Daaruit volgt \(b-\hat y=b-P_{\mathcal D}b\in N(P_{\mathcal D})=R(P_{\mathcal D^\perp})\). Dat stuk staat loodrecht op \(\mathcal D\). Volgens Stelling 2.4.1 is \(\hat y\) dus een beste benadering. De uniciteit volgt uit (2.44). Is \(y\ne\hat y\), dan is \(\|y-\hat y\|_2\gt0\) en dus is \(y\) strikt slechter.</p>`));
+    add(root, tex`<div class="prose"><p>Bepaal nu \(\hat x\). Die vector is de oplossing van een stelsel met als matrix de grammatrix \(G=A^*A\) van de basis \(a_1,\ldots,a_n\).</p></div>`);
+    add(root, B('stelling', ' 2.4.3: normaalstelsel', tex`<p>De vector \(\hat x\) is een oplossing van (2.42) als en slechts als \(x=\hat x\) voldoet aan het <b>normaalstelsel</b></p>
+$$A^*A\,x=A^*b. \tag{2.46}$$`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> "Het residu staat loodrecht op \(\mathcal D\)" is hetzelfde als "het residu staat loodrecht op elke basisvector \(a_i\)". Die \(n\) voorwaarden onder elkaar vormen het normaalstelsel.</p>
+<p><b>De voorwaarde is nodig.</b> Stel dat \(A\hat x=\hat y\), met \(\hat y\) zoals in (2.45). Je weet dat \((b-A\hat x)\perp\mathcal D=\langle a_1,\ldots,a_n\rangle\). Daaruit volgt</p>
+$$(a_i,\,b-A\hat x)=0\iff a_i^*(b-A\hat x)=0,\qquad i=1,\ldots,n.$$
+<p>In matrixvorm zegt dat precies dat \(\hat x\) voldoet aan (2.46).</p>
+<p><b>De voorwaarde is voldoende.</b> Je kan (2.46) schrijven als \(A^*(A\hat x-b)=0\). Dan staat \(A\hat x-b\) loodrecht op \(\mathcal D\). Uit de vorige twee stellingen volgt dat \(A\hat x=\hat y\).</p>`));
+    add(root, tex`<div class="prose"><p>Vormen \(a_1,\ldots,a_n\) een basis van \(\mathcal D\), of, wat hetzelfde is, heeft \(A\) volle kolomrang, dan is \(A^*A\) inverteerbaar. Dan kan je de oplossing van (2.46) expliciet schrijven als</p>
 $$\hat x=(A^*A)^{-1}A^*b=A^+b, \tag{2.47}$$
-<p>en \(\hat y=A(A^*A)^{-1}A^*b\): precies de projector (2.13). Is \(A\) niet van volle rang, dan heeft (2.46) oneindig veel oplossingen (zie Opmerking 2.5).</p></div>`);
-    add(root, B('voorbeeld', ': de beste benadering berekenen', tex`<p><b>Gegeven.</b> \(A=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}\), \(b=[1\ 2\ 3]^T\).</p>
-<h4>1. Normaalstelsel</h4>
-<p>\(A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix}\), \((A^TA)^{-1}=\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\), \(A^Tb=[3\ 5]^T\).</p>
-<h4>2. Oplossing</h4>
-$$\hat x=\tfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\begin{bmatrix}3\\5\end{bmatrix}=\tfrac13\begin{bmatrix}1\\7\end{bmatrix},$$
-$$\hat y=A\hat x=\tfrac13[1\ 8\ 7]^T .$$
-<h4>3. Controle</h4>
-<p>Residu \(b-\hat y=\tfrac13[2\ \ {-2}\ \ 2]^T\): inproduct \(\tfrac13(2-2)=0\) met \(a_1\) en \(\tfrac13(-2+2)=0\) met \(a_2\). ✓</p>`));
-    add(root, B('voorbeeld', ': rechte door drie punten', tex`<p><b>Gegeven.</b> Punten \((0,1)\), \((1,2)\), \((2,2)\), model \(a+bt\).</p>
-<h4>Uitwerking</h4>
-$$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix},\qquad\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}.$$
-<p>Determinant \(15-9=6\), dus \(a=\tfrac{25-18}6=\tfrac76\) en \(b=\tfrac{18-15}6=\tfrac12\).</p>
-<p><b>Besluit.</b> De rechte \(\tfrac76+\tfrac12t\). Verderop komt dezelfde rechte uit QR.</p>`));
+<p>en dus</p>
+$$\hat y=A\hat x=A(A^*A)^{-1}A^*b.$$
+<p>Dat klopt met (2.45) en (2.13). Heeft \(A\) geen volle rang, dan heeft (2.46) oneindig veel oplossingen. Daar komen we op terug bij de singuliere-waardenontbinding verderop.</p>
+<p>Een klein voorbeeld. Neem \(A=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}\) en \(b=[1\ 2\ 3]^T\). Dan is \(A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix}\) en \(A^Tb=[3\ 5]^T\). Het normaalstelsel geeft \(\hat x=\tfrac13[1\ 7]^T\) en \(\hat y=\tfrac13[1\ 8\ 7]^T\). Het residu \(b-\hat y=\tfrac13[2\ {-2}\ 2]^T\) staat loodrecht op beide kolommen van \(A\).</p>
 
-    add(root, tex`<div class="prose"><h2>Met een orthogonale basis</h2>
-<p>Zijn de \(a_j\) orthogonaal, dan is het normaalstelsel diagonaal:</p>
-$$\hat x_j=\frac{a_j^*b}{a_j^*a_j},\qquad\hat y=\sum_{j=1}^n\frac{a_j^*b}{a_j^*a_j}\,a_j. \tag{2.48}$$
-<p>Dit zijn de formules uit de eerste stap, maar nu hoeft \(b\) niet in \(\mathcal D\) te liggen: ze geven dan de beste benadering. En breid je de ruimte uit met één basisvector, dan komt er enkel een term bij; de andere coëfficiënten blijven. Bij een scheve basis is dat niet zo.</p></div>`);
-    add(root, B('voorbeeld', ': Voorbeeld 2.11, de ruimte uitbreiden', tex`<p><b>Gegeven.</b> De basissen uit Voorbeeld 2.1 met \(\eta=0.1\), uitgebreid tot drie vectoren:</p>
-$$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\ a_2=\begin{bmatrix}1\\0.1\\0.1\end{bmatrix},\ a_3=\begin{bmatrix}1\\0.1\\0.3\end{bmatrix};$$
-$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\ q_2=\tfrac1{\sqrt2}\begin{bmatrix}0\\1\\1\end{bmatrix},\ q_3=\tfrac1{\sqrt2}\begin{bmatrix}0\\1\\-1\end{bmatrix}.$$
-<p>De ruimten zijn genest gelijk: \(\langle a_1,\dots,a_i\rangle=\langle q_1,\dots,q_i\rangle\). (In de cursus staat \(\langle q_1,q_2,q_2\rangle\); dat moet \(\langle q_1,q_2,q_3\rangle\) zijn.) We benaderen \(b=[1\ 1\ 2]^T\) in \(\langle a_1,\dots,a_i\rangle\) voor \(i=1,2,3\).</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(i\)</th><th>\(P_{\langle a_1,\dots,a_i\rangle}b\)</th><th>scheve basis</th><th>orthonormale basis</th></tr></thead><tbody>
-<tr><td>1</td><td>\([1\ 0\ 0]^T\)</td><td>\(c_1=1\)</td><td>\(d_1=1\)</td></tr>
-<tr><td>2</td><td>\([1\ 1.5\ 1.5]^T\)</td><td>\(c_1=-14,\ c_2=15\)</td><td>\(d_1=1,\ d_2=3/\sqrt2\)</td></tr>
-<tr><td>3</td><td>\([1\ 1\ 2]^T\)</td><td>\(c_1=-9,\ c_2=5,\ c_3=5\)</td><td>\(d_1=1,\ d_2=3/\sqrt2,\ d_3=-1/\sqrt2\)</td></tr></tbody></table></div>
-<h4>Controle voor \(i=2\)</h4>
-<p>\(c_1a_1+c_2a_2=[c_1+c_2\ \ 0.1c_2\ \ 0.1c_2]^T\) moet \([1\ 1.5\ 1.5]^T\) zijn; dat geeft \(c_2=15\), \(c_1=-14\). Orthonormaal: \(d_2=q_2^Tb=3/\sqrt2\).</p>
-<p><b>Besluit.</b> In de orthonormale basis komt er telkens één coëfficiënt bij en blijven de vorige gelijk. In de scheve basis veranderen alle coëfficiënten, en ze zijn groot en van wisselend teken (Tabel 2.2).</p>`));
+<h2>Met een orthogonale basis</h2>
+<p>Zijn de vectoren \(a_1,\ldots,a_n\) orthogonaal, dan is het normaalstelsel diagonaal. Dan is</p>
+$$\hat x_j=\frac{a_j^*b}{a_j^*a_j},\qquad j=1,\ldots,n,$$
+<p>en</p>
+$$\hat y=\sum_{j=1}^{n}\frac{a_j^*b}{a_j^*a_j}\,a_j. \tag{2.48}$$
+<p>Die formules zag je al in les 1. Daar lag \(v\) in \(\mathcal D\), en gaven ze een exacte ontbinding van \(v\). Nu eis je niet dat \(b\) in \(\mathcal D\) ligt. Dezelfde formules, toegepast op \(b\), geven dan de beste benadering van \(b\) in de 2-norm.</p>
+<p>Orthogonale basissen hebben nog een belangrijk voordeel. Breid je de ruimte uit met een extra basisvector, dan moet je in (2.48) enkel een term toevoegen. De andere coëfficiënten blijven dezelfde. Bij een scheve basis is dat niet zo, zoals het volgende voorbeeld toont.</p>
 
-    add(root, tex`<div class="prose"><h2>Oplossen via QR</h2>
-<p>Het normaalstelsel rechtstreeks oplossen vermijd je best, want \(\kappa(A^*A)=\kappa(A)^2\) (zie Tabel 2.1). Gebruik in de plaats de volledige QR-factorisatie \(A=QR\) met \(R=\left[\begin{smallmatrix}\hat R\\0\end{smallmatrix}\right]\). \(\hat R\) is inverteerbaar als en slechts als \(A\) van volle kolomrang is. Een unitaire transformatie bewaart de 2-norm:</p>
-$$\|b-Ax\|_2=\|b-QRx\|_2=\|Q^*b-Rx\|_2. \tag{2.49}$$
-<p>Splits \(Q^*b=\left[\begin{smallmatrix}b_1\\b_2\end{smallmatrix}\right]\) met \(b_1\in\mathbb C^n\), \(b_2\in\mathbb C^{m-n}\):</p>
-$$\min_x\|b-Ax\|_2=\min_x\left\|\begin{bmatrix}b_1-\hat Rx\\b_2\end{bmatrix}\right\|_2. \tag{2.50}$$
-<p>Enkel het bovenste stuk hangt van \(x\) af. Maak het nul:</p>
-$$\hat Rx=b_1. \tag{2.51}$$
-<p>Bovenop de QR-factorisatie kost dat \(\sim mn\) (voor \(b_1\)) plus \(O(n^2)\) (terugsubstitutie).</p></div>`);
-    add(root, B('opmerking', ': Opmerking 2.3, onvolledige QR volstaat', tex`<p>Voor \(b_1=\hat Q^*b\) heb je enkel de eerste \(n\) kolommen van \(Q\) nodig: een onvolledige QR \(A=\hat Q\hat R\) volstaat. Uit (2.50) volgt ook de minimale fout:</p>
-$$\min_x\|b-Ax\|_2=\|b_2\|_2 .$$
-<p>In Voorbeeld 2.10 is \(\|b_2\|_2\) dus een maat voor de kwaliteit van de fit.</p>`));
-    add(root, B('opmerking', ': Opmerking 2.4, twee stappen', tex`<ol><li>Vervang de basis \(a_1,\dots,a_n\) door een orthonormale \(q_1,\dots,q_n\). Volgens (2.48) is de beste benadering \(\sum_i(q_i^*b)q_i\); de coördinaten \(q_i^*b\) vormen samen \(b_1\).</li>
-<li>Zet die coördinaten om naar de basis \(a_1,\dots,a_n\) door (2.51) op te lossen.</li></ol>`));
-    add(root, B('voorbeeld', ': dezelfde rechte via QR', tex`<p><b>Gegeven.</b> \(A\) en \(b\) van de rechte door \((0,1)\), \((1,2)\), \((2,2)\).</p>
-<h4>1. Gram-Schmidt</h4>
-<p>\(a_1=[1\ 1\ 1]^T\): \(r_{11}=\sqrt3\), \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\). \(r_{12}=q_1^T[0\ 1\ 2]^T=\sqrt3\).</p>
-<p>Rest \([0\ 1\ 2]^T-[1\ 1\ 1]^T=[-1\ 0\ 1]^T\), dus \(r_{22}=\sqrt2\) en \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\).</p>
-<h4>2. Rechterlid</h4>
-$$b_1=\hat Q^Tb=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}.$$
-<h4>3. Terugsubstitutie</h4>
-<p>\(\sqrt2\,b=\tfrac1{\sqrt2}\) geeft \(b=\tfrac12\). Dan \(\sqrt3\,a+\sqrt3\cdot\tfrac12=\tfrac5{\sqrt3}\) geeft \(a=\tfrac53-\tfrac12=\tfrac76\).</p>
-<p><b>Besluit.</b> Dezelfde rechte als via het normaalstelsel. Maar \(\hat R\) heeft de conditie van \(A\), terwijl \(A^TA\) het kwadraat ervan heeft.</p>`));
+<h2>Voorbeeld 2.11, de ruimte uitbreiden</h2>
+<p>Neem opnieuw Voorbeeld 2.1 met \(\eta=0.1\), en breid de twee basissen uit tot</p>
+$$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad a_2=\begin{bmatrix}1\\0.1\\0.1\end{bmatrix},\quad a_3=\begin{bmatrix}1\\0.1\\0.3\end{bmatrix}$$
+<p>en</p>
+$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad q_2=\begin{bmatrix}0\\1/\sqrt2\\1/\sqrt2\end{bmatrix},\quad q_3=\begin{bmatrix}0\\1/\sqrt2\\-1/\sqrt2\end{bmatrix}.$$
+<p>Merk op dat \(\langle a_1\rangle=\langle q_1\rangle\), \(\langle a_1,a_2\rangle=\langle q_1,q_2\rangle\) en \(\langle a_1,a_2,a_3\rangle=\langle q_1,q_2,q_3\rangle\). De cursus schrijft in het laatste geval \(q_2\) twee keer, maar bedoeld is \(q_3\). De basis \(q_1,q_2,q_3\) is een orthonormale basis van \(\mathbb{C}^3\). De basis \(a_1,a_2,a_3\) is scheef. Bereken de beste benadering van \(b=[1\ 1\ 2]^T\) in de ruimte \(\langle a_1,\ldots,a_i\rangle\), en schrijf ze in beide bases.</p>
+$$\begin{aligned}P_{\langle a_1,\ldots,a_i\rangle}b&=c_1^{(i)}a_1+\cdots+c_i^{(i)}a_i\\&=d_1^{(i)}q_1+\cdots+d_i^{(i)}q_i,\qquad i\in\{1,2,3\}\end{aligned}$$
+<p>De tabel geeft de resultaten. Dat is Tabel 2.2 van de cursus.</p></div>`);
+    add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 2.2, ontbindingen in scheve en orthogonale basis" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left"></th><th scope="col">\(P_{\langle a_1,\ldots,a_i\rangle}b\)</th><th scope="col">scheve basis</th><th scope="col">orthogonale basis</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">\(i=1\)</td><td>\((1,\,0,\,0)\)</td><td>\(c_1=1\)</td><td>\(d_1=1\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(i=2\)</td><td>\((1,\,1.5,\,1.5)\)</td><td>\(c_1=-14,\ c_2=15\)</td><td>\(d_1=1,\ d_2=3/\sqrt2\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">\(i=3\)</td><td>\((1,\,1,\,2)\)</td><td>\(c_1=-9,\ c_2=5,\ c_3=5\)</td><td>\(d_1=1,\ d_2=3/\sqrt2,\ d_3=-1/\sqrt2\)</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><p>In de orthogonale basis komt er bij elke stap gewoon een coëfficiënt bij. De vorige blijven staan. In de scheve basis veranderen alle coëfficiënten bij elke uitbreiding, en ze worden groot met verschillende tekens. Reken \(i=2\) na. Met \(q_1\) en \(q_2\) is \(d_1=q_1^Tb=1\) en \(d_2=q_2^Tb=3/\sqrt2\), dus de projectie is \(q_1+\tfrac32(0,1,1)=(1,1.5,1.5)\). In de scheve basis moet \(c_1a_1+c_2a_2=(1,1.5,1.5)\). De tweede component geeft \(0.1\,c_2=1.5\), dus \(c_2=15\), en de eerste geeft \(c_1+15=1\), dus \(c_1=-14\).</p>
 
-    add(root, tex`<div class="prose"><h3>Via de singulierewaardenontbinding</h3>
-<p>QR geeft een orthogonale basis van de kolomruimte. Bij een zeer slecht geconditioneerde \(A\) kan de SVD \(A=U\Sigma V^*\) stabieler zijn: die geeft orthogonale bases van kolom- én rijruimte, tegen meer rekenwerk. Met \(y=V^*x\) en \(\hat b=U^*b\):</p>
-$$\|Ax-b\|_2=\|\Sigma V^*x-U^*b\|_2=\|\Sigma y-\hat b\|_2 .$$
-<p>Bij volle kolomrang is \(\hat y_i=\hat b_i/\sigma_i\) (\(i=1,\dots,n\)) en \(\hat x=V\hat y\).</p></div>`);
-    add(root, B('opmerking', ': Opmerking 2.5, rangdeficiënte A', tex`<p>Heeft \(A\) rang \(r\lt n\), dan zijn \(\sigma_{r+1}=\dots=\sigma_n=0\). Alle vectoren met</p>
-$$y_i=\frac{\hat b_i}{\sigma_i}\ (i\le r),\qquad y_{r+1},\dots,y_n\ \text{willekeurig}$$
-<p>minimaliseren \(\|Ax-b\|_2\). De keuze \(y_{r+1}=\dots=y_n=0\) geeft de oplossing met minimale norm.</p>
-<p>In de praktijk maken afrondingsfouten van die nullen kleine, niet-nul \(\sigma_i\). Behandel je die niet als nul, dan worden \(1/\sigma_i\) en dus \(\hat x\) enorm groot. Een drempel kiezen is niet evident; ken je de rang op voorhand, dan weet je welke \(\sigma_i\) je moet negeren. (Hierop bouwt hoofdstuk 7 over regularisatie verder.)</p>`));
+<h2>Oplossen via orthogonale transformaties</h2>
+<p>Het normaalstelsel rechtstreeks oplossen vermijd je best, omdat \(\kappa(A^*A)=\kappa(A)^2\). Zie ook Tabel 2.1. Verderop kom je daarop terug. Eerst zie je andere methodes, met een unitaire transformatie.</p>
+<p>Vertrek van de volledige QR-factorisatie \(A=QR\), met \(Q\in\mathbb{C}^{m\times m}\) unitair en \(R\in\mathbb{C}^{m\times n}\) een pseudo-driehoeksmatrix,</p>
+$$R=\begin{bmatrix}\hat R\\0\end{bmatrix},$$
+<p>met \(\hat R\) een \(n\times n\)-bovendriehoeksmatrix. Merk op dat \(\hat R\) inverteerbaar is als en slechts als \(A\) volle kolomrang heeft. Omdat een unitaire transformatie de 2-norm bewaart, is</p>
+$$\begin{aligned}\|b-Ax\|_2&=\|b-QRx\|_2\\&=\|Q^*(b-QRx)\|_2=\|Q^*b-Rx\|_2.\end{aligned} \tag{2.49}$$
+<p>Schrijf</p>
+$$Q^*b=\begin{bmatrix}b_1\\b_2\end{bmatrix},$$
+<p>met \(b_1\in\mathbb{C}^n\) en \(b_2\in\mathbb{C}^{m-n}\). Dan is</p>
+$$\begin{aligned}\min_{x\in\mathbb{C}^n}\|b-Ax\|_2&=\min_{x\in\mathbb{C}^n}\left\|\begin{bmatrix}b_1\\b_2\end{bmatrix}-\begin{bmatrix}\hat R\\0\end{bmatrix}x\right\|_2\\&=\min_{x\in\mathbb{C}^n}\left\|\begin{bmatrix}b_1-\hat Rx\\b_2\end{bmatrix}\right\|_2.\end{aligned} \tag{2.50}$$
+<p>Met de keuze van \(x\) kan je enkel de eerste \(n\) elementen van de laatste vector beïnvloeden. De laatste \(m-n\) liggen vast. Je vindt de kleinste-kwadratenoplossing \(\hat x\) dus door het driehoeksstelsel</p>
+$$\hat Rx=b_1 \tag{2.51}$$
+<p>op te lossen. Bovenop de QR-factorisatie van \(A\) kost dat \(\sim mn+O(n^2)\) elementaire bewerkingen. Het product \(Q^*b\) kost \(mn\), de terugsubstitutie \(O(n^2)\).</p>
+<p><b>Opmerking 2.3.</b> In de afleiding, en vooral in (2.49), heb je de volledige QR-factorisatie gebruikt. Om \(b_1\) te berekenen, heb je wel enkel de eerste \(n\) kolommen van \(Q\) nodig. In een implementatie mag je dus een onvolledige QR-factorisatie \(A=\hat Q\hat R\) gebruiken.</p>
+<p>Uit (2.50) volgt ook de kleinste fout, \(\min_x\|b-Ax\|_2=\|b_2\|_2\). In de toepassing van Voorbeeld 2.10 is \(\|b_2\|_2\) een maat voor de kwaliteit van de kleinste-kwadratenbenadering.</p>
+<p><b>Opmerking 2.4.</b> Je kan de oplossing via QR en (2.51) ook zo lezen.</p>
+<ol><li>Vervang de basis \(a_1,\ldots,a_n\) door een orthonormale basis \(q_1,\ldots,q_n\). Volgens (2.48) is de beste benadering van \(b\) dan \(\sum_{i=1}^{n}(q_i^*b)\,q_i\). Die coëfficiënten zijn coördinaten. Samen vormen ze de vector \(b_1\).</li>
+<li>Reken die coördinaten terug om naar de basis \(a_1,\ldots,a_n\), door het stelsel (2.51) op te lossen.</li></ol>
+<p>Een klein voorbeeld. Zoek de rechte \(a+bt\) door \((0,1)\), \((1,2)\) en \((2,2)\). Dan is \(A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\) en \(b=[1\ 2\ 2]^T\). Gram-Schmidt geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\), \(r_{11}=\sqrt3\), \(r_{12}=\sqrt3\), \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\) en \(r_{22}=\sqrt2\). Dan is \(b_1=\hat Q^Tb=(5/\sqrt3,\,1/\sqrt2)\). Terugsubstitutie geeft eerst \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\), en dan \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\). Het normaalstelsel \(\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\) geeft dezelfde rechte.</p>
 
-    add(root, tex`<div class="prose"><h2>Conditie en stabiliteit</h2>
-<p>Twee parameters bepalen de gevoeligheid:</p>
-$$\theta=\arccos\frac{\|\hat y\|_2}{\|b\|_2},\qquad\eta=\frac{\|A\|_2\|\hat x\|_2}{\|A\hat x\|_2}\in[1,\kappa(A)] .$$
-<p>\(\theta\) is de hoek tussen \(b\) en \(\mathcal D\). \(\eta\) zegt hoe klein \(\|A\hat x\|/\|\hat x\|\) is tegenover het maximum \(\|A\|_2\). Voor fouten op \(b\) volgt uit (2.45), (2.47) en de conditie van een matrix-vectorproduct (Appendix B):</p>
-$$K_b^{\hat y}=\frac{\|P_{\mathcal D}\|_2\|b\|_2}{\|P_{\mathcal D}b\|_2}=\frac1{\cos\theta},$$
-$$K_b^{\hat x}=\frac{\|A^+\|_2\|b\|_2}{\|\hat x\|_2}=\frac{\kappa(A)}{\eta\cos\theta}.$$
-<p>Voor fouten op \(A\) (Trefethen en Bau, hoofdstuk 18):</p>
+<h2>Via de singuliere-waardenontbinding</h2>
+<p>De QR-factorisatie bepaalt een orthogonale basis van de kolomruimte van \(A\). Is \(A\) zeer slecht geconditioneerd, dan kan het om stabiliteitsredenen beter zijn om de singuliere-waardenontbinding te gebruiken. Die geeft een orthogonale basis van zowel de kolomruimte als de rijruimte. Je betaalt daarvoor met veel meer rekenwerk. Vertrek van \(A=U\Sigma V^*\), met \(U\in\mathbb{C}^{m\times m}\) en \(V\in\mathbb{C}^{n\times n}\) unitair. Dan is</p>
+$$\|Ax-b\|_2=\|(U\Sigma V^*)x-b\|_2=\|\Sigma V^*x-U^*b\|_2=\|\Sigma y-\hat b\|_2,$$
+<p>met \(y=V^*x\) en \(\hat b=U^*b:=[\hat b_1\ \cdots\ \hat b_m]^T\). Heeft \(A\) volle kolomrang, dan is de kleinste-kwadratenoplossing</p>
+$$\hat y_i=\frac{\hat b_i}{\sigma_i},\qquad i=1,\ldots,n.$$
+<p>Daarna is \(\hat x=V\hat y\).</p>
+<p><b>Opmerking 2.5.</b> Heeft \(A\) rang \(r\lt n\), dan zijn de laatste \(n-r\) singuliere waarden nul.</p>
+$$\|\Sigma y-\hat b\|_2=\left\|\begin{bmatrix}\sigma_1&&&&\\&\ddots&&&\\&&\sigma_r&&\\&&&0&\\&&&&\ddots\end{bmatrix}\begin{bmatrix}y_1\\\vdots\\y_n\end{bmatrix}-\begin{bmatrix}\hat b_1\\\vdots\\\hat b_m\end{bmatrix}\right\|_2$$
+<p>Nu zijn er oneindig veel oplossingen die \(\|Ax-b\|_2=\|\Sigma y-\hat b\|_2\) minimaal maken, namelijk</p>
+$$y_1=\frac{\hat b_1}{\sigma_1},\ \ldots,\ y_r=\frac{\hat b_r}{\sigma_r},\qquad y_{r+1}\in\mathbb{C},\ \ldots,\ y_n\in\mathbb{C}.$$
+<p>De oplossing met \(y_{r+1}=\cdots=y_n=0\) heeft de kleinste 2-norm. In de praktijk verschijnen door afrondingsfouten meestal toch kleine singuliere waarden die niet nul zijn. Interpreteer je die niet expliciet als verstoorde nullen, dan krijg je numerieke problemen, want \(1/\sigma_i\) is dan voor \(i\gt r\) zeer groot. Een drempelwaarde kiezen is niet evident. Ken je in een toepassing de rang van \(A\) vooraf, dan weet je wel welke singuliere waarden je als nul moet beschouwen.</p>
+
+<h2>Conditie van het benaderingsprobleem</h2>
+<p>Hoe sterk planten relatieve fouten op \(A\) en \(b\) zich voort naar de beste benadering \(\hat y\in\mathcal D\) en naar de kleinste-kwadratenoplossing \(\hat x\), gemeten in de 2-norm? Twee parameters zijn belangrijk.</p>
+$$\theta=\arccos\Bigl(\frac{\|\hat y\|_2}{\|b\|_2}\Bigr),\qquad\eta=\frac{\|A\|_2\|\hat x\|_2}{\|A\hat x\|_2}$$
+<p>In \(\mathbb{R}^n\) is \(\theta\) de hoek tussen \(b\) en zijn projectie \(\hat y\). Meer algemeen is het de hoek tussen \(b\) en de deelruimte \(\mathcal D\). De parameter \(\eta\in[1,\kappa(A)]\) zegt hoe klein \(\|A\hat x\|_2/\|\hat x\|_2\) is tegenover \(\|A\|_2=\max_x\|Ax\|_2/\|x\|_2\). Conditiegetallen noteren we met de letter \(K\). Het subscript is de invoer die je verstoort, het superscript de uitvoer die je bekijkt.</p>
+<p>Verstoor eerst \(b\). Volgens (2.45) en uitdrukking (B.1) voor het conditiegetal van een matrix-vectorproduct is</p>
+$$K_b^{\hat y}=\|P_{\mathcal D}\|_2\frac{\|b\|_2}{\|P_{\mathcal D}b\|_2}=\frac{\|b\|_2}{\|\hat y\|_2}=\frac1{\cos\theta}.$$
+<p>Hier gebruik je \(\|P_{\mathcal D}\|_2=1\). Op dezelfde manier vind je uit (2.47)</p>
+$$K_b^{\hat x}=\|A^+\|_2\frac{\|b\|_2}{\|\hat x\|_2}=\kappa(A)\frac{\|b\|_2}{\|A\|_2\|\hat x\|_2}=\frac{\kappa(A)}{\eta\cos\theta}.$$
+<p>Voor een verstoring op \(A\) leidt Hoofdstuk 18 van [TB97] af dat</p>
 $$K_A^{\hat y}\le\frac{\kappa(A)}{\cos\theta},\qquad K_A^{\hat x}\le\kappa(A)+\frac{\kappa(A)^2\tan\theta}{\eta}. \tag{2.52}$$
-<ul><li>Ligt \(b\) bijna loodrecht op \(\mathcal D\) (\(\theta\to90^\circ\)), dan is \(\hat y\) bijna nul en worden relatieve fouten sterk opgeblazen.</li>
-<li>Is \(\eta\) groot, dan is \(\hat x\) groot tegenover \(\hat y\), en dat helpt de relatieve fout.</li>
-<li>Een goede fit betekent \(\theta\) klein, zodat de term met \(\kappa(A)^2\) meestal niet domineert.</li></ul></div>`);
-    add(root, B('voorbeeld', ': de factor 1/cos θ in getallen', tex`<p><b>Gegeven.</b> \(b=[1\ 0\ 0]^T\), \(\mathcal D=\langle[1\ 1\ 0]^T\rangle\).</p>
-<h4>Uitwerking</h4>
-<p>\(\hat y=\dfrac{b^Ta}{a^Ta}a=\tfrac12[1\ 1\ 0]^T\), \(\cos\theta=\|\hat y\|_2/\|b\|_2=\tfrac1{\sqrt2}\), dus \(K_b^{\hat y}=\sqrt2\).</p>
-<p>Was \(b=[0\ 0\ 1]^T\) (loodrecht op \(\mathcal D\)), dan \(\hat y=0\), \(\cos\theta=0\): de factor explodeert.</p>
-<p><b>Besluit.</b> Hoe kleiner de hoek tussen \(b\) en \(\mathcal D\), hoe beter \(\hat y\) geconditioneerd is.</p>`));
-    add(root, tex`<div class="prose"><h3>QR tegenover het normaalstelsel</h3>
-<p>De QR-methodes zijn achterwaarts stabiel (als de factorisatie dat is). De conditiegetallen maal \(\epsilon_{\text{mach}}\) voorspellen dus goed de fout. Het normaalstelsel daarentegen, zelfs met een stabiele Cholesky-oplossing, levert de exacte oplossing van \((A^*A+\delta A)\tilde x=A^*b+\delta b\) met relatieve perturbaties \(O(\epsilon_{\text{mach}})\), dus</p>
-$$\frac{\|\tilde x-\hat x\|_2}{\|\hat x\|_2}=O\big(\kappa(A^*A)\,\epsilon_{\text{mach}}\big)=O\big(\kappa(A)^2\epsilon_{\text{mach}}\big). \tag{2.53}$$
-<p>En het vormen van \(A^*A\) zelf introduceert al fouten. Vergelijk met (2.52): het normaalstelsel is niet achterwaarts stabiel, behalve als \(\kappa(A)\) klein is of \(\tan\theta/\eta\) groot genoeg.</p></div>`);
+<p>Net als bij lineaire stelsels, waar \(m=n\), speelt het conditiegetal van \(A\) een belangrijke rol in de voortplanting van fouten. Staat \(b\) bijna loodrecht op de kolomruimte \(\mathcal D\), dan is de projectie \(\hat y=P_{\mathcal D}b\) bijna de nulvector. Relatieve fouten op \(b\) en op \(A\) worden dan sterk opgeblazen. Dat zie je aan de factoren die van \(\theta\) afhangen. Een voorbeeld. Neem \(b=[1\ 0\ 0]^T\) en \(\mathcal D=\langle[1\ 1\ 0]^T\rangle\). Dan is \(\hat y=\tfrac12[1\ 1\ 0]^T\), \(\cos\theta=1/\sqrt2\) en \(K_b^{\hat y}=\sqrt2\). Was \(b=[0\ 0\ 1]^T\), loodrecht op \(\mathcal D\), dan was \(\hat y=0\) en \(\cos\theta=0\). Tot slot, is \(\eta\) groot, dan is \(\hat x\) in zekere zin groot tegenover \(\hat y\). Dat heeft een gunstig effect op de relatieve fout.</p>
+
+<h2>Stabiliteit, QR tegenover het normaalstelsel</h2>
+<p>De algoritmes via QR en via de singuliere-waardenontbinding zijn achterwaarts stabiel, op voorwaarde dat je de factorisaties met een achterwaarts stabiel algoritme berekent. Dan geven de conditiegetallen hierboven, vermenigvuldigd met de machineprecisie \(\epsilon_{\text{mach}}\), een zeer goede indicatie van de fout die je mag verwachten op \(\hat x\) en \(\hat y\).</p>
+<p>Vergelijk met een algoritme dat het normaalstelsel gebruikt. Je vormt eerst \(A^*A\) en lost dan (2.46) op. Neem voor die laatste stap een achterwaarts stabiel algoritme, bijvoorbeeld met de Cholesky-factorisatie. Dan is de berekende oplossing \(\tilde x\) de exacte oplossing van een verstoord probleem</p>
+$$(A^*A+\delta A)\,\tilde x=A^*b+\delta b,$$
+<p>met \(\|\delta A\|_2/\|A^*A\|_2=O(\epsilon_{\text{mach}})\) en \(\|\delta b\|_2/\|A^*b\|_2=O(\epsilon_{\text{mach}})\). Je verwacht dan een fout van grootte-orde</p>
+$$\frac{\|\tilde x-\hat x\|_2}{\|\hat x\|_2}=O\bigl(\kappa(A^*A)\,\epsilon_{\text{mach}}\bigr), \tag{2.53}$$
+<p>met \(\kappa(A^*A)=\kappa(A)^2\). Bovendien zitten er al fouten op de matrix van het stelsel, door het uitrekenen van \(A^*A\) in de eerste stap.</p>
+<p>Vergelijk (2.53) met de conditiegetallen. Een algoritme met het normaalstelsel is niet achterwaarts stabiel. Enkel in speciale gevallen gaat het goed, als \(\kappa(A)\) klein is of als \(\tan\theta/\eta\) groot genoeg is. Bij het vereffenen van meetgegevens uit Voorbeeld 2.10 betekent een goede fit dat \(\theta\) klein is. Dan is de term met \(\kappa(A)^2\) in (2.52) meestal niet dominant, en verliest het normaalstelsel echt nauwkeurigheid tegenover QR. Een voorbeeld in getallen. Met \(\kappa(A)\approx10^8\) en \(\epsilon_{\text{mach}}\approx10^{-16}\) is de fout via QR typisch \(10^{-8}\), maar via het normaalstelsel typisch \(1\). Dan is er geen enkel juist cijfer meer over. De demo toont dat.</p></div>`);
+
 
     add(root, tex`<div class="prose"><h2>Demo, normaalstelsel tegen Householder-QR</h2>
 <p><b>De vraag.</b> Fit een veelterm met \(n\) coëfficiënten door 50 punten in \([0,1]\), in de monomiale basis. Kies \(b=A[1\ \cdots\ 1]^T\), dan is \(\theta=0\) en is de exacte oplossing \(\hat x=[1\ \cdots\ 1]^T\) bekend. Vanaf welke \(n\) geeft het normaalstelsel minder dan twee juiste cijfers, een relatieve fout boven 1%? Hoeveel cijfers geeft QR daar nog?</p>
@@ -170,35 +179,9 @@ $$\frac{\|\tilde x-\hat x\|_2}{\|\hat x\|_2}=O\big(\kappa(A^*A)\,\epsilon_{\text
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=12\). Daar is \(\kappa(A)\approx10^8\), dus \(\kappa(A)^2\epsilon\approx1\). Het normaalstelsel geeft dan geen bruikbaar cijfer meer, terwijl QR er nog negen geeft. Beide fouten volgen hun voorspelling. De fout van QR groeit met \(\kappa(A)\), die van het normaalstelsel met \(\kappa(A)^2\), zoals (2.52) en (2.53) zeggen. Het normaalstelsel verliest dus twee keer zoveel cijfers. Wie \(A^TA\) vormt, kwadrateert de conditie.</p></div>`);
 
-    add(root, B('voorbeeld', ': QR tegenover het normaalstelsel, in getallen', tex`<p><b>Gegeven.</b> \(\kappa(A)\approx10^8\), dubbele precisie met \(\epsilon_{\text{mach}}\approx10^{-16}\).</p>
-<h4>Uitwerking</h4>
-<p>Via QR is de fout op \(\hat x\) typisch \(\kappa(A)\epsilon_{\text{mach}}\approx10^{-8}\). Via het normaalstelsel typisch \(\kappa(A)^2\epsilon_{\text{mach}}\approx1\).</p>
-<p><b>Besluit.</b> Het normaalstelsel geeft dan geen enkel juist cijfer meer. Het experiment hierboven toont precies dat bij \(n=12\).</p>`));
-    ui.quiz(root, { q: 'Je lost een kleinste-kwadratenprobleem op met κ(A) = 10⁶ en een goede fit (θ ≈ 0). Hoeveel juiste cijfers mag je ongeveer verwachten via het normaalstelsel?',
+
+    ui.quiz(root, { q: 'Je lost een kleinste-kwadratenprobleem op met \\(\\kappa(A)=10^6\\) en een goede fit (\\(\\theta\\approx0\\)). Hoeveel juiste cijfers mag je ongeveer verwachten via het normaalstelsel?',
       opts: ['Ongeveer 10', 'Ongeveer 4', 'Ongeveer 16'], correct: 1,
-      why: 'κ(AᵀA) = κ(A)² = 10¹², dus de fout is van de orde 10¹²·10⁻¹⁶ = 10⁻⁴: ongeveer vier juiste cijfers. Via QR is het 10⁶·10⁻¹⁶ = 10⁻¹⁰, dus ongeveer tien.' });
+      why: 'Het normaalstelsel heeft \\(\\kappa(A^TA)=\\kappa(A)^2=10^{12}\\), dus de fout is van de orde \\(10^{12}\\cdot10^{-16}=10^{-4}\\). Dat zijn ongeveer vier juiste cijfers. Via QR is het \\(10^6\\cdot10^{-16}=10^{-10}\\), dus ongeveer tien.' });
   },
-  kern: [
-    tex`Kleinste kwadraten: \(\min_x\|Ax-b\|_2\) (2.42); \(\hat y=A\hat x\) is de beste benadering van \(b\) in \(R(A)\).`,
-    tex`\(\hat y\) is optimaal als \(b-\hat y\perp\mathcal D\) (Stelling 2.4.1, Pythagoras (2.44)); de beste benadering bestaat, is uniek en is \(P_{\mathcal D}b\) (2.45).`,
-    tex`Normaalstelsel \(A^*Ax=A^*b\) (2.46); bij volle rang \(\hat x=(A^*A)^{-1}A^*b=A^+b\) (2.47). Orthogonale basis: \(\hat x_j=a_j^*b/a_j^*a_j\), en uitbreiden verandert de oude coëfficiënten niet (2.48).`,
-    tex`Via QR: \(\|b-Ax\|_2=\|Q^*b-Rx\|_2\); los \(\hat Rx=b_1\) op (2.51), en \(\|b_2\|_2\) is de minimale fout. Rangdeficiënt of zeer slecht geconditioneerd: SVD, met \(y_i=\hat b_i/\sigma_i\) en de minimale-normoplossing.`,
-    tex`Conditie: \(K_b^{\hat y}=1/\cos\theta\), \(K_A^{\hat x}\le\kappa(A)+\kappa(A)^2\tan\theta/\eta\) (2.52). QR is achterwaarts stabiel; het normaalstelsel geeft fout \(O(\kappa(A)^2\epsilon_{\text{mach}})\) (2.53).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Fit een constante \(c\) aan de metingen \(y=[1\ 2\ 6]^T\) in de kleinste-kwadratenzin. Wat is het residu, en staat het loodrecht op de kolomruimte?</p>`,
-      a: tex`<p>\(A=[1\ 1\ 1]^T\), \(A^TA=3\), \(A^Ty=9\), dus \(c=3\) (het gemiddelde). Residu \(y-3A=[-2\ \ {-1}\ \ 3]^T\), en \(A^T(y-3A)=0\). ✓</p>` },
-    { t: 'reken', q: tex`<p>Los het probleem met \(A=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}\) en \(b=[1\ 2\ 3]^T\) op via QR en controleer dat je \(\hat x=\tfrac13[1\ 7]^T\) vindt. Wat is de minimale fout?</p>`,
-      a: tex`<p>\(q_1=\tfrac1{\sqrt2}[1\ 1\ 0]^T\), \(r_{11}=\sqrt2\), \(r_{12}=\tfrac1{\sqrt2}\). Rest \([-\tfrac12\ \tfrac12\ 1]^T\), \(r_{22}=\sqrt{3/2}\), \(q_2=\tfrac1{\sqrt6}[-1\ 1\ 2]^T\).</p>
-<p>\(b_1=[\tfrac3{\sqrt2}\ \ \tfrac7{\sqrt6}]^T\). Dan \(x_2=\tfrac7{\sqrt6}/\sqrt{3/2}=\tfrac73\) en \(\sqrt2x_1=\tfrac3{\sqrt2}-\tfrac1{\sqrt2}\cdot\tfrac73\), dus \(x_1=\tfrac13\). ✓</p>
-<p>Minimale fout \(\|b-\hat y\|_2=\tfrac13\|[2\ \ {-2}\ \ 2]^T\|_2=\tfrac2{\sqrt3}\).</p>` },
-    { t: 'begrip', q: tex`<p>Waarom blijven bij een orthogonale basis de coëfficiënten gelijk als je de ruimte uitbreidt, en bij een scheve basis niet? Gebruik Tabel 2.2.</p>`,
-      a: tex`<p>Bij een orthogonale basis is het normaalstelsel diagonaal: \(\hat x_j=a_j^*b/a_j^*a_j\) hangt enkel van \(a_j\) af. Een extra basisvector voegt een extra vergelijking toe zonder de andere te koppelen. Bij een scheve basis is \(A^*A\) vol; een extra kolom verandert alle vergelijkingen. In Tabel 2.2 springt \(c_1\) van \(1\) naar \(-14\) naar \(-9\), terwijl \(d_1=1\) blijft.</p>` },
-    { t: 'examen', q: tex`<p>Leid de oplossing van het kleinste-kwadratenprobleem via QR af. Leg uit waarom deze methode de voorkeur heeft boven het normaalstelsel, en wanneer het normaalstelsel toch aanvaardbaar is.</p>`,
-      a: tex`<p>Met \(A=QR\) en \(Q\) unitair:</p>
-$$\|b-Ax\|_2=\|Q^*b-Rx\|_2=\left\|\begin{bmatrix}b_1-\hat Rx\\b_2\end{bmatrix}\right\|_2 .$$
-<p>Enkel \(b_1-\hat Rx\) hangt van \(x\) af, dus \(\hat Rx=b_1\), met minimale fout \(\|b_2\|_2\).</p>
-<p>QR is achterwaarts stabiel: de fout is van de orde van het conditiegetal (2.52) maal \(\epsilon_{\text{mach}}\), met een \(\kappa(A)^2\)-term enkel via \(\tan\theta/\eta\). Het normaalstelsel geeft altijd \(O(\kappa(A)^2\epsilon_{\text{mach}})\) (2.53), en het vormen van \(A^*A\) verliest al informatie.</p>
-<p>Aanvaardbaar als \(\kappa(A)\) klein is (bijvoorbeeld een orthogonale of bijna-orthogonale basis), of als \(\tan\theta/\eta\) groot is, zodat ook het probleem zelf al \(\kappa(A)^2\)-gevoelig is.</p>` },
-  ],
 });

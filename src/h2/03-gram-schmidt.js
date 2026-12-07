@@ -3,95 +3,83 @@
    ===================================================================== */
 lessons.push({
   id: 'h2-gram-schmidt', title: 'QR-factorisatie en Gram-Schmidt',
-  lead: 'Een geneste orthonormale basis opbouwen is hetzelfde als A ontbinden in QR. Gram-Schmidt doet dat kolom per kolom, maar verliest in eindige precisie orthogonaliteit.',
+  lead: 'Hoe maak je van een scheve basis een orthonormale? Met Gram-Schmidt trek je van elke nieuwe kolom de stukken langs de vorige richtingen af. Dat geeft een QR-factorisatie. In eindige precisie verliest de klassieke versie wel orthogonaliteit.',
   build(root) {
-    add(root, tex`<div class="prose">
-<p>Vertrek van een basis \(a_1,\dots,a_n\) van een deelruimte van \(\mathbb C^m\), de kolommen van \(A\in\mathbb C^{m\times n}\). We zoeken een orthonormale basis \(q_1,\dots,q_n\) die <b>genest</b> is:</p>
-$$\langle a_1,\dots,a_k\rangle=\langle q_1,\dots,q_k\rangle,\qquad k=1,\dots,n. \tag{2.17}$$
-<p>Dan ligt \(a_1\) in \(\langle q_1\rangle\), \(a_2\) in \(\langle q_1,q_2\rangle\), enzovoort:</p>
-$$a_j=r_{1j}q_1+r_{2j}q_2+\dots+r_{jj}q_j .$$
-<p>In matrixvorm is dat een bovendriehoeksmatrix:</p>
-$$A=[q_1\ \cdots\ q_n]\begin{bmatrix}r_{11}&r_{12}&\cdots&r_{1n}\\0&r_{22}&\cdots&r_{2n}\\\vdots&&\ddots&\vdots\\0&0&\cdots&r_{nn}\end{bmatrix}=\hat Q\hat R, \tag{2.18}$$
-<p>met \(\hat Q\in\mathbb C^{m\times n}\), \(\hat R\in\mathbb C^{n\times n}\) en</p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je hebt een paar basisvectoren die scheef op elkaar staan. Je wil loodrechte vectoren die dezelfde ruimte opspannen. Neem de eerste vector en maak hem lengte 1. Neem de tweede vector en trek het stuk af dat langs de eerste richting ligt. Wat overblijft, staat loodrecht op de eerste. Maak het lengte 1. Zo ga je verder met elke volgende vector.</p>
+<p>De getallen die je onderweg aftrekt, vormen een bovendriehoeksmatrix \(R\). De loodrechte vectoren vormen een matrix \(Q\). Samen is \(A=QR\). Dat heet de QR-factorisatie. Ze is een van de belangrijkste ontbindingen van de numerieke lineaire algebra.</p>
+
+<h2>Orthogonalisatieprocedures</h2>
+<p>De eerste les toonde waarom een orthogonale basis belangrijk is. Deze les en de volgende twee leggen uit hoe je een orthonormale basis opstelt. Eerst zie je het verband tussen een geneste orthogonale basis en de QR-factorisatie. Daarna komen drie algoritmes, Gram-Schmidt, Givens-rotaties en Householder-transformaties.</p>
+
+<h2>Relatie met de QR-factorisatie</h2>
+<p>Vertrek van een basis \(a_1,\ldots,a_n\) van een \(n\)-dimensionale deelruimte van \(\mathbb{C}^m\), en zet die in de \(m\times n\)-matrix \(A=[a_1\ a_2\ \ldots\ a_n]\). Je wil die basis vervangen door een orthonormale basis \(q_1,\ldots,q_n\). Bovendien moet de basis <b>genest</b> zijn, in deze betekenis.</p>
+$$\begin{aligned}\langle a_1\rangle&=\langle q_1\rangle\\\langle a_1,a_2\rangle&=\langle q_1,q_2\rangle\\\langle a_1,a_2,a_3\rangle&=\langle q_1,q_2,q_3\rangle\\&\;\;\vdots\\\langle a_1,a_2,\ldots,a_n\rangle&=\langle q_1,q_2,\ldots,q_n\rangle\end{aligned} \tag{2.17}$$
+<p>Daaruit volgt dat \(a_1\) in de ruimte ligt die \(q_1\) opspant, dat \(a_2\) in de ruimte ligt die \(q_1\) en \(q_2\) opspannen, enzovoort.</p>
+$$\begin{aligned}a_1&=r_{11}q_1\\a_2&=r_{12}q_1+r_{22}q_2\\a_3&=r_{13}q_1+r_{23}q_2+r_{33}q_3\\&\;\;\vdots\\a_n&=r_{1n}q_1+r_{2n}q_2+\cdots+r_{nn}q_n\end{aligned}$$
+<p>In matrixvorm wordt dat</p>
+$$A=[q_1\ q_2\ \ldots\ q_n]\begin{bmatrix}r_{11}&r_{12}&r_{13}&\cdots&r_{1n}\\0&r_{22}&r_{23}&\cdots&r_{2n}\\0&0&r_{33}&\cdots&r_{3n}\\\vdots&\vdots&\vdots&\ddots&\vdots\\0&0&0&\cdots&r_{nn}\end{bmatrix}:=\hat Q\hat R, \tag{2.18}$$
+<p>met \(\hat Q\in\mathbb{C}^{m\times n}\) en \(\hat R\in\mathbb{C}^{n\times n}\). Die ontbinding heet de <b>onvolledige QR-factorisatie</b> van \(A\). Er geldt</p>
 $$\hat Q^*\hat Q=I_n. \tag{2.19}$$
-<p>Dit is de <b>onvolledige</b> (of gereduceerde) <b>QR-factorisatie</b>. Voor \(m\ne n\) is \(\hat Q\) niet unitair (niet vierkant), maar de kolommen zijn wel orthonormaal. Leg je het teken (of argument) van de diagonaal van \(\hat R\) vast, dan is ze uniek.</p></div>`);
-    add(root, B('opmerking', ': Opmerking 2.1, volledige QR', tex`<p>Is \(A\) niet van volle kolomrang, dan kan (2.17) niet, maar een ontbinding (2.18)–(2.19) bestaat nog; de rang van \(\hat R\) is dan die van \(A\).</p>
-<p>Vul \(\hat Q\) aan met \(m-n\) orthonormale kolommen tot een unitaire \(Q\), en \(\hat R\) met \(m-n\) nulrijen:</p>
-$$Q=[\hat Q\ \ q_{n+1}\ \cdots\ q_m],\qquad R=\begin{bmatrix}\hat R\\0\end{bmatrix},$$
-$$A=QR. \tag{2.21}$$
-<p>Dat is de <b>volledige</b> QR-factorisatie: \(Q\) is \(m\times m\) unitair, \(R\) is \(m\times n\) bovendriehoeks. Voor reële \(A\) zijn \(Q\) en \(R\) reëel te kiezen; \(Q\) is dan orthogonaal.</p>`));
+<p>Voor \(m\ne n\) is \(\hat Q\) geen unitaire matrix, want ze is niet vierkant. Ze heeft wel orthonormale kolommen. Verderop in deze les zie je constructief dat de onvolledige QR-factorisatie uniek is als je het argument van de diagonaalelementen van \(\hat R\) vastlegt. Bij een reële matrix met reële factoren leg je het teken vast.</p>
+<p><b>Opmerking 2.1.</b> Omdat \(a_1,\ldots,a_n\) een basis is, heeft \(A\) volle kolomrang. Vertrek je van een matrix \(A\) die geen volle kolomrang heeft, dan kan je niet aan (2.17) voldoen. Een factorisatie van de vorm (2.18) en (2.19) bestaat dan nog wel. De rang van \(\hat R\) is dan gelijk aan de rang van \(A\).</p>
 
-    add(root, tex`<div class="prose"><h2>Gram-Schmidt: kolom per kolom</h2>
-<p><b>Stap 1.</b> \(r_{11}=\|a_1\|_2\), \(q_1=a_1/r_{11}\).</p>
-<p><b>Stap \(j\).</b> Stel \(q_1,\dots,q_{j-1}\) gekend. Vermenigvuldig \(a_j=r_{1j}q_1+\dots+r_{jj}q_j\) links met \(q_i^*\): door de orthogonaliteit is \(r_{ij}=q_i^*a_j\) voor \(i\lt j\). De rest</p>
-$$v_j=a_j-r_{1j}q_1-\dots-r_{j-1,j}q_{j-1}=r_{jj}q_j$$
-<p>bepaalt de richting van \(q_j\). Kies \(r_{jj}=\|v_j\|_2\gt0\) en \(q_j=v_j/r_{jj}\).</p></div>`);
-    const alg = ui.algo('Algoritme 1 · Klassiek Gram-Schmidt (CGS)', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
-    root.appendChild(alg);
-    add(root, tex`<div class="prose"><h3>Meetkundig</h3>
-<p>Met \(Q_{j-1}=[q_1\ \cdots\ q_{j-1}]\) en (2.15) is</p>
-$$\begin{aligned}v_j&=a_j-q_1(q_1^*a_j)-\dots-q_{j-1}(q_{j-1}^*a_j)\\&=a_j-Q_{j-1}Q_{j-1}^*a_j=a_j-P_{\langle q_1,\dots,q_{j-1}\rangle}a_j.\end{aligned} \tag{2.22}$$
-<p>Je projecteert \(a_j\) orthogonaal op wat je al hebt, en trekt dat af. Wat overblijft staat loodrecht op \(\langle q_1,\dots,q_{j-1}\rangle\); je moet het enkel nog normaliseren. Met \(r_{jj}\gt0\) ligt de factorisatie vast.</p></div>`);
-    add(root, B('voorbeeld', ': Gram-Schmidt en QR op twee kolommen', tex`<p><b>Gegeven.</b> \(a_1=[3\ 4]^T\), \(a_2=[2\ 1]^T\).</p>
-<h4>1. Eerste kolom</h4>
-<p>\(r_{11}=\|a_1\|_2=\sqrt{9+16}=5\), dus \(q_1=[\tfrac35\ \tfrac45]^T\).</p>
-<h4>2. Component van \(a_2\) langs \(q_1\)</h4>
-<p>\(r_{12}=q_1^Ta_2=\tfrac35\cdot2+\tfrac45\cdot1=2\).</p>
-<h4>3. Aftrekken en normaliseren</h4>
-<p>\(v_2=a_2-2q_1=[\tfrac45\ \ {-\tfrac35}]^T\), \(\|v_2\|_2=1\), dus \(r_{22}=1\) en \(q_2=[\tfrac45\ \ {-\tfrac35}]^T\).</p>
-<h4>4. Controle</h4>
-<p>\(q_1^Tq_2=\tfrac{12}{25}-\tfrac{12}{25}=0\) en \(2q_1+q_2=[2\ 1]^T=a_2\).</p>
-$$\hat R=\begin{bmatrix}5&2\\0&1\end{bmatrix}.$$
-<p><b>Besluit.</b> Klassiek en gewijzigd Gram-Schmidt doen hier hetzelfde: er is maar één vorige vector om af te trekken.</p>`));
+<h2>De volledige QR-factorisatie</h2>
+<p>Breid \(\hat Q\) uit met \(m-n\) kolommen \(q_{n+1},q_{n+2},\ldots,q_m\) die orthonormaal zijn op de kolommen van \(\hat Q\). Dan krijg je een unitaire matrix</p>
+$$Q=[q_1\ \ldots\ q_n\ q_{n+1}\ \ldots\ q_m]=[\hat Q\ \ q_{n+1}\ \ldots\ q_m].$$
+<p>Breid tegelijk \(\hat R\) uit met \(m-n\) nulrijen.</p>
+$$R=\begin{bmatrix}r_{11}&r_{12}&\cdots&r_{1n}\\0&r_{22}&\cdots&r_{2n}\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&r_{nn}\\0&0&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&0\end{bmatrix}=\begin{bmatrix}\hat R\\0\end{bmatrix}$$
+<p>Zo krijg je een <b>volledige QR-factorisatie</b> van \(A\),</p>
+$$A=QR, \tag{2.21}$$
+<p>met \(Q\) een unitaire \(m\times m\)-matrix en \(R\) een \(m\times n\)-bovendriehoeksmatrix. De extra kolommen van \(Q\) worden vermenigvuldigd met de nulrijen van \(R\), dus ze veranderen het product niet.</p>
+<p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
-    add(root, tex`<div class="prose"><h2>Waarom klassiek Gram-Schmidt misloopt</h2>
-<p>De berekende \(\hat Q\hat R\) is een exacte factorisatie van een matrix vlak bij \(A\). Maar de <b>orthogonaliteit</b> van \(\hat Q\) gaat bij groeiende \(n\) snel verloren. De boosdoener is de aftrekking (2.22): is \(\|v_j\|_2\) klein tegenover \(\|a_j\|_2\), dan ligt \(a_j\) bijna in \(\langle a_1,\dots,a_{j-1}\rangle\) en treden gevaarlijke aftrekkingen op. Hoe schever de basis, hoe sneller het misloopt. Het extreme geval: \(A\) niet van volle rang, zodat \(v_j=0\) in exacte rekenkunde.</p>
-<h3>Gewijzigd Gram-Schmidt</h3>
-<p>Enkel regel 4 verandert: je neemt het inproduct met de <em>huidige</em> rest \(v_j\), niet met de oorspronkelijke \(a_j\).</p></div>`);
-    const alg2 = ui.algo('Algoritme 2 · Gewijzigd Gram-Schmidt (MGS)', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* vⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
+<h2>Gram-Schmidt orthogonalisatie</h2>
+<p>Begin met een algebraïsche afleiding. Vertrek van de kolommen van \(A\) en bepaal de kolommen van \(\hat Q\) en \(\hat R\) stap voor stap. In stap \(j\) bepaal je de \(j\)-de kolom van \(\hat Q\) en de \(j\)-de kolom van \(\hat R\).</p>
+<p><b>Stap 1.</b> \(r_{11}=\|a_1\|_2\) en \(q_1=a_1/r_{11}\).</p>
+<p><b>Stap \(j\).</b> Stel dat je \(q_1,q_2,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\) al kent. Er geldt</p>
+$$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
+<p>Neem het inwendig product met \(q_i\) voor \(i\lt j\). Omdat de vectoren \(q_i\) orthonormaal zijn, blijft enkel \(q_i^*a_j=r_{ij}\) over. Verder is</p>
+$$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
+<p>Je kent \(q_j\) dus op een constante na, en je weet dat \(\|q_j\|_2=1\). Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Dat geeft Algoritme 1.</p></div>`);
+    root.appendChild(ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
+    add(root, tex`<div class="prose"><h3>Meetkundige betekenis</h3>
+<p>Noem \(Q_j=[q_1,\ldots,q_j]\). In de \(j\)-de stap van de buitenste lus bouwt het algoritme \(v_j\) op tot</p>
+$$\begin{aligned}v_j&=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}\\&=a_j-q_1(q_1^*a_j)-q_2(q_2^*a_j)-\cdots-q_{j-1}(q_{j-1}^*a_j)\\&=a_j-Q_{j-1}Q_{j-1}^*a_j\\&=a_j-P_{\langle q_1,\ldots,q_{j-1}\rangle}a_j.\end{aligned} \tag{2.22}$$
+<p>De laatste stap volgt uit (2.15). Je neemt de nieuwe kolom \(a_j\), projecteert die orthogonaal op de ruimte van \(q_1,\ldots,q_{j-1}\), en trekt het resultaat ervan af. Dat is hetzelfde als \(a_j\) projecteren op het orthogonaal complement van \(\langle q_1,\ldots,q_{j-1}\rangle\). Zo verwijder je uit \(a_j\) de stukken in de richtingen van \(q_1,\ldots,q_{j-1}\). De vector \(v_j\) staat dus loodrecht op die ruimte. Hij bepaalt de richting van \(q_j\). Je moet enkel nog normaliseren.</p>
+<p>De normalisatie is in elke stap uniek op een complex getal met modulus 1 na. Je mag \(q_j\) immers vermenigvuldigen met \(e^{i\phi}\) zonder dat er iets verandert aan de orthonormaliteit. Met de keuze \(r_{jj}=\|v_j\|_2\) leg je op dat de diagonaalelementen van \(\hat R\) reëel en positief zijn. Dan zijn \(\hat Q\) en \(\hat R\) uniek.</p>
+<p>Een klein voorbeeld. Neem \(a_1=(3,4)\) en \(a_2=(2,1)\). Stap 1 geeft \(r_{11}=5\) en \(q_1=(\tfrac35,\tfrac45)\). In stap 2 is \(r_{12}=q_1^Ta_2=\tfrac65+\tfrac45=2\). Dan is \(v_2=a_2-2q_1=(\tfrac45,-\tfrac35)\), met lengte 1. Dus \(r_{22}=1\) en \(q_2=(\tfrac45,-\tfrac35)\). Controleer dat \(q_1^Tq_2=\tfrac{12}{25}-\tfrac{12}{25}=0\) en \(2q_1+q_2=a_2\). De factor is \(\hat R=\begin{bmatrix}5&2\\0&1\end{bmatrix}\).</p>
+
+<h2>Gram-Schmidt is niet numeriek stabiel</h2>
+<p>Het algoritme van Gram-Schmidt is niet numeriek stabiel. Voor de stabiliteitsanalyse past de QR-factorisatie niet helemaal in het schema van Appendix B. Het resultaat bestaat namelijk niet enkel uit de factoren \(\hat Q\) en \(\hat R\). Er is ook een eis dat \(\hat Q\) orthogonaal is. In numerieke experimenten komen de berekende \(\hat Q\) en \(\hat R\) wel overeen met een factorisatie van een matrix die maar op machineprecisie na verschilt van \(A\). Maar bij groeiende \(n\) gaat de orthogonaliteit van de kolommen van \(\hat Q\) snel verloren.</p>
+<p>Dat komt grotendeels door de opbouw van \(v_j\) in (2.22). Het probleem is groter als \(\|v_j\|_2\) klein is tegenover \(\|a_j\|_2\). Dan treden onvermijdelijk gevaarlijke aftrekkingen op. Een kleine \(\|v_j\|_2\) betekent dat \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\) ligt. Hoe sterker de basis afwijkt van een orthogonale basis, hoe sneller de berekende \(\hat Q\) in eindige precisie haar orthogonaliteit verliest. Het extreme geval is een matrix \(A\) zonder volle rang. Dan is in theorie \(v_j=0\) voor een \(j\in\{1,\ldots,n\}\).</p>
+
+<h2>Gewijzigd Gram-Schmidt</h2>
+<p>Bij het <b>gewijzigde Gram-Schmidt-algoritme</b> is het verlies aan orthogonaliteit er nog, maar minder uitgesproken. Enkel regel 4 verschilt van het klassieke algoritme. Je neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\).</p></div>`);
+    const alg2 = ui.algo('Algoritme 2 · Gewijzigd Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* vⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
     alg2.highlight(4); root.appendChild(alg2);
-    add(root, tex`<div class="prose"><p>Klassiek haalt alle componenten in één keer weg:</p>
-$$v=(I-P_{\langle q_1,\dots,q_{k-1}\rangle})\,a_k . \tag{2.23}$$
-<p>Gewijzigd haalt ze één na één weg:</p>
-$$v=(I-P_{\langle q_{k-1}\rangle})\cdots(I-P_{\langle q_2\rangle})(I-P_{\langle q_1\rangle})\,a_k . \tag{2.24}$$
-<p>Omdat de \(q_i\) orthonormaal zijn, zijn (2.23) en (2.24) wiskundig gelijk (de kruistermen \(q_iq_i^*q_kq_k^*\) vallen weg). In eindige precisie is (2.24) beter: elke volgende projectie corrigeert ook de afrondingsfout die in de vorige stap in de richting van een eerdere \(q_i\) sloop. Een aanwijzing is \(\|v_j\|_2\le\|a_j\|_2\): je rekent inproducten met steeds kleinere vectoren.</p></div>`);
+    add(root, tex`<div class="prose"><p>Wat is het principe erachter? De twee stappen in de binnenste lus berekenen samen \((I-P_{\langle q_i\rangle})v_j\). Bekijk nu de \(k\)-de kolom \(a_k\) van \(A\). Het klassieke algoritme verwijdert de stukken langs \(q_1,\ldots,q_{k-1}\) in één keer. Het berekent</p>
+$$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k, \tag{2.23}$$
+<p>en normaliseert \(v\) daarna tot \(q_k\). Het gewijzigde algoritme verwijdert eerst het stuk langs \(q_1\), dan het stuk langs \(q_2\), enzovoort.</p>
+$$v=(I-P_{\langle q_{k-1}\rangle})\cdots(I-P_{\langle q_2\rangle})(I-P_{\langle q_1\rangle})\,a_k \tag{2.24}$$
+<p>Je gaat gemakkelijk na dat (2.23) en (2.24) wiskundig hetzelfde zijn. Werk het product in (2.24) uit. Je krijgt \(I\), dan \(-q_iq_i^*\) voor elke \(i\), en kruistermen met \(q_iq_i^*q_jq_j^*\). Omdat \(q_i^*q_j=0\) voor \(i\ne j\), vallen alle kruistermen weg. Wat overblijft, is \(I-\sum_iq_iq_i^*=I-P_{\langle q_1,\ldots,q_{k-1}\rangle}\) volgens (2.15).</p>
+<p>Het grote verschil zit in de berekening van \(r_{ij}\). Het klassieke algoritme rekent het inwendig product van \(q_i\) en \(a_j\) rechtstreeks uit. Het gewijzigde algoritme rekent het inwendig product van \(q_i\) met een vector \(v_j\). Die vector heb je uit \(a_j\) gekregen door de stukken langs \(q_1,\ldots,q_{i-1}\) al te verwijderen. In theorie maakt dat geen verschil. In eindige precisie heeft het een gunstig effect op de voortplanting van fouten. Een aanwijzing daarvoor is dat \(\|v_j\|_2\le\|a_j\|_2\). Elke volgende projectie ruimt ook de afrondingsfout op die in de vorige stap in de richting van een eerdere \(q_i\) geslopen is.</p>
+<p>Een klein voorbeeld toont het verschil. Neem de matrix van Läuchli met \(\varepsilon=10^{-8}\), zodat \(1+\varepsilon^2\) in dubbele precisie gelijk is aan \(1\).</p>
+$$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{bmatrix}$$
+<p>Beide varianten geven \(q_1=(1,\varepsilon,0,0)\) en \(q_2=\tfrac1{\sqrt2}(0,-1,1,0)\). Bij de derde kolom berekent het klassieke algoritme \(r_{23}=q_2^Ta_3=0\), want \(a_3\) heeft geen tweede of derde component. Het vindt dan \(q_3=\tfrac1{\sqrt2}(0,-1,0,1)\). Maar \(q_2^Tq_3=\tfrac12\). Die twee vectoren maken een hoek van 60° in plaats van 90°. Het gewijzigde algoritme rekent \(r_{23}\) met de rest \(v=a_3-q_1=(0,-\varepsilon,0,\varepsilon)\). Dan is \(r_{23}=\varepsilon/\sqrt2\ne0\), en je vindt \(q_3=\tfrac1{\sqrt6}(0,-1,-1,2)\). Nu is \(q_2^Tq_3=0\), en \(q_1^Tq_3\) is van de orde \(\varepsilon\). Het addendum gebruikt hier een \(3\times3\)-variant. Daar geven alle varianten exact dezelfde orthogonale \(Q\), dus zie je het effect niet.</p>
 
-    add(root, B('voorbeeld', ': klassiek en gewijzigd bij een kleine rest', tex`<p><b>Gegeven.</b> De matrix van Läuchli, met \(\varepsilon=10^{-8}\), zodat \(1+\varepsilon^2\) in dubbele precisie gelijk is aan \(1\):</p>
-$$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{bmatrix}.$$
-<h4>1. Eerste kolom</h4>
-<p>\(\|a_1\|_2=\sqrt{1+\varepsilon^2}\to1\), dus \(q_1=[1\ \varepsilon\ 0\ 0]^T\).</p>
-<h4>2. Tweede kolom (beide varianten gelijk)</h4>
-<p>\(r_{12}=q_1^Ta_2=1\), \(v_2=a_2-q_1=[0\ \ {-\varepsilon}\ \ \varepsilon\ \ 0]^T\), \(q_2=\tfrac1{\sqrt2}[0\ \ {-1}\ \ 1\ \ 0]^T\).</p>
-<h4>3. Derde kolom, klassiek</h4>
-<p>\(r_{13}=q_1^Ta_3=1\) en \(r_{23}=q_2^Ta_3=0\) (tegen de oorspronkelijke kolom). Dus \(v_3=a_3-q_1=[0\ \ {-\varepsilon}\ \ 0\ \ \varepsilon]^T\) en \(q_3=\tfrac1{\sqrt2}[0\ \ {-1}\ \ 0\ \ 1]^T\).</p>
-<p>Maar \(q_2^Tq_3=\tfrac12\): een hoek van 60° in plaats van 90°.</p>
-<h4>4. Derde kolom, gewijzigd</h4>
-<p>Na \(q_1\) is de rest \(v=[0\ \ {-\varepsilon}\ \ 0\ \ \varepsilon]^T\). Nu \(r_{23}=q_2^Tv=\varepsilon/\sqrt2\ne0\), en</p>
-$$v_3=v-\tfrac{\varepsilon}{\sqrt2}q_2=\varepsilon\,[0\ \ {-\tfrac12}\ \ {-\tfrac12}\ \ 1]^T,$$
-$$q_3=\tfrac1{\sqrt6}[0\ \ {-1}\ \ {-1}\ \ 2]^T .$$
-<p>Nu is \(q_2^Tq_3=0\) en \(q_1^Tq_3=-\varepsilon/\sqrt6\), van de orde \(\varepsilon\).</p>
-<p><b>Besluit.</b> \(\|I-\hat Q^T\hat Q\|_F\) is \(0.71\) voor CGS en \(1.2\cdot10^{-8}\) voor MGS. Eén herorthogonalisatie brengt het tot op machineprecisie. (De cursus gebruikt een \(3\times3\)-variant; daar geven alle varianten exact dezelfde, orthogonale \(Q\), dus zie je het effect niet.)</p>`));
+<h2>Herorthogonalisatie</h2>
+<p>In de praktijk kan je de stabiliteit van Gram-Schmidt sterk verbeteren met een <b>herorthogonalisatie</b>. Er zijn twee varianten. De eerste wordt het meest gebruikt.</p>
+<p><b>De stapsgewijze variant.</b> Bij Algoritme 1 vervang je regels 2 tot 6 door het volgende. Je orthogonaliseert de rest een tweede keer tegen dezelfde vectoren, en telt de correcties \(s_{ij}\) op bij \(r_{ij}\).</p></div>`);
+    root.appendChild(ui.algo('Stapsgewijze herorthogonalisatie (vervangt regels 2 tot 6)', ['vⱼ = aⱼ', 'for i = 1 to j − 1 do', '    rᵢⱼ = qᵢ* aⱼ', '    vⱼ = vⱼ − rᵢⱼ qᵢ', 'end for', 'wⱼ = vⱼ', 'for i = 1 to j − 1 do', '    sᵢⱼ = qᵢ* wⱼ', '    vⱼ = vⱼ − sᵢⱼ qᵢ', '    rᵢⱼ = rᵢⱼ + sᵢⱼ', 'end for']));
+    add(root, tex`<div class="prose"><p><b>De simultane variant.</b> Bereken eerst de onvolledige QR-factorisatie, met factoren \(\hat Q_1\) en \(\hat R_1\). Pas het algoritme dan opnieuw toe op de eerste factor. Dat geeft \(\hat Q_1\approx\hat Q_2\hat R_2\). Neem dan \(\hat Q=\hat Q_2\) en \(\hat R=\hat R_2\hat R_1\). Bij Algoritme 2 is dat meestal genoeg om orthogonale kolommen te krijgen. Bij Algoritme 1 moet je die procedure soms meermaals herhalen.</p>
 
-    add(root, B('voorbeeld', ': gewijzigd Gram-Schmidt op de η-basis', tex`<p><b>Gegeven.</b> \(a_1=[1\ 0\ 0]^T\), \(a_2=[1\ \eta\ \eta]^T\), \(a_3=[1\ \eta\ 3\eta]^T\) met \(\eta=0.1\) (de basis (2.6) uit de eerste stap).</p>
-<h4>1. Eerste twee kolommen</h4>
-<p>\(r_{11}=1\), \(q_1=a_1\). Dan \(r_{12}=1\), \(v_2=[0\ \eta\ \eta]^T\), \(r_{22}=\eta\sqrt2\), \(q_2=\tfrac1{\sqrt2}[0\ 1\ 1]^T\).</p>
-<h4>2. Derde kolom</h4>
-<p>Eerst \(r_{13}=q_1^Ta_3=1\), rest \(v=[0\ \eta\ 3\eta]^T\). Dan \(r_{23}=q_2^Tv=2\eta\sqrt2\) en</p>
-$$v_3=v-r_{23}q_2=[0\ \ {-\eta}\ \ \eta]^T,$$
-$$r_{33}=\eta\sqrt2,\qquad q_3=\tfrac1{\sqrt2}[0\ \ {-1}\ \ 1]^T .$$
-<h4>3. Controle</h4>
-<p>\(q_2^Tq_3=0\) en \(a_3=q_1+2\eta\sqrt2\,q_2+\eta\sqrt2\,q_3\).</p>
-<p><b>Besluit.</b> De richtingen \(q_i\) hangen niet van \(\eta\) af; alleen de \(r_{ij}\) schalen mee. Kleine \(r_{jj}\) verraden een bijna afhankelijke basis.</p>`));
+<h2>Kosten en gebruik</h2>
+<ul><li>Algoritme 1 en 2 vragen elk \(\sim2mn^2\) elementaire bewerkingen. Daarmee bedoelen we optellingen, aftrekkingen, vermenigvuldigingen en delingen met complexe getallen. Werk je enkel met data uit \(\mathbb{R}^m\), dan gaat het om bewerkingen met reële getallen.</li>
+<li>Met herorthogonalisatie zijn beide algoritmes bijzonder geschikt voor grote problemen met \(m\gg n\), waar je enkel een onvolledige QR-factorisatie nodig hebt, dus een orthogonalisatie van de kolommen van \(A\). Voor vaste \(n\) groeit het aantal bewerkingen lineair met \(m\). Bij de algoritmes van de volgende twee lessen is dat niet zo.</li>
+<li>De kolommen van \(A\) hoeven niet vooraf gekend te zijn. Je kan de orthonormale basis "on the fly" uitbreiden. Dat is belangrijk bij Krylovmethodes, zoals het algoritme van Arnoldi in hoofdstuk 9.</li>
+<li>In principe kan je met Algoritme 1 en 2 ook een volledige QR-factorisatie berekenen. Breid \(A\) dan eerst uit tot een vierkante, inverteerbare \(m\times m\)-matrix, en beperk achteraf de \(R\)-factor tot de eerste \(n\) kolommen. Er bestaan wel betere, stabiele methodes met orthogonale transformaties. Die komen in de volgende twee lessen.</li></ul></div>`);
 
-    add(root, tex`<div class="prose"><h2>Herorthogonalisatie</h2>
-<p>In de praktijk verhelp je het verlies door het aftrekken te herhalen.</p>
-<ol><li><b>Stapsgewijs</b> (meest gebruikt): na de lus van CGS orthogonaliseer je \(w_j=v_j\) een tweede keer tegen \(q_1,\dots,q_{j-1}\), met \(s_{ij}=q_i^*w_j\), \(v_j\leftarrow v_j-s_{ij}q_i\) en \(r_{ij}\leftarrow r_{ij}+s_{ij}\). "Twee keer is genoeg" (CGS2).</li>
-<li><b>Simultaan</b>: bereken \(A\approx\hat Q_1\hat R_1\), daarna \(\hat Q_1\approx\hat Q_2\hat R_2\), en neem \(\hat Q=\hat Q_2\), \(\hat R=\hat R_2\hat R_1\). Bij MGS volstaat dat meestal; bij CGS soms niet.</li></ol>
-<h3>Kosten en gebruik</h3>
-<ul><li>Algoritmen 1 en 2 kosten elk \(\sim2mn^2\) elementaire bewerkingen. Voor vaste \(n\) is dat lineair in \(m\).</li>
-<li>Ze passen bij grote problemen met \(m\gg n\) waar enkel een onvolledige QR nodig is.</li>
-<li>De kolommen hoeven niet vooraf gekend te zijn: de basis groeit "on the fly". Dat is precies wat Arnoldi in <a href="#h9-krylov">hoofdstuk 9</a> doet.</li>
-<li>Voor een volledige QR zijn er stabielere methodes met orthogonale transformaties: Givens en Householder.</li></ul></div>`);
 
     add(root, tex`<div class="prose"><h2>Demo, wanneer is \(\hat Q\) niet meer orthogonaal?</h2>
 <p><b>De vraag.</b> Orthogonaliseer de eerste \(n\) kolommen van de Vandermonde-matrix met 40 rijen, \(a_{ij}=x_i^{\,j}\) voor equidistante \(x_i\in[0,1]\). Hoe groter \(n\), hoe slechter de conditie. Vanaf welke \(n\) is de \(\hat Q\) van de klassieke methode (CGS) helemaal niet meer orthogonaal, met \(\|I-\hat Q^T\hat Q\|_F\ge0.5\)?</p>
@@ -122,30 +110,9 @@ $$r_{33}=\eta\sqrt2,\qquad q_3=\tfrac1{\sqrt2}[0\ \ {-1}\ \ 1]^T .$$
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=11\) is de klassieke \(\hat Q\) onbruikbaar. De monomen \(x^j\) lijken voor grote \(j\) sterk op elkaar. Een nieuwe kolom \(a_j\) ligt dan bijna in de ruimte van de vorige kolommen, en de rest \(v_j\) in (2.22) is veel kleiner dan \(a_j\). Die rest ontstaat door gevaarlijke aftrekkingen, dus de afrondingsfouten wegen zwaar door. Bij MGS is het verlies nog aanwezig, maar minder uitgesproken. Bij \(n=11\) haalt MGS nog ongeveer \(10^{-9}\). Wiskundig doen beide algoritmes hetzelfde. Het verschil zit enkel in regel 4. Met één extra orthogonalisatieronde blijft het verlies op machineprecisie, voor elke \(n\) in de demo. Twee keer is genoeg.</p></div>`);
 
+
     ui.quiz(root, { q: 'Welk verschil is er tussen Algoritme 1 en Algoritme 2?',
-      opts: ['MGS gebruikt een andere normalisatie in regel 7', 'MGS berekent rᵢⱼ als inproduct met de huidige rest vⱼ in plaats van met aⱼ', 'MGS heeft ongeveer twee keer zoveel bewerkingen nodig'], correct: 1,
-      why: 'Enkel regel 4 verschilt. Wiskundig geven beide hetzelfde; in eindige precisie verliest MGS minder orthogonaliteit. De kost is voor beide ∼2mn².' });
+      opts: ['Algoritme 2 normaliseert niet.', 'Algoritme 2 berekent \\(r_{ij}\\) met de huidige rest \\(v_j\\) in plaats van met \\(a_j\\).', 'Algoritme 2 werkt van de laatste kolom naar de eerste.'], correct: 1,
+      why: 'Enkel regel 4 verschilt. Wiskundig geven beide hetzelfde resultaat, maar met \\(r_{ij}=q_i^*v_j\\) planten afrondingsfouten zich minder voort.' });
   },
-  kern: [
-    tex`Een geneste orthonormale basis (2.17) is hetzelfde als een onvolledige QR-factorisatie \(A=\hat Q\hat R\) met \(\hat Q^*\hat Q=I_n\) en \(\hat R\) bovendriehoeks (2.18)–(2.19). Met \(r_{jj}\gt0\) is ze uniek.`,
-    tex`Volledige QR: \(A=QR\) met \(Q\) unitair \(m\times m\) en \(R=\left[\begin{smallmatrix}\hat R\\0\end{smallmatrix}\right]\) (2.21).`,
-    tex`Gram-Schmidt: \(r_{ij}=q_i^*a_j\), \(v_j=a_j-\sum_{i\lt j}r_{ij}q_i\) \(=(I-Q_{j-1}Q_{j-1}^*)a_j\) (2.22), \(r_{jj}=\|v_j\|_2\), \(q_j=v_j/r_{jj}\).`,
-    tex`Klassiek (2.23) verliest snel orthogonaliteit bij een schevere basis; gewijzigd (2.24) rekent \(r_{ij}=q_i^*v_j\) met de huidige rest en is beter. Herorthogonalisatie ("twee keer is genoeg") herstelt orthogonaliteit tot machineprecisie.`,
-    tex`Kost \(\sim2mn^2\); ideaal voor \(m\gg n\) en voor een basis die stap voor stap groeit (Arnoldi).`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Bereken de onvolledige QR-factorisatie van \(A\) met kolommen \(a_1=[1\ 1\ 0]^T\) en \(a_2=[1\ 0\ 1]^T\) met Gram-Schmidt.</p>`,
-      a: tex`<p>\(r_{11}=\sqrt2\), \(q_1=\tfrac1{\sqrt2}[1\ 1\ 0]^T\). \(r_{12}=q_1^Ta_2=\tfrac1{\sqrt2}\).</p>
-<p>\(v_2=a_2-\tfrac12[1\ 1\ 0]^T=[\tfrac12\ \ {-\tfrac12}\ \ 1]^T\), \(r_{22}=\sqrt{3/2}\), \(q_2=\tfrac1{\sqrt6}[1\ \ {-1}\ \ 2]^T\).</p>
-<p>Dus \(\hat R=\begin{bmatrix}\sqrt2&1/\sqrt2\\0&\sqrt{3/2}\end{bmatrix}\). Controle: \(q_1^Tq_2=0\).</p>` },
-    { t: 'begrip', q: tex`<p>Toon aan dat (2.23) en (2.24) in exacte rekenkunde gelijk zijn, voor \(k=3\).</p>`,
-      a: tex`$$\begin{aligned}(I-q_2q_2^*)(I-q_1q_1^*)&=I-q_1q_1^*-q_2q_2^*\\&\quad+q_2(q_2^*q_1)q_1^*.\end{aligned}$$
-<p>De laatste term is nul omdat \(q_2^*q_1=0\). Wat overblijft is \(I-Q_2Q_2^*=I-P_{\langle q_1,q_2\rangle}\).</p>` },
-    { t: 'begrip', q: tex`<p>Wat gebeurt er in Gram-Schmidt als \(a_3\) een lineaire combinatie is van \(a_1\) en \(a_2\)? Wat zie je in de praktijk?</p>`,
-      a: tex`<p>In exacte rekenkunde is \(v_3=0\), dus \(r_{33}=0\) en \(q_3=v_3/r_{33}\) is niet gedefinieerd. In eindige precisie is \(v_3\) een kleine vector die enkel uit afrondingsfouten bestaat: \(q_3\) wijst dan in een willekeurige richting, die meestal niet loodrecht staat op \(q_1,q_2\). Een kleine \(r_{jj}\) is het alarmsignaal.</p>` },
-    { t: 'examen', q: tex`<p>Leg uit waarom klassiek Gram-Schmidt orthogonaliteit verliest, waarom gewijzigd Gram-Schmidt beter doet, en hoe je het verlies helemaal kan wegwerken. Wanneer zou je Gram-Schmidt verkiezen boven Householder?</p>`,
-      a: tex`<p>In (2.22) trek je van \(a_j\) zijn projectie af. Ligt \(a_j\) bijna in de vorige ruimte, dan is de rest klein: de aftrekking is gevaarlijk en de relatieve fout op \(v_j\) groot. Bovendien worden de \(r_{ij}\) berekend met de oorspronkelijke \(a_j\), zodat fouten in de richting van vroegere \(q_i\) niet meer weggewerkt worden.</p>
-<p>MGS rekent \(r_{ij}=q_i^*v_j\) met de huidige rest, dus elke projectie verwijdert ook de fout die eerder in die richting sloop; het verlies groeit dan ongeveer met \(\kappa(A)\) in plaats van \(\kappa(A)^2\). Herorthogonalisatie (CGS2) brengt het tot op machineprecisie.</p>
-<p>Gram-Schmidt verkies je als \(m\gg n\), als enkel \(\hat Q\) nodig is, of als de kolommen één voor één binnenkomen (Krylov, Arnoldi).</p>` },
-  ],
 });
