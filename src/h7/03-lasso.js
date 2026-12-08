@@ -33,52 +33,29 @@ ${ball} fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-w
 
 lessons.push({
   id: 'h7-lasso', title: 'LASSO en regularisatie als beperking',
-  lead: 'Met de 1-norm als straf worden kleine coëfficiënten niet enkel kleiner, maar exact nul. Waarom dat zo is, zie je door regularisatie te herschrijven als een minimalisatie binnen een bal.',
+  lead: 'Hoe krijg je overbodige coëfficiënten exact nul? Met de 1-norm als straf, dat is LASSO. Waarom dat werkt, zie je door regularisatie te schrijven als minimaliseren binnen een bal.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>LASSO- of \(L_1\)-regularisatie</h2>
-<p>Ridge vermijdt overfitting, maar doet niet wat we in het principe beoogden: overbodige coëfficiënten <b>op nul</b> zetten. De kwadratische straf houdt alle coëfficiënten klein; ze bestraft grote coëfficiënten zwaar en kleine nauwelijks (\(0.1^2=0.01\)). Met de 1-norm weegt een kleine coëfficiënt relatief zwaarder door, en dat duwt hem naar nul. De kostfunctie wordt</p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Ridge maakt alle coëfficiënten kleiner, maar zelden exact nul. Eigenlijk wilde je overbodige termen weglaten. Daarvoor straf je met de som van de absolute waarden. Een kleine coëfficiënt kost dan relatief meer, en de beste keuze is vaak hem gewoon nul te maken.</p>
+<p>Meetkundig wordt het nog duidelijker. Regularisatie is hetzelfde als de fout minimaliseren met de coëfficiënten binnen een bal. Voor ridge is die bal rond. Voor LASSO is het een ruit met hoeken op de assen. De oplossing komt vaak in zo een hoek terecht, en daar zijn coëfficiënten nul.</p>
+<h2>LASSO-regularisatie of \(L_1\)-regularisatie</h2>
+<p>Tikhonovregularisatie en ridge regression vermijden of verminderen overfitting. Toch wijkt hun gedrag af van wat je in §7.4 wilde, namelijk overbodige coëfficiënten op nul zetten. De straf \(F(c)\) houdt eerder alle coëfficiënten klein dan enkele exact nul te maken. Een belangrijke reden is het kwadratische karakter van de straf. Die bestraft grote coëfficiënten veel zwaarder dan kleine. Een coëfficiënt \(0.1\) kost maar \(0.1^2=0.01\).</p>
+<p>Hier zie je een alternatief met de 1-norm om dat te verhelpen. Het doel van \(\ell_1\)-regularisatie is dat vaker enkele coëfficiënten exact nul worden. Daarvoor neem je de doelfunctie</p>
 $$\begin{aligned}E_{\text{reg},\ell_1}&=\|D(Ac-f)\|_2^2+\lambda\|c\|_1\\&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\sum_{k=0}^n|c_k|.\end{aligned} \tag{7.16}$$
-<p>Omdat \(|c_k|\) niet afleidbaar is in 0, geeft de optimaliteitsvoorwaarde <b>geen lineair stelsel</b> meer. Je hebt andere optimalisatiemethoden nodig (zie hoofdstuk 11); de demo hieronder gebruikt coördinaatafdaling.</p></div>`);
-    add(root, tex`<div class="prose"><h3>Orthonormale kolommen: soft-thresholding</h3>
-<p>Als \(A^TWA=I\), dan is met \(\hat c=A^TWf\) (de KK-oplossing) \(\|D(Ac-f)\|^2=\|c-\hat c\|^2+\text{constante}\). Het probleem valt dan uiteen per coëfficiënt:</p>
-<ul><li>ridge: \(c_k^*=\dfrac{\hat c_k}{1+\lambda}\), krimpen met een vaste factor;</li>
-<li>LASSO: \(c_k^*=\operatorname{sign}(\hat c_k)\max\bigl(|\hat c_k|-\tau,0\bigr)\) met \(\tau=\lambda/2\): <b>soft-thresholding</b>.</li></ul></div>`);
-    add(root, P(tex`<p>Minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\) voor één coëfficiënt, met \(\hat c>0\) (het andere geval is symmetrisch).</p>
-<ul><li>Voor \(c>0\): \(g'(c)=2(c-\hat c)+\lambda=0\) geeft \(c=\hat c-\tfrac\lambda2\). Dat ligt enkel in \(c>0\) als \(\hat c>\tfrac\lambda2\).</li>
-<li>Voor \(c\lt0\): \(g'(c)=2(c-\hat c)-\lambda\lt0\), dus \(g\) daalt overal; geen minimum daar.</li>
-<li>Is \(\hat c\le\tfrac\lambda2\), dan is \(g'>0\) rechts van 0 en \(g'\lt0\) links: het minimum ligt in de knik \(c=0\).</li></ul>
-<p>Samen: \(c^*=\max(\hat c-\tfrac\lambda2,0)\). De knik van \(|c|\) in 0 is precies wat een exacte nul mogelijk maakt; bij \(c^2\) is de afgeleide in 0 nul en ontstaat er geen knik.</p>`));
-    add(root, B('voorbeeld', ': soft-thresholding met twee coëfficiënten', tex`<p><b>Gegeven.</b> \(\hat c=(1.5,\ 0.2)\) in een orthonormale basis, drempel \(\tau=\tfrac12\).</p>
-<p>\(c_1^*=\operatorname{sign}(1.5)\max(1.5-0.5,0)=1\), \(c_2^*=\operatorname{sign}(0.2)\max(0.2-0.5,0)=0\).</p>
-<p>Ridge met dezelfde \(\lambda=2\tau=1\) geeft \(\hat c/2=(0.75,\ 0.1)\): klein, maar niet nul.</p>
-<p><b>Besluit.</b> \(c^*=(1,0)^T\): de tweede term valt weg omdat \(|\hat c_2|\le\tau\).</p>`));
-    add(root, B('voorbeeld', ': soft-thresholding met drie coëfficiënten', tex`<p><b>Gegeven.</b> \(\hat c=(2,\ 0.5,\ -1.2)^T\), drempel \(\tau=0.6\).</p>
-<p>\(c_1^*=\max(2-0.6,0)=1.4\); \(c_2^*=\max(0.5-0.6,0)=0\); \(c_3^*=-\max(1.2-0.6,0)=-0.6\).</p>
-<p><b>Besluit.</b> \(c^*=(1.4,\ 0,\ -0.6)^T\). Elke coëfficiënt schuift \(0.6\) naar nul, en wie die grens niet haalt, wordt nul. Ridge zou alle drie verschillend van nul houden.</p>`));
-
-    add(root, tex`<div class="prose"><h2>Regularisatie als optimalisatie met beperkingen</h2>
-<p>Om te zien waarom LASSO nullen maakt en ridge niet, bekijken we het probleem</p>
+<p>Belangrijk is dat de optimaliteitsvoorwaarden nu geen lineair stelsel meer geven. De functie \(|c_k|\) is immers niet afleidbaar in \(0\). Je hebt dus andere optimalisatiemethodes nodig. De demo's hieronder gebruiken coördinaatafdaling, waarbij je telkens één coëfficiënt optimaliseert.</p>
+<p>Een eenvoudig geval toont waarom er nullen ontstaan. Neem één coëfficiënt en minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\), met \(\hat c\gt0\) de oplossing zonder straf. Voor \(c\gt0\) is \(g'(c)=2(c-\hat c)+\lambda\). Dat is nul in \(c=\hat c-\tfrac\lambda2\), maar enkel als dat positief is. Voor \(c\lt0\) is \(g'(c)=2(c-\hat c)-\lambda\lt0\), dus daar daalt \(g\). Is \(\hat c\le\tfrac\lambda2\), dan daalt \(g\) links van \(0\) en stijgt \(g\) rechts van \(0\). Het minimum ligt dan in de knik \(c=0\). Samen is \(c^*=\max\bigl(\hat c-\tfrac\lambda2,0\bigr)\). Elke coëfficiënt schuift \(\tfrac\lambda2\) naar nul, en wie die grens niet haalt, wordt nul. Met \(\lambda c^2\) zou je \(c^*=\hat c/(1+\lambda)\) vinden, wat nooit nul is. Dat geldt ook per coëfficiënt als de kolommen van \(DA\) orthonormaal zijn. Met \(\hat c=(1.5,\ 0.2)\) en \(\lambda=1\) geeft LASSO \((1,\ 0)\) en ridge \((0.75,\ 0.1)\).</p>
+<h2>Regularisatie als optimalisatie met beperkingen</h2>
+<p>Om te zien hoe LASSO verschilt van Tikhonov, maak je een omweg langs optimalisatieproblemen met ongelijkheidsbeperkingen. Stel dat je een probleem met een beperking hebt van deze vorm.</p>
 $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2, \tag{7.17}$$
 $$\text{s.t.}\quad F(c)\le K. \tag{7.18}$$
-<p>("s.t.": <i>subject to</i>, onderhevig aan.) Is \(K>F(c^*_{\text{kkb}})\), met \(c^*_{\text{kkb}}\) de gewone KK-oplossing, dan speelt de beperking geen rol. Anders ligt de oplossing op de rand, \(F(c)=K\): de beperking is <b>actief</b>. Met een Lagrangevermenigvuldiger \(\lambda\) los je dan op</p>
-$$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr), \tag{7.19}$$
-<p>op de constante \(-\lambda K\) na precies het regularisatieprobleem (7.8). Het verschil: in (7.8) kies je \(\lambda\) zelf, in (7.17) volgt \(\lambda\) uit \(K\). Elke \(\lambda\) hoort bij een passende \(K\), en dan zijn de oplossingen dezelfde.</p>
-<p>Meetkundig: de niveaukrommen van \(E(c)\) zijn ellipsen rond \(c^*_{\text{kkb}}\). De oplossing is het punt waar de kleinste ellips de bal \(F(c)\le K\) raakt. De \(\ell_2\)-bal is rond, dus het raakpunt ligt meestal ergens in een kwadrant: alle coëfficiënten zijn verschillend van nul. De \(\ell_1\)-bal is een <b>diamant met hoeken op de assen</b>, en een ellips raakt vaak precies in zo'n hoek: daar zijn alle coëfficiënten op één na nul.</p></div>`);
-    add(root, B('voorbeeld', ': beperking versus gekozen λ', tex`<p><b>Gegeven.</b> Minimaliseer \((c-2)^2\) onder \(c^2\le K\), met \(K=1\).</p>
-<h4>1. Beperking</h4>
-<p>Zonder beperking is \(c_{\text{kkb}}=2\), maar \(2^2=4>1\): de beperking is actief, \(c^*\in\{-1,1\}\). Het dichtst bij 2 is \(c^*=1\).</p>
-<h4>2. Lagrange</h4>
-<p>\((c-2)^2+\lambda(c^2-1)\): \(2(c-2)+2\lambda c=0\) geeft \(c=\dfrac2{1+\lambda}\). Eisen \(c=1\) geeft \(\lambda=1\).</p>
-<p><b>Besluit.</b> \(K=1\) en \(\lambda=1\) geven dezelfde \(c^*=1\): \(K\) en \(\lambda\) parametriseren dezelfde familie oplossingen.</p>`));
-    add(root, B('voorbeeld', ': waarom LASSO de assen raakt', tex`<p><b>Gegeven.</b> In \(\mathbb R^2\): \(\hat c=(1,2)^T\), niveaukrommen \(\|c-\hat c\|_2^2\) (cirkels rond \(\hat c\)), budget 1.</p>
-<h4>1. Ridge, ‖c‖₂ ≤ 1</h4>
-<p>Het dichtste punt van de eenheidsschijf ligt op de rechte naar \(\hat c\): \(c^*=\hat c/\|\hat c\|=(1,2)/\sqrt5\) \(\approx(0.447,\ 0.894)\). Beide componenten verschillend van nul.</p>
-<h4>2. LASSO, ‖c‖₁ ≤ 1</h4>
-<p>Soft-thresholding met \(\tau\) zodat \(|c_1|+|c_2|=1\): met \(\tau=1\) is \(c^*=(\max(1-1,0),\ 2-1)=(0,1)\). De cirkel raakt de diamant in de <b>hoek</b> \((0,1)\).</p>
-<h4>3. Groter budget</h4>
-<p>Bij \(\|c\|_1\le2\) is \(\tau=\tfrac12\) en \(c^*=(0.5,\ 1.5)\): geen nul meer. Alleen bij een voldoende klein budget (hier \(\le1\)) landt de oplossing in een hoek.</p>
-<p><b>Besluit.</b> De hoeken van de \(\ell_1\)-bal verklaren de ijle oplossingen; de ronde \(\ell_2\)-bal heeft geen hoeken.</p>`));
-
+<p>Hier is s.t. de afkorting van subject to, wat zoveel betekent als onderhevig aan. De tweede lijn is de beperking. De oplossing \(c^*\) minimaliseert de doelfunctie binnen de toegelaten coëfficiënten.</p>
+<p>Bekijk eerst de beste benadering \(c^*_{\text{kkb}}\), de oplossing zonder beperking. Die is ook de oplossing met beperking als \(K\) groot genoeg is, namelijk \(K\gt F(c^*_{\text{kkb}})\). Pas als de beste benadering niet meer toegelaten is, speelt de beperking een rol. Ga er daarom van uit dat de beperking een gelijkheid \(F(c)=K\) geworden is. Men zegt dat de beperking actief is. Dan vind je de oplossing door de beperking met een Lagrangevermenigvuldiger aan de doelfunctie toe te voegen. Je lost het probleem zonder beperkingen op.</p>
+$$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr). \tag{7.19}$$
+<p>Op de constante \(-\lambda K\) na is dat precies het regularisatieprobleem (7.8). Er is wel een belangrijk verschil. In (7.8) ligt \(\lambda\) vast. In (7.17) bepaal je de Lagrangevermenigvuldiger \(\lambda\) bij het oplossen, en hangt hij af van \(K\). De oplossing van (7.8) voor een gekozen \(\lambda\) is dus de oplossing van (7.17) voor een passende \(K\), die volgt uit die \(\lambda\).</p>
+<p>Een voorbeeld. Minimaliseer \((c-2)^2\) onder \(c^2\le1\). Zonder beperking is \(c=2\), maar \(2^2=4\gt1\). De beperking is dus actief, en de oplossing is \(c^*=1\). Met Lagrange minimaliseer je \((c-2)^2+\lambda(c^2-1)\). Dat geeft \(c=\tfrac{2}{1+\lambda}\). De voorwaarde \(c=1\) geeft \(\lambda=1\). De beperking \(K=1\) en de keuze \(\lambda=1\) geven dus dezelfde oplossing.</p>
+<p>De oplossingen van het regularisatieprobleem en van het probleem met beperking zijn dus dezelfde. Zo krijg je meetkundig inzicht in waarom LASSO vaker coëfficiënten exact nul maakt. Figuur 7.3 van de cursus toont dat. Beide figuren tonen een eenheidsbol voor de parameters en niveaukrommen van de kleinste-kwadratendoelfunctie. Links staat ridge regression, rechts LASSO. De parameters \(c\) heten op de figuur \(\theta\).</p>
+<p>De niveaukrommen van \(E(c)\) zijn ellipsen rond \(c^*_{\text{kkb}}\). De oplossing is het punt waar de kleinste ellips de bal \(F(c)\le K\) raakt. De bal van ridge is rond. Het raakpunt ligt dus meestal ergens tussen de assen, en alle coëfficiënten zijn verschillend van nul. De bal van LASSO is een ruit met hoeken op de assen. Een ellips raakt die vaak precies in een hoek. Daar zijn alle coëfficiënten op één na nul.</p>
+<p>Neem bijvoorbeeld \(\hat c=(1,2)\) met cirkels als niveaukrommen en budget 1. Ridge geeft het punt van de eenheidsschijf in de richting van \(\hat c\), namelijk \((1,2)/\sqrt5\approx(0.447,\ 0.894)\). LASSO met \(|c_1|+|c_2|\le1\) geeft de hoek \((0,1)\). Bij budget 2 geeft LASSO \((0.5,\ 1.5)\), zonder nul. Enkel een klein genoeg budget duwt de oplossing in een hoek.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, schijf of diamant</h2>
 <p><b>De vraag.</b> Neem de KK-oplossing \(\hat c=(1,2)\) uit het voorbeeld. Wat is het grootste budget \(t\) waarbij LASSO, met \(\|c\|_1\le t\), nog een coëfficiënt exact nul maakt?</p>
 <p><b>Wat je ziet.</b> Links de beperking \(\|c\|_2\le t\) van ridge, rechts \(\|c\|_1\le t\) van LASSO. De rode ellips is de laagste niveaukromme van \(E(c)=(c-\hat c)^TG(c-\hat c)\) die de bal raakt. Het rode punt is de oplossing. De correlatie \(\rho\) staat naast de diagonaal van \(G\) en komt van niet-orthogonale kolommen van \(A\).</p>
@@ -140,22 +117,4 @@ $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr)
       opts: ['λ ≥ 0.3', 'λ ≥ 0.6', 'Nooit, hij krimpt enkel', 'λ ≥ 0.15'], correct: 1,
       why: 'Soft-thresholding met τ = λ/2: de coëfficiënt is nul zodra |ĉₖ| ≤ λ/2, dus λ ≥ 0.6. "Nooit" is het antwoord voor ridge.' });
   },
-  kern: [
-    tex`LASSO (7.16): straf \(\lambda\|c\|_1\); geen lineair stelsel meer, wel ijle oplossingen (exacte nullen).`,
-    tex`Orthonormale basis: ridge \(c_k=\hat c_k/(1+\lambda)\); LASSO soft-thresholding \(\operatorname{sign}(\hat c_k)\max(|\hat c_k|-\tfrac\lambda2,0)\).`,
-    tex`Regularisatie \(\Leftrightarrow\) minimaliseren onder \(F(c)\le K\) (7.17)–(7.19); \(\lambda\) is de Lagrangevermenigvuldiger.`,
-    tex`De \(\ell_1\)-bal heeft hoeken op de assen; de niveauellips raakt daar vaak, dus coëfficiënten worden nul.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Pas soft-thresholding toe met \(\tau=1\) op \(\hat c=(3,\ -0.5,\ 1.2,\ -2)\). Vergelijk met ridge met \(\lambda=2\tau\).</p>`,
-      a: tex`<p>LASSO: \((2,\ 0,\ 0.2,\ -1)\). Ridge met \(\lambda=2\): \(\hat c/3=(1,\ -0.167,\ 0.4,\ -0.667)\), geen nullen.</p>` },
-    { t: 'reken', q: tex`<p>Minimaliseer \((c-3)^2\) onder \(c^2\le4\). Welke \(\lambda\) hoort erbij in de vorm \((c-3)^2+\lambda c^2\)?</p>`,
-      a: tex`<p>Actief: \(c^*=2\). \(c=\dfrac3{1+\lambda}=2\) geeft \(\lambda=\tfrac12\).</p>` },
-    { t: 'reken', q: tex`<p>\(\hat c=(2,\ 0.5)\), niveaukrommen cirkels. Bereken de oplossing onder \(\|c\|_1\le1\) en onder \(\|c\|_2\le1\).</p>`,
-      a: tex`<p>\(\ell_1\): zoek \(\tau\) met \((2-\tau)_++(0.5-\tau)_+=1\). Met \(\tau\ge0.5\): \(2-\tau=1\), \(\tau=1\), dus \(c^*=(1,0)\). \(\ell_2\): \(\hat c/\|\hat c\|=(2,0.5)/\sqrt{4.25}\) \(\approx(0.970,\ 0.243)\).</p>` },
-    { t: 'begrip', q: tex`<p>Waarom geeft de straf \(\lambda c^2\) nooit een exacte nul (als \(\hat c\ne0\)), en \(\lambda|c|\) wel?</p>`,
-      a: tex`<p>Bij \(c^2\) is de afgeleide van de straf in 0 nul: een klein beetje van nul af kost bijna niets, terwijl het de fout wel verkleint, dus het optimum ligt nooit in 0. Bij \(|c|\) kost elke stap van 0 af meteen \(\lambda\) per eenheid; is de winst in de fout kleiner dan dat (\(|\hat c|\le\lambda/2\)), dan blijft \(c=0\) optimaal.</p>` },
-    { t: 'examen', q: tex`<p>Leg met de formulering als optimalisatie met beperkingen uit waarom LASSO coëfficiënten exact nul maakt en ridge niet. Gebruik een tekening in twee dimensies.</p>`,
-      a: tex`<p>\(\min E(c)+\lambda F(c)\) is (voor een passende \(K\)) gelijk aan \(\min E(c)\) onder \(F(c)\le K\), via Lagrange (7.19). De oplossing is het raakpunt van de laagste niveauellips van \(E\) (rond de KK-oplossing) met de bal \(F\le K\). Voor ridge is die bal een schijf zonder hoeken: het raakpunt ligt generiek niet op een as. Voor LASSO is het een diamant met hoeken op de assen, die naar buiten steken; een ellips raakt vaak eerst zo'n hoek, waar een coëfficiënt nul is. Bij kleiner budget gebeurt dat vaker.</p>` },
-  ],
 });
