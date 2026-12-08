@@ -31,6 +31,8 @@ const COURSE = {
     { title: 'Deel IV · Appendices', chapters: [
       { id: 'hA', num: 'A', title: 'Vectoren en matrices' },
       { id: 'hB', num: 'B', title: 'Conditie en stabiliteit' } ] },
+    { title: 'Examenvoorbereiding', chapters: [
+      { id: 'hE', num: 'E', title: 'Vragen uit vorige examens, met oplossing' } ] },
   ],
 };
 
@@ -103,7 +105,7 @@ const CHAPTERS = {};
 const BEGRIP_LEAD = 'Begrijp je de stof echt, of herken je ze enkel? Deze vragen laten je redeneren en kort rekenen met wat in het hoofdstuk staat.';
 const BEGRIP_INTRO = 'Bij een meerkeuzevraag kies je een antwoord en lees je daarna de uitleg. Bij een vraag met <b>leg uit</b> denk je eerst zelf na, liefst op papier. Open daarna het antwoord en vergelijk.';
 function registerChapter(ch) { CHAPTERS[ch.id] = ch; }
-const chapLabel = n => (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
+const chapLabel = n => n === 'E' ? 'Examenvragen' : (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
 
 /* ---------------------------------------------------------------------
    Kleine hulpfuncties

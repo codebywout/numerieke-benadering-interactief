@@ -1176,3 +1176,53 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
   .hc-bar, .hc-tog, .hc-steps { margin-left: 60px; }
   .hc-steps { margin-right: 12px; }
 }
+
+/* ---------- Examenvragen (hoofdstuk E) ---------- */
+.exq { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px 12px; margin: 10px 0 30px;
+  box-shadow: 0 1px 2px rgba(15, 25, 45, .04); min-width: 0; }
+.exq-stem { padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; margin-bottom: 6px; }
+.exq-stem > :first-child { margin-top: 0; } .exq-stem > :last-child { margin-bottom: 0; }
+.exq-parts { list-style: none; padding: 0; margin: 0; }
+.exq-part { padding: 12px 0 10px; border-bottom: 1px dashed var(--line); min-width: 0; }
+.exq-part:last-child { border-bottom: 0; }
+.exq-q { display: flex; gap: 12px; align-items: flex-start; }
+.exq-q > div { min-width: 0; flex: 1; }
+.exq-q > div > :first-child { margin-top: 0; } .exq-q > div > :last-child { margin-bottom: 4px; }
+.exq-l { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface-2);
+  font: 650 13px var(--font-display); color: var(--ink); margin-top: 1px; }
+.exq-a { margin-top: 6px; }
+.exq-q + .exq-a { margin-left: 38px; }
+.exq-a > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  font: 600 14px var(--font-display); color: var(--accent); padding: 4px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+.exq-a > summary::-webkit-details-marker { display: none; }
+.exq-a > summary:hover { border-color: var(--accent); }
+.exq-a .chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.exq-a[open] .chev { transform: rotate(45deg); }
+.exq-a[open] > summary { color: var(--muted); }
+.exq-body { margin-top: 10px; padding: 12px 16px; border-radius: 8px; background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface)); overflow-x: auto; min-width: 0; }
+.exq-body > :first-child { margin-top: 0; } .exq-body > :last-child { margin-bottom: 0; }
+.exq-body p { margin: 0 0 .75em; }
+.exq-body ul, .exq-body ol { padding-left: 1.3em; margin: .3em 0 .8em; }
+.exq-body li { margin: .3em 0; }
+.exq-body .fig-plot, .exq-body .algo { background: var(--surface); }
+.exq-les { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+/* ijlheidspatronen (h5) */
+.spy-pair { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; margin: .6em 0 1em; }
+.spy-pair > div > p { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+table.spy { border-collapse: collapse; font-variant-numeric: normal; }
+table.spy td { width: 16px; height: 16px; padding: 0; border: 1px solid var(--line); text-align: center; line-height: 1; color: var(--accent); font-size: 15px; }
+/* schema herhaalde eendimensionale benadering (h6) */
+.exq-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin: .6em 0 1em; }
+.exq-blok { display: grid; place-content: center; text-align: center; gap: 2px; height: calc(var(--h) * 16px);
+  min-width: max-content; padding: 4px 10px; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 6px; background: var(--accent-soft); font-size: 13px; }
+.exq-blok span { color: var(--muted); font-size: 12px; }
+.exq-pijl { display: grid; justify-items: center; font-size: 20px; color: var(--muted); max-width: 96px; text-align: center; }
+.exq-pijl small { font-size: 12px; line-height: 1.3; }
+@media (max-width: 600px) {
+  .exq { padding: 12px 12px 8px; border-radius: 10px; }
+  .exq-q + .exq-a { margin-left: 0; }
+  .exq-body { padding: 10px 10px; }
+  .exq-flow { flex-direction: column; align-items: flex-start; }
+  .exq-pijl { display: flex; align-items: center; gap: 10px; max-width: none; padding-left: 20px; text-align: left; }
+  .exq-pijl > span { transform: rotate(90deg); }
+}

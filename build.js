@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const CHAPTERS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'hA', 'hB'];
+const CHAPTERS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'hA', 'hB', 'hE'];
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 
