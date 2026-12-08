@@ -3,72 +3,44 @@
    ===================================================================== */
 lessons.push({
   id: 'h7-ridge', title: 'Regularisatie en ridge regression',
-  lead: 'In plaats van de graad te kiezen, neem je een rijk model en straf je grote coëfficiënten. Met de kwadratische straf verandert het normaalstelsel maar op één plaats: er komt λ bij op de diagonaal.',
+  lead: 'Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het principe</h2>
-<p>Een model met meer vrijheidsgraden kan een kleiner model voorstellen door de hoogste coëfficiënten op nul te zetten. Dat lost niets op, want je moet nog altijd kiezen welke termen je behoudt. Maar het geeft een idee: zoek een <b>evenwicht</b> tussen de beste benadering en kleine coëfficiënten. Met</p>
-$$y_n(x)=\sum_{k=0}^nc_k\,\varphi_k(x) \tag{7.7}$$
-<p>definiëren we de <b>geregulariseerde kostfunctie</b></p>
+    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Overfitting zie je aan grote, wild wisselende coëfficiënten. Een veelterm die door elk ruizig punt moet, heeft zulke coëfficiënten nodig. Straf dus grote coëfficiënten. Je minimaliseert de fout op de data plus een straf die groeit met de coëfficiënten. Een getal \(\lambda\) regelt hoe zwaar die straf weegt.</p>
+<p>Met de som van de kwadraten als straf blijft alles eenvoudig. Het normaalstelsel krijgt enkel \(\lambda\) bij op de diagonaal. Dat heet ridge regression of Tikhonovregularisatie. De goede \(\lambda\) kies je met de testfout uit de vorige les.</p>
+<h2>Overfitting vermijden, het principe van regularisatie</h2>
+<p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul. Dat lost het probleem van overfitting niet rechtstreeks op. Je moet nog altijd kiezen welke termen je meeneemt en welke niet. Maar het brengt je op een idee. Zoek een evenwicht tussen de beste benadering en een benadering met kleine coëfficiënten.</p>
+<p>Om overfitting te vermijden, voeg je dus aan de kostfunctie een term toe die grote coëfficiënten bestraft. Schrijf opnieuw</p>
+$$y_n(x)=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.7}$$
+<p>met \(\{\varphi_k\}\) de veeltermbasis en \(c=[c_0,\ldots,c_n]\) de vector van coëfficiënten. De geregulariseerde kostfunctie is</p>
 $$\begin{aligned}E_{\text{reg}}(c)&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda F(c)\\&=\|D(Ac-f)\|^2+\lambda F(c).\end{aligned} \tag{7.8}$$
-<p>Hier is \(A\) de matrix met \(a_{ik}=\varphi_k(x_i)\) en \(D=\operatorname{diag}(\sqrt{w_i})\), zoals in hoofdstuk 6. Drie vaststellingen:</p>
-<ul><li>De <b>hyperparameter</b> \(\lambda\ge0\) moet nog gekozen worden. Bij \(\lambda=0\) heb je de gewone KK-benadering; bij \(\lambda\to\infty\) gaat \(c\to0\). Elke \(\lambda>0\) krimpt de coëfficiënten. Een goede \(\lambda\) ligt daartussen; je vindt ze door de generalisatiefout te vergelijken voor verschillende \(\lambda\).</li>
-<li>Voor de straf \(F\) zijn er twee klassieke keuzes:
+<p>Hier is \(A\) de matrix met \(a_{ik}=\varphi_k(x_i)\) en \(D=\operatorname{diag}(\sqrt{w_i})\), zoals in hoofdstuk 6. Het getal \(\lambda\) heet een hyperparameter of methodeparameter. Daarmee regel je de invloed van de regularisatie. Je kan nu drie dingen vaststellen.</p>
+<ul><li>Je moet \(\lambda\) nog kiezen. Hoe groter \(\lambda\), hoe harder grote coëfficiënten bestraft worden. Bij \(\lambda=0\) speelt de regularisatie geen rol, en heb je de gewone beste benadering. Gaat \(\lambda\) naar oneindig, dan gaat de oplossing naar \(c\to0\). Elke positieve \(\lambda\) laat de coëfficiënten krimpen ten opzichte van de beste benadering zonder regularisatie. Een goede \(\lambda\) ligt daartussen. Je vindt ze door de generalisatiefout te vergelijken voor verschillende waarden van \(\lambda\).</li>
+<li>Je moet \(F(c)\) nog kiezen. Kies je de 2-norm,
 $$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
-de (vereenvoudigde) <b>Tikhonov</b>- of <b>ridge</b>-regularisatie, en
+dan krijg je een vereenvoudigde versie van Tikhonovregularisatie. In machine learning heet dat ridge regression. Kies je de 1-norm,
 $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
-<b>LASSO</b> (least absolute shrinkage and selection operator).</li>
-<li>Zonder regularisatie hangt de beste benadering niet af van de gekozen basis (enkel de numerieke nauwkeurigheid). <b>Met</b> regularisatie wel: dezelfde veelterm heeft in een andere basis andere coëfficiënten en dus een andere \(F(c)\).</li></ul></div>`);
-    add(root, B('voorbeeld', ': de limieten voor één coëfficiënt', tex`<p><b>Gegeven.</b> Minimaliseer \((c-3)^2+\lambda c^2\).</p>
-<h4>1. Stationair punt</h4>
-<p>\(2(c-3)+2\lambda c=0\), dus \(c^*(\lambda)=\dfrac{3}{1+\lambda}\).</p>
-<h4>2. Limieten</h4>
-<p>\(\lambda\to0\): \(c^*\to3\), de gewone KK-oplossing. \(\lambda\to\infty\): \(c^*\to0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
-<p><b>Besluit.</b> Elke \(\lambda>0\) krimpt \(|c|\) strikt; een extreme \(\lambda\) dwingt het nulmodel.</p>`));
-
-    add(root, tex`<div class="prose"><h2>Tikhonov- of \(L_2\)-regularisatie</h2>
-<p>Met de kwadratische straf is de kostfunctie</p>
-$$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2. \tag{7.11}$$
-<p>Met \(W=D^2\) werk je dat uit tot</p>
-$$\begin{aligned}E_{\text{reg}}(c)&=(Ac-f)^TW(Ac-f)+\lambda c^Tc\\&=c^T(A^TWA+\lambda I)c-2f^TWAc+f^TWf,\end{aligned} \tag{7.12}$$
-<p>want \(f^TWAc=(f,Ac)=(Ac,f)=c^TA^TWf\) is een getal. In het minimum is</p>
-$$\nabla_cE_{\text{reg}}(c^*)=0. \tag{7.13}$$</div>`);
-    add(root, P(tex`<p>Voor een symmetrische \(M\) is \(\nabla_c(c^TMc)=2c^TM\) (productregel: \(c\) staat er twee keer in), en \(\nabla_c(f^TWAc)=f^TWA\). Met \(M=A^TWA+\lambda I\):</p>
-$$\nabla_cE_{\text{reg}}(c)=2c^T(A^TWA+\lambda I)-2f^TWA.$$
-<p>Gelijkstellen aan nul en transponeren geeft (7.14). Omdat \(A^TWA\) positief semidefiniet is, is \(A^TWA+\lambda I\) voor \(\lambda>0\) positief definiet: het stationair punt is het unieke minimum, en het stelsel is altijd oplosbaar.</p>`));
-    add(root, tex`<div class="prose"><p>De optimaliteitsvoorwaarde is een lineair stelsel:</p>
+dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and selection operator. Het lijkt erop dat de uitvinder, Robert Tibshirani, wat moeite deed om een aangenaam acroniem te vinden. Tikhonovregularisatie komt aan bod in §7.5, LASSO in §7.6.</li>
+<li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
+<p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
+<h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
+<p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
+$$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
+<p>met \(\lambda\) een te kiezen hyperparameter en \(D\) de diagonaalmatrix met elementen \((\sqrt{w_i})_{i=1}^N\). Met \(W=D^2\) kan je (7.11) zo schrijven.</p>
+$$\begin{aligned}E_{\text{reg}}(c)&=(Ac-f)^TW(Ac-f)+\lambda c^Tc\\&=c^T(A^TWA+\lambda I)c-f^TWAc-c^TA^TWf+f^TWf\\&=c^T(A^TWA+\lambda I)c-2f^TWAc+f^TWf.\end{aligned} \tag{7.12}$$
+<p>In de laatste stap gebruik je dat \(f^TWAc=(f,Ac)=(Ac,f)=c^TA^TWf\) voor reële \(f\), \(A\) en \(c\). Het is één getal, dus gelijk aan zijn getransponeerde. Deze doelfunctie is minimaal in \(c=c^*\) als</p>
+$$\nabla_cE_{\text{reg}}(c^*)=0. \tag{7.13}$$
+<p>Pas de productregel toe. De vector \(c\) staat twee keer in \(c^T(A^TWA+\lambda I)c\). Elke keer geeft hij een bijdrage \(c^T(A^TWA+\lambda I)\), omdat de matrix symmetrisch is.</p>
+$$\begin{aligned}\nabla_cE_{\text{reg}}(c)&=\nabla_c\bigl(c^T(A^TWA+\lambda I)c\bigr)-2f^TWA\\&=2c^T(A^TWA+\lambda I)-2f^TWA.\end{aligned}$$
+<p>Stel dat gelijk aan nul en transponeer. Als optimaliteitsvoorwaarde krijg je een lineair stelsel voor de coëfficiënten \(c^*\). Vergelijk met (6.10).</p>
 $$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
-<p>Vergeleken met het normaalstelsel (6.10) is er maar één ding veranderd: \(\lambda\) op de diagonaal. Alle technieken voor het normaalstelsel blijven bruikbaar. Bovendien worden de eigenwaarden van \(A^TWA\) opgeschoven met \(\lambda\), zodat het conditiegetal daalt van \(\lambda_{\max}/\lambda_{\min}\) naar \((\lambda_{\max}+\lambda)/(\lambda_{\min}+\lambda)\).</p></div>`);
-    add(root, B('voorbeeld', ': ridge met orthogonale kolommen', tex`<p><b>Gegeven.</b> \(A\) met kolommen \((1,1,0)^T\) en \((0,0,1)^T\), \(f=(1,2,3)^T\), \(W=I\).</p>
-<h4>1. Normaalstelsel</h4>
-<p>\(A^TA=\operatorname{diag}(2,1)\), \(A^Tf=(3,3)^T\).</p>
-<h4>2. λ = 0</h4>
-<p>\(2c_1=3\), \(c_2=3\): \(c^*=(\tfrac32,3)^T\). Het residu \((-\tfrac12,\tfrac12,0)^T\) staat loodrecht op beide kolommen.</p>
-<h4>3. λ = 1</h4>
-<p>\(A^TA+I=\operatorname{diag}(3,2)\): \(c^*=(1,\tfrac32)^T\).</p>
-<p><b>Besluit.</b> Bij orthogonale kolommen krimpt elke coëfficiënt apart: \(\tfrac32\to\tfrac{3}{2+1}=1\) en \(3\to\tfrac{3}{1+1}=\tfrac32\). Geen van beide wordt nul.</p>`));
-    add(root, B('voorbeeld', ': ridge voor een constante', tex`<p><b>Gegeven.</b> \(A=(1,1,1)^T\), \(f=(1,2,3)^T\), \(W=I\).</p>
-<p>Zonder regularisatie: \(3c^*=6\), \(c^*=2\) (het gemiddelde). Met ridge: \((3+\lambda)c^*=6\), dus \(c^*=\dfrac6{3+\lambda}\lt2\) voor \(\lambda>0\).</p>
-<p><b>Besluit.</b> De coëfficiënt krimpt naar nul toe, maar wordt nooit nul.</p>`));
-    add(root, B('voorbeeld', ': ridge met gekoppelde kolommen', tex`<p><b>Gegeven.</b> \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\), \(f=(2,0,2)^T\), \(W=I\).</p>
-<h4>1. Normaalstelsel</h4>
-<p>\(A^TA\) heeft rijen \((2,1)\) en \((1,2)\); \(A^Tf=(4,2)^T\).</p>
-<h4>2. λ = 0</h4>
-<p>\(2c_1+c_2=4\), \(c_1+2c_2=2\): \(c^*=(2,0)^T\).</p>
-<h4>3. λ = 1</h4>
-<p>\(3c_1+c_2=4\), \(c_1+3c_2=2\): \(c^*=(\tfrac54,\tfrac14)^T\). Controle: \(3\cdot\tfrac54+\tfrac14=4\) en \(\tfrac54+\tfrac34=2\). ✓</p>
-<p><b>Besluit.</b> \(c_1\) krimpt, maar \(c_2\) wordt van 0 naar \(\tfrac14\) <b>geduwd</b>, door de koppeling in \(A^TA\). Ridge krimpt niet componentgewijs zodra de kolommen niet orthogonaal zijn.</p>`));
-
-    add(root, B('opmerking', ' 7.3: algemene Tikhonovregularisatie', tex`<p>Ridge geeft alle coëfficiënten hetzelfde gewicht. Wil je ze verschillend straffen, dan neem je</p>
-$$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2 \tag{7.15}$$
-<p>met \(\Gamma\) een diagonaalmatrix met gewichten \(\Gamma_k\). Het normaalstelsel wordt \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Het nadeel: in plaats van één \(\lambda\) moet je nu een hele diagonaal kiezen. Strikt genomen is dit de echte Tikhonovregularisatie en heet de versie met één \(\lambda\) ridge regression, maar de termen worden door elkaar gebruikt.</p>
-<p>Een veelgebruikte keuze is \(\Gamma_0=0\): de constante term niet straffen, zodat een verschuiving van alle \(f_i\) gewoon de benadering verschuift.</p>`));
-    add(root, B('voorbeeld', ': diagonale Γ', tex`<p><b>Gegeven.</b> Dezelfde \(A\) en \(f\) als bij de gekoppelde kolommen, met \(\Gamma=\operatorname{diag}(0,2)\).</p>
-<h4>1. Stelsel</h4>
-<p>\(A^TA+\Gamma^T\Gamma\) heeft rijen \((2,1)\) en \((1,6)\): \(2c_1+c_2=4\), \(c_1+6c_2=2\).</p>
-<h4>2. Oplossen</h4>
-<p>\(c_2=4-2c_1\) invullen: \(c_1+24-12c_1=2\), dus \(c_1=2\), \(c_2=0\).</p>
-<p><b>Besluit.</b> Enkel \(c_2\) wordt gestraft, en die was al 0: de oplossing blijft \((2,0)^T\). Vergelijk met ridge \(\lambda=1\), dat ook \(c_1\) kromp en \(c_2\) weg van 0 duwde.</p>`));
-
+<p>Vergeleken met het normaalstelsel (6.10) van de discrete benadering is er maar één ding veranderd. Bij \(L_2\)-regularisatie komt er een extra term \(\lambda\) op de diagonaal. Dat heeft een belangrijk praktisch voordeel. De technieken om het normaalstelsel op te lossen, kan je ook hier gebruiken. Bovendien is \(A^TWA\) positief semidefiniet. Voor \(\lambda\gt0\) is \(A^TWA+\lambda I\) dus positief definiet. Het stelsel heeft altijd precies één oplossing, en dat is het minimum. De eigenwaarden schuiven ook op met \(\lambda\). Het conditiegetal daalt van \(\mu_{\max}/\mu_{\min}\) naar \((\mu_{\max}+\lambda)/(\mu_{\min}+\lambda)\).</p>
+<p>Twee kleine voorbeelden, met \(W=I\). Neem eerst \(A=(1,1,1)^T\) en \(f=(1,2,3)^T\). Zonder regularisatie is \(3c^*=6\), dus \(c^*=2\), het gemiddelde. Met ridge is \((3+\lambda)c^*=6\), dus \(c^*=\tfrac{6}{3+\lambda}\). De coëfficiënt krimpt naar nul, maar wordt nooit nul.</p>
+<p>Neem dan \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\) en \(f=(2,0,2)^T\). Dan heeft \(A^TA\) de rijen \((2,1)\) en \((1,2)\), en is \(A^Tf=(4,2)^T\). Bij \(\lambda=0\) is \(c^*=(2,0)^T\). Bij \(\lambda=1\) los je \(3c_1+c_2=4\) en \(c_1+3c_2=2\) op. Dat geeft \(c^*=(\tfrac54,\tfrac14)^T\). De coëfficiënt \(c_1\) krimpt, maar \(c_2\) gaat van \(0\) naar \(\tfrac14\). Dat komt door de koppeling in \(A^TA\). Ridge krimpt dus niet elke coëfficiënt apart zodra de kolommen niet orthogonaal zijn.</p>
+<h3>Opmerking 7.3, Tikhonovregularisatie</h3>
+<p>Met de kostfunctie (7.11) bestraf je de grootte van de coëfficiënten, maar elke coëfficiënt krijgt hetzelfde gewicht. Wil je de coëfficiënten verschillend bestraffen, dan geef je de straf gewichten.</p>
+$$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2, \tag{7.15}$$
+<p>met \(\Gamma\) een diagonaalmatrix met gewichten \((\Gamma_k)_{k=0}^n\). Op dezelfde manier als hierboven wordt het stelsel \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Een nadeel is dat je meer hyperparameters moet kiezen. In plaats van één getal \(\lambda\) kies je nu een hele diagonaalmatrix \(\Gamma\). Eigenlijk is deze algemene vorm de echte Tikhonovregularisatie. De versie met één \(\lambda\) heet strikt genomen ridge regression, maar de termen worden vaak door elkaar gebruikt.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, λ kiezen met de testfout</h2>
 <p><b>De vraag.</b> Neem dezelfde data, \(\sin(2\pi x)\) in 11 punten met \(\sigma=0.1\), en een veelterm van graad 10. Zonder regularisatie interpoleer je de ruis. Welke \(\lambda\) geeft met ridge de kleinste testfout?</p>
 <p><b>Wat je ziet.</b> Boven de trainingspunten, de benadering zonder regularisatie (grijs) en de ridge-benadering (blauw). Links onder de trainings- en testfout als functie van \(\log_{10}\lambda\). Rechts onder de grootte van de coëfficiënten, zonder regularisatie (grijs) en met ridge (blauw).</p>
@@ -110,23 +82,4 @@ $$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2 \tag{7.15}$$
       opts: ['Het stijgt', 'Het daalt', 'Het blijft gelijk'], correct: 1,
       why: 'De eigenwaarden van AᵀWA + λI zijn μᵢ + λ. Het quotiënt (μ_max + λ)/(μ_min + λ) daalt naar 1 als λ groeit. Regularisatie maakt het stelsel dus ook numeriek beter.' });
   },
-  kern: [
-    tex`\(E_{\text{reg}}=\|D(Ac-f)\|^2+\lambda F(c)\) (7.8): \(\lambda=0\) is gewone KK, \(\lambda\to\infty\) geeft \(c\to0\).`,
-    tex`Ridge: \((A^TWA+\lambda I)c^*=A^TWf\) (7.14); enkel \(\lambda\) op de diagonaal erbij.`,
-    tex`Ridge krimpt alle coëfficiënten, maar maakt er geen exact nul.`,
-    tex`Met regularisatie hangt het resultaat af van de basis; kies \(\lambda\) met de generalisatiefout.`,
-    tex`Tikhonov (7.15): \(\|\Gamma c\|^2\) met een gewicht per coëfficiënt.`,
-  ],
-  oefen: [
-    { t: 'reken', q: tex`<p>Minimaliseer \((c-4)^2+\lambda c^2\). Voor welke \(\lambda\) is \(c^*=1\)?</p>`,
-      a: tex`<p>\(c^*=\dfrac4{1+\lambda}=1\) geeft \(\lambda=3\).</p>` },
-    { t: 'reken', q: tex`<p>\(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\), \(f=(1,1,0)^T\), \(W=I\). Bereken de ridge-oplossing voor \(\lambda=0\) en \(\lambda=1\).</p>`,
-      a: tex`<p>\(A^Tf=(1,1)^T\). \(\lambda=0\): \(2c_1+c_2=1\), \(c_1+2c_2=1\), dus \(c=(\tfrac13,\tfrac13)\). \(\lambda=1\): \(3c_1+c_2=1\), \(c_1+3c_2=1\), dus \(c=(\tfrac14,\tfrac14)\).</p>` },
-    { t: 'reken', q: tex`<p>Leid (7.14) af voor één coëfficiënt: \(A=a\in\mathbb R^N\) (één kolom), \(W=I\).</p>`,
-      a: tex`<p>\(E=\|ac-f\|^2+\lambda c^2\), \(E'(c)=2a^T(ac-f)+2\lambda c=0\), dus \((a^Ta+\lambda)c=a^Tf\) en \(c^*=\dfrac{a^Tf}{\|a\|^2+\lambda}\).</p>` },
-    { t: 'begrip', q: tex`<p>Waarom hangt de ridge-oplossing af van de basis, terwijl de gewone KK-oplossing dat niet doet?</p>`,
-      a: tex`<p>De KK-oplossing is de orthogonale projectie op de deelruimte: een meetkundig object, los van de basis. De straf \(\|c\|^2\) meet de coëfficiënten, en dezelfde veelterm heeft in een andere basis andere coëfficiënten. Een veelterm die in de Legendre-basis "klein" is, kan in de monomiale basis enorme coëfficiënten hebben, en wordt dan anders gestraft.</p>` },
-    { t: 'examen', q: tex`<p>Stel de kostfunctie van ridge regression op, leid het lineair stelsel voor \(c^*\) af, en bespreek het effect van \(\lambda\).</p>`,
-      a: tex`<p>\(E_{\text{reg}}=(Ac-f)^TW(Ac-f)\) \(+\lambda c^Tc\) \(=c^T(A^TWA+\lambda I)c\) \(-2f^TWAc+f^TWf\). Gradiënt nul: \(2(A^TWA+\lambda I)c-2A^TWf=0\), dus \((A^TWA+\lambda I)c^*=A^TWf\). \(\lambda=0\): gewone KK; \(\lambda\to\infty\): \(c\to0\); daartussen krimpen de coëfficiënten. Het stelsel is voor \(\lambda>0\) altijd positief definiet en beter geconditioneerd. Kies \(\lambda\) waar de testfout minimaal is.</p>` },
-  ],
 });
