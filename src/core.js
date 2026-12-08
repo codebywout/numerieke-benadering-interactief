@@ -444,16 +444,21 @@ const ui = {
   quiz(parent, { q, opts, correct, why, tag = 'Snelle check' }) {
     const node = el(`<div class="quiz"><div class="q-tag">${tag}</div><div class="q">${q}</div><div class="opts"></div><div class="why" hidden></div></div>`);
     const box = $('.opts', node), w = $('.why', node);
+    // voortgang: het gekozen antwoord blijft bewaard per stap (App.ans), tot je het wist
+    const ctx = ui._qctx, qi = ctx ? ctx.n++ : -1;
+    const choose = (i, typeset = true) => {
+      $$('button', box).forEach((x, k) => { x.disabled = true; if (k === correct) x.classList.add('right'); });
+      if (i !== correct) box.children[i].classList.add('wrong');
+      w.innerHTML = `<b>${i === correct ? 'Juist.' : 'Niet helemaal.'}</b> ${why}`;
+      w.hidden = false; if (typeset) ui.typeset(w);
+    };
     opts.forEach((o, i) => {
       const b = el(`<button class="opt" type="button">${o}</button>`);
-      b.addEventListener('click', () => {
-        $$('button', box).forEach((x, k) => { x.disabled = true; if (k === correct) x.classList.add('right'); });
-        if (i !== correct) b.classList.add('wrong');
-        w.innerHTML = `<b>${i === correct ? 'Juist.' : 'Niet helemaal.'}</b> ${why}`;
-        w.hidden = false; ui.typeset(w);
-      });
+      b.addEventListener('click', () => { choose(i); if (ctx) { App.saveAnswer(ctx.id, qi, i, i === correct); App.refreshAnswers?.(); } });
       box.appendChild(b);
     });
+    node._reset = () => { $$('button', box).forEach(x => { x.disabled = false; x.classList.remove('right', 'wrong'); }); w.hidden = true; w.innerHTML = ''; };
+    if (ctx) { node.dataset.qi = qi; const a = App.ans[ctx.id]?.[qi]; if (a && a[0] < opts.length) choose(a[0], false); }
     parent.appendChild(node);
     return node;
   },
@@ -852,6 +857,44 @@ function niceLogTicks(a, b) {
    --------------------------------------------------------------------- */
 const App = {
   done: store.get('done', {}),
+  mark: store.get('mark', {}),  // { les-id: 'redo' }: zelf gemarkeerd om opnieuw te doen
+  ans: store.get('ans', {}),    // { les-id: { vraagnr: [gekozen optie, juist 1/0] } }
+
+  /* status van een stap: 'todo' (nog te doen), 'done' (gedaan) of 'redo' (opnieuw doen) */
+  status(id) { return this.mark[id] === 'redo' ? 'redo' : this.done[id] ? 'done' : 'todo'; },
+  setStatus(id, s) {
+    if (s === 'done') this.done[id] = true; else delete this.done[id];
+    if (s === 'redo') this.mark[id] = 'redo'; else delete this.mark[id];
+    store.set('done', this.done); store.set('mark', this.mark);
+  },
+  saveAnswer(id, qi, opt, ok) { (this.ans[id] ||= {})[qi] = [opt, ok ? 1 : 0]; store.set('ans', this.ans); },
+  /* een reeks stappen terug op nul: status en antwoorden (of enkel de antwoorden) */
+  resetLessons(ids, onlyAnswers) {
+    ids.forEach(id => { delete this.ans[id]; if (!onlyAnswers) { delete this.done[id]; delete this.mark[id]; } });
+    store.set('done', this.done); store.set('mark', this.mark); store.set('ans', this.ans);
+  },
+  resetAll() {
+    this.done = {}; this.mark = {}; this.ans = {};
+    ['done', 'mark', 'ans', 'last', 'pos'].forEach(k => { try { localStorage.removeItem('nb:' + k); } catch { /* geen opslag */ } });
+  },
+  STATUS: [['todo', '○', 'Te doen'], ['done', '✓', 'Gedaan'], ['redo', '↻', 'Opnieuw doen']],
+  statusSeg(id, cls) {
+    const s = this.status(id);
+    return `<span class="seg ${cls}" role="group" aria-label="Status">${this.STATUS.map(([k, ic, t]) => `<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${s === k}" title="${t}"><span aria-hidden="true">${ic}</span><span class="st-t">${t}</span></button>`).join('')}</span>`;
+  },
+
+  /* Een knop die iets wist vraagt eerst bevestiging, naast de knop zelf (geen pop-up). */
+  confirmInline(btn, question, yes, action) {
+    if (btn.nextElementSibling?.classList.contains('cf')) return;
+    const box = el(`<span class="cf" role="group"><span class="cf-q">${question}</span><span class="cf-b"><button type="button" class="cf-yes">${yes}</button><button type="button" class="cf-no">Annuleer</button></span></span>`);
+    btn.hidden = true; btn.after(box); $('.cf-no', box).focus();
+    const close = () => { box.remove(); btn.hidden = false; btn.focus(); };
+    $('.cf-no', box).addEventListener('click', close);
+    $('.cf-yes', box).addEventListener('click', () => { box.remove(); btn.hidden = false; action(); });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  },
+
+  _open: new Set(), // opengeklapte hoofdstukken op het beginscherm
 
   allLessons(chId) { return CHAPTERS[chId]?.lessons || []; },
 
@@ -863,7 +906,7 @@ const App = {
     return null;
   },
 
-  markDone(id) { this.done[id] = true; store.set('done', this.done); },
+  markDone(id) { this.setStatus(id, 'done'); },
 
   renderSidebar(currentId) {
     const sb = $('#sidebar'); let h = '';
@@ -871,7 +914,7 @@ const App = {
     if (found) {
       const ch = found.ch, ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
       h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div></div>
-        <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.done[l.id] ? 'done' : ''}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${this.done[l.id] && l.id !== currentId ? '✓' : i + 1}</span><span class="steptitle">${l.title}</span></a></li>`).join('')}</ol>`;
+        <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.status(l.id)}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${l.id !== currentId && this.status(l.id) === 'done' ? '✓' : l.id !== currentId && this.status(l.id) === 'redo' ? '↻' : i + 1}</span><span class="steptitle">${l.title}${this.status(l.id) === 'redo' ? '<span class="sb-redo"> · opnieuw</span>' : ''}</span></a></li>`).join('')}</ol>`;
     }
     let all = '';
     COURSE.parts.forEach(p => {
@@ -893,27 +936,31 @@ const App = {
     document.body.classList.add('is-home'); // de kaarten zijn de inhoudstafel: geen tweede lijst links
     /* Ronde 14: per deel een lijst met hoofdstukken. Elke rij toont nummer, titel, aantal stappen en
        voortgang, met één knop om te beginnen of verder te gaan. De stappen zelf klap je open. */
-    let feat = '', total = 0, totalDone = 0, first = null;
+    let feat = '', total = 0, totalDone = 0, first = null; const redo = [];
     COURSE.parts.forEach(p => {
       let rows = '';
       p.chapters.forEach(c => {
         const ch = c.id && CHAPTERS[c.id];
         if (!ch) return;
-        const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-        const nxt = ls.find(l => !this.done[l.id]) || ls[0];
+        const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length, nr = ls.filter(l => this.mark[l.id] === 'redo').length;
+        const nxt = ls.find(l => this.mark[l.id] === 'redo') || ls.find(l => !this.done[l.id]) || ls[0];
+        redo.push(...ls.filter(l => this.mark[l.id] === 'redo').map(l => ({ l, c })));
         total += ls.length; totalDone += nd; if (!first) first = ls[0];
-        const all = nd === ls.length, sid = 'hs-' + c.id;
+        const all = nd === ls.length, sid = 'hs-' + c.id, open = this._open.has(sid);
         const num = String(c.num).replace(/^Bijlage\s*/i, '');
         rows += `<li class="hc${all ? ' all' : ''}">
           <a class="hc-main" href="#${nxt.id}">
             <span class="hc-num" aria-hidden="true">${all ? '✓' : num}</span>
             <span class="hc-txt"><span class="hc-lbl">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
-              <span class="hc-meta">${ls.length} stappen${nd ? ` · ${nd} afgerond` : ''}</span></span>
-            <span class="hc-go">${all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}<span aria-hidden="true"> →</span></span>
+              <span class="hc-meta">${ls.length} stappen${nd ? ` · ${nd} gedaan` : ''}${nr ? ` · <span class="hc-redo">${nr} opnieuw</span>` : ''}</span></span>
+            <span class="hc-go">${nr ? 'Herhaal' : all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}<span aria-hidden="true"> →</span></span>
           </a>
           ${nd && !all ? `<div class="hc-bar" aria-hidden="true"><div style="width:${100 * nd / ls.length}%"></div></div>` : ''}
-          <button class="hc-tog" type="button" aria-expanded="false" aria-controls="${sid}">Toon de ${ls.length} stappen</button>
-          <ol class="hc-steps" id="${sid}" hidden>${ls.map(l => `<li class="${this.done[l.id] ? 'done' : ''}"><a href="#${l.id}">${l.title}</a></li>`).join('')}</ol>
+          <button class="hc-tog" type="button" aria-expanded="${open}" aria-controls="${sid}">${open ? 'Verberg de stappen' : `Toon de ${ls.length} stappen`}</button>
+          <div class="hc-panel" id="${sid}" data-ch="${c.id}" ${open ? '' : 'hidden'}>
+            <ol class="hc-steps">${ls.map(l => `<li class="${this.status(l.id)}"><a href="#${l.id}">${l.title}</a>${this.statusSeg(l.id, 'st-mini')}</li>`).join('')}</ol>
+            <div class="hc-acts">${nd < ls.length || nr ? '<button type="button" class="lnk" data-act="ch-done">Alles gedaan</button>' : ''}${nd || nr || ls.some(l => this.ans[l.id]) ? '<button type="button" class="lnk warn" data-act="ch-reset">Hoofdstuk resetten</button>' : ''}</div>
+          </div>
         </li>`;
       });
       if (rows) feat += `<section class="hpart"><h2 class="home-part">${p.title}</h2><ul class="hlist">${rows}</ul></section>`;
@@ -921,22 +968,38 @@ const App = {
     // verder waar je was: de laatst geopende stap, en als het kan de sectie waar je zat
     const last = store.get('last', ''), pos = store.get('pos', null), rf = last && this.findLesson(last);
     const ps = rf && pos && pos.id === last ? pos : null;
+    const redoList = redo.length ? `<section class="hpart redo-part"><h2 class="home-part">Opnieuw doen</h2><ul class="redo-list">${redo.map(({ l, c }) => `<li><a href="#${l.id}"><span class="rl-ic" aria-hidden="true">↻</span><span class="rl-t">${l.title}</span><span class="rl-c">${chapLabel(c.num)}</span></a><button type="button" class="lnk" data-st="done" data-id="${l.id}" title="Markeer als gedaan">Gedaan</button></li>`).join('')}</ul></section>` : '';
+    const anyProg = Object.keys(this.done).length || Object.keys(this.mark).length || Object.keys(this.ans).length || last;
     const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${rf.lesson.title}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '';
     main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
-      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">Nog niet begonnen</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
-      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} afgerond` : ''}</p></div>
-      ${feat}
-      <p class="muted small" style="margin-top:28px">Je voortgang wordt bewaard in deze browser. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>`;
+      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">${totalDone || redo.length ? 'Begin vooraan' : 'Nog niet begonnen'}</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
+      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} gedaan` : ''}${redo.length ? ` · ${redo.length} opnieuw` : ''}</p></div>
+      ${redoList}${feat}
+      <div class="home-foot"><p class="muted small">Je voortgang wordt bewaard in deze browser. Per stap zet je zelf <b>gedaan</b> of <b>opnieuw doen</b>, via de stappen hierboven of onderaan elke stap. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>
+      ${anyProg ? '<button type="button" class="btn warn-btn" data-act="all-reset">Alle voortgang wissen</button>' : ''}</div>`;
     this.renderSidebar(null);
     $('#topnav').innerHTML = '';
     window.removeEventListener('scroll', this._spy);
     document.title = COURSE.short;
     const rs = $('.resume', main); if (rs) ui.typeset(rs);
     if (!main._hcTog) main._hcTog = main.addEventListener('click', e => {
-      const t = e.target.closest('.hc-tog'); if (!t) return;
-      const open = t.getAttribute('aria-expanded') !== 'true', ol = $('#' + t.getAttribute('aria-controls'));
-      t.setAttribute('aria-expanded', open); ol.hidden = !open;
-      t.textContent = open ? 'Verberg de stappen' : `Toon de ${ol.children.length} stappen`;
+      if (!document.body.classList.contains('is-home')) return;
+      const t = e.target.closest('.hc-tog');
+      if (t) {
+        const open = t.getAttribute('aria-expanded') !== 'true', pn = $('#' + t.getAttribute('aria-controls'));
+        t.setAttribute('aria-expanded', open); pn.hidden = !open; this._open[open ? 'add' : 'delete'](pn.id);
+        t.textContent = open ? 'Verberg de stappen' : `Toon de ${$('.hc-steps', pn).children.length} stappen`;
+        return;
+      }
+      // status van één stap, of een actie voor een heel hoofdstuk of alles
+      const again = sel => { this.renderHome(); const f = sel && $(sel, main); if (f) f.focus({ preventScroll: true }); };
+      const sb = e.target.closest('[data-st]');
+      if (sb) { this.setStatus(sb.dataset.id, sb.dataset.st); again(`.hc-steps [data-id="${sb.dataset.id}"][data-st="${sb.dataset.st}"]`); return; }
+      const ab = e.target.closest('[data-act]'); if (!ab) return;
+      const pn = ab.closest('.hc-panel'), ids = pn ? CHAPTERS[pn.dataset.ch].lessons.map(l => l.id) : [];
+      if (ab.dataset.act === 'ch-done') { ids.forEach(id => this.setStatus(id, 'done')); again(`#${pn.id} .hc-acts button`); }
+      else if (ab.dataset.act === 'ch-reset') this.confirmInline(ab, 'Status en antwoorden van dit hoofdstuk wissen?', 'Ja, reset', () => { this.resetLessons(ids); again(`#${pn.id} .hc-acts button`); });
+      else if (ab.dataset.act === 'all-reset') this.confirmInline(ab, 'Alles wissen, in alle hoofdstukken?', 'Ja, wis alles', () => { this.resetAll(); this._open.clear(); again('.resume'); });
     }) || true;
   },
 
@@ -945,13 +1008,15 @@ const App = {
     document.body.classList.remove('is-home');
     main.innerHTML = '';
     const head = el(`<header class="lesson-head"><div class="eyebrow">${chapLabel(ch.num)} · Stap ${index + 1} van ${ls.length}</div>
-      <h1>${lesson.title}</h1>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
+      <h1>${lesson.title}</h1><span class="lh-redo"${this.status(lesson.id) === 'redo' ? '' : ' hidden'}>↻ Opnieuw doen</span>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
     main.appendChild(head);
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
     ui._plotWatch();
-    try { lesson.build(body); ui.studyBottom(body, lesson); ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); ui.steady(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    ui._qctx = { id: lesson.id, n: 0 };
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui._qctx = null; ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); ui.steady(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    ui._qctx = null;
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen.
     // Ronde 11: elke sectie heeft een eigen adres (#les/s2); het adres volgt mee terwijl je leest,
     // zodat herladen of later terugkomen je op dezelfde plaats zet.
@@ -984,13 +1049,14 @@ const App = {
     $('#topnav').innerHTML = `<a class="tnav ${prev ? '' : 'off'}" data-dir="prev" ${prev ? `href="#${prev.l.id}"` : 'aria-disabled="true"'} aria-label="${pvT || 'Vorige stap'}" title="${pvT || 'Vorige stap'} (←)">‹</a><span class="tcount">${index + 1} / ${ls.length}</span><a class="tnav ${next ? '' : 'off'}" data-dir="next" ${next ? `href="#${next.l.id}" data-done="${lesson.id}"` : 'aria-disabled="true"'} aria-label="${nxT || 'Volgende stap'}" title="${nxT || 'Volgende stap'} (→)">›</a>`;
     const pager = el(`<nav class="pager">${prev ? `<a href="#${prev.l.id}"><small>← ${pvT}</small>${naam(prev)}</a>` : '<span></span>'}${next ? `<a class="next${next.ch ? ' chap-next' : ''}" href="#${next.l.id}" data-done="${lesson.id}"><small>${nxT} →</small>${naam(next)}</a>` : `<a class="next" href="#" data-done="${lesson.id}"><small>Einde van de cursus →</small>Terug naar het overzicht</a>`}</nav>`);
     pager.addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
+    body.appendChild(this.statusPanel(lesson, body, head));
     body.appendChild(pager); // in de leeskolom, even breed als de tekst
     // wie tot onderaan gelezen heeft, heeft de stap afgerond (ook zonder op "Volgende" te klikken)
     if (this._doneIO) this._doneIO.disconnect();
     if ('IntersectionObserver' in window) {
       this._doneIO = new IntersectionObserver(es => {
-        if (es.some(x => x.isIntersecting) && window.scrollY > 200 && !this.done[lesson.id]) {
-          this.markDone(lesson.id); this.renderSidebar(lesson.id);
+        if (es.some(x => x.isIntersecting) && window.scrollY > 200 && this.status(lesson.id) === 'todo') {
+          this.markDone(lesson.id); this.renderSidebar(lesson.id); this.refreshStatus?.();
         }
       });
       this._doneIO.observe(pager);
@@ -999,6 +1065,36 @@ const App = {
     document.title = `${lesson.title} · H${ch.num}`;
     const h1 = $('h1', head); h1.tabIndex = -1; h1.focus({ preventScroll: true }); // schermlezer en toetsenbord beginnen bij de titel
     return ui.typeset(main);
+  },
+
+  /* Onderaan elke stap: zelf de status zetten (te doen / gedaan / opnieuw doen) en,
+     als de stap vragen heeft, je antwoorden wissen. */
+  statusPanel(lesson, body, head) {
+    const id = lesson.id, p = el(`<section class="st-panel" aria-label="Jouw voortgang"><div class="st-row"><span class="st-lbl">Deze stap</span><span class="st-slot"></span></div><div class="st-ans" hidden></div></section>`);
+    const paint = () => {
+      $('.st-slot', p).innerHTML = this.statusSeg(id, 'st-seg');
+      $('.lh-redo', head).hidden = this.status(id) !== 'redo';
+    };
+    const ansLine = () => {
+      const qs = $$('.quiz[data-qi]', body), a = this.ans[id] || {}, n = Object.keys(a).length, ok = Object.values(a).filter(x => x[1]).length, box = $('.st-ans', p);
+      box.hidden = !qs.length;
+      if (!qs.length) return;
+      box.innerHTML = n ? `<span>${n} van ${qs.length} vragen beantwoord, ${ok} juist.</span><button type="button" class="lnk warn" data-act="ans-reset">Wis mijn antwoorden</button>`
+        : `<span>${qs.length} ${qs.length === 1 ? 'vraag' : 'vragen'} in deze stap, nog niet beantwoord.</span>`;
+    };
+    this.refreshStatus = () => { if (p.isConnected) { paint(); } };
+    this.refreshAnswers = () => { if (p.isConnected) ansLine(); };
+    paint(); setTimeout(ansLine);
+    p.addEventListener('click', e => {
+      const b = e.target.closest('[data-st]');
+      if (b) { this.setStatus(id, b.dataset.st); paint(); this.renderSidebar(id); $(`[data-st="${b.dataset.st}"]`, p).focus(); return; }
+      const r = e.target.closest('[data-act="ans-reset"]');
+      if (r) this.confirmInline(r, 'Alle antwoorden van deze stap wissen?', 'Ja, wis', () => {
+        this.resetLessons([id], true); $$('.quiz[data-qi]', body).forEach(q => q._reset?.()); ansLine();
+        $('.quiz[data-qi]', body)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+    });
+    return p;
   },
 
   /* hoofdstukken in de volgorde van de cursus (enkel die met lessen) */

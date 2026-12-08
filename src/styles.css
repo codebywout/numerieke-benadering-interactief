@@ -1226,3 +1226,66 @@ table.spy td { width: 16px; height: 16px; padding: 0; border: 1px solid var(--li
   .exq-pijl { display: flex; align-items: center; gap: 10px; max-width: none; padding-left: 20px; text-align: left; }
   .exq-pijl > span { transform: rotate(90deg); }
 }
+
+/* ---------- Voortgang: status per stap, opnieuw doen, resetten ---------- */
+.lnk { border: 0; background: none; padding: 4px 0; font: 600 13.5px var(--font-body); color: var(--accent); cursor: pointer; }
+.lnk:hover { text-decoration: underline; }
+.lnk.warn, .warn-btn { color: var(--hot); }
+.warn-btn { background: var(--surface); }
+.warn-btn:hover { border-color: var(--hot); }
+.cf { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.cf-q { color: var(--ink); font-weight: 600; }
+.cf-b { display: inline-flex; gap: 8px; }
+.cf button { font: 600 13.5px var(--font-body); border-radius: 6px; padding: 5px 11px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.cf .cf-yes { background: var(--hot); border-color: var(--hot); color: var(--surface); }
+/* statusknoppen */
+.seg.st-seg button, .seg.st-mini button { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--muted); }
+.seg.st-seg button[aria-pressed="true"][data-st="todo"], .seg.st-mini button[aria-pressed="true"][data-st="todo"] { background: var(--surface-2); color: var(--ink); }
+.seg.st-seg button[aria-pressed="true"][data-st="done"], .seg.st-mini button[aria-pressed="true"][data-st="done"] { background: var(--ok); color: var(--surface); }
+.seg.st-seg button[aria-pressed="true"][data-st="redo"], .seg.st-mini button[aria-pressed="true"][data-st="redo"] { background: var(--warm); color: var(--surface); }
+.seg.st-mini { flex: none; flex-wrap: nowrap; margin-left: auto; align-self: center; border-radius: 6px; }
+.seg.st-mini button { padding: 2px 8px; font-size: 13px; line-height: 1.4; background: var(--surface); }
+.seg.st-mini button[aria-pressed="true"][data-st="todo"] { background: var(--surface); color: var(--ink); }
+.seg.st-mini .st-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* paneel onderaan een stap */
+.st-panel { margin-top: 48px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: grid; gap: 10px; }
+.st-panel + .pager { margin-top: 16px; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.st-lbl { font: 600 12px var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.st-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14.5px; color: var(--muted); }
+.lh-redo { display: inline-block; margin-top: 8px; font: 600 12.5px var(--font-display); color: var(--warm); background: var(--warm-soft); padding: 2px 10px; border-radius: 99px; }
+/* zijbalk */
+ol.steps a.redo .stepnum { background: var(--warm-soft); border-color: var(--warm); color: var(--warm); }
+.sb-redo { color: var(--warm); font-weight: 600; font-size: 13px; }
+/* beginscherm */
+.hc-redo { color: var(--warm); font-weight: 600; }
+.hc-steps li { align-items: flex-start; }
+.hc-steps li a { flex: 1; min-width: 0; }
+.hc-steps li.redo::before { content: "↻"; color: var(--warm); }
+.hc-acts { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 6px 0 0; border-top: 1px solid var(--line); }
+.hc-acts:empty { display: none; }
+.hc-panel { margin: 0 16px 14px 70px; }
+.hc-panel .hc-steps { margin: 0; }
+.redo-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; max-width: 720px; }
+.redo-list li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--warm) 40%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--warm-soft) 50%, var(--surface)); }
+.redo-list a { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; text-decoration: none; color: var(--ink); }
+.redo-list a:hover .rl-t { color: var(--accent); text-decoration: underline; }
+.rl-ic { grid-row: 1 / 3; color: var(--warm); font-weight: 700; align-self: center; }
+.rl-t { font-weight: 600; line-height: 1.3; }
+.rl-c { font-size: 13px; color: var(--muted); }
+.home-foot { margin-top: 28px; display: grid; gap: 10px; justify-items: start; }
+.home-foot p { margin: 0; }
+@media (max-width: 600px) {
+  .hc-panel { margin-left: 60px; margin-right: 12px; }
+  .st-panel { padding: 12px; }
+  .st-slot { flex: 1 1 100%; }
+  .seg.st-seg { display: flex; width: 100%; }
+  .seg.st-seg button { flex: 1; justify-content: center; padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 420px) {
+  .hc-panel { margin-left: 12px; }
+}
+@media (pointer: coarse) {
+  .seg.st-mini button { height: 32px; padding: 0 10px; }
+  .lnk { padding: 8px 0; }
+}
