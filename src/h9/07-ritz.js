@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het residu loodrecht op de Krylov-ruimte</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je zoekt een eigenvector binnen de Krylov-ruimte. Een exacte eigenvector zit daar meestal niet in. Kies dan de vector waarvan het residu \(Ax-\lambda x\) loodrecht staat op de ruimte. Die voorwaarde wordt een klein eigenwaardenprobleem met de matrix \(H_k\) die Arnoldi al opbouwde. De eigenwaarden van \(H_k\) heten Ritz-waarden. Ze benaderen eigenwaarden van \(A\), en worden beter naarmate de ruimte groeit.</p>
+<h2>Het residu loodrecht op de Krylov-ruimte</h2>
 <p>In de \(k\)-de iteratie zoeken we een benadering \((\lambda,q)\) van een eigenpaar, met \(q\in\mathcal K_k(A,b)\). Let op, deze \(q\) is de benaderende eigenvector en dus geen kolom \(q_j\) van \(Q_k\). Omdat de kolommen \(q_1,\dots,q_k\) een orthonormale basis van \(\mathcal K_k(A,b)\) zijn, is \(q\) een combinatie van die kolommen.</p>
 $$q=y_1q_1+\dots+y_kq_k=Q_ky,\qquad y\in\mathbb C^k$$
 <p>We willen dat het <b>residu</b> bijna nul is.</p>

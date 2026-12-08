@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Prematuur afbreken</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Soms is de nieuwe vector bij Arnoldi nul, en kan het algoritme niet verder. Dat is goed nieuws. Het betekent dat \(A\) de Krylov-ruimte in zichzelf afbeeldt. Dan zijn de Ritz-waarden exacte eigenwaarden van \(A\).</p>
+<h2>Prematuur afbreken</h2>
 <p>Stel dat bij Algoritme 6 blijkt dat</p>
 $$h_{21}\neq0,\quad h_{32}\neq0,\quad\dots,\quad h_{k,k-1}\neq0,\quad h_{k+1,k}=0,$$
 <p>met \(k\lt m\). Dan kan je in regel 9 niet delen, en kan de iteratie niet verder. Dat heet <b>prematuur afbreken</b> van de Arnoldi-iteratie. De laatste term van (9.8) valt weg, zodat \(AQ_k=Q_kH_k\). Voluit is dat</p>

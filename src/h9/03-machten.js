@@ -21,7 +21,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>De iteratie</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Vermenigvuldig een vector keer op keer met \(A\). Elke eigenvector in die vector wordt telkens met zijn eigenwaarde vermenigvuldigd. De eigenvector met de grootste eigenwaarde groeit het snelst, en na veel stappen overheerst hij. Normaliseer de vector na elke stap, zodat hij niet ontploft. Zo draait de vector naar de dominante eigenvector. Hoe snel dat gaat, hangt af van de verhouding van de twee grootste eigenwaarden.</p>
+<h2>De iteratie</h2>
 <p>Neem een matrix \(A\in\mathbb C^{m\times m}\), een startvector \(x^{(0)}\in\mathbb C^m\) en een norm \(\|\cdot\|\). De methode van de machten herhaalt twee stappen.</p>
 $$p^{(k)}=Ax^{(k-1)},\qquad x^{(k)}=\frac{p^{(k)}}{\|p^{(k)}\|},\qquad k=1,2,3,\dots \tag{9.4}$$
 <p>De tweede stap is enkel een normalisatie. Ze verandert de lengte van de vector, maar niet zijn richting. Als \(|\lambda_1|\gt|\lambda_2|\), convergeert \(x^{(k)}\) onder milde voorwaarden naar de eigenvector \(x_1\) bij de dominante eigenwaarde \(\lambda_1\).</p>
@@ -85,11 +87,7 @@ ${VB91.map((r) => `<tr><td style="text-align:left;font-family:inherit">${r.k}</t
     );
     add(
       root,
-      B(
-        "letop",
-        "",
-        tex`<p>In de cursustabel staat op rij 10 een tikfout. Daar moet \(x_2^{(10)}=1.392444297\) staan in plaats van \(1.392444307\).</p>`,
-      ),
+      tex`<div class="prose"><p>In de cursustabel staat op rij 10 een tikfout. Daar moet \(x_2^{(10)}=1.392444297\) staan in plaats van \(1.392444307\).</p></div>`,
     );
     add(
       root,

@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Twee soorten algoritmes</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Eigenwaarden zijn de nulpunten van een veelterm. Voor graad 5 en hoger bestaat er geen formule voor die nulpunten. Elk eigenwaardenalgoritme benadert de eigenwaarden dus stap voor stap. Er zijn twee families. Voor een heel grote matrix zoek je enkel enkele eigenwaarden, en gebruik je de matrix alleen in producten met een vector. Voor een kleinere matrix zoek je alle eigenwaarden, en vervorm je de matrix met orthogonale transformaties.</p>
+<h2>Twee soorten algoritmes</h2>
 <p>In §9.1 berekenen we één of enkele eigenwaarden van een heel grote matrix. Alle eigenwaarden berekenen is daar niet haalbaar. Deze algoritmes passen de matrix zelf nooit aan met transformaties. Ze gebruiken haar enkel in matrix-vectorproducten \(Ax\).</p>
 <p>De reden is de rekenkost. Voor een matrix van \(m\) rijen en kolommen kost een matrix-vectorproduct ongeveer \(2m^2\) bewerkingen, en een QR-factorisatie ongeveer \(4m^3\). Bevat de matrix veel nullen, dan wordt het matrix-vectorproduct nog goedkoper.</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(m\)</th><th>\(Ax\), ongeveer \(2m^2\)</th><th>QR, ongeveer \(4m^3\)</th></tr></thead><tbody>

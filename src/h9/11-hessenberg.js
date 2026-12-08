@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het impliciet verschoven QR-algoritme</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Om alle eigenwaarden te vinden, wil je de matrix gelijkvormig omvormen tot een driehoeksmatrix. Dat kan niet in eindig veel stappen. Je kan wel in eindig veel stappen een Hessenberg-matrix bereiken, met nullen onder de eerste subdiagonaal. Daarvoor gebruik je Householder-reflecties, links en rechts tegelijk. Het iteratieve deel van het algoritme werkt daarna enkel met die Hessenberg-matrix, en dat is veel goedkoper.</p>
+<h2>Het impliciet verschoven QR-algoritme</h2>
 <p>Het standaardalgoritme om alle eigenwaarden van een matrix te berekenen, is het <b>impliciet verschoven QR-algoritme</b>. Je kan het rechtstreeks toepassen op kleine en middelgrote matrices, met \(m\) van de orde \(10^3\). Bij grote matrices los je er het gereduceerde eigenwaardenprobleem mee op, bijvoorbeeld bij deelruimte-iteratie of bij Arnoldi, waar het de eigenwaarden van \(H_k\) zoekt.</p>
 <p>Het algoritme heeft twee grote stappen. In de eerste stap transformeer je de matrix met Householder-reflecties naar een gelijkvormige Hessenberg-matrix. Die structuur ligt het dichtst bij een bovendriehoeksmatrix, waarop je de eigenwaarden gewoon op de diagonaal afleest. In de tweede stap vorm je de Hessenberg-matrix iteratief om tot een (blok-)bovendriehoeksmatrix. Dat dit iteratief moet, volgt uit Stelling 9.0.1.</p>
 <h2>Nullen onder de subdiagonaal</h2>
@@ -125,7 +127,7 @@ $$\begin{aligned}Q_{3,4}^*Q_{2,4}^*AQ_{2,4}Q_{3,4}&=H,\\A=(Q_{2,4}Q_{3,4})H(Q_{2
     add(
       root,
       tex`<div class="prose"><p>Algoritme 8 kost ongeveer \(\tfrac{10}3m^3\) bewerkingen als je enkel \(H\) wil, en ongeveer \(\tfrac{16}3m^3\) als je ook \(Q\) expliciet wil.</p>
-<p>Je kan \(H\) ook vinden met \(m\) iteraties van Arnoldi. Voor \(k=m\) breekt de recursie (9.8) immers af, en krijg je \(AQ_m=Q_mH_m\), of \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler (Opmerking 9.3). De situatie is volledig analoog aan die bij de QR-factorisatie uit §2.3. Wil je een matrix volledig herleiden, dan ligt Algoritme 8 voor de hand. Wil of kan je maar een klein blok \(H_k\) en de eerste \(k\) kolommen van \(Q\) bepalen, met \(k\ll m\), dan ligt Arnoldi voor de hand.</p>
+<p><b>Opmerking 9.3.</b> Je kan \(H\) ook vinden met \(m\) iteraties van Arnoldi. Voor \(k=m\) breekt de recursie (9.8) immers af, en krijg je \(AQ_m=Q_mH_m\), of \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler (Opmerking 9.3). De situatie is volledig analoog aan die bij de QR-factorisatie uit §2.3. Wil je een matrix volledig herleiden, dan ligt Algoritme 8 voor de hand. Wil of kan je maar een klein blok \(H_k\) en de eerste \(k\) kolommen van \(Q\) bepalen, met \(k\ll m\), dan ligt Arnoldi voor de hand.</p>
 <h2>Een klein voorbeeld</h2>
 <p>Bij een \(3\times3\) matrix is er maar één reflectie nodig. In de eerste kolom moet enkel het element 4 weg.</p>
 $$A=\begin{bmatrix}1&2&3\\3&1&2\\4&2&1\end{bmatrix}$$
