@@ -98,6 +98,10 @@ const TERM_WORDS = {
 };
 
 const CHAPTERS = {};
+
+/* Oefenles 'Begrip toetsen' aan het einde van elk hoofdstuk (src/hN/98-begrip.js) */
+const BEGRIP_LEAD = 'Begrijp je de stof echt, of herken je ze enkel? Deze vragen laten je redeneren en kort rekenen met wat in het hoofdstuk staat.';
+const BEGRIP_INTRO = 'Bij een meerkeuzevraag kies je een antwoord en lees je daarna de uitleg. Bij een vraag met <b>leg uit</b> denk je eerst zelf na, liefst op papier. Open daarna het antwoord en vergelijk.';
 function registerChapter(ch) { CHAPTERS[ch.id] = ch; }
 const chapLabel = n => (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
 
@@ -435,8 +439,8 @@ const ui = {
   },
 
   /* Meerkeuzevraag met uitleg */
-  quiz(parent, { q, opts, correct, why }) {
-    const node = el(`<div class="quiz"><div class="q-tag">Snelle check</div><div class="q">${q}</div><div class="opts"></div><div class="why" hidden></div></div>`);
+  quiz(parent, { q, opts, correct, why, tag = 'Snelle check' }) {
+    const node = el(`<div class="quiz"><div class="q-tag">${tag}</div><div class="q">${q}</div><div class="opts"></div><div class="why" hidden></div></div>`);
     const box = $('.opts', node), w = $('.why', node);
     opts.forEach((o, i) => {
       const b = el(`<button class="opt" type="button">${o}</button>`);
@@ -450,6 +454,32 @@ const ui = {
     });
     parent.appendChild(node);
     return node;
+  },
+
+  /* Open vraag: eerst zelf nadenken, dan de uitleg openen */
+  ask(parent, { q, a, tag = 'Denkvraag' }) {
+    const node = el(`<div class="quiz ask"><div class="q-tag">${tag}</div><div class="q">${q}</div><button class="opt reveal" type="button" aria-expanded="false">Toon het antwoord</button><div class="why" hidden></div></div>`);
+    const b = $('.reveal', node), w = $('.why', node);
+    b.addEventListener('click', () => {
+      const open = w.hidden; w.hidden = !open; b.setAttribute('aria-expanded', open);
+      b.textContent = open ? 'Verberg het antwoord' : 'Toon het antwoord';
+      if (open && !w.innerHTML) { w.innerHTML = a; ui.typeset(w); }
+    });
+    parent.appendChild(node);
+    return node;
+  },
+
+  /* Oefenles aan het einde van een hoofdstuk. items: { h } wordt een kopje,
+     { q, opts, correct, why } een meerkeuzevraag, { q, a } een open vraag. */
+  practice(root, intro, items) {
+    root.appendChild(el(`<div class="prose"><p>${intro}</p></div>`));
+    let n = 0;
+    items.forEach(it => {
+      if (it.h) { root.appendChild(el(`<div class="prose"><h2>${it.h}</h2>${it.p ? `<p>${it.p}</p>` : ''}</div>`)); return; }
+      n++;
+      if (it.opts) ui.quiz(root, { ...it, tag: `Vraag ${n}` });
+      else ui.ask(root, { ...it, tag: `Vraag ${n} · leg uit` });
+    });
   },
 
   /* Ronde 9: een stelling, eigenschap of definitie die als lopende tekst geschreven is
