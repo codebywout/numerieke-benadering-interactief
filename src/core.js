@@ -103,7 +103,7 @@ const CHAPTERS = {};
 
 /* Oefenles 'Begrip toetsen' aan het einde van elk hoofdstuk (src/hN/98-begrip.js) */
 const BEGRIP_LEAD = 'Begrijp je de stof echt, of herken je ze enkel? Deze vragen laten je redeneren en kort rekenen met wat in het hoofdstuk staat.';
-const BEGRIP_INTRO = 'Bij een meerkeuzevraag kies je een antwoord en lees je daarna de uitleg. Bij een vraag met <b>leg uit</b> denk je eerst zelf na, liefst op papier. Open daarna het antwoord en vergelijk.';
+const BEGRIP_INTRO = '';
 function registerChapter(ch) { CHAPTERS[ch.id] = ch; }
 const chapLabel = n => n === 'E' ? 'Examenvragen' : (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
 
@@ -479,7 +479,7 @@ const ui = {
   /* Oefenles aan het einde van een hoofdstuk. items: { h } wordt een kopje,
      { q, opts, correct, why } een meerkeuzevraag, { q, a } een open vraag. */
   practice(root, intro, items) {
-    root.appendChild(el(`<div class="prose"><p>${intro}</p></div>`));
+    if (intro) root.appendChild(el(`<div class="prose"><p>${intro}</p></div>`));
     let n = 0;
     items.forEach(it => {
       if (it.h) { root.appendChild(el(`<div class="prose"><h2>${it.h}</h2>${it.p ? `<p>${it.p}</p>` : ''}</div>`)); return; }
@@ -611,7 +611,7 @@ const ui = {
   studyBottom(root, lesson) {
     if (!ui.showOefen || !lesson.oefen) return;
     const tags = { begrip: 'Begrip', reken: 'Rekenen', examen: 'Examenstijl' };
-    root.insertAdjacentHTML('beforeend', `<h2>Test jezelf</h2><p class="prose oef-intro">Probeer elke vraag eerst zelf op papier. Open daarna de uitgewerkte oplossing.</p>
+    root.insertAdjacentHTML('beforeend', `<h2>Test jezelf</h2>
       <ol class="oefen">${lesson.oefen.map((o, i) => `<li class="oef"><div class="oef-head"><span class="oef-nr">${i + 1}</span><span class="oef-tag ${o.t}">${tags[o.t] || o.t}</span></div><div class="oef-q">${o.q}</div><details class="oef-a"><summary><span class="chev" aria-hidden="true"></span>Toon oplossing</summary><div>${o.a}</div></details></li>`).join('')}</ol>`);
   },
 
@@ -975,8 +975,7 @@ const App = {
       <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">${totalDone || redo.length ? 'Begin vooraan' : 'Nog niet begonnen'}</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
       <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} gedaan` : ''}${redo.length ? ` · ${redo.length} opnieuw` : ''}</p></div>
       ${redoList}${feat}
-      <div class="home-foot"><p class="muted small">Je voortgang wordt bewaard in deze browser. Per stap zet je zelf <b>gedaan</b> of <b>opnieuw doen</b>, via de stappen hierboven of onderaan elke stap. De nummering van stellingen, voorbeelden en algoritmes volgt de cursustekst 2026–2027.</p>
-      ${anyProg ? '<button type="button" class="btn warn-btn" data-act="all-reset">Alle voortgang wissen</button>' : ''}</div>`;
+      <div class="home-foot">${anyProg ? '<button type="button" class="btn warn-btn" data-act="all-reset">Alle voortgang wissen</button>' : ''}</div>`;
     this.renderSidebar(null);
     $('#topnav').innerHTML = '';
     window.removeEventListener('scroll', this._spy);
@@ -1077,10 +1076,9 @@ const App = {
     };
     const ansLine = () => {
       const qs = $$('.quiz[data-qi]', body), a = this.ans[id] || {}, n = Object.keys(a).length, ok = Object.values(a).filter(x => x[1]).length, box = $('.st-ans', p);
-      box.hidden = !qs.length;
-      if (!qs.length) return;
-      box.innerHTML = n ? `<span>${n} van ${qs.length} vragen beantwoord, ${ok} juist.</span><button type="button" class="lnk warn" data-act="ans-reset">Wis mijn antwoorden</button>`
-        : `<span>${qs.length} ${qs.length === 1 ? 'vraag' : 'vragen'} in deze stap, nog niet beantwoord.</span>`;
+      box.hidden = !qs.length || !n;
+      if (box.hidden) { box.innerHTML = ""; return; }
+      box.innerHTML = `<span>${n} van ${qs.length} vragen beantwoord, ${ok} juist.</span><button type="button" class="lnk warn" data-act="ans-reset">Wis mijn antwoorden</button>`;
     };
     this.refreshStatus = () => { if (p.isConnected) { paint(); } };
     this.refreshAnswers = () => { if (p.isConnected) ansLine(); };

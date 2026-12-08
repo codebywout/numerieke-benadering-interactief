@@ -4,8 +4,7 @@
 examLes({
   id: 'hE-h2',
   title: 'Hoofdstuk 2 · Benadering van vectoren',
-  lead: 'Vier examenvragen over projectoren en de QR-factorisatie. Probeer elke deelvraag eerst zelf op papier. Open daarna de uitgewerkte oplossing.',
-  intro: tex`<p>Deze stappen verzamelen vragen die tot 2025 op het examen kwamen, per hoofdstuk gegroepeerd. De opgaven komen uit de verzameling van Maxim Bijnens. De oplossingen zijn nieuw uitgewerkt volgens de cursus, en de getallen in de voorbeelden zijn nagerekend. Een goed antwoord geeft telkens de definitie, de afleiding en een korte verklaring in eigen woorden. Deze stappen staan los van de oefeningen bij de hoofdstukken zelf.</p>`,
+  lead: 'Vier examenvragen over projectoren en de QR-factorisatie.',
   vragen: [
     {
       titel: 'Vraag 2.1 · Projectoren',
