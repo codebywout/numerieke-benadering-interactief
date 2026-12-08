@@ -40,11 +40,7 @@ $$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
     );
     add(
       root,
-      B(
-        "letop",
-        "",
-        tex`<p>Het addendum vermeldt \(288\) gewichten voor deze laag. Dat is \(3\cdot3\cdot32\), en daarin zijn de 3 kleurkanalen vergeten. Een filter van \(3\times3\times3\) heeft 27 gewichten, dus 32 filters hebben er \(864\).</p>`,
-      ),
+      tex`<div class="prose"><p>Het addendum vermeldt \(288\) gewichten voor deze laag. Dat is \(3\cdot3\cdot32\), en daarin zijn de 3 kleurkanalen vergeten. Een filter van \(3\times3\times3\) heeft 27 gewichten, dus 32 filters hebben er \(864\).</p></div>`,
     );
     add(
       root,
@@ -55,11 +51,7 @@ $$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|
     );
     add(
       root,
-      B(
-        "letop",
-        "",
-        tex`<p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de som van de kwadraten van alle elementen van \(W^{[l]}\). Dat is de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), en niet het kwadraat van de matrix-2-norm. Verder laat (10.16) de factor \(\tfrac12\) uit (10.14) weg. Dat verandert enkel de schaal van \(\lambda\).</p>`,
-      ),
+      tex`<div class="prose"><p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de som van de kwadraten van alle elementen van \(W^{[l]}\). Dat is de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), en niet het kwadraat van de matrix-2-norm. Verder laat (10.16) de factor \(\tfrac12\) uit (10.14) weg. Dat verandert enkel de schaal van \(\lambda\).</p></div>`,
     );
     add(
       root,

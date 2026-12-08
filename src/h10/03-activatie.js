@@ -36,11 +36,7 @@ lessons.push({
     );
     add(
       root,
-      B(
-        "letop",
-        "",
-        tex`<p>De cursus schrijft de binaire stap (10.7) met \(0\) voor \(x\le0\) en \(1\) voor \(x\ge0\). In \(x=0\) spreken die twee voorwaarden elkaar tegen. Daar moet je één waarde kiezen, bijvoorbeeld \(1\). Om te trainen is de binaire stap trouwens onbruikbaar. Haar afgeleide is overal nul, dus een gradiëntmethode krijgt geen informatie.</p>`,
-      ),
+      tex`<div class="prose"><p>De cursus schrijft de binaire stap (10.7) met \(0\) voor \(x\le0\) en \(1\) voor \(x\ge0\). In \(x=0\) spreken die twee voorwaarden elkaar tegen. Daar moet je één waarde kiezen, bijvoorbeeld \(1\). Om te trainen is de binaire stap trouwens onbruikbaar. Haar afgeleide is overal nul, dus een gradiëntmethode krijgt geen informatie.</p></div>`,
     );
     add(
       root,
