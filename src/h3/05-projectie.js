@@ -100,9 +100,17 @@ $$r_{33}=\sqrt{\int_{-1}^1\Bigl(t^2-\frac13\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{3\
 <p><b>Vierde stap.</b> Hier zijn \(r_{14}=0\) en \(r_{34}=0\), want de functies zijn oneven.</p>
 $$\begin{aligned}r_{24}&=(P_1,x^3)=\int_{-1}^1\sqrt{\tfrac32}\,t^4\,\mathrm dt=\frac{\sqrt6}5,\\v_4&=x^3-\frac{\sqrt6}5\sqrt{\tfrac32}\,x=x^3-\frac35x.\end{aligned}$$
 $$r_{44}=\sqrt{\int_{-1}^1\Bigl(t^3-\frac35t\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{5\sqrt7},\qquad P_3(x)=\sqrt{\tfrac72}\Bigl(\tfrac52x^3-\tfrac32x\Bigr).$$
-<p>Figuur 3.9 van de cursus toont links de schuine basis \(\{1,x,x^2,x^3\}\) en rechts de orthonormale basis. De coëfficiënten \(r_{ij}\) vormen de matrix</p>
+<p>De coëfficiënten \(r_{ij}\) vormen de matrix</p>
 $$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqrt6}5\\0&0&\frac{2\sqrt2}{3\sqrt5}&0\\0&0&0&\frac{2\sqrt2}{5\sqrt7}\end{bmatrix}. \tag{3.54}$$
-<p>Op een factor na zijn dit de klassieke Legendre-veeltermen \(1\), \(x\), \(\tfrac12(3x^2-1)\) en \(\tfrac12(5x^3-3x)\). De nullen in \(\widehat R\) komen van de symmetrie. Even en oneven machten staan op \([-1,1]\) loodrecht op elkaar.</p>
+<p>Op een factor na zijn dit de klassieke Legendre-veeltermen \(1\), \(x\), \(\tfrac12(3x^2-1)\) en \(\tfrac12(5x^3-3x)\). De nullen in \(\widehat R\) komen van de symmetrie. Even en oneven machten staan op \([-1,1]\) loodrecht op elkaar.</p></div>`);
+    {
+      const xs = linspace(-1, 1, 201), L = (n, x) => { let a = 1, b = x; if (n === 0) return 1; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * x * b - (k - 1) * a) / k]; return b; };
+      const COL = ['var(--accent)', 'var(--warm)', 'var(--ok)', 'var(--hot)'], NM = ['1', 'x', 'x²', 'x³'];
+      const left = [0, 1, 2, 3].map(k => ({ pts: xs.map(x => [x, Math.pow(x, k)]), color: COL[k], width: 2.2, label: NM[k] }));
+      const right = [0, 1, 2, 3].map(k => ({ pts: xs.map(x => [x, Math.sqrt((2 * k + 1) / 2) * L(k, x)]), color: COL[k], width: 2.2, label: `P${'₀₁₂₃'[k]}` }));
+      add(root, tex`<figure class="fig-plot"><div class="split"><div><p style="margin:2px 0 0;text-align:center;font-weight:600">schuine basis 1, x, x², x³</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'monomen op [-1, 1]', series: left })}</div><div><p style="margin:2px 0 0;text-align:center;font-weight:600">orthonormale basis P₀, …, P₃</p>${ui.plot({ x: [-1, 1], y: [-2, 2], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'orthonormale Legendre-veeltermen', series: right })}</div></div><figcaption>Links de schuine basis \(\{1,x,x^2,x^3\}\), rechts de orthonormale basis uit de Gram-Schmidt-stappen hierboven, zoals Figuur 3.9 van de cursus. Links lijken \(x\) en \(x^3\) (en \(1\) en \(x^2\)) sterk op elkaar. Rechts heeft elke functie een eigen vorm, met één nulpunt meer dan de vorige.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose">
 <p>Ook het gewijzigde Gram-Schmidt-algoritme (Algoritme 2) en herorthogonalisatie blijven bruikbaar. De aanpassingen zijn dezelfde als bij Algoritme 1.</p>
 <p><b>Opmerking 3.1.</b> De orthogonalisatie met unitaire transformaties uit §2.3.4 (Givens en Householder) kan je niet veralgemenen naar abstracte unitaire ruimten. De reden staat in Opmerking 2.2. Gram-Schmidt vormt \(A\) om tot \(\widehat Q\) met orthonormale kolommen door lineaire combinaties van kolommen te nemen. Dat veralgemeent vanzelf naar lineaire combinaties van basisvectoren, in het voorbeeld van functies. De methodes uit §2.3.4 vormen \(A\) om tot \(R\) door lineaire combinaties van rijen te nemen. In de abstracte setting zijn de kolommen van \(A\) bijvoorbeeld functies, terwijl \(\widehat R\) een gewone matrix van getallen \(r_{ij}\) blijft, zoals in (3.54). Dat is al een probleem van compatibiliteit.</p>
 

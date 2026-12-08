@@ -311,7 +311,7 @@ const ui = {
     return `<div class="mat-wrap">${lab}<div class="mat" style="grid-template-columns:repeat(${n},auto)">${cells}</div>${opts.after ? `<span class="mat-label">${opts.after}</span>` : ''}</div>`;
   },
 
-  /* SVG-lijngrafiek. series: [{pts:[[x,y]], color:'var(--accent)', dash, marker, width, label}]
+  /* SVG-lijngrafiek. series: [{pts:[[x,y]], color:'var(--accent)', dash, marker, open (open bolletje), width, label}]
      Ronde 12: de grafiek wordt getekend op de breedte die ze echt krijgt. Zo is de tekst erin overal
      12 px: op een gsm niet piepklein en op een breed scherm niet opgeblazen. o.width en o.height zijn
      de maten op een breed scherm. Is o.equal gezet, dan blijven x en y op dezelfde schaal. */
@@ -399,7 +399,7 @@ const ui = {
         s += `<path d="${dpath}" style="fill:none;stroke:${col};stroke-width:${se.width || 2};${se.dash ? 'stroke-dasharray:' + se.dash : ''}"/>`;
       }
       if (se.marker) pts.forEach(p => {
-        s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${se.r || 3.5}" style="fill:${se.fill || col};stroke:var(--surface);stroke-width:1.2"/>`;
+        s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${se.r || 3.5}" style="${se.open ? `fill:var(--surface);stroke:${col};stroke-width:2` : `fill:${se.fill || col};stroke:var(--surface);stroke-width:1.2`}"/>`;
       });
     });
     return s + '</g></svg>';

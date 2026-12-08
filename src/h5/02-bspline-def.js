@@ -51,6 +51,48 @@ $$N_{i,k+1}(x)=(t_{i+k+1}-t_i)\,M_{i,k+1}(x). \tag{5.20}$$`));
 <p>Pas (5.17) toe.</p>
 $$\begin{aligned}M_{i,k+1}(x)&=f[t_i,t_{i+1},\dots,t_{i+k+1}]\\&=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.\end{aligned}$$
 <p>De functie \(M_{i,k+1}(x)\) is dus een lineaire combinatie van afgeknotte machtsfuncties van graad \(k\), van de vorm (5.9). Het is dus een splinefunctie. Voor \(N_{i,k+1}(x)\) geldt hetzelfde.</p>`));
+    add(root, tex`<div class="prose"><h2>Demo, een B-spline uit afgeknotte machten</h2>
+<p><b>De vraag.</b> Neem de knooppunten \(0,1,\dots,k+1\). Volgens het bewijs is \(N_{0,k+1}(x)=(k+1)\sum_s\lambda_s(t_s-x)_+^k\), een som van \(k+2\) afgeknotte machten. Elke term is groot links van zijn knooppunt. Hoe kan de som dan een klein bultje zijn? Tel de termen een voor een op en zoek wanneer de som links van 0 verdwijnt.</p>
+<p><b>Wat je ziet.</b> De termen \((k+1)\lambda_s(t_s-x)_+^k\) als gestippelde krommen, hun som tot nu toe in het blauw en het doel \(N_{0,k+1}\) als brede lichtgroene band. De termen worden van rechts naar links opgeteld. Een term die nog niet meetelt, is grijs.</p>
+<p><b>Probeer dit.</b> Schuif het aantal termen. Kijk telkens naar het stuk links van het laatst toegevoegde knooppunt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      let k = 2, j = 1;
+      const frac = v => {
+        for (let d = 1; d <= 48; d++) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) return d === 1 ? String(n) : `${n}/${d}`; }
+        return nl(v, 3);
+      };
+      const COL = ['var(--warm)', 'var(--hot)', 'var(--ok)', 'color-mix(in srgb, var(--warm) 55%, var(--hot))', 'color-mix(in srgb, var(--ok) 55%, var(--accent))'];
+      const draw = () => {
+        const T = Array.from({ length: k + 2 }, (_, i) => i);
+        const lam = T.map((ts, s) => (k + 1) / T.reduce((p, tr, r) => (r === s ? p : p * (ts - tr)), 1));
+        const X0 = -1, X1 = k + 2, xs = linspace(X0, X1, 361).concat(T).sort((a, b) => a - b);
+        const term = (s, x) => lam[s] * tpow(T[s], x, k);
+        const first = k + 2 - j, all = j === k + 2;
+        const sum = x => { let v = 0; for (let s = first; s <= k + 1; s++) v += term(s, x); return v; };
+        const series = [];
+        T.forEach(ts => series.push({ pts: [[ts, -99], [ts, 99]], color: 'var(--line)', width: 1 }));
+        for (let s = 0; s <= k + 1; s++) {
+          const on = s >= first;
+          series.push({ pts: xs.map(x => [x, term(s, x)]), color: on ? COL[s % COL.length] : 'var(--line)', width: on ? 1.6 : 1.2, dash: '5 4' });
+        }
+        series.push({ pts: xs.map(x => [x, x < 0 || x >= k + 1 ? 0 : Nrec(T, 0, k + 1, x)]), color: 'color-mix(in srgb, var(--ok) 30%, transparent)', width: 9, label: `doel N₀,${SUB(k + 1)}(x)` });
+        series.push({ pts: xs.map(x => [x, sum(x)]), color: all ? 'var(--ok)' : 'var(--accent)', width: 3, label: all ? `som = N₀,${SUB(k + 1)}(x)` : `som van ${j} ${j === 1 ? 'term' : 'termen'}` });
+        const names = T.map((ts, s) => `${s === 0 ? (lam[s] < 0 ? '−' : '') : lam[s] < 0 ? '− ' : '+ '}${Math.abs(Math.abs(lam[s]) - 1) < 1e-12 ? '' : frac(Math.abs(lam[s])) + ' · '}(${ts} − x)₊${k === 1 ? '' : sup(k)}`);
+        out.innerHTML = `<p style="margin:2px 0 6px;font-size:14px;text-align:center">${names.map((nm, s) => `<span style="white-space:nowrap;${s >= first ? `color:${COL[s % COL.length]};font-weight:600` : 'color:var(--muted);opacity:.7'}">${nm}</span>`).join(' &nbsp;')}</p>`
+          + ui.plot({ x: [X0, X1], y: [-1.6, 1.6], xlabel: 'x', height: 240, aria: 'B-spline als som van afgeknotte machten', series })
+          + DEMO.note(all
+            ? `Alle ${k + 2} termen samen. Links van 0 heffen ze elkaar exact op, en rechts van ${k + 1} is elke term nul. Over blijft het bultje N₀,${SUB(k + 1)} op [0, ${k + 1}].`
+            : `Met ${j} ${j === 1 ? 'term' : 'termen'} valt de som rechts van x = ${first - 1} al samen met het doel. Links ervan klopt ze nog niet (in x = −0.5 is ze ${nl(sum(-0.5), 2)} in plaats van 0).`, all);
+      };
+      ui.slider(c, { label: 'graad k', min: 1, max: 3, step: 1, value: k, fmt: v => String(v) }, v => {
+        k = v; const inp = sj.querySelector('input'); inp.max = k + 2; if (+inp.value > k + 2) inp.value = k + 2; if (inp._fx) inp._fx(); sj.init();
+      });
+      const sj = ui.slider(c, { label: 'termen opgeteld', min: 1, max: 4, step: 1, value: j, fmt: v => String(v) }, v => { j = v; draw(); });
+      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sj, k + 2));
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Pas met alle \(k+2\) termen verdwijnt de som links van \(t_0=0\). Daar zijn alle termen gewone veeltermen \((t_s-x)^k\), en de gewichten \(\lambda_s\) van een gedeelde differentie van orde \(k+1\) doden elke veelterm van graad \(k\). Rechts van \(t_{k+1}\) is elke term nul. De afgeknotte machten zelf zijn overal groot, maar deze ene combinatie leeft enkel op \([t_0,t_{k+1}]\). Bij \(k=1\) is \(N_{0,2}(x)=(0-x)_+-2(1-x)_+ +(2-x)_+\). Dat zijn drie knikken die samen het hoedje vormen.</p></div>`);
     add(root, tex`<div class="prose"><h3>Genoeg B-splines voor een basis</h3>
 <p>De afgeknotte machten \((t_s-x)_+^k\) zijn maar een deel van de splinebasis. Zijn er dan genoeg B-splines voor een basis, bij gegeven \(k\) en \(n\)? De dimensie van de splineruimte is \(n+k\). Met de knooppunten \(t_0,t_1,\dots,t_n\) kan je al \(n-k\) B-splines maken, namelijk \(M_{i,k+1}(x)\) met \(i=0,\dots,n-k-1\). De laatste gebruikt de abscis \(t_{(n-k-1)+k+1}=t_n\). Er ontbreken dus nog \((n+k)-(n-k)=2k\) onafhankelijke basisfuncties.</p>
 <p>In plaats van machten van \(x\) of andere functies toe te voegen, neem je \(2k\) extra knooppunten, \(k\) links van \(t_0\) en \(k\) rechts van \(t_n\). Zo krijg je \(n+2k+1\) knooppunten.</p>

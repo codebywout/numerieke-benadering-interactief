@@ -13,7 +13,17 @@ lessons.push({
 $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
 <p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p>
 <h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
-<p>Figuur 3.4 van de cursus toont de eenheidscirkels in het vlak voor de 1-norm, de 2-norm, de 4-norm en de \(\infty\)-norm. Figuur 3.5 toont eenheidsbollen in de ruimte, onder meer \(\{\mathbf x:\|\mathbf x\|_2\le1\}\) en \(\{\mathbf x:\|\mathbf x\|_\infty\le1\}\). De demo hieronder tekent ze ook.</p>
+<p>De figuur toont de eenheidscirkels in het vlak voor de 1-norm, de 2-norm, de 4-norm en de \(\infty\)-norm, zoals Figuur 3.4 van de cursus. Elke kromme bevat de punten \((x,y)\) met \(\|(x,y)\|_p=1\).</p></div>`);
+    {
+      const ang = linspace(0, 2 * Math.PI, 361), ring = p => ang.map(a => {
+        const c = Math.cos(a), s = Math.sin(a), r = p === Infinity ? Math.max(Math.abs(c), Math.abs(s)) : Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(s), p), 1 / p);
+        return [c / r, s / r];
+      });
+      add(root, tex`<figure class="fig-plot"><div style="max-width:420px;margin:0 auto">${ui.plot({ x: [-1.25, 1.25], y: [-1.25, 1.25], width: 420, height: 420, equal: true, xticks: [-1, -0.5, 0, 0.5, 1], yticks: [-1, -0.5, 0, 0.5, 1], aria: 'eenheidscirkels voor de 1-, 2-, 4- en oneindig-norm',
+        series: [{ pts: ring(1), color: 'var(--hot)', width: 2.2, label: 'p = 1' }, { pts: ring(2), color: 'var(--accent)', width: 2.2, label: 'p = 2' },
+          { pts: ring(4), color: 'var(--ok)', width: 2.2, label: 'p = 4' }, { pts: ring(Infinity), color: 'var(--warm)', width: 2.2, label: 'p = ∞' }] })}</div><figcaption>Eenheidscirkels \(\{(x,y):\|(x,y)\|_p=1\}\). Hoe groter \(p\), hoe meer de cirkel naar het vierkant van de \(\infty\)-norm opschuift. De ruit (\(p=1\)) en het vierkant (\(p=\infty\)) hebben rechte zijden, de andere krommen niet.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose"><p>Figuur 3.5 van de cursus toont eenheidsbollen in de ruimte, onder meer \(\{\mathbf x:\|\mathbf x\|_2\le1\}\) en \(\{\mathbf x:\|\mathbf x\|_\infty\le1\}\), een gewone bol en een kubus. De demo hieronder tekent de cirkels ook, voor elke \(p\).</p>
 <p>Benader een punt \(\mathbf f\) van het vlak door een punt \(\mathbf y\) van een rechte \(Y\) door de oorsprong. Zoek daarvoor de "cirkel" met middelpunt \(\mathbf f\) en een straal \(r\) die de rechte \(Y\) net raakt. Het raakpunt is het punt \(\mathbf y\) met de kleinste natuurlijke afstand tot \(\mathbf f\). Uit Figuur 3.6 van de cursus volgt dat de beste benadering volgens de 2-norm altijd bestaat en uniek is. Volgens de 1- en de \(\infty\)-norm bestaat ze ook altijd, maar ze is niet altijd uniek. Voor een welbepaalde rechte zijn er in de 1-norm oneindig veel beste benaderingen.</p>
 <p>Reken dat na met \(\mathbf f=(1,1)\) en \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is</p>
 $$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$

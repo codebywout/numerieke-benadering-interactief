@@ -90,3 +90,17 @@ function divdiff(xs, f, df = []) {
   }
   return tab;
 }
+/* afgeknotte macht (x − t)₊ᵏ zoals in (5.6): 0 voor x ≤ t, (x − t)ᵏ voor x > t (ook bij k = 0) */
+const tpow = (x, t, k) => (x > t ? Math.pow(x - t, k) : 0);
+/* reeksen voor ui.plot met de grafiek van c·(x − t)₊ᵏ op [x0, x1]. Bij k = 0 is dat een sprong:
+   twee stukken, een vol bolletje in (t, 0) en een open bolletje in (t, c). */
+function tpSeries(t, k, x0, x1, o = {}) {
+  const col = o.color || 'var(--accent)', c = o.c ?? 1, w = o.width || 2.2;
+  if (k > 0) {
+    const xs = linspace(x0, x1, 241); if (t > x0 && t < x1) xs.push(t);
+    return [{ pts: xs.sort((a, b) => a - b).map(x => [x, c * tpow(x, t, k)]), color: col, width: w, dash: o.dash, label: o.label }];
+  }
+  return [{ pts: [[x0, 0], [t, 0]], color: col, width: w, label: o.label }, { pts: [[t, c], [x1, c]], color: col, width: w },
+    { pts: [[t, 0]], color: col, marker: true, noLine: true, r: 4 }, { pts: [[t, c]], color: col, marker: true, open: true, noLine: true, r: 4 }];
+}
+const FACT = n => (n <= 1 ? 1 : n * FACT(n - 1));

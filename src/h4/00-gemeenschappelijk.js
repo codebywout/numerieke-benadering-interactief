@@ -70,3 +70,27 @@ function legendreZeros(n) {
 }
 const chebZeros = n => Array.from({ length: n }, (_, j) => Math.cos((2 * j + 1) * Math.PI / (2 * n))).sort((u, v) => u - v);
 const maxErr = (f, g, a = -1, b = 1, N = 2001) => { let m = 0; for (let i = 0; i < N; i++) { const x = a + (b - a) * i / (N - 1); m = Math.max(m, Math.abs(f(x) - g(x))); } return m; };
+/* Legendre P_n en Chebyshev T_n via hun recursies (4.32) en (4.39) */
+function legP(n, x) { let a = 1, b = x; if (n === 0) return 1; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * x * b - (k - 1) * a) / k]; return b; }
+function chebT(n, x) { let a = 1, b = x; if (n === 0) return 1; for (let k = 2; k <= n; k++) [a, b] = [b, 2 * x * b - a]; return b; }
+/* figuur met een schuifregelaar voor de graad: alle veeltermen van graad 1 tot 8 vaag, de gekozen vet */
+function polyFamilyFig(root, o) {
+  const { c, out } = DEMO.fig(root);
+  const xs = linspace(-1, 1, 401);
+  let n = o.start || 4;
+  const draw = () => {
+    const series = [];
+    for (let k = 1; k <= 8; k++) if (k !== n) series.push({ pts: xs.map(x => [x, o.f(k, x)]), color: 'color-mix(in srgb, var(--line) 70%, transparent)', width: 1 });
+    if (o.cmp) series.push({ pts: xs.map(x => [x, o.cmp.f(n, x)]), color: 'var(--muted)', width: 1.6, dash: '5 4', label: o.cmp.name(n) });
+    series.push({ pts: xs.map(x => [x, o.f(n, x)]), color: 'var(--accent)', width: 2.8, label: o.name(n) });
+    const ext = o.extrema ? o.extrema(n) : [];
+    if (ext.length) series.push({ pts: ext.map(x => [x, o.f(n, x)]), color: 'var(--ok)', marker: true, noLine: true, r: 4.5, label: 'extrema ±1' });
+    series.push({ pts: o.zeros(n).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten' });
+    out.innerHTML = ui.plot({ x: [-1, 1], y: [-1.08, 1.08], xlabel: 'x', height: 250, xticks: [-1, -0.5, 0, 0.5, 1], aria: o.aria, series })
+      + `<p class="demo-note" style="margin:8px 0 6px;font-weight:600">${o.note(n)}</p>`;
+  };
+  ui.slider(c, { label: 'graad n', min: 1, max: 8, step: 1, value: n, fmt: v => String(v) }, v => { n = v; draw(); });
+  draw();
+  if (o.caption) c.parentElement.insertAdjacentHTML('beforeend', `<figcaption>${o.caption}</figcaption>`);
+}
+const SUB = n => String(n).replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[c]);
