@@ -222,6 +222,7 @@ $$A_0=U_0\Sigma_0V_0^*. \tag{12.3}$$
 
 <h2>Waarom niet via \(A^*A\)?</h2>
 <p>Formule (12.1) suggereert een eenvoudige weg. Bereken de eigenwaarden van \(A_0^*A_0\) en neem vierkantswortels. Dat is niet stabiel. Een stabiel eigenwaardenalgoritme maakt op elke eigenwaarde een fout van de orde \(\epsilon\|A_0^*A_0\|_2=\epsilon\|A_0\|_2^2\). Voor een kleine \(\sigma_i^2\) is dat te veel.</p>
+<p>De cursus zegt dit in een voetnoot. Men kan aantonen dat een stabiel algoritme op een individuele eigenwaarde van een Hermitiaanse matrix een fout maakt van dezelfde grootteorde als de norm van de matrix (zie [TB97]). Ongunstig is dan dat \(\|A_0^*A_0\|_2=\|A_0\|_2^2\).</p>
 <p>Een voorbeeld in dubbele precisie, met \(\epsilon\approx10^{-16}\). Stel \(\sigma_1=1\) en \(\sigma_2=10^{-9}\). De eigenwaarden van \(A^TA\) zijn dan 1 en \(10^{-18}\). De fout van de orde \(10^{-16}\) is honderd keer groter dan \(10^{-18}\). De kleine eigenwaarde, en dus \(\sigma_2\), is volledig verloren.</p>
 <p>Beter is de Hermitiaanse matrix</p>
 $$H=\begin{bmatrix}0&A_0^*\\A_0&0\end{bmatrix}.$$
