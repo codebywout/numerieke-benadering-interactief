@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Een veelterm van een matrix</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Een veelterm van een matrix, zoals \(A^2-4A+3I\), heeft dezelfde eigenvectoren als \(A\). De eigenwaarden ondergaan gewoon dezelfde veelterm. Pas je \(p(A)\) toe op een vector, dan wordt elke eigenvector in die vector met \(p(\lambda_i)\) vermenigvuldigd. Met een goede keuze van \(p\) versterk je dus sommige eigenvectoren en doe je andere verdwijnen. Alle algoritmes van dit hoofdstuk steunen op dat idee.</p>
+<h2>Een veelterm van een matrix</h2>
 <p>Bij de analyse van de algoritmes gebruiken we vaak functies van matrices, en meer bepaald veeltermen. Voor een veelterm \(p(z)=\sum_{i=0}^n c_iz^i\) en een matrix \(A\in\mathbb C^{m\times m}\) definiëren we</p>
 $$p(A)=c_0I_m+c_1A+c_2A^2+\cdots+c_nA^n.$$
 <p>De constante term wordt dus \(c_0I_m\), want een getal kan je niet bij een matrix optellen. Bij \(p(z)=z^2-4z+3\) hoort zo de matrix \(A^2-4A+3I\).</p>

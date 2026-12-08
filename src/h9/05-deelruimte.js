@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>De iteratie</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>In plaats van één vector vermenigvuldig je nu \(n\) vectoren tegelijk met \(A\). Zonder ingrijpen draaien ze allemaal naar dezelfde dominante eigenvector. Maak ze daarom na elke stap opnieuw orthonormaal, met een QR-factorisatie. De eerste vector vindt dan de grootste eigenvector, de tweede de volgende, en zo verder. Zo vind je de \(n\) grootste eigenwaarden samen.</p>
+<h2>De iteratie</h2>
 <p>We itereren nu op een volledige deelruimte, opgespannen door \(n\) orthonormale vectoren \(q_1^{(0)},\dots,q_n^{(0)}\), met typisch \(n\ll m\). Van de ruimte opgespannen door \(Aq_1^{(0)},\dots,Aq_n^{(0)}\) bepalen we een orthonormale basis \(q_1^{(1)},\dots,q_n^{(1)}\), en daarmee itereren we opnieuw.</p>
 <p>Uit §2.3 weet je dat orthogonaliseren hetzelfde is als een onvolledige QR-factorisatie. Noem \(Q_k=[q_1^{(k)}\ \cdots\ q_n^{(k)}]\). Vanaf een beginmatrix \(Q_0\) wordt de iteratie dan</p>
 $$P_k=A\,Q_{k-1},\qquad Q_kR_k=P_k,\qquad k=1,2,3,\dots \tag{9.5}$$
@@ -44,7 +46,7 @@ $$Q^*AQ\,y=\lambda y$$
 <p>We nemen de matrix hieronder. Haar eigenwaarden zijn \(5\), \(1\) en \(0.1\), met eigenvectoren</p>
 $$A=\begin{bmatrix}-22.2&-19.2&-11.6\\-19.6&-14.6&-9.8\\83.8&67.8&42.9\end{bmatrix},$$
 $$x_1=\begin{bmatrix}0.2357\\0.2357\\-0.9428\end{bmatrix},\quad x_2=\begin{bmatrix}0.4472\\0.0000\\-0.8944\end{bmatrix},\quad x_3=\begin{bmatrix}0.3369\\0.1684\\-0.9264\end{bmatrix}.$$
-<p>We starten met \(Q_0=[e_1\ \ e_2]\). Dan is \(P_1=AQ_0\) gewoon de eerste twee kolommen van \(A\). De eerste kolom van \(P_1\) heeft lengte \(r_{11}=88.879\), en delen geeft \(q_1^{(1)}=[-0.2498\ \ {-0.2205}\ \ 0.9429]^T\). Die vector ligt al dicht bij \(-x_1\). De projectie van de tweede kolom op \(q_1^{(1)}\) heeft lengte \(r_{12}=71.941\). Na die projectie weg te halen, blijft een vector met lengte \(r_{22}=1.765\) over. Die lengte is veel kleiner: de twee kolommen van \(P_1\) wezen dus bijna in dezelfde richting. Het teken van de tweede orthonormale vector is vrij; hier kiezen we de versie met een positieve eerste component. Zo verder vind je</p>
+<p>We starten met \(Q_0=[e_1\ \ e_2]\). Dan is \(P_1=AQ_0\) gewoon de eerste twee kolommen van \(A\). De eerste kolom van \(P_1\) heeft lengte \(r_{11}=88.879\), en delen geeft \(q_1^{(1)}=[-0.2498\ \ {-0.2205}\ \ 0.9429]^T\). Die vector ligt al dicht bij \(-x_1\). De projectie van de tweede kolom op \(q_1^{(1)}\) heeft lengte \(r_{12}=71.941\). Na die projectie weg te halen, blijft een vector met lengte \(r_{22}=1.765\) over. Die lengte is veel kleiner. De twee kolommen van \(P_1\) wezen dus bijna in dezelfde richting. Het teken van de tweede orthonormale vector is vrij; hier kiezen we de versie met een positieve eerste component. Zo verder vind je</p>
 $$Q_1=\begin{bmatrix}-0.2498&0.6973\\-0.2205&-0.7166\\0.9429&0.0171\end{bmatrix},\qquad Q_2=\begin{bmatrix}-0.2391&0.7054\\-0.2323&-0.7088\\0.9428&0.0043\end{bmatrix},$$
 $$Q_3=\begin{bmatrix}-0.2364&0.7068\\-0.2350&-0.7074\\0.9428&0.0009\end{bmatrix},\qquad Q_4=\begin{bmatrix}-0.2358&0.7071\\-0.2356&-0.7072\\0.9428&0.0002\end{bmatrix}.$$
 <p>De eerste kolom van \(Q_4\) is \(-x_1\). De tweede kolom is niet \(\pm x_2\), want ze moet loodrecht op de eerste staan en \(x_2\) staat niet loodrecht op \(x_1\). Ze ligt wel in de ruimte \(\langle x_1,x_2\rangle\).</p>

@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Inverse iteratie</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>De methode van de machten vindt enkel de grootste eigenwaarde. Wil je een andere, pas haar dan toe op een andere matrix met dezelfde eigenvectoren. Met \(A^{-1}\) wordt de kleinste eigenwaarde de grootste. Met \((\sigma I-A)^{-1}\) wordt de eigenwaarde vlak bij \(\sigma\) de grootste. Hoe dichter \(\sigma\) bij die eigenwaarde ligt, hoe sneller de methode. Pas je \(\sigma\) in elke stap aan met de beste schatting, dan gaat het uitzonderlijk snel.</p>
+<h2>Inverse iteratie</h2>
 <p>Vervang je \(A\) door \(A^{-1}\) in de iteratie (9.4), dan worden de eigenwaarden \(1/\lambda_i\). De eigenwaarde met de kleinste modulus wordt zo de dominante. Je berekent dus de eigenvector bij de eigenwaarde met de kleinste modulus. Dat heet <b>inverse iteratie</b>. De inverse bereken je daarbij niet. In elke stap los je het stelsel \(Ap^{(k)}=x^{(k-1)}\) op.</p>
 <h2>Inverse iteratie met verschuiving</h2>
 <p>Vervang je \(A\) door \((\sigma I-A)^{-1}\), met \(\sigma\in\mathbb C\), dan worden de eigenwaarden \(1/(\sigma-\lambda_i)\). De grootste in modulus hoort nu bij de eigenwaarde die het dichtst bij \(\sigma\) ligt. Je berekent dus de eigenvector bij de eigenwaarde dichtst bij \(\sigma\). Dat heet <b>inverse iteratie met verschuiving</b>.</p>

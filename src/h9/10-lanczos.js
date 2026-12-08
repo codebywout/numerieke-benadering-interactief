@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>\(H_k\) wordt tridiagonaal</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Is \(A\) Hermitiaans, dan is ook \(H_k\) Hermitiaans. Een Hermitiaanse Hessenberg-matrix is tridiagonaal. In elke stap van Arnoldi moet je de nieuwe vector dan maar tegen de twee vorige vectoren orthogonaliseren, niet tegen alle. Dat is het algoritme van Lanczos. Elke stap kost zo even veel, hoe groot de ruimte ook wordt.</p>
+<h2>\(H_k\) wordt tridiagonaal</h2>
 <p>Is de matrix \(A\) Hermitiaans, dus \(A=A^*\), dan zijn de matrices \(H_k\) uit Arnoldi ook Hermitiaans en tridiagonaal. Voor \(k=m\) herleidt de recursiebetrekking (9.8) zich tot \(AQ_m=Q_mH_m\), met \(Q_m\in\mathbb C^{m\times m}\). Daaruit volgt</p>
 $$Q_m^*AQ_m=H_m .$$
 <p>Het linkerlid is Hermitiaans, want \((Q_m^*AQ_m)^*=Q_m^*A^*Q_m=Q_m^*AQ_m\). Dus is ook \(H_m\) Hermitiaans. Een Hessenberg-matrix heeft nullen onder de subdiagonaal. Is ze ook Hermitiaans, dan staan er ook nullen boven de superdiagonaal, en is ze tridiagonaal. De matrix \(H_k\), met \(k\lt m\), is een diagonaal blok van \(H_m\), en dus ook tridiagonaal.</p>

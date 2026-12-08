@@ -39,7 +39,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Twee kenmerken</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Arnoldi vindt de eigenwaarden aan de rand van het spectrum het eerst, en zeker de losse. Twee stellingen leggen uit waarom. Een verschuiving \(A-\sigma I\) verandert de Krylov-ruimte niet, dus Arnoldi maakt geen onderscheid tussen grote en kleine eigenwaarden. En de Ritz-waarden zijn de nulpunten van de monische veelterm die \(\|p(A)b\|_2\) zo klein mogelijk maakt. Die veelterm moet klein zijn op alle eigenwaarden. Een losse eigenwaarde lukt dat enkel met een nulpunt er vlak bij.</p>
+<h2>Twee kenmerken</h2>
 <p>De convergentie van een Ritz-waarde naar een eigenwaarde verloopt kwalitatief lineair. Uiteindelijk neemt de fout in elke iteratie af met een constante factor. Strikt genomen is dat geen lineaire convergentie, want dat is een asymptotische eigenschap. Na \(m-1\) stappen valt de Krylov-ruimte immers samen met \(\mathbb C^m\), of met een \(A\)-invariante deelruimte als de iteratie afbreekt, en dan zijn de Ritz-waarden exact. Het algoritme is wel bedoeld voor grote matrices. Daar bereiken enkele Ritz-waarden meestal al na \(k\ll m\) iteraties een residu van de orde van de machineprecisie.</p>
 <p>Arnoldi vindt eerst de <b>extreme eigenwaarden</b>. Dat zijn goed gescheiden eigenwaarden aan de rand van het spectrum. Die liggen niet noodzakelijk het grootst in modulus.</p>
 <p>Een volledige analyse is te technisch voor deze cursus. De twee stellingen hieronder geven wel inzicht in het tweede kenmerk.</p>
@@ -56,7 +58,8 @@ lessons.push({
     );
     add(
       root,
-      P(tex`<p>Trek \(\sigma Q_k\) af van beide leden van (9.8).</p>
+      P(tex`<p><b>Idee van het bewijs.</b> De Arnoldi-betrekking (9.8) blijft geldig als je links \(A\) en rechts \(H_k\) met dezelfde \(\sigma\) verschuift. Arnoldi op \(A-\sigma I\) maakt dus dezelfde basis en de verschoven matrix \(H_k-\sigma I\).</p>
+<p>Trek \(\sigma Q_k\) af van beide leden van (9.8).</p>
 $$(A-\sigma I)Q_k=Q_k(H_k-\sigma I)+q_{k+1}e_k^Th_{k+1,k}$$
 <p>Dat is een recursiebetrekking voor het paar \((A-\sigma I,b)\), met de Hessenberg-matrix \(H_k-\sigma I\).</p>`),
     );
@@ -86,7 +89,15 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     add(
       root,
       P(tex`
-<p>Zie cursus</p>`),
+<p><b>Idee van het bewijs.</b> Elke monische veelterm van graad \(k\) geeft een vector \(p(A)b=A^kb-Q_ky\). Zo wordt (9.10) een kleinste-kwadratenprobleem in \(y\). Met Cayley-Hamilton toon je dat het residu bij de karakteristieke veelterm van \(H_k\) orthogonaal staat op het bereik van \(Q_k\). Dat is precies de voorwaarde voor de kleinste-kwadratenoplossing.</p>
+<p>Voer je \(m\) iteraties van het algoritme uit, dan wordt (9.8) gelijk aan \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Neem verder \(k\lt m\). Een monische veelterm \(p\in\mathcal M_k\) heeft de vorm \(z^k\) plus een veelterm van graad hoogstens \(k-1\). Dus is \(p(A)b=A^kb\) plus een combinatie van \(b,Ab,\ldots,A^{k-1}b\). Omdat \(\mathcal R(Q_k)=\langle b,Ab,\ldots,A^{k-1}b\rangle\), kan je dat schrijven als \(A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Je kan (9.10) dus herformuleren als</p>
+$$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
+<p>Omdat \(Q_k\) volle kolomrang heeft, heeft dit kleinste-kwadratenprobleem een unieke oplossing.</p>
+<p>Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en kies \(\hat y\) zodat \(\hat p(A)b=A^kb-Q_k\hat y\). Volgens de stelling van Cayley-Hamilton is \(\hat p(H_k)=0\). Daaruit volgt</p>
+$$Q_k^*Q_m\,\hat p(H_m)\,Q_m^*b=0. \tag{9.11}$$
+<p>Waarom? Er geldt \(Q_k^*Q_m=[I_k\ \ 0]\), en \(Q_m^*b\) is een veelvoud van de eerste eenheidsvector, want \(b\) is een veelvoud van \(q_1\). Links vermenigvuldigen met \(Q_k^*Q_m\) en rechts met \(Q_m^*b\) geeft dus, op een constante na, de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_m)\). Omdat \(H_m\) een Hessenberg-matrix is, komen die overeen met de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_k)\), en die zijn nul. Uit (9.11) volgt verder</p>
+$$Q_k^*\bigl(\hat p(Q_mH_mQ_m^*)\,b\bigr)=Q_k^*\bigl(\hat p(A)\,b\bigr)=0,$$
+<p>dus \(Q_k^*(A^kb-Q_k\hat y)=0\). Het residu bij \(\hat y\) staat dus orthogonaal op \(\mathcal R(Q_k)\). Volgens Stelling 2.4.1 is \(\hat y\) dan de oplossing van het kleinste-kwadratenprobleem. De karakteristieke veelterm van \(H_k\) is dus de unieke minimizer. Ter herinnering, een veelterm is monisch als de coëfficiënt bij de hoogste macht in de monomiale basis één is.</p>`),
     );
     add(
       root,

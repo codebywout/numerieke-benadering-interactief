@@ -9,7 +9,9 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Eén stap van het QR-algoritme maakt van de Hessenberg-matrix een nieuwe gelijkvormige Hessenberg-matrix. Rechtsonder komt die dichter bij een driehoeksmatrix. Je hoeft de stap niet letterlijk uit te voeren. Een eerste reflectie, bepaald door de verschuivingen, verstoort de Hessenberg-vorm linksboven met een uitstulping. Volgende reflecties duwen die uitstulping langs de diagonaal naar buiten. Het resultaat is dezelfde matrix als bij de expliciete stap.</p>
+<h2>Wat moet één stap doen?</h2>
 <p>In de vorige les vermenigvuldigde je herhaald met \(p(A)\) en maakte je daarna de kolommen opnieuw orthonormaal. Zo ging het blok linksonder naar nul, en kon je rechtsonder een klein blok afsplitsen. Het QR-algoritme doet hetzelfde, maar zonder \(p(A)\) ooit uit te rekenen. Deze les toont hoe één zo'n stap werkt.</p>
 <p>Ter herinnering. Je kiest \(\ell\) verschuivingen \(\rho_1,\dots,\rho_\ell\), dicht bij de eigenwaarden die je wil afsplitsen. Het getal \(\ell\) is het aantal verschuivingen, meestal \(1\) of \(2\). Daarmee is</p>
 $$p(A)=(A-\rho_1I)(A-\rho_2I)\cdots(A-\rho_\ell I).$$
