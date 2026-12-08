@@ -72,11 +72,7 @@ $$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c). \tag{11.24}
     );
     add(
       root,
-      B(
-        "letop",
-        ": de factor ½",
-        tex`<p>In (10.14) staat elke term met een factor \(\tfrac12\), in (11.23) niet. Strikt genomen geldt (11.24) dus met \(\tfrac12C_{x^{\{i\}}}\) in plaats van \(C_{x^{\{i\}}}\). Die constante factor verandert de richting van de gradiënt niet. Ze schaalt enkel de learning rate. De cursus schrijft in (11.24) ook \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p>`,
-      ),
+      tex`<div class="prose"><p>In (10.14) staat elke term met een factor \(\tfrac12\), in (11.23) niet. Strikt genomen geldt (11.24) dus met \(\tfrac12C_{x^{\{i\}}}\) in plaats van \(C_{x^{\{i\}}}\). Die constante factor verandert de richting van de gradiënt niet. Ze schaalt enkel de learning rate. De cursus schrijft in (11.24) ook \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p></div>`,
     );
     add(
       root,
