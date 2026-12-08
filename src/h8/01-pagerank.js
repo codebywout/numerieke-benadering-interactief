@@ -113,7 +113,10 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het web als matrix</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Dit hoofdstuk toont drie toepassingen van eigenwaarden op netwerken en grafen. De eerste is PageRank, het algoritme achter de eerste versie van de zoekmachine van Google. De kern ervan is de eigenvector bij de dominante eigenwaarde van een matrix. De tweede toepassing zoekt de meest centrale knoop van een netwerk. Dat lukt met een eigenwaardenontbinding. De derde verdeelt een graaf in twee delen. Daar speelt de eigenvector bij de tweede kleinste eigenwaarde de hoofdrol.</p>
+<p>PageRank geeft elke webpagina een score. Een pagina krijgt een hoge score als belangrijke pagina's naar haar verwijzen. Elke score hangt zo af van andere scores. Alle scores samen vormen daardoor een eigenvector van een matrix die de links beschrijft. Na twee kleine aanpassingen aan die matrix bestaat die eigenvector altijd, en is hij uniek. Je vindt hem met de methode van de machten.</p>
+<h2>Het web als matrix</h2>
 <p>Typ je een zoekopdracht in, dan vindt een zoekmachine al snel duizenden pagina's die de juiste woorden bevatten. De echte vraag is in welke volgorde ze die toont. PageRank beantwoordt die vraag zonder naar de inhoud van de pagina's te kijken. Het gebruikt enkel de manier waarop ze naar elkaar verwijzen.</p>
 <p>Crawlers brengen dat netwerk van links in kaart, en we schrijven het als een gerichte graaf. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Bevat \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>
 $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
@@ -271,7 +274,8 @@ $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&
       tex`<div class="prose">
 <h2>Twee aanpassingen</h2>
 <p>Voorbeeld 8.1 heeft de eerste twee problemen tegelijk. Rij 2 is nul, en de pagina's 4, 5 en 6 vormen een gesloten groep, zodat de pagina's 1, 2 en 3 uiteindelijk score nul zouden krijgen. PageRank lost alle drie de problemen op met twee kleine aanpassingen van \(A\).</p>
-<p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat. De surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>.</p>
+<p>Concreet gebeurt alles in stappen. Robot crawlers brengen het netwerk in kaart en indexeren de gevonden pagina's. Op basis van de structuur van het netwerk berekent men regelmatig een score voor elke pagina. Typt een gebruiker zoektermen in, dan stelt de zoekmachine de pagina's voor waarin die termen staan, gesorteerd volgens hun score. De vergelijkingen (8.2) en (8.3) gebruiken \(\approx\) en geen \(=\), omdat de vergelijkingen met een gelijkheid mogelijk inconsistent zijn. Om dat te vermijden, en tegelijk een snel algoritme mogelijk te maken, past men \(A\) een klein beetje aan.</p>
+<p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat. De surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>. Voor grote \(N\) verandert dat het rechterlid van (8.2) nauwelijks, door het gewicht \(1/N\).</p>
 <p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
 $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
 <p>Dat komt neer op virtuele links met een klein gewicht tussen elk paar pagina's. Bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, maar is nu ook <b>irreduceerbaar</b>. Dat betekent dat de bijhorende graaf <b>sterk geconnecteerd</b> is. Elke knoop kan elke andere bereiken als je de richting van de pijlen volgt. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok.</p>
@@ -418,16 +422,14 @@ $$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0&0\\1&0&0&0\\
 <p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
 $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
 <p>Waarom heeft (8.4) een oplossing? Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\) en is 1 een eigenwaarde van \(\hat A\). Een matrix en haar getransponeerde hebben altijd dezelfde eigenwaarden, dus is 1 ook een eigenwaarde van \(\hat A^T\). Volgens de stelling is ze enkelvoudig, zodat er precies één oplossing \(\Pi\ge0\) met som 1 is. Die bereken je met de methode van de machten.</p>
+<p>De elementen van \(\Pi\) hebben allemaal hetzelfde teken. Daardoor kan je de pagina's ordenen. Het oplossen van (8.4) komt neer op het bepalen van de eigenvector bij de dominante eigenwaarde, en daarvoor gebruikt men varianten van de methode van de machten. In sommige teksten heet (8.4) "het grootste eigenwaardeprobleem ter wereld".</p>
+<p><b>Opmerking 8.1.</b> Lees \(\hat A\) als de overgangsmatrix van een Markov-keten. Dan is \(\Pi\), genormaliseerd in de 1-norm, een stationaire verdeling. Dat is een kansverdeling over de knopen die niet verandert in de (discrete) tijd. Zet de surfer volgens \(\Pi\) op een pagina en laat hem één keer klikken. Dan is hij daarna nog altijd volgens \(\Pi\) verdeeld, want \(\Pi^T\hat A=\Pi^T\).</p>
+<h3>Voorbeeld 8.2</h3>
+<p>Voor Voorbeeld 8.1 met \(\alpha=0.1\) vind je de matrices \(\tilde A\) en \(\hat A\) van hierboven. De genormaliseerde dominante eigenvector, de PageRank-vector, is</p>
+$$\Pi=(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
+<p>De cursus spreekt hier over de dominante eigenvector van \(\hat A\). Bedoeld is die van \(\hat A^T\), zoals in (8.4). De dominante eigenvector van \(\hat A\) zelf is immers \(\mathbf 1\).</p>
 <h3>Van scores naar zoekresultaat</h3>
 <p>De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf. Zoek je in Voorbeeld 8.1 op twee termen, met term 1 op de pagina's 1, 4 en 6 en term 2 op de pagina's 1 en 3, dan zijn de pagina's 1, 3, 4 en 6 relevant. De zoekmachine toont ze volgens \(\Pi\), dus eerst pagina 4, dan 6, 3 en 1.</p></div>`,
-    );
-    add(
-      root,
-      B(
-        "letop",
-        ": eigenvector van Âᵀ",
-        tex`<p>De cursus spreekt bij Voorbeeld 8.2 over "de dominante eigenvector van \(\hat A\)". Bedoeld is die van \(\hat A^T\), zoals in (8.4), want de dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).</p>`,
-      ),
     );
     add(
       root,
@@ -476,5 +478,11 @@ $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
       root,
       tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(\alpha=0.4\) krijgt de groep hoogstens \(\tfrac23\). Bij \(\alpha=0\) zit alle score in de gesloten groep, en krijgen de pagina's 1, 2 en 3 score 0. Teleportatie maakt \(\hat A\) irreduceerbaar en geeft elke pagina minstens \(\alpha/N\). Hoe groter \(\alpha\), hoe gelijker de scores, en hoe minder ze nog van de links afhangen. Bij \(\alpha=0.9\) zijn ze bijna allemaal \(\tfrac16\). Een grotere \(\alpha\) maakt de methode van de machten wel sneller. Bij \(\alpha=0.1\) zijn er ongeveer 40 stappen nodig, bij \(\alpha=0.9\) maar een handvol. Je kiest \(\alpha\) dus klein, maar niet nul.</p></div>`,
     );
+    ui.quiz(root, {
+      q: "Waarom bestaat er na de twee aanpassingen altijd precies één PageRank-vector met som 1?",
+      opts: ["Omdat Â symmetrisch is", "Omdat Â irreduceerbaar en rij-stochastisch is", "Omdat elke pagina minstens één link heeft"],
+      correct: 1,
+      why: "Volgens Stelling 8.1.1 is de dominante eigenwaarde van een irreduceerbare rij-stochastische matrix enkelvoudig en gelijk aan 1. De eigenvector van Âᵀ is dan op een factor na uniek, en kan met elementen ≥ 0 gekozen worden.",
+    });
   },
 });

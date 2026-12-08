@@ -63,7 +63,10 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>De graaf-Laplaciaan</h2>
+      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+<p>Je wil een graaf in twee even grote stukken knippen, en daarbij zo weinig mogelijk bogen doorknippen. Alle verdelingen proberen is onbegonnen werk. Schrijf een verdeling daarom als een vector met \(+1\) en \(-1\). Het aantal doorgeknipte bogen is dan een kwadratische vorm met de graaf-Laplaciaan \(L\). Laat je toe dat de vector reële getallen bevat, dan wordt de beste vector een eigenvector van \(L\). Het is de eigenvector bij de tweede kleinste eigenwaarde. Het teken van zijn elementen zegt in welk stuk elke knoop komt.</p>
+<p>De aanpak volgt het artikel [PSL90]. De theoretische basis gaat terug op [Fie73].</p>
+<h2>De graaf-Laplaciaan</h2>
 <p>Voor heel wat problemen rond het partitioneren van grafen en het clusteren van data bestaan algoritmen die op eigenwaarden steunen. We bekijken een eenvoudig geval. Een graaf met een even aantal knopen moet in twee even grote delen gesplitst worden, en daarbij moeten zo weinig mogelijk bogen doorgeknipt worden.</p>
 <p>We vertrekken van een enkelvoudige graaf \(G\) met \(N\) knopen, \(N\) even, en binaire verbindingsmatrix \(A\). De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
 $$\begin{aligned}K&=\{1,\dots,N\}\\B&=\{(i,j)\in K\times K\mid i\lt j,\ i\text{ is verbonden met }j\}\end{aligned}$$
@@ -160,7 +163,8 @@ $$\tfrac14x^TLx=\tfrac14\left(\lambda_1c_1^2+\dots+\lambda_Nc_N^2\right),\qquad\
     );
     add(
       root,
-      P(tex`<p>Omdat \(L\) symmetrisch is, heeft ze een eigenwaardenontbinding \(L=V\operatorname{diag}(\lambda_1,\dots,\lambda_N)V^T\), met \(V=[v_1\ \cdots\ v_N]\) orthogonaal. Omdat \(\lambda_N=0\) en wegens Stelling 8.3.3 is \(v_N\) evenredig met \(\mathbf 1\), zodat \(\mathbf 1^Tx=0\) hetzelfde zegt als \(v_N^Tx=0\).</p>
+      P(tex`<p><b>Idee van het bewijs.</b> Schrijf \(x\) in de orthonormale basis van eigenvectoren. De doelfunctie wordt dan een gewogen som van kwadraten, met de eigenwaarden als gewichten. De beperking \(\mathbf 1^Tx=0\) verbiedt de goedkoopste eigenvector \(v_N\). Leg dus al het gewicht op de volgende, \(v_{N-1}\).</p>
+<p>Omdat \(L\) symmetrisch is, heeft ze een eigenwaardenontbinding \(L=V\operatorname{diag}(\lambda_1,\dots,\lambda_N)V^T\), met \(V=[v_1\ \cdots\ v_N]\) orthogonaal. Omdat \(\lambda_N=0\) en wegens Stelling 8.3.3 is \(v_N\) evenredig met \(\mathbf 1\), zodat \(\mathbf 1^Tx=0\) hetzelfde zegt als \(v_N^Tx=0\).</p>
 <p>Substitueer \(x=Vy\). Een orthogonale transformatie bewaart de 2-norm, en \(v_N^Tx=v_N^TVy=y_N\). Zo wordt (8.8)</p>
 $$\min_{y\in\mathbb R^N}\tfrac14\sum_{i=1}^N\lambda_iy_i^2,\qquad\|y\|_2^2=N,\quad y_N=0.$$
 <p>Het minimum bereik je door al het gewicht aan \(y_{N-1}\) te geven, want \(\lambda_{N-1}\) is de kleinste toegelaten eigenwaarde. Dus is \(y=[0\ \cdots\ 0\ \sqrt N\ 0]^T\), het minimum is \(\tfrac14\lambda_{N-1}N\), en \(x=\sqrt N\,v_{N-1}\).</p>`),
@@ -175,7 +179,7 @@ $$\begin{aligned}x=\sqrt{10}\,v_9\approx(&1.13,\ 0.63,\ {-}0.66,\ {-}0.92,\ {-}1
 <ol><li>Bereken de eigenvector \(v_{N-1}\) bij de <b>tweede-kleinste</b> eigenwaarde van \(L\).</li>
 <li>Partitioneer de graaf volgens het <b>teken</b> van de elementen van \(v_{N-1}\).</li></ol>
 <p>Voor de typisch grote, ijle en symmetrische matrix \(L\) is het algoritme van Lanczos uit §9.1.3.5 aangewezen.</p>
-<p>Omdat (8.8) minder beperkingen heeft dan (8.7), is het minimum van (8.8) kleiner dan of gelijk aan dat van (8.7). Het minimale aantal bogen dat je bij een gebalanceerde partitie moet doorknippen, is dus minstens \(\tfrac N4\lambda_{N-1}\). De eigenwaarde \(\lambda_{N-1}\) heet de <b>algebraïsche connectiviteit</b> van \(G\), en \(v_{N-1}\) de <b>Fiedler-vector</b>.</p>
+<p><b>Opmerking 8.2.</b> Omdat (8.8) minder beperkingen heeft dan (8.7), is het minimum van (8.8) kleiner dan of gelijk aan dat van (8.7). Het minimale aantal bogen dat je bij een gebalanceerde partitie moet doorknippen, is dus minstens \(\tfrac N4\lambda_{N-1}\). De eigenwaarde \(\lambda_{N-1}\) heet de <b>algebraïsche connectiviteit</b> van \(G\), en \(v_{N-1}\) de <b>Fiedler-vector</b>.</p>
 <p>Voor Voorbeeld 8.4 zijn de drie kleinste eigenwaarden van \(L\) gelijk aan \(\lambda_{10}=0\), \(\lambda_9=0.45112801\) en \(\lambda_8=1.22935459\). De tekens van de Fiedler-vector \(v_9\) verdelen de knopen in twee groepen van vijf.</p>
 <div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, X84, { w: 240, h: 180 })}<div class="pr-txt pr-mid">
 $$v_9=\begin{bmatrix}0.35792561\\0.19777282\\-0.20707804\\-0.28943830\\-0.46846236\\-0.43614992\\-0.06220078\\0.19309724\\0.35660813\\0.35792561\end{bmatrix}$$</div></div>
