@@ -13,7 +13,14 @@ lessons.push({
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
 <p>volgens het discrete kleinste-kwadratencriterium. Je maakt dus</p>
 $$\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\bigl(f_{i,j}-z(x_i,y_j)\bigr)^2 \tag{6.30}$$
-<p>minimaal. Neem voor de eenvoud aan dat je de gewichten kan schrijven als \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo een gewichtsfunctie heet separabel. Bij continue benadering in meer dimensies zou een separabele gewichtsfunctie de vorm \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) hebben.</p>
+<p>minimaal. Neem voor de eenvoud aan dat je de gewichten kan schrijven als \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo een gewichtsfunctie heet separabel. Bij continue benadering in meer dimensies zou een separabele gewichtsfunctie de vorm \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) hebben.</p></div>`);
+    {
+      const xs = [0, 0.7, 1.5, 2, 2.9, 3.6, 4.5], ys = [0, 0.6, 1.4, 2.1, 3];
+      const series = [...xs.map(x => ({ pts: [[x, -0.3], [x, 3.3]], color: 'var(--line)', width: 1.2 })), ...ys.map(y => ({ pts: [[-0.3, y], [4.8, y]], color: 'var(--line)', width: 1.2 })),
+        { pts: xs.flatMap(x => ys.map(y => [x, y])), color: 'var(--accent)', marker: true, noLine: true, r: 4.5 }];
+      add(root, tex`<figure class="fig-plot"><div style="max-width:460px;margin:0 auto">${ui.plot({ x: [-0.3, 4.8], y: [-0.3, 3.3], width: 460, height: 290, xticks: xs, yticks: ys, xlabel: 'x', ylabel: 'y', aria: 'regelmatig rechthoekig rooster van 7 bij 5 punten', series })}</div><figcaption>Een regelmatig rechthoekig rooster, zoals Figuur 6.2 van de cursus, met \(M=7\) waarden \(x_i\) en \(N=5\) waarden \(y_j\). De afstanden mogen verschillen, maar elk punt \((x_i,y_j)\) ligt op een verticale en een horizontale roosterlijn.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose">
 <p>Dit probleem verschilt in wezen niet van het eendimensionale. Stel dat basisveeltermen \(\varphi_{k,l}(x,y)\), met \(k=0,\ldots,m\) en \(l=0,\ldots,n\), de ruimte van veeltermen van graad \(m\) in \(x\) en \(n\) in \(y\) opspannen. Je kan bijvoorbeeld \(\varphi_{k,l}(x,y)=x^ky^l\) nemen. Zet de coëfficiënten in één vector met \((n+1)(m+1)\) componenten.</p>
 $$c=(c_{0,0},\ldots,c_{0,n},c_{1,0},\ldots,c_{1,n},\ldots,c_{m,0},\ldots,c_{m,n}).$$
 <p>Het normaalstelsel \(Gc=b\) heeft dan \((n+1)(m+1)\) vergelijkingen en onbekenden, met</p>
@@ -29,7 +36,13 @@ $$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
 $$\begin{aligned}&\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)=0\ \ \text{als}\ k\ne u\quad\text{en}\\&\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)=0\ \ \text{als}\ l\ne v.\end{aligned}$$
 <p>Omdat het gewicht separabel is, valt de dubbele som uiteen in een product.</p>
 $$\begin{aligned}&\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j)\\&\quad=\Bigl(\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)\Bigr)\cdot\Bigl(\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)\Bigr).\end{aligned}$$
-<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\). Figuur 6.3 van de cursus toont enkele van die veeltermen, namelijk \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\).</p>
+<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\). De figuur toont enkele van die veeltermen, namelijk \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\), zoals Figuur 6.3 van de cursus.</p></div>`);
+    {
+      const g = linspace(-1, 1, 21), w = g.map(() => 1), F = forsythe(g, w, 5), q5 = F.P[5];
+      const cell = k => `<div style="min-width:0"><p style="margin:2px 0 4px;text-align:center;font-weight:600">φ${'₀₁₂₃₄₅'[k]},₅(x, y)</p>${heatSvg(q5.map(qy => F.P[k].map(px => px * qy)), { aria: `discrete orthogonale veelterm phi ${k},5` })}</div>`;
+      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;max-width:640px;margin:0 auto">${[0, 1, 2, 3, 4, 5].map(cell).join('')}</div><figcaption>De discrete orthogonale veeltermen \(\varphi_{k,5}(x,y)=p_k(x)\,q_5(y)\) op een rooster van \(21\times21\) equidistante punten in \([-1,1]^2\), met \(x\) horizontaal en \(y\) verticaal. Blauw is positief, rood negatief, wit nul. In de \(y\)-richting wisselt het teken telkens vijf keer, in de \(x\)-richting \(k\) keer.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose">
 <p>Door die bijzondere vorm is benaderen op een rechthoekig rooster veel eenvoudiger dan op een willekeurig stel punten. Je schrijft de benadering als</p>
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y). \tag{6.35}$$
 <p>Het normaalstelsel is diagonaal. Elke coëfficiënt is dus \((f,\varphi_{k,l})/(\varphi_{k,l},\varphi_{k,l})\). Uitgeschreven is dat</p>
@@ -111,7 +124,14 @@ $$\begin{aligned}&\lambda_{-k}\le\lambda_{-k+1}\le\cdots\le\lambda_{-1}\le\lambd
 $$\begin{aligned}&\mu_{-l}\le\mu_{-l+1}\le\cdots\le\mu_{-1}\le\mu_0=c\quad\text{en}\\& d=\mu_h\le\mu_{h+1}\le\cdots\le\mu_{h+l}.\end{aligned}$$
 <p>Elke spline \(s(x,y)\) is dan een lineaire combinatie van de producten van de eendimensionale B-splines \(N_{i,k+1}^\lambda(x)\) en \(N_{j,l+1}^\mu(y)\). De bovenindices \(\lambda\) en \(\mu\) zeggen welke knooppuntenrij je gebruikt.</p>
 $$s(x,y)=\sum_{i=-k}^{g-1}\sum_{j=-l}^{h-1}c_{i,j}\,N_{i,k+1}^\lambda(x)\,N_{j,l+1}^\mu(y). \tag{6.39}$$
-<p>Figuur 6.6 van de cursus toont enkele tweedimensionale kubische B-splines. Elk is een heuveltje boven een blok van \(4\times4\) cellen.</p>
+<p>De figuur toont enkele tweedimensionale kubische B-splines, zoals Figuur 6.6 van de cursus. Elk is een heuveltje boven een blok van \(4\times4\) cellen.</p></div>`);
+    {
+      const T = clamped(0, 4, [1, 2, 3], 3), g = linspace(0, 4, 41), Nx = g.map(x => Nall(T, 3, x));
+      const lines = [10, 20, 30].flatMap(v => [{ x: v + 0.5 }, { y: v + 0.5 }]);
+      const cell = ([i, j, t]) => `<div style="min-width:0"><p style="margin:2px 0 4px;text-align:center;font-weight:600">N${'₀₁₂₃₄₅₆'[i]}(x) · N${'₀₁₂₃₄₅₆'[j]}(y)</p>${heatSvg(g.map((_, b) => g.map((_, a) => Nx[a][i] * Nx[b][j])), { aria: `bikubische B-spline ${i}, ${j}`, lines })}<p class="caption" style="text-align:center;margin:2px 0 0">${t}</p></div>`;
+      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;max-width:640px;margin:0 auto">${[[3, 3, 'midden, 4×4 cellen'], [1, 3, 'dicht bij de linkerrand'], [0, 2, 'op de linkerrand'], [0, 0, 'in de hoek']].map(cell).join('')}</div><figcaption>Bikubische B-splines \(N_{i,4}^\lambda(x)\,N_{j,4}^\mu(y)\) op \([0,4]^2\) met inwendige knooppunten \(1,2,3\) in beide richtingen (stippellijnen) en viervoudige randknooppunten. Hoe donkerder, hoe groter. Binnenin is elk heuveltje \(4\times4\) cellen groot. Aan de rand wordt het kleiner en schuift het naar de rand toe.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose">
 <h3>Herhaalde eendimensionale evaluatie</h3>
 <p>Je evalueert en differentieert tensorproduct-splines met een meerdimensionale uitbreiding van de bekende eendimensionale algoritmes. Net als bij veeltermen doe je de meerdimensionale bewerkingen via herhaalde eendimensionale bewerkingen. Stel dat je \(s(x,y)\) wil evalueren in een punt \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\). Daar zijn enkel \(N_{r-k,k+1}^\lambda,\ldots,N_{r,k+1}^\lambda\) en \(N_{s-l,l+1}^\mu,\ldots,N_{s,l+1}^\mu\) verschillend van nul. Je kan (6.39) dus schrijven als</p>
 $$s(x,y)=\sum_{i=r-k}^ra_i\,N_{i,k+1}^\lambda(x), \tag{6.40}$$

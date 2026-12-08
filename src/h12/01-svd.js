@@ -21,7 +21,7 @@ function h12AngleMark(X, Y, a, b, txt) {
     + (txt ? `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--hot);paint-order:stroke;stroke:var(--surface,#fff);stroke-width:3px">${txt}</text>` : '');
 }
 
-function svdPanel(pts, arrows, R, label, point, extra) {
+function svdPanel(pts, arrows, R, label, point, extra, fs = 12) {
   const S = 220, X = x => S / 2 + x / R * (S / 2 - 10), Y = y => S / 2 - y / R * (S / 2 - 10);
   let s = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:260px;display:block;margin:0 auto" role="img" aria-label="${label}">`
     + `<defs><marker id="h12ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`
@@ -29,8 +29,8 @@ function svdPanel(pts, arrows, R, label, point, extra) {
     + `<polygon points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" style="fill:var(--accent);fill-opacity:0.1;stroke:var(--accent);stroke-width:1.5"/>`;
   if (extra) s += extra(X, Y);
   arrows.forEach(a => {
-    const lx = Math.max(4, Math.min(S - 44, X(a.v[0] * 1.15) + 2)), ly = Math.max(12, Math.min(S - 4, Y(a.v[1] * 1.15) + 4));
-    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a.v[0]).toFixed(1)}" y2="${Y(a.v[1]).toFixed(1)}" style="stroke:${a.c};stroke-width:2.4" marker-end="url(#h12ah)"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="font-size:12px;font-weight:600;fill:${a.c}">${a.t}</text>`;
+    const lx = Math.max(4, Math.min(S - 3.6 * fs, X(a.v[0] * 1.15) + 2)), ly = Math.max(fs + 3, Math.min(S - 4, Y(a.v[1] * 1.15) + 4));
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a.v[0]).toFixed(1)}" y2="${Y(a.v[1]).toFixed(1)}" style="stroke:${a.c};stroke-width:2.4" marker-end="url(#h12ah)"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="font-size:${fs}px;font-weight:600;fill:${a.c}">${a.t}</text>`;
   });
   if (point) s += `<circle cx="${X(point[0]).toFixed(1)}" cy="${Y(point[1]).toFixed(1)}" r="4.5" style="fill:var(--ink)"/>`;
   return s + '</svg>';
@@ -150,7 +150,7 @@ $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
           const active = j <= k, cur = j === k;
           return `<div style="opacity:${active ? 1 : 0.25};border:2px solid ${cur ? 'var(--accent)' : 'transparent'};border-radius:10px;padding:4px">`
             + `<div style="text-align:center;font:600 13px var(--font-body);color:${cur ? 'var(--accent)' : 'var(--muted)'};min-height:1.3em">${j ? 'na ' + ops[j] : 'begin'}</div>`
-            + svdPanel(th.map(t => stage([Math.cos(t), Math.sin(t)], j)), arrows, 3.6, 'stap ' + j + ' van de SVD', stage(x, j), prev)
+            + svdPanel(th.map(t => stage([Math.cos(t), Math.sin(t)], j)), arrows, 3.6, 'stap ' + j + ' van de SVD', stage(x, j), prev, 18)
             + `<div style="text-align:center;font:13px var(--font-mono)">${heads[j]}</div></div>`;
         };
         const px = stage(x, k);

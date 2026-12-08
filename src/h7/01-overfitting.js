@@ -24,7 +24,22 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
 <h2>Het probleem van overfitting</h2>
 <p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
 <h3>Benadering van ruizige data door veeltermen</h3>
-<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van graad \(1\), \(3\), \(6\) en \(9\). Figuur 7.1 van de cursus toont het resultaat. Je stelt het volgende vast.</p>
+<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van graad \(1\), \(3\), \(6\) en \(9\). De figuur toont het resultaat, zoals Figuur 7.1 van de cursus.</p></div>`);
+    {
+      const xx = linspace(0, 1, 301), fit = (D, n) => evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
+      /* de ruisrealisatie (seed 1 tot 30) waarbij graad 9 het verst van sin(2πx) wegloopt: zo zie je overfitting duidelijk */
+      let D = null, worst = -1;
+      for (let sd = 1; sd <= 30; sd++) { const E = sinData(0.1, sd, 0), y = fit(E, 9), d = Math.max(...xx.map(x => Math.abs(y(x) - truth(x)))); if (d > worst && d < 1.2) { worst = d; D = E; } }
+      const cell = n => {
+        const y = fit(D, n);
+        return `<div style="min-width:0"><p style="margin:2px 0 0;text-align:center;font-weight:600">graad ${n}, ${n === 1 ? 'onderfitting' : n === 9 ? 'overfitting' : n === 3 ? 'goed' : 'nog goed'}</p>${ui.plot({
+          x: [0, 1], y: [-2, 2], width: 340, height: 170, xticks: [0, 0.25, 0.5, 0.75, 1], aria: `kleinste-kwadratenveelterm van graad ${n}`,
+          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ok)', width: 1.6, dash: '5 4' }, { pts: xx.map(x => [x, y(x)]), color: 'var(--hot)', width: 2.2 },
+            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--accent)', marker: true, noLine: true, r: 3.8 }] })}</div>`;
+      };
+      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px">${[1, 3, 6, 9].map(cell).join('')}</div><figcaption>Kleinste-kwadratenveeltermen (rood) door 11 ruizige metingen (blauw) van \(\sin(2\pi x)\) (groen gestippeld), met \(\sigma=0.1\). Van onderfitting bij graad 1 naar overfitting bij graad 9, waar de veelterm tussen de punten van de echte functie wegloopt.</figcaption></figure>`);
+    }
+    add(root, tex`<div class="prose"><p>Je stelt het volgende vast.</p>
 <ul><li>Bij een te lage graad is de veelterm geen goede benadering van de data. Hij benadert ook de onderliggende functie niet goed.</li>
 <li>Bij stijgende graad sluit de veelterm eerst steeds beter aan bij de metingen en bij de onderliggende functie.</li>
 <li>Bij de hoogste graad sluit de veelterm heel sterk aan bij de metingen, maar minder bij de onderliggende functie. Dat is overfitting.</li></ul>
@@ -44,7 +59,7 @@ $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i
 <p>heet de generalisatiefout. Vanaf wanneer is er sprake van overfitting? Dit weet je al.</p>
 <ul><li>Verhoog je de graad, dan daalt de trainingsfout monotoon. Dat volgt uit de eigenschappen van beste benaderingen in groeiende deelruimtes. Een veelterm van graad \(n\) is ook een veelterm van graad \(n+1\). De beste benadering van graad \(n+1\) is dus minstens even goed.</li>
 <li>Verhoog je de graad, dan verwacht je dat de generalisatiefout op een bepaald moment weer begint te stijgen.</li></ul>
-<p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen.</p>
+<p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen. De demo onderaan deze les tekent die twee foutcurves voor dezelfde data.</p>
 <p>Opnieuw een klein voorbeeld. Neem als training \((0,0)\), \((1,1)\), \((2,1)\) en als test \((3,2)\), met alle gewichten 1.</p>
 <div class="scroll-x"><table class="data" aria-label="trainings- en testfout per graad"><thead><tr><th style="text-align:left;font-family:inherit">graad</th><th>model</th><th>\(E_{\text{training}}\)</th><th>\(E_{\text{test}}\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">0</td><td>\(\tfrac23\)</td><td>\(\tfrac23\)</td><td>\(\tfrac{16}9\)</td></tr>

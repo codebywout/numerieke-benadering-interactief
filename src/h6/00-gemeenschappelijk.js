@@ -65,3 +65,16 @@ function noisyData(fn, xs, sigma, seed = 7) {
   const r = rng(seed);
   return xs.map(x => fn(x) + sigma * gauss(r));
 }
+/* warmtekaart van Z (Z[j][i] = waarde in (x_i, y_j), j = 0 onderaan). Positief blauw, negatief rood,
+   geschaald op het grootste |Z|. lines: optionele roosterlijnen [{x:[…]}, {y:[…]}] in celcoördinaten. */
+function heatSvg(Z, o = {}) {
+  const ny = Z.length, nx = Z[0].length;
+  let m = 0; Z.forEach(r => r.forEach(v => { m = Math.max(m, Math.abs(v)); })); m = m || 1;
+  let s = `<svg viewBox="0 0 ${nx} ${ny}" preserveAspectRatio="none" style="width:100%;aspect-ratio:${nx}/${ny};display:block;border-radius:6px;border:1px solid var(--line)" role="img" aria-label="${o.aria || 'warmtekaart'}">`;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const v = Z[j][i] / m, pct = Math.round(Math.min(1, Math.abs(v)) * 100);
+    s += `<rect x="${i}" y="${ny - 1 - j}" width="1.04" height="1.04" style="fill:color-mix(in srgb, ${v >= 0 ? 'var(--accent)' : 'var(--hot)'} ${pct}%, var(--surface))"/>`;
+  }
+  (o.lines || []).forEach(L => { if (L.x !== undefined) s += `<line x1="${L.x}" x2="${L.x}" y1="0" y2="${ny}" style="stroke:var(--muted);stroke-width:0.12;stroke-dasharray:0.5 0.5"/>`; else s += `<line y1="${ny - L.y}" y2="${ny - L.y}" x1="0" x2="${nx}" style="stroke:var(--muted);stroke-width:0.12;stroke-dasharray:0.5 0.5"/>`; });
+  return s + '</svg>';
+}

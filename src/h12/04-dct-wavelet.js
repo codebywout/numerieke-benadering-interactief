@@ -101,7 +101,10 @@ $$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
         const bt = b.map((v, k) => (keep.has(k) ? v : 0)), at = a.map((_, i) => C16.reduce((q, r, k) => q + r[i] * bt[k], 0));
         const err = Math.hypot(...a.map((v, i) => v - at[i])), en = b.reduce((q, v) => q + v * v, 0);
         const lo = Math.floor(Math.min(...a, ...at) - 1), hi = Math.ceil(Math.max(...a, ...at) + 1);
-        const W = 560, H = 250, ml = 30, mr = 8, mt = 22, mb = 80, bm = Math.max(...b.slice(1).map(Math.abs), 1e-9) * 1.15;
+        const bm = Math.max(...b.slice(1).map(Math.abs), 1e-9) * 1.15;
+        /* getekend op de echte breedte (ui._respBox), zodat de tekst ook op een gsm 12 px blijft */
+        const barsSvg = (o, W, H) => {
+        const ml = 30, mr = 8, mt = 22, mb = 80;
         const X = k => ml + (k + 0.5) / 16 * (W - ml - mr), Y = v => mt + (H - mt - mb) * (1 - (v + bm) / (2 * bm)), bw = (W - ml - mr) / 16 * 0.62;
         let bars = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="DCT-coëfficiënten"><line class="axis" x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
         b.forEach((v, k) => {
@@ -111,7 +114,10 @@ $$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
           bars += `<polyline points="${[...Array(61).keys()].map(q => { const u = q / 60; return `${(X(k) - gw / 2 + u * gw).toFixed(1)},${(H - 34 - 10 * Math.cos(u * k * Math.PI)).toFixed(1)}`; }).join(' ')}" style="fill:none;stroke:${keep.has(k) ? 'var(--accent)' : 'var(--muted)'};stroke-width:1.5;opacity:${keep.has(k) ? 1 : 0.5}"/>`;
           if (vc !== v) bars += `<text x="${(X(k) + bw / 2 + 3).toFixed(1)}" y="${(v > 0 ? mt + 10 : H - mb - 2).toFixed(1)}" style="font-size:12px;fill:var(--muted)">${nl(v, 1)} (afgekapt)</text>`;
         });
-        bars += `<text x="${ml + (W - ml - mr) / 2}" y="${H - 6}" text-anchor="middle">k, met onder elke staaf zijn golf (k halve golven)</text></svg>`;
+        bars += `<text x="${ml + (W - ml - mr) / 2}" y="${H - 6}" text-anchor="middle">${W < 420 ? 'k, met zijn golf (k halve golven)' : 'k, met onder elke staaf zijn golf (k halve golven)'}</text></svg>`;
+        return bars;
+        };
+        const bars = ui._respBox({ width: 560 }, barsSvg, (o, w) => ({ w: Math.max(220, Math.round(w)), h: 250 }));
         out.innerHTML = ui.plot({ x: [-0.5, 15.5], y: [lo, hi], xlabel: 'i', width: 560, height: 230, xticks: [0, 3, 6, 9, 12, 15],
           series: [...a.map((v, i) => ({ pts: [[i, v], [i, at[i]]], color: 'var(--hot)', width: 2, label: i ? undefined : 'fout' })), { pts: a.map((v, i) => [i, v]), color: 'var(--warm)', marker: true, noLine: true, r: 4.5, label: 'signaal a' }, { pts: at.map((v, i) => [i, v]), color: 'var(--accent)', marker: true, r: 3, label: `reconstructie met ${K} coëfficiënten` }] })
           + `<p class="caption" style="margin:6px 0 0">DCT-coëfficiënten bₖ (blauw is bewaard)</p>${bars}`
@@ -137,7 +143,7 @@ $$\begin{aligned}B_{kl}&=c_kd_l\sum_{i=0}^{m-1}\sum_{j=0}^{n-1}A_{ij}\\&\qquad\c
 <p>Een <b>wavelettransformatie</b> ontbindt een beeld volgens resolutie. Alle basisfuncties zijn geschaalde en verschoven kopieën van één functie die enkel op een eindig interval verschilt van nul. Die functie heet de <b>mother wavelet</b>. De eenvoudigste is de <b>Haar</b>-wavelet. Neem \(m=n\) een macht van twee.</p>
 <p>In een eerste stap neem je het gemiddelde van de grijswaarden over elk blok van \(2\times2\) pixels. Die \(\tfrac m2\times\tfrac m2\) gemiddelden vormen samen een beeld op halve resolutie. Per blok bewaar je daarnaast drie verschillen, horizontaal, verticaal en diagonaal. Met die \(3m^2/4\) detailcoëfficiënten krijg je het origineel exact terug.</p>
 <p>In een tweede stap doe je hetzelfde op het beeld van gemiddelden. Dat geeft een beeld van \(\tfrac m4\times\tfrac m4\) pixels en nieuwe details. Zo ga je verder tot over alle pixels uitgemiddeld is. Elke stap terug verdubbelt de resolutie.</p>
-<p>Dat is handig bij het doorsturen van een beeld. Stuur eerst de gemiddelden. De ontvanger ziet meteen een grof beeld. Elke volgende reeks details maakt het scherper. De cursus toont het beeld van Voorbeeld 12.1 na drie stappen. De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p>
+<p>Dat is handig bij het doorsturen van een beeld. Stuur eerst de gemiddelden. De ontvanger ziet meteen een grof beeld. Elke volgende reeks details maakt het scherper. De cursus toont het beeld van Voorbeeld 12.1 na drie stappen. De demo "resolutie per stap" verderop doet hetzelfde met een eigen beeld. De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p>
 
 <h2>Een Haar-stap op één blok</h2>
 <p>Neem het blok met rijen \((8,4)\) en \((6,2)\). We delen telkens door 4.</p>
