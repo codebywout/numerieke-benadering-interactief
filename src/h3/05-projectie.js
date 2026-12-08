@@ -86,6 +86,9 @@ $$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\math
 <ul><li>Je krijgt \(\mathbf q_1\) door \(\mathbf a_1\) te normaliseren.</li>
 <li>Voor \(\mathbf q_2\) projecteer je \(\mathbf a_2\) orthogonaal op \(\langle\mathbf q_1\rangle\). Trek die projectie af van \(\mathbf a_2\). De vector \(\mathbf v_2\) die overblijft staat loodrecht op \(\mathbf q_1\). Normaliseer hem tot \(\mathbf q_2\).</li>
 <li>Stel dat je \(\mathbf q_1,\dots,\mathbf q_{j-1}\) al hebt. Projecteer \(\mathbf a_j\) loodrecht op \(\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle\) en trek die projectie af. De vector \(\mathbf v_j\) staat dan loodrecht op die ruimte. Na normaliseren heb je \(\mathbf q_j\).</li></ul>
+<p>Hoeveel rekenwerk vraagt dat? In een functieruimte is elk scalair product een integraal, en dat is het duurste deel. Tel dus de scalaire producten. In stap \(j\) bereken je \(j-1\) coëfficiënten \(r_{ij}\), en één norm \(r_{jj}=\sqrt{(\mathbf v_j,\mathbf v_j)}\). Dat zijn \(j\) scalaire producten. Over alle \(n\) stappen samen is dat</p>
+$$\sum_{j=1}^nj=\frac{n(n+1)}2=O(n^2).$$
+<p>Voor veeltermen kan het goedkoper. In hoofdstuk 4 zie je dat orthogonale veeltermen voldoen aan een drietermsrecursie, met een vast aantal scalaire producten per nieuwe veelterm.</p>
 
 <h2>Voorbeeld 3.2, de Legendre-veeltermen</h2>
 <p>Neem \(L^2[-1,1]\) met het scalair product (3.41) en \(w(x)\equiv1\). Het stel \(\{1,x,x^2,x^3\}\) is lineair onafhankelijk. Het is een basis van \(\mathcal P_3[-1,1]\). We stellen met Gram-Schmidt een orthonormale basis op, met basisvectoren \(P_0(x)\), \(P_1(x)\), \(P_2(x)\) en \(P_3(x)\).</p>

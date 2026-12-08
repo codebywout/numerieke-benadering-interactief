@@ -50,7 +50,9 @@ $$(T_k,T_j)=\int_0^\pi\cos(k\theta)\cos(j\theta)\,\mathrm d\theta.$$
 $$(T_k,T_j)=\begin{cases}0&\text{als }j\ne k,\\\pi/2&\text{als }j=k\ne0,\\\pi&\text{als }j=k=0.\end{cases} \tag{4.35}$$
 <p><b>Normalisatie.</b> \(T_k(1)=\cos(k\cdot0)=1\).</p>
 <p><b>Veeltermen.</b> Er is</p>
-$$\begin{aligned}T_0(x)&=\cos0=1,\\T_1(x)&=\cos(\arccos x)=x,\\T_2(x)&=\cos(2\arccos x)=2\cos^2(\arccos x)-1=2x^2-1.\end{aligned}$$
+$$T_0(x)=\cos0=1, \tag{4.36}$$
+$$T_1(x)=\cos(\arccos x)=x, \tag{4.37}$$
+$$T_2(x)=\cos(2\arccos x)=2\cos^2(\arccos x)-1=2x^2-1. \tag{4.38}$$
 <p>Uit \(\cos((k+1)\theta)+\cos((k-1)\theta)=2\cos\theta\cos(k\theta)\) volgt</p>
 $$T_{k+1}(x)=2x\,T_k(x)-T_{k-1}(x),\qquad k\ge1. \tag{4.39}$$
 <p>Met de startwaarden \(T_0=1\) en \(T_1=x\) toont deze recursie dat alle \(T_k(x)\) veeltermen zijn, van graad \(k\). De rij orthogonale veeltermen bij een gegeven interval en gewicht is uniek op een factor na. Dus zijn dit inderdaad de Chebyshev-veeltermen.</p>`));

@@ -28,7 +28,7 @@ $$\hat Q^*\hat Q=I_n. \tag{2.19}$$
 <p>Breid \(\hat Q\) uit met \(m-n\) kolommen \(q_{n+1},q_{n+2},\ldots,q_m\) die orthonormaal zijn op de kolommen van \(\hat Q\). Dan krijg je een unitaire matrix</p>
 $$Q=[q_1\ \ldots\ q_n\ q_{n+1}\ \ldots\ q_m]=[\hat Q\ \ q_{n+1}\ \ldots\ q_m].$$
 <p>Breid tegelijk \(\hat R\) uit met \(m-n\) nulrijen.</p>
-$$R=\begin{bmatrix}r_{11}&r_{12}&\cdots&r_{1n}\\0&r_{22}&\cdots&r_{2n}\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&r_{nn}\\0&0&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&0\end{bmatrix}=\begin{bmatrix}\hat R\\0\end{bmatrix}$$
+$$R=\begin{bmatrix}r_{11}&r_{12}&\cdots&r_{1n}\\0&r_{22}&\cdots&r_{2n}\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&r_{nn}\\0&0&\cdots&0\\\vdots&\vdots&\ddots&\vdots\\0&0&\cdots&0\end{bmatrix}=\begin{bmatrix}\hat R\\0\end{bmatrix} \tag{2.20}$$
 <p>Zo krijg je een <b>volledige QR-factorisatie</b> van \(A\),</p>
 $$A=QR, \tag{2.21}$$
 <p>met \(Q\) een unitaire \(m\times m\)-matrix en \(R\) een \(m\times n\)-bovendriehoeksmatrix. De extra kolommen van \(Q\) worden vermenigvuldigd met de nulrijen van \(R\), dus ze veranderen het product niet.</p>

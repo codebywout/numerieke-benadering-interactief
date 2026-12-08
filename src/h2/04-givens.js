@@ -54,13 +54,13 @@ $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.6, een rotatie over 90°</h2>
 <p>Met \(x=[0\ 1]^T\) wordt (2.26)</p>
-$$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}.$$
+$$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
 <p>Deze orthogonale matrix heeft eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\). De matrix \(G\) draait een vector over 90° tegen wijzerzin, \(G^T\) draait over 90° in wijzerzin. Er geldt \(G^Tx=[1\ 0]^T\).</p>
 <p>Met één rotatie maak je ook al een QR-factorisatie van een \(2\times2\)-matrix. Neem \(A=\begin{bmatrix}3&1\\4&2\end{bmatrix}\). De eerste kolom heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\). Dan is \(G^T\begin{bmatrix}3\\4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}\) en \(G^T\begin{bmatrix}1\\2\end{bmatrix}=\begin{bmatrix}11/5\\2/5\end{bmatrix}\). Dus \(R=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}\) en \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
 <p>Je kan dit algebraïsch veralgemenen naar \(\mathbb{C}^m\) met \(m\ge2\). Een \(m\)-dimensionale <b>Givens-rotatie</b> is een unitaire matrix \(G_{i,j}\in\mathbb{C}^{m\times m}\). Ze is gelijk aan de eenheidsmatrix, behalve op de kruisingen van de rijen en kolommen \(i\) en \(j\). Daar is</p>
-$$(G_{i,j})_{ii}=c,\qquad(G_{i,j})_{ij}=-\overline{s},\qquad(G_{i,j})_{ji}=s,\qquad(G_{i,j})_{jj}=\overline{c},$$
+$$(G_{i,j})_{ii}=c,\qquad(G_{i,j})_{ij}=-\overline{s},\qquad(G_{i,j})_{ji}=s,\qquad(G_{i,j})_{jj}=\overline{c}, \tag{2.28}$$
 <p>met</p>
 $$|c|^2+|s|^2=1. \tag{2.29}$$
 <p>Neem een vector</p>
