@@ -121,8 +121,7 @@ $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x\\&+0.499352\,x^2+0.176139\,x^3+0
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{1.15}$$
 <p>Die geeft een zeer groot gewicht aan de randen van het interval. Ze heet de <b>Chebyshev-gewichtsfunctie</b>. De benadering wordt dan</p>
 $$\begin{aligned}y_4(x)={}&1.000048+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3+0.043794\,x^4.\end{aligned} \tag{1.16}$$
-<p>De coëfficiënten van (1.16) verschillen maar weinig van die van (1.14). Toch is de nauwkeurigheid veel beter. De grootste fout is ongeveer \(0.00059\) in plaats van \(0.0012\). Figuur 1.5 van de cursus toont dat de fout zeer gelijkmatig over het interval verspreid is.</p>
-<p>Twee kleine fouten in de cursus. Ze verwijst hier naar "figuur 4.2", "figuur 4.3" en "(4.26)". Bedoeld zijn Figuur 1.4, Figuur 1.5 en (1.14). En als je (1.16) herberekent, vind je als constante term \(1.000045\) in plaats van \(1.000048\). De grootste fouten kloppen wel.</p></div>`);
+<p>De coëfficiënten van (1.16) verschillen maar weinig van die van (1.14). Toch is de nauwkeurigheid veel beter. De grootste fout is ongeveer \(0.00059\) in plaats van \(0.0012\). Figuur 1.5 van de cursus toont dat de fout zeer gelijkmatig over het interval verspreid is.</p></div>`);
 
     // ---- demo: de vier methodes ----
     add(root, tex`<div class="prose"><h2>Demo, vier criteria naast elkaar</h2>
