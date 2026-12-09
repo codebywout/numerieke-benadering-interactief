@@ -25,6 +25,8 @@ const errFig = (root, rOf, aria) => {
 /* Maclaurinveelterm en interpolerende veelterm in n+1 equidistante punten, telkens van graad n */
 const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
 const rTaylor = n => x => Math.exp(x) - Array.from({ length: n + 1 }, (_, k) => x ** k / fact(k)).reduce((a, b) => a + b, 0);
+const DENSE = linspace(-1, 1, 1001), GCHEB = Array.from({ length: 400 }, (_, j) => Math.cos((j + 0.5) * Math.PI / 400)); // Gauss-Chebyshev-punten = gewicht 1/sqrt(1-x^2)
+const rLsq = pts => n => { const c = lsq(Array.from({ length: n + 1 }, (_, k) => x => x ** k), pts, pts.map(Math.exp)); return x => Math.exp(x) - polyval(c, x); };
 const rInterp = n => { const xi = linspace(-1, 1, n + 1), p = lagrange(xi, xi.map(Math.exp)); return x => Math.exp(x) - p(x); };
 
 lessons.push({
@@ -117,49 +119,40 @@ $$\begin{aligned}\text{minimaliseer}\quad\int_{-1}^{1}w(x)\bigl(e^x-{}&(a_0+a_1x
 <p>Hier is \(w(x)\) een strikt positieve functie. Daarmee geef je sommige punten of stukken van het interval meer of minder gewicht. Waar \(w(x)\) groot is, sluit de benadering dichter aan bij de functie. Je noemt \(w(x)\) de <b>gewichtsfunctie</b>, en het criterium heet het <b>kleinste-kwadratencriterium</b>. Ook dat geeft een minimalisatieprobleem. Je zal verder zien dat het veel gemakkelijker op te lossen is dan het minimaxprobleem.</p>
 <p>De cursus geeft alvast de oplossing. Met \(w(x)\equiv1\) vind je</p>
 $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x\\&+0.499352\,x^2+0.176139\,x^3+0.043597\,x^4.\end{aligned} \tag{1.14}$$
-<p>Figuur 1.4 van de cursus toont de fout. Ze is nog altijd het grootst aan de randen van het interval. Ter vergelijking neem je ook de gewichtsfunctie</p>
+<p>Figuur 1.4 van de cursus toont de fout. Ze is nog altijd het grootst aan de randen van het interval.</p></div>`);
+    errFig(root, rLsq(DENSE), 'fout van de kleinste-kwadratenbenadering met w = 1 van gekozen graad voor e^x');
+    add(root, tex`<div class="prose"><p>Ter vergelijking neem je ook de gewichtsfunctie</p>
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{1.15}$$
 <p>Die geeft een zeer groot gewicht aan de randen van het interval. Ze heet de <b>Chebyshev-gewichtsfunctie</b>. De benadering wordt dan</p>
 $$\begin{aligned}y_4(x)={}&1.000048+0.997308\,x\\&+0.499197\,x^2+0.177347\,x^3+0.043794\,x^4.\end{aligned} \tag{1.16}$$
 <p>De coëfficiënten van (1.16) verschillen maar weinig van die van (1.14). Toch is de nauwkeurigheid veel beter. De grootste fout is ongeveer \(0.00059\) in plaats van \(0.0012\). Figuur 1.5 van de cursus toont dat de fout zeer gelijkmatig over het interval verspreid is.</p></div>`);
+    errFig(root, rLsq(GCHEB), 'fout van de kleinste-kwadratenbenadering met Chebyshevgewicht van gekozen graad voor e^x');
 
     // ---- demo: de vier methodes ----
     add(root, tex`<div class="prose"><h2>Demo, vier criteria naast elkaar</h2>
-<p><b>De vraag.</b> Taylor, interpolatie in equidistante punten, kleinste kwadraten met \(w\equiv1\) en kleinste kwadraten met het Chebyshevgewicht (1.15) geven elk een veelterm van graad \(n\) voor \(e^x\) op \([-1,1]\). Vanaf welke graad is de grootste fout van alle vier kleiner dan \(10^{-3}\)?</p>
-<p><b>Wat je ziet.</b> Links de fout \(e^x-y_n(x)\) van de vier veeltermen, zoals in Figuren 1.2 tot 1.5. Rechts de grootste fout op \([-1,1]\) voor elke graad, op een logaritmische schaal. De stippen horen bij de gekozen graad. De stippellijn staat op \(10^{-3}\).</p>
-<p><b>Probeer dit.</b> Begin bij graad 4, het voorbeeld uit de tekst. Kijk links waar elke fout groot is. Verhoog dan de graad tot alle stippen onder de stippellijn liggen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Taylor, interpolatie in equidistante punten, kleinste kwadraten met \(w\equiv1\) en kleinste kwadraten met het Chebyshevgewicht (1.15) geven elk een veelterm van graad \(n\) voor \(e^x\) op \([-1,1]\). Vanaf welke graad zijn alle vier de fouten kleiner dan \(10^{-3}\)?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const fact = k => (k < 2 ? 1 : k * fact(k - 1));
-      const fine = linspace(-1, 1, 401), dense = linspace(-1, 1, 1001);
-      const M = 400, cheb = Array.from({ length: M }, (_, j) => Math.cos((j + 0.5) * Math.PI / M));
-      const methods = n => {
-        const mon = Array.from({ length: n + 1 }, (_, k) => x => x ** k);
-        const taylor = x => polyval(Array.from({ length: n + 1 }, (_, k) => 1 / fact(k)), x);
-        const xi = linspace(-1, 1, n + 1), interp = lagrange(xi, xi.map(Math.exp));
-        const cl = lsq(mon, dense, dense.map(Math.exp)), cc = lsq(mon, cheb, cheb.map(Math.exp)); // Gauss-Chebyshev-punten = gewicht 1/sqrt(1-x^2)
-        return [taylor, interp, x => polyval(cl, x), x => polyval(cc, x)];
-      };
-      const NAMES = ['Taylor', 'interpolatie', 'KK, w = 1', 'KK, Chebyshevgewicht'], COLS = ['var(--hot)', 'var(--warm)', 'var(--accent)', 'var(--ok)'];
-      const ERR = [[], [], [], []];
-      for (let n = 1; n <= 8; n++) methods(n).forEach((g, i) => ERR[i].push([n, maxAbs(x => Math.exp(x) - g(x), -1, 1, 1001)]));
+      const fine = linspace(-1, 1, 401), NMAX = 8;
+      const R = [rTaylor, rInterp, rLsq(DENSE), rLsq(GCHEB)];
+      const NAMES = ['Taylor', 'interpolatie', 'KK, w = 1', 'KK, Chebyshev'], COLS = ['var(--hot)', 'var(--warm)', 'var(--accent)', 'var(--ok)'];
+      const supS = k => String(k).replace('-', '⁻').split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] || d).join('');
+      const fe = v => { const [a, b] = v.toExponential(1).split('e'); return v >= 0.01 ? v.toFixed(3) : `${a}·10${supS(+b)}`; };
+      const sw = col => `<svg width="18" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="17" y2="4" style="stroke:${col};stroke-width:2.8"/></svg>`;
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">graad</span><div role="group" aria-label="graad" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-g="${k + 1}" style="min-width:30px;height:30px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:0 6px">${k + 1}</button>`).join('')}</div></div>`);
+      out.innerHTML = `<div class="v-plot"></div><div style="font-size:12.5px;color:var(--muted);margin-top:10px">grootste fout op [−1, 1]</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:4px">${NAMES.map((t, i) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;white-space:nowrap">${sw(COLS[i])}${t}</div><b class="v-e" style="font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap"></b></div>`).join('')}</div>`;
+      const plot = out.querySelector('.v-plot'), eo = [...out.querySelectorAll('.v-e')], bs = [...c.querySelectorAll('[data-g]')];
       const draw = n => {
-        const gs = methods(n), errs = ERR.map(e => e[n - 1][1]);
-        const E = Math.max(...errs.slice(1)) * 1.3, worst = Math.max(...errs), ok = worst < 1e-3;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1, 1], y: [-E, E], xlabel: 'x', ylabel: 'fout', height: 240, aria: 'fout van vier benaderingen', series:
-          gs.map((g, i) => ({ pts: fine.map(x => [x, Math.max(-3 * E, Math.min(3 * E, Math.exp(x) - g(x)))]), color: COLS[i], width: 2, label: NAMES[i] })) })}</div><div>${ui.plot({ x: [1, 8], y: [1e-9, 1], ylog: true, xticks: [1, 2, 3, 4, 5, 6, 7, 8], xlabel: 'graad n', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per graad', series: [
-          ...ERR.map((e, i) => ({ pts: e, color: COLS[i], width: 1.6, marker: true, r: 2 })),
-          { pts: [[1, 1e-3], [8, 1e-3]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '10⁻³' },
-          ...errs.map((v, i) => ({ pts: [[n, v]], noLine: true, marker: true, r: 5.5, color: COLS[i] }))] })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij graad ${n} zijn alle vier de fouten kleiner dan 10⁻³. Taylor blijft de slechtste met ${errs[0].toExponential(1)}, het Chebyshevgewicht de beste met ${errs[3].toExponential(1)}.`
-            : `Bij graad ${n} is de grootste fout ${errs[0].toExponential(1)} voor Taylor, ${errs[1].toExponential(1)} voor interpolatie, ${errs[2].toExponential(1)} voor KK en ${errs[3].toExponential(1)} met het Chebyshevgewicht. ${errs.filter(v => v >= 1e-3).length === 1 ? 'Enkel Taylor zit nog boven 10⁻³.' : 'Nog niet alle vier onder 10⁻³.'}`, ok);
+        const rs = R.map(r => r(n)), errs = rs.map(r => maxAbs(r, -1, 1, 1001));
+        const E = Math.max(...errs.slice(1)) * 1.3, p = Math.floor(Math.log10(E)), sc = p <= -2 ? 10 ** -p : 1;
+        plot.innerHTML = ui.plot({ x: [-1, 1], y: [-E * sc, E * sc], xlabel: 'x', ylabel: sc === 1 ? 'fout' : `fout × 10${supS(p)}`, height: 250, aria: 'fout van vier benaderingen', series:
+          rs.map((r, i) => ({ pts: fine.map(x => [x, Math.max(-3 * E, Math.min(3 * E, r(x))) * sc]), color: COLS[i], width: 2 })) });
+        errs.forEach((v, i) => { eo[i].textContent = (v < 1e-3 ? '✓ ' : '') + fe(v); eo[i].style.color = v < 1e-3 ? 'var(--ink)' : 'var(--muted)'; });
+        bs.forEach((b, i) => { const on = i + 1 === n; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
       };
-      const sl = ui.slider(c, { label: 'graad n', min: 1, max: 8, step: 1, value: 4, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 6));
+      c.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) draw(+b.dataset.g); });
       draw(4);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 6. De drie criteria die het hele interval gebruiken zitten al bij graad 5 onder \(10^{-3}\), maar Taylor heeft een graad meer nodig. Links zie je waarom. Taylor is uitstekend rond \(x=0\) en slecht aan de rand, want alle afgeleiden kloppen enkel in het ontwikkelpunt. Interpolatie en kleinste kwadraten met \(w\equiv1\) spreiden de fout, maar ze is nog het grootst aan de randen. Het Chebyshevgewicht laat de randen zwaar doorwegen. Daardoor zijn de toppen van de fout bijna even hoog. Zo'n gelijkmatig verdeelde fout is typisch voor de minimaxbenadering (1.12). De kleinste-kwadratenbenaderingen zijn hier berekend op een fijn rooster. Voor het Chebyshevgewicht zijn dat de punten \(\cos((j+\tfrac12)\pi/M)\), wat precies overeenkomt met de integraal met gewicht \(1/\sqrt{1-x^2}\).</p></div>`);
 
 
     add(root, tex`<div class="prose"><h2>Elk criterium meet iets anders</h2>
