@@ -129,9 +129,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
 
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
-<p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
-<p><b>Wat je ziet.</b> De functie (brede grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de grafiek zie je welke machten elke benadering gebruikt, en hun grootste fout.</p>
-<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welke macht de oranje fout niet groter meer is dan de blauwe. Klik op een macht om zelf te kiezen tot waar je gaat, ook bij de negatieve machten. Vanaf ongeveer acht machten vallen de krommen samen. Zoom dan in door in de grafiek een rechthoek te slepen, bijvoorbeeld bij de linkerrand, waar de fout het grootst is.</p></div>`);
+<p>De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Drie negatieve machten \(1,x^{-1},x^{-2}\) benaderen haar met een fout van \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig voor dezelfde fout?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), NMAX = 11;
@@ -230,7 +228,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
       bReset.addEventListener('click', reset);
       setBtn(); go(1);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
+    add(root, tex`<div class="prose"><p>Je hebt negen gewone machten nodig. Een veelterm in \(x\) volgt de steile rand bij \(x=0.5\) slecht, maar \(f\) is een gladde functie van \(1/x\). De basis maakt het verschil.</p></div>`);
 
     add(root, tex`<div class="prose"><h3>Een tweede reden, de fysica</h3>
 <p>Stel dat je experimenteel het verval van een radioactief mengsel meet. Door de fysische wetten achter het verschijnsel zijn vervalkrommen exponentieel. Je neemt dan liever een benadering van de vorm</p>
