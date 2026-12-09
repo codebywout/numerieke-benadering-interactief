@@ -139,6 +139,8 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
       const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
       const eN = err(fit(3, true)), E1 = err(fit(1, false));
       const row = (t, e, col) => `<div style="display:grid;grid-template-columns:minmax(0,11.5em) 1fr 3.6em;gap:10px;align-items:center;font-size:13.5px;margin:4px 0"><span>${t}</span><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(1, (100 * e) / E1).toFixed(1)}%;background:${col}"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${nl(e, 2)}</span></div>`;
+      /* de genomen machten, bv. 1, x, x², x³ */
+      const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', pw = n => Array.from({ length: n }, (_, k) => k === 0 ? '1' : k === 1 ? 'x' : 'x' + String(k).split('').map(d => SUP[+d]).join('')).join(', ');
       const draw = n => {
         const yp = fit(n, false), ep = err(yp), ok = ep <= eN;
         out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en de benadering met gewone machten', series: [
@@ -146,8 +148,8 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
           { pts: xs.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })
           + `<div style="margin:10px 0 2px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">grootste fout</div>${row(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, ep, ok ? 'var(--ok)' : 'var(--warm)')}${row('3 negatieve machten', eN, 'var(--accent)')}</div>`
           + DEMO.note(ok
-            ? `Gevonden. Met ${n} gewone machten is de fout ${nl(ep, 2)}, niet groter dan met 3 negatieve machten (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
-            : `Met ${n} gewone ${n === 1 ? 'macht' : 'machten'} is de fout ${nl(ep, 2)}. Neem meer termen.`, ok);
+            ? `Gevonden. Met ${pw(n)} is de fout ${nl(ep, 2)}, niet groter dan met 1, x⁻¹, x⁻² (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
+            : `Met ${pw(n)} is de fout ${nl(ep, 2)}. Neem meer termen.`, ok);
       };
       const sl = ui.slider(c, { label: 'gewone machten', min: 1, max: 11, step: 1, value: 3, fmt: v => String(v) }, draw);
       DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 9));
