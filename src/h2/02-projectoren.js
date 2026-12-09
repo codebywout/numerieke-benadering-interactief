@@ -432,6 +432,29 @@ $$P_{\mathcal D}=A(A^*A)^{-1}A^*. \tag{2.13}$$
 $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 <p>Waarom is de orthogonale projectie zo belangrijk? Van alle projecties op \(\mathcal D\) geeft ze het punt dat het dichtst bij \(v\) ligt. Vergelijk in het vorige voorbeeld de scheve projector (2.9) met de orthogonale projector \(\operatorname{diag}(1,1,0)\) op hetzelfde vlak. Voor \(v=[1\ 1\ 1]^T\) geeft de scheve projector \([1\ 0\ 0]^T\), op afstand \(\sqrt2\). De orthogonale projector geeft \([1\ 1\ 0]^T\), op afstand \(1\). De laatste les van dit hoofdstuk bewijst dat dit altijd zo is.</p></div>`,
     );
+    add(
+      root,
+      tex`<div class="prose"><h2>De reflector</h2>
+<p>We veralgemenen dit idee naar een deelruimte \(\mathcal D\). Neem een vector \(u\) en de orthogonale projector \(P_{u^\perp}\) op het orthogonaal complement van \(u\). In \(\mathbb R^3\) is dat het vlak met normaalvector \(u\).</p>
+$$P_{u^\perp}=I-\frac{uu^T}{u^Tu},\qquad H=2P_{u^\perp}-I=I-2\frac{uu^T}{u^Tu}. $$
+<p>De <b>reflector</b> of spiegeling \(H\) ten opzichte van dat vlak beeldt \(v\) af op \(Hv\). Je projecteert eerst \(v\) op het vlak en gaat daarna even ver verder aan de andere kant. In de figuur is \(u=[0\ 0\ 1]^T\) en \(v=[1\ 1\ 1]^T\): de projectie is \([1\ 1\ 0]^T\) en het spiegelbeeld is \([1\ 1\ {-1}]^T\).</p>
+<figure class="h2-fig-reflector" style="max-width:380px;margin:8px 0"></figure>
+<p>De reflector is unitair en Hermitisch: \(H^*=H\). Bovendien geldt</p>
+$$H^2=\left(I-2\frac{uu^T}{u^Tu}\right)^2=I.$$
+<p>Twee keer spiegelen brengt je dus terug bij de oorspronkelijke vector.</p></div>`,
+    );
+    {
+      const fig = root.querySelector(".h2-fig-reflector");
+      fig.innerHTML = `<svg viewBox="0 0 360 245" width="100%" role="img" aria-label="Spiegeling van v over het vlak x3 gelijk aan nul: de loodrechte projectie ligt halverwege v en Hv">
+<polygon points="38,176 214,176 322,114 146,114" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5"/>
+<line x1="72" y1="160" x2="270" y2="42" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5"/>
+<line x1="72" y1="160" x2="72" y2="210" style="stroke:var(--warm);stroke-width:2.5"/>
+<line x1="72" y1="110" x2="72" y2="160" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="72" cy="110" r="5" style="fill:var(--ink)"/><circle cx="72" cy="160" r="5" style="fill:var(--accent)"/><circle cx="72" cy="210" r="5" style="fill:var(--warm)"/>
+<text x="86" y="106" style="fill:var(--ink);font-size:15px;font-style:italic">v</text><text x="87" y="156" style="fill:var(--accent);font-size:14px">Pᵤ⊥v</text><text x="87" y="215" style="fill:var(--warm);font-size:15px;font-style:italic">Hv</text>
+<text x="260" y="193" style="fill:var(--muted);font-size:14px">vlak u⊥</text><text x="282" y="69" style="fill:var(--muted);font-size:13px">u</text>
+</svg>`;
+    }
 
     // ---- demo: paal, zon en schaduw (scheve vs orthogonale projectie) ----
     add(
