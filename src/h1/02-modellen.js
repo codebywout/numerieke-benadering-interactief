@@ -131,7 +131,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
 <p><b>Wat je ziet.</b> De functie (dikke grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de figuur staan beide benaderingen als formule, met hun coëfficiënten. Links de negatieve machten, rechts de gewone machten. Rechts komt er een macht bij telkens je de schuifregelaar naar rechts zet. Daaronder vergelijk je de grootste fout van beide.</p>
-<p><b>Probeer dit.</b> Verhoog het aantal gewone machten tot de oranje balk niet langer is dan de blauwe. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p><b>Probeer dit.</b> De figuur speelt vanzelf af. Bij elke stap komt er rechts een macht bij. Let op het aantal machten waarbij de oranje balk niet langer meer is dan de blauwe. Met de knop zet je het afspelen stil, en met ‹ en › ga je zelf een stap terug of vooruit.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f);
@@ -162,9 +162,26 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
             ? `Gevonden. Met ${pw(n)} is de fout ${nl(ep, 2)}, niet groter dan met 1, x⁻¹, x⁻² (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
             : `Met ${pw(n)} is de fout ${nl(ep, 2)}. Neem meer termen.`, ok);
       };
-      const sl = ui.slider(c, { label: 'gewone machten', min: 1, max: 11, step: 1, value: 3, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 9));
-      draw(3);
+      /* automatisch afspelen: 1 tot 11 gewone machten, bij het eerste groene aantal (9) en op het einde iets langer */
+      let n = 1, play = !matchMedia('(prefers-reduced-motion: reduce)').matches, vis = false, timer = 0;
+      c.insertAdjacentHTML('beforeend', '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="sl-t">gewone machten</span><button type="button" class="pbtn" data-a="prev" aria-label="een macht minder" style="padding:4px 10px">‹</button><output style="min-width:2ch;text-align:center;font-weight:600;font-variant-numeric:tabular-nums"></output><button type="button" class="pbtn" data-a="next" aria-label="een macht meer" style="padding:4px 10px">›</button><button type="button" class="pbtn" data-a="play" style="padding:4px 12px;min-width:7.5em"></button></div>');
+      const cnt = c.querySelector('output'), bPlay = c.querySelector('[data-a=play]');
+      const setBtn = () => { bPlay.textContent = play ? '❚❚ Pauze' : '▶ Afspelen'; bPlay.setAttribute('aria-pressed', String(play)); };
+      const go = k => { n = k; cnt.textContent = String(n); draw(n); };
+      const tick = () => {
+        timer = 0;
+        if (!play || !vis || !c.isConnected) return;
+        timer = setTimeout(() => { go(n >= 11 ? 1 : n + 1); tick(); }, n === 9 || n === 11 ? 3200 : 1500);
+      };
+      const restart = () => { clearTimeout(timer); timer = 0; tick(); };
+      c.addEventListener('click', e => {
+        const b = e.target.closest('button[data-a]'); if (!b) return;
+        if (b.dataset.a === 'play') { play = !play; if (play && n >= 11) go(1); setBtn(); restart(); return; }
+        play = false; setBtn(); clearTimeout(timer);
+        go(Math.max(1, Math.min(11, n + (b.dataset.a === 'next' ? 1 : -1))));
+      });
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }).observe(c.parentElement);
+      setBtn(); go(1);
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
 
