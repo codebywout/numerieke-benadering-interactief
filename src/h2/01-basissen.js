@@ -45,25 +45,13 @@ $$Gc=A^*v. \tag{2.5}$$
 $$c_j=\frac{a_j^*v}{a_j^*a_j}=\frac{a_j^*v}{\|a_j\|_2^2},\qquad j=1,\ldots,n.$$
 <p>Is de basis ook orthonormaal, dan is gewoon \(c_j=a_j^*v\).</p>
 <h2>Een klein voorbeeld, scheef tegenover orthonormaal</h2>
-<p>Schrijf \(v=(3,1)\) als combinatie van de basis \(a_1=(1,0)\) en \(a_2=(1,1)\). Je zoekt dus \(c_1\) en \(c_2\) zodat</p>
-$$v=c_1a_1+c_2a_2.$$
+<p>Schrijf \(v=(3,1)\) in de scheve basis \(a_1=(1,0)\), \(a_2=(1,1)\).</p>
 <figure class="h2-fig-scheef" style="max-width:360px;margin:8px 0"></figure>
-<p><b>Stap 1.</b> De basis is scheef, want \(a_1^Ta_2=1\neq0\). Bereken de grammatrix en het rechterlid van (2.5).</p>
-$$G=\begin{bmatrix}a_1^Ta_1&a_1^Ta_2\\a_2^Ta_1&a_2^Ta_2\end{bmatrix}=\begin{bmatrix}1&1\\1&2\end{bmatrix}$$
-$$A^Tv=\begin{bmatrix}a_1^Tv\\a_2^Tv\end{bmatrix}=\begin{bmatrix}3\\4\end{bmatrix}$$
-<p><b>Stap 2.</b> Los het stelsel \(Gc=A^Tv\) op.</p>
-$$\begin{aligned}c_1+c_2&=3\\c_1+2c_2&=4\end{aligned}$$
-<p>Trek de eerste vergelijking af van de tweede. Dan is \(c_2=1\) en dus \(c_1=2\).</p>
-$$v=2a_1+a_2$$
-<p>De figuur toont die som. Twee keer \(a_1\), en dan nog eens \(a_2\), brengt je bij \(v\).</p>
-<p><b>Stap 3.</b> Probeer de snelle formule voor een orthogonale basis.</p>
-$$\begin{aligned}c_1&=\frac{a_1^Tv}{\|a_1\|_2^2}=\frac31=3\\[4pt]c_2&=\frac{a_2^Tv}{\|a_2\|_2^2}=\frac42=2\end{aligned}$$
-<p>Dat geeft \(3a_1+2a_2=(5,2)\). Dat is niet \(v\). De formule werkt dus niet, want ze geldt enkel voor een orthogonale basis.</p>
-<p><b>Stap 4.</b> Neem nu de orthonormale basis \(q_1=(1,0)\) en \(q_2=(0,1)\) van hetzelfde vlak. Dan heb je geen stelsel nodig. Elke coëfficiënt is één inwendig product.</p>
-$$\begin{aligned}c_1&=q_1^Tv=3\\c_2&=q_2^Tv=1\end{aligned}$$
-<p>Dus is \(v=3q_1+q_2\).</p>
-<p>Ook (2.4) klopt. De norm van de coëfficiënten is de norm van \(v\).</p>
-$$c_1^2+c_2^2=3^2+1^2=10=\|v\|_2^2$$
+<p>Het stelsel (2.5) \(Gc=A^Tv\) is hier</p>
+$$\begin{bmatrix}1&1\\1&2\end{bmatrix}\begin{bmatrix}c_1\\c_2\end{bmatrix}=\begin{bmatrix}3\\4\end{bmatrix}$$
+<p>met als oplossing \(c_1=2\) en \(c_2=1\). Dus \(v=2a_1+a_2\), zoals de figuur toont.</p>
+<p>De snelle formule \(c_j=a_j^Tv/\|a_j\|_2^2\) geeft hier \(3\) en \(2\). Maar \(3a_1+2a_2=(5,2)\), en dat is niet \(v\). De formule werkt enkel bij een orthogonale basis.</p>
+<p>Met de orthonormale basis \(q_1=(1,0)\), \(q_2=(0,1)\) is elke coëfficiënt één inwendig product, \(q_1^Tv=3\) en \(q_2^Tv=1\). Zoals (2.4) zegt, is \(3^2+1^2=10=\|v\|_2^2\).</p>
 
 <h2>Derde voordeel, numerieke stabiliteit</h2>
 <p>Neem een basis \(a_1,\ldots,a_n\) en stel de volgende vraag. Gegeven de coëfficiënten \(c_i\), bereken \(v=\sum_{i=1}^{n}c_ia_i\). Dat is het matrix-vectorproduct \(Ac\). Het conditiegetal voor relatieve fouten van dat product is begrensd door het conditiegetal \(\kappa(A)=\|A\|_2\|A^+\|_2\). Zie Voorbeeld B.1 in Appendix B. Bij een scheve basis kan dat probleem zeer slecht geconditioneerd zijn, zoals Voorbeeld 2.1 toont. Dan verwacht je grote relatieve fouten, ook met een achterwaarts stabiel algoritme.</p>
