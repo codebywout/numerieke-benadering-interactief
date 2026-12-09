@@ -37,7 +37,13 @@ $$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ x_3]^T\mid x_3=0\bigr\},\\N(P)&=\bigl\{
 <figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
 <p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
 $$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
-<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. De figuren tonen het voor \(v=[1\ 1\ 1]^T\). Links schijnt de zon langs de rode rechte \(N(P)\) op het grondvlak \(R(P)\), en dat geeft \(Pv=[1\ 0\ 0]^T\). Rechts doet de complementaire projector het omgekeerde. Dezelfde \(v\) schuift evenwijdig met het grondvlak tot op de rode rechte, in \(\widetilde Pv=[0\ 1\ 1]^T\). Sleep een figuur om ze te draaien.</p>
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\). Het verschil \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in het grondvlak \(R(P)\).</p>
+<p>Figuur 2.2 zet beide projectoren naast elkaar, voor dezelfde \(v=[1\ 1\ 1]^T\). Het grondvlak is \(R(P)\), de rode rechte is \(N(P)\).</p>
+<ul>
+<li>Links valt \(v\) langs de rode rechte op het grondvlak. Dat geeft \(Pv=[1\ 0\ 0]^T\).</li>
+<li>Rechts schuift \(v\) evenwijdig met het grondvlak tot op de rode rechte. Dat geeft \(\widetilde Pv=[0\ 1\ 1]^T\).</li>
+</ul>
+<p>Samen geven ze terug \(v\), want \(Pv+\widetilde Pv=v\). Sleep een figuur om ze te draaien.</p>
 <div class="split h2-fig-22" style="margin:8px 0;align-items:end"></div>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
