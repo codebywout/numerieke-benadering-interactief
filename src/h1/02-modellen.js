@@ -130,15 +130,16 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
-<p><b>Wat je ziet.</b> De functie (dikke grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de figuur staan beide benaderingen als formule, met hun coëfficiënten. Links de negatieve machten, rechts de gewone machten. Rechts komt er een macht bij telkens je de schuifregelaar naar rechts zet. Daaronder vergelijk je de grootste fout van beide.</p>
-<p><b>Probeer dit.</b> De figuur speelt vanzelf af. Bij elke stap komt er rechts een macht bij. Let op het aantal machten waarbij de oranje balk niet langer meer is dan de blauwe. Met de knop zet je het afspelen stil, en met ‹ en › ga je zelf een stap terug of vooruit.</p></div>`);
+<p><b>Wat je ziet.</b> De functie (brede grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de grafiek staan beide benaderingen met hun coëfficiënten en hun grootste fout.</p>
+<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welk aantal de oranje fout niet groter meer is dan de blauwe. Klik op een getal om zelf een aantal te kiezen.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f);
-      const fit = (n, neg) => { const a = lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys); return x => a.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0); };
-      const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
+      const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), NMAX = 11;
       const coef = (n, neg) => lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys);
-      const yN = fit(3, true), eN = err(yN), E1 = err(fit(1, false)), cN = coef(3, true);
+      const ev = (cs, neg) => x => cs.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0);
+      const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
+      const cN = coef(3, true), yN = ev(cN, true), eN = err(yN);
+      const P = Array.from({ length: NMAX }, (_, i) => { const cs = coef(i + 1, false), g = ev(cs, false); return { cs, g, e: err(g) }; });
       /* formule y = c₀ + c₁x^±1 + … met 3 beduidende cijfers per coëfficiënt */
       const num = v => { const t = Math.abs(v).toPrecision(3); return t.includes('e') ? String(+t) : t; };
       const eq = (cs, neg) => cs.map((v, k) => {
@@ -146,34 +147,41 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
         const p = k === 0 ? '' : k === 1 && !neg ? ' <i>x</i>' : ` <i>x</i><sup>${neg ? '−' : ''}${k}</sup>`;
         return `<span style="white-space:nowrap">${k === 0 ? '<i>y</i> = ' : ''}${sg}${num(v)}${p}</span>`;
       }).join('');
-      const eqBox = (t, col, html) => `<div style="border-left:3px solid ${col};padding:2px 0 2px 10px"><div style="font-size:12.5px;color:${col};font-weight:600;margin-bottom:2px">${t}</div><div style="font-size:14.5px;line-height:1.7">${html}</div></div>`;
-      const row = (t, e, col) => `<div style="display:grid;grid-template-columns:minmax(0,11.5em) 1fr 3.6em;gap:10px;align-items:center;font-size:13.5px;margin:4px 0"><span>${t}</span><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(1, (100 * e) / E1).toFixed(1)}%;background:${col}"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${nl(e, 2)}</span></div>`;
+      const sup = k => String(k).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+      const basis = n => n === 1 ? '1' : n === 2 ? '1, x' : n === 3 ? '1, x, x²' : `1, x, …, x${sup(n - 1)}`;
+      const sw = (col, dash) => `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:${col};stroke-width:2.6${dash ? ';stroke-dasharray:5 3' : ''}"/></svg>`;
+      const card = (sw0, t, html, e, eCol) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column">
+<div style="font-size:13px;color:var(--muted);margin-bottom:4px">${sw0}${t}</div>
+<div style="font-size:14.5px;line-height:1.75;margin-bottom:6px">${html}</div>
+<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:auto;padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b style="font-variant-numeric:tabular-nums;color:${eCol}">${nl(e, 2)}</b></div></div>`;
       const draw = n => {
-        const yp = fit(n, false), ep = err(yp), ok = ep <= eN;
-        out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en de benadering met gewone machten', series: [
-          { pts: xs.map(x => [x, f(x)]), color: 'var(--muted)', width: 5, label: 'f(x) = e^(1/x)' },
-          { pts: xs.map(x => [x, yN(x)]), color: 'var(--accent)', width: 2, label: '3 negatieve machten' },
-          { pts: xs.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })
-          + `<div class="split" style="margin:10px 0 4px;align-items:start">${eqBox('3 negatieve machten', 'var(--accent)', eq(cN, true))}${eqBox(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, 'var(--warm)', eq(coef(n, false), false))}</div>`
-          + `<div style="margin:10px 0 2px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">grootste fout</div>${row(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, ep, ok ? 'var(--ok)' : 'var(--warm)')}${row('3 negatieve machten', eN, 'var(--accent)')}</div>`;
+        const { cs, g, e } = P[n - 1], ok = e <= eN;
+        out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
+          { pts: xs.map(x => [x, f(x)]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: 6, label: 'f(x) = e^(1/x)' },
+          { pts: xs.map(x => [x, yN(x)]), color: 'var(--accent)', width: 2 },
+          { pts: xs.map(x => [x, Math.max(-1, Math.min(9, g(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] })
+          + `<div class="split" style="margin-top:10px;align-items:stretch">${card(sw('var(--accent)'), 'negatieve machten 1, x⁻¹, x⁻²', eq(cN, true), eN, 'var(--accent)')}${card(sw('var(--warm)', true), `gewone machten ${basis(n)}`, eq(cs, false), e, ok ? 'var(--ok)' : 'var(--warm)')}</div>`;
       };
-      /* automatisch afspelen: 1 tot 11 gewone machten, bij het eerste groene aantal (9) en op het einde iets langer */
+      /* automatisch afspelen: 1 tot 11 gewone machten, bij 9 (eerste keer even goed) en op het einde iets langer */
       let n = 1, play = !matchMedia('(prefers-reduced-motion: reduce)').matches, vis = false, timer = 0;
-      c.insertAdjacentHTML('beforeend', '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="sl-t">gewone machten</span><button type="button" class="pbtn" data-a="prev" aria-label="een macht minder" style="padding:4px 10px">‹</button><output style="min-width:2ch;text-align:center;font-weight:600;font-variant-numeric:tabular-nums"></output><button type="button" class="pbtn" data-a="next" aria-label="een macht meer" style="padding:4px 10px">›</button><button type="button" class="pbtn" data-a="play" style="padding:4px 12px;min-width:7.5em"></button></div>');
-      const cnt = c.querySelector('output'), bPlay = c.querySelector('[data-a=play]');
-      const setBtn = () => { bPlay.textContent = play ? '❚❚ Pauze' : '▶ Afspelen'; bPlay.setAttribute('aria-pressed', String(play)); };
-      const go = k => { n = k; cnt.textContent = String(n); draw(n); };
+      const ICO = { play: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8l8.6 5.2-8.6 5.2z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>' };
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="pbtn" data-a="play" style="width:36px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center"></button><span class="sl-t">aantal gewone machten</span><div role="group" aria-label="aantal gewone machten" style="display:flex;gap:3px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, i) => `<button type="button" data-n="${i + 1}" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0">${i + 1}</button>`).join('')}</div></div>`);
+      const bPlay = c.querySelector('[data-a=play]'), bN = [...c.querySelectorAll('[data-n]')];
+      const setBtn = () => { bPlay.innerHTML = play ? ICO.pause : ICO.play; bPlay.setAttribute('aria-label', play ? 'pauzeer' : 'speel af'); bPlay.title = play ? 'Pauze' : 'Afspelen'; };
+      const go = k => {
+        n = k; draw(n);
+        bN.forEach((b, i) => { const on = i + 1 === n; b.style.background = on ? 'var(--warm)' : i + 1 < n ? 'color-mix(in srgb, var(--warm) 18%, var(--surface))' : 'var(--surface)'; b.style.color = on ? '#fff' : 'var(--ink)'; b.style.borderColor = on ? 'var(--warm)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+      };
       const tick = () => {
         timer = 0;
         if (!play || !vis || !c.isConnected) return;
-        timer = setTimeout(() => { go(n >= 11 ? 1 : n + 1); tick(); }, n === 9 || n === 11 ? 3200 : 1500);
+        timer = setTimeout(() => { go(n >= NMAX ? 1 : n + 1); tick(); }, n === 9 || n === NMAX ? 3200 : 1500);
       };
       const restart = () => { clearTimeout(timer); timer = 0; tick(); };
       c.addEventListener('click', e => {
-        const b = e.target.closest('button[data-a]'); if (!b) return;
-        if (b.dataset.a === 'play') { play = !play; if (play && n >= 11) go(1); setBtn(); restart(); return; }
-        play = false; setBtn(); clearTimeout(timer);
-        go(Math.max(1, Math.min(11, n + (b.dataset.a === 'next' ? 1 : -1))));
+        if (e.target.closest('[data-a=play]')) { play = !play; if (play && n >= NMAX) go(1); setBtn(); restart(); return; }
+        const b = e.target.closest('[data-n]'); if (!b) return;
+        play = false; setBtn(); clearTimeout(timer); go(+b.dataset.n);
       });
       new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }).observe(c.parentElement);
       setBtn(); go(1);
