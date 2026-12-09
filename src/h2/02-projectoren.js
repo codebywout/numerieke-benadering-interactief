@@ -210,7 +210,7 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.5, een orthogonale projector</h2>
 <p>Projecteer \(v=[1\ 2\ 3]^T\) loodrecht op het vlak</p>
-$$\mathcal D=\langle a_1,a_2\rangle,\qquad a_1=\begin{bmatrix}1\\0\\1\end{bmatrix},\quad a_2=\begin{bmatrix}1\\1\\0\end{bmatrix}.$$
+$$\mathcal D=\left\langle\begin{bmatrix}1\\0\\1\end{bmatrix},\begin{bmatrix}1\\1\\0\end{bmatrix}\right\rangle=\langle a_1,a_2\rangle.$$
 <p>Met \(A=[a_1\ a_2]\) is</p>
 $$A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad(A^TA)^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.$$
 <p>Formule (2.13) geeft dan</p>
