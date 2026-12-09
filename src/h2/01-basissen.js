@@ -113,7 +113,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
 <p>Sleep de punten van \(a_1\), \(a_2\) en \(v\). Geef elke coëfficiënt een fout van hoogstens \(x\%\). Het rode gebied toont waar \(v\) dan kan belanden. Wat gebeurt er als \(a_1\) en \(a_2\) bijna evenwijdig worden? De knop slechtste \(v\) zet \(v\) in de richting waar de fout het grootst is.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const W = 310, H = 260, S = 60, OX = 95, OY = 200, X = x => OX + x * S, Y = y => OY - y * S;
+      let W = 310; const H = 260, S = 60, OX = 95, OY = 200, X = x => OX + x * S, Y = y => OY - y * S;
+      const XMAX = () => (W - OX) / S;
       const START = { a1: [1, 0], a2: [0.6, 1], v: [2, 1.5] };
       let P = JSON.parse(JSON.stringify(START)), drag = null, F = 0.05;
       const COL = { a1: 'var(--accent)', a2: 'var(--accent)', v: 'var(--warm)' }, NAME = { a1: 'a₁', a2: 'a₂', v: 'v' };
@@ -129,9 +130,12 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
       const XS = [1, 2, 5, 10, 20];
       c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">fout x</span><div role="group" aria-label="fout op de coëfficiënten" style="display:flex;gap:3px;flex-wrap:wrap">${XS.map(x => `<button type="button" data-x="${x}" style="min-width:40px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;font-variant-numeric:tabular-nums">${x}%</button>`).join('')}</div></div>`);
       c.insertAdjacentHTML('beforeend', `<button type="button" class="d-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button><button type="button" class="d-worst" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-left:6px">slechtste v</button>`);
-      out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:440px;display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij een fout op de coëfficiënten"></svg>
+      out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij een fout op de coëfficiënten"></svg>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen a₁ en a₂', 'd-th')}${stat('c₁ en c₂', 'd-c')}${stat('grootste fout op deze v', 'd-e')}${stat('grootste fout, slechtste v', 'd-w')}</div>`;
       const svg = out.querySelector('.d-svg'), q = k => out.querySelector('.' + k);
+      // het vlak vult de beschikbare breedte: hoogte hooguit 360 px, de breedte groeit mee
+      const fit = () => { const cw = out.clientWidth || 310, nw = Math.max(310, Math.round(cw * H / Math.min(360, cw * H / 310))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); } };
+      if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(out);
       const num = x => !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(Math.abs(x) >= 10 ? 1 : 2)).replace('-', '−').replace('.', ',');
       // slechtste v: over alle richtingen van c de grootste verhouding max(|c1 a1 ± c2 a2|) / |c1 a1 + c2 a2|
       const worstDir = (a1, a2) => {
@@ -151,8 +155,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         const ok = Math.abs(det) > 1e-6, c1 = ok ? (v[0] * a2[1] - v[1] * a2[0]) / det : NaN, c2 = ok ? (a1[0] * v[1] - a1[1] * v[0]) / det : NaN;
         const n1 = Math.hypot(...a1), n2 = Math.hypot(...a2), th = Math.acos(Math.max(-1, Math.min(1, (a1[0] * a2[0] + a1[1] * a2[1]) / (n1 * n2)))) * 180 / Math.PI;
         let s = '', top = '';
-        for (let gx = -1; gx <= 3; gx++) s += line([gx, -1.2], [gx, 3.4], 'var(--line)', 1);
-        for (let gy = -0.5; gy <= 3; gy += 0.5) if (Number.isInteger(gy)) s += line([-1.7, gy], [3.6, gy], 'var(--line)', 1);
+        for (let gx = -1; gx <= Math.floor(XMAX()); gx++) s += line([gx, -1.2], [gx, 3.4], 'var(--line)', 1);
+        for (let gy = -0.5; gy <= 3; gy += 0.5) if (Number.isInteger(gy)) s += line([-1.7, gy], [XMAX() + 0.5, gy], 'var(--line)', 1);
         if (ok) {
           const u1 = [c1 * a1[0], c1 * a1[1]], corner = (s1, s2) => [v[0] + F * (s1 * u1[0] + s2 * c2 * a2[0]), v[1] + F * (s1 * u1[1] + s2 * c2 * a2[1])];
           const poly = [corner(1, 1), corner(1, -1), corner(-1, -1), corner(-1, 1)];
@@ -174,7 +178,7 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         q('d-w').textContent = isFinite(W.r) ? pct(W.r * F) : '—';
         q('d-e').textContent = isFinite(worst) ? (100 * worst >= 10 ? (100 * worst).toFixed(0) : (100 * worst).toFixed(1)).replace('.', ',') + '%' : '—';
       };
-      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-1.35, Math.min(3.3, (r.x - OX) / S)), Math.max(-0.85, Math.min(2.95, (OY - r.y) / S))]; };
+      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-1.35, Math.min(XMAX() - 0.15, (r.x - OX) / S)), Math.max(-0.85, Math.min(2.95, (OY - r.y) / S))]; };
       svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
       svg.addEventListener('pointermove', e => {
         if (!drag) return; let p = toWorld(e);
@@ -187,9 +191,9 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
       c.querySelector('.d-worst').addEventListener('click', () => {
         const d = worstDir(P.a1, P.a2).d, nv = Math.min(2.5, Math.hypot(...P.v) || 2);
         const cand = [d, [-d[0], -d[1]]].map(u => [u[0] * nv, u[1] * nv]);
-        const inView = p => p[0] > -1.35 && p[0] < 3.3 && p[1] > -0.85 && p[1] < 2.95;
+        const inView = p => p[0] > -1.35 && p[0] < XMAX() - 0.15 && p[1] > -0.85 && p[1] < 2.95;
         let p = cand.find(inView) || cand.sort((a, b) => b[1] - a[1])[0];
-        const sc = Math.min(1, ...[p[0] > 0 ? 3.2 / p[0] : p[0] < 0 ? -1.3 / p[0] : 1, p[1] > 0 ? 2.9 / p[1] : p[1] < 0 ? -0.8 / p[1] : 1]);
+        const sc = Math.min(1, ...[p[0] > 0 ? (XMAX() - 0.25) / p[0] : p[0] < 0 ? -1.3 / p[0] : 1, p[1] > 0 ? 2.9 / p[1] : p[1] < 0 ? -0.8 / p[1] : 1]);
         P.v = [p[0] * sc, p[1] * sc]; draw();
       });
       c.querySelector('.d-reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(START)); draw(); });
