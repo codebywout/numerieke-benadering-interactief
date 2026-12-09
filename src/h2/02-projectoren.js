@@ -390,7 +390,7 @@ ${tx(0.85, 1.05, "v", "var(--ink)", "end", true)}${tx(0, -0.3, "Pv", "var(--acce
       tex`<div class="prose"><h2>Voorbeeld 2.4, terug naar (2.9)</h2>
 <p>Neem de ruimten (2.10) van het vorige voorbeeld. Een mogelijke keuze voor \(A\) en \(B\) is</p>
 $$A=\begin{bmatrix}1&0\\0&1\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}1&1\\0&1\\0&-1\end{bmatrix}.$$
-<p>De kolommen van \(A\) spannen het vlak \(x_3=0\) op. De kolommen van \(B\) staan loodrecht op \([0\ 1\ 1]^T\), dus ze spannen \(N(P)^\perp\) op. Invullen in (2.12) geeft opnieuw (2.9). Reken het na. Je vindt \(B^*A=\begin{bmatrix}1&0\\1&1\end{bmatrix}\) en \((B^*A)^{-1}=\begin{bmatrix}1&0\\-1&1\end{bmatrix}\). Dan is \((B^*A)^{-1}B^*=\begin{bmatrix}1&0&0\\0&1&-1\end{bmatrix}\), en vooraan vermenigvuldigen met \(A\) voegt een nulrij toe. Dat is (2.9).</p>
+<p>De kolommen van \(A\) spannen het vlak \(x_3=0\) op. De kolommen van \(B\) staan loodrecht op \([0\ 1\ 1]^T\), dus ze spannen \(N(P)^\perp\) op. Invullen in (2.12) geeft opnieuw (2.9).</p>
 
 <h2>Orthogonale projectoren</h2></div>`,
     );
