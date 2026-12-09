@@ -80,44 +80,75 @@ $$P_{\mathcal D}=A(A^*A)^{-1}A^*. \tag{2.13}$$
 $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 <p>Waarom is de orthogonale projectie zo belangrijk? Van alle projecties op \(\mathcal D\) geeft ze het punt dat het dichtst bij \(v\) ligt. Vergelijk in het vorige voorbeeld de scheve projector (2.9) met de orthogonale projector \(\operatorname{diag}(1,1,0)\) op hetzelfde vlak. Voor \(v=[1\ 1\ 1]^T\) geeft de scheve projector \([1\ 0\ 0]^T\), op afstand \(\sqrt2\). De orthogonale projector geeft \([1\ 1\ 0]^T\), op afstand \(1\). De laatste les van dit hoofdstuk bewijst dat dit altijd zo is.</p></div>`);
 
-    // ---- demo: scheve vs orthogonale projectie in R^2 ----
+    // ---- demo: scheve vs orthogonale projectie in R^2 (sleepbaar) ----
     add(root, tex`<div class="prose"><h2>Demo, welke projectie ligt het dichtst bij \(v\)?</h2>
-<p><b>De vraag.</b> Een projector \(P\) in \(\mathbb R^2\) met als beeld \(R(P)\) de horizontale as. De nulruimte \(N(P)\) is een rechte door de oorsprong, en \(Pv\) vind je door vanuit \(v\) evenwijdig met \(N(P)\) naar de as te gaan. Kies de richting van \(N(P)\) zodat \(Pv\) zo dicht mogelijk bij \(v\) ligt.</p>
-<p><b>Wat je ziet.</b> Links \(v\) (zwart), de rechte \(N(P)\) (grijze streepjes), \(Pv\) (blauw) en het verschil \(v-Pv\) (oranje). De groene stippellijn is de loodlijn van \(v\) op de as. Rechts de afstand \(\|v-Pv\|_2\) voor elke richting van \(N(P)\). De stip hoort bij de gekozen richting.</p>
-<p><b>Probeer dit.</b> Draai \(N(P)\) en kijk hoe de oranje pijl korter en langer wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>De projector \(P\) projecteert op de horizontale as \(R(P)\), evenwijdig met de rechte \(N(P)\). Sleep \(v\) en het punt op \(N(P)\). Bij welke richting van \(N(P)\) ligt \(Pv\) het dichtst bij \(v\)?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const va = 60 * Math.PI / 180, v = [2.2 * Math.cos(va), 2.2 * Math.sin(va)], best = Math.abs(v[1]);
-      const curve = linspace(15, 165, 151).map(d => [d, best / Math.sin(d * Math.PI / 180)]);
-      const draw = beta => {
-        const b = beta * Math.PI / 180;
-        // P = A (B^T A)^{-1} B^T met A = e1, B = normaal op N(P) = [sin b, -cos b]
-        const nb = [Math.sin(b), -Math.cos(b)], t = (nb[0] * v[0] + nb[1] * v[1]) / nb[0];
-        const Pv = [t, 0], dist = Math.hypot(v[0] - t, v[1]), normP = 1 / Math.abs(Math.sin(b)), ok = beta === 90;
-        const S = 300, sc = 45, ox = 130, oy = 200, X = x => ox + sc * x, Y = y => oy - sc * y;
-        const arrow = (p, q, col, w = 2.5, dash = '') => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} marker-end="url(#h2ah)"/>`;
-        out.innerHTML = `<div class="split"><div><svg class="plot" viewBox="0 0 ${S} 240" style="max-width:360px;display:block;margin:0 auto;overflow:hidden" role="img" aria-label="projectie van v op de horizontale as">
-          <defs><marker id="h2ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>
-          <line x1="0" y1="${oy}" x2="${S}" y2="${oy}" style="stroke:var(--line);stroke-width:2"/>
-          <text x="${S - 6}" y="${oy - 6}" text-anchor="end" style="fill:var(--muted);font-size:12px">R(P)</text>
-          <line x1="${X(-6 * Math.cos(b))}" y1="${Y(-6 * Math.sin(b))}" x2="${X(6 * Math.cos(b))}" y2="${Y(6 * Math.sin(b))}" style="stroke:var(--muted);stroke-width:1" stroke-dasharray="4 4"/>
-          <text x="${X(3.4 * Math.cos(b)) + 4}" y="${Y(3.4 * Math.sin(b))}" style="fill:var(--muted);font-size:12px">N(P)</text>
-          <line x1="${X(v[0])}" y1="${Y(v[1])}" x2="${X(v[0])}" y2="${oy}" style="stroke:var(--ok);stroke-width:1.5" stroke-dasharray="2 3"/>
-          ${arrow([0, 0], v, 'var(--ink)')}${arrow([0, 0], Pv, 'var(--accent)', 3)}${arrow(Pv, v, 'var(--warm)', 2.2)}
-          <text x="${X(v[0]) + 6}" y="${Y(v[1]) - 4}" style="fill:var(--ink);font-size:13px">v</text>
-          <text x="${X(Pv[0])}" y="${oy + 18}" text-anchor="middle" style="fill:var(--accent);font-size:13px">Pv</text></svg></div><div>${ui.plot({ x: [15, 165], y: [0, 7], xticks: [15, 45, 90, 135, 165], xlabel: 'hoek tussen R(P) en N(P), in graden', ylabel: '‖v − Pv‖₂', height: 230, aria: 'afstand tussen v en Pv per richting', series: [
-          { pts: curve, color: 'var(--warm)', width: 2, label: '‖v − Pv‖₂' },
-          { pts: [[15, best], [165, best]], color: 'var(--ok)', dash: '4 3', width: 1.2, label: 'loodrechte afstand' },
-          { pts: [[beta, dist]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--warm)' }] })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij 90° staat N(P) loodrecht op R(P). De projector is orthogonaal, ‖v − Pv‖₂ = ${nl(dist, 3)} is de loodrechte afstand en ‖P‖₂ = 1.`
-            : `Bij ${beta}° is de projector scheef. ‖v − Pv‖₂ = ${nl(dist, 3)}, groter dan de loodrechte afstand ${nl(best, 3)}. Hier is ‖P‖₂ = 1/sin(${beta}°) = ${nl(normP, 3)}.`, ok);
+      let W = 320; const H = 280, S = 55, X = x => W / 2 + x * S, Y = y => H / 2 - y * S;
+      const XM = () => W / 2 / S - 0.2, YM = () => H / 2 / S - 0.2;
+      const START = { v: [1.1, 1.9], n: [-1.6, 1.6] };
+      let P = JSON.parse(JSON.stringify(START)), drag = null;
+      const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
+      const arrow = (p, q, col, w) => {
+        const ang = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0])), L = 11, h = 5, px = X(q[0]), py = Y(q[1]), len = Math.hypot(px - X(p[0]), py - Y(p[1]));
+        if (len < L + 2) return '';
+        const bx = px - L * Math.cos(ang), by = py - L * Math.sin(ang);
+        return `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w}"/><polygon points="${px},${py} ${bx - h * Math.sin(ang)},${by + h * Math.cos(ang)} ${bx + h * Math.sin(ang)},${by - h * Math.cos(ang)}" style="fill:${col}"/>`;
       };
-      const sl = ui.slider(c, { label: 'richting N(P)', min: 15, max: 165, step: 5, value: 120, fmt: v => v + '°' }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 90));
-      draw(120);
+      const txt = (x, y, t, col, anchor, it) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${col};font-size:15px;${it ? 'font-style:italic;' : ''}pointer-events:none">${t}</text>`;
+      const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
+      c.insertAdjacentHTML('beforeend', `<button type="button" class="p-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
+      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare v en richting van N(P), met de projectie Pv op de horizontale as"></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen R(P) en N(P)', 'p-th')}${stat('‖v − Pv‖₂', 'p-d')}${stat('loodrechte afstand', 'p-o')}${stat('‖P‖₂', 'p-n')}</div>`;
+      const svg = out.querySelector('.p-svg'), q = k => out.querySelector('.' + k);
+      const nl2 = x => x.toFixed(2).replace('.', ',');
+      const draw = () => {
+        const { v, n } = P, b = Math.atan2(n[1], n[0]), sb = Math.sin(b), cb = Math.cos(b);
+        const t = v[0] - v[1] * cb / sb, Pv = [t, 0], dist = Math.abs(v[1] / sb), orth = Math.abs(v[1]);
+        let deg = (b * 180 / Math.PI) % 180; if (deg < 0) deg += 180;
+        const R = Math.hypot(XM(), YM()) + 1;
+        let s = '';
+        for (let gx = -Math.floor(XM()); gx <= Math.floor(XM()); gx++) if (gx) s += line([gx, -YM() - 1], [gx, YM() + 1], 'var(--line)', 1);
+        for (let gy = -Math.floor(YM()); gy <= Math.floor(YM()); gy++) if (gy) s += line([-XM() - 1, gy], [XM() + 1, gy], 'var(--line)', 1);
+        s += line([0, -YM() - 1], [0, YM() + 1], 'var(--line)', 1.4);
+        s += line([-XM() - 1, 0], [XM() + 1, 0], 'var(--muted)', 2.4) + txt(W - 8, Y(0) - 8, 'R(P)', 'var(--muted)', 'end');
+        s += line([-R * cb, -R * sb], [R * cb, R * sb], 'var(--muted)', 1.4, '6 5');
+        s += line(v, [v[0], 0], 'var(--ok)', 1.6, '2 4');
+        s += arrow([0, 0], Pv, 'var(--accent)', 3) + arrow(Pv, v, 'var(--warm)', 2.6) + arrow([0, 0], v, 'var(--ink)', 2.6);
+        const lab = (p, t, col, dy) => txt(X(p[0]), Y(p[1]) + dy, t, col, 'middle', true);
+        s += lab(Pv, 'Pv', 'var(--accent)', v[1] >= 0 ? 20 : -10);
+        [['v', 'var(--ink)'], ['n', 'var(--muted)']].forEach(([k, col]) => {
+          const p = P[k], nn = Math.hypot(...p) || 1;
+          s += `<circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="9" style="fill:var(--surface);stroke:${col};stroke-width:2.5;cursor:grab"/><circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
+          s += k === 'v' ? txt(X(p[0]) + 22 * p[0] / nn, Y(p[1]) - 22 * p[1] / nn + 5, 'v', col, 'middle', true) : txt(X(p[0]) + 16, Y(p[1]) + 5, 'N(P)', col, 'start');
+        });
+        svg.innerHTML = s;
+        const ok = Math.abs(deg - 90) < 0.5;
+        q('p-th').textContent = deg.toFixed(0) + '°';
+        q('p-d').textContent = nl2(dist); q('p-d').style.color = ok ? 'var(--ok)' : 'var(--ink)';
+        q('p-o').textContent = nl2(orth); q('p-n').textContent = nl2(1 / Math.abs(sb));
+      };
+      const fit = () => { const cw = out.clientWidth || 320, nw = Math.max(320, Math.round(cw * H / Math.min(360, cw * H / 320))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); } };
+      if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(out);
+      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-XM(), Math.min(XM(), (r.x - W / 2) / S)), Math.max(-YM(), Math.min(YM(), (H / 2 - r.y) / S))]; };
+      svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+      svg.addEventListener('pointermove', e => {
+        if (!drag) return; let p = toWorld(e);
+        if (drag === 'n') {
+          // richting van N(P): niet evenwijdig met R(P) (minstens 8°), en vast op 90° binnen 2°
+          let a = Math.atan2(p[1], p[0]), r = Math.max(0.8, Math.min(2.4, Math.hypot(...p)));
+          let d = ((a * 180 / Math.PI) % 180 + 180) % 180, up = Math.sin(a) >= 0 ? 1 : -1;
+          d = Math.max(8, Math.min(172, d)); if (Math.abs(d - 90) < 2) d = 90;
+          a = d * Math.PI / 180; p = [up * r * Math.cos(a), up * r * Math.sin(a)];
+        } else if (Math.abs(p[1]) < 0.15) p = [p[0], p[1] < 0 ? -0.15 : 0.15];
+        P[drag] = p; draw();
+      });
+      const end = () => { drag = null; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      c.querySelector('.p-reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(START)); draw(); });
+      draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De afstand is het kleinst bij 90°, als \(N(P)\perp R(P)\). Dan is de projector orthogonaal en is \(Pv\) het punt van \(R(P)\) dat het dichtst bij \(v\) ligt. Hier volgt dat uit een eenvoudige driehoek. Het verschil \(v-Pv\) ligt op \(N(P)\), en zijn verticale component is altijd de hoogte van \(v\). Dus \(\|v-Pv\|_2=\) hoogte\(/\sin\) hoek, en die is minimaal als de sinus 1 is. Dezelfde factor \(1/\sin\) is \(\|P\|_2\). Een scheve projector heeft dus \(\|P\|_2\gt1\), een orthogonale \(\|P\|_2=1\). Voor willekeurige dimensie bewijst de cursus dat in Stelling 2.4.1, bij kleinste kwadraten.</p></div>`);
 
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.5, een orthogonale projector</h2>
