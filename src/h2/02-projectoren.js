@@ -99,7 +99,7 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
       const txt = (x, y, t, col, anchor, it) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${col};font-size:15px;${it ? 'font-style:italic;' : ''}pointer-events:none">${t}</text>`;
       const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
       c.insertAdjacentHTML('beforeend', `<button type="button" class="p-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
-      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare v en richting van N(P), met de projectie Pv op de horizontale as"></svg>
+      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare v en richting van N(P), met de projectie Pv op de horizontale as"></svg>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen R(P) en N(P)', 'p-th')}${stat('‖v − Pv‖₂', 'p-d')}${stat('loodrechte afstand', 'p-o')}${stat('‖P‖₂', 'p-n')}</div>`;
       const svg = out.querySelector('.p-svg'), q = k => out.querySelector('.' + k);
       const nl2 = x => x.toFixed(2).replace('.', ',');
@@ -129,7 +129,7 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
         q('p-d').textContent = nl2(dist); q('p-d').style.color = ok ? 'var(--ok)' : 'var(--ink)';
         q('p-o').textContent = nl2(orth); q('p-n').textContent = nl2(1 / Math.abs(sb));
       };
-      const fit = () => { const cw = out.clientWidth || 320, nw = Math.max(320, Math.round(cw * H / Math.min(360, cw * H / 320))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); } };
+      const fit = () => { const cw = out.clientWidth || 320, nw = Math.max(320, Math.round(cw * H / Math.min(360, cw * H / 320))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); const u = svg.closest('.demo-body, figure'); if (u) u.style.minHeight = ''; } };
       if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(out);
       const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-XM(), Math.min(XM(), (r.x - W / 2) / S)), Math.max(-YM(), Math.min(YM(), (H / 2 - r.y) / S))]; };
       svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
