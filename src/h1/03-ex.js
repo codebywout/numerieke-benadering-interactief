@@ -76,40 +76,35 @@ $$y_4(x)=1+0.997854\,x+0.499645\,x^2+0.177347\,x^3+0.043436\,x^4.$$
 
     // ---- demo: Runge ----
     add(root, tex`<div class="prose"><h2>Demo, interpoleren met meer punten</h2>
-<p><b>De vraag.</b> Interpoleer \(f(x)=1/(1+25x^2)\) op \([-1,1]\) in \(N\) punten. Lukt het om de grootste fout onder \(0.1\) te krijgen met equidistante knooppunten? En met de Chebyshevknooppunten \(x_k=\cos\frac{(2k-1)\pi}{2N}\), hoeveel punten heb je dan nodig?</p>
-<p><b>Wat je ziet.</b> Links de functie (zwart) en de twee interpolanten, met equidistante punten (oranje) en met Chebyshevpunten (blauw). Rechts de grootste fout voor elke \(N\) van 2 tot 21, op een logaritmische schaal. De stippen horen bij de gekozen \(N\). De stippellijn staat op \(0.1\).</p>
-<p><b>Probeer dit.</b> Verhoog \(N\) stap voor stap en volg de twee stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Interpoleer \(f(x)=1/(1+25x^2)\) op \([-1,1]\) in \(N\) punten, equidistant of in de Chebyshevpunten \(x_k=\cos\frac{(2k-1)\pi}{2N}\). Bij welke punten zakt de grootste fout onder \(0.1\)?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const runge = x => 1 / (1 + 25 * x * x), fineR = linspace(-1, 1, 401);
+      const runge = x => 1 / (1 + 25 * x * x), fineR = linspace(-1, 1, 401), NMIN = 2, NMAX = 21;
       const nodes = (N, ch) => ch ? Array.from({ length: N }, (_, k) => Math.cos((2 * k + 1) * Math.PI / (2 * N))) : linspace(-1, 1, N);
       const interp = (N, ch) => { const xs = nodes(N, ch); return lagrange(xs, xs.map(runge)); };
       const err = (N, ch) => maxAbs(x => runge(x) - interp(N, ch)(x), -1, 1, 801);
-      const EE = [], EC = [];
-      for (let N = 2; N <= 21; N++) { EE.push([N, err(N, false)]); EC.push([N, err(N, true)]); }
       const clip = v => Math.max(-1.5, Math.min(2.5, v));
+      const fe = v => v >= 10 ? v.toFixed(0) : v >= 0.01 ? v.toFixed(v >= 1 ? 1 : 3) : v.toPrecision(2);
+      const sw = (col, dash) => `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:${col};stroke-width:2.6${dash ? ';stroke-dasharray:5 3' : ''}"/></svg>`;
+      const card = (cls, col, dash, t) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px"><div style="font-size:13px;color:var(--muted);margin-bottom:6px">${sw(col, dash)}${t}</div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div></div>`;
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">N</span><div role="group" aria-label="aantal interpolatiepunten" style="display:flex;gap:3px;flex-wrap:wrap">${Array.from({ length: NMAX - NMIN + 1 }, (_, k) => `<button type="button" data-n="${k + NMIN}" style="min-width:28px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 4px;font-variant-numeric:tabular-nums">${k + NMIN}</button>`).join('')}</div></div>`);
+      out.innerHTML = `<div class="r-plot"></div><div class="split" style="margin-top:10px">${card('r-e', 'var(--warm)', true, 'equidistante punten')}${card('r-c', 'var(--accent)', false, 'Chebyshevpunten')}</div>`;
+      const plot = out.querySelector('.r-plot'), oE = out.querySelector('.r-e'), oC = out.querySelector('.r-c'), bs = [...c.querySelectorAll('[data-n]')];
       const draw = N => {
-        const pe = interp(N, false), pc = interp(N, true), ee = EE[N - 2][1], ec = EC[N - 2][1], ok = ec < 0.1;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1, 1], y: [-1, 2], xlabel: 'x', ylabel: 'y', height: 240, aria: 'Runge-functie en twee interpolanten', series: [
-          { pts: fineR.map(x => [x, runge(x)]), color: 'var(--ink)', label: 'f' },
-          { pts: fineR.map(x => [x, clip(pe(x))]), color: 'var(--warm)', width: 2, label: 'equidistant' },
-          { pts: fineR.map(x => [x, clip(pc(x))]), color: 'var(--accent)', width: 2, label: 'Chebyshev' },
-          { pts: nodes(N, false).map(x => [x, -0.85]), noLine: true, marker: true, r: 3, color: 'var(--warm)' },
-          { pts: nodes(N, true).map(x => [x, -0.7]), noLine: true, marker: true, r: 3, color: 'var(--accent)' }] })}</div><div>${ui.plot({ x: [2, 21], y: [1e-2, 100], ylog: true, xticks: [2, 5, 8, 11, 14, 17, 21], xlabel: 'N', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per N', series: [
-          { pts: EE, color: 'var(--warm)', marker: true, r: 2.5, label: 'equidistant' },
-          { pts: EC, color: 'var(--accent)', marker: true, r: 2.5, label: 'Chebyshev' },
-          { pts: [[2, 0.1], [21, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '0.1' },
-          { pts: [[N, ee]], noLine: true, marker: true, r: 6, color: 'var(--warm)' },
-          { pts: [[N, ec]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Met ${N} Chebyshevpunten is de grootste fout ${nl(ec, 3)}, onder 0.1. Met ${N} equidistante punten is ze ${nl(ee, 2)}. Equidistant haalt 0.1 nooit, de beste is N = 8 met 0.25.`
-            : `Met N = ${N} is de grootste fout ${nl(ee, 3)} bij equidistante punten en ${nl(ec, 3)} bij Chebyshevpunten. Geen van beide zit onder 0.1.`, ok);
+        const pe = interp(N, false), pc = interp(N, true), ee = err(N, false), ec = err(N, true);
+        plot.innerHTML = ui.plot({ x: [-1, 1], y: [-1, 2], xlabel: 'x', ylabel: 'y', height: 260, aria: 'Runge-functie en twee interpolanten', series: [
+          { pts: fineR.map(x => [x, runge(x)]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: 6 },
+          { pts: fineR.map(x => [x, clip(pc(x))]), color: 'var(--accent)', width: 2 },
+          { pts: fineR.map(x => [x, clip(pe(x))]), color: 'var(--warm)', dash: '6 4', width: 2.2 },
+          { pts: nodes(N, false).map(x => [x, -0.82]), noLine: true, marker: true, r: 3, color: 'var(--warm)' },
+          { pts: nodes(N, true).map(x => [x, -0.66]), noLine: true, marker: true, r: 3, color: 'var(--accent)' }] });
+        oE.textContent = fe(ee); oE.style.color = ee < 0.1 ? 'var(--ok)' : 'var(--warm)';
+        oC.textContent = fe(ec); oC.style.color = ec < 0.1 ? 'var(--ok)' : 'var(--accent)';
+        bs.forEach(b => { const on = +b.dataset.n === N; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
       };
-      const sl = ui.slider(c, { label: 'N', min: 2, max: 21, step: 1, value: 7, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 13));
+      c.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) draw(+b.dataset.n); });
       draw(7);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met equidistante punten lukt het niet. De fout is het kleinst bij \(N=8\), ongeveer \(0.25\). Daarna wordt ze groter. Bij \(N=21\) is ze bijna \(60\). De interpolant schommelt steeds wilder aan de randen. Dat is het verschijnsel van Runge. Met Chebyshevpunten daalt de fout wel, ook al schommelt ze licht tussen even en oneven \(N\). Vanaf \(N=13\) zit ze onder \(0.1\). Die punten liggen dichter bij elkaar aan de randen, precies waar de equidistante interpolant ontspoort. Meer gegevens helpen dus enkel als je ze op de goede plaats neemt. Hoofdstuk 4 legt uit waarom.</p></div>`);
 
 
     add(root, tex`<div class="prose"><h2>Andere benaderingscriteria</h2>
