@@ -44,7 +44,26 @@ $$Gc=A^*v. \tag{2.5}$$
 <p>Om de coëfficiënten te vinden, moet je dus een stelsel oplossen. Later blijkt dat het normaalstelsel te zijn. Bij een orthogonale basis is er een zeer eenvoudige uitdrukking. De \(j\)-de vergelijking wordt dan \((a_j^*a_j)\,c_j=a_j^*v\), dus</p>
 $$c_j=\frac{a_j^*v}{a_j^*a_j}=\frac{a_j^*v}{\|a_j\|_2^2},\qquad j=1,\ldots,n.$$
 <p>Is de basis ook orthonormaal, dan is gewoon \(c_j=a_j^*v\).</p>
-<p>Een klein voorbeeld toont het verschil. Neem \(a_1=(1,0)\), \(a_2=(1,1)\) en \(v=(3,1)\). Die basis is scheef, want \(a_1^Ta_2=1\). Dan is \(G=\begin{bmatrix}1&1\\1&2\end{bmatrix}\) en \(A^Tv=(3,4)\). Het stelsel (2.5) geeft \(c_1+c_2=3\) en \(c_1+2c_2=4\), dus \(c_2=1\) en \(c_1=2\). De formule \(c_j=a_j^Tv/\|a_j\|^2\) zou hier \(3\) en \(2\) geven, en dat is fout. Ze geldt enkel voor een orthogonale basis. Met de orthonormale basis \(q_1=(1,0)\), \(q_2=(0,1)\) van hetzelfde vlak vind je meteen \(v=3q_1+q_2\), en \(3^2+1^2=10=\|v\|_2^2\), zoals (2.4) zegt.</p>
+<h2>Een klein voorbeeld, scheef tegenover orthonormaal</h2>
+<p>Schrijf \(v=(3,1)\) als combinatie van de basis \(a_1=(1,0)\) en \(a_2=(1,1)\). Je zoekt dus \(c_1\) en \(c_2\) zodat</p>
+$$v=c_1a_1+c_2a_2.$$
+<figure class="h2-fig-scheef" style="max-width:360px;margin:8px 0"></figure>
+<p><b>Stap 1.</b> De basis is scheef, want \(a_1^Ta_2=1\neq0\). Bereken de grammatrix en het rechterlid van (2.5).</p>
+$$G=\begin{bmatrix}a_1^Ta_1&a_1^Ta_2\\a_2^Ta_1&a_2^Ta_2\end{bmatrix}=\begin{bmatrix}1&1\\1&2\end{bmatrix}$$
+$$A^Tv=\begin{bmatrix}a_1^Tv\\a_2^Tv\end{bmatrix}=\begin{bmatrix}3\\4\end{bmatrix}$$
+<p><b>Stap 2.</b> Los het stelsel \(Gc=A^Tv\) op.</p>
+$$\begin{aligned}c_1+c_2&=3\\c_1+2c_2&=4\end{aligned}$$
+<p>Trek de eerste vergelijking af van de tweede. Dan is \(c_2=1\) en dus \(c_1=2\).</p>
+$$v=2a_1+a_2$$
+<p>De figuur toont die som. Twee keer \(a_1\), en dan nog eens \(a_2\), brengt je bij \(v\).</p>
+<p><b>Stap 3.</b> Probeer de snelle formule voor een orthogonale basis.</p>
+$$\begin{aligned}c_1&=\frac{a_1^Tv}{\|a_1\|_2^2}=\frac31=3\\[4pt]c_2&=\frac{a_2^Tv}{\|a_2\|_2^2}=\frac42=2\end{aligned}$$
+<p>Dat geeft \(3a_1+2a_2=(5,2)\). Dat is niet \(v\). De formule werkt dus niet, want ze geldt enkel voor een orthogonale basis.</p>
+<p><b>Stap 4.</b> Neem nu de orthonormale basis \(q_1=(1,0)\) en \(q_2=(0,1)\) van hetzelfde vlak. Dan heb je geen stelsel nodig. Elke coëfficiënt is één inwendig product.</p>
+$$\begin{aligned}c_1&=q_1^Tv=3\\c_2&=q_2^Tv=1\end{aligned}$$
+<p>Dus is \(v=3q_1+q_2\).</p>
+<p>Ook (2.4) klopt. De norm van de coëfficiënten is de norm van \(v\).</p>
+$$c_1^2+c_2^2=3^2+1^2=10=\|v\|_2^2$$
 
 <h2>Derde voordeel, numerieke stabiliteit</h2>
 <p>Neem een basis \(a_1,\ldots,a_n\) en stel de volgende vraag. Gegeven de coëfficiënten \(c_i\), bereken \(v=\sum_{i=1}^{n}c_ia_i\). Dat is het matrix-vectorproduct \(Ac\). Het conditiegetal voor relatieve fouten van dat product is begrensd door het conditiegetal \(\kappa(A)=\|A\|_2\|A^+\|_2\). Zie Voorbeeld B.1 in Appendix B. Bij een scheve basis kan dat probleem zeer slecht geconditioneerd zijn, zoals Voorbeeld 2.1 toont. Dan verwacht je grote relatieve fouten, ook met een achterwaarts stabiel algoritme.</p>
@@ -54,6 +73,23 @@ $$c_j=\frac{a_j^*v}{a_j^*a_j}=\frac{a_j^*v}{\|a_j\|_2^2},\qquad j=1,\ldots,n.$$
 <p>Bekijk de deelruimte \(\mathcal D=\{(v_1,v_2,v_3)\in\mathbb{R}^3\mid v_2=v_3\}\). Een basis is \(\{a_1,a_2\}\) met</p>
 $$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad a_2=\begin{bmatrix}1\\\eta\\\eta\end{bmatrix}, \tag{2.6}$$
 <p>waarbij \(\eta\gt0\) een parameter is. Die basis is niet orthogonaal, want \(a_1^Ta_2=1\). Voor kleine \(\eta\) wijzen beide basisvectoren bijna dezelfde kant op. De tabel geeft de hoek \(\theta\) tussen \(a_1\) en \(a_2\) en de conditiegetallen \(\kappa(A)\) en \(\kappa(G)\) voor verschillende \(\eta\). De hoek tussen \(x,y\in\mathbb{R}^n\) is \(\theta=\arccos\bigl(x^Ty/(\|x\|_2\|y\|_2)\bigr)\).</p></div>`);
+    {
+      const fig = root.querySelector('.h2-fig-scheef');
+      const S = 80, X = x => 30 + x * S, Y = y => 150 - y * S;
+      const arr = (x1, y1, x2, y2, col, w, dash) => {
+        const ang = Math.atan2(Y(y2) - Y(y1), X(x2) - X(x1)), L = 10, h = 4.5, px = X(x2), py = Y(y2);
+        const bx = px - L * Math.cos(ang), by = py - L * Math.sin(ang);
+        return `<line x1="${X(x1)}" y1="${Y(y1)}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:5 4' : ''}"/><polygon points="${px},${py} ${bx - h * Math.sin(ang)},${by + h * Math.cos(ang)} ${bx + h * Math.sin(ang)},${by - h * Math.cos(ang)}" style="fill:${col}"/>`;
+      };
+      const t = (x, y, s, col, anchor) => `<text x="${X(x)}" y="${Y(y)}" text-anchor="${anchor || 'middle'}" style="fill:${col};font-size:15px;font-style:italic">${s}</text>`;
+      const MUT = 'var(--muted)';
+      fig.innerHTML = `<svg viewBox="0 0 330 175" width="100%" role="img" aria-label="de vectoren a1, a2 en v, met v gelijk aan twee keer a1 plus a2">
+<line x1="${X(-0.3)}" y1="${Y(0)}" x2="${X(3.7)}" y2="${Y(0)}" style="stroke:var(--line);stroke-width:1"/><line x1="${X(0)}" y1="${Y(-0.15)}" x2="${X(0)}" y2="${Y(1.6)}" style="stroke:var(--line);stroke-width:1"/>
+${arr(1, 0, 2, 0, MUT, 1.6, true)}${arr(2, 0, 3, 1, MUT, 1.6, true)}
+${arr(0, 0, 3, 1, 'var(--warm)', 2.4)}${arr(0, 0, 1, 0, 'var(--accent)', 2.6)}${arr(0, 0, 1, 1, 'var(--accent)', 2.6)}
+${t(0.5, -0.25, 'a₁', 'var(--accent)')}${t(0.82, 1.08, 'a₂', 'var(--accent)', 'end')}${t(2.98, 1.12, 'v', 'var(--warm)', 'end')}${t(2, -0.25, '2a₁', MUT)}${t(2.62, 0.38, '+a₂', MUT, 'start')}
+</svg>`;
+    }
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 2.1, conditiegetallen bij basis 2.6" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">\(\eta\)</th><th scope="col">\(10^{-1}\)</th><th scope="col">\(10^{-2}\)</th><th scope="col">\(10^{-3}\)</th><th scope="col">\(10^{-4}\)</th><th scope="col">\(10^{-5}\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(\theta\)</td><td>\(1.4049\cdot10^{-1}\)</td><td>\(1.4141\cdot10^{-2}\)</td><td>\(1.4142\cdot10^{-3}\)</td><td>\(1.4142\cdot10^{-4}\)</td><td>\(1.4142\cdot10^{-5}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(\kappa(A)\)</td><td>\(1.4213\cdot10^{1}\)</td><td>\(1.4143\cdot10^{2}\)</td><td>\(1.4142\cdot10^{3}\)</td><td>\(1.4142\cdot10^{4}\)</td><td>\(1.4142\cdot10^{5}\)</td></tr>
