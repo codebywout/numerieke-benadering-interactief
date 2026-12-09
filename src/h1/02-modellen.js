@@ -131,7 +131,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
 <p><b>Wat je ziet.</b> De functie (brede grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de grafiek zie je welke machten elke benadering gebruikt, en hun grootste fout.</p>
-<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welke macht de oranje fout niet groter meer is dan de blauwe. Klik op een macht om zelf te kiezen tot waar je gaat, ook bij de negatieve machten. Vanaf ongeveer acht machten vallen de krommen samen. Zoom dan in op de linkerrand, waar de fout het grootst is.</p></div>`);
+<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welke macht de oranje fout niet groter meer is dan de blauwe. Klik op een macht om zelf te kiezen tot waar je gaat, ook bij de negatieve machten. Vanaf ongeveer acht machten vallen de krommen samen. Zoom dan in door in de grafiek een rechthoek te slepen, bijvoorbeeld bij de linkerrand, waar de fout het grootst is.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), NMAX = 11;
@@ -146,7 +146,10 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
       const chip = 'display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 6px;border-radius:7px;font:inherit;font-size:14px;border:1px solid';
       const cardCss = 'background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;gap:8px';
       const foot = cls => `<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:auto;padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div>`;
-      let X1 = 4;
+      const FULL = { x0: 0.5, x1: 4, y0: 0, y1: 8 };
+      let V = { ...FULL }, autoY = false;
+      c.insertAdjacentHTML('beforeend', '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)"><span>Sleep in de grafiek om in te zoomen.</span><button type="button" class="pbtn" data-a="reset" style="padding:4px 10px;flex:none">geheel tonen</button></div>');
+      const bReset = c.querySelector('[data-a=reset]');
       out.innerHTML = `<div class="b-plot"></div><div class="split" style="margin-top:10px;align-items:stretch">
 <div style="${cardCss}"><div style="font-size:13px;color:var(--muted);min-height:28px;display:flex;align-items:center">${sw('var(--accent)')}negatieve machten</div><div role="group" aria-label="gebruikte negatieve machten, klik om er meer of minder te nemen" style="display:flex;flex-wrap:wrap;gap:4px">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-m="${k + 1}" title="neem 1 tot en met ${pow(k, true)}" style="${chip};cursor:pointer">${pow(k, true)}</button>`).join('')}</div>${foot('b-eN')}</div>
 <div style="${cardCss}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;color:var(--muted)">${sw('var(--warm)', true)}gewone machten</span><button type="button" class="pbtn" data-a="play" style="width:34px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center"></button></div><div role="group" aria-label="gebruikte gewone machten, klik om er meer of minder te nemen" style="display:flex;flex-wrap:wrap;gap:4px">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-n="${k + 1}" title="neem 1 tot en met ${pow(k)}" style="${chip};cursor:pointer">${pow(k)}</button>`).join('')}</div>${foot('b-eP')}</div></div>`;
@@ -159,13 +162,15 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
         const { g, e } = P[n - 1], { g: yN, e: eN } = Q[m - 1], ok = e <= eN;
         eNNode.textContent = fe(eN); eNNode.style.color = 'var(--accent)';
         mN.forEach((b, i) => { const on = i < m; b.style.background = on ? 'var(--accent)' : 'var(--surface)'; b.style.color = on ? '#fff' : 'var(--muted)'; b.style.borderColor = on ? 'var(--accent)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
-        /* zoom: venster [0.5, x1], y past zich aan f in dat venster aan */
-        const xw = linspace(0.5, X1, 300), fw = xw.map(f), lo = Math.min(...fw), hi = Math.max(...fw), pad = 0.15 * (hi - lo) + 0.02;
-        const y0 = X1 === 4 ? 0 : lo - pad, y1 = X1 === 4 ? 8 : hi + pad, cl = v => Math.max(y0 - 1, Math.min(y1 + 1, v));
-        plot.innerHTML = ui.plot({ x: [0.5, X1], y: [y0, y1], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
-          { pts: xw.map((x, i) => [x, fw[i]]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: X1 === 4 ? 6 : 4, label: 'f(x) = e^(1/x)' },
-          { pts: xw.map(x => [x, cl(yN(x))]), color: 'var(--accent)', width: 2 },
-          { pts: xw.map(x => [x, cl(g(x))]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] });
+        /* zoomvenster V; met autoY past de y-as zich bij elke stap aan de drie krommen in het venster aan */
+        const xw = linspace(V.x0, V.x1, 400), fw = xw.map(f), nw = xw.map(yN), gw = xw.map(g);
+        if (autoY) { const all = fw.concat(nw, gw).filter(Number.isFinite), lo = Math.min(...all), hi = Math.max(...all), pd = 0.08 * (hi - lo || 1); V.y0 = lo - pd; V.y1 = hi + pd; }
+        const full = V.x0 === 0.5 && V.x1 === 4 && V.y0 === 0 && V.y1 === 8;
+        bReset.disabled = full; bReset.style.opacity = full ? 0.45 : 1;
+        plot.innerHTML = ui.plot({ x: [V.x0, V.x1], y: [V.y0, V.y1], xlabel: 'x', ylabel: 'y', height: 260, aria: 'f en twee benaderingen', series: [
+          { pts: xw.map((x, i) => [x, fw[i]]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: full ? 6 : 4, label: 'f(x) = e^(1/x)' },
+          { pts: xw.map((x, i) => [x, nw[i]]), color: 'var(--accent)', width: 2 },
+          { pts: xw.map((x, i) => [x, gw[i]]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] });
         eNode.textContent = fe(e); eNode.style.color = ok ? 'var(--ok)' : 'var(--warm)';
       };
       /* automatisch afspelen: 1 tot 11 gewone machten, bij 9 (eerste keer even goed) en op het einde iets langer */
@@ -190,7 +195,39 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
         play = false; setBtn(); clearTimeout(timer); go(+b.dataset.n);
       });
       new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }).observe(out);
-      ui.select(c, 'zoom', [{ v: 4, t: 'geheel' }, { v: 1, t: 'x tot 1' }, { v: 0.6, t: 'x tot 0.6' }, { v: 0.52, t: 'x tot 0.52' }], v => { X1 = +v; draw(n); }, 4);
+      /* zoomen: sleep een rechthoek (of enkel opzij) in de grafiek; dubbelklik of 'geheel tonen' zet terug */
+      plot.style.cssText = 'position:relative;cursor:crosshair;touch-action:pan-y;user-select:none';
+      const selBox = document.createElement('div');
+      selBox.style.cssText = 'position:absolute;display:none;pointer-events:none;border:1.5px solid var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border-radius:2px';
+      const toData = (cx, cy) => {
+        const svg = plot.querySelector('svg.plot'); if (!svg) return null;
+        const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / vb.width;
+        const u = ((cx - r.left) / k - 58) / (vb.width - 74), w = ((cy - r.top) / k - 12) / (vb.height - 52);
+        return { x: V.x0 + Math.max(0, Math.min(1, u)) * (V.x1 - V.x0), y: V.y1 - Math.max(0, Math.min(1, w)) * (V.y1 - V.y0) };
+      };
+      let d0 = null;
+      plot.addEventListener('pointerdown', e => { if (e.button !== 0 || !plot.querySelector('svg.plot')) return; d0 = { x: e.clientX, y: e.clientY }; plot.setPointerCapture(e.pointerId); });
+      plot.addEventListener('pointermove', e => {
+        if (!d0) return;
+        if (!selBox.isConnected) plot.appendChild(selBox);
+        const pr = plot.getBoundingClientRect(), svgR = plot.querySelector('svg.plot').getBoundingClientRect(), flat = Math.abs(e.clientY - d0.y) < 12;
+        const L = Math.min(d0.x, e.clientX) - pr.left, T = flat ? svgR.top - pr.top : Math.min(d0.y, e.clientY) - pr.top;
+        Object.assign(selBox.style, { display: 'block', left: L + 'px', top: T + 'px', width: Math.abs(e.clientX - d0.x) + 'px', height: (flat ? svgR.height * 0.8 : Math.abs(e.clientY - d0.y)) + 'px' });
+      });
+      const end = e => {
+        if (!d0) return;
+        const a = toData(d0.x, d0.y), b = toData(e.clientX, e.clientY), dx = Math.abs(e.clientX - d0.x), dy = Math.abs(e.clientY - d0.y);
+        d0 = null; selBox.style.display = 'none';
+        if (!a || !b || dx < 8) return;
+        V.x0 = Math.min(a.x, b.x); V.x1 = Math.max(a.x, b.x);
+        if (dy < 12) autoY = true; else { autoY = false; V.y0 = Math.min(a.y, b.y); V.y1 = Math.max(a.y, b.y); }
+        draw(n);
+      };
+      plot.addEventListener('pointerup', end);
+      plot.addEventListener('pointercancel', () => { d0 = null; selBox.style.display = 'none'; });
+      const reset = () => { V = { ...FULL }; autoY = false; draw(n); };
+      plot.addEventListener('dblclick', reset);
+      bReset.addEventListener('click', reset);
       setBtn(); go(1);
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
