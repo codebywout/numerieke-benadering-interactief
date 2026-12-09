@@ -56,7 +56,7 @@ $$b\approx\sum_{i=1}^{n}x_i\,a_i.$$
       const p1 = yh.map((t, k) => t + n(r)[k]), p2 = p1.map((t, k) => t - n(a1)[k]), p3 = yh.map((t, k) => t - n(a1)[k]);
       const svg = tag => {
         const [q1x, q1y] = P(p1), [q2x, q2y] = P(p2), [q3x, q3y] = P(p3), [yx, yy] = P(yh);
-        let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px;display:block;margin:0 auto" role="img" aria-label="De vectoren b, a1 en a2 in drie dimensies, vanuit wisselende kijkhoeken. a1 en a2 spannen het vlak D op. De beste benadering ŷ ligt in D, recht onder b.">`;
+        let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px;display:block;margin:0" role="img" aria-label="De vectoren b, a1 en a2 in drie dimensies, vanuit wisselende kijkhoeken. a1 en a2 spannen het vlak D op. De beste benadering ŷ ligt in D, recht onder b.">`;
         [[3.3, 0, 0, 'e₁'], [0, 2.2, 0, 'e₂'], [0, 0, 3, 'e₃']].forEach(([p, q, t, nm]) => { s += line([0, 0, 0], [p, q, t], 'stroke:var(--line);stroke-width:1.2') + lab([p, q, t], nm, 'var(--muted)', 4, 4); });
         const cn = [[S0, T0], [S1, T0], [S1, T1], [S0, T1]].map(([p, q]) => P(comb(p, q)));
         s += `<path d="M${cn.map(([px, py]) => f1(px) + ',' + f1(py)).join(' L')}Z" style="fill:var(--accent);fill-opacity:0.08;stroke:var(--accent);stroke-opacity:0.35;stroke-width:1"/>`;
@@ -70,7 +70,7 @@ $$b\approx\sum_{i=1}^{n}x_i\,a_i.$$
         if (tag) s += `<text x="10" y="20" style="font-size:12.5px;fill:var(--muted)">${tag}</text>`;
         return s + '</svg>';
       };
-      const fig = add(root, '<figure class="fig-plot" style="max-width:520px;margin-left:auto;margin-right:auto;position:relative"><div title="Sleep om zelf te draaien, dubbelklik om opnieuw te laten draaien" style="touch-action:pan-y;cursor:grab;user-select:none"></div><button type="button" class="pbtn" aria-label="pauzeer het draaien" style="position:absolute;top:10px;right:10px;padding:2px 9px;font-size:13px">❚❚</button></figure>');
+      const fig = add(root, '<figure class="fig-plot" style="max-width:460px;margin-left:0;margin-right:auto;position:relative"><div title="Sleep om zelf te draaien, dubbelklik om opnieuw te laten draaien" style="touch-action:pan-y;cursor:grab;user-select:none"></div><button type="button" class="pbtn" aria-label="pauzeer het draaien" style="position:absolute;top:10px;right:10px;padding:2px 9px;font-size:13px">❚❚</button></figure>');
       const pv = fig.children[0], btn = fig.children[1];
       /* tijdlijn: draaien (2.4 s) en stilstaan (2.6 s) per kijkhoek, in een lus */
       const MOVE = 2400, HOLD = 2600, SEG = MOVE + HOLD, ease = u => u * u * (3 - 2 * u);
