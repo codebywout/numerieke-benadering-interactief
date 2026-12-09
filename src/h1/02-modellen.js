@@ -130,35 +130,30 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
-<p><b>Wat je ziet.</b> Links de functie (zwart), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Rechts de grootste fout als functie van het aantal termen, voor beide bases. De stip staat bij het aantal termen dat je kiest.</p>
-<p><b>Probeer dit.</b> Verhoog het aantal gewone machten tot de oranje fout onder de blauwe stippellijn zakt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p><b>Wat je ziet.</b> De functie (zwart) en haar benadering met gewone machten (oranje streepjes). Onder de figuur vergelijk je de grootste fout van die benadering met de fout van drie negatieve machten.</p>
+<p><b>Probeer dit.</b> Verhoog het aantal gewone machten tot de oranje balk niet langer is dan de blauwe. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), fine = linspace(0.5, 4, 300);
+      const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f);
       const fit = (n, neg) => { const a = lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys); return x => a.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0); };
       const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
-      const yn = fit(3, true), eN = err(yn);
-      const EP = [], EN = [];
-      for (let n = 1; n <= 11; n++) { EP.push([n, err(fit(n, false))]); EN.push([n, err(fit(n, true))]); }
+      const eN = err(fit(3, true)), E1 = err(fit(1, false));
+      const row = (t, e, col) => `<div style="display:grid;grid-template-columns:minmax(0,11.5em) 1fr 3.6em;gap:10px;align-items:center;font-size:13.5px;margin:4px 0"><span>${t}</span><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(1, (100 * e) / E1).toFixed(1)}%;background:${col}"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${nl(e, 2)}</span></div>`;
       const draw = n => {
-        const yp = fit(n, false), ep = EP[n - 1][1], ok = ep <= eN;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
-          { pts: fine.map(x => [x, f(x)]), color: 'var(--ink)', label: 'f(x) = e^(1/x)' },
-          { pts: fine.map(x => [x, yn(x)]), color: 'var(--accent)', width: 2, label: '3 negatieve machten' },
-          { pts: fine.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })}</div><div>${ui.plot({ x: [1, 11], y: [1e-7, 10], ylog: true, xticks: [1, 3, 5, 7, 9, 11], xlabel: 'aantal termen', ylabel: 'grootste fout', height: 240, aria: 'grootste fout per aantal termen', series: [
-          { pts: EN, color: 'var(--accent)', marker: true, r: 2.5, label: 'negatieve machten' },
-          { pts: EP, color: 'var(--warm)', marker: true, r: 2.5, label: 'gewone machten' },
-          { pts: [[1, eN], [11, eN]], color: 'var(--accent)', dash: '4 3', width: 1.2, label: 'fout met 3 negatieve' },
-          { pts: [[n, ep]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--warm)' }] })}</div></div>`
+        const yp = fit(n, false), ep = err(yp), ok = ep <= eN;
+        out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en de benadering met gewone machten', series: [
+          { pts: xs.map(x => [x, f(x)]), color: 'var(--ink)', width: 2, label: 'f(x) = e^(1/x)' },
+          { pts: xs.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })
+          + `<div style="margin:10px 0 2px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">grootste fout</div>${row(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, ep, ok ? 'var(--ok)' : 'var(--warm)')}${row('3 negatieve machten', eN, 'var(--accent)')}</div>`
           + DEMO.note(ok
-            ? `Gevonden. Met ${n} gewone machten is de grootste fout ${nl(ep, 2)}, even klein als met 3 negatieve machten (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
-            : `Met ${n} gewone ${n === 1 ? 'macht' : 'machten'} is de grootste fout ${nl(ep, 2)}. Drie negatieve machten halen ${nl(eN, 2)}. Neem meer termen.`, ok);
+            ? `Gevonden. Met ${n} gewone machten is de fout ${nl(ep, 2)}, niet groter dan met 3 negatieve machten (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
+            : `Met ${n} gewone ${n === 1 ? 'macht' : 'machten'} is de fout ${nl(ep, 2)}. Neem meer termen.`, ok);
       };
       const sl = ui.slider(c, { label: 'gewone machten', min: 1, max: 11, step: 1, value: 3, fmt: v => String(v) }, draw);
       DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 9));
       draw(3);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. Rechts zie je dat de fout bij negatieve machten met elke extra term ongeveer tien keer kleiner wordt. Bij gewone machten zakt ze maar traag. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
 
     add(root, tex`<div class="prose"><h3>Een tweede reden, de fysica</h3>
 <p>Stel dat je experimenteel het verval van een radioactief mengsel meet. Door de fysische wetten achter het verschijnsel zijn vervalkrommen exponentieel. Je neemt dan liever een benadering van de vorm</p>
