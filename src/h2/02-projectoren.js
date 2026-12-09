@@ -68,8 +68,7 @@ ${ln([0, 0], [1, 0], 'stroke:var(--ink);stroke-width:7')}${ln([1, 0], [1, 1], 's
 ${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--accent)', 'middle', true)}${tx(2.75, -0.25, 'x₂', 'var(--muted)', 'end', true)}${tx(-0.1, 1.8, 'x₃', 'var(--muted)', 'end', true)}${tx(1.3, 0.62, '[0 1 1]ᵀ', 'var(--warm)', 'start')}
 </svg>`;
     }
-    {
-      // Figuur 2.2 als twee draaibare 3D-figuren: sleep om te draaien
+    // Figuur 2.2 als twee draaibare 3D-figuren: sleep om te draaien (helpers ook gebruikt door Voorbeeld 2.5 en de speciale gevallen)
       const box = root.querySelector('.h2-fig-22'), D2R = Math.PI / 180, SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
       const RED = 'var(--hot)', INK = 'var(--ink)', ACC = 'var(--accent)', WARM = 'var(--warm)', MUT = 'var(--muted)';
       const scene = (items, C, R, aria, az0) => {
@@ -124,7 +123,6 @@ ${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--acce
         { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: 10, dy: 4, an: 'start' }, { t: 'P̃v', p: [0, 1, 1], col: ACC, it: true, dx: -10, dy: -4, an: 'end' }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
         [0.5, 0.4, 0.5], 2.3, 'De complementaire projector schuift dezelfde v evenwijdig met het grondvlak R(P) tot op de rode rechte N(P). Sleep om te draaien.', 60);
       box.append(left, right);
-    }
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
 <p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`, 'Bewijs dat \\(B^*A\\) inverteerbaar is'));
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.4, terug naar (2.9)</h2>
@@ -211,28 +209,65 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.5, een orthogonale projector</h2>
-<p>Bouw een orthogonale projector op</p>
-$$\mathcal D=\left\langle\begin{bmatrix}1\\0\\1\end{bmatrix},\begin{bmatrix}1\\1\\0\end{bmatrix}\right\rangle.$$
-<p>Kies</p>
-$$A=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix},\qquad A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad(A^TA)^{-1}=\begin{bmatrix}2/3&-1/3\\-1/3&2/3\end{bmatrix}.$$
-<p>Zo vind je</p>
-$$P_{\mathcal D}=A(A^TA)^{-1}A^T=\begin{bmatrix}2/3&1/3&1/3\\1/3&2/3&-1/3\\1/3&-1/3&2/3\end{bmatrix}.$$
-<p>Merk op dat \(P_{\mathcal D}\) symmetrisch is, dat \(P_{\mathcal D}^2=P_{\mathcal D}\), en dat de rang van \(P_{\mathcal D}\) gelijk is aan \(2\). Neem \(v=[1\ 2\ 3]^T\). Dan is</p>
-$$v_1=P_{\mathcal D}v=\begin{bmatrix}7/3\\2/3\\5/3\end{bmatrix}=\frac53\begin{bmatrix}1\\0\\1\end{bmatrix}+\frac23\begin{bmatrix}1\\1\\0\end{bmatrix}.$$
-<p>Het verschil is</p>
-$$v_2=v-P_{\mathcal D}v=\begin{bmatrix}-4/3\\4/3\\4/3\end{bmatrix},$$
-<p>met \([1\ 0\ 1]\,v_2=0\) en \([1\ 1\ 0]\,v_2=0\). Het verschil staat dus loodrecht op beide basisvectoren van \(\mathcal D\).</p>
+<p>Projecteer \(v=[1\ 2\ 3]^T\) loodrecht op het vlak</p>
+$$\mathcal D=\langle a_1,a_2\rangle,\qquad a_1=\begin{bmatrix}1\\0\\1\end{bmatrix},\quad a_2=\begin{bmatrix}1\\1\\0\end{bmatrix}.$$
+<p>Met \(A=[a_1\ a_2]\) is</p>
+$$A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad(A^TA)^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.$$
+<p>Formule (2.13) geeft dan</p>
+$$P_{\mathcal D}=A(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&1\\1&2&-1\\1&-1&2\end{bmatrix}.$$
+<p>Die matrix is symmetrisch, \(P_{\mathcal D}^2=P_{\mathcal D}\) en haar rang is \(2\). De projectie van \(v\) is</p>
+$$P_{\mathcal D}v=\frac13\begin{bmatrix}7\\2\\5\end{bmatrix}=\frac53a_1+\frac23a_2.$$
+<p>Het verschil \(v-P_{\mathcal D}v=\frac43[-1\ 1\ 1]^T\) staat loodrecht op \(a_1\) en op \(a_2\). In het beeld van de zon staat de zon nu recht boven het vlak \(\mathcal D\), en de groene lijn is de kortste weg van \(v\) naar het vlak. Sleep de figuur om ze te draaien.</p>
+<div class="h2-fig-25" style="margin:8px 0"></div>
 
 <h2>Twee speciale gevallen</h2>
-<p>Bekijk tot slot twee speciale gevallen van (2.13).</p>
-<p><b>Eén basisvector.</b> Is \(n=1\), dan is er maar één basisvector \(a\) en is \(\mathcal D=\langle a\rangle\). De matrix \(A\) is dan \(m\times1\) en \(A^*A=a^*a\) is een getal. Je vindt</p>
+<p><b>Projectie op een rechte.</b> Bestaat de basis uit één vector \(a\), dan is \(A^*A=a^*a\) een getal en wordt (2.13)</p>
 $$P_{\langle a\rangle}=\frac{aa^*}{a^*a}=\frac{aa^*}{\|a\|_2^2},\qquad P_{\langle a\rangle^\perp}=I-\frac{aa^*}{a^*a}. \tag{2.14}$$
-<p>Bijvoorbeeld met \(a=[1\ 2\ 2]^T\) en \(v=[3\ 0\ 0]^T\) is \(P_{\langle a\rangle}v=\dfrac{a^Tv}{a^Ta}\,a=\dfrac39\,a=\tfrac13[1\ 2\ 2]^T\).</p>
-<p><b>Een orthonormale basis.</b> Is \(q_1,q_2,\ldots,q_n\) een orthonormale basis van \(\mathcal D\) en \(Q=[q_1\ \cdots\ q_n]\), dan is \(Q^*Q\) de eenheidsmatrix. Je vindt</p>
-$$P_{\mathcal D}=QQ^*,\qquad P_{\mathcal D^\perp}=I-QQ^*, \tag{2.15}$$
-<p>en dus</p>
-$$P_{\mathcal D}v=QQ^*v=\sum_{i=1}^{n}(q_i^*v)\,q_i,\qquad v\in\mathbb{C}^m. \tag{2.16}$$
-<p>De orthogonale projectie op \(\mathcal D\) is dan gewoon de som van de projecties op de afzonderlijke basisvectoren. Er moet geen stelsel meer opgelost worden. Dat is opnieuw het voordeel van een orthonormale basis.</p></div>`);
+<p>Voor \(a=[1\ 2\ 2]^T\) en \(v=[3\ 0\ 0]^T\) is \(P_{\langle a\rangle}v=\frac{a^Tv}{a^Ta}\,a=\frac39\,a=\frac13[1\ 2\ 2]^T\). Dat is het linkerluik.</p>
+<p><b>Een orthonormale basis.</b> Zijn de kolommen van \(Q=[q_1\ \cdots\ q_n]\) orthonormaal, dan is \(Q^*Q=I\) en wordt (2.13)</p>
+$$P_{\mathcal D}=QQ^*,\qquad P_{\mathcal D^\perp}=I-QQ^*. \tag{2.15}$$
+<p>Dus</p>
+$$P_{\mathcal D}v=QQ^*v=\sum_{i=1}^{n}(q_i^*v)\,q_i. \tag{2.16}$$
+<p>Je projecteert op elke basisvector apart en telt de stukken op, zonder stelsel. Het rechterluik toont dat voor \(q_1=e_1\), \(q_2=e_2\) en \(v=[2\ 1\ 2]^T\). Dan is \(P_{\mathcal D}v=2q_1+1q_2=[2\ 1\ 0]^T\).</p>
+<div class="split h2-fig-sg" style="margin:8px 0;align-items:end"></div></div>`);
+    {
+      const n = [-1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)], v = [1, 2, 3], Pv = [7 / 3, 2 / 3, 5 / 3], a1 = [1, 0, 1], a2 = [1, 1, 0];
+      const at = (s1, t1) => [s1 * a1[0] + t1 * a2[0], s1 * a1[1] + t1 * a2[1], s1 * a1[2] + t1 * a2[2]];
+      const pl = [];
+      for (let k = 0; k <= 3; k++) pl.push({ seg: true, pts: [at(k - 0.5, -0.6), at(k - 0.5, 1.6)], col: 'var(--line)', w: 1 });
+      for (let k = 0; k <= 2; k++) pl.push({ seg: true, pts: [at(-0.6, k - 0.5), at(2.4, k - 0.5)], col: 'var(--line)', w: 1 });
+      // rechte-hoekje bij Pv: langs n en langs de richting van Pv in het vlak
+      const u = Pv.map(x => -x / Math.hypot(...Pv)), e = 0.22, c1 = Pv.map((x, i) => x + e * n[i]), c2 = Pv.map((x, i) => x + e * n[i] + e * u[i]), c3 = Pv.map((x, i) => x + e * u[i]);
+      const fig25 = scene([{ poly: true, fill: G, pts: [at(-0.6, -0.6), at(2.4, -0.6), at(2.4, 1.6), at(-0.6, 1.6)] }, ...pl, ...axes(2.6, 3.2),
+        { seg: true, arrow: true, pts: [[0, 0, 0], a1], col: MUT, w: 1.8 }, { seg: true, arrow: true, pts: [[0, 0, 0], a2], col: MUT, w: 1.8 },
+        { t: 'a₁', p: a1, col: MUT, it: true, dx: -10, dy: -4 }, { t: 'a₂', p: a2, col: MUT, it: true, dx: 10, dy: 12 },
+        { seg: true, pts: [v.map((x, i) => x + 0.9 * n[i]), v], col: WARM, w: 2 }, { sun: true, p: v.map((x, i) => x + 1.0 * n[i]) },
+        { seg: true, pts: [c1, c2], col: 'var(--ok)', w: 1.4 }, { seg: true, pts: [c2, c3], col: 'var(--ok)', w: 1.4 },
+        { seg: true, pts: [v, Pv], col: 'var(--ok)', w: 3.2 },
+        { seg: true, arrow: true, pts: [[0, 0, 0], Pv], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], v], col: INK, w: 2.4 },
+        { t: 'v', p: v, col: INK, it: true, dx: 10, dy: 4, an: 'start' }, { t: 'P𝒟v', p: Pv, col: ACC, it: true, dx: 10, dy: 14, an: 'start' }, { t: '𝒟', p: at(2.4, 1.6), col: MUT, it: true, dx: 6, dy: 4, an: 'start' }],
+        [1, 1, 1.4], 2.9, 'v wordt loodrecht geprojecteerd op het vlak D opgespannen door a1 en a2; de groene lijn staat loodrecht op het vlak. Sleep om te draaien.', -80);
+      fig25.firstChild.style.maxWidth = '420px';
+      root.querySelector('.h2-fig-25').append(fig25);
+      // twee speciale gevallen: projectie op een rechte en met een orthonormale basis
+      const a = [1, 2, 2], w = [3, 0, 0], Pw = [1 / 3, 2 / 3, 2 / 3];
+      const lineFig = scene([plane([-1, 3.4], [-1, 2.6], 0, G), ...grid([-1, 3.4], [-1, 2.6]), ...axes(3.2, 2.2),
+        { seg: true, pts: [[-0.3, -0.6, -0.6], [0.8, 1.6, 1.6]], col: ACC, w: 2.4 }, { t: '⟨a⟩', p: [0.8, 1.6, 1.6], col: ACC, dx: 8, an: 'start' },
+        { seg: true, pts: [w, Pw], col: 'var(--ok)', w: 3 },
+        { seg: true, arrow: true, pts: [[0, 0, 0], a.map(x => x / 3)], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], w], col: INK, w: 2.4 },
+        { t: 'v', p: w, col: INK, it: true, dx: 10, dy: 4, an: 'start' }, { t: 'P⟨a⟩v', p: Pw, col: ACC, it: true, dx: -10, dy: -4, an: 'end' }],
+        [1.4, 0.6, 0.6], 2.4, 'v wordt loodrecht geprojecteerd op de rechte door a. Sleep om te draaien.', 20);
+      const v2 = [2, 1, 2];
+      const onbFig = scene([plane([-0.6, 2.8], [-0.6, 2.2], 0, G), ...grid([-0.6, 2.8], [-0.6, 2.2]), ...axes(2.7, 2.4),
+        { seg: true, pts: [v2, [2, 1, 0]], col: 'var(--ok)', w: 3 },
+        { seg: true, pts: [[2, 0, 0], [2, 1, 0]], col: ACC, w: 1.6, dash: '4 4' }, { seg: true, pts: [[0, 1, 0], [2, 1, 0]], col: ACC, w: 1.6, dash: '4 4' },
+        { seg: true, arrow: true, pts: [[0, 0, 0], [2, 0, 0]], col: MUT, w: 2.2 }, { seg: true, arrow: true, pts: [[0, 0, 0], [0, 1, 0]], col: MUT, w: 2.2 },
+        { seg: true, arrow: true, pts: [[0, 0, 0], [2, 1, 0]], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], v2], col: INK, w: 2.4 },
+        { t: '2q₁', p: [2, 0, 0], col: MUT, it: true, dy: 18 }, { t: 'q₂', p: [0, 1, 0], col: MUT, it: true, dx: -6, dy: -8, an: 'end' },
+        { t: 'v', p: v2, col: INK, it: true, dx: 10, dy: 4, an: 'start' }, { t: 'P𝒟v', p: [2, 1, 0], col: ACC, it: true, dx: 10, dy: 14, an: 'start' }],
+        [1, 0.6, 0.8], 2.3, 'met een orthonormale basis q1, q2 is de projectie van v de som van twee keer q1 en een keer q2. Sleep om te draaien.', 50);
+      root.querySelector('.h2-fig-sg').append(lineFig, onbFig);
+    }
     ui.quiz(root, { q: 'Welke matrix is een orthogonale projector?',
       opts: ['\\(\\begin{bmatrix}1&1\\\\0&0\\end{bmatrix}\\)', '\\(\\tfrac12\\begin{bmatrix}1&1\\\\1&1\\end{bmatrix}\\)', '\\(\\begin{bmatrix}1&0\\\\0&2\\end{bmatrix}\\)'], correct: 1,
       why: 'De tweede is symmetrisch en idempotent, want \\(\\tfrac14\\begin{bmatrix}2&2\\\\2&2\\end{bmatrix}=\\tfrac12\\begin{bmatrix}1&1\\\\1&1\\end{bmatrix}\\). Dat is \\(aa^T/\\|a\\|^2\\) met \\(a=(1,1)\\). De eerste is een projector maar niet symmetrisch, dus scheef. De derde is geen projector, want \\(2^2\\ne2\\).' });
