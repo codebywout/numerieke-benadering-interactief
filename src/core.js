@@ -1356,6 +1356,8 @@ const Zoek = {
   isOpen() { return this.box && !this.box.hidden; },
   open() {
     if (!this.box) return;
+    // zonder scrollbar-gutter (oudere Safari): breedte van de scrollbalk als padding, anders verspringt de inhoud
+    if (!CSS.supports('scrollbar-gutter', 'stable')) document.body.style.setProperty('--sbw', (innerWidth - document.documentElement.clientWidth) + 'px');
     this.box.hidden = false; document.body.classList.add('sr-open');
     this.inp.focus(); this.inp.select(); this.q = null; this.render();
   },
