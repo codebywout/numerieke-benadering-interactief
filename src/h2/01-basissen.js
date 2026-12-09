@@ -113,8 +113,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
 <p>Sleep de punten van \(a_1\), \(a_2\) en \(v\). Geef elke coëfficiënt een fout van hoogstens \(x\%\). Het rode gebied toont waar \(v\) dan kan belanden. Wat gebeurt er als \(a_1\) en \(a_2\) bijna evenwijdig worden? De knop slechtste \(v\) zet \(v\) in de richting waar de fout het grootst is.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      let W = 310; const H = 260, S = 60, OX = 95, OY = 200, X = x => OX + x * S, Y = y => OY - y * S;
-      const XMAX = () => (W - OX) / S;
+      let W = 310; const H = 300, S = 60, OY = H / 2, X = x => W / 2 + x * S, Y = y => OY - y * S;
+      const XMAX = () => W / 2 / S, YMAX = H / 2 / S;
       const START = { a1: [1, 0], a2: [0.6, 1], v: [2, 1.5] };
       let P = JSON.parse(JSON.stringify(START)), drag = null, F = 0.05;
       const COL = { a1: 'var(--accent)', a2: 'var(--accent)', v: 'var(--warm)' }, NAME = { a1: 'a₁', a2: 'a₂', v: 'v' };
@@ -155,8 +155,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         const ok = Math.abs(det) > 1e-6, c1 = ok ? (v[0] * a2[1] - v[1] * a2[0]) / det : NaN, c2 = ok ? (a1[0] * v[1] - a1[1] * v[0]) / det : NaN;
         const n1 = Math.hypot(...a1), n2 = Math.hypot(...a2), th = Math.acos(Math.max(-1, Math.min(1, (a1[0] * a2[0] + a1[1] * a2[1]) / (n1 * n2)))) * 180 / Math.PI;
         let s = '', top = '';
-        for (let gx = -1; gx <= Math.floor(XMAX()); gx++) s += line([gx, -1.2], [gx, 3.4], 'var(--line)', 1);
-        for (let gy = -0.5; gy <= 3; gy += 0.5) if (Number.isInteger(gy)) s += line([-1.7, gy], [XMAX() + 0.5, gy], 'var(--line)', 1);
+        for (let gx = -Math.floor(XMAX()); gx <= Math.floor(XMAX()); gx++) s += line([gx, -YMAX - 0.2], [gx, YMAX + 0.2], gx === 0 ? 'var(--muted)' : 'var(--line)', 1);
+        for (let gy = -Math.floor(YMAX); gy <= Math.floor(YMAX); gy++) s += line([-XMAX() - 0.5, gy], [XMAX() + 0.5, gy], gy === 0 ? 'var(--muted)' : 'var(--line)', 1);
         if (ok) {
           const u1 = [c1 * a1[0], c1 * a1[1]], corner = (s1, s2) => [v[0] + F * (s1 * u1[0] + s2 * c2 * a2[0]), v[1] + F * (s1 * u1[1] + s2 * c2 * a2[1])];
           const poly = [corner(1, 1), corner(1, -1), corner(-1, -1), corner(-1, 1)];
@@ -178,7 +178,7 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         q('d-w').textContent = isFinite(W.r) ? pct(W.r * F) : '—';
         q('d-e').textContent = isFinite(worst) ? (100 * worst >= 10 ? (100 * worst).toFixed(0) : (100 * worst).toFixed(1)).replace('.', ',') + '%' : '—';
       };
-      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-1.35, Math.min(XMAX() - 0.15, (r.x - OX) / S)), Math.max(-0.85, Math.min(2.95, (OY - r.y) / S))]; };
+      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); const lx = XMAX() - 0.15, ly = YMAX - 0.15; return [Math.max(-lx, Math.min(lx, (r.x - W / 2) / S)), Math.max(-ly, Math.min(ly, (OY - r.y) / S))]; };
       svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
       svg.addEventListener('pointermove', e => {
         if (!drag) return; let p = toWorld(e);
@@ -191,9 +191,9 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
       c.querySelector('.d-worst').addEventListener('click', () => {
         const d = worstDir(P.a1, P.a2).d, nv = Math.min(2.5, Math.hypot(...P.v) || 2);
         const cand = [d, [-d[0], -d[1]]].map(u => [u[0] * nv, u[1] * nv]);
-        const inView = p => p[0] > -1.35 && p[0] < XMAX() - 0.15 && p[1] > -0.85 && p[1] < 2.95;
+        const inView = p => Math.abs(p[0]) < XMAX() - 0.15 && Math.abs(p[1]) < YMAX - 0.15;
         let p = cand.find(inView) || cand.sort((a, b) => b[1] - a[1])[0];
-        const sc = Math.min(1, ...[p[0] > 0 ? (XMAX() - 0.25) / p[0] : p[0] < 0 ? -1.3 / p[0] : 1, p[1] > 0 ? 2.9 / p[1] : p[1] < 0 ? -0.8 / p[1] : 1]);
+        const sc = Math.min(1, (XMAX() - 0.25) / Math.max(1e-9, Math.abs(p[0])), (YMAX - 0.25) / Math.max(1e-9, Math.abs(p[1])));
         P.v = [p[0] * sc, p[1] * sc]; draw();
       });
       c.querySelector('.d-reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(START)); draw(); });
