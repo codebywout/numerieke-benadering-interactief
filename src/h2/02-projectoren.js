@@ -37,7 +37,7 @@ $$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ x_3]^T\mid x_3=0\bigr\},\\N(P)&=\bigl\{
 <figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
 <p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
 $$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
-<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. Links schijnt de zon langs de rode rechte \(N(P)\) op het grondvlak \(R(P)\). Rechts schuift \(w\) evenwijdig met het grondvlak, in het lichte vlak op hoogte 3, tot op de rode rechte. Sleep een figuur om ze te draaien.</p>
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. De figuren tonen het voor \(v=[1\ 1\ 1]^T\). Links schijnt de zon langs de rode rechte \(N(P)\) op het grondvlak \(R(P)\), en dat geeft \(Pv=[1\ 0\ 0]^T\). Rechts doet de complementaire projector het omgekeerde. Dezelfde \(v\) schuift evenwijdig met het grondvlak tot op de rode rechte, in \(\widetilde Pv=[0\ 1\ 1]^T\). Sleep een figuur om ze te draaien.</p>
 <div class="split h2-fig-22" style="margin:8px 0;align-items:end"></div>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
@@ -117,12 +117,12 @@ ${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--acce
         { sun: true, p: [1, 2.05, 2.05] },
         { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: -10, dy: -6 }, { t: 'Pv', p: [1, 0, 0], col: ACC, it: true, dy: 18 }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
         [0.5, 0.4, 0.5], 2.3, 'P projecteert v op het grondvlak R(P), evenwijdig met de rode rechte N(P). Sleep om te draaien.', 60);
-      const right = scene([plane([-1.5, 2.5], [-1.5, 3.8], 0, G), ...grid([-1.5, 2.5], [-1.5, 3.8]), plane([-1, 2.2], [-0.5, 3.8], 3, 'color-mix(in srgb, var(--surface) 70%, transparent)'), ...axes(2.3, 3.4),
-        { seg: true, pts: [[0, -1.5, -1.5], [0, 4.1, 4.1]], col: RED, w: 2.4 }, { t: 'N(P)', p: [0, 4.1, 4.1], col: RED, dx: 6, dy: -6, an: 'start' },
-        { seg: true, pts: [[1, 2, 3], [0, 3, 3]], col: WARM, w: 2, dash: '5 4' },
-        { seg: true, arrow: true, pts: [[0, 0, 0], [0, 3, 3]], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], [1, 2, 3]], col: INK, w: 2.4 },
-        { t: 'w', p: [1, 2, 3], col: INK, it: true, dx: -10, dy: -6 }, { t: 'P̃w', p: [0, 3, 3], col: ACC, it: true, dx: -10, dy: 4, an: 'end' }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
-        [0.5, 1.2, 1.5], 3.1, 'De complementaire projector schuift w evenwijdig met het grondvlak R(P) tot op de rode rechte N(P). Sleep om te draaien.', -60);
+      const right = scene([plane([-1.5, 2.5], [-1.5, 2.5], 0, G), ...grid([-1.5, 2.5], [-1.5, 2.5]), ...axes(2.3, 1.8),
+        { seg: true, pts: [[0, -1.6, -1.6], [0, 2.3, 2.3]], col: RED, w: 2.4 }, { t: 'N(P)', p: [0, 2.3, 2.3], col: RED, dx: 6, dy: -6, an: 'start' },
+        { seg: true, pts: [[1, 1, 1], [0, 1, 1]], col: WARM, w: 2, dash: '5 4' },
+        { seg: true, arrow: true, pts: [[0, 0, 0], [0, 1, 1]], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], [1, 1, 1]], col: INK, w: 2.4 },
+        { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: 10, dy: 4, an: 'start' }, { t: 'P̃v', p: [0, 1, 1], col: ACC, it: true, dx: -10, dy: -4, an: 'end' }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
+        [0.5, 0.4, 0.5], 2.3, 'De complementaire projector schuift dezelfde v evenwijdig met het grondvlak R(P) tot op de rode rechte N(P). Sleep om te draaien.', 60);
       box.append(left, right);
     }
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
