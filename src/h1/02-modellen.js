@@ -228,7 +228,6 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
       bReset.addEventListener('click', reset);
       setBtn(); go(1);
     }
-    add(root, tex`<div class="prose"><p>Je hebt negen gewone machten nodig. Een veelterm in \(x\) volgt de steile rand bij \(x=0.5\) slecht, maar \(f\) is een gladde functie van \(1/x\). De basis maakt het verschil.</p></div>`);
 
     add(root, tex`<div class="prose"><h3>Een tweede reden, de fysica</h3>
 <p>Stel dat je experimenteel het verval van een radioactief mengsel meet. Door de fysische wetten achter het verschijnsel zijn vervalkrommen exponentieel. Je neemt dan liever een benadering van de vorm</p>
