@@ -130,22 +130,33 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
-<p><b>Wat je ziet.</b> De functie (zwart) en haar benadering met gewone machten (oranje streepjes). Onder de figuur vergelijk je de grootste fout van die benadering met de fout van drie negatieve machten.</p>
+<p><b>Wat je ziet.</b> De functie (dikke grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de figuur staan beide benaderingen als formule, met hun coëfficiënten. Links de negatieve machten, rechts de gewone machten. Rechts komt er een macht bij telkens je de schuifregelaar naar rechts zet. Daaronder vergelijk je de grootste fout van beide.</p>
 <p><b>Probeer dit.</b> Verhoog het aantal gewone machten tot de oranje balk niet langer is dan de blauwe. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f);
       const fit = (n, neg) => { const a = lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys); return x => a.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0); };
       const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
-      const eN = err(fit(3, true)), E1 = err(fit(1, false));
+      const coef = (n, neg) => lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys);
+      const yN = fit(3, true), eN = err(yN), E1 = err(fit(1, false)), cN = coef(3, true);
+      /* formule y = c₀ + c₁x^±1 + … met 3 beduidende cijfers per coëfficiënt */
+      const num = v => { const t = Math.abs(v).toPrecision(3); return t.includes('e') ? String(+t) : t; };
+      const eq = (cs, neg) => cs.map((v, k) => {
+        const sg = k === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ');
+        const p = k === 0 ? '' : k === 1 && !neg ? ' <i>x</i>' : ` <i>x</i><sup>${neg ? '−' : ''}${k}</sup>`;
+        return `<span style="white-space:nowrap">${k === 0 ? '<i>y</i> = ' : ''}${sg}${num(v)}${p}</span>`;
+      }).join('');
+      const eqBox = (t, col, html) => `<div style="border-left:3px solid ${col};padding:2px 0 2px 10px"><div style="font-size:12.5px;color:${col};font-weight:600;margin-bottom:2px">${t}</div><div style="font-size:14.5px;line-height:1.7">${html}</div></div>`;
       const row = (t, e, col) => `<div style="display:grid;grid-template-columns:minmax(0,11.5em) 1fr 3.6em;gap:10px;align-items:center;font-size:13.5px;margin:4px 0"><span>${t}</span><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(1, (100 * e) / E1).toFixed(1)}%;background:${col}"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${nl(e, 2)}</span></div>`;
       /* de genomen machten, bv. 1, x, x², x³ */
       const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', pw = n => Array.from({ length: n }, (_, k) => k === 0 ? '1' : k === 1 ? 'x' : 'x' + String(k).split('').map(d => SUP[+d]).join('')).join(', ');
       const draw = n => {
         const yp = fit(n, false), ep = err(yp), ok = ep <= eN;
         out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en de benadering met gewone machten', series: [
-          { pts: xs.map(x => [x, f(x)]), color: 'var(--ink)', width: 2, label: 'f(x) = e^(1/x)' },
+          { pts: xs.map(x => [x, f(x)]), color: 'var(--muted)', width: 5, label: 'f(x) = e^(1/x)' },
+          { pts: xs.map(x => [x, yN(x)]), color: 'var(--accent)', width: 2, label: '3 negatieve machten' },
           { pts: xs.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })
+          + `<div class="split" style="margin:10px 0 4px;align-items:start">${eqBox('3 negatieve machten', 'var(--accent)', eq(cN, true))}${eqBox(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, 'var(--warm)', eq(coef(n, false), false))}</div>`
           + `<div style="margin:10px 0 2px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">grootste fout</div>${row(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, ep, ok ? 'var(--ok)' : 'var(--warm)')}${row('3 negatieve machten', eN, 'var(--accent)')}</div>`
           + DEMO.note(ok
             ? `Gevonden. Met ${pw(n)} is de fout ${nl(ep, 2)}, niet groter dan met 1, x⁻¹, x⁻² (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
