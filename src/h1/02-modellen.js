@@ -24,7 +24,118 @@ $$D=\langle a_1,\ldots,a_n\rangle$$
 <p>We veronderstellen \(m\gt n\). Het resultaat is een vector \(x=(x_1,\ldots,x_n)\) met</p>
 $$b\approx\sum_{i=1}^{n}x_i\,a_i.$$
 <p>De vector \(x\) is dus de laagdimensionale voorstelling van de beste benadering van de hoogdimensionale vector \(b\) in \(D\). Hoofdstuk 2 bekijkt dit probleem in detail. Daar zie je in welke zin een benadering de "beste" is, en hoe je ze goed berekent.</p>
-<p>Een klein voorbeeld. Neem \(b=(3,1,2)\), \(a_1=(1,0,1)\) en \(a_2=(0,1,0)\). Met de gewone afstand is de beste benadering \(\tfrac52a_1+a_2=(\tfrac52,1,\tfrac52)\), dus \(x=(\tfrac52,1)\). Het verschil \(b-\tfrac52a_1-a_2=(\tfrac12,0,-\tfrac12)\) staat loodrecht op \(a_1\) en op \(a_2\). Dat is geen toeval. Hoofdstuk 2 toont dat de beste benadering altijd zo'n loodrechte projectie is.</p>
+<p>Een klein voorbeeld. Neem \(b=(3,1,2)\), \(a_1=(1,0,1)\) en \(a_2=(0,1,0)\). Met de gewone afstand is de beste benadering \(\tfrac52a_1+a_2=(\tfrac52,1,\tfrac52)\), dus \(x=(\tfrac52,1)\). Het verschil \(b-\tfrac52a_1-a_2=(\tfrac12,0,-\tfrac12)\) staat loodrecht op \(a_1\) en op \(a_2\). Dat is geen toeval. Hoofdstuk 2 toont dat de beste benadering altijd zo'n loodrechte projectie is.</p></div>`);
+
+    // ---- demo: de beste benadering is een loodrechte projectie ----
+    add(root, tex`<div class="prose"><h2>Demo, de beste benadering staat loodrecht</h2>
+<p><b>De vraag.</b> Neem het voorbeeld hierboven, met \(b=(3,1,2)\), \(a_1=(1,0,1)\) en \(a_2=(0,1,0)\). Elke keuze van \(x=(x_1,x_2)\) geeft een punt \(y=x_1a_1+x_2a_2\) in het vlak \(D\). Welke keuze brengt \(y\) zo dicht mogelijk bij \(b\)? En hoe staat het verschil \(b-y\) dan op het vlak?</p>
+<p><b>Wat je ziet.</b> Links het vlak \(D\) in \(\mathbb{R}^3\) met de vectoren \(a_1\) en \(a_2\) (blauw), de vector \(b\) (zwart), het punt \(y\) (oranje) en het verschil \(b-y\) (rood). Sleep in de figuur om ze te draaien. Rechts de afstand \(\|b-y\|_2\) en de inproducten van \(b-y\) met \(a_1\) en \(a_2\). Een inproduct nul betekent dat \(b-y\) daar loodrecht op staat.</p>
+<p><b>Probeer dit.</b> Verschuif \(x_1\) en \(x_2\) tot de afstand zo klein mogelijk is. Kijk wat er dan met de twee inproducten gebeurt. Lukt het niet, druk dan op "toon de beste benadering".</p></div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const bv = [3, 1, 2], a1 = [1, 0, 1], a2 = [0, 1, 0], XB = [2.5, 1];
+      const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+      const comb = (s, t) => [s * a1[0] + t * a2[0], s * a1[1] + t * a2[1], s * a1[2] + t * a2[2]];
+      const f1 = v => v.toFixed(1), f2 = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+      const g = v => String(+v.toFixed(2)).replace('-', '−');
+      const vec = u => `(${u.map(g).join(', ')})`;
+      const sub = (u, v) => u.map((t, k) => t - v[k]);
+      /* kijkhoek: sleep om te draaien, dubbelklik zet terug */
+      const AZ0 = (-12 * Math.PI) / 180, EL0 = (18 * Math.PI) / 180;
+      let az = AZ0, el = EL0, x = [1.5, 2];
+      const W = 340, H = 300, pad = 16;
+      const proj = u => [u[0] * Math.cos(az) + u[1] * Math.sin(az), -Math.sin(el) * Math.sin(az) * u[0] + Math.sin(el) * Math.cos(az) * u[1] + Math.cos(el) * u[2]];
+      /* schaal past bij de standaardkijkhoek en blijft daarna vast, het centrum volgt de kijkhoek */
+      const S0 = -0.2, S1 = 3.7, T0 = -0.2, T1 = 2.7;
+      const box = [comb(S0, T0), comb(S0, T1), comb(S1, T0), comb(S1, T1), bv, [0, 0, 0], [0, 0, 2.6]];
+      let sc = 1, cx = 0, cy = 0;
+      const center = keep => {
+        const pp = box.map(proj), xs = pp.map(p => p[0]), ys = pp.map(p => p[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        if (!keep) sc = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad - 10) / (y1 - y0));
+        cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+      };
+      center(false);
+      const P = u => { const [a, b] = proj(u); return [W / 2 + sc * (a - cx), H / 2 - sc * (b - cy)]; };
+      const line = (u, v, st) => { const [x0, y0] = P(u), [x1, y1] = P(v); return `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" style="${st}"/>`; };
+      const lab = (u, t, col, dx = 6, dy = -6, anc = 'start') => { const [px, py] = P(u); return `<text x="${f1(px + dx)}" y="${f1(py + dy)}" text-anchor="${anc}" style="font-size:13px;font-weight:600;fill:${col};paint-order:stroke;stroke:var(--surface-2);stroke-width:3px">${t}</text>`; };
+      const arrow = (from, to, col, w = 2.4, dash) => {
+        const [x0, y0] = P(from), [x1, y1] = P(to), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+        if (L < 1) return '';
+        const hl = Math.min(7 + 1.5 * w, 0.6 * L), ux = dx / L, uy = dy / L, hx = x1 - hl * ux, hy = y1 - hl * uy;
+        return `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(hx)}" y2="${f1(hy)}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:5 4' : ''}"/><path d="M${f1(x1)},${f1(y1)} L${f1(hx - 0.5 * hl * uy)},${f1(hy + 0.5 * hl * ux)} L${f1(hx + 0.5 * hl * uy)},${f1(hy - 0.5 * hl * ux)}Z" style="fill:${col}"/>`;
+      };
+      const dotAt = (u, col, r = 4.5) => { const [px, py] = P(u); return `<circle cx="${f1(px)}" cy="${f1(py)}" r="${r}" style="fill:${col};stroke:var(--surface-2);stroke-width:1.5"/>`; };
+      /* hoekje bij ŷ tussen b − ŷ en een richting in het vlak */
+      const corner = (at, u, v, col) => {
+        const n = w => w.map(t => (0.28 * t) / Math.hypot(...w));
+        const p = n(u), q = n(v), A = sub(at, p.map(t => -t)), M = A.map((t, k) => t + q[k]), C = at.map((t, k) => t + q[k]);
+        const [ax, ay] = P(A), [mx, my] = P(M), [qx, qy] = P(C);
+        return `<path d="M${f1(ax)},${f1(ay)} L${f1(mx)},${f1(my)} L${f1(qx)},${f1(qy)}" style="fill:none;stroke:${col};stroke-width:1.5"/>`;
+      };
+      const pic = () => {
+        const y = comb(x[0], x[1]), r = sub(bv, y), yh = comb(XB[0], XB[1]);
+        const ok = Math.abs(x[0] - XB[0]) < 1e-9 && Math.abs(x[1] - XB[1]) < 1e-9;
+        let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px;display:block;margin:0 auto" role="img" aria-label="vlak D, vector b, punt y en het verschil b min y in drie dimensies">`;
+        /* assen */
+        [[2.6, 0, 0, 'e₁'], [0, 2.6, 0, 'e₂'], [0, 0, 2.6, 'e₃']].forEach(([p, q, t, n]) => { s += line([0, 0, 0], [p, q, t], 'stroke:var(--line);stroke-width:1.2') + lab([p, q, t], n, 'var(--muted)', 4, 4); });
+        /* het vlak D met een rooster x₁ = 0..3, x₂ = 0..2 */
+        const cn = [[S0, T0], [S1, T0], [S1, T1], [S0, T1]].map(([p, q]) => P(comb(p, q)));
+        s += `<path d="M${cn.map(([px, py]) => f1(px) + ',' + f1(py)).join(' L')}Z" style="fill:var(--accent);fill-opacity:0.08;stroke:var(--accent);stroke-opacity:0.3;stroke-width:1"/>`;
+        for (let k = 0; k <= 3; k++) s += line(comb(k, T0), comb(k, T1), 'stroke:var(--accent);stroke-opacity:0.16;stroke-width:1');
+        for (let k = 0; k <= 2; k++) s += line(comb(S0, k), comb(S1, k), 'stroke:var(--accent);stroke-opacity:0.16;stroke-width:1');
+        s += lab(comb(S1, T1), 'D', 'var(--accent)', -4, 14, 'end');
+        s += arrow([0, 0, 0], a1, 'var(--accent)', 2.6) + lab(a1, 'a₁', 'var(--accent)', 6, 12);
+        s += arrow([0, 0, 0], a2, 'var(--accent)', 2.6) + lab(a2, 'a₂', 'var(--accent)', -4, 14, 'end');
+        /* y = x₁a₁ + x₂a₂ als som van twee stukken langs de roosterlijnen */
+        s += line([0, 0, 0], comb(x[0], 0), 'stroke:var(--warm);stroke-opacity:0.55;stroke-width:1.4;stroke-dasharray:3 3') + line(comb(x[0], 0), y, 'stroke:var(--warm);stroke-opacity:0.55;stroke-width:1.4;stroke-dasharray:3 3');
+        if (ok) s += corner(yh, r, a1, 'var(--ok)') + corner(yh, r, a2, 'var(--ok)');
+        s += arrow([0, 0, 0], bv, 'var(--ink)', 2.4) + lab(bv, 'b', 'var(--ink)', 7, -4);
+        s += arrow(y, bv, ok ? 'var(--ok)' : 'var(--hot)', 2.2, true);
+        s += dotAt(y, 'var(--warm)') + lab(y, ok ? 'ŷ' : 'y', 'var(--warm)', -8, 16, 'end');
+        return s + '</svg>';
+      };
+      const fig = add(out, '<div class="split" style="align-items:center"></div>');
+      const wrap = add(fig, '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px"></div>');
+      add(wrap, '<span title="Dubbelklik zet de kijkhoek terug" style="position:absolute;top:6px;right:10px;font-size:12px;color:var(--muted)">⟲ sleep om te draaien</span>');
+      const pv = add(wrap, '<div title="Sleep om te draaien, dubbelklik om terug te zetten" style="touch-action:pan-y;cursor:grab;user-select:none;padding-top:10px"></div>');
+      const info = add(fig, '<div></div>');
+      const note = add(out, '<div></div>');
+      const draw = () => {
+        const y = comb(x[0], x[1]), r = sub(bv, y), d = Math.hypot(...r), dmin = Math.SQRT1_2;
+        const i1 = dot(r, a1), i2 = dot(r, a2), ok = Math.abs(i1) < 1e-9 && Math.abs(i2) < 1e-9;
+        pv.innerHTML = pic();
+        const cell = v => `<td style="${Math.abs(v) < 1e-9 ? 'color:var(--ok);font-weight:600' : ''}">${f2(v)}</td>`;
+        info.innerHTML = `<div class="scroll-x"><table class="data" aria-label="getallen bij de gekozen x" style="margin:4px auto"><tbody>
+<tr><td style="text-align:left;font-family:inherit">y = x₁a₁ + x₂a₂</td><td>${vec(y)}</td></tr>
+<tr><td style="text-align:left;font-family:inherit">b − y</td><td>${vec(r)}</td></tr>
+<tr><td style="text-align:left;font-family:inherit">afstand ‖b − y‖₂</td><td style="${ok ? 'color:var(--ok);font-weight:600' : ''}">${d.toFixed(3)}</td></tr>
+<tr><td style="text-align:left;font-family:inherit">(b − y)ᵀa₁</td>${cell(i1)}</tr>
+<tr><td style="text-align:left;font-family:inherit">(b − y)ᵀa₂</td>${cell(i2)}</tr></tbody></table></div>`
+          + `<div style="font-size:12.5px;color:var(--muted);margin:8px 2px 2px">afstand tot b (groen is de kleinste afstand, ${dmin.toFixed(3)})</div>`
+          + DEMO.bar([{ v: dmin, color: 'var(--ok)', t: 'kleinste afstand' }, { v: d - dmin, color: 'var(--hot)', t: 'te veel' }], 'afstand tot b: groen is de kleinste afstand, rood wat je er nog boven zit');
+        note.innerHTML = DEMO.note(ok
+          ? `Gevonden. Met x = (2.5, 1) ligt ŷ = (2.5, 1, 2.5) het dichtst bij b, op afstand ${dmin.toFixed(3)}. Het verschil b − ŷ = (0.5, 0, −0.5) staat loodrecht op a₁ en op a₂, dus op het hele vlak D.`
+          : `De afstand is ${d.toFixed(3)}, dat is ${(d - dmin).toFixed(3)} meer dan nodig. ${Math.abs(i1) < 1e-9 ? 'Het verschil staat al loodrecht op a₁, maar nog niet op a₂.' : Math.abs(i2) < 1e-9 ? 'Het verschil staat al loodrecht op a₂, maar nog niet op a₁.' : 'Het verschil staat nog niet loodrecht op a₁ en niet op a₂.'}`, ok);
+      };
+      const s1 = ui.slider(c, { label: 'x₁', min: 0, max: 3.5, step: 0.25, value: x[0], fmt: v => v.toFixed(2) }, v => { x[0] = v; draw(); });
+      const s2 = ui.slider(c, { label: 'x₂', min: 0, max: 2.5, step: 0.25, value: x[1], fmt: v => v.toFixed(2) }, v => { x[1] = v; draw(); });
+      DEMO.answer(c, 'toon de beste benadering', () => { DEMO.setSlider(s1, XB[0]); DEMO.setSlider(s2, XB[1]); });
+      let drag = null;
+      pv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; pv.setPointerCapture(e.pointerId); pv.style.cursor = 'grabbing'; });
+      pv.addEventListener('pointermove', e => {
+        if (!drag) return;
+        az -= (e.clientX - drag[0]) * 0.01;
+        el = Math.max(-1.5, Math.min(1.5, el + (e.clientY - drag[1]) * 0.01));
+        drag = [e.clientX, e.clientY]; center(true); pv.innerHTML = pic();
+      });
+      const stop = () => { drag = null; pv.style.cursor = 'grab'; };
+      pv.addEventListener('pointerup', stop);
+      pv.addEventListener('pointercancel', stop);
+      pv.addEventListener('dblclick', () => { az = AZ0; el = EL0; center(true); pv.innerHTML = pic(); });
+      draw();
+    }
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De afstand is het kleinst bij \(x=(\tfrac52,1)\), en precies daar zijn beide inproducten nul. Het verschil \(b-\hat y\) staat dan loodrecht op \(a_1\) en \(a_2\), en dus op elke vector van \(D\). Je vindt \(\hat y\) door vanuit \(b\) loodrecht op het vlak te vallen. Draai de figuur tot je langs het vlak kijkt. Dan zie je \(b-\hat y\) als een rechte lijn die het vlak loodrecht raakt. Elk ander punt \(y\) van \(D\) ligt verder, want volgens Pythagoras is \(\|b-y\|_2^2=\|b-\hat y\|_2^2+\|\hat y-y\|_2^2\). Hoofdstuk 2 bewijst dat dit altijd zo is.</p>
 
 <h2>Lineaire benadering van functies</h2>
 <p>Een belangrijk probleem in de benaderingstheorie is een gegeven functie \(f(x)\) benaderen met een eindig aantal basisfuncties. Dat heb je bij veel numerieke methodes nodig, zoals bij het benaderen van de oplossing van een differentiaalvergelijking. Vaak neem je een <b>lineaire benadering</b> van de vorm</p>
