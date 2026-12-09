@@ -37,7 +37,8 @@ $$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ x_3]^T\mid x_3=0\bigr\},\\N(P)&=\bigl\{
 <figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
 <p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
 $$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
-<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus.</p>
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. Links schijnt de zon langs \(N(P)\) op de grond \(R(P)\). Rechts gaat het omgekeerd, \(w\) schuift evenwijdig met de grond tot op de rechte \(N(P)\).</p>
+<div class="split h2-fig-22" style="margin:8px 0;align-items:end"></div>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
 <p>In de praktijk is het omgekeerde probleem interessanter. Je krijgt twee deelruimten \(\mathcal S_1\) en \(\mathcal S_2\) met</p>
@@ -66,6 +67,51 @@ ${ln([0, 0], [1, 0], 'stroke:var(--ink);stroke-width:7')}${ln([1, 0], [1, 1], 's
 <circle cx="${X(1)}" cy="${Y(1)}" r="6" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5"/><circle cx="${X(0)}" cy="${Y(0)}" r="5" style="fill:var(--accent)"/>
 ${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--accent)', 'middle', true)}${tx(2.75, -0.25, 'x₂', 'var(--muted)', 'end', true)}${tx(-0.1, 1.8, 'x₃', 'var(--muted)', 'end', true)}${tx(1.3, 0.62, '[0 1 1]ᵀ', 'var(--warm)', 'start')}
 </svg>`;
+    }
+    {
+      const box = root.querySelector('.h2-fig-22'), S = 46, SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
+      let E1 = [0.7, 0.6];
+      const pr = ([a, b, c]) => [S * (E1[0] * a + b), S * (E1[1] * a - c)];
+      const panel = (items, aria, e1) => {
+        E1 = e1;
+        let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+        items.forEach(it => (it.pts || [it.p]).forEach(q => { const [x, y] = pr(q); mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }));
+        const pad = 26, vb = `${(mnx - pad).toFixed(1)} ${(mny - pad).toFixed(1)} ${(mxx - mnx + 2 * pad).toFixed(1)} ${(mxy - mny + 2 * pad).toFixed(1)}`;
+        const body = items.map(it => {
+          if (it.poly) return `<polygon points="${it.pts.map(q => pr(q).join(',')).join(' ')}" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>`;
+          if (it.line || it.arrow) {
+            const [x1, y1] = pr(it.pts[0]), [x2, y2] = pr(it.pts[1]);
+            let s2 = '', ex = x2, ey = y2;
+            if (it.arrow) { const ang = Math.atan2(y2 - y1, x2 - x1), L = 11, h = 5; ex = x2 - L * Math.cos(ang); ey = y2 - L * Math.sin(ang); s2 = `<polygon points="${x2},${y2} ${ex - h * Math.sin(ang)},${ey + h * Math.cos(ang)} ${ex + h * Math.sin(ang)},${ey - h * Math.cos(ang)}" style="fill:${it.col}"/>`; }
+            return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${it.col};stroke-width:${it.w || 2.4};stroke-linecap:round${it.dash ? ';stroke-dasharray:' + it.dash : ''}"/>` + s2;
+          }
+          const [x, y] = pr(it.p);
+          if (it.sun) return `<circle cx="${x}" cy="${y}" r="12" style="fill:${SUN};stroke:var(--warm);stroke-width:2"/>`;
+          if (it.dot) return `<circle cx="${x}" cy="${y}" r="4.5" style="fill:${it.col}"/>`;
+          return `<text x="${x + (it.dx || 0)}" y="${y + (it.dy || 0)}" text-anchor="${it.an || 'middle'}" style="fill:${it.col};font-size:15px;${it.it ? 'font-style:italic' : ''}">${it.t}</text>`;
+        }).join('');
+        return `<div><svg viewBox="${vb}" width="100%" style="max-width:300px;display:block" role="img" aria-label="${aria}">${body}</svg></div>`;
+      };
+      const ground = { poly: true, pts: [[-0.4, -0.6, 0], [2.4, -0.6, 0], [2.4, 3.6, 0], [-0.4, 3.6, 0]] };
+      const MUT = 'var(--muted)', INK = 'var(--ink)', ACC = 'var(--accent)', WARM = 'var(--warm)';
+      const left = panel([ground,
+        { line: true, pts: [[0, -0.5, -0.5], [0, 2.2, 2.2]], col: MUT, w: 1.6, dash: '6 5' },
+        { line: true, pts: [[1, 1.9, 1.9], [1, 0, 0]], col: WARM, w: 2 },
+        { arrow: true, pts: [[0, 0, 0], [1, 0, 0]], col: ACC, w: 3 },
+        { arrow: true, pts: [[0, 0, 0], [1, 1, 1]], col: INK, w: 2.6 },
+        { sun: true, p: [1, 2.15, 2.15] },
+        { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: 12, dy: 4, an: 'start' }, { t: 'Pv', p: [1, 0, 0], col: ACC, it: true, dy: 20 },
+        { t: 'N(P)', p: [0, 2.2, 2.2], col: MUT, an: 'end', dx: -8 }, { t: 'R(P)', p: [2.4, 3.6, 0], col: MUT, an: 'end', dx: -6, dy: -8 }],
+        'P projecteert v op de grond R(P), evenwijdig met N(P), zoals een zon die een schaduw werpt', [0.7, 0.6]);
+      const right = panel([ground,
+        { line: true, pts: [[0, -0.5, -0.5], [0, 3.6, 3.6]], col: ACC, w: 2 },
+        { line: true, pts: [[1, 2, 3], [0, 3, 3]], col: WARM, w: 2, dash: '5 4' },
+        { arrow: true, pts: [[0, 0, 0], [0, 3, 3]], col: ACC, w: 3 },
+        { arrow: true, pts: [[0, 0, 0], [1, 2, 3]], col: INK, w: 2.6 },
+        { t: 'w', p: [1, 2, 3], col: INK, it: true, dx: -12, dy: 2 }, { t: 'P̃w', p: [0, 3, 3], col: ACC, it: true, dx: 10, dy: -6, an: 'start' },
+        { t: 'N(P)', p: [0, 3.6, 3.6], col: ACC, an: 'end', dx: -8 }, { t: 'R(P)', p: [2.4, 3.6, 0], col: MUT, an: 'end', dx: -6, dy: -8 }],
+        'de complementaire projector schuift w evenwijdig met R(P) tot op de rechte N(P)', [-0.62, 0.42]);
+      box.innerHTML = left + right;
     }
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
 <p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`, 'Bewijs dat \\(B^*A\\) inverteerbaar is'));
