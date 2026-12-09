@@ -110,12 +110,12 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
 
     // ---- demo: sleep de basis ----
     add(root, tex`<div class="prose"><h2>Demo, hoe scheef mag een basis zijn?</h2>
-<p>Sleep de punten van \(a_1\), \(a_2\) en \(v\). Elke coëfficiënt krijgt een fout van hoogstens 1%. De rode vlek toont waar \(v\) dan kan belanden. Wat gebeurt er als \(a_1\) en \(a_2\) bijna evenwijdig worden?</p></div>`);
+<p>Sleep de punten van \(a_1\), \(a_2\) en \(v\). Geef elke coëfficiënt een fout van hoogstens \(x\%\). Het rode gebied toont waar \(v\) dan kan belanden. Wat gebeurt er als \(a_1\) en \(a_2\) bijna evenwijdig worden?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const W = 310, H = 260, S = 60, OX = 95, OY = 200, X = x => OX + x * S, Y = y => OY - y * S;
       const START = { a1: [1, 0], a2: [0.6, 1], v: [2, 1.5] };
-      let P = JSON.parse(JSON.stringify(START)), drag = null;
+      let P = JSON.parse(JSON.stringify(START)), drag = null, F = 0.05;
       const COL = { a1: 'var(--accent)', a2: 'var(--accent)', v: 'var(--warm)' }, NAME = { a1: 'a₁', a2: 'a₂', v: 'v' };
       const MUT = 'var(--muted)';
       const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:5 4' : ''}"/>`;
@@ -126,8 +126,10 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         return `<line x1="${X(0)}" y1="${Y(0)}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:3"/><polygon points="${px},${py} ${bx - h * Math.sin(ang)},${by + h * Math.cos(ang)} ${bx + h * Math.sin(ang)},${by - h * Math.cos(ang)}" style="fill:${col}"/>`;
       };
       const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
+      const XS = [1, 2, 5, 10, 20];
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">fout x</span><div role="group" aria-label="fout op de coëfficiënten" style="display:flex;gap:3px;flex-wrap:wrap">${XS.map(x => `<button type="button" data-x="${x}" style="min-width:40px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;font-variant-numeric:tabular-nums">${x}%</button>`).join('')}</div></div>`);
       c.insertAdjacentHTML('beforeend', `<button type="button" class="d-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
-      out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:440px;display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij 1% fout op de coëfficiënten"></svg>
+      out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:440px;display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij een fout op de coëfficiënten"></svg>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen a₁ en a₂', 'd-th')}${stat('c₁', 'd-c1')}${stat('c₂', 'd-c2')}${stat('grootste fout op v', 'd-e')}</div>`;
       const svg = out.querySelector('.d-svg'), q = k => out.querySelector('.' + k);
       const num = x => !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(Math.abs(x) >= 10 ? 1 : 2)).replace('-', '−').replace('.', ',');
@@ -139,10 +141,10 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         for (let gx = -1; gx <= 3; gx++) s += line([gx, -1.2], [gx, 3.4], 'var(--line)', 1);
         for (let gy = -0.5; gy <= 3; gy += 0.5) if (Number.isInteger(gy)) s += line([-1.7, gy], [3.6, gy], 'var(--line)', 1);
         if (ok) {
-          const u1 = [c1 * a1[0], c1 * a1[1]], corner = (s1, s2) => [v[0] + 0.01 * (s1 * u1[0] + s2 * c2 * a2[0]), v[1] + 0.01 * (s1 * u1[1] + s2 * c2 * a2[1])];
+          const u1 = [c1 * a1[0], c1 * a1[1]], corner = (s1, s2) => [v[0] + F * (s1 * u1[0] + s2 * c2 * a2[0]), v[1] + F * (s1 * u1[1] + s2 * c2 * a2[1])];
           const poly = [corner(1, 1), corner(1, -1), corner(-1, -1), corner(-1, 1)];
           s += line([0, 0], u1, MUT, 1.6, true) + line(u1, v, MUT, 1.6, true);
-          top = `<polygon points="${poly.map(p => `${X(p[0])},${Y(p[1])}`).join(' ')}" style="fill:color-mix(in srgb, var(--hot) 35%, transparent);stroke:var(--hot);stroke-width:3;stroke-linejoin:round;pointer-events:none"/>`;
+          top = `<polygon points="${poly.map(p => `${X(p[0])},${Y(p[1])}`).join(' ')}" style="fill:color-mix(in srgb, var(--hot) 28%, transparent);stroke:var(--hot);stroke-width:2.2;stroke-linejoin:round;pointer-events:none"/>`;
         }
         ['v', 'a1', 'a2'].forEach(k => { s += arrow(P[k], COL[k]); });
         ['v', 'a1', 'a2'].forEach(k => {
@@ -152,7 +154,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
           s += `<text x="${lx}" y="${ly}" text-anchor="middle" style="fill:${COL[k]};font-size:16px;font-style:italic;pointer-events:none">${NAME[k]}</text>`;
         });
         svg.innerHTML = s + top;
-        const worst = ok ? Math.max(...[[1, 1], [1, -1]].map(([s1, s2]) => Math.hypot(s1 * c1 * a1[0] + s2 * c2 * a2[0], s1 * c1 * a1[1] + s2 * c2 * a2[1]))) * 0.01 / Math.hypot(...v) : NaN;
+        const worst = ok ? Math.max(...[[1, 1], [1, -1]].map(([s1, s2]) => Math.hypot(s1 * c1 * a1[0] + s2 * c2 * a2[0], s1 * c1 * a1[1] + s2 * c2 * a2[1]))) * F / Math.hypot(...v) : NaN;
+        c.querySelectorAll('[data-x]').forEach(b => { const on = +b.dataset.x === Math.round(F * 100); b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
         q('d-th').textContent = th.toFixed(0) + '°'; q('d-c1').textContent = num(c1); q('d-c2').textContent = num(c2);
         q('d-e').textContent = isFinite(worst) ? (100 * worst >= 10 ? (100 * worst).toFixed(0) : (100 * worst).toFixed(1)).replace('.', ',') + '%' : '—';
       };
@@ -165,6 +168,7 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
       });
       const end = () => { drag = null; };
       svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      c.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { F = +b.dataset.x / 100; draw(); } });
       c.querySelector('.d-reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(START)); draw(); });
       draw();
     }
