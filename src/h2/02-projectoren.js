@@ -45,7 +45,7 @@ $$v=\underbrace{(I-\widetilde P)v}_{\in R(P)}+\underbrace{\widetilde Pv}_{\in N(
 <p>Neem</p>
 $$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}. \tag{2.9}$$
 <p>Er geldt \(P^2=P\), dus \(P\) is een projector. Het bereik en de nulruimte zijn</p>
-$$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ 0]^T\bigr\},\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
+$$\begin{aligned}R(P)&=[x_1\ x_2\ 0]^T,\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
 <p>\(P\) projecteert dus op de grond \(x_3=0\), langs de richting \([0\ 1\ 1]^T\). Denk aan een zon die schuin onder 45° schijnt. Voor \(v=[1\ 1\ 1]^T\) is de schaduw \(Pv=[1\ 0\ 0]^T\). De figuur toont het zijaanzicht, \(x_1\) blijft gewoon \(1\).</p>
 <figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
 <p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
