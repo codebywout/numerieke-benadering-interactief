@@ -130,60 +130,63 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
     // ---- demo: keuze van de basis ----
     add(root, tex`<div class="prose"><h2>Demo, de juiste basis spaart termen</h2>
 <p><b>De vraag.</b> De functie \(f(x)=e^{1/x}\) op \([0.5,\,4]\) daalt eerst steil en vlakt dan af, zoals in Figuur 1.1. Met drie negatieve machten \(1,x^{-1},x^{-2}\) is de grootste fout ongeveer \(0.27\). Hoeveel gewone machten \(1,x,x^2,\dots\) heb je nodig om even goed te doen?</p>
-<p><b>Wat je ziet.</b> De functie (brede grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de grafiek staan beide benaderingen met hun coëfficiënten en hun grootste fout.</p>
-<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welk aantal de oranje fout niet groter meer is dan de blauwe. Klik op een getal om zelf een aantal te kiezen.</p></div>`);
+<p><b>Wat je ziet.</b> De functie (brede grijze lijn), de benadering met drie negatieve machten (blauw) en die met gewone machten (oranje streepjes). Onder de grafiek zie je welke machten elke benadering gebruikt, en hun grootste fout.</p>
+<p><b>Probeer dit.</b> De figuur speelt vanzelf af en neemt telkens een gewone macht meer. Kijk bij welke macht de oranje fout niet groter meer is dan de blauwe. Klik op een macht om zelf te kiezen tot waar je gaat, ook bij de negatieve machten.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const f = x => Math.exp(1 / x), xs = linspace(0.5, 4, 300), ys = xs.map(f), NMAX = 11;
       const coef = (n, neg) => lsq(Array.from({ length: n }, (_, k) => x => x ** (neg ? -k : k)), xs, ys);
       const ev = (cs, neg) => x => cs.reduce((s, ak, k) => s + ak * x ** (neg ? -k : k), 0);
       const err = g => maxAbs(x => f(x) - g(x), 0.5, 4, 600);
-      const cN = coef(3, true), yN = ev(cN, true), eN = err(yN);
-      const P = Array.from({ length: NMAX }, (_, i) => { const cs = coef(i + 1, false), g = ev(cs, false); return { cs, g, e: err(g) }; });
-      /* formule y = c₀ + c₁x^±1 + … met 3 beduidende cijfers per coëfficiënt */
-      const num = v => { const t = Math.abs(v).toPrecision(3); return t.includes('e') ? String(+t) : t; };
-      const eq = (cs, neg) => cs.map((v, k) => {
-        const sg = k === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ');
-        const p = k === 0 ? '' : k === 1 && !neg ? ' <i>x</i>' : ` <i>x</i><sup>${neg ? '−' : ''}${k}</sup>`;
-        return `<span style="white-space:nowrap">${k === 0 ? '<i>y</i> = ' : ''}${sg}${num(v)}${p}</span>`;
-      }).join('');
+      const Q = Array.from({ length: NMAX }, (_, i) => { const g = ev(coef(i + 1, true), true); return { g, e: err(g) }; });
+      const P = Array.from({ length: NMAX }, (_, i) => { const g = ev(coef(i + 1, false), false); return { g, e: err(g) }; });
       const sup = k => String(k).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
-      const basis = n => n === 1 ? '1' : n === 2 ? '1, x' : n === 3 ? '1, x, x²' : `1, x, …, x${sup(n - 1)}`;
+      const pow = (k, neg) => k === 0 ? '1' : k === 1 && !neg ? 'x' : 'x' + (neg ? '⁻' : '') + sup(k);
       const sw = (col, dash) => `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:${col};stroke-width:2.6${dash ? ';stroke-dasharray:5 3' : ''}"/></svg>`;
-      const card = (sw0, t, html, e, eCol) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column">
-<div style="font-size:13px;color:var(--muted);margin-bottom:4px">${sw0}${t}</div>
-<div style="font-size:14.5px;line-height:1.75;margin-bottom:6px">${html}</div>
-<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:auto;padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b style="font-variant-numeric:tabular-nums;color:${eCol}">${nl(e, 2)}</b></div></div>`;
+      const chip = 'display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 6px;border-radius:7px;font:inherit;font-size:14px;border:1px solid';
+      const cardCss = 'background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;gap:8px';
+      const foot = cls => `<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:auto;padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div>`;
+      c.style.display = 'none';
+      out.innerHTML = `<div class="b-plot"></div><div class="split" style="margin-top:10px;align-items:stretch">
+<div style="${cardCss}"><div style="font-size:13px;color:var(--muted);min-height:28px;display:flex;align-items:center">${sw('var(--accent)')}negatieve machten</div><div role="group" aria-label="gebruikte negatieve machten, klik om er meer of minder te nemen" style="display:flex;flex-wrap:wrap;gap:4px">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-m="${k + 1}" title="neem 1 tot en met ${pow(k, true)}" style="${chip};cursor:pointer">${pow(k, true)}</button>`).join('')}</div>${foot('b-eN')}</div>
+<div style="${cardCss}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;color:var(--muted)">${sw('var(--warm)', true)}gewone machten</span><button type="button" class="pbtn" data-a="play" style="width:34px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center"></button></div><div role="group" aria-label="gebruikte gewone machten, klik om er meer of minder te nemen" style="display:flex;flex-wrap:wrap;gap:4px">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-n="${k + 1}" title="neem 1 tot en met ${pow(k)}" style="${chip};cursor:pointer">${pow(k)}</button>`).join('')}</div>${foot('b-eP')}</div></div>`;
+      const plot = out.querySelector('.b-plot'), eNode = out.querySelector('.b-eP'), eNNode = out.querySelector('.b-eN');
+      let m = 3;
+      /* fout met 2 beduidende cijfers, heel kleine fouten als 1.2·10⁻⁷ */
+      const fe = v => { if (v >= 0.01) return v.toFixed(2); const [a, b] = v.toExponential(1).split('e'); return +b >= -3 ? v.toPrecision(2) : `${a}·10${String(+b).replace('-', '⁻').split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] || d).join('')}`; };
+      const mN = [...out.querySelectorAll('[data-m]')];
       const draw = n => {
-        const { cs, g, e } = P[n - 1], ok = e <= eN;
-        out.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
+        const { g, e } = P[n - 1], { g: yN, e: eN } = Q[m - 1], ok = e <= eN;
+        eNNode.textContent = fe(eN); eNNode.style.color = 'var(--accent)';
+        mN.forEach((b, i) => { const on = i < m; b.style.background = on ? 'var(--accent)' : 'var(--surface)'; b.style.color = on ? '#fff' : 'var(--muted)'; b.style.borderColor = on ? 'var(--accent)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        plot.innerHTML = ui.plot({ x: [0.5, 4], y: [0, 8], xlabel: 'x', ylabel: 'y', height: 240, aria: 'f en twee benaderingen', series: [
           { pts: xs.map(x => [x, f(x)]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: 6, label: 'f(x) = e^(1/x)' },
           { pts: xs.map(x => [x, yN(x)]), color: 'var(--accent)', width: 2 },
-          { pts: xs.map(x => [x, Math.max(-1, Math.min(9, g(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] })
-          + `<div class="split" style="margin-top:10px;align-items:stretch">${card(sw('var(--accent)'), 'negatieve machten 1, x⁻¹, x⁻²', eq(cN, true), eN, 'var(--accent)')}${card(sw('var(--warm)', true), `gewone machten ${basis(n)}`, eq(cs, false), e, ok ? 'var(--ok)' : 'var(--warm)')}</div>`;
+          { pts: xs.map(x => [x, Math.max(-1, Math.min(9, g(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] });
+        eNode.textContent = fe(e); eNode.style.color = ok ? 'var(--ok)' : 'var(--warm)';
       };
       /* automatisch afspelen: 1 tot 11 gewone machten, bij 9 (eerste keer even goed) en op het einde iets langer */
       let n = 1, play = !matchMedia('(prefers-reduced-motion: reduce)').matches, vis = false, timer = 0;
-      const ICO = { play: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8l8.6 5.2-8.6 5.2z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>' };
-      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="pbtn" data-a="play" style="width:36px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center"></button><span class="sl-t">aantal gewone machten</span><div role="group" aria-label="aantal gewone machten" style="display:flex;gap:3px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, i) => `<button type="button" data-n="${i + 1}" style="width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0">${i + 1}</button>`).join('')}</div></div>`);
-      const bPlay = c.querySelector('[data-a=play]'), bN = [...c.querySelectorAll('[data-n]')];
+      const ICO = { play: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 2.8l8.6 5.2-8.6 5.2z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>' };
+      const bPlay = out.querySelector('[data-a=play]'), bN = [...out.querySelectorAll('[data-n]')];
       const setBtn = () => { bPlay.innerHTML = play ? ICO.pause : ICO.play; bPlay.setAttribute('aria-label', play ? 'pauzeer' : 'speel af'); bPlay.title = play ? 'Pauze' : 'Afspelen'; };
       const go = k => {
         n = k; draw(n);
-        bN.forEach((b, i) => { const on = i + 1 === n; b.style.background = on ? 'var(--warm)' : i + 1 < n ? 'color-mix(in srgb, var(--warm) 18%, var(--surface))' : 'var(--surface)'; b.style.color = on ? '#fff' : 'var(--ink)'; b.style.borderColor = on ? 'var(--warm)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        bN.forEach((b, i) => { const on = i < n; b.style.background = on ? 'var(--warm)' : 'var(--surface)'; b.style.color = on ? '#fff' : 'var(--muted)'; b.style.borderColor = on ? 'var(--warm)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
       };
       const tick = () => {
         timer = 0;
-        if (!play || !vis || !c.isConnected) return;
+        if (!play || !vis || !out.isConnected) return;
         timer = setTimeout(() => { go(n >= NMAX ? 1 : n + 1); tick(); }, n === 9 || n === NMAX ? 3200 : 1500);
       };
       const restart = () => { clearTimeout(timer); timer = 0; tick(); };
-      c.addEventListener('click', e => {
+      out.addEventListener('click', e => {
         if (e.target.closest('[data-a=play]')) { play = !play; if (play && n >= NMAX) go(1); setBtn(); restart(); return; }
+        const bm = e.target.closest('[data-m]'); if (bm) { m = +bm.dataset.m; draw(n); return; }
         const b = e.target.closest('[data-n]'); if (!b) return;
         play = false; setBtn(); clearTimeout(timer); go(+b.dataset.n);
       });
-      new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }).observe(c.parentElement);
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }).observe(out);
       setBtn(); go(1);
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Je hebt negen gewone machten nodig om te doen wat drie negatieve machten doen. Met dezelfde drie termen is de fout met gewone machten tien keer groter. De reden is de vorm van \(f\). Rond \(x=0.5\) is \(f\) zeer steil, en een veelterm in \(x\) kan dat enkel volgen met een hoge graad. De functie \(e^{1/x}\) is een gladde functie van \(1/x\), dus een veelterm in \(1/x\) past veel beter. Beide benaderingen zijn lineair in de coëfficiënten. Het enige verschil is de basis.</p></div>`);
