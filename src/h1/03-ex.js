@@ -1,6 +1,32 @@
 /* =====================================================================
    Hoofdstuk 1 · stap 3: Veeltermbenaderingen van e^x (§1.4.1)
    ===================================================================== */
+/* foutfiguur bij Figuur 1.2 en 1.3: kies de graad, de fout r(x) = e^x − y_n(x) op [−1, 1] wordt geplot.
+   Heel kleine fouten krijgen een schaalfactor op de y-as (zoals "× 10⁻³" in de cursus). */
+const errFig = (root, rOf, aria) => {
+  const fig = add(root, '<figure class="fig-plot" style="max-width:640px"><div class="controls"></div><div></div></figure>');
+  const c = fig.children[0], out = fig.children[1], xs = linspace(-1, 1, 401), NMAX = 10;
+  const supS = k => String(k).replace('-', '⁻').split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] || d).join('');
+  c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%"><span class="sl-t">graad</span><div role="group" aria-label="graad van de benadering" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-g="${k + 1}" style="min-width:28px;height:30px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:0 5px">${k + 1}</button>`).join('')}</div><span class="b-max" style="margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums"></span></div>`);
+  const bs = [...c.querySelectorAll('[data-g]')], mx = c.querySelector('.b-max');
+  const draw = n => {
+    const r = rOf(n), ys = xs.map(r), M = Math.max(...ys.map(Math.abs)) || 1;
+    const p = Math.floor(Math.log10(M)), sc = p <= -2 ? 10 ** -p : 1;
+    const lo = Math.min(0, ...ys) * sc, hi = Math.max(0, ...ys) * sc, pd = 0.08 * (hi - lo || 1);
+    out.innerHTML = ui.plot({ x: [-1, 1], y: [lo - pd, hi + pd], xlabel: 'x', ylabel: sc === 1 ? 'r(x)' : `r(x) × 10${supS(p)}`, height: 240, aria, series: [
+      { pts: xs.map((x, i) => [x, ys[i] * sc]), color: 'var(--accent)', width: 2.2 }] });
+    const [a, b] = M.toExponential(1).split('e');
+    mx.textContent = `grootste |r(x)| ${M >= 0.01 ? M.toFixed(3) : `${a}·10${supS(+b)}`}`;
+    bs.forEach((x, i) => { const on = i + 1 === n; x.style.background = on ? 'var(--accent)' : 'var(--surface)'; x.style.color = on ? '#fff' : 'var(--ink)'; x.style.borderColor = on ? 'var(--accent)' : 'var(--line)'; x.setAttribute('aria-pressed', String(on)); });
+  };
+  c.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) draw(+b.dataset.g); });
+  draw(4);
+};
+/* Maclaurinveelterm en interpolerende veelterm in n+1 equidistante punten, telkens van graad n */
+const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
+const rTaylor = n => x => Math.exp(x) - Array.from({ length: n + 1 }, (_, k) => x ** k / fact(k)).reduce((a, b) => a + b, 0);
+const rInterp = n => { const xi = linspace(-1, 1, n + 1), p = lagrange(xi, xi.map(Math.exp)); return x => Math.exp(x) - p(x); };
+
 lessons.push({
   id: 'h1-ex', title: 'Vier veeltermbenaderingen van e^x',
   lead: 'Maakt het uit hoe je een veelterm van graad 4 voor \\(e^x\\) kiest? Ja. Taylor, interpolatie, minimax en kleinste kwadraten geven elk een ander foutenverloop. Het criterium maakt het verschil.',
@@ -13,8 +39,9 @@ lessons.push({
 <p>Om \(e^x\) op \([-1,1]\) te berekenen, kan je de Maclaurinreeks opstellen en afbreken. Breek ze af na de vijfde term. Dan krijg je een veelterm van graad 4.</p>
 $$\begin{aligned}y_4(x)&=1+x+\frac12x^2+\frac1{3!}x^3+\frac1{4!}x^4\\&\simeq1+x+0.5\,x^2+0.16666666\,x^3+0.04166666\,x^4\end{aligned}$$
 <p>Vlak bij de oorsprong voldoet die benadering wellicht. In \(x=0.1\) is de fout kleiner dan \(10^{-7}\). In \(x=1\) is ze ongeveer \(10^{-2}\), en dat is voor sommige toepassingen veel te groot. Figuur 1.2 van de cursus toont de foutenkromme</p>
-$$r(x)=e^x-y_4(x).$$
-<p>Je ziet ze ook in de demo verderop, bij "Taylor". Je merkt vier dingen op.</p>
+$$r(x)=e^x-y_4(x).$$</div>`);
+    errFig(root, rTaylor, 'fout van de Maclaurinveelterm van gekozen graad voor e^x');
+    add(root, tex`<div class="prose"><p>Bij graad 4 merk je vier dingen op.</p>
 <ul><li>De fout is nul in de oorsprong en stijgt monotoon in absolute waarde als \(|x|\) stijgt.</li>
 <li>Rond de oorsprong verandert de fout weinig. Dat komt doordat de eerste tot de vierde afgeleide van de benadering gelijk zijn aan die van de functie.</li>
 <li>De fout stijgt sneller naarmate je verder van de oorsprong gaat.</li>
@@ -41,7 +68,9 @@ $$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
 <tr><td style="text-align:left;font-family:inherit">\(f_i\)</td><td>0.36787944</td><td>0.60653066</td><td>1.00000000</td><td>1.64872127</td><td>2.71828183</td></tr></tbody></table></div>`);
     add(root, tex`<div class="prose"><p>Dat is Tabel 1.1 van de cursus. Je krijgt de vierdegraadsbenadering</p>
 $$y_4(x)=1+0.997854\,x+0.499645\,x^2+0.177347\,x^3+0.043436\,x^4.$$
-<p>Figuur 1.3 van de cursus toont de foutenkromme. Vergelijk ze met die van de Maclaurinreeks. De interpolerende veelterm van dezelfde graad doet het al veel beter, behalve vlak bij de oorsprong. De grootste fout is nu van grootte-orde \(0.001\) in plaats van \(0.01\).</p>
+<p>Figuur 1.3 van de cursus toont de foutenkromme. Vergelijk ze met die van de Maclaurinreeks. De interpolerende veelterm van dezelfde graad doet het al veel beter, behalve vlak bij de oorsprong. De grootste fout is nu van grootte-orde \(0.001\) in plaats van \(0.01\).</p></div>`);
+    errFig(root, rInterp, 'fout van de interpolerende veelterm van gekozen graad in equidistante punten voor e^x');
+    add(root, tex`<div class="prose">
 <p>Wellicht kan het nog beter met andere interpolatiepunten. Er is geen enkele reden om te denken dat equidistante punten optimaal zijn, en dat zijn ze ook niet. Hoe je de punten dan wel kiest, is voorlopig nog niet duidelijk. De demo hieronder geeft al een idee, en hoofdstuk 4 legt het uit.</p>
 <p>Om interpolatie te gebruiken, moet je de functie wel nauwkeurig kunnen uitrekenen in de gekozen punten. Hoe snel dat gaat, maakt niet zoveel uit. Voor \(e^x\) kan je de reeksontwikkeling gebruiken, afgebroken na voldoende veel termen.</p></div>`);
 
