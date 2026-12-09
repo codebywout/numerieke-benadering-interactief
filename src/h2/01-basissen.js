@@ -70,12 +70,9 @@ $$c_1^2+c_2^2=3^2+1^2=10=\|v\|_2^2$$
 <p>Ook het omgekeerde probleem, de coëfficiënten \(c\) bepalen voor een gegeven \(v\), is bij een scheve basis slecht geconditioneerd als \(\kappa(G)\) groot is. Bij een orthonormale basis is daarentegen \(\kappa(A)=1\) en \(\kappa(G)=1\).</p>
 
 <h2>Voorbeeld 2.1, bijna evenwijdige basisvectoren</h2>
-<p>Dit voorbeeld toont wat er misgaat als twee basisvectoren bijna dezelfde kant op wijzen. Neem het vlak \(\mathcal D=\{(v_1,v_2,v_3)\in\mathbb{R}^3\mid v_2=v_3\}\) met de basis</p>
+<p>Neem het vlak \(\mathcal D=\{(v_1,v_2,v_3)\in\mathbb{R}^3\mid v_2=v_3\}\) met de basis</p>
 $$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad a_2=\begin{bmatrix}1\\\eta\\\eta\end{bmatrix},\qquad\eta\gt0. \tag{2.6}$$
-<p>Die basis is scheef, want \(a_1^Ta_2=1\). Hoe kleiner \(\eta\), hoe dichter \(a_2\) bij \(a_1\) ligt.</p>
-<p><b>Stap 1.</b> Meet hoe scheef de basis is. De hoek tussen \(x\) en \(y\) is</p>
-$$\theta=\arccos\frac{x^Ty}{\|x\|_2\|y\|_2}.$$
-<p>Zet \(A=[a_1\ a_2]\) en \(G=A^TA\). De tabel geeft \(\theta\), \(\kappa(A)\) en \(\kappa(G)\). Dat is Tabel 2.1 van de cursus.</p></div>`);
+<p>Voor kleine \(\eta\) wijzen \(a_1\) en \(a_2\) bijna dezelfde kant op. Tabel 2.1 toont de hoek \(\theta\) ertussen en de conditiegetallen van \(A=[a_1\ a_2]\) en \(G=A^TA\).</p></div>`);
     {
       const fig = root.querySelector('.h2-fig-scheef');
       const S = 80, X = x => 30 + x * S, Y = y => 150 - y * S;
@@ -97,26 +94,14 @@ ${t(0.5, -0.25, 'a₁', 'var(--accent)')}${t(0.82, 1.08, 'a₂', 'var(--accent)'
 <tr><td style="text-align:left;font-family:inherit">\(\theta\)</td><td>\(1.4049\cdot10^{-1}\)</td><td>\(1.4141\cdot10^{-2}\)</td><td>\(1.4142\cdot10^{-3}\)</td><td>\(1.4142\cdot10^{-4}\)</td><td>\(1.4142\cdot10^{-5}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(\kappa(A)\)</td><td>\(1.4213\cdot10^{1}\)</td><td>\(1.4143\cdot10^{2}\)</td><td>\(1.4142\cdot10^{3}\)</td><td>\(1.4142\cdot10^{4}\)</td><td>\(1.4142\cdot10^{5}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(\kappa(G)\)</td><td>\(2.0202\cdot10^{2}\)</td><td>\(2.0002\cdot10^{4}\)</td><td>\(2.0000\cdot10^{6}\)</td><td>\(2.0000\cdot10^{8}\)</td><td>\(2.0000\cdot10^{10}\)</td></tr></tbody></table></div>`);
-    add(root, tex`<div class="prose"><p>De hoek wordt klein, ongeveer \(\sqrt2\,\eta\). De conditiegetallen worden groot.</p>
-$$\kappa(A)\approx\frac{\sqrt2}{\eta},\qquad\kappa(G)\approx\frac{2}{\eta^2}=\kappa(A)^2$$
-<p>Reken het na voor \(\eta=0.1\).</p>
-$$G=\begin{bmatrix}1&1\\1&1.02\end{bmatrix},\qquad\lambda_1=2.01005,\quad\lambda_2=0.00995$$
-<p>Dus is \(\kappa(G)=\lambda_1/\lambda_2\approx202\). De singuliere waarden van \(A\) zijn \(\sqrt{\lambda_1}\) en \(\sqrt{\lambda_2}\), dus \(\kappa(A)=\sqrt{202}\approx14.2\).</p>
-<p><b>Stap 2.</b> Schrijf \(v=(1,1,1)\in\mathcal D\) in de basis. Uit \(c_1a_1+c_2a_2=v\) volgen twee vergelijkingen.</p>
-$$\begin{aligned}c_1+c_2&=1\\c_2\,\eta&=1\end{aligned}$$
-<p>De oplossing is</p>
-$$v=\underbrace{\Bigl(1-\frac1\eta\Bigr)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_2. \tag{2.7}$$
-<p>Beide coëfficiënten zijn groot en hebben een verschillend teken. Voor \(\eta=0.1\) is \(v=-9a_1+10a_2\). De figuur toont het vlak \(\mathcal D\) op ware grootte. Je gaat eerst tien keer \(a_2\) ver naar rechts, en dan negen keer \(a_1\) bijna even ver terug.</p>
+    add(root, tex`<div class="prose"><p>Dus \(\kappa(A)\approx\sqrt2/\eta\) en \(\kappa(G)\approx2/\eta^2=\kappa(A)^2\). Schrijf nu \(v=(1,1,1)\) in deze basis.</p>
+$$v=\underbrace{\Bigl(1-\frac1\eta\Bigr)}_{c_1}a_1+\underbrace{\frac1\eta}_{c_2}a_2 \tag{2.7}$$
+<p>Voor \(\eta=0.1\) is dat \(v=-9a_1+10a_2\). Je gaat ver naar rechts en dan bijna even ver terug.</p>
 <figure class="h2-fig-vb21" style="max-width:560px;margin:8px 0"></figure>
-<p>Voor \(\eta=10^{-4}\) is het nog erger, met \(c_1=-9999\) en \(c_2=10000\).</p>
-<p><b>Stap 3.</b> Zet een kleine fout op \(c_1\), bij \(\eta=10^{-4}\). Een relatieve fout van \(0.01\) betekent een fout van \(-99.99\) op \(c_1\). De fout op \(v\) is dan \(-99.99\,a_1\). Deel door \(\|v\|_2=\sqrt3\).</p>
+<p>Voor \(\eta=10^{-4}\) is \(c_1=-9999\) en \(c_2=10000\). Een fout van 1% op \(c_1\) is dan \(99.99\), en die komt volledig in \(v\) terecht.</p>
 $$\frac{\|\Delta v\|_2}{\|v\|_2}=\frac{99.99}{\sqrt3}\approx57.7$$
-<p>Een fout van \(1\%\) op een coëfficiënt wordt zo een fout van bijna \(6000\%\) op \(v\). De oorzaak is een <b>gevaarlijke aftrekking</b>, in het Engels <em>catastrophic cancellation</em>. Je trekt twee ongeveer even grote getallen af waar fouten op zitten. Dan blaas je de relatieve fout op het resultaat op.</p>
-<p><b>Stap 4.</b> Neem nu de orthonormale basis van hetzelfde vlak.</p>
-$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\qquad q_2=\begin{bmatrix}0\\1/\sqrt2\\1/\sqrt2\end{bmatrix}$$
-<p>Hier is \(\kappa([q_1\ q_2])=1\). Elke coëfficiënt is één inwendig product.</p>
-$$d_1=q_1^Tv=1,\qquad d_2=q_2^Tv=\sqrt2$$
-<p>De coëfficiënten zijn klein, en \(d_1^2+d_2^2=3=\|v\|_2^2\), zoals (2.4) zegt. Een relatieve fout van \(0.01\) op \(d_1\) geeft nu een relatieve fout van \(0.01/\sqrt3\approx0.006\) op \(v\). De fout wordt dus niet opgeblazen. In de demo zie je hoe de fout groeit als \(\eta\) kleiner wordt.</p></div>`);
+<p>Dat is een <b>gevaarlijke aftrekking</b>, in het Engels <em>catastrophic cancellation</em>. Twee grote, bijna gelijke getallen heffen elkaar op, en hun fouten blijven over.</p>
+<p>De orthonormale basis \(q_1=(1,0,0)\), \(q_2=(0,1,1)/\sqrt2\) heeft dat probleem niet. Hier is \(v=q_1+\sqrt2\,q_2\), en dezelfde fout van 1% geeft maar \(0.01/\sqrt3\approx0.006\) op \(v\).</p></div>`);
     {
       const fig = root.querySelector('.h2-fig-vb21');
       const eta = 0.1, h = Math.SQRT2 * eta, S = 46, X = x => 22 + x * S, Y = y => 103 - y * S;
