@@ -166,7 +166,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
         const full = V.x0 === 0.5 && V.x1 === 4 && V.y0 === 0 && V.y1 === 8;
         bReset.disabled = full; bReset.style.opacity = full ? 0.45 : 1;
         plot.innerHTML = ui.plot({ x: [V.x0, V.x1], y: [V.y0, V.y1], xlabel: 'x', ylabel: 'y', height: 260, aria: 'f en twee benaderingen', series: [
-          { pts: xw.map((x, i) => [x, fw[i]]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: full ? 6 : 4, label: 'f(x) = e^(1/x)' },
+          { pts: xw.map((x, i) => [x, fw[i]]), color: 'color-mix(in srgb, var(--ink) 22%, var(--surface))', width: full ? 6 : 4 },
           { pts: xw.map((x, i) => [x, nw[i]]), color: 'var(--accent)', width: 2 },
           { pts: xw.map((x, i) => [x, gw[i]]), color: 'var(--warm)', dash: '6 4', width: 2.2 }] });
         eNode.textContent = fe(e); eNode.style.color = ok ? 'var(--ok)' : 'var(--warm)';
