@@ -137,35 +137,39 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
 
     // ---- demo: eta ----
     add(root, tex`<div class="prose"><h2>Demo, hoe scheef mag een basis zijn?</h2>
-<p><b>De vraag.</b> Neem de basis (2.6) en \(v=[1\ 1\ 1]^T\). Je maakt een fout van 1% op de eerste coëfficiënt \(c_1\). Hoe klein mag \(\eta\) worden zodat de relatieve fout op \(v\) onder 10% blijft?</p>
-<p><b>Wat je ziet.</b> Links de relatieve fout op \(v\) als functie van \(\eta\), voor de scheve basis (oranje) en voor de orthonormale basis \(q_1,q_2\) (blauw). Beide assen zijn logaritmisch. De stippellijn staat op 10%. De stip hoort bij de gekozen \(\eta\). De tabel geeft de getallen van Tabel 2.1 voor die \(\eta\).</p>
-<p><b>Probeer dit.</b> Maak \(\eta\) stap voor stap kleiner. Volg de coëfficiënten \(c_1\) en \(c_2\) in de tabel. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Schrijf \(v=(1,1,1)\) in de basis (2.6) en in de orthonormale basis \(q_1,q_2\). Geef elke coëfficiënt een fout van hoogstens 1%. Waar kan \(v\) dan terechtkomen? Kies \(\eta\).</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const errSkew = eta => (0.01 * Math.abs(1 - 1 / eta)) / Math.sqrt(3), errOrth = 0.01 / Math.sqrt(3);
-      const curve = linspace(-5, 0, 101).map(l => [l, Math.max(1e-4, errSkew(10 ** l))]);
-      const draw = le => {
-        const eta = 10 ** le, A = [[1, 1], [0, eta], [0, eta]], G = matmul(T(A), A);
-        const th = Math.acos(1 / Math.sqrt(1 + 2 * eta * eta)), kA = cond2(A), kG = condSym(G);
-        const c1 = 1 - 1 / eta, c2 = 1 / eta, e = errSkew(eta), ok = e <= 0.1 && errSkew(10 ** (le - 0.25)) > 0.1;
-        out.innerHTML = ui.plot({ x: [-5, 0], y: [1e-4, 1e3], ylog: true, xticks: [-5, -4, -3, -2, -1, 0], xlabel: 'log₁₀ η', ylabel: 'relatieve fout op v', height: 230, aria: 'relatieve fout op v als functie van eta', series: [
-          { pts: curve, color: 'var(--warm)', width: 2, label: 'scheve basis (2.6)' },
-          { pts: [[-5, errOrth], [0, errOrth]], color: 'var(--accent)', width: 2, label: 'orthonormale basis' },
-          { pts: [[-5, 0.1], [0, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '10%' },
-          { pts: [[le, Math.max(1e-4, e)]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : e > 0.1 ? 'var(--hot)' : 'var(--warm)' }] })
-          + `<div class="scroll-x"><table class="data" aria-label="Tabel 2.1 voor de gekozen eta"><thead><tr><th>η</th><th>hoek θ</th><th>κ(A)</th><th>κ(G)</th><th>c₁</th><th>c₂</th></tr></thead><tbody>
-          <tr><td>${eta.toExponential(1)}</td><td>${th.toExponential(2)}</td><td>${kA.toExponential(2)}</td><td>${kG.toExponential(2)}</td><td>${fmt(c1, 4, 'exp')}</td><td>${fmt(c2, 4, 'exp')}</td></tr></tbody></table></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij η = ${nl(eta, 3)} is de fout op v ${nl(100 * e, 1)}%. Nog een stap kleiner en ze gaat boven 10%. De grens ligt bij η ≈ 0.055.`
-            : e > 0.1
-              ? `Bij η = ${eta.toExponential(1)} wordt 1% fout op c₁ een fout van ${nl(100 * e, 0)}% op v. Dat is te veel. Maak η groter.`
-              : `Bij η = ${nl(eta, 3)} wordt 1% fout op c₁ een fout van ${nl(100 * e, 1)}% op v. Dat mag nog. Maak η kleiner.`, ok);
+      // coördinaten in het vlak D: e1 en (0,1,1)/√2, dus a1=(1,0), a2=(1,√2η), q1=(1,0), q2=(0,1), v=(1,√2)
+      const R2 = Math.SQRT2, V = [1, R2], NV = Math.sqrt(3), ETAS = [[1, '1'], [0.5, '0.5'], [0.2, '0.2'], [0.1, '0.1'], [0.05, '0.05'], [0.02, '0.02'], [0.01, '0.01']];
+      const CORN = [[0.01, 0.01], [0.01, -0.01], [-0.01, 0.01], [-0.01, -0.01]];
+      const recon = (b1, b2, c1, c2, e) => [V[0] + e[0] * c1 * b1[0] + e[1] * c2 * b2[0], V[1] + e[0] * c1 * b1[1] + e[1] * c2 * b2[1]];
+      const worst = (b1, b2, c1, c2) => Math.max(...CORN.map(e => Math.hypot(e[0] * c1 * b1[0] + e[1] * c2 * b2[0], e[0] * c1 * b1[1] + e[1] * c2 * b2[1]))) / NV;
+      const pct = x => (100 * x >= 10 ? (100 * x).toFixed(0) : (100 * x).toFixed(1)).replace('.', ',') + '%';
+      const cf = x => (Math.abs(x) >= 10 ? x.toFixed(0) : x.toFixed(2)).replace('-', '−').replace('.', ',');
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">η</span><div role="group" aria-label="parameter eta" style="display:flex;gap:3px;flex-wrap:wrap">${ETAS.map(([v, t]) => `<button type="button" data-e="${v}" style="min-width:34px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;font-variant-numeric:tabular-nums">${t.replace('.', ',')}</button>`).join('')}</div></div>`);
+      const dot = col => `<svg width="12" height="12" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><circle cx="6" cy="6" r="5" style="fill:${col}"/></svg>`;
+      const rowH = (l, cls) => `<div style="display:flex;justify-content:space-between;font-size:13px;padding-top:4px"><span style="color:var(--muted)">${l}</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div>`;
+      const card = (col, t, k) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px"><div style="font-size:13px;color:var(--muted);margin-bottom:4px">${dot(col)}${t}</div>${rowH('coëfficiënten', k + '-c')}<div style="border-top:1px solid var(--line);margin-top:6px">${rowH('grootste fout op v', k + '-e')}</div></div>`;
+      out.innerHTML = `<div class="s-plot"></div><div class="split" style="margin-top:10px">${card('var(--warm)', 'scheve basis a₁, a₂', 's')}${card('var(--accent)', 'orthonormale basis q₁, q₂', 'o')}</div>`;
+      const plot = out.querySelector('.s-plot'), q = k => out.querySelector('.' + k), bs = [...c.querySelectorAll('[data-e]')];
+      const draw = eta => {
+        const a2 = [1, R2 * eta], c1 = 1 - 1 / eta, c2 = 1 / eta, q1 = [1, 0], q2 = [0, 1];
+        
+        // uiterste uitkomsten: de twee verste hoekpunten van het foutgebied (een smal parallellogram)
+        const seg = (b1, b2, c1, c2) => { const P = CORN.map(e => recon(b1, b2, c1, c2, e)); let best = [P[0], P[1]], d = -1; P.forEach(p => P.forEach(q => { const h = Math.hypot(p[0] - q[0], p[1] - q[1]); if (h > d) { d = h; best = [p, q]; } })); return best; };
+        plot.innerHTML = ui.plot({ x: [-1.5, 3.5], y: [0.9, 1.9], xticks: [-1, 0, 1, 2, 3], yticks: [], xlabel: '', ylabel: '', height: 170, aria: 'v en de plaatsen waar v kan terechtkomen bij 1% fout op de coëfficiënten', series: [
+          { pts: seg([1, 0], a2, c1, c2), color: 'color-mix(in srgb, var(--warm) 45%, transparent)', width: 14 },
+          { pts: seg(q1, q2, 1, R2), color: 'color-mix(in srgb, var(--accent) 55%, transparent)', width: 14 },
+          { pts: [V], noLine: true, marker: true, r: 4, color: 'var(--ink)' }] });
+        q('s-c').textContent = `c₁ = ${cf(c1)}, c₂ = ${cf(c2)}`; q('o-c').textContent = `d₁ = 1, d₂ = 1,41`;
+        const es = worst([1, 0], a2, c1, c2), eo = worst(q1, q2, 1, R2);
+        q('s-e').textContent = pct(es); q('o-e').textContent = pct(eo);
+        bs.forEach(b => { const on = +b.dataset.e === eta; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
       };
-      const sl = ui.slider(c, { label: 'log₁₀ η', min: -5, max: 0, step: 0.25, value: -0.5, fmt: v => v.toFixed(2) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, -1.25));
-      draw(-0.5);
+      c.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) draw(+b.dataset.e); });
+      draw(0.5);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De grens ligt bij \(\eta\approx0.055\). Daar is \(|c_1|=1/\eta-1\approx17\), en \(0.01\cdot17/\sqrt3\approx0.1\). Voor kleinere \(\eta\) groeit de fout op \(v\) als \(1/\eta\). De coëfficiënten worden groot en heffen elkaar bijna op. Een kleine fout op één ervan blijft dan als grote fout over. Bij de orthonormale basis blijft de fout \(0.0058\), hoe klein \(\eta\) ook is. De tabel toont het in conditiegetallen. Voor kleine \(\eta\) is \(\theta\approx\sqrt2\,\eta\), \(\kappa(A)\approx\sqrt2/\eta\) en \(\kappa(G)\approx2/\eta^2=\kappa(A)^2\). Wie via de grammatrix rekent, kwadrateert de conditie.</p></div>`);
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.2, de Krylovbasis</h2>
 <p>In hoofdstuk 9 komt het algoritme van Arnoldi. Het berekent iteratief extreme eigenwaarden van een grote matrix \(M\in\mathbb{R}^{m\times m}\). Het zoekt benaderingen van eigenvectoren in een <b>Krylovruimte</b></p>
