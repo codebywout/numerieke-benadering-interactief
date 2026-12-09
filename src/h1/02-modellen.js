@@ -158,9 +158,7 @@ $$y(x)=a_0+a_1\sqrt x+a_2x+a_3x\sqrt x+a_4x^2+\cdots \tag{1.4}$$
           { pts: xs.map(x => [x, Math.max(-1, Math.min(9, yp(x)))]), color: 'var(--warm)', dash: '6 4', width: 2.2, label: `${n} gewone ${n === 1 ? 'macht' : 'machten'}` }] })
           + `<div class="split" style="margin:10px 0 4px;align-items:start">${eqBox('3 negatieve machten', 'var(--accent)', eq(cN, true))}${eqBox(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, 'var(--warm)', eq(coef(n, false), false))}</div>`
           + `<div style="margin:10px 0 2px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">grootste fout</div>${row(`${n} gewone ${n === 1 ? 'macht' : 'machten'}`, ep, ok ? 'var(--ok)' : 'var(--warm)')}${row('3 negatieve machten', eN, 'var(--accent)')}</div>`
-          + DEMO.note(ok
-            ? `Gevonden. Met ${pw(n)} is de fout ${nl(ep, 2)}, niet groter dan met 1, x⁻¹, x⁻² (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`
-            : `Met ${pw(n)} is de fout ${nl(ep, 2)}. Neem meer termen.`, ok);
+          + (ok ? DEMO.note(`Gevonden. Met ${pw(n)} is de fout ${nl(ep, 2)}, niet groter dan met 1, x⁻¹, x⁻² (${nl(eN, 2)}). Je hebt ${n - 3} termen meer nodig.`, true) : '');
       };
       /* automatisch afspelen: 1 tot 11 gewone machten, bij het eerste groene aantal (9) en op het einde iets langer */
       let n = 1, play = !matchMedia('(prefers-reduced-motion: reduce)').matches, vis = false, timer = 0;
