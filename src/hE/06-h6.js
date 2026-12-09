@@ -18,7 +18,7 @@ examLes({
     {
       titel: 'Vraag 6.1 · Benaderen in twee dimensies',
       stem: tex`<p>Beschouw een tweedimensionaal benaderingsprobleem. Je zoekt een benadering van discrete meetdata \(f(x_i,y_j)\approx f_{i,j}\), \(1\le i\le M\), \(1\le j\le N\), voorgesteld als een veelterm</p>
-$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nx^ky^l,$$
+$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l,$$
 <p>met separabele gewichten \(w_{i,j}=w_i^{(1)}w_j^{(2)}\).</p>`,
       les: [['h6-forsythe', 'De methode van Forsythe'], ['h6-tweedim', 'Benaderen in twee dimensies']],
       delen: [

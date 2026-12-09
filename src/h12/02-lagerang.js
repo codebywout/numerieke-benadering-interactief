@@ -44,7 +44,7 @@ lessons.push({
 <p>De <b>rang</b> telt hoeveel onafhankelijke patronen een matrix nodig heeft. Bij rang 1 is elke kolom een veelvoud van één vector. Bij rang 2 is elke kolom een combinatie van twee vectoren, enzovoort.</p>
 <p>Kijk naar deze matrix.</p>
 $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}.$$
-<p>De tweede kolom is twee keer de eerste. Eén patroon volstaat, dus de rang is 1. Je kan \(A\) exact opslaan met de vier getallen 1, 2, 1, 2 in plaats van vier matrixelementen. Bij grote matrices wordt die winst enorm.</p>
+<p>De tweede kolom is twee keer de eerste. Eén patroon volstaat, dus de rang is 1. Je kan \(A\) dus exact opslaan met de twee vectoren \((1,2)\) en \((1,2)\). Bij deze kleine matrix is dat nog geen winst, want ook dat zijn vier getallen. Een \(n\times n\)-matrix van rang 1 vraagt zo \(2n\) getallen in plaats van \(n^2\). Bij grote matrices wordt die winst enorm.</p>
 <p>Bij echte data zijn kolommen zelden exacte veelvouden. Dan kies je een kleine rang \(k\) en zoek je de matrix van rang hoogstens \(k\) die het dichtst bij \(A\) ligt. Dat is een <b>lage-rangbenadering</b>. Deze les beantwoordt drie vragen. Hoe meet je hoe dicht een benadering ligt? Hoe vind je een goede benadering? En wat is de beste?</p>
 
 <h2>Demo, een eerste benadering</h2>

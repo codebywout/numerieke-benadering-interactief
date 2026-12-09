@@ -74,7 +74,7 @@ $$\rho=\left|\frac{p(\lambda_4)}{p(\lambda_3)}\right|=\frac{0.42}{2.88}\approx0.
 </tbody></table></div>
 <p>Na een paar stappen krimpt de eerste kolom telkens met ongeveer \(0.15\) en de tweede met ongeveer \(0.007\). Dat zijn de factoren die je hierboven met de hand vond.</p>
 <p>Na drie stappen met \(\rho_1=1.99\) en \(\rho_2=4.01\) is, afgerond,</p>
-$$Q_3^*AQ_3\approx\begin{bmatrix}8.907&-2.929&6.333&0.584&-3.754\\-0.741&8.104&-1.094&-1.131&2.447\\0&0.152&0.989&1.386&-3.313\\0&0&0.000&1.435&1.018\\0&0&0&-1.424&4.565\end{bmatrix}.$$
+$$Q_3^*AQ_3\approx\begin{bmatrix}8.907&-2.929&6.333&0.584&-3.754\\-0.741&8.104&-1.094&-1.131&2.447\\0&0.152&0.989&1.385&-3.313\\0&0&0.000&1.435&1.018\\0&0&0&-1.424&4.565\end{bmatrix}.$$
 <p>Het element \(s_{43}\approx1.5\cdot10^{-7}\) behandel je als nul. Dan splits je het \(2\times2\)-blok rechtsonder af.</p>
 $$S_{22}\approx\begin{bmatrix}1.435&1.018\\-1.424&4.565\end{bmatrix}.$$
 <p>Het spoor is \(6.000\) en de determinant is \(8.000\). De eigenwaarden volgen dus uit</p>

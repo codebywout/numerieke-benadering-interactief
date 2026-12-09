@@ -89,7 +89,7 @@ $$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{i\}}}\big(c^{(k)}\big). \tag{11.25}$$</
 <p>Met de volledige gradiënt wordt \(c\) achtereenvolgens \(1\), \(1.5\), \(1.75\), enzovoort. De afstand tot \(2\) halveert elke stap.</p>
 <p>Gebruik je om beurt enkel \(C_1\) en enkel \(C_2\), dan wordt \(c\) achtereenvolgens</p>
 $$\begin{aligned}0-\tfrac12(0-1)&=0.5,\\ 0.5-\tfrac12(0.5-3)&=1.75,\\ 1.75-\tfrac12(1.75-1)&=1.375,\\ 1.375-\tfrac12(1.375-3)&=2.1875,\ \dots\end{aligned}$$
-<p>De rij blijft schommelen. Na een stap met \(C_1\) geldt \(c_a=\tfrac12(c_b+1)\), na een stap met \(C_2\) geldt \(c_b=\tfrac12(c_a+3)\). Lost je dat op, dan vind je \(c_a=\tfrac53\) en \(c_b=\tfrac73\). Met een vaste \(\eta\) blijft de methode dus rond het minimum heen en weer springen. Ze komt niet exact in \(2\) uit.</p>
+<p>De rij blijft schommelen. Na een stap met \(C_1\) geldt \(c_a=\tfrac12(c_b+1)\), na een stap met \(C_2\) geldt \(c_b=\tfrac12(c_a+3)\). Los je dat op, dan vind je \(c_a=\tfrac53\) en \(c_b=\tfrac73\). Met een vaste \(\eta\) blijft de methode dus rond het minimum heen en weer springen. Ze komt niet exact in \(2\) uit.</p>
 
 <h2>Met of zonder teruglegging</h2>
 <p>De versie (11.25) is de eenvoudigste van een breed scala aan varianten. De index \(i\) in (11.25) wordt gekozen met een steekproef <b>met teruglegging</b>. Na gebruik gaat een trainingspunt terug in de trainingsset, en het is even waarschijnlijk als elk ander punt om in de volgende stap gekozen te worden.</p>

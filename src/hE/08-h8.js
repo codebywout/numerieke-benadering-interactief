@@ -112,7 +112,7 @@ $$\Pi^{(k+1)}=\hat A^T\Pi^{(k)}.$$
 <p>De matrix \(\hat A\) is vol, maar je moet haar nooit opbouwen. Met \(s=\sum_i\Pi_i^{(k)}\) en \(d\) de som van \(\Pi^{(k)}\) over de pagina's zonder links is</p>
 $$\hat A^T\Pi^{(k)}=(1-\alpha)\Bigl(A^T\Pi^{(k)}+\frac dN\mathbf 1\Bigr)+\frac{\alpha s}N\mathbf 1.$$
 <p>Elke stap kost dus één product met de ijle matrix \(A^T\) en twee sommen. Dat is essentieel, want het web telt miljarden pagina's.</p>
-<p>De convergentiefactor is \(|\lambda_2|/|\lambda_1|=|\lambda_2|\). Teleportatie houdt \(|\lambda_2|\) weg van 1. In Voorbeeld 8.1 is \(|\lambda_2|=0.61\) bij \(\alpha=0.1\) en \(0.47\) bij \(\alpha=0.3\). Voor acht juiste cijfers zijn dan 34 en 22 stappen nodig.</p>`,
+<p>De convergentiefactor is \(|\lambda_2|/|\lambda_1|=|\lambda_2|\). Teleportatie houdt \(|\lambda_2|\) weg van 1. In Voorbeeld 8.1 is \(|\lambda_2|=0.61\) bij \(\alpha=0.1\) en \(0.47\) bij \(\alpha=0.3\). Start je met alle scores gelijk en stop je zodra twee opeenvolgende iteraties minder dan \(10^{-8}\) verschillen, dan zijn er 34 en 22 stappen nodig.</p>`,
         },
       ],
     },

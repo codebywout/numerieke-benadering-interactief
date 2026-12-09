@@ -158,7 +158,7 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
 <li>Linksonder, \((6,6;6,6)\). Gemiddelde 6, alle details 0.</li>
 <li>Rechtsonder, \((2,2;1,3)\). Gemiddelde 2, details −0.5, 0 en 0.5.</li></ul>
 <p>De gemiddelden vormen het beeld op halve resolutie, met rijen \((8,4)\) en \((6,2)\). Dat is precies het blok van daarnet. De tweede stap geeft dus gemiddelde 5 en details 2, 1 en 0.</p>
-<p>Je hebt nog altijd 16 getallen. Eén gemiddelde, drie details van stap 2 en twaalf details van stap 1. Negen ervan zijn nul. De zes andere details van stap 1 zijn allemaal \(\pm0.5\), dus klein.</p>
+<p>Je hebt nog altijd 16 getallen. Eén gemiddelde, drie details van stap 2 en twaalf details van stap 1. Zeven ervan zijn nul. De zes andere details van stap 1 zijn allemaal \(\pm0.5\), dus klein.</p>
 <p>Zet de twaalf details van stap 1 op nul. Elk blok van \(2\times2\) wordt dan constant, met rijen \((8,8,4,4)\), \((8,8,4,4)\), \((6,6,2,2)\) en \((6,6,2,2)\). Elk weggelaten detail \(\pm0.5\) verandert vier pixels met 0.5. Het draagt dus \(4\cdot0.25=1\) bij tot de kwadratensom van de fout. Zes zulke details geven \(\|A-\tilde A\|_F=\sqrt6\approx2.449\). Met \(\|A\|_F^2=486\) is de relatieve fout \(\sqrt6/\sqrt{486}=1/9\approx11\%\).</p>
 
 <h2>Demo, Haar stap voor stap</h2>

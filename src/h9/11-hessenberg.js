@@ -127,7 +127,7 @@ $$\begin{aligned}Q_{3,4}^*Q_{2,4}^*AQ_{2,4}Q_{3,4}&=H,\\A=(Q_{2,4}Q_{3,4})H(Q_{2
     add(
       root,
       tex`<div class="prose"><p>Algoritme 8 kost ongeveer \(\tfrac{10}3m^3\) bewerkingen als je enkel \(H\) wil, en ongeveer \(\tfrac{16}3m^3\) als je ook \(Q\) expliciet wil.</p>
-<p><b>Opmerking 9.3.</b> Je kan \(H\) ook vinden met \(m\) iteraties van Arnoldi. Voor \(k=m\) breekt de recursie (9.8) immers af, en krijg je \(AQ_m=Q_mH_m\), of \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler (Opmerking 9.3). De situatie is volledig analoog aan die bij de QR-factorisatie uit §2.3. Wil je een matrix volledig herleiden, dan ligt Algoritme 8 voor de hand. Wil of kan je maar een klein blok \(H_k\) en de eerste \(k\) kolommen van \(Q\) bepalen, met \(k\ll m\), dan ligt Arnoldi voor de hand.</p>
+<p><b>Opmerking 9.3.</b> Je kan \(H\) ook vinden met \(m\) iteraties van Arnoldi. Voor \(k=m\) breekt de recursie (9.8) immers af, en krijg je \(AQ_m=Q_mH_m\), of \(Q_m^*AQ_m=H_m\). Algoritme 8 is wel numeriek stabieler. De situatie is volledig analoog aan die bij de QR-factorisatie uit §2.3. Wil je een matrix volledig herleiden, dan ligt Algoritme 8 voor de hand. Wil of kan je maar een klein blok \(H_k\) en de eerste \(k\) kolommen van \(Q\) bepalen, met \(k\ll m\), dan ligt Arnoldi voor de hand.</p>
 <h2>Een klein voorbeeld</h2>
 <p>Bij een \(3\times3\) matrix is er maar één reflectie nodig. In de eerste kolom moet enkel het element 4 weg.</p>
 $$A=\begin{bmatrix}1&2&3\\3&1&2\\4&2&1\end{bmatrix}$$

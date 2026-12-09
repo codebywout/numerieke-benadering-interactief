@@ -72,7 +72,7 @@ $$A=\begin{bmatrix}4&1&1\\2&2&1\\0&1&2\end{bmatrix},\qquad p(A)e_1=(A-1.9I)e_1=\
 <p>De lengte is \(\sqrt{2.1^2+2^2}=2.9\), dus</p>
 $$x=\frac{1}{2.9}\begin{bmatrix}2.1\\2\\0\end{bmatrix}\approx\begin{bmatrix}0.724\\0.690\\0\end{bmatrix}.$$
 <p>Na stap 2 en 3 is, afgerond,</p>
-$$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.811&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
+$$Q\approx\begin{bmatrix}0.724&0.362&0.587\\0.690&-0.380&-0.616\\0&0.851&-0.525\end{bmatrix},\qquad Q^*AQ\approx\begin{bmatrix}4.547&1.952&0.471\\0.810&1.510&-0.759\\0&-0.070&1.943\end{bmatrix}.$$
 <p>De eerste kolom van \(Q\) is \(x\), en \(Q^*AQ\) is Hessenberg. Vergelijk met de iteratie (9.15) uit de vorige les. Daar is \(P_1=A-1.9I\), en de QR-factorisatie daarvan normaliseert eerst dezelfde kolom \([2.1\ \ 2\ \ 0]^T\). In de tabel van die les stond na één stap ook \(|s_{32}|=0.070\). De QR-stap doet dus hetzelfde als een stap van de iteratie, op tekens na.</p>
 
 <h2>De speler</h2>
