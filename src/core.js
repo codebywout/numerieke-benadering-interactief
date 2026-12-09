@@ -135,6 +135,7 @@ const fmtC = (z, d = 4) => z.im === 0 || Math.abs(z.im) < 1e-12 ? fmt(z.re, d, '
    --------------------------------------------------------------------- */
 const ui = {
   typeset(node) {
+    ui.xrefs(node);
     if (window.MathJax && MathJax.typesetPromise) {
       return MathJax.typesetPromise([node]).then(() => { ui.glueMath(node); ui.fitMath(node); }).catch(() => {});
     }
@@ -266,6 +267,52 @@ const ui = {
 
   /* Zet de eerste keer dat een begrip uit TERM_WORDS in de lestekst voorkomt om naar een
      uitlegballon. Slaat formules, titels, demo's, quizzen en bestaande begrippen over. */
+  /* Verwijzingen (REFS, gemaakt door build.js): "(2.4)" en "Stelling 2.4.1" in de tekst worden een
+     link a.xref. Bij hover (of een tik op gsm) toont App.initXref de formule of de stelling zelf.
+     Genummerde formules en kaarten krijgen data-xt="eq-2.4" / "st-2.4.1", zodat #les/eq-2.4 ernaar springt. */
+  _XSKIP: 'mjx-container,svg,script,style,code,pre,textarea,select,a,button,summary,h1,h2,h3,.th-head,.nt-head,.box-title,.xref,.xpop,.demo-body,.algo',
+  _XRE: /\((\d{1,2}|[AB])\.(\d{1,2})\)|\b([Ss]telling|[Dd]efinitie|[Ee]igenschap)\s+((?:\d{1,2}|[AB])(?:\.\d{1,2})+)/g,
+  xrefs(root) {
+    if (typeof REFS === 'undefined' || !root || root.closest?.('.xpop')) return;
+    $$('.box.th', root).forEach(c => {
+      const m = /^(?:Stelling|Definitie|Eigenschap)\s+([\dA-B][\d.]*?)\.?(?:\s*\(.*\))?$/.exec($('.th-eyebrow', c)?.textContent.trim() || '');
+      if (m && !c.dataset.xt) c.dataset.xt = 'st-' + m[1];
+    });
+    const nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest(ui._XSKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    for (let n; (n = w.nextNode());) if (/\(\d|\(A\.|\(B\.|telling|efinitie|igenschap|\\tag/.test(n.nodeValue)) nodes.push(n);
+    const cur = typeof App !== 'undefined' ? App._cur : null;
+    for (const node of nodes) {
+      const txt = node.nodeValue, math = [], hits = [];
+      txt.replace(/\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$/g, (m, off) => {
+        math.push([off, off + m.length]);
+        const t = /\\tag\{([^}]+)\}/.exec(m); if (t && m.startsWith('$$')) hits.push({ s: off, e: off, anchor: t[1] });
+        return m;
+      });
+      for (const m of txt.matchAll(ui._XRE)) {
+        const s = m.index; if (math.some(([a, b]) => s >= a && s < b)) continue;
+        const key = m[1] ? `${m[1]}.${m[2]}` : m[4], r = m[1] ? REFS.eq[key] : REFS.st[key];
+        if (!r) continue;
+        const kind = m[1] ? 'eq' : 'st';
+        hits.push({ s, e: s + m[0].length, kind, key, l: r.l });
+      }
+      if (!hits.length) continue;
+      hits.sort((a, b) => b.s - a.s); // van achter naar voor splitsen
+      for (const h of hits) {
+        const rest = node.splitText(h.s); rest.splitText(h.e - h.s);
+        let x;
+        if (h.anchor) { x = document.createElement('span'); x.className = 'eq-anchor'; x.dataset.xt = 'eq-' + h.anchor.split('–')[0]; }
+        else {
+          x = document.createElement('a'); x.className = 'xref'; x.textContent = rest.nodeValue;
+          x.href = `#${h.l}/${h.kind}-${h.key}`; x.dataset.ref = `${h.kind}:${h.key}`;
+          if (h.l === cur) x.dataset.here = '1';
+          rest.nodeValue = '';
+        }
+        node.parentNode.insertBefore(x, rest);
+        if (!rest.nodeValue) rest.remove();
+      }
+    }
+  },
   autoTerms(root) {
     const used = new Set($$('.term', root).map(t => t.dataset.key));
     const skip = 'h1,h2,h3,.demo,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
@@ -1107,8 +1154,26 @@ const App = {
     };
   },
 
+  /* naar een genummerde formule (eq-2.4) of stelling (st-2.4.1) in de huidige les, en die even oplichten */
+  goRef(sec, smooth) {
+    const a = $(`.lesson [data-xt="${sec}"]`); if (!a) return false;
+    const f = a.closest('.foldable.folded'); if (f) $('.fold-head', f).click();
+    for (let d = a.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    let t = a;
+    if (a.classList.contains('eq-anchor')) { // de formule zelf: het eerste element na het anker
+      for (let n = a.nextSibling; n; n = n.nextSibling) if (n.nodeType === 1) { t = n; break; }
+    }
+    t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+    if (t !== a || !a.classList.contains('eq-anchor')) {
+      t.classList.remove('xflash'); void t.offsetWidth; t.classList.add('xflash');
+      clearTimeout(this._xfT); this._xfT = setTimeout(() => t.classList.remove('xflash'), 2400);
+    }
+    return true;
+  },
+
   /* naar sectie sN van de huidige les (zonder sectie: bovenaan) */
   goSection(id, sec, smooth) {
+    if (sec && /^(eq|st)-/.test(sec)) return this.goRef(sec, smooth);
     const t = sec && document.getElementById(`${id}-${sec}`);
     if (t) t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
     else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
@@ -1158,7 +1223,7 @@ const App = {
     if (found) {
       const done = this.renderLesson(found);
       store.set('last', id);
-      if (sec || this._hit) { this.goSection(id, sec); done.then(() => { if (!this.flashHit()) this.goSection(id, sec); }); }
+      if (sec || this._hit) { if (!/^(eq|st)-/.test(sec || '')) this.goSection(id, sec); done.then(() => { if (!this.flashHit()) this.goSection(id, sec); }); }
     } else this.renderHome();
   },
 
@@ -1186,8 +1251,88 @@ const App = {
     window.addEventListener('scroll', hide, { passive: true });
   },
 
+  /* Voorvertoning van een verwijzing (a.xref, zie ui.xrefs): met de muis bij hover, op een
+     aanraakscherm bij de eerste tik (een tweede tik volgt de link). Eén zwevend kaartje dat
+     binnen het scherm blijft; formules worden één keer gezet en daarna bewaard. */
+  initXref() {
+    const pop = el('<div class="xpop" role="dialog" aria-live="polite" hidden><div class="xpop-head"></div><div class="xpop-body"></div><a class="xpop-go"></a></div>');
+    document.body.appendChild(pop);
+    const head = $('.xpop-head', pop), body = $('.xpop-body', pop), go = $('.xpop-go', pop), cache = new Map();
+    let cur = null, tOpen = 0, tHide = 0, touch = false, seq = 0;
+    const place = () => {
+      if (!cur) return;
+      const r = cur.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+      const w = Math.min(480, W - 24); pop.style.width = w + 'px';
+      pop.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, W - w - 12)) + 'px';
+      const h = pop.offsetHeight, below = r.bottom + 8;
+      const up = below + h > H - 8 && r.top - h - 8 > 8;
+      pop.style.top = (up ? r.top - h - 8 : Math.max(8, Math.min(below, H - h - 8))) + 'px';
+      pop.classList.toggle('up', up);
+    };
+    const fill = a => {
+      const [kind, key] = a.dataset.ref.split(':'), r = kind === 'eq' ? REFS.eq[key] : REFS.st[key];
+      const f = this.findLesson(r.l), here = a.dataset.here === '1' || r.l === this._cur;
+      const what = kind === 'eq' ? 'vergelijking' : r.k.toLowerCase();
+      head.innerHTML = kind === 'eq' ? `<span class="xpop-k">Vergelijking (${key})</span>`
+        : `<span class="xpop-k">${r.k} ${key}</span>${r.title ? `<span class="xpop-t">${r.title}</span>` : ''}`;
+      go.href = a.getAttribute('href');
+      go.innerHTML = here ? `Naar de ${what} in deze stap <span aria-hidden="true">↓</span>`
+        : `<span class="xpop-where">${f ? `${chapLabel(f.ch.num)} · ${f.lesson.title}` : ''}</span><span class="xpop-arrow" aria-hidden="true">→</span>`;
+      go.setAttribute('aria-label', here ? `Naar de ${what} in deze stap` : `Naar ${what} ${key}${f ? `, ${f.lesson.title}` : ''}`);
+      const k = a.dataset.ref;
+      if (cache.has(k)) { body.innerHTML = cache.get(k); return Promise.resolve(); }
+      body.innerHTML = kind === 'eq' ? `$$${r.t}$$` : r.h;
+      const n = ++seq;
+      return ui.typeset(body).then(() => { if (n === seq && window.MathJax && MathJax.typesetPromise) cache.set(k, body.innerHTML); });
+    };
+    const show = a => {
+      clearTimeout(tHide);
+      if (cur === a && !pop.hidden) return;
+      if (cur) cur.removeAttribute('aria-expanded');
+      cur = a; a.setAttribute('aria-expanded', 'true');
+      pop.hidden = false; pop.style.visibility = 'hidden';
+      fill(a).then(() => { if (cur !== a) return; place(); pop.style.visibility = ''; });
+    };
+    const hide = () => { clearTimeout(tOpen); clearTimeout(tHide); if (cur) cur.removeAttribute('aria-expanded'); cur = null; pop.hidden = true; };
+    const later = () => { clearTimeout(tOpen); clearTimeout(tHide); tHide = setTimeout(hide, 220); };
+    document.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; }, true);
+    document.addEventListener('mouseover', e => {
+      if (touch) return;
+      const a = e.target.closest('a.xref');
+      if (a) { clearTimeout(tHide); if (a !== cur) { clearTimeout(tOpen); tOpen = setTimeout(() => show(a), cur ? 0 : 140); } }
+      else if (e.target.closest('.xpop')) clearTimeout(tHide);
+    });
+    document.addEventListener('mouseout', e => {
+      if (touch || !cur) return;
+      const from = e.target.closest('a.xref, .xpop'), to = e.relatedTarget && e.relatedTarget.closest?.('a.xref, .xpop');
+      if (from && from !== to) { if (to === cur || to === pop) return; later(); }
+    });
+    document.addEventListener('focusin', e => { const a = e.target.closest('a.xref'); if (a && !touch) show(a); });
+    document.addEventListener('focusout', e => { if (e.target.closest('a.xref, .xpop') && !pop.contains(e.relatedTarget) && e.relatedTarget !== cur) later(); });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a.xref');
+      if (a) {
+        if (touch && cur !== a) { e.preventDefault(); show(a); return; } // eerste tik: enkel tonen
+        const sec = a.getAttribute('href').split('/')[1];
+        if (a.dataset.here === '1' && this.goRef(sec, true)) e.preventDefault();
+        hide(); return;
+      }
+      if (e.target.closest('.xpop-go')) {
+        const sec = go.getAttribute('href').split('/')[1];
+        if (cur && cur.dataset.here === '1' && this.goRef(sec, true)) e.preventDefault();
+        hide(); return;
+      }
+      if (!e.target.closest('.xpop')) hide();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) { const a = cur; hide(); if (document.activeElement === pop || pop.contains(document.activeElement)) a.focus(); } });
+    window.addEventListener('scroll', () => { if (cur && !pop.contains(document.activeElement)) { if (touch) place(); else hide(); } }, { passive: true });
+    window.addEventListener('resize', place);
+    window.addEventListener('hashchange', hide);
+  },
+
   init() {
     this.initTooltips();
+    this.initXref();
     window.addEventListener('hashchange', () => this.route());
     // gsm: inhoud schuift over de les; een donkere achtergrond erachter sluit hem bij een tik
     const scrim = el('<div class="scrim" hidden></div>'); document.body.appendChild(scrim);

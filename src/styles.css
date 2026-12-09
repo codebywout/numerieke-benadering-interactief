@@ -1292,3 +1292,38 @@ ol.steps a.redo .stepnum { background: var(--warm-soft); border-color: var(--war
   .seg.st-mini button { height: 32px; padding: 0 10px; }
   .lnk { padding: 8px 0; }
 }
+
+/* =====================================================================
+   Verwijzingen naar formules en stellingen: (2.4), Stelling 2.4.1
+   Een rustige link in de tekst; bij hover (of een tik) een kaartje met de formule zelf.
+   ===================================================================== */
+a.xref { color: var(--accent); text-decoration: none; white-space: nowrap; border-radius: 3px;
+  text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.xref:hover, a.xref[aria-expanded="true"] { text-decoration: underline; background: var(--accent-soft); }
+a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.xpop {
+  position: fixed; z-index: 60; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(10, 20, 40, .16), 0 2px 6px rgba(10, 20, 40, .06);
+  font-size: 15px; line-height: 1.5; overflow: hidden; animation: xpop-in .12s ease-out;
+}
+.xpop[hidden] { display: none; }
+@keyframes xpop-in { from { opacity: 0; transform: translateY(-3px); } }
+.xpop.up { animation-name: xpop-up; }
+@keyframes xpop-up { from { opacity: 0; transform: translateY(3px); } }
+.xpop-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 10px 14px 0; }
+.xpop-k { font: 600 12px/1.4 var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.xpop-t { font-size: 14px; color: var(--ink); font-weight: 600; }
+.xpop-body { padding: 4px 14px 10px; max-height: min(46vh, 340px); overflow: auto; overscroll-behavior: contain; }
+.xpop-body > p { margin: 6px 0; } .xpop-body > p:last-child { margin-bottom: 0; }
+.xpop-body mjx-container[display="true"] { margin: 8px 0 !important; text-align: center !important; }
+.xpop-go { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line);
+  background: var(--bg); color: var(--accent); font-size: 13.5px; text-decoration: none; }
+.xpop-go:hover { background: var(--accent-soft); }
+.xpop-where { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xpop-go:hover .xpop-where { color: var(--ink); }
+.xpop-arrow { color: var(--accent); }
+/* na een sprong: de formule of kaart licht even op */
+.xflash { border-radius: 6px; animation: xflash 2.4s ease-out; }
+@keyframes xflash { 0%, 35% { background: color-mix(in srgb, var(--warm) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--warm) 16%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+.eq-anchor { scroll-margin-top: 120px; }
+@media (pointer: coarse) { .xpop-go { padding: 12px 14px; font-size: 14.5px; } }
