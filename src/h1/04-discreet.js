@@ -27,10 +27,22 @@ $$\max_{i=1,\ldots,N}\bigl|f_i-(a_0+a_1x_i+a_2x_i^2+a_3x_i^3+a_4x_i^4)\bigr|$$
 <p>minimaal maakt. Ook dat is een minimalisatieprobleem.</p>
 
 <h2>Een klein rekenvoorbeeld</h2>
-<p>Neem de vijf punten \((0,\,1.1)\), \((1,\,1.9)\), \((2,\,3.2)\), \((3,\,4.0)\) en \((4,\,5.1)\), en zoek de beste rechte \(y=a+bx\) met \(w_i=1\). Afleiden van (1.17) naar \(a\) en \(b\) geeft twee vergelijkingen, het normaalstelsel uit hoofdstuk 2. Met \(\sum x_i=10\), \(\sum f_i=15.3\), \(\sum x_i^2=30\) en \(\sum x_if_i=40.7\) wordt dat</p>
-$$5a+10b=15.3,\qquad10a+30b=40.7.$$
-<p>Trek de eerste vergelijking twee keer af van de tweede. Dan is \(10b=10.1\), dus \(b=1.01\) en \(a=1.04\). De residu's \(f_i-y(x_i)\) zijn \(0.06\), \(-0.15\), \(0.14\), \(-0.07\) en \(0.02\). Hun som is nul, zoals altijd bij een model met een constante term. De rechte volgt de trend, en de schommelingen in de tweede decimaal laat ze liggen. Het addendum schrijft die residu's met het omgekeerde teken. Dat is \(y(x_i)-f_i\).</p>
-
+<p>Neem de vijf punten \((0,\,1.1)\), \((1,\,1.9)\), \((2,\,3.2)\), \((3,\,4.0)\) en \((4,\,5.1)\). We zoeken de rechte \(y=a+bx\) die het best past, met alle gewichten \(w_i=1\). Afleiden van (1.17) naar \(a\) en naar \(b\) en gelijkstellen aan nul geeft het normaalstelsel uit hoofdstuk 2.</p>
+$$\begin{aligned}a\,n+b\textstyle\sum x_i&=\textstyle\sum f_i\\[2pt]a\textstyle\sum x_i+b\textstyle\sum x_i^2&=\textstyle\sum x_if_i\end{aligned}$$
+<p>Hier is \(n=5\). De sommen zijn</p>
+$$\begin{aligned}\textstyle\sum x_i&=10,&\textstyle\sum f_i&=15.3,\\\textstyle\sum x_i^2&=30,&\textstyle\sum x_if_i&=40.7.\end{aligned}$$
+<p>Het stelsel wordt dus</p>
+$$\begin{aligned}5a+10b&=15.3\\10a+30b&=40.7\end{aligned}$$
+<p>Trek de eerste vergelijking twee keer af van de tweede. Dan blijft \(10b=10.1\) over, dus \(b=1.01\). Invullen in de eerste vergelijking geeft</p>
+$$a=\frac{15.3-10\cdot1.01}{5}=1.04.$$
+<p>De beste rechte is \(y=1.04+1.01x\). De tabel toont de residu's \(r_i=f_i-y(x_i)\).</p>
+<div class="scroll-x"><table class="data" aria-label="residu's van de beste rechte" style="margin:8px 0">
+<tr><th style="text-align:left;font-family:inherit;font-size:1em">\(x_i\)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th style="text-align:left;font-family:inherit;font-size:1em">\(f_i\)</th><td>1.1</td><td>1.9</td><td>3.2</td><td>4.0</td><td>5.1</td></tr>
+<tr><th style="text-align:left;font-family:inherit;font-size:1em">\(y(x_i)\)</th><td>1.04</td><td>2.05</td><td>3.06</td><td>4.07</td><td>5.08</td></tr>
+<tr><th style="text-align:left;font-family:inherit;font-size:1em">\(r_i\)</th><td>0.06</td><td>−0.15</td><td>0.14</td><td>−0.07</td><td>0.02</td></tr>
+</table></div>
+<p>De som van de residu's is nul. Dat geldt altijd bij een model met een constante term, want de eerste vergelijking zegt net \(\sum(f_i-a-bx_i)=0\). De rechte volgt de trend. De kleine schommelingen rond die trend laat ze liggen.</p>
 <h2>De beste benadering als optimalisatieprobleem</h2>
 <p>De beste benadering vinden is dus een optimalisatieprobleem. Zoek binnen de verzameling mogelijke functies diegene die de norm van het verschil tussen de data en de benaderende functiewaarden minimaal maakt. Noteer de data als \((x_i,f_i)_{i=1}^{N}\) en de basis als \(\{\varphi_k(x)\}_{k=1}^{n}\). Dan zoek je de coëfficiënten \(\{a_k\}_{k=1}^{n}\) die voldoen aan</p>
 $$\arg\min_{\{a_k\}}\Big\|f-\sum_{k=1}^{n}a_k\varphi_k\Big\|, \tag{1.18}$$
