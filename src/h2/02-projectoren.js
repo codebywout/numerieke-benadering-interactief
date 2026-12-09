@@ -37,7 +37,7 @@ $$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ x_3]^T\mid x_3=0\bigr\},\\N(P)&=\bigl\{
 <figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
 <p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
 $$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
-<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. Links schijnt de zon langs \(N(P)\) op de grond \(R(P)\). Rechts gaat het omgekeerd, \(w\) schuift evenwijdig met de grond tot op de rechte \(N(P)\).</p>
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus. Links schijnt de zon langs de rode rechte \(N(P)\) op het grondvlak \(R(P)\). Rechts schuift \(w\) evenwijdig met het grondvlak, in het lichte vlak op hoogte 3, tot op de rode rechte. Sleep een figuur om ze te draaien.</p>
 <div class="split h2-fig-22" style="margin:8px 0;align-items:end"></div>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
@@ -69,49 +69,61 @@ ${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--acce
 </svg>`;
     }
     {
-      const box = root.querySelector('.h2-fig-22'), S = 46, SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
-      let E1 = [0.7, 0.6];
-      const pr = ([a, b, c]) => [S * (E1[0] * a + b), S * (E1[1] * a - c)];
-      const panel = (items, aria, e1) => {
-        E1 = e1;
-        let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
-        items.forEach(it => (it.pts || [it.p]).forEach(q => { const [x, y] = pr(q); mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }));
-        const pad = 26, vb = `${(mnx - pad).toFixed(1)} ${(mny - pad).toFixed(1)} ${(mxx - mnx + 2 * pad).toFixed(1)} ${(mxy - mny + 2 * pad).toFixed(1)}`;
-        const body = items.map(it => {
-          if (it.poly) return `<polygon points="${it.pts.map(q => pr(q).join(',')).join(' ')}" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.4"/>`;
-          if (it.line || it.arrow) {
-            const [x1, y1] = pr(it.pts[0]), [x2, y2] = pr(it.pts[1]);
-            let s2 = '', ex = x2, ey = y2;
-            if (it.arrow) { const ang = Math.atan2(y2 - y1, x2 - x1), L = 11, h = 5; ex = x2 - L * Math.cos(ang); ey = y2 - L * Math.sin(ang); s2 = `<polygon points="${x2},${y2} ${ex - h * Math.sin(ang)},${ey + h * Math.cos(ang)} ${ex + h * Math.sin(ang)},${ey - h * Math.cos(ang)}" style="fill:${it.col}"/>`; }
-            return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${it.col};stroke-width:${it.w || 2.4};stroke-linecap:round${it.dash ? ';stroke-dasharray:' + it.dash : ''}"/>` + s2;
-          }
-          const [x, y] = pr(it.p);
-          if (it.sun) return `<circle cx="${x}" cy="${y}" r="12" style="fill:${SUN};stroke:var(--warm);stroke-width:2"/>`;
-          if (it.dot) return `<circle cx="${x}" cy="${y}" r="4.5" style="fill:${it.col}"/>`;
-          return `<text x="${x + (it.dx || 0)}" y="${y + (it.dy || 0)}" text-anchor="${it.an || 'middle'}" style="fill:${it.col};font-size:15px;${it.it ? 'font-style:italic' : ''}">${it.t}</text>`;
-        }).join('');
-        return `<div><svg viewBox="${vb}" width="100%" style="max-width:300px;display:block" role="img" aria-label="${aria}">${body}</svg></div>`;
+      // Figuur 2.2 als twee draaibare 3D-figuren: sleep om te draaien
+      const box = root.querySelector('.h2-fig-22'), D2R = Math.PI / 180, SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
+      const RED = 'var(--hot)', INK = 'var(--ink)', ACC = 'var(--accent)', WARM = 'var(--warm)', MUT = 'var(--muted)';
+      const scene = (items, C, R, aria, az0) => {
+        const div = document.createElement('div');
+        div.innerHTML = `<svg viewBox="0 0 300 260" width="100%" style="max-width:320px;display:block;touch-action:none;cursor:grab;user-select:none" role="img" aria-label="${aria}"></svg>`;
+        const svg = div.firstChild;
+        let az = az0 * D2R, el = 22 * D2R, drag = null;
+        const S = 105 / R;
+        const pr = u => { const v = [u[0] - C[0], u[1] - C[1], u[2] - C[2]]; const x = v[0] * Math.cos(az) + v[1] * Math.sin(az), y = -Math.sin(el) * Math.sin(az) * v[0] + Math.sin(el) * Math.cos(az) * v[1] + Math.cos(el) * v[2]; return [150 + S * x, 132 - S * y]; };
+        const draw = () => {
+          svg.innerHTML = items.map(it => {
+            if (it.poly) return `<polygon points="${it.pts.map(q => pr(q).map(z => z.toFixed(1)).join(',')).join(' ')}" style="fill:${it.fill};stroke:var(--line);stroke-width:1"/>`;
+            if (it.seg) {
+              const [x1, y1] = pr(it.pts[0]), [x2, y2] = pr(it.pts[1]);
+              let head = '', ex = x2, ey = y2;
+              if (it.arrow) { const g = Math.atan2(y2 - y1, x2 - x1), L = 10, h = 4.5; ex = x2 - L * Math.cos(g); ey = y2 - L * Math.sin(g); head = `<polygon points="${x2},${y2} ${ex - h * Math.sin(g)},${ey + h * Math.cos(g)} ${ex + h * Math.sin(g)},${ey - h * Math.cos(g)}" style="fill:${it.col}"/>`; }
+              return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${it.col};stroke-width:${it.w || 2};stroke-linecap:round${it.dash ? ';stroke-dasharray:' + it.dash : ''}"/>` + head;
+            }
+            const [x, y] = pr(it.p);
+            if (it.sun) return `<circle cx="${x}" cy="${y}" r="10" style="fill:${SUN};stroke:var(--warm);stroke-width:2"/>`;
+            if (it.dot) return `<circle cx="${x}" cy="${y}" r="4" style="fill:${it.col}"/>`;
+            return `<text x="${x + (it.dx || 0)}" y="${y + (it.dy || 0)}" text-anchor="${it.an || 'middle'}" style="fill:${it.col};font-size:14px;${it.it ? 'font-style:italic' : ''};pointer-events:none">${it.t}</text>`;
+          }).join('');
+        };
+        svg.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = 'grabbing'; });
+        svg.addEventListener('pointermove', e => {
+          if (!drag) return;
+          az -= (e.clientX - drag[0]) * 0.01; el = Math.max(-5 * D2R, Math.min(80 * D2R, el + (e.clientY - drag[1]) * 0.01));
+          drag = [e.clientX, e.clientY]; draw();
+        });
+        const end = () => { drag = null; svg.style.cursor = 'grab'; };
+        svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+        draw();
+        return div;
       };
-      const ground = { poly: true, pts: [[-0.4, -0.6, 0], [2.4, -0.6, 0], [2.4, 3.6, 0], [-0.4, 3.6, 0]] };
-      const MUT = 'var(--muted)', INK = 'var(--ink)', ACC = 'var(--accent)', WARM = 'var(--warm)';
-      const left = panel([ground,
-        { line: true, pts: [[0, -0.5, -0.5], [0, 2.2, 2.2]], col: MUT, w: 1.6, dash: '6 5' },
-        { line: true, pts: [[1, 1.9, 1.9], [1, 0, 0]], col: WARM, w: 2 },
-        { arrow: true, pts: [[0, 0, 0], [1, 0, 0]], col: ACC, w: 3 },
-        { arrow: true, pts: [[0, 0, 0], [1, 1, 1]], col: INK, w: 2.6 },
-        { sun: true, p: [1, 2.15, 2.15] },
-        { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: 12, dy: 4, an: 'start' }, { t: 'Pv', p: [1, 0, 0], col: ACC, it: true, dy: 20 },
-        { t: 'N(P)', p: [0, 2.2, 2.2], col: MUT, an: 'end', dx: -8 }, { t: 'R(P)', p: [2.4, 3.6, 0], col: MUT, an: 'end', dx: -6, dy: -8 }],
-        'P projecteert v op de grond R(P), evenwijdig met N(P), zoals een zon die een schaduw werpt', [0.7, 0.6]);
-      const right = panel([ground,
-        { line: true, pts: [[0, -0.5, -0.5], [0, 3.6, 3.6]], col: ACC, w: 2 },
-        { line: true, pts: [[1, 2, 3], [0, 3, 3]], col: WARM, w: 2, dash: '5 4' },
-        { arrow: true, pts: [[0, 0, 0], [0, 3, 3]], col: ACC, w: 3 },
-        { arrow: true, pts: [[0, 0, 0], [1, 2, 3]], col: INK, w: 2.6 },
-        { t: 'w', p: [1, 2, 3], col: INK, it: true, dx: -12, dy: 2 }, { t: 'P̃w', p: [0, 3, 3], col: ACC, it: true, dx: 10, dy: -6, an: 'start' },
-        { t: 'N(P)', p: [0, 3.6, 3.6], col: ACC, an: 'end', dx: -8 }, { t: 'R(P)', p: [2.4, 3.6, 0], col: MUT, an: 'end', dx: -6, dy: -8 }],
-        'de complementaire projector schuift w evenwijdig met R(P) tot op de rechte N(P)', [-0.62, 0.42]);
-      box.innerHTML = left + right;
+      const plane = (x1, x2, h, fill) => ({ poly: true, fill, pts: [[x1[0], x2[0], h], [x1[1], x2[0], h], [x1[1], x2[1], h], [x1[0], x2[1], h]] });
+      const grid = (x1, x2) => { const g = []; for (let a = Math.ceil(x1[0]); a <= x1[1]; a++) g.push({ seg: true, pts: [[a, x2[0], 0], [a, x2[1], 0]], col: 'var(--line)', w: 1 }); for (let b = Math.ceil(x2[0]); b <= x2[1]; b++) g.push({ seg: true, pts: [[x1[0], b, 0], [x1[1], b, 0]], col: 'var(--line)', w: 1 }); return g; };
+      const axes = (L, H) => [{ seg: true, pts: [[0, 0, 0], [L, 0, 0]], col: MUT, w: 1.2 }, { seg: true, pts: [[0, 0, 0], [0, L, 0]], col: MUT, w: 1.2 }, { seg: true, pts: [[0, 0, 0], [0, 0, H]], col: MUT, w: 1.2 },
+        { t: 'x₁', p: [L + 0.25, 0, 0], col: MUT, it: true }, { t: 'x₂', p: [0, L + 0.25, 0], col: MUT, it: true }, { t: 'x₃', p: [0, 0, H + 0.25], col: MUT, it: true }];
+      const G = 'color-mix(in srgb, var(--ink) 9%, var(--surface))';
+      const left = scene([plane([-1.5, 2.5], [-1.5, 2.5], 0, G), ...grid([-1.5, 2.5], [-1.5, 2.5]), ...axes(2.3, 1.8),
+        { seg: true, pts: [[0, -1.6, -1.6], [0, 2.3, 2.3]], col: RED, w: 2.4 }, { t: 'N(P)', p: [0, 2.3, 2.3], col: RED, dx: 6, dy: -6, an: 'start' },
+        { seg: true, pts: [[1, 1.9, 1.9], [1, 0, 0]], col: WARM, w: 2, dash: '5 4' },
+        { seg: true, arrow: true, pts: [[0, 0, 0], [1, 0, 0]], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], [1, 1, 1]], col: INK, w: 2.4 },
+        { sun: true, p: [1, 2.05, 2.05] },
+        { t: 'v', p: [1, 1, 1], col: INK, it: true, dx: -10, dy: -6 }, { t: 'Pv', p: [1, 0, 0], col: ACC, it: true, dy: 18 }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
+        [0.5, 0.4, 0.5], 2.3, 'P projecteert v op het grondvlak R(P), evenwijdig met de rode rechte N(P). Sleep om te draaien.', 60);
+      const right = scene([plane([-1.5, 2.5], [-1.5, 3.8], 0, G), ...grid([-1.5, 2.5], [-1.5, 3.8]), plane([-1, 2.2], [-0.5, 3.8], 3, 'color-mix(in srgb, var(--surface) 70%, transparent)'), ...axes(2.3, 3.4),
+        { seg: true, pts: [[0, -1.5, -1.5], [0, 4.1, 4.1]], col: RED, w: 2.4 }, { t: 'N(P)', p: [0, 4.1, 4.1], col: RED, dx: 6, dy: -6, an: 'start' },
+        { seg: true, pts: [[1, 2, 3], [0, 3, 3]], col: WARM, w: 2, dash: '5 4' },
+        { seg: true, arrow: true, pts: [[0, 0, 0], [0, 3, 3]], col: ACC, w: 3 }, { seg: true, arrow: true, pts: [[0, 0, 0], [1, 2, 3]], col: INK, w: 2.4 },
+        { t: 'w', p: [1, 2, 3], col: INK, it: true, dx: -10, dy: -6 }, { t: 'P̃w', p: [0, 3, 3], col: ACC, it: true, dx: -10, dy: 4, an: 'end' }, { t: 'R(P)', p: [2.3, -1.3, 0], col: MUT, dy: 16 }],
+        [0.5, 1.2, 1.5], 3.1, 'De complementaire projector schuift w evenwijdig met het grondvlak R(P) tot op de rode rechte N(P). Sleep om te draaien.', -60);
+      box.append(left, right);
     }
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
 <p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`, 'Bewijs dat \\(B^*A\\) inverteerbaar is'));
@@ -142,7 +154,7 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 
     // ---- demo: paal, zon en schaduw (scheve vs orthogonale projectie) ----
     add(root, tex`<div class="prose"><h2>Demo, welke projectie ligt het dichtst bij \(v\)?</h2>
-<p>Zie \(v\) als de top van een paal. De zonnestralen geven de richting van \(N(P)\), en de schaduw van de top op de grond is \(Pv\). Sleep de zon en de top van de paal. Waar moet de zon staan zodat \(Pv\) het dichtst bij \(v\) ligt?</p></div>`);
+<p>Zie \(v\) als de top van een paal en \(Pv\) als de schaduw van die top op de grond. De zonnestralen lopen evenwijdig met \(N(P)\). Sleep de zon. Waar moet ze staan zodat de schaduw zo dicht mogelijk bij de top van de paal ligt? De lijn van \(v\) naar \(Pv\) wordt groen zodra ze het kortst is.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let W = 320; const H = 320, S = 55, GY = 265, X = x => W / 2 + x * S, Y = y => GY - y * S, RS = 1.9;
@@ -151,34 +163,29 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
       let P = JSON.parse(JSON.stringify(START)), drag = null;
       const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
       const txt = (x, y, t, col, anchor, it) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${col};font-size:15px;${it ? 'font-style:italic;' : ''}pointer-events:none">${t}</text>`;
-      const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
       c.insertAdjacentHTML('beforeend', `<button type="button" class="p-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
-      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="een paal met top v, een sleepbare zon en de schaduw Pv op de grond"></svg>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">${stat('hoogte van de zon', 'p-th')}${stat('afstand van v tot Pv', 'p-d')}${stat('kortste afstand', 'p-o')}</div>`;
-      const svg = out.querySelector('.p-svg'), q = k => out.querySelector('.' + k);
-      const nl2 = x => x.toFixed(2).replace('.', ',');
+      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="een paal met top v, een sleepbare zon en de schaduw Pv op de grond"></svg>`;
+      const svg = out.querySelector('.p-svg');
       const SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
       const draw = () => {
         const v = P.v, a = P.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
         // stralen komen uit de richting (ca, sa) en lopen naar beneden: Pv = v - (v_y / sa) (ca, sa)
-        const Pv = [v[0] - v[1] * ca / sa, 0], dist = v[1] / sa, sun = [v[0] + RS * ca, v[1] + RS * sa];
+        const Pv = [v[0] - v[1] * ca / sa, 0], sun = [v[0] + RS * ca, v[1] + RS * sa];
         const far = 20;
         let s = `<rect x="0" y="${Y(0)}" width="${W}" height="${H - Y(0)}" style="fill:var(--surface-2)"/>`;
         for (let k = -6; k <= 6; k++) { const o = [v[0] + k * 0.9 / sa, v[1]]; s += line([o[0] + far * ca, o[1] + far * sa], [o[0] - (o[1] / sa) * ca, 0], 'color-mix(in srgb, var(--warm) 30%, transparent)', 1.2, '3 6'); }
         s += line([-XM() - 2, 0], [XM() + 2, 0], 'var(--muted)', 2.4) + txt(W - 8, Y(0) + 20, 'grond R(P)', 'var(--muted)', 'end');
         s += line([v[0], 0], Pv, 'var(--ink)', 7) ;
-        s += line(sun, Pv, 'var(--warm)', 2.2);
+        const ok = Math.abs(P.a - 90) < 0.5;
+        s += line(sun, v, 'var(--warm)', 2);
         s += line([v[0], 0], v, 'color-mix(in srgb, var(--ink) 75%, var(--surface))', 6);
+        s += line(v, Pv, ok ? 'var(--ok)' : 'var(--warm)', ok ? 6 : 3.2);
         s += `<circle cx="${X(Pv[0])}" cy="${Y(0)}" r="5" style="fill:var(--accent)"/>` + txt(X(Pv[0]), Y(0) + 22, 'Pv', 'var(--accent)', 'middle', true);
         s += `<circle data-k="sun" cx="${X(sun[0])}" cy="${Y(sun[1])}" r="15" style="fill:${SUN};stroke:var(--warm);stroke-width:2;cursor:grab"/><circle data-k="sun" cx="${X(sun[0])}" cy="${Y(sun[1])}" r="26" style="fill:transparent;cursor:grab"/>`;
         s += txt(X(sun[0]), Y(sun[1]) - 22, 'zon', 'var(--warm)');
         s += `<circle data-k="v" cx="${X(v[0])}" cy="${Y(v[1])}" r="8" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5;cursor:grab"/><circle data-k="v" cx="${X(v[0])}" cy="${Y(v[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
         s += txt(X(v[0]) - 16, Y(v[1]) + 5, 'v', 'var(--ink)', 'end', true);
         svg.innerHTML = s;
-        const ok = Math.abs(P.a - 90) < 0.5;
-        q('p-th').textContent = Math.round(P.a <= 90 ? P.a : 180 - P.a) + '°' + (ok ? ' (recht boven)' : '');
-        q('p-d').textContent = nl2(dist); q('p-d').style.color = ok ? 'var(--ok)' : 'var(--ink)';
-        q('p-o').textContent = nl2(v[1]);
       };
       const fit = () => { const cw = out.clientWidth || 320, nw = Math.max(320, Math.round(cw * H / Math.min(360, cw * H / 320))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); const u = svg.closest('.demo-body, figure'); if (u) u.style.minHeight = ''; } };
       if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(out);
