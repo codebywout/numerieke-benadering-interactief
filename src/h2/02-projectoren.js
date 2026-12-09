@@ -80,69 +80,61 @@ $$P_{\mathcal D}=A(A^*A)^{-1}A^*. \tag{2.13}$$
 $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 <p>Waarom is de orthogonale projectie zo belangrijk? Van alle projecties op \(\mathcal D\) geeft ze het punt dat het dichtst bij \(v\) ligt. Vergelijk in het vorige voorbeeld de scheve projector (2.9) met de orthogonale projector \(\operatorname{diag}(1,1,0)\) op hetzelfde vlak. Voor \(v=[1\ 1\ 1]^T\) geeft de scheve projector \([1\ 0\ 0]^T\), op afstand \(\sqrt2\). De orthogonale projector geeft \([1\ 1\ 0]^T\), op afstand \(1\). De laatste les van dit hoofdstuk bewijst dat dit altijd zo is.</p></div>`);
 
-    // ---- demo: scheve vs orthogonale projectie in R^2 (sleepbaar) ----
+    // ---- demo: paal, zon en schaduw (scheve vs orthogonale projectie) ----
     add(root, tex`<div class="prose"><h2>Demo, welke projectie ligt het dichtst bij \(v\)?</h2>
-<p>De projector \(P\) projecteert op de horizontale as \(R(P)\), evenwijdig met de rechte \(N(P)\). Sleep \(v\) en het punt op \(N(P)\). Bij welke richting van \(N(P)\) ligt \(Pv\) het dichtst bij \(v\)?</p></div>`);
+<p>Zie \(v\) als de top van een paal. De zonnestralen geven de richting van \(N(P)\), en de schaduw van de top op de grond is \(Pv\). Sleep de zon en de top van de paal. Waar moet de zon staan zodat \(Pv\) het dichtst bij \(v\) ligt?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      let W = 320; const H = 280, S = 55, X = x => W / 2 + x * S, Y = y => H / 2 - y * S;
-      const XM = () => W / 2 / S - 0.2, YM = () => H / 2 / S - 0.2;
-      const START = { v: [1.1, 1.9], n: [-1.6, 1.6] };
+      let W = 320; const H = 320, S = 55, GY = 265, X = x => W / 2 + x * S, Y = y => GY - y * S, RS = 1.9;
+      const XM = () => W / 2 / S - 0.3;
+      const START = { v: [-0.6, 2], a: 50 };
       let P = JSON.parse(JSON.stringify(START)), drag = null;
-      const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
-      const arrow = (p, q, col, w) => {
-        const ang = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0])), L = 11, h = 5, px = X(q[0]), py = Y(q[1]), len = Math.hypot(px - X(p[0]), py - Y(p[1]));
-        if (len < L + 2) return '';
-        const bx = px - L * Math.cos(ang), by = py - L * Math.sin(ang);
-        return `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w}"/><polygon points="${px},${py} ${bx - h * Math.sin(ang)},${by + h * Math.cos(ang)} ${bx + h * Math.sin(ang)},${by - h * Math.cos(ang)}" style="fill:${col}"/>`;
-      };
+      const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
       const txt = (x, y, t, col, anchor, it) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${col};font-size:15px;${it ? 'font-style:italic;' : ''}pointer-events:none">${t}</text>`;
       const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
       c.insertAdjacentHTML('beforeend', `<button type="button" class="p-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
-      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare v en richting van N(P), met de projectie Pv op de horizontale as"></svg>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen R(P) en N(P)', 'p-th')}${stat('‖v − Pv‖₂', 'p-d')}${stat('loodrechte afstand', 'p-o')}${stat('‖P‖₂', 'p-n')}</div>`;
+      out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="een paal met top v, een sleepbare zon en de schaduw Pv op de grond"></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">${stat('hoogte van de zon', 'p-th')}${stat('afstand van v tot Pv', 'p-d')}${stat('kortste afstand', 'p-o')}</div>`;
       const svg = out.querySelector('.p-svg'), q = k => out.querySelector('.' + k);
       const nl2 = x => x.toFixed(2).replace('.', ',');
+      const SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
       const draw = () => {
-        const { v, n } = P, b = Math.atan2(n[1], n[0]), sb = Math.sin(b), cb = Math.cos(b);
-        const t = v[0] - v[1] * cb / sb, Pv = [t, 0], dist = Math.abs(v[1] / sb), orth = Math.abs(v[1]);
-        let deg = (b * 180 / Math.PI) % 180; if (deg < 0) deg += 180;
-        const R = Math.hypot(XM(), YM()) + 1;
-        let s = '';
-        for (let gx = -Math.floor(XM()); gx <= Math.floor(XM()); gx++) if (gx) s += line([gx, -YM() - 1], [gx, YM() + 1], 'var(--line)', 1);
-        for (let gy = -Math.floor(YM()); gy <= Math.floor(YM()); gy++) if (gy) s += line([-XM() - 1, gy], [XM() + 1, gy], 'var(--line)', 1);
-        s += line([0, -YM() - 1], [0, YM() + 1], 'var(--line)', 1.4);
-        s += line([-XM() - 1, 0], [XM() + 1, 0], 'var(--muted)', 2.4) + txt(W - 8, Y(0) - 8, 'R(P)', 'var(--muted)', 'end');
-        s += line([-R * cb, -R * sb], [R * cb, R * sb], 'var(--muted)', 1.4, '6 5');
-        s += line(v, [v[0], 0], 'var(--ok)', 1.6, '2 4');
-        s += arrow([0, 0], Pv, 'var(--accent)', 3) + arrow(Pv, v, 'var(--warm)', 2.6) + arrow([0, 0], v, 'var(--ink)', 2.6);
-        const lab = (p, t, col, dy) => txt(X(p[0]), Y(p[1]) + dy, t, col, 'middle', true);
-        s += lab(Pv, 'Pv', 'var(--accent)', v[1] >= 0 ? 20 : -10);
-        [['v', 'var(--ink)'], ['n', 'var(--muted)']].forEach(([k, col]) => {
-          const p = P[k], nn = Math.hypot(...p) || 1;
-          s += `<circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="9" style="fill:var(--surface);stroke:${col};stroke-width:2.5;cursor:grab"/><circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
-          s += k === 'v' ? txt(X(p[0]) + 22 * p[0] / nn, Y(p[1]) - 22 * p[1] / nn + 5, 'v', col, 'middle', true) : txt(X(p[0]) + 16, Y(p[1]) + 5, 'N(P)', col, 'start');
-        });
+        const v = P.v, a = P.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+        // stralen komen uit de richting (ca, sa) en lopen naar beneden: Pv = v - (v_y / sa) (ca, sa)
+        const Pv = [v[0] - v[1] * ca / sa, 0], dist = v[1] / sa, sun = [v[0] + RS * ca, v[1] + RS * sa];
+        const far = 20;
+        let s = `<rect x="0" y="${Y(0)}" width="${W}" height="${H - Y(0)}" style="fill:var(--surface-2)"/>`;
+        for (let k = -6; k <= 6; k++) { const o = [v[0] + k * 0.9 / sa, v[1]]; s += line([o[0] + far * ca, o[1] + far * sa], [o[0] - (o[1] / sa) * ca, 0], 'color-mix(in srgb, var(--warm) 30%, transparent)', 1.2, '3 6'); }
+        s += line([-XM() - 2, 0], [XM() + 2, 0], 'var(--muted)', 2.4) + txt(W - 8, Y(0) + 20, 'grond R(P)', 'var(--muted)', 'end');
+        s += line([v[0], 0], Pv, 'var(--ink)', 7) ;
+        s += line(sun, Pv, 'var(--warm)', 2.2);
+        s += line([v[0], 0], v, 'color-mix(in srgb, var(--ink) 75%, var(--surface))', 6);
+        s += `<circle cx="${X(Pv[0])}" cy="${Y(0)}" r="5" style="fill:var(--accent)"/>` + txt(X(Pv[0]), Y(0) + 22, 'Pv', 'var(--accent)', 'middle', true);
+        s += `<circle data-k="sun" cx="${X(sun[0])}" cy="${Y(sun[1])}" r="15" style="fill:${SUN};stroke:var(--warm);stroke-width:2;cursor:grab"/><circle data-k="sun" cx="${X(sun[0])}" cy="${Y(sun[1])}" r="26" style="fill:transparent;cursor:grab"/>`;
+        s += txt(X(sun[0]), Y(sun[1]) - 22, 'zon', 'var(--warm)');
+        s += `<circle data-k="v" cx="${X(v[0])}" cy="${Y(v[1])}" r="8" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5;cursor:grab"/><circle data-k="v" cx="${X(v[0])}" cy="${Y(v[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
+        s += txt(X(v[0]) - 16, Y(v[1]) + 5, 'v', 'var(--ink)', 'end', true);
         svg.innerHTML = s;
-        const ok = Math.abs(deg - 90) < 0.5;
-        q('p-th').textContent = deg.toFixed(0) + '°';
+        const ok = Math.abs(P.a - 90) < 0.5;
+        q('p-th').textContent = Math.round(P.a <= 90 ? P.a : 180 - P.a) + '°' + (ok ? ' (recht boven)' : '');
         q('p-d').textContent = nl2(dist); q('p-d').style.color = ok ? 'var(--ok)' : 'var(--ink)';
-        q('p-o').textContent = nl2(orth); q('p-n').textContent = nl2(1 / Math.abs(sb));
+        q('p-o').textContent = nl2(v[1]);
       };
       const fit = () => { const cw = out.clientWidth || 320, nw = Math.max(320, Math.round(cw * H / Math.min(360, cw * H / 320))); if (nw !== W) { W = nw; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); draw(); const u = svg.closest('.demo-body, figure'); if (u) u.style.minHeight = ''; } };
       if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(out);
-      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-XM(), Math.min(XM(), (r.x - W / 2) / S)), Math.max(-YM(), Math.min(YM(), (H / 2 - r.y) / S))]; };
+      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [(r.x - W / 2) / S, (GY - r.y) / S]; };
       svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
       svg.addEventListener('pointermove', e => {
-        if (!drag) return; let p = toWorld(e);
-        if (drag === 'n') {
-          // richting van N(P): niet evenwijdig met R(P) (minstens 8°), en vast op 90° binnen 2°
-          let a = Math.atan2(p[1], p[0]), r = Math.max(0.8, Math.min(2.4, Math.hypot(...p)));
-          let d = ((a * 180 / Math.PI) % 180 + 180) % 180, up = Math.sin(a) >= 0 ? 1 : -1;
-          d = Math.max(8, Math.min(172, d)); if (Math.abs(d - 90) < 2) d = 90;
-          a = d * Math.PI / 180; p = [up * r * Math.cos(a), up * r * Math.sin(a)];
-        } else if (Math.abs(p[1]) < 0.15) p = [p[0], p[1] < 0 ? -0.15 : 0.15];
-        P[drag] = p; draw();
+        if (!drag) return; const p = toWorld(e);
+        if (drag === 'v') P.v = [Math.max(-XM(), Math.min(XM(), p[0])), Math.max(0.6, Math.min(2.3, p[1]))];
+        else {
+          // de zon draait rond de top van de paal, tussen 20° en 160° boven de grond; vast op 90° binnen 3°
+          let d = Math.atan2(p[1] - P.v[1], p[0] - P.v[0]) * 180 / Math.PI;
+          if (d < 0) d = d < -90 ? 160 : 20;
+          d = Math.max(20, Math.min(160, d)); if (Math.abs(d - 90) < 3) d = 90;
+          P.a = d;
+        }
+        draw();
       });
       const end = () => { drag = null; };
       svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
