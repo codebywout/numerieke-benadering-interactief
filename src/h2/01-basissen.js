@@ -120,40 +120,65 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
 </svg>`;
     }
 
-    // ---- demo: eta ----
+    // ---- demo: sleep de basis ----
     add(root, tex`<div class="prose"><h2>Demo, hoe scheef mag een basis zijn?</h2>
-<p>Schrijf \(v=(1,1,1)\) in de basis (2.6) en in de orthonormale basis \(q_1,q_2\). Geef elke coëfficiënt een fout van hoogstens 1%. Waar kan \(v\) dan terechtkomen? Kies \(\eta\).</p></div>`);
+<p>Sleep de punten van \(a_1\), \(a_2\) en \(v\). Elke coëfficiënt krijgt een fout van hoogstens 1%. De rode vlek toont waar \(v\) dan kan belanden. Wat gebeurt er als \(a_1\) en \(a_2\) bijna evenwijdig worden?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      // coördinaten in het vlak D: e1 en (0,1,1)/√2, dus a1=(1,0), a2=(1,√2η), q1=(1,0), q2=(0,1), v=(1,√2)
-      const R2 = Math.SQRT2, V = [1, R2], NV = Math.sqrt(3), ETAS = [[1, '1'], [0.5, '0.5'], [0.2, '0.2'], [0.1, '0.1'], [0.05, '0.05'], [0.02, '0.02'], [0.01, '0.01']];
-      const CORN = [[0.01, 0.01], [0.01, -0.01], [-0.01, 0.01], [-0.01, -0.01]];
-      const recon = (b1, b2, c1, c2, e) => [V[0] + e[0] * c1 * b1[0] + e[1] * c2 * b2[0], V[1] + e[0] * c1 * b1[1] + e[1] * c2 * b2[1]];
-      const worst = (b1, b2, c1, c2) => Math.max(...CORN.map(e => Math.hypot(e[0] * c1 * b1[0] + e[1] * c2 * b2[0], e[0] * c1 * b1[1] + e[1] * c2 * b2[1]))) / NV;
-      const pct = x => (100 * x >= 10 ? (100 * x).toFixed(0) : (100 * x).toFixed(1)).replace('.', ',') + '%';
-      const cf = x => (Math.abs(x) >= 10 ? x.toFixed(0) : x.toFixed(2)).replace('-', '−').replace('.', ',');
-      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">η</span><div role="group" aria-label="parameter eta" style="display:flex;gap:3px;flex-wrap:wrap">${ETAS.map(([v, t]) => `<button type="button" data-e="${v}" style="min-width:34px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;font-variant-numeric:tabular-nums">${t.replace('.', ',')}</button>`).join('')}</div></div>`);
-      const dot = col => `<svg width="12" height="12" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><circle cx="6" cy="6" r="5" style="fill:${col}"/></svg>`;
-      const rowH = (l, cls) => `<div style="display:flex;justify-content:space-between;font-size:13px;padding-top:4px"><span style="color:var(--muted)">${l}</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div>`;
-      const card = (col, t, k) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px"><div style="font-size:13px;color:var(--muted);margin-bottom:4px">${dot(col)}${t}</div>${rowH('coëfficiënten', k + '-c')}<div style="border-top:1px solid var(--line);margin-top:6px">${rowH('grootste fout op v', k + '-e')}</div></div>`;
-      out.innerHTML = `<div class="s-plot"></div><div class="split" style="margin-top:10px">${card('var(--warm)', 'scheve basis a₁, a₂', 's')}${card('var(--accent)', 'orthonormale basis q₁, q₂', 'o')}</div>`;
-      const plot = out.querySelector('.s-plot'), q = k => out.querySelector('.' + k), bs = [...c.querySelectorAll('[data-e]')];
-      const draw = eta => {
-        const a2 = [1, R2 * eta], c1 = 1 - 1 / eta, c2 = 1 / eta, q1 = [1, 0], q2 = [0, 1];
-        
-        // uiterste uitkomsten: de twee verste hoekpunten van het foutgebied (een smal parallellogram)
-        const seg = (b1, b2, c1, c2) => { const P = CORN.map(e => recon(b1, b2, c1, c2, e)); let best = [P[0], P[1]], d = -1; P.forEach(p => P.forEach(q => { const h = Math.hypot(p[0] - q[0], p[1] - q[1]); if (h > d) { d = h; best = [p, q]; } })); return best; };
-        plot.innerHTML = ui.plot({ x: [-1.5, 3.5], y: [0.9, 1.9], xticks: [-1, 0, 1, 2, 3], yticks: [], xlabel: '', ylabel: '', height: 170, aria: 'v en de plaatsen waar v kan terechtkomen bij 1% fout op de coëfficiënten', series: [
-          { pts: seg([1, 0], a2, c1, c2), color: 'color-mix(in srgb, var(--warm) 45%, transparent)', width: 14 },
-          { pts: seg(q1, q2, 1, R2), color: 'color-mix(in srgb, var(--accent) 55%, transparent)', width: 14 },
-          { pts: [V], noLine: true, marker: true, r: 4, color: 'var(--ink)' }] });
-        q('s-c').textContent = `c₁ = ${cf(c1)}, c₂ = ${cf(c2)}`; q('o-c').textContent = `d₁ = 1, d₂ = 1,41`;
-        const es = worst([1, 0], a2, c1, c2), eo = worst(q1, q2, 1, R2);
-        q('s-e').textContent = pct(es); q('o-e').textContent = pct(eo);
-        bs.forEach(b => { const on = +b.dataset.e === eta; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+      const W = 310, H = 260, S = 60, OX = 95, OY = 200, X = x => OX + x * S, Y = y => OY - y * S;
+      const START = { a1: [1, 0], a2: [0.6, 1], v: [2, 1.5] };
+      let P = JSON.parse(JSON.stringify(START)), drag = null;
+      const COL = { a1: 'var(--accent)', a2: 'var(--accent)', v: 'var(--warm)' }, NAME = { a1: 'a₁', a2: 'a₂', v: 'v' };
+      const MUT = 'var(--muted)';
+      const line = (p, q, col, w, dash) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="stroke:${col};stroke-width:${w}${dash ? ';stroke-dasharray:5 4' : ''}"/>`;
+      const arrow = (q, col) => {
+        const ang = Math.atan2(Y(q[1]) - Y(0), X(q[0]) - X(0)), L = 12, h = 5.5, px = X(q[0]), py = Y(q[1]), len = Math.hypot(px - X(0), py - Y(0));
+        if (len < L + 2) return '';
+        const bx = px - L * Math.cos(ang), by = py - L * Math.sin(ang);
+        return `<line x1="${X(0)}" y1="${Y(0)}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:3"/><polygon points="${px},${py} ${bx - h * Math.sin(ang)},${by + h * Math.cos(ang)} ${bx + h * Math.sin(ang)},${by - h * Math.cos(ang)}" style="fill:${col}"/>`;
       };
-      c.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) draw(+b.dataset.e); });
-      draw(0.5);
+      const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
+      c.insertAdjacentHTML('beforeend', `<button type="button" class="d-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`);
+      out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:440px;display:block;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij 1% fout op de coëfficiënten"></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen a₁ en a₂', 'd-th')}${stat('c₁', 'd-c1')}${stat('c₂', 'd-c2')}${stat('grootste fout op v', 'd-e')}</div>`;
+      const svg = out.querySelector('.d-svg'), q = k => out.querySelector('.' + k);
+      const num = x => !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(Math.abs(x) >= 10 ? 1 : 2)).replace('-', '−').replace('.', ',');
+      const draw = () => {
+        const { a1, a2, v } = P, det = a1[0] * a2[1] - a1[1] * a2[0];
+        const ok = Math.abs(det) > 1e-6, c1 = ok ? (v[0] * a2[1] - v[1] * a2[0]) / det : NaN, c2 = ok ? (a1[0] * v[1] - a1[1] * v[0]) / det : NaN;
+        const n1 = Math.hypot(...a1), n2 = Math.hypot(...a2), th = Math.acos(Math.max(-1, Math.min(1, (a1[0] * a2[0] + a1[1] * a2[1]) / (n1 * n2)))) * 180 / Math.PI;
+        let s = '', top = '';
+        for (let gx = -1; gx <= 3; gx++) s += line([gx, -1.2], [gx, 3.4], 'var(--line)', 1);
+        for (let gy = -0.5; gy <= 3; gy += 0.5) if (Number.isInteger(gy)) s += line([-1.7, gy], [3.6, gy], 'var(--line)', 1);
+        if (ok) {
+          const u1 = [c1 * a1[0], c1 * a1[1]], corner = (s1, s2) => [v[0] + 0.01 * (s1 * u1[0] + s2 * c2 * a2[0]), v[1] + 0.01 * (s1 * u1[1] + s2 * c2 * a2[1])];
+          const poly = [corner(1, 1), corner(1, -1), corner(-1, -1), corner(-1, 1)];
+          s += line([0, 0], u1, MUT, 1.6, true) + line(u1, v, MUT, 1.6, true);
+          top = `<polygon points="${poly.map(p => `${X(p[0])},${Y(p[1])}`).join(' ')}" style="fill:color-mix(in srgb, var(--hot) 35%, transparent);stroke:var(--hot);stroke-width:3;stroke-linejoin:round;pointer-events:none"/>`;
+        }
+        ['v', 'a1', 'a2'].forEach(k => { s += arrow(P[k], COL[k]); });
+        ['v', 'a1', 'a2'].forEach(k => {
+          const p = P[k];
+          s += `<circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="9" style="fill:var(--surface);stroke:${COL[k]};stroke-width:2.5;cursor:grab"/><circle data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
+          const nn = Math.hypot(...p) || 1, lx = X(p[0]) + 22 * p[0] / nn, ly = Y(p[1]) - 22 * p[1] / nn + 5;
+          s += `<text x="${lx}" y="${ly}" text-anchor="middle" style="fill:${COL[k]};font-size:16px;font-style:italic;pointer-events:none">${NAME[k]}</text>`;
+        });
+        svg.innerHTML = s + top;
+        const worst = ok ? Math.max(...[[1, 1], [1, -1]].map(([s1, s2]) => Math.hypot(s1 * c1 * a1[0] + s2 * c2 * a2[0], s1 * c1 * a1[1] + s2 * c2 * a2[1]))) * 0.01 / Math.hypot(...v) : NaN;
+        q('d-th').textContent = th.toFixed(0) + '°'; q('d-c1').textContent = num(c1); q('d-c2').textContent = num(c2);
+        q('d-e').textContent = isFinite(worst) ? (100 * worst >= 10 ? (100 * worst).toFixed(0) : (100 * worst).toFixed(1)).replace('.', ',') + '%' : '—';
+      };
+      const toWorld = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(-1.35, Math.min(3.3, (r.x - OX) / S)), Math.max(-0.85, Math.min(2.95, (OY - r.y) / S))]; };
+      svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+      svg.addEventListener('pointermove', e => {
+        if (!drag) return; let p = toWorld(e);
+        if (drag !== 'v' && Math.hypot(...p) < 0.3) { const n = Math.hypot(...p) || 1; p = [0.3 * p[0] / n, 0.3 * p[1] / n]; }
+        P[drag] = p; draw();
+      });
+      const end = () => { drag = null; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      c.querySelector('.d-reset').addEventListener('click', () => { P = JSON.parse(JSON.stringify(START)); draw(); });
+      draw();
     }
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.2, de Krylovbasis</h2>
