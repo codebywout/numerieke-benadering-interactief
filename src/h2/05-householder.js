@@ -20,6 +20,15 @@ $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
 $$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
 <p>De <b>reflector</b> of spiegeling \(R_{\langle v\rangle^\perp}\) ten opzichte van dat complement, in de richting van \(v\), beeldt \(x\) af op \(x+2(P_{\langle v\rangle^\perp}x-x)\). Je gaat van \(x\) naar het vlak, en dan nog eens even ver verder. Dus</p>
 $$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
+<figure style="max-width:380px;margin:8px 0"><svg viewBox="0 0 360 245" width="100%" role="img" aria-label="Reflectie over het vlak loodrecht op v: x en zijn spiegelbeeld liggen even ver aan weerszijden van hun projectie">
+<polygon points="38,176 214,176 322,114 146,114" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5"/>
+<line x1="72" y1="70" x2="72" y2="210" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5"/>
+<line x1="72" y1="70" x2="72" y2="160" style="stroke:var(--accent);stroke-width:3"/>
+<line x1="72" y1="160" x2="72" y2="210" style="stroke:var(--warm);stroke-width:3"/>
+<circle cx="72" cy="70" r="5" style="fill:var(--ink)"/><circle cx="72" cy="160" r="5" style="fill:var(--accent)"/><circle cx="72" cy="210" r="5" style="fill:var(--warm)"/>
+<text x="86" y="67" style="fill:var(--ink);font-size:15px;font-style:italic">x</text><text x="86" y="156" style="fill:var(--accent);font-size:14px">P₍ᵥ⊥₎x</text><text x="86" y="215" style="fill:var(--warm);font-size:15px">R₍ᵥ⊥₎x</text>
+<text x="260" y="193" style="fill:var(--muted);font-size:14px">vlak ⟨v⟩⊥</text><text x="83" y="100" style="fill:var(--muted);font-size:13px">v</text>
+</svg></figure>
 <p>Figuur 2.3 van de cursus tekent dat. Je gaat gemakkelijk na dat \(R_{\langle v\rangle^\perp}\) unitair is. Ze is Hermitisch, want \((vv^*)^*=vv^*\). En haar kwadraat is</p>
 $$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I.$$
 <p>Twee keer spiegelen brengt je dus terug, en \(R^*R=R^2=I\).</p>
