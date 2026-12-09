@@ -29,16 +29,15 @@ $$v=\underbrace{(I-\widetilde P)v}_{\in R(P)}+\underbrace{\widetilde Pv}_{\in N(
 <p>De matrix \(\widetilde P\) projecteert op \(N(P)\), in de richting die \(R(P)\) bepaalt. Daarom heet ze de <b>complementaire projector</b> van \(P\).</p>
 
 <h2>Voorbeeld 2.3, een scheve projector</h2>
-<p>De matrix</p>
-$$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix} \tag{2.9}$$
-<p>is een projector, want \(P^2=P\). Reken het na. De eerste rij van \(P^2\) is \((1,0,0)\). De tweede rij is \((0,1,-1)\,P=(0,1,-1)\). De derde rij is nul. Het bereik en de nulruimte zijn</p>
+<p>Neem</p>
+$$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}. \tag{2.9}$$
+<p>Er geldt \(P^2=P\), dus \(P\) is een projector. Het bereik en de nulruimte zijn</p>
 $$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ x_3]^T\mid x_3=0\bigr\},\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
-<p>Dus \(P\) projecteert in \(\mathbb{R}^3\) op het horizontale vlak, in de richting van de vector \([0\ 1\ 1]^T\). Met \(v=[1\ 1\ 1]^T\) is \(Pv=[1\ 0\ 0]^T\). Merk op dat \(v-Pv=[0\ 1\ 1]^T\), precies de richting van projectie. Dat is het linkerluik van Figuur 2.2 van de cursus.</p>
-<p>De complementaire projector is</p>
-$$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}.$$
-<p>Met \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\in N(P)\). De richting van projectie is voor deze vector</p>
-$$w-\widetilde Pw=\begin{bmatrix}1\\-1\\0\end{bmatrix}\in R(P).$$
-<p>Dat is het rechterluik van Figuur 2.2 van de cursus.</p>
+<p>\(P\) projecteert dus op de grond \(x_3=0\), langs de richting \([0\ 1\ 1]^T\). Denk aan een zon die schuin onder 45° schijnt. Voor \(v=[1\ 1\ 1]^T\) is de schaduw \(Pv=[1\ 0\ 0]^T\). De figuur toont het zijaanzicht, \(x_1\) blijft gewoon \(1\).</p>
+<figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
+<p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
+$$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\), en \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in \(R(P)\). Dat zijn de twee luiken van Figuur 2.2 van de cursus.</p>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
 <p>In de praktijk is het omgekeerde probleem interessanter. Je krijgt twee deelruimten \(\mathcal S_1\) en \(\mathcal S_2\) met</p>
@@ -53,6 +52,21 @@ $$y=(B^*A)^{-1}B^*v,\qquad v_1=Ay=A(B^*A)^{-1}B^*v,$$
 <p>en dus</p>
 $$P_{\mathcal S_1,\mathcal S_2}=A(B^*A)^{-1}B^*. \tag{2.12}$$
 <p>Die matrix is inderdaad idempotent. Schrijf \(P^2=A(B^*A)^{-1}\,(B^*A)\,(B^*A)^{-1}B^*\). Het middelste product geeft \(I\), dus \(P^2=P\).</p></div>`);
+    {
+      const fig = root.querySelector('.h2-fig-vb23');
+      const S = 85, X = x => 60 + x * S, Y = y => 188 - y * S, SUN = 'color-mix(in srgb, var(--warm) 70%, #f5c400)';
+      const ln = (p, q, st) => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" style="${st};stroke-linecap:round"/>`;
+      const tx = (x, y, t, col, an, it) => `<text x="${X(x)}" y="${Y(y)}" text-anchor="${an || 'middle'}" style="fill:${col};font-size:15px;${it ? 'font-style:italic' : ''}">${t}</text>`;
+      fig.innerHTML = `<svg viewBox="0 0 300 232" width="100%" role="img" aria-label="zijaanzicht: paal met top v op hoogte 1 boven x2 = 1, zon onder 45 graden, schaduw Pv in de oorsprong">
+<rect x="0" y="${Y(0)}" width="300" height="${232 - Y(0)}" style="fill:var(--surface-2)"/>
+${ln([-0.6, 0], [2.8, 0], 'stroke:var(--muted);stroke-width:2.4')}${ln([0, -0.3], [0, 1.9], 'stroke:var(--line);stroke-width:1.4')}
+${ln([1.75, 1.75], [0, 0], 'stroke:var(--warm);stroke-width:2.2')}
+${ln([0, 0], [1, 0], 'stroke:var(--ink);stroke-width:7')}${ln([1, 0], [1, 1], 'stroke:color-mix(in srgb, var(--ink) 75%, var(--surface));stroke-width:6')}
+<circle cx="${X(1.85)}" cy="${Y(1.85)}" r="14" style="fill:${SUN};stroke:var(--warm);stroke-width:2"/>
+<circle cx="${X(1)}" cy="${Y(1)}" r="6" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5"/><circle cx="${X(0)}" cy="${Y(0)}" r="5" style="fill:var(--accent)"/>
+${tx(0.85, 1.05, 'v', 'var(--ink)', 'end', true)}${tx(0, -0.3, 'Pv', 'var(--accent)', 'middle', true)}${tx(2.75, -0.25, 'x₂', 'var(--muted)', 'end', true)}${tx(-0.1, 1.8, 'x₃', 'var(--muted)', 'end', true)}${tx(1.3, 0.62, '[0 1 1]ᵀ', 'var(--warm)', 'start')}
+</svg>`;
+    }
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
 <p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`, 'Bewijs dat \\(B^*A\\) inverteerbaar is'));
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.4, terug naar (2.9)</h2>
