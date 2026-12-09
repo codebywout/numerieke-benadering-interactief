@@ -27,22 +27,35 @@ $$\max_{i=1,\ldots,N}\bigl|f_i-(a_0+a_1x_i+a_2x_i^2+a_3x_i^3+a_4x_i^4)\bigr|$$
 <p>minimaal maakt. Ook dat is een minimalisatieprobleem.</p>
 
 <h2>Een klein rekenvoorbeeld</h2>
-<p>Neem de vijf punten \((0,\,1.1)\), \((1,\,1.9)\), \((2,\,3.2)\), \((3,\,4.0)\) en \((4,\,5.1)\). We zoeken de rechte \(y=a+bx\) die het best past, met alle gewichten \(w_i=1\). Afleiden van (1.17) naar \(a\) en naar \(b\) en gelijkstellen aan nul geeft het normaalstelsel uit hoofdstuk 2.</p>
-$$\begin{aligned}a\,n+b\textstyle\sum x_i&=\textstyle\sum f_i\\[2pt]a\textstyle\sum x_i+b\textstyle\sum x_i^2&=\textstyle\sum x_if_i\end{aligned}$$
-<p>Hier is \(n=5\). De sommen zijn</p>
-$$\begin{aligned}\textstyle\sum x_i&=10,&\textstyle\sum f_i&=15.3,\\\textstyle\sum x_i^2&=30,&\textstyle\sum x_if_i&=40.7.\end{aligned}$$
-<p>Het stelsel wordt dus</p>
+<p>Gegeven zijn vijf meetpunten. We zoeken de rechte \(y=a+bx\) die er het best bij past. Het best betekent hier dat de som van de kwadraten van de verticale afstanden zo klein mogelijk is. Dat is (1.17) met alle \(w_i=1\).</p>
+$$\min_{a,\,b}\;\sum_{i=1}^{5}\bigl(f_i-a-bx_i\bigr)^2$$
+<figure class="fig-plot h1-fig-rv" style="max-width:460px;margin-left:0"></figure>
+<p><b>Stap 1.</b> Zet de punten in een tabel. Reken per punt \(x_i^2\) en \(x_if_i\) uit en tel elke kolom op.</p>
+<div class="scroll-x"><table class="data" aria-label="sommen voor het normaalstelsel" style="margin:8px 0"><thead><tr><th scope="col">\(x_i\)</th><th scope="col">\(f_i\)</th><th scope="col">\(x_i^2\)</th><th scope="col">\(x_if_i\)</th></tr></thead><tbody>
+<tr><td>0</td><td>1.1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1.9</td><td>1</td><td>1.9</td></tr>
+<tr><td>2</td><td>3.2</td><td>4</td><td>6.4</td></tr>
+<tr><td>3</td><td>4.0</td><td>9</td><td>12.0</td></tr>
+<tr><td>4</td><td>5.1</td><td>16</td><td>20.4</td></tr>
+<tr style="font-weight:700;border-top:2px solid var(--line)"><td>10</td><td>15.3</td><td>30</td><td>40.7</td></tr>
+</tbody></table></div>
+<p><b>Stap 2.</b> Leid de som af naar \(a\) en naar \(b\) en stel beide afgeleiden gelijk aan nul. Dat geeft het normaalstelsel uit hoofdstuk 2.</p>
+$$\begin{aligned}n\,a+\bigl(\textstyle\sum x_i\bigr)\,b&=\textstyle\sum f_i\\[2pt]\bigl(\textstyle\sum x_i\bigr)\,a+\bigl(\textstyle\sum x_i^2\bigr)\,b&=\textstyle\sum x_if_i\end{aligned}$$
+<p>Vul \(n=5\) en de sommen uit de onderste rij van de tabel in.</p>
 $$\begin{aligned}5a+10b&=15.3\\10a+30b&=40.7\end{aligned}$$
-<p>Trek de eerste vergelijking twee keer af van de tweede. Dan blijft \(10b=10.1\) over, dus \(b=1.01\). Invullen in de eerste vergelijking geeft</p>
-$$a=\frac{15.3-10\cdot1.01}{5}=1.04.$$
-<p>De beste rechte is \(y=1.04+1.01x\). De tabel toont de residu's \(r_i=f_i-y(x_i)\).</p>
+<p><b>Stap 3.</b> Trek de eerste vergelijking twee keer af van de tweede. Dan valt \(a\) weg.</p>
+$$10b=10.1\quad\Longrightarrow\quad b=1.01$$
+<p>Vul \(b\) in de eerste vergelijking in.</p>
+$$5a=15.3-10.1=5.2\quad\Longrightarrow\quad a=1.04$$
+<p>De beste rechte is dus \(y=1.04+1.01x\). Dat is de rechte in de figuur. Ze loopt vlak langs alle punten.</p>
+<p><b>Stap 4.</b> Bereken de residu's \(r_i=f_i-y(x_i)\). Dat zijn de verticale afstanden van de punten tot de rechte.</p>
 <div class="scroll-x"><table class="data" aria-label="residu's van de beste rechte" style="margin:8px 0">
 <tr><th style="text-align:left;font-family:inherit;font-size:1em">\(x_i\)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
 <tr><th style="text-align:left;font-family:inherit;font-size:1em">\(f_i\)</th><td>1.1</td><td>1.9</td><td>3.2</td><td>4.0</td><td>5.1</td></tr>
 <tr><th style="text-align:left;font-family:inherit;font-size:1em">\(y(x_i)\)</th><td>1.04</td><td>2.05</td><td>3.06</td><td>4.07</td><td>5.08</td></tr>
 <tr><th style="text-align:left;font-family:inherit;font-size:1em">\(r_i\)</th><td>0.06</td><td>−0.15</td><td>0.14</td><td>−0.07</td><td>0.02</td></tr>
 </table></div>
-<p>De som van de residu's is nul. Dat geldt altijd bij een model met een constante term, want de eerste vergelijking zegt net \(\sum(f_i-a-bx_i)=0\). De rechte volgt de trend. De kleine schommelingen rond die trend laat ze liggen.</p>
+<p>De residu's zijn klein en wisselen van teken. Hun som is nul. Dat is geen toeval, want de eerste vergelijking van het stelsel zegt net \(\sum(f_i-a-bx_i)=0\).</p>
 <h2>De beste benadering als optimalisatieprobleem</h2>
 <p>De beste benadering vinden is dus een optimalisatieprobleem. Zoek binnen de verzameling mogelijke functies diegene die de norm van het verschil tussen de data en de benaderende functiewaarden minimaal maakt. Noteer de data als \((x_i,f_i)_{i=1}^{N}\) en de basis als \(\{\varphi_k(x)\}_{k=1}^{n}\). Dan zoek je de coëfficiënten \(\{a_k\}_{k=1}^{n}\) die voldoen aan</p>
 $$\arg\min_{\{a_k\}}\Big\|f-\sum_{k=1}^{n}a_k\varphi_k\Big\|, \tag{1.18}$$
@@ -55,6 +68,13 @@ $$\arg\min_{\{a_k\}}\Big\|f-\sum_{k=1}^{n}a_k\varphi_k\Big\|, \tag{1.18}$$
 <ul><li>Je kiest een zeer hoge graad, bijvoorbeeld graad 10. Dan reconstrueer je de data perfect. Met elf meetpunten is de beste benadering ook de interpolerende veelterm door de punten. Helaas zegt die niets nuttigs over de functie tussen de meetpunten. De onderliggende functie verloopt veel zachter dan de interpolant. Dat probleem heet <b>overfitting</b>.</li>
 <li>Een lagere graad verwijdert ruis en maakt de benadering glad. Dat heet <b>smoothing</b>. Je kan daar ook te ver in gaan. Met een rechte gooi je naast de ruis ook veel informatie over de functie weg. Dat heet <b>oversmoothing</b>.</li></ul>
 <p>Vind je een goed evenwicht, dan krijg je een goede benadering. De cursus noemt graad 5. Hoe goed de beste benadering is, hangt dus af van de hoeveelheid data, de ruis erop en de functies waarmee je benadert. In de demo probeer je het zelf.</p></div>`);
+    {
+      const fig = root.querySelector('.h1-fig-rv');
+      const X = [0, 1, 2, 3, 4], F = [1.1, 1.9, 3.2, 4.0, 5.1], y = x => 1.04 + 1.01 * x;
+      fig.innerHTML = ui.plot({ x: [-0.3, 4.3], y: [0, 6], xticks: X, xlabel: 'x', ylabel: 'y', height: 220, aria: 'vijf meetpunten en de beste rechte', series: [
+        { pts: [[-0.3, y(-0.3)], [4.3, y(4.3)]], color: 'var(--warm)', width: 2.2 },
+        { pts: X.map((x, i) => [x, F[i]]), noLine: true, marker: true, r: 4, color: 'var(--accent)' }] });
+    }
     {
       const fig = root.querySelector('.h1-fig16');
       const r = rng(16), xs = linspace(0, 1, 60), sig = x => Math.sin(2 * Math.PI * x) * Math.exp(-x) + 0.5 * x;
