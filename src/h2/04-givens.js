@@ -308,7 +308,7 @@ const givensNulFig = (fig) => {
       let st = p === i ? tint("var(--accent)", 16) : p === j ? tint("var(--warm)", 18) : "color:var(--muted)";
       if (p === j && q === k) st += klik ? ";box-shadow:inset 0 0 0 2px var(--hot)" : ";box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok);font-weight:700";
       if (p === i && q === k) st += ";font-weight:700";
-      return klik ? `<button type="button" data-p="${p}" data-q="${q}" style="${st}" aria-label="maak element (${p + 1},${q + 1}) nul">${f(M[p][q])}</button>` : `<span style="${st}">${gh(f(M[p][q]))}</span>`;
+      return klik ? `<button type="button" data-p="${p}" data-q="${q}" style="${st}" aria-label="maak element (${p + 1},${q + 1}) nul">${gh(f(M[p][q]))}</button>` : `<span style="${st}">${gh(f(M[p][q]))}</span>`;
     };
     const mat = (M, klik) => `<div class="gn-m" style="grid-template-columns:repeat(${n},auto)">${M.map((row, p) => row.map((_, q) => cell(M, p, q, klik)).join("")).join("")}</div>`;
     out.innerHTML = `<div class="gn-wrap"><div>${mat(A, true)}<div class="gn-cap">A</div></div>
