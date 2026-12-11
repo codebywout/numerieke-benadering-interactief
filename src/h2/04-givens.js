@@ -627,28 +627,29 @@ $$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{b
 <p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
-<p>In \(\mathbb{C}^m\) met \(m\ge2\) draai je in het vlak van twee componenten \(i\) en \(j\) en laat je de rest staan. Een <b>Givens-rotatie</b> \(G_{i,j}\in\mathbb{C}^{m\times m}\) is de eenheidsmatrix, behalve op de kruisingen van de rijen en kolommen \(i\) en \(j\). Daar is</p>
+<p>In \(\mathbb{C}^m\) met \(m\ge2\) kan je draaien in het vlak van twee componenten \(i\) en \(j\), met \(i\ne j\), en alle andere componenten laten staan. Een <b>Givens-rotatie</b> \(G_{i,j}\in\mathbb{C}^{m\times m}\) is de eenheidsmatrix, behalve op de vier plaatsen waar de rijen \(i\) en \(j\) de kolommen \(i\) en \(j\) kruisen. Daar staat</p>
 $$(G_{i,j})_{ii}=c,\qquad(G_{i,j})_{ij}=-\overline{s},\qquad(G_{i,j})_{ji}=s,\qquad(G_{i,j})_{jj}=\overline{c}, \tag{2.28}$$
+<p>met \(c,s\in\mathbb{C}\) zo dat</p>
 $$|c|^2+|s|^2=1. \tag{2.29}$$
-<p>Bijvoorbeeld met \(m=5\), \(i=2\) en \(j=4\) is</p>
+<p>Daardoor is \(G_{i,j}\) unitair. Bijvoorbeeld met \(m=5\), \(i=2\) en \(j=4\) is</p>
 $$G_{2,4}=\begin{bmatrix}1&0&0&0&0\\0&c&0&-\overline{s}&0\\0&0&1&0&0\\0&s&0&\overline{c}&0\\0&0&0&0&1\end{bmatrix}.$$
 
-<p><b>Een nul in een vector.</b> Neem \(x\in\mathbb{C}^m\) en kies</p>
+<p><b>Een nul in een vector.</b> Neem \(x\in\mathbb{C}^m\). Je wil de component \(x_j\) wegwerken met een rotatie in het vlak van \(x_i\) en \(x_j\). Kies daarvoor</p>
 $$c=\frac{x_i}{\sqrt{|x_i|^2+|x_j|^2}},\qquad s=\frac{x_j}{\sqrt{|x_i|^2+|x_j|^2}}. \tag{2.30}$$
-<p>Dan is de \(j\)-de component van \(G_{i,j}^*x\) nul,</p>
+<p>(Is \(x_i=x_j=0\), dan is er niets weg te werken en neem je bijvoorbeeld \(c=1\) en \(s=0\).) Dan geldt (2.29), en de \(j\)-de component van \(G_{i,j}^*x\) is nul. De \(i\)-de component wordt \(\sqrt{|x_i|^2+|x_j|^2}\), en alle andere componenten blijven gelijk,</p>
 $$\begin{aligned}G_{i,j}^*x=\bigl[&x_1\ \ldots\ x_{i-1}\ \sqrt{|x_i|^2+|x_j|^2}\ x_{i+1}\ \ldots\\&x_{j-1}\ 0\ x_{j+1}\ \ldots\ x_m\bigr]^T.\end{aligned} \tag{2.31}$$
-<p>Het is (2.26), toegepast op het paar \((x_i,x_j)\).</p>
+<p>Dit is (2.26), toegepast op het paar \((x_i,x_j)\).</p>
 
-<p><b>Enkel twee rijen of kolommen veranderen.</b> Voor elke vector \(y\) blijven alle componenten van \(G_{i,j}^*y\) gelijk, behalve</p>
+<p><b>Enkel twee rijen of kolommen veranderen.</b> Voor elke vector \(y\) blijven alle componenten van \(G_{i,j}^*y\) gelijk, behalve de componenten \(i\) en \(j\):</p>
 $$(G_{i,j}^*y)_i=\overline{c}\,y_i+\overline{s}\,y_j,\qquad(G_{i,j}^*y)_j=-s\,y_i+c\,y_j.$$
-<p>Bij een matrix \(A\) gebeurt dat in elke kolom. Dus \(G_{i,j}^*A\) verandert enkel de rijen \(i\) en \(j\),</p>
-$$\begin{aligned}\text{rij }i\text{ van }G_{i,j}^*A&=\overline{c}\cdot\text{rij }i+\overline{s}\cdot\text{rij }j,\\\text{rij }j\text{ van }G_{i,j}^*A&=-s\cdot\text{rij }i+c\cdot\text{rij }j,\end{aligned}$$
-<p>met de rijen van \(A\) rechts. Achteraan vermenigvuldigen verandert enkel de kolommen \(i\) en \(j\),</p>
-$$\begin{aligned}\text{kolom }i\text{ van }AG_{i,j}&=c\cdot\text{kolom }i+s\cdot\text{kolom }j,\\\text{kolom }j\text{ van }AG_{i,j}&=-\overline{s}\cdot\text{kolom }i+\overline{c}\cdot\text{kolom }j.\end{aligned}$$
+<p>Bij een matrix \(A\) geldt dat voor elke kolom. Dus \(G_{i,j}^*A\) verschilt enkel van \(A\) in de rijen \(i\) en \(j\), en die zijn een combinatie van de rijen \(i\) en \(j\) van \(A\),</p>
+$$\begin{aligned}\text{rij }i\text{ van }G_{i,j}^*A&=\overline{c}\cdot\text{rij }i\text{ van }A+\overline{s}\cdot\text{rij }j\text{ van }A,\\\text{rij }j\text{ van }G_{i,j}^*A&=-s\cdot\text{rij }i\text{ van }A+c\cdot\text{rij }j\text{ van }A.\end{aligned}$$
+<p>Vermenigvuldig je \(A\) achteraan met \(G_{i,j}\), dan veranderen enkel de kolommen \(i\) en \(j\),</p>
+$$\begin{aligned}\text{kolom }i\text{ van }AG_{i,j}&=c\cdot\text{kolom }i\text{ van }A+s\cdot\text{kolom }j\text{ van }A,\\\text{kolom }j\text{ van }AG_{i,j}&=-\overline{s}\cdot\text{kolom }i\text{ van }A+\overline{c}\cdot\text{kolom }j\text{ van }A.\end{aligned}$$
 
-<p><b>Een nul op plaats \((j,k)\).</b> Kies een element in dezelfde kolom, bijvoorbeeld op plaats \((i,k)\), en neem</p>
+<p><b>Een nul op plaats \((j,k)\).</b> Wil je het element \(a_{jk}\) van \(A\) nul maken, kies dan een tweede element in dezelfde kolom, bijvoorbeeld op plaats \((i,k)\), en neem</p>
 $$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}}. \tag{2.32}$$
-<p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\). Dat is (2.30) met \(x\) de kolom \(k\).</p>
+<p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\). Dat is (2.30) met \(x\) gelijk aan kolom \(k\) van \(A\), want kolom \(k\) van \(G_{i,j}^*A\) is \(G_{i,j}^*\) maal kolom \(k\) van \(A\). Alle andere rijen dan \(i\) en \(j\) blijven ongewijzigd.</p>
 
 <h2>Demo, een nul op een gekozen plaats</h2>
 <p>Klik in de matrix van Voorbeeld 2.7 het element aan dat nul moet worden, en kies de tweede rij \(i\).</p></div>`,
