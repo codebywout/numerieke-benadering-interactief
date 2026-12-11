@@ -185,6 +185,72 @@ const vlekDemo = (fig) => {
   draw(50);
 };
 
+/* Speler bij de herorthogonalisatie: j = 2 in het vlak, met q₁ = (1, 0) en a₂ = (5, 1).
+   Elk inwendig product krijgt 10% rekenfout; de tweede ronde maakt die fout op een veel kleiner getal. */
+const reorthRun = (root) => {
+  const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>');
+  const row = fig.children[0];
+  const alg = ui.algo('Stapsgewijze herorthogonalisatie', [
+    'vⱼ = aⱼ',
+    'for i = 1 to j − 1 do',
+    '    rᵢⱼ = qᵢ* aⱼ',
+    '    vⱼ = vⱼ − rᵢⱼ qᵢ',
+    'end for',
+    'wⱼ = vⱼ',
+    'for i = 1 to j − 1 do',
+    '    sᵢⱼ = qᵢ* wⱼ',
+    '    vⱼ = vⱼ − sᵢⱼ qᵢ',
+    '    rᵢⱼ = rᵢⱼ + sᵢⱼ',
+    'end for',
+  ]);
+  alg.classList.add('geel');
+  alg.style.cssText = 'flex:1 1 230px;max-width:290px;margin:0';
+  row.appendChild(alg);
+  const box = add(row, '<div style="flex:1 1 300px;min-width:0;max-width:440px"><svg viewBox="0 0 420 180" width="100%" style="display:block" role="img" aria-label="a2 wordt twee keer loodrecht gemaakt op q1, met telkens tien procent rekenfout"></svg><p aria-live="polite" style="margin:8px 0 0;min-height:4.6em"></p></div>');
+  const svg = box.children[0], msg = box.children[1];
+  /* r = wat al is afgetrokken (null: nog niets), s = de correctie die nu berekend is, n = naam van de rest */
+  const S = [
+    { ln: 1, r: null, n: 'v₂ = a₂', t: 'We maken \\(a_2\\) loodrecht op \\(q_1\\). Om het goed te zien, zit er op elk inwendig product <b>10% rekenfout</b>.' },
+    { ln: 3, r: null, pr: 4.5, n: 'v₂ = a₂', t: '<b>Ronde 1.</b> Exact is \\(r_{12}=5\\). Met 10% fout krijgen we \\(r_{12}=4{,}5\\).' },
+    { ln: 4, r: 4.5, n: 'v₂', t: 'We trekken dus te weinig af. Er blijft \\(0{,}5\\) langs \\(q_1\\) over, en \\(v_2\\) staat scheef.' },
+    { ln: 6, r: 4.5, n: 'w₂', t: 'Onthoud die scheve rest als \\(w_2\\).' },
+    { ln: 8, r: 4.5, s: 0.45, n: 'w₂', t: '<b>Ronde 2.</b> Exact is \\(s_{12}=0{,}5\\). Met weer 10% fout krijgen we \\(s_{12}=0{,}45\\).' },
+    { ln: 9, r: 4.95, n: 'v₂', t: 'Nu blijft maar \\(0{,}05\\) over. De fout is nog altijd 10%, maar wel <b>10% van iets kleins</b>.' },
+    { ln: 10, r: 4.95, n: 'v₂', t: 'Tel de correctie op, \\(r_{12}=4{,}5+0{,}45=4{,}95\\). Dat ligt veel dichter bij de exacte 5.' },
+  ];
+  const X = (x) => 22 + 72 * x, Y = (y) => 135 - 72 * y;
+  const line = (x1, y1, x2, y2, css) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${css}"/>`;
+  const arr = (x1, y1, x2, y2, col, w) => {
+    const g = Math.atan2(y2 - y1, x2 - x1), L = 11, h = 5, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
+    return line(x1, y1, bx, by, `stroke:${col};stroke-width:${w};stroke-linecap:round`) + `<polygon points="${x2},${y2} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
+  };
+  const txt = (x, y, t, col, an = 'middle', css = 'font-size:15px;font-style:italic') => `<text x="${x}" y="${y}" text-anchor="${an}" style="fill:${col};${css}">${t}</text>`;
+  const draw = (k) => {
+    const o = S[k], AC = 'var(--accent)', H = 'var(--hot)', W = 'var(--warm)', y0 = Y(0);
+    let s = line(X(0), y0, 415, y0, 'stroke:color-mix(in srgb, var(--accent) 35%, transparent);stroke-width:1.5');
+    if (o.r !== null || o.pr) {
+      s += line(X(5), y0, X(5), Y(1), 'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4');
+      s += txt(X(5) + 5, y0 + 22, '5', 'var(--muted)', 'start', 'font-size:14px');
+    }
+    const p = o.pr || o.r;
+    if (p) s += line(X(0), y0, X(p), y0, `stroke:${H};stroke-width:3;stroke-dasharray:6 4`) + `<circle cx="${X(p)}" cy="${y0}" r="4" style="fill:${H}"/>` + txt(X(2.8), y0 + 24, `r₁₂ q₁`, H);
+    s += arr(X(0), y0, X(1), y0, AC, 3) + txt(X(0.5), y0 + 24, 'q₁', AC);
+    if (o.r === null) s += arr(X(0), y0, X(5), Y(1), W, 3) + txt(X(2.5) - 10, Y(0.5) - 14, o.n, W);
+    else {
+      s += arr(X(0), y0, X(5), Y(1), 'color-mix(in srgb, var(--ink) 30%, transparent)', 1.8) + txt(X(2.5) - 10, Y(0.5) - 14, 'a₂', 'var(--muted)');
+      s += arr(X(o.r), y0, X(5), Y(1), W, 3.4) + txt(X((o.r + 5) / 2) - 12, Y(0.5) - 4, o.n, W, 'end');
+      if (o.s) s += line(X(o.r), y0, X(o.r + o.s), y0, 'stroke:var(--ok);stroke-width:5') + txt(X(4.55), y0 + 24, 's₁₂ q₁', 'var(--ok)');
+      const hoek = (Math.atan2(1, 5 - o.r) * 180) / Math.PI;
+      s += txt(10, 24, `hoek met q₁ = ${Math.round(hoek)}°`, hoek > 85 ? 'var(--ok)' : H, 'start', 'font-size:17px;font-weight:600');
+    }
+    svg.innerHTML = s;
+    msg.innerHTML = o.t;
+    ui.typeset(msg);
+    alg.highlight(o.ln);
+  };
+  ui.stepper(fig, S.length, draw, { fmt: (k) => k + 1, speed: 2600 });
+};
+
 /* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
    Links licht de huidige regel op, rechts toont een draaibare 3D-figuur de toestand. */
 const gsRun = (root, mgs) => {
@@ -517,27 +583,17 @@ $$r_{23}=q_2^Ta_3=0,\qquad q_3=\tfrac1{\sqrt2}(0,-1,0,1),\qquad q_2^Tq_3=\tfrac1
 $$r_{23}=q_2^Tv_3=\tfrac{\varepsilon}{\sqrt2},\qquad q_3=\tfrac1{\sqrt6}(0,-1,-1,2),\qquad q_2^Tq_3=0.$$
 
 <h2>Herorthogonalisatie</h2>
-<p>In de praktijk kan je de stabiliteit van Gram-Schmidt sterk verbeteren met een <b>herorthogonalisatie</b>. Er zijn twee varianten. De eerste wordt het meest gebruikt.</p>
-<p><b>De stapsgewijze variant.</b> Bij Algoritme 1 vervang je regels 2 tot 6 door het volgende. Je orthogonaliseert de rest een tweede keer tegen dezelfde vectoren, en telt de correcties \(s_{ij}\) op bij \(r_{ij}\).</p></div>`,
+<p>Staat \(v_j\) na Gram-Schmidt nog een beetje scheef? <b>Doe het dan gewoon nog eens.</b> De tweede ronde veegt weg wat de eerste liet liggen. Dat maakt Gram-Schmidt in de praktijk veel stabieler. Er zijn twee varianten. De eerste wordt het meest gebruikt.</p>
+<h3>De stapsgewijze variant</h3>
+<p>Maak elke kolom meteen twee keer loodrecht, voor je aan de volgende begint. Dit vervangt regels 2 tot 6 van Algoritme 1. De correcties \(s_{ij}\) tel je op bij \(r_{ij}\), zodat \(\hat Q\hat R\) blijft kloppen. Volg het hieronder voor \(j=2\).</p></div>`,
     );
-    root.appendChild(
-      ui.algo("Stapsgewijze herorthogonalisatie (vervangt regels 2 tot 6)", [
-        "vⱼ = aⱼ",
-        "for i = 1 to j − 1 do",
-        "    rᵢⱼ = qᵢ* aⱼ",
-        "    vⱼ = vⱼ − rᵢⱼ qᵢ",
-        "end for",
-        "wⱼ = vⱼ",
-        "for i = 1 to j − 1 do",
-        "    sᵢⱼ = qᵢ* wⱼ",
-        "    vⱼ = vⱼ − sᵢⱼ qᵢ",
-        "    rᵢⱼ = rᵢⱼ + sᵢⱼ",
-        "end for",
-      ]),
-    );
+    reorthRun(root);
     add(
       root,
-      tex`<div class="prose"><p><b>De simultane variant.</b> Bereken eerst de onvolledige QR-factorisatie, met factoren \(\hat Q_1\) en \(\hat R_1\). Pas het algoritme dan opnieuw toe op de eerste factor. Dat geeft \(\hat Q_1\approx\hat Q_2\hat R_2\). Neem dan \(\hat Q=\hat Q_2\) en \(\hat R=\hat R_2\hat R_1\). Bij Algoritme 2 is dat meestal genoeg om orthogonale kolommen te krijgen. Bij Algoritme 1 moet je die procedure soms meermaals herhalen.</p>
+      tex`<div class="prose"><h3>De simultane variant</h3>
+<p>Werk eerst de hele matrix af, en doe daarna alles opnieuw op het resultaat \(\hat Q_1\).</p>
+$$A\approx\hat Q_1\hat R_1,\qquad \hat Q_1\approx\hat Q_2\hat R_2\quad\Rightarrow\quad A\approx\underbrace{\hat Q_2}_{\hat Q}\,\underbrace{\hat R_2\hat R_1}_{\hat R}$$
+<p>Bij Algoritme 2 is één extra ronde meestal genoeg. Bij Algoritme 1 zijn er soms meer nodig.</p>
 
 <h2>Kosten en gebruik</h2>
 <ul><li>Algoritme 1 en 2 vragen elk \(\sim2mn^2\) elementaire bewerkingen. Daarmee bedoelen we optellingen, aftrekkingen, vermenigvuldigingen en delingen met complexe getallen. Werk je enkel met data uit \(\mathbb{R}^m\), dan gaat het om bewerkingen met reële getallen.</li>
