@@ -571,7 +571,7 @@ const gvPanels = (() => {
         if (q === 0 && p === I) return `background:${BL};font-weight:700`;
         return bg(p) ? `background:${bg(p)}` : after ? "color:var(--muted)" : "";
       };
-      return `<div class="gp"><span class="gp-c">${mat(A, st(false))}<span class="gp-t">A, met k = 1</span></span>${arrow(Gs)}<span class="gp-c">${mat(B, st(true))}<span class="gp-t">${Gs}A</span></span></div>`;
+      return `<div class="gp"><span class="gp-c">${mat(A, st(false))}<span class="gp-t">A</span></span>${arrow(Gs)}<span class="gp-c">${mat(B, st(true))}<span class="gp-t">${Gs}A</span></span></div>`;
     },
   };
 })();
