@@ -83,6 +83,81 @@ const spiegelAsFig = (fig, o) => {
   draw();
 };
 
+/* De twee keuzes voor v in (2.38): Rx = −‖x‖e₁ met v = x + ‖x‖e₁, en Rx = +‖x‖e₁ met v = x − ‖x‖e₁.
+   Elke v loopt van het beeld naar x, en de spiegel staat loodrecht op v, door het midden van x en het beeld. Vaste figuur, te draaien door te slepen. */
+const spiegelKeuzeFig = (fig) => {
+  const x = [2, 1, 2], n = 3;
+  const K = [
+    { img: [-3, 0, 0], v: [5, 1, 2], col: "var(--accent)", beeld: "Rx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", lab: "v" },
+    { img: [3, 0, 0], v: [-1, 1, 2], col: "var(--warm)", beeld: "Rx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", lab: "v" },
+  ];
+  const txt = (z) => String(z).replace("-", "−");
+  const colv = (c, colr) => `<span style="display:inline-grid;grid-template-columns:auto;gap:2px;padding:3px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;text-align:right">${c.map((z) => `<span style="min-width:2.6ch;padding:1px 4px;color:${colr}">${txt(z)}</span>`).join("")}</span>`;
+  const eq = (l, c, colr) => `<div style="margin:3px 0;font-size:15px;font-variant-numeric:tabular-nums;color:${colr};white-space:nowrap"><b>${l}</b> = [${c.map(txt).join(" ")}]ᵀ</div>`;
+  fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
+<div style="flex:1 1 360px;max-width:480px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="De twee keuzes voor v: de spiegel brengt x op +‖x‖e1 of op −‖x‖e1, en staat loodrecht op v = x min dat beeld. Sleep om te draaien."></svg>
+<div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
+<div>${eq("x", x, "var(--ink)")}${K.map((k) => `<div style="margin-top:12px">${eq(k.beeld, k.img, k.col)}${eq(k.vf, k.v, k.col)}</div>`).join("")}</div></div>`;
+  const svg = fig.querySelector("svg");
+  const S = 38, EXT = 3.6, OX = 200, OY = 170;
+  let yaw = 0.6, pit = 0.45, drag = null;
+  const P = (p) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
+    return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)];
+  };
+  const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((c) => c / l); };
+  const arrow = (a, b, colr, w) => {
+    const [ox, oy] = P(a), [px, py] = P(b), g = Math.atan2(py - oy, px - ox), L = 12, h = 5.5, len = Math.hypot(px - ox, py - oy);
+    if (len < L + 2) return "";
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${colr};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${colr}"/>`;
+  };
+  const text = (p, t, colr, dx = 11, dy = -8) => { const q = P(p); return `<text x="${q[0] + dx}" y="${q[1] + dy}" style="fill:${colr};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
+  const draw = () => {
+    let g = "";
+    // de twee spiegels (glas loodrecht op v)
+    K.forEach((k) => {
+      const u = nrm(k.v), h = [0, 0, 1], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = 2.5;
+      const corner = (a, b) => b1.map((c, i) => L * (a * c + b * b2[i]));
+      g += `<polygon points="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => pt(corner(a, b))).join(" ")}" style="fill:${k.col};fill-opacity:.14;stroke:${k.col};stroke-width:1.8;stroke-linejoin:round"/>`;
+    });
+    // de assen
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e], i) => {
+      const a = P(e.map((c) => -EXT * c)), b = P(e.map((c) => EXT * c)), tip = P(e.map((c) => (EXT + 0.4) * c)), cc = i === 0 ? "var(--ok)" : "var(--muted)";
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:${cc};stroke-width:${i === 0 ? 2.2 : 1.6}"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:${cc};font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
+      for (let t = 1; t <= 3; t++) { const q = P(e.map((c) => t * c)); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${cc}"/>`; }
+    });
+    // x en voor elke keuze: de pijl v van het beeld naar x, het midden en het beeld
+    const O = P([0, 0, 0]);
+    K.forEach((k) => {
+      const M = P(x.map((c, i) => (c + k.img[i]) / 2)), I = P(k.img);
+      g += arrow(k.img, x, k.col, 3);
+      g += `<circle cx="${M[0]}" cy="${M[1]}" r="3.5" style="fill:var(--ink)"/>`;
+      g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:${k.col}"/>` + text(k.img, "Rx", k.col, 11, k.img[0] > 0 ? 20 : -9);
+      g += text(x.map((c, i) => k.img[i] + 0.72 * (c - k.img[i])), k.lab, k.col, 8, 16);
+    });
+    g += `<circle cx="${O[0]}" cy="${O[1]}" r="4" style="fill:var(--ink)"/>` + arrow([0, 0, 0], x, "var(--ink)", 2.5);
+    const X = P(x);
+    g += `<circle cx="${X[0]}" cy="${X[1]}" r="6" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.5"/>` + text(x, "x", "var(--ink)", 11, -8);
+    svg.innerHTML = g;
+  };
+  svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    yaw -= (e.clientX - drag[0]) * 0.012;
+    pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    draw();
+  });
+  const end = () => { drag = null; svg.style.cursor = "grab"; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+};
+
 lessons.push({
   id: 'h2-householder', title: 'QR met Householder-transformaties',
   lead: 'Kan het met minder stappen dan Givens? Ja. Een spiegeling maakt in één keer alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper, en even stabiel. Daarom is Householder de standaard voor volle matrices.',
@@ -153,7 +228,9 @@ $$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
 <p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\) de eerste eenheidsvector. Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De richting \(v\) van de spiegeling is die van \(x-R_{\langle v\rangle^\perp}x\). Dat geeft</p>
 $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 <p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p>
-<p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
+<p>De figuur toont beide keuzes voor \(x=[2\ 1\ 2]^T\). De vector \(v\) loopt van het beeld \(Rx\) naar \(x\). Elke spiegel staat loodrecht op haar \(v\) en gaat door het midden van \(x\) en \(Rx\). Beide brengen \(x\) op de \(x_1\)-as.</p></div>`);
+    spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
+    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p>
 <p>Waarom dat teken? In de eerste component van \(v\) tel je \(x_1\) en \(\operatorname{sign}(x_1)\|x\|_2\) op. Die hebben hetzelfde teken, dus je telt twee getallen van hetzelfde teken op. Met het andere teken zou je ze aftrekken. Ligt \(x\) bijna langs \(e_1\), dan is \(|x_1|\approx\|x\|_2\) en zou je bijna alle beduidende cijfers verliezen.</p>
