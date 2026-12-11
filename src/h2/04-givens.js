@@ -252,8 +252,8 @@ lessons.push({
 <p>Eén draaiing werkt op twee rijen tegelijk. Je kiest de hoek zo dat het onderste van twee getallen nul wordt. Een draaiing verandert geen lengtes en vergroot dus geen fouten. Daarom is de methode stabiel.</p>
 
 <h2>Eén rotatie in het vlak</h2>
-<p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die onder de diagonaal van \(A\) nullen maken. We beginnen met één vector in het vlak.</p>
-<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale \(G\in\mathbb{R}^{2\times2}\) waarvoor de tweede component van \(G^Tx\) nul is. Omdat \(G\) de Euclidische norm bewaart, is dan</p>
+<p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die de elementen onder de diagonaal van \(A\) nul maken. We beginnen met een rotatie in het tweedimensionale vlak.</p>
+<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). We zoeken een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) zodat de tweede component van \(G^Tx\) nul wordt. Omdat een orthogonale transformatie de Euclidische norm behoudt, moet gelden:</p>
 $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
 <p>We kiezen de rotatiematrix</p>
 $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}. \tag{2.26}$$
