@@ -535,6 +535,47 @@ const givensRun = (root) => {
   ui.stepper(fig, S.length, draw, { fmt: (k) => k + 1, speed: 2200 });
 };
 
+/* Visuele uitleg van Givens-rotaties in C^m: kleine matrices in HTML (m = 5, i = 2, j = 4) */
+const gvPanels = (() => {
+  const I = 1, J = 3; // 0-gebaseerd: rij/kolom 2 en 4
+  const BL = "color-mix(in srgb, var(--accent) 16%, transparent)", OR = "color-mix(in srgb, var(--warm) 20%, transparent)";
+  const bg = (p) => (p === I ? BL : p === J ? OR : "");
+  const css = `<style>.gp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:10px 0 14px;font-variant-numeric:tabular-nums}.gp-m{display:inline-grid;gap:2px;padding:3px 5px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px}.gp-m>span{min-width:2.2em;padding:2px 4px;text-align:center;border-radius:4px;font-size:15px;line-height:1.5}.gp-a{color:var(--warm);font-weight:600;font-size:15px;text-align:center;line-height:1.2}.gp-lab{display:inline-grid;gap:2px;font-size:13px;line-height:1.5}.gp-lab>span{padding:2px 6px;border-radius:4px;white-space:nowrap}.gp-c{display:flex;flex-direction:column;align-items:center;gap:4px}.gp-t{font-size:12px;color:var(--muted)}.gp-ix{display:inline-grid;gap:2px;font-size:12px;color:var(--muted);text-align:center}.gp-ix>span{min-width:1em;padding:2px 0;line-height:1.5;font-size:13px}</style>`;
+  const mat = (M, st) => `<span class="gp-m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, p) => r.map((z, q) => `<span style="${st(p, q, z)}">${z}</span>`).join("")).join("")}</span>`;
+  const arrow = (t) => `<span class="gp-a">${t}<br>→</span>`;
+  const G = "G<sub>2,4</sub>", Gs = "G<sub>2,4</sub><sup>*</sup>";
+  const X = (m, n) => Array.from({ length: m }, () => Array(n).fill("×"));
+  return {
+    matrix: () => {
+      const M = [0, 1, 2, 3, 4].map((p) => [0, 1, 2, 3, 4].map((q) => (p === I && q === I ? "c" : p === I && q === J ? "−s̄" : p === J && q === I ? "s" : p === J && q === J ? "c̄" : p === q ? "1" : "0")));
+      const rowix = `<span class="gp-ix">${[0, 1, 2, 3, 4].map((p) => `<span style="${p === I || p === J ? "color:var(--ink);font-weight:600" : ""}">${p === I ? "i" : p === J ? "j" : "&nbsp;"}</span>`).join("")}</span>`;
+      return css + `<div class="gp"><span class="gp-a" style="color:var(--ink)">${G} =</span>${rowix}${mat(M, (p, q, z) => (bg(p) && (q === I || q === J) ? `background:${bg(p)};font-weight:700` : z === "0" ? "color:var(--muted);opacity:.6" : ""))}</div>`;
+    },
+    vector: () => {
+      const x = [["x₁"], ["x₂"], ["x₃"], ["x₄"], ["x₅"]], y = [["x₁"], ["√(|x₂|²+|x₄|²)"], ["x₃"], ["0"], ["x₅"]];
+      return `<div class="gp"><span class="gp-c">${mat(x, (p) => (bg(p) ? `background:${bg(p)};font-weight:700` : ""))}<span class="gp-t">x</span></span>${arrow(Gs)}<span class="gp-c">${mat(y, (p) => (p === J ? `background:${OR};color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)` : p === I ? `background:${BL};font-weight:700` : "color:var(--muted)"))}<span class="gp-t">${Gs}x &nbsp;(2.31)</span></span></div>`;
+    },
+    rows: () => {
+      const st = (p) => (bg(p) ? `background:${bg(p)};font-weight:700` : "color:var(--muted)");
+      return `<div class="gp"><span class="gp-c">${mat(X(5, 3), (p) => (bg(p) ? `background:${bg(p)}` : ""))}<span class="gp-t">A</span></span>${arrow(Gs)}<span class="gp-c">${mat(X(5, 3), st)}<span class="gp-t">${Gs}A</span></span><span class="gp-lab"><span style="background:${BL}">rij i = c̄ · rij i + s̄ · rij j</span><span style="background:${OR}">rij j = −s · rij i + c · rij j</span></span></div>`;
+    },
+    cols: () => {
+      const st = (p, q) => (bg(q) ? `background:${bg(q)};font-weight:700` : "color:var(--muted)");
+      return `<div class="gp"><span class="gp-c">${mat(X(3, 5), (p, q) => (bg(q) ? `background:${bg(q)}` : ""))}<span class="gp-t">A</span></span>${arrow("· " + G)}<span class="gp-c">${mat(X(3, 5), st)}<span class="gp-t">A${G}</span></span><span class="gp-lab"><span style="background:${BL}">kolom i = c · kol i + s · kol j</span><span style="background:${OR}">kolom j = −s̄ · kol i + c̄ · kol j</span></span></div>`;
+    },
+    zero: () => {
+      const A = X(5, 3), B = X(5, 3);
+      A[I][0] = "a<sub>ik</sub>"; A[J][0] = "a<sub>jk</sub>"; B[J][0] = "0"; B[I][0] = "r";
+      const st = (after) => (p, q) => {
+        if (q === 0 && p === J) return after ? `background:${OR};color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)` : `background:${OR};font-weight:700;box-shadow:inset 0 0 0 2px var(--hot)`;
+        if (q === 0 && p === I) return `background:${BL};font-weight:700`;
+        return bg(p) ? `background:${bg(p)}` : after ? "color:var(--muted)" : "";
+      };
+      return `<div class="gp"><span class="gp-c">${mat(A, st(false))}<span class="gp-t">A, met k = 1</span></span>${arrow(Gs)}<span class="gp-c">${mat(B, st(true))}<span class="gp-t">${Gs}A</span></span></div>`;
+    },
+  };
+})();
+
 lessons.push({
   id: "h2-givens",
   title: "QR met Givens-rotaties",
@@ -627,29 +668,22 @@ $$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{b
 <p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
-<p>In \(\mathbb{C}^m\) draai je in het vlak van twee componenten \(i\ne j\) en laat je de rest staan. Een <b>Givens-rotatie</b> \(G_{i,j}\in\mathbb{C}^{m\times m}\) is de eenheidsmatrix, behalve op de plaatsen \((i,i)\), \((i,j)\), \((j,i)\) en \((j,j)\). Daar staat</p>
-$$(G_{i,j})_{ii}=c,\qquad(G_{i,j})_{ij}=-\overline{s},\qquad(G_{i,j})_{ji}=s,\qquad(G_{i,j})_{jj}=\overline{c}, \tag{2.28}$$
-<p>met</p>
-$$|c|^2+|s|^2=1. \tag{2.29}$$
-<p>Dan is \(G_{i,j}\) unitair. Voor \(m=5\), \(i=2\) en \(j=4\) is</p>
-$$G_{2,4}=\begin{bmatrix}1&0&0&0&0\\0&c&0&-\overline{s}&0\\0&0&1&0&0\\0&s&0&\overline{c}&0\\0&0&0&0&1\end{bmatrix}.$$
-
-<p><b>Een nul in een vector.</b> Neem \(x\in\mathbb{C}^m\) en kies</p>
-$$c=\frac{x_i}{\sqrt{|x_i|^2+|x_j|^2}},\qquad s=\frac{x_j}{\sqrt{|x_i|^2+|x_j|^2}}. \tag{2.30}$$
-<p>(Bij \(x_i=x_j=0\) neem je \(c=1\) en \(s=0\).) Dan is de \(j\)-de component van \(G_{i,j}^*x\) nul, de \(i\)-de wordt \(\sqrt{|x_i|^2+|x_j|^2}\) en de rest blijft gelijk,</p>
-$$\begin{aligned}G_{i,j}^*x=\bigl[&x_1\ \ldots\ x_{i-1}\ \sqrt{|x_i|^2+|x_j|^2}\ x_{i+1}\ \ldots\\&x_{j-1}\ 0\ x_{j+1}\ \ldots\ x_m\bigr]^T.\end{aligned} \tag{2.31}$$
-<p>Dat is (2.26), toegepast op het paar \((x_i,x_j)\).</p>
-
-<p><b>Enkel twee rijen of kolommen veranderen.</b> In \(G_{i,j}^*y\) veranderen enkel de componenten \(i\) en \(j\),</p>
-$$(G_{i,j}^*y)_i=\overline{c}\,y_i+\overline{s}\,y_j,\qquad(G_{i,j}^*y)_j=-s\,y_i+c\,y_j.$$
-<p>Bij een matrix \(A\) geldt dat voor elke kolom. Dus \(G_{i,j}^*A\) verandert enkel de rijen \(i\) en \(j\),</p>
-$$\begin{aligned}\text{rij }i\text{ van }G_{i,j}^*A&=\overline{c}\cdot\text{rij }i\text{ van }A+\overline{s}\cdot\text{rij }j\text{ van }A,\\\text{rij }j\text{ van }G_{i,j}^*A&=-s\cdot\text{rij }i\text{ van }A+c\cdot\text{rij }j\text{ van }A.\end{aligned}$$
-<p>En \(AG_{i,j}\) verandert enkel de kolommen \(i\) en \(j\),</p>
-$$\begin{aligned}\text{kolom }i\text{ van }AG_{i,j}&=c\cdot\text{kolom }i\text{ van }A+s\cdot\text{kolom }j\text{ van }A,\\\text{kolom }j\text{ van }AG_{i,j}&=-\overline{s}\cdot\text{kolom }i\text{ van }A+\overline{c}\cdot\text{kolom }j\text{ van }A.\end{aligned}$$
-
-<p><b>Een nul op plaats \((j,k)\).</b> Kies een element in dezelfde kolom, bijvoorbeeld op plaats \((i,k)\), en neem</p>
-$$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}}. \tag{2.32}$$
-<p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\). Dat is (2.30) met \(x\) gelijk aan kolom \(k\) van \(A\).</p>
+<p>Je draait in het vlak van twee componenten \(i\ne j\). De rest blijft staan. Hieronder is \(m=5\), \(i=2\) en \(j=4\).</p>
+<p><b>De matrix.</b> De eenheidsmatrix, met \(c\) en \(s\) op de kruisingen van \(i\) en \(j\).</p>
+${gvPanels.matrix()}
+$$(G_{i,j})_{ii}=c,\quad(G_{i,j})_{ij}=-\overline{s},\quad(G_{i,j})_{ji}=s,\quad(G_{i,j})_{jj}=\overline{c},\tag{2.28}$$
+$$|c|^2+|s|^2=1.\tag{2.29}$$
+<p><b>Een nul in een vector.</b></p>
+${gvPanels.vector()}
+$$c=\frac{x_i}{\sqrt{|x_i|^2+|x_j|^2}},\qquad s=\frac{x_j}{\sqrt{|x_i|^2+|x_j|^2}}.\tag{2.30}$$
+<p>Dat is (2.26) op het paar \((x_i,x_j)\). Bij \(x_i=x_j=0\) neem je \(c=1\) en \(s=0\).</p>
+<p><b>Vooraan vermenigvuldigen verandert enkel de rijen \(i\) en \(j\).</b></p>
+${gvPanels.rows()}
+<p><b>Achteraan vermenigvuldigen verandert enkel de kolommen \(i\) en \(j\).</b></p>
+${gvPanels.cols()}
+<p><b>Een nul op plaats \((j,k)\).</b> Neem \(c\) en \(s\) uit kolom \(k\).</p>
+${gvPanels.zero()}
+$$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}}.\tag{2.32}$$
 
 <h2>Demo, een nul op een gekozen plaats</h2>
 <p>Klik in de matrix van Voorbeeld 2.7 het element aan dat nul moet worden, en kies de tweede rij \(i\).</p></div>`,
