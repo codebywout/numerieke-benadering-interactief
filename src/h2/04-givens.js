@@ -1,6 +1,106 @@
 /* =====================================================================
    Hoofdstuk 2 · stap 4: QR met Givens-rotaties (§2.3.3)
    ===================================================================== */
+/* Eén Givens-rotatie in het vlak: sleep x, zie θ, c, s en Gᵀx op de positieve x₁-as */
+const givensVlakFig = (fig) => {
+  fig.innerHTML = `<div class="controls"><button type="button" class="gv-play">▶ draai naar 3 uur</button><button type="button" class="gv-reset">beginstand</button></div>
+<svg viewBox="0 0 320 300" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vector x, de draaihoek theta en de gedraaide vector G transpose x op de positieve x1-as"></svg>
+<div class="gv-num" style="display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;margin-top:4px"></div>`;
+  fig.querySelectorAll('button').forEach(b => { b.style.cssText = 'height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px'; });
+  const svg = fig.querySelector('svg'), num = fig.querySelector('.gv-num');
+  const S = 25, OX = 160, OY = 150, LIM = 5.5;
+  const X = u => OX + S * u, Y = v => OY - S * v;
+  const START = [3, 4];
+  let x = START.slice(), anim = null, drag = false;
+  const f = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−').replace('.', ',');
+  const arrow = (p, col, w = 2.6) => {
+    const px = X(p[0]), py = Y(p[1]), g = Math.atan2(py - OY, px - OX), L = 11, h = 5, len = Math.hypot(px - OX, py - OY);
+    if (len < L + 2) return '';
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${OX}" y1="${OY}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
+  };
+  // boog van hoek a naar hoek b (radialen, wiskundige zin) op straal r (pixels)
+  const arc = (r, a, b) => {
+    const p = t => `${(OX + r * Math.cos(t)).toFixed(1)},${(OY - r * Math.sin(t)).toFixed(1)}`;
+    const large = Math.abs(b - a) > Math.PI ? 1 : 0, sweep = b > a ? 0 : 1;
+    return `M${p(a)} A${r},${r} 0 ${large} ${sweep} ${p(b)}`;
+  };
+  const draw = (phi) => { // phi: hoe ver Gᵀ al gedraaid heeft (0..1), undefined = volledig
+    const r = Math.hypot(...x), th = Math.atan2(x[1], x[0]), c = x[0] / r, s = x[1] / r;
+    let g = '';
+    g += `<line x1="0" y1="${OY}" x2="320" y2="${OY}" style="stroke:var(--line);stroke-width:1.2"/><line x1="${OX}" y1="0" x2="${OX}" y2="300" style="stroke:var(--line);stroke-width:1.2"/>`;
+    g += `<text x="314" y="${OY - 6}" text-anchor="end" style="fill:var(--muted);font-size:13px;font-style:italic">x₁</text><text x="${OX + 6}" y="14" style="fill:var(--muted);font-size:13px;font-style:italic">x₂</text>`;
+    // wijzerplaat met straal ‖x‖₂: de wijzer x wordt niet langer of korter
+    const R0 = S * r;
+    g += `<circle cx="${OX}" cy="${OY}" r="${R0}" style="fill:color-mix(in srgb, var(--accent) 5%, transparent);stroke:var(--muted);stroke-width:1.4"/>`;
+    for (let h = 0; h < 12; h++) {
+      const a = h * Math.PI / 6, big = h % 3 === 0, l = big ? 9 : 5;
+      g += `<line x1="${OX + R0 * Math.cos(a)}" y1="${OY - R0 * Math.sin(a)}" x2="${OX + (R0 - l) * Math.cos(a)}" y2="${OY - (R0 - l) * Math.sin(a)}" style="stroke:var(--muted);stroke-width:${big ? 2 : 1.2}"/>`;
+    }
+    if (R0 > 45) [[0, '3'], [1, '12'], [2, '9'], [3, '6']].forEach(([q, t]) => { const a = q * Math.PI / 2, d = R0 - 20; g += `<text x="${OX + d * Math.cos(a)}" y="${OY - d * Math.sin(a) + 5}" text-anchor="middle" style="fill:var(--muted);font-size:13px">${t}</text>`; });
+    // x₁ en x₂: hoe ver de punt van de wijzer naar rechts en naar boven staat
+    g += `<line x1="${X(x[0])}" y1="${Y(x[1])}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/>`;
+    g += `<line x1="${OX}" y1="${OY}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/>`;
+    if (Math.abs(x[0]) >= 1) g += `<text x="${X(x[0] / 2)}" y="${OY + (x[1] >= 0 ? 17 : -7)}" text-anchor="middle" style="fill:var(--accent);font-size:13px;font-style:italic">x₁</text>`;
+    if (Math.abs(x[1]) >= 1) g += `<text x="${X(x[0]) + (x[0] >= 0 ? 6 : -6)}" y="${Y(x[1] / 2) + 4}" text-anchor="${x[0] >= 0 ? 'start' : 'end'}" style="fill:var(--accent);font-size:13px;font-style:italic">x₂</text>`;
+    // draaihoek θ bij de oorsprong
+    if (Math.abs(th) > 0.02) {
+      const rr = Math.min(34, S * r - 14);
+      g += `<path d="${arc(rr, 0, th)}" style="fill:none;stroke:var(--accent);stroke-width:1.8"/>`;
+      const m = th / 2, lr = rr + 12;
+      g += `<text x="${OX + lr * Math.cos(m)}" y="${OY - lr * Math.sin(m) + 5}" text-anchor="middle" style="fill:var(--accent);font-size:15px;font-style:italic">θ</text>`;
+    }
+    // de draaiing van Gᵀ: van x terug naar de positieve x₁-as, langs de cirkel
+    const t = phi === undefined ? 1 : phi, cur = th * (1 - t);
+    if (Math.abs(th) > 0.05) {
+      const R = S * r, end = th * (1 - t);
+      if (Math.abs(th - end) > 0.03) {
+        const e = [OX + R * Math.cos(end), OY - R * Math.sin(end)], dir = th > 0 ? 1 : -1;
+        // pijlpunt aan het einde van de boog, in de draairichting
+        const tx = Math.sin(end) * dir, ty = Math.cos(end) * dir, h = 5;
+        g += `<path d="${arc(R, th, end)}" style="fill:none;stroke:var(--warm);stroke-width:2.4"/>`;
+        g += `<polygon points="${e[0] + 9 * tx},${e[1] + 9 * ty} ${e[0] - h * ty},${e[1] + h * tx} ${e[0] + h * ty},${e[1] - h * tx}" style="fill:var(--warm)"/>`;
+        const m = (th + end) / 2, lr = R + 16;
+        if (t === 1) g += `<text x="${OX + lr * Math.cos(m)}" y="${OY - lr * Math.sin(m) + 5}" text-anchor="middle" style="fill:var(--warm);font-size:14px;font-weight:600">Gᵀ</text>`;
+      }
+    }
+    // Gᵀx (op de as zodra de draaiing klaar is)
+    const gx = [r * Math.cos(cur), r * Math.sin(cur)], done = t === 1;
+    g += arrow(gx, done ? 'var(--ok)' : 'var(--warm)', 3);
+    if (done) g += `<text x="${X(r) + 4}" y="${OY + 20}" text-anchor="${r > 4.3 ? 'end' : 'start'}" style="fill:var(--ok);font-size:15px;font-weight:600">Gᵀx</text>`;
+    g += `<circle cx="${OX}" cy="${OY}" r="4" style="fill:var(--ink)"/>`;
+    // x, sleepbaar
+    g += arrow(x, 'var(--accent)', 2.6);
+    const nx = x[0] / r, ny = x[1] / r;
+    g += `<text x="${X(x[0]) + 18 * nx}" y="${Y(x[1]) - 18 * ny + 5}" text-anchor="middle" style="fill:var(--accent);font-size:17px;font-weight:600;font-style:italic;pointer-events:none">x</text>`;
+    g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab" data-k="x"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab" data-k="x"/>`;
+    svg.innerHTML = g;
+    num.innerHTML = `<span>x = (${f(x[0], 1)}; ${f(x[1], 1)})</span><span style="color:var(--accent)">θ = ${f(th * 180 / Math.PI, 1)}°</span><span>c = x₁/‖x‖₂ = ${f(c, 3)}</span><span>s = x₂/‖x‖₂ = ${f(s, 3)}</span><span style="color:var(--ok)">Gᵀx = (‖x‖₂; 0) = (${f(r, 3)}; 0)</span>`;
+  };
+  const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
+  const play = () => {
+    stop(); const t0 = performance.now(), T = 600 + 900 * Math.abs(Math.atan2(x[1], x[0])) / Math.PI;
+    const step = now => { const u = Math.min(1, (now - t0) / T), e = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(e); anim = u < 1 ? requestAnimationFrame(step) : null; };
+    draw(0); anim = requestAnimationFrame(step);
+  };
+  const toWorld = e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const cl = v => Math.max(-5, Math.min(5, Math.round(2 * v) / 2));
+    return [cl((q.x - OX) / S), cl((OY - q.y) / S)];
+  };
+  svg.addEventListener('pointerdown', e => { if (!(e.target.dataset && e.target.dataset.k)) return; stop(); drag = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return; const p = toWorld(e);
+    if (p[0] === 0 && p[1] === 0) return;
+    if (p[0] !== x[0] || p[1] !== x[1]) { x = p; draw(); }
+  });
+  const end = () => { drag = false; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  fig.querySelector('.gv-play').addEventListener('click', play);
+  fig.querySelector('.gv-reset').addEventListener('click', () => { stop(); x = START.slice(); draw(); });
+  draw();
+};
 lessons.push({
   id: 'h2-givens', title: 'QR met Givens-rotaties',
   lead: 'Kan je de QR-factorisatie stabiel berekenen? Ja, door \\(A\\) links te vermenigvuldigen met kleine rotaties. Elke rotatie maakt één element onder de diagonaal nul. Omdat rotaties unitair zijn, worden fouten niet uitvergroot.',
@@ -10,46 +110,19 @@ lessons.push({
 <p>Eén draaiing werkt op twee rijen tegelijk. Je kiest de hoek zo dat het onderste van twee getallen nul wordt. Een draaiing verandert geen lengtes en vergroot dus geen fouten. Daarom is de methode stabiel.</p>
 
 <h2>Eén rotatie in het vlak</h2>
-<p>Je kan de volledige QR-factorisatie (2.21) schrijven als \(Q^*A=R\). Dat suggereert een methode. Zoek een unitaire transformatie die in \(A\) nullen maakt onder de diagonaal. Je bouwt die transformatie op als een product van eenvoudige unitaire transformaties.</p>
-<p>Vertrek van een vector \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) zodat \(G^T\) de tweede component van \(x\) nul maakt. Je schrijft \(G^T\) en niet \(G\), om aan te sluiten bij de gebruikelijke notatie in de literatuur. Een orthogonale transformatie bewaart de Euclidische norm, dus</p>
+<p>De volledige QR-factorisatie (2.21) kan je schrijven als \(Q^*A=R\). Zoek dus een unitaire transformatie die onder de diagonaal van \(A\) nullen maakt. Je bouwt ze op als een product van eenvoudige unitaire transformaties. De eenvoudigste werkt op één vector in het vlak.</p>
+<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) zodat \(G^Tx\) een nul heeft als tweede component. Je schrijft \(G^T\) en niet \(G\), zoals gebruikelijk in de literatuur. Een orthogonale transformatie bewaart de Euclidische norm, dus</p>
 $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
-<p>De matrix</p>
-$$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}} \tag{2.26}$$
-<p>is orthogonaal en voldoet aan (2.25) met het plusteken. Ga het na. Omdat \(c^2+s^2=1\) is \(G^TG=I\). En \(G^Tx=(cx_1+sx_2,\,-sx_1+cx_2)\). De eerste component is \((x_1^2+x_2^2)/\sqrt{x_1^2+x_2^2}=\sqrt{x_1^2+x_2^2}\). De tweede is \((-x_2x_1+x_1x_2)/\sqrt{x_1^2+x_2^2}=0\).</p>
-<p>Meetkundig is \(G\) een rotatie in het vlak. De getallen \(c\) en \(s\) zijn de cosinus en sinus van de draaihoek. Die hoek is de hoek tussen de positieve \(x_1\)-as en de vector \(x\). De afbeelding \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot hij op de positieve \(x_1\)-as ligt.</p></div>`);
-
-    add(root, tex`<div class="prose"><h2>Demo, de juiste draaihoek vinden</h2>
-<p><b>De vraag.</b> Neem \(x=[3\ \ 4]^T\). Een rotatie \(G\) over een hoek \(\varphi\) heeft \(c=\cos\varphi\) en \(s=\sin\varphi\) zoals in (2.26). Zoek de hoek \(\varphi\) waarvoor \(G^Tx\) op de positieve \(x_1\)-as ligt, dus met tweede component nul.</p>
-<p><b>Wat je ziet.</b> De vector \(x\) (blauw) en het beeld \(G^Tx\) (oranje). \(G^T\) draait over \(\varphi\) in wijzerzin. De stippelcirkel toont dat de lengte gelijk blijft. De tabel geeft \(c\), \(s\) en de twee componenten van \(G^Tx\).</p>
-<p><b>Probeer dit.</b> Verschuif \(\varphi\) tot de oranje pijl op de horizontale as ligt, rechts van de oorsprong. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const x = [3, 4], r = 5;
-      const draw = ph => {
-        const t = ph * Math.PI / 180, cc = Math.cos(t), ss = Math.sin(t);
-        const y = [cc * x[0] + ss * x[1], -ss * x[0] + cc * x[1]], ok = Math.abs(y[1]) < 0.05 && y[0] > 0;
-        const S = 22, cx = 140, cy = 130, X = u => cx + S * u, Y = v => cy - S * v;
-        out.innerHTML = `<div class="split"><div><svg viewBox="0 0 280 260" style="max-width:280px;width:100%;display:block;margin:0 auto" role="img" aria-label="x en de gedraaide vector">
-<defs><marker id="gv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
-<line x1="10" y1="${cy}" x2="270" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" y1="10" x2="${cx}" y2="250" stroke="var(--line)"/>
-<text x="266" y="${cy - 6}" text-anchor="end" style="fill:var(--muted);font-size:12px">x₁</text>
-<circle cx="${cx}" cy="${cy}" r="${r * S}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/>
-<line x1="${cx}" y1="${cy}" x2="${X(x[0])}" y2="${Y(x[1])}" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gv-a)"/>
-<line x1="${cx}" y1="${cy}" x2="${X(y[0])}" y2="${Y(y[1])}" stroke="${ok ? 'var(--ok)' : 'var(--warm)'}" stroke-width="2.5" marker-end="url(#gv-a)"/>
-<text x="${X(x[0]) + 6}" y="${Y(x[1]) - 4}" style="fill:var(--accent);font-weight:600">x</text>
-<text x="${X(y[0]) + (y[0] >= 0 ? 6 : -34)}" y="${Y(y[1]) + (y[1] >= 0 ? -6 : 16)}" style="fill:${ok ? 'var(--ok)' : 'var(--warm)'};font-weight:600">Gᵀx</text></svg></div>
-<div><table class="data" aria-label="c, s en G transpose x"><tbody><tr><td style="text-align:left;font-family:inherit">c = cos φ</td><td>${nl(cc, 4)}</td></tr><tr><td style="text-align:left;font-family:inherit">s = sin φ</td><td>${nl(ss, 4)}</td></tr><tr><td style="text-align:left;font-family:inherit">(Gᵀx)₁ = cx₁ + sx₂</td><td>${nl(y[0], 3)}</td></tr><tr><td style="text-align:left;font-family:inherit">(Gᵀx)₂ = −sx₁ + cx₂</td><td>${nl(y[1], 3)}</td></tr></tbody></table></div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij φ ≈ ${ph}° is (Gᵀx)₂ bijna nul en (Gᵀx)₁ ≈ 5 = ‖x‖₂. Exact is φ = 53.13°, met c = 3/5 en s = 4/5.`
-            : Math.abs(y[1]) < 0.05
-              ? `De tweede component is nul, maar Gᵀx wijst naar links, (Gᵀx)₁ = ${nl(y[0], 2)}. Draai nog 180° verder.`
-              : `Bij φ = ${ph}° is (Gᵀx)₂ = ${nl(y[1], 2)}. ${y[1] > 0 ? 'Draai verder in wijzerzin, maak φ groter.' : 'Je bent te ver, maak φ kleiner.'}`, ok);
-      };
-      const sl = ui.slider(c, { label: 'draaihoek φ', min: -180, max: 180, step: 1, value: -40, fmt: v => v + '°' }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 53));
-      draw(-40);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De juiste hoek is de hoek \(\theta\) tussen de positieve \(x_1\)-as en \(x\) zelf, hier \(53.13^\circ\). Dan is \(c=x_1/\|x\|_2=\tfrac35\) en \(s=x_2/\|x\|_2=\tfrac45\), precies (2.26). Je hoeft de hoek dus nooit uit te rekenen. Delen door de lengte volstaat. Bij \(\theta+180^\circ\) is de tweede component ook nul, maar dan ligt \(G^Tx\) op de negatieve as. Dat is het minteken in (2.25). Formule (2.26) kiest altijd het plusteken. De lengte blijft bij elke hoek gelijk, want \(G\) is orthogonaal.</p></div>`);
+<p>Dat lukt met</p>
+$$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}. \tag{2.26}$$
+<p>Ga het na. Uit \(c^2+s^2=1\) volgt \(G^TG=I\), dus \(G\) is orthogonaal. En</p>
+$$\begin{aligned}G^Tx&=\begin{bmatrix}c&s\\-s&c\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}\\&=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}.\end{aligned}$$
+<p>Dat is (2.25) met het plusteken.</p>
+<p><b>Meetkundig</b> is \(G\) een rotatie in het vlak. Noem \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\). Dan is \(x=\|x\|_2\,[\cos\theta\ \sin\theta]^T\), dus \(c=\cos\theta\) en \(s=\sin\theta\). De matrix \(G\) draait over \(\theta\) tegen wijzerzin. De afbeelding \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot hij op de positieve \(x_1\)-as ligt.</p>
+<h2>Demo, de wijzer van een klok</h2>
+<p>Zie \(x\) als de wijzer van een klok. De positieve \(x_1\)-as wijst naar 3 uur. \(G^T\) draait de wijzer in wijzerzin tot hij op 3 uur staat. Zoals bij een echte klok wordt de wijzer daarbij niet langer of korter. Daarom eindigt \(G^Tx\) op \(\|x\|_2\) en niet ergens anders. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p>
+<p>Sleep de punt van de wijzer en druk op ▶. Over welke hoek draait de wijzer, en hoe hangen \(c\) en \(s\) af van de stand van de wijzer?</p></div>`);
+    givensVlakFig(add(root, `<figure class="fig-plot gv-fig" style="max-width:420px;margin-left:0"></figure>`));
 
 
     add(root, tex`<div class="prose"><h2>Voorbeeld 2.6, een rotatie over 90°</h2>
