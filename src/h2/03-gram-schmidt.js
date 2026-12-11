@@ -91,13 +91,21 @@ $$A=QR, \tag{2.21}$$
 <p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
 <h2>Gram-Schmidt orthogonalisatie</h2>
-<p>Begin met een algebraïsche afleiding. Vertrek van de kolommen van \(A\) en bepaal de kolommen van \(\hat Q\) en \(\hat R\) stap voor stap. In stap \(j\) bepaal je de \(j\)-de kolom van \(\hat Q\) en de \(j\)-de kolom van \(\hat R\).</p>
-<p><b>Stap 1.</b> \(r_{11}=\|a_1\|_2\) en \(q_1=a_1/r_{11}\).</p>
-<p><b>Stap \(j\).</b> Stel dat je \(q_1,q_2,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\) al kent. Er geldt</p>
+<p>Begin met een algebraïsche afleiding. Je kent de kolommen \(a_1,\ldots,a_n\) van \(A\). Je zoekt de kolommen \(q_1,\ldots,q_n\) van \(\hat Q\) en de getallen \(r_{ij}\) van \(\hat R\). Je doet dat kolom per kolom, van links naar rechts. In stap \(j\) bereken je \(q_j\) en de \(j\)-de kolom van \(\hat R\), dus \(r_{1j},\ldots,r_{jj}\). Je gebruikt daarvoor enkel \(a_j\) en de vectoren \(q_1,\ldots,q_{j-1}\) die je al hebt.</p>
+<p><b>Stap 1.</b> De eerste vergelijking zegt \(a_1=r_{11}q_1\). De vector \(q_1\) heeft dus dezelfde richting als \(a_1\), en hij moet lengte 1 hebben. Neem van beide kanten de norm. Dan is \(\|a_1\|_2=r_{11}\|q_1\|_2=r_{11}\). Je vindt</p>
+$$r_{11}=\|a_1\|_2,\qquad q_1=\frac{a_1}{r_{11}}.$$
+<p><b>Stap \(j\).</b> Stel dat je \(q_1,q_2,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\) al kent. De \(j\)-de vergelijking is</p>
 $$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
-<p>Neem het inwendig product met \(q_i\) voor \(i\lt j\). Omdat de vectoren \(q_i\) orthonormaal zijn, blijft enkel \(q_i^*a_j=r_{ij}\) over. Verder is</p>
+<p>Hierin ken je \(a_j\) en \(q_1,\ldots,q_{j-1}\). De getallen \(r_{1j},\ldots,r_{jj}\) en de vector \(q_j\) ken je nog niet. Je vindt ze in twee delen.</p>
+<p><i>Eerst de getallen \(r_{ij}\) met \(i\lt j\).</i> Vermenigvuldig beide kanten links met \(q_i^*\). De vectoren \(q_k\) zijn orthonormaal, dus \(q_i^*q_i=1\) en \(q_i^*q_k=0\) voor \(k\ne i\). Van de hele som blijft één term over.</p>
+$$q_i^*a_j=\sum_{k=1}^{j}r_{kj}\,q_i^*q_k=r_{ij}.$$
+<p>Zo is \(r_{ij}=q_i^*a_j\). Dat is de component van \(a_j\) langs \(q_i\).</p>
+<p><i>Dan de vector \(q_j\) en het getal \(r_{jj}\).</i> Breng de termen die je nu kent naar de andere kant. Wat overblijft, noem je \(v_j\).</p>
 $$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
-<p>Je kent \(q_j\) dus op een constante na, en je weet dat \(\|q_j\|_2=1\). Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Dat geeft Algoritme 1.</p></div>`);
+<p>Het rechterlid kan je uitrekenen. Het is \(a_j\) waarvan je de stukken langs \(q_1,\ldots,q_{j-1}\) hebt afgetrokken. Je kent \(q_j\) dus op een constante na. Hij heeft de richting van \(v_j\), en je weet dat \(\|q_j\|_2=1\). Neem zoals in stap 1 de norm van beide kanten. Dat geeft</p>
+$$r_{jj}=\|v_j\|_2,\qquad q_j=\frac{v_j}{r_{jj}}.$$
+<p>Stap 1 is gewoon het geval \(j=1\). Daar valt er niets af te trekken, en is \(v_1=a_1\).</p>
+<p>Herhaal dit voor \(j=1,2,\ldots,n\). Dat geeft Algoritme 1. Regel 2 begint met \(v_j=a_j\). De regels 3 tot 6 berekenen telkens \(r_{ij}\) en trekken het stuk \(r_{ij}q_i\) af. De regels 7 en 8 normaliseren wat overblijft.</p></div>`);
     nestFig(root.querySelector('.qr-nest'));
     root.appendChild(ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
     add(root, tex`<div class="prose"><h3>Meetkundige betekenis</h3>
