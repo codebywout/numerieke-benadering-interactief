@@ -4,16 +4,16 @@
 /* Eén Givens-rotatie als de wijzer van een klok: x is de wijzer, Gᵀ draait hem naar 3 uur (positieve x₁-as) */
 const givensVlakFig = (fig) => {
   fig.innerHTML = `<div class="controls"><button type="button" class="gv-play">▶ draai naar 3 uur</button><button type="button" class="gv-reset">beginstand</button></div>
-<svg viewBox="0 0 320 320" width="100%" style="display:block;max-height:380px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="klok met wijzer x die in wijzerzin naar 3 uur draait"></svg>
-<div class="gv-num" style="font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums;text-align:center;margin-top:2px"></div>`;
+<svg viewBox="0 0 340 320" width="100%" style="display:block;max-height:380px;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="klok met wijzer x die in wijzerzin naar 3 uur draait"></svg>
+<div class="gv-num" style="font-size:15px;font-variant-numeric:tabular-nums;text-align:center;margin-top:4px"></div>
+<style>.gv-grid{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;align-items:center;gap:6px 6px;margin:6px 0 8px}.gv-m{display:inline-grid;justify-self:stretch;grid-template-columns:repeat(var(--c,1),auto);gap:2px 10px;padding:3px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;text-align:right}.gv-m[data-c="2"]{--c:2}.gv-m>span{text-align:right}.gv-l{font-weight:600;text-align:right}.gv-eq{margin:0 2px}</style>`;
   fig.querySelectorAll('button').forEach(b => { b.style.cssText = 'height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px'; });
   const svg = fig.querySelector('svg'), num = fig.querySelector('.gv-num');
-  const S = 25, OX = 160, OY = 160, RMAX = 5;
+  const S = 25, OX = 170, OY = 160, RMAX = 5;
   const X = u => OX + S * u, Y = v => OY - S * v;
-  const START = [3, 4];
+  const START = [3, 4]; // lengte 5
   let x = START.slice(), t = 0, anim = null, drag = false;
   const f = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−').replace('.', ',');
-  const fx = v => (Number.isInteger(v) ? String(v) : f(v, 1)).replace('-', '−');
   const arrow = (p, col, w) => {
     const px = X(p[0]), py = Y(p[1]), g = Math.atan2(py - OY, px - OX), L = 12, h = 5.5, len = Math.hypot(px - OX, py - OY);
     if (len < L + 2) return '';
@@ -59,11 +59,12 @@ const givensVlakFig = (fig) => {
     g += `<text x="${X(x[0]) + 19 * nx}" y="${Y(x[1]) - 19 * ny + 6}" text-anchor="middle" style="fill:var(--accent);font-size:17px;font-weight:600;font-style:italic;pointer-events:none">x</text>`;
     g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="7" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab" data-k="x"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab" data-k="x"/>`;
     svg.innerHTML = g;
-    const n = f(r, 2);
-    num.innerHTML = `<div><span style="color:var(--accent)">θ = ${f(th * 180 / Math.PI, 1)}°</span> &nbsp; lengte wijzer ‖x‖₂ = ${n}</div>
-<div>c = cos θ = x₁/‖x‖₂ = ${fx(x[0])}/${n} = <b>${f(x[0] / r, 3)}</b></div>
-<div>s = sin θ = x₂/‖x‖₂ = ${fx(x[1])}/${n} = <b>${f(x[1] / r, 3)}</b></div>
-<div style="color:var(--ok);visibility:${done ? 'visible' : 'hidden'}">Gᵀx = (${n}; 0), even lang als x</div>`;
+    const c = x[0] / r, sn = x[1] / r, v = q => f(q, 2);
+    const M = (rows, col, w) => `<span class="gv-m" style="color:${col}">${rows.map(rw => rw.map(z => `<span style="min-width:${w}ch">${z}</span>`).join('')).join('')}</span>`.replace('class="gv-m"', `class="gv-m" data-c="${rows[0].length}"`);
+    const eq = '<span class="gv-eq">=</span>';
+    num.innerHTML = `<div class="gv-grid"><span class="gv-l"><i style="color:var(--warm)">Gᵀ</i><i style="color:var(--accent)">x</i></span>${eq}${M([['c', 's'], ['−s', 'c']], 'var(--warm)', 5)}${M([['x₁'], ['x₂']], 'var(--accent)', 5)}${eq}${M([['‖x‖₂'], ['0']], 'var(--ok)', 4)}
+<span></span>${eq}${M([[v(c), v(sn)], [v(-sn), v(c)]], 'var(--warm)', 5)}${M([[v(x[0])], [v(x[1])]], 'var(--accent)', 5)}${eq}${M([[v(c * x[0] + sn * x[1])], [v(-sn * x[0] + c * x[1])]], 'var(--ok)', 4)}</div>
+<div style="color:var(--muted);font-size:13px;line-height:1.6">θ = ${f(th * 180 / Math.PI, 1)}° &nbsp; ‖x‖₂ = 5<br>c = cos θ = x₁/‖x‖₂ &nbsp; s = sin θ = x₂/‖x‖₂</div>`;
   };
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
   const play = () => {
@@ -71,18 +72,20 @@ const givensVlakFig = (fig) => {
     const step = now => { const u = Math.min(1, (now - t0) / T); t = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(); anim = u < 1 ? requestAnimationFrame(step) : null; };
     t = 0; draw(); anim = requestAnimationFrame(step);
   };
+  // de wijzer heeft een vaste lengte 5; enkel de hoek verandert (hele graden, of een punt met gehele coördinaten als je er dichtbij bent)
+  const NICE = [[5, 0], [4, 3], [3, 4], [0, 5], [-3, 4], [-4, 3], [-5, 0], [-4, -3], [-3, -4], [0, -5], [3, -4], [4, -3]];
   const toWorld = e => {
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     const q = p.matrixTransform(svg.getScreenCTM().inverse());
-    let u = [Math.round(2 * (q.x - OX) / S) / 2, Math.round(2 * (OY - q.y) / S) / 2];
-    while (Math.hypot(...u) > RMAX + 1e-9) u = [u[0] - Math.sign(u[0]) * 0.5 * (Math.abs(u[0]) >= Math.abs(u[1])), u[1] - Math.sign(u[1]) * 0.5 * (Math.abs(u[1]) > Math.abs(u[0]))];
-    return u;
+    const a = Math.atan2(OY - q.y, q.x - OX);
+    for (const v of NICE) { const d = Math.atan2(v[1], v[0]) - a; if (Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.035) return v.slice(); }
+    const deg = Math.round(a * 180 / Math.PI) * Math.PI / 180;
+    return [RMAX * Math.cos(deg), RMAX * Math.sin(deg)];
   };
-  svg.addEventListener('pointerdown', e => { if (!(e.target.dataset && e.target.dataset.k)) return; stop(); drag = true; t = 0; draw(); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener('pointerdown', e => { stop(); drag = true; t = 0; x = toWorld(e); draw(); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
   svg.addEventListener('pointermove', e => {
     if (!drag) return; const p = toWorld(e);
-    if (p[0] === 0 && p[1] === 0) return;
-    if (p[0] !== x[0] || p[1] !== x[1]) { x = p; draw(); }
+    if (Math.abs(p[0] - x[0]) + Math.abs(p[1] - x[1]) > 1e-9) { x = p; draw(); }
   });
   const end = () => { if (drag) { drag = false; setTimeout(play, 250); } };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
@@ -113,7 +116,7 @@ $$\begin{aligned}G^Tx&=\begin{bmatrix}c&s\\-s&c\end{bmatrix}\begin{bmatrix}x_1\\
 <p><b>Meetkundig</b> is \(G\) een rotatie in het vlak. Noem \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\). Dan is \(x=\|x\|_2\,[\cos\theta\ \sin\theta]^T\), dus \(c=\cos\theta\) en \(s=\sin\theta\). De matrix \(G\) draait over \(\theta\) tegen wijzerzin. De afbeelding \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot hij op de positieve \(x_1\)-as ligt.</p>
 <h2>Demo, de wijzer van een klok</h2>
 <p>Zie \(x\) als de wijzer van een klok, met 3 uur op de positieve \(x_1\)-as. \(G^T\) draait de wijzer in wijzerzin naar 3 uur, over de hoek \(\theta\). Een wijzer wordt daarbij niet langer of korter. Daarom is \(G^Tx=(\|x\|_2,0)\).</p>
-<p>Sleep de punt van de wijzer en laat los. Kijk hoe \(c\) en \(s\) uit \(x_1\), \(x_2\) en de lengte volgen. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p></div>`);
+<p>Sleep de wijzer rond en laat los. Kijk hoe \(c\) en \(s\) uit \(x_1\), \(x_2\) en de lengte volgen. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p></div>`);
     givensVlakFig(add(root, `<figure class="fig-plot gv-fig" style="max-width:420px;margin-left:0"></figure>`));
 
 
