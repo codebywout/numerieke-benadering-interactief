@@ -381,6 +381,7 @@ const rankZoom = (fig) => {
 
 const duelDemo = (fig) => {
   fig.innerHTML = `<div class="controls"></div><div class="duel-plot" style="max-width:520px"></div>
+    <div style="font-size:13px;color:var(--muted);margin:10px 0 4px"></div>
     <div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>`;
   const c = fig.children[0],
