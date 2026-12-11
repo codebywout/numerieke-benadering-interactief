@@ -325,6 +325,141 @@ const givensNulFig = (fig) => {
   draw();
 };
 
+/* Wanneer zijn |λ| en arg λ echt een schaalfactor en een draaihoek? Zes 2×2-matrices naast elkaar:
+   links wat A met x doet, rechts de draaihoek en de rekfactor voor elke richting van x. */
+const eigSchaalFig = (root) => {
+  const PRE = [
+    { k: "rot", t: "rotatie 90°", A: [[0, -1], [1, 0]] },
+    { k: "drs", t: "draaien en rekken", A: [[1, -0.5], [0.5, 1]] },
+    { k: "sch", t: "complex, andere vorm", A: [[0.5, -1.5], [0.5, 0.5]] },
+    { k: "ree", t: "reëel", A: [[1.25, 0.75], [0.75, 1.25]] },
+    { k: "neg", t: "negatief", A: [[-1.2, 0], [0, 0.6]] },
+    { k: "shf", t: "schuifmatrix", A: [[1, 1], [0, 1]] },
+  ];
+  const f = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace("-", "−").replace(".", ",");
+  const g0 = (v) => f(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2);
+  const deg = (r) => (r * 180) / Math.PI;
+  const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+  const mul = (A, x) => [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]];
+  const eig = (A) => {
+    const t = A[0][0] + A[1][1], d = A[0][0] * A[1][1] - A[0][1] * A[1][0], D = t * t / 4 - d;
+    if (D < -1e-12) return { c: true, re: t / 2, im: Math.sqrt(-D) };
+    const s = Math.sqrt(Math.max(0, D)), ls = [t / 2 + s, t / 2 - s];
+    const vec = (l) => { const a = A[0][0] - l, b = A[0][1], c = A[1][0], e = A[1][1] - l; const v = Math.hypot(a, b) > Math.hypot(c, e) ? [-b, a] : [-e, c]; const n = Math.hypot(...v); return n < 1e-12 ? null : [v[0] / n, v[1] / n]; };
+    return { c: false, ls, vs: ls.map(vec), dub: Math.abs(s) < 1e-9 };
+  };
+
+  root.insertAdjacentHTML("beforeend", `<figure class="fig-plot es-fig" style="margin-left:0">
+<div class="controls"><div class="seg es-seg" role="radiogroup" aria-label="kies de matrix A">${PRE.map((p, i) => `<button type="button" role="radio" data-i="${i}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${p.t}</button>`).join("")}</div></div>
+<div class="es-top"></div>
+<div class="es-grid"><svg class="es-svg" viewBox="0 0 300 300" width="100%" role="img" aria-label="x, Ax, de eenheidscirkel en haar beeld"></svg><div class="es-plots"></div></div>
+<div class="es-out"></div>
+<style>.es-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 14px;align-items:start}.es-svg{display:block;max-width:330px;margin:0 auto}.es-plots .plot-box{margin:0}.es-cap{font-size:13px;font-weight:600;margin:2px 0 -4px 58px}
+.es-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 4px;font-variant-numeric:tabular-nums}.es-m{display:inline-grid;grid-template-columns:auto auto;gap:1px 10px;padding:2px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;text-align:right;vertical-align:middle}
+.es-tab td,.es-tab th{text-align:center}.es-tab td:first-child,.es-tab th:first-child{text-align:left;font-family:inherit}
+@media (max-width:640px){.es-grid{grid-template-columns:1fr}.es-svg{max-width:280px}}</style></figure>`);
+  const fig = root.lastElementChild, ctl = fig.querySelector(".controls"), top = fig.querySelector(".es-top"),
+    svg = fig.querySelector(".es-svg"), plots = fig.querySelector(".es-plots"), out = fig.querySelector(".es-out");
+  let pi = 0, th = 30;
+  const sl = ui.slider(ctl, { label: "richting van x (°)", min: 0, max: 359, step: 1, value: th, fmt: (v) => v }, (v) => { th = v; draw(); });
+
+  const draw = () => {
+    const P = PRE[pi], A = P.A, E = eig(A);
+    const exact = Math.abs(A[0][0] - A[1][1]) < 1e-12 && Math.abs(A[0][1] + A[1][0]) < 1e-12;
+    const dir = Math.sign(A[1][0] - A[0][1]) || 1; // draaizin bij complexe eigenwaarden
+    const lamAbs = E.c ? Math.hypot(E.re, E.im) : Math.max(...E.ls.map(Math.abs));
+    const lamArg = E.c ? deg(Math.atan2(E.im, E.re)) : (E.ls[0] >= Math.abs(E.ls[1]) ? 0 : 180);
+    // hoek en factor voor elke richting
+    const N = 360, ang = [], fac = [];
+    for (let k = 0; k <= N; k++) {
+      const t = (2 * Math.PI * k) / N, x = [Math.cos(t), Math.sin(t)], y = mul(A, x);
+      ang.push([k, deg(wrap(Math.atan2(y[1], y[0]) - t))]); fac.push([k, Math.hypot(...y)]);
+    }
+    const t = (th * Math.PI) / 180, x = [Math.cos(t), Math.sin(t)], Ax = mul(A, x);
+    const phi = deg(wrap(Math.atan2(Ax[1], Ax[0]) - t)), rho = Math.hypot(...Ax);
+    const aMin = Math.min(...ang.map((p) => p[1])), aMax = Math.max(...ang.map((p) => p[1]));
+    const fMin = Math.min(...fac.map((p) => p[1])), fMax = Math.max(...fac.map((p) => p[1]));
+    // lange termijn: 60 stappen vanaf deze x
+    let z = x.slice(), tot = 0, lg = 0; const orbit = [z];
+    for (let k = 0; k < 60; k++) { const w = mul(A, z), n = Math.hypot(...w); tot += Math.abs(wrap(Math.atan2(w[1], w[0]) - Math.atan2(z[1], z[0]))); lg += Math.log(n); z = [w[0] / n, w[1] / n]; if (k < 6) orbit.push(z); }
+    const avgA = tot / 60 * 180 / Math.PI, avgF = Math.exp(lg / 60);
+
+    // bovenaan: A en de eigenwaarden
+    const M = `<span class="es-m">${A.flat().map((v) => `<span>${g0(v)}</span>`).join("")}</span>`;
+    const lamTxt = E.c
+      ? `λ = ${f(E.re)} ± ${f(E.im)}i &nbsp; |λ| = ${f(lamAbs)} &nbsp; arg λ = ±${f(deg(Math.atan2(E.im, E.re)), 1)}°`
+      : E.dub ? `λ = ${g0(E.ls[0])} (dubbel)` : `λ₁ = ${g0(E.ls[0])}, &nbsp; λ₂ = ${g0(E.ls[1])}`;
+    top.innerHTML = `<span><b><i>A</i> =</b> ${M}</span><span>${lamTxt}</span>`;
+
+    // links: het vlak
+    const R = 1.18 * Math.max(1.25, fMax), S = 150 / R, X = (u) => 150 + S * u, Y = (v) => 150 - S * v;
+    const arrow = (p, col, w) => {
+      const px = X(p[0]), py = Y(p[1]), gg = Math.atan2(py - 150, px - 150), L = 10, h = 4.6;
+      if (Math.hypot(px - 150, py - 150) < L + 2) return "";
+      const bx = px - L * Math.cos(gg), by = py - L * Math.sin(gg);
+      return `<line x1="150" y1="150" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(gg)},${by + h * Math.cos(gg)} ${bx + h * Math.sin(gg)},${by - h * Math.cos(gg)}" style="fill:${col}"/>`;
+    };
+    const ring = (fn) => Array.from({ length: 121 }, (_, k) => { const a = (2 * Math.PI * k) / 120, p = fn([Math.cos(a), Math.sin(a)]); return `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`; }).join(" ");
+    let g = `<line x1="0" y1="150" x2="300" y2="150" style="stroke:var(--line)"/><line x1="150" y1="0" x2="150" y2="300" style="stroke:var(--line)"/>`;
+    if (!E.c) E.vs.forEach((v, i) => { if (v) g += `<line x1="${X(-2 * R * v[0])}" y1="${Y(-2 * R * v[1])}" x2="${X(2 * R * v[0])}" y2="${Y(2 * R * v[1])}" style="stroke:${i ? "var(--ok)" : "var(--accent)"};stroke-width:1.4;stroke-dasharray:5 4;opacity:.75"/>`; });
+    g += `<polygon points="${ring((p) => mul(A, p))}" style="fill:color-mix(in srgb, var(--warm) 9%, transparent);stroke:var(--warm);stroke-width:1.3"/>`;
+    g += `<polygon points="${ring((p) => p)}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>`;
+    // richting van x, Ax, A²x, … als stippen op de eenheidscirkel
+    orbit.forEach((p, k) => { if (k) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${4.2 - 0.25 * k}" style="fill:var(--hot);opacity:${1 - 0.09 * k}"/><text x="${X((1.13 + 0.035 * k) * p[0])}" y="${Y((1.13 + 0.035 * k) * p[1]) + 4}" text-anchor="middle" style="fill:var(--hot);font-size:10.5px;opacity:${1 - 0.07 * k}">${k}</text>`; });
+    // boog van x naar Ax
+    if (Math.abs(phi) > 1) {
+      const r = 0.42 * Math.min(1, rho) * S, a0 = t, a1 = t + (phi * Math.PI) / 180, pt = (a) => `${(150 + r * Math.cos(a)).toFixed(1)},${(150 - r * Math.sin(a)).toFixed(1)}`;
+      g += `<path d="M${pt(a0)} A${r},${r} 0 ${Math.abs(phi) > 180 ? 1 : 0} ${phi > 0 ? 0 : 1} ${pt(a1)}" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`;
+    }
+    g += arrow(x, "var(--accent)", 2.8) + arrow(Ax, "var(--warm)", 3.2) + `<circle cx="150" cy="150" r="3.5" style="fill:var(--ink)"/>`;
+    const lab = (p, s, col) => { const n = Math.hypot(...p) || 1; return `<text x="${X(p[0]) + 14 * p[0] / n}" y="${Y(p[1]) - 14 * p[1] / n + 5}" text-anchor="middle" style="fill:${col};font-size:15px;font-weight:600;font-style:italic">${s}</text>`; };
+    g += lab(x, "x", "var(--accent)") + lab(Ax, "Ax", "var(--warm)");
+    svg.innerHTML = g;
+
+    // rechts: draaihoek en rekfactor voor elke richting
+    const split = (pts) => { const segs = [[pts[0]]]; for (let k = 1; k < pts.length; k++) { if (Math.abs(pts[k][1] - pts[k - 1][1]) > 180) segs.push([]); segs[segs.length - 1].push(pts[k]); } return segs; };
+    const ref = (y, col) => ({ pts: [[0, y], [360, y]], color: col, dash: "6 4", width: 1.6 });
+    const angSer = split(ang).map((s) => ({ pts: s, color: "var(--accent)", width: 2.2 }));
+    const facSer = [{ pts: fac, color: "var(--warm)", width: 2.2 }];
+    if (E.c) { angSer.unshift(ref(dir * lamArg, "var(--ok)")); facSer.unshift(ref(lamAbs, "var(--ok)")); }
+    const eigPts = [];
+    if (!E.c) E.vs.forEach((v, i) => { if (!v) return; [0, 180].forEach((o) => { const a = ((deg(Math.atan2(v[1], v[0])) + o) % 360 + 360) % 360; eigPts.push([a, i]); }); });
+    eigPts.forEach(([a, i]) => {
+      const l = E.ls[i];
+      angSer.push({ pts: [[a, l < 0 ? 180 : 0]], color: i ? "var(--ok)" : "var(--accent)", marker: true, noLine: true, open: true, r: 5 });
+      facSer.push({ pts: [[a, Math.abs(l)]], color: i ? "var(--ok)" : "var(--accent)", marker: true, noLine: true, open: true, r: 5 });
+    });
+    angSer.push({ pts: [[th, phi]], color: "var(--ink)", marker: true, noLine: true, r: 5 });
+    facSer.push({ pts: [[th, rho]], color: "var(--ink)", marker: true, noLine: true, r: 5 });
+    const fTop = Math.max(1.5, Math.ceil(fMax * 1.15 * 2) / 2);
+    plots.innerHTML =
+      `<div class="es-cap" style="color:var(--accent)">draaihoek van x naar Ax (°)</div>` +
+      ui.plot({ width: 380, height: 150, x: [0, 360], y: [-200, 200], xticks: [0, 90, 180, 270, 360], yticks: [-180, -90, 0, 90, 180], series: angSer, aria: "draaihoek van x naar Ax voor elke richting van x" }) +
+      `<div class="es-cap" style="color:var(--warm)">rekfactor ‖Ax‖ / ‖x‖</div>` +
+      ui.plot({ width: 380, height: 150, x: [0, 360], y: [0, fTop], xticks: [0, 90, 180, 270, 360], xlabel: "richting van x (°)", series: facSer, aria: "rekfactor voor elke richting van x" });
+
+    // tabel: voor deze x, gemiddeld over 60 stappen, uit de eigenwaarde
+    const same = (a, b, tol) => Math.abs(a - b) < tol;
+    const cell = (v, ok) => `<td style="${ok ? "color:var(--ok);font-weight:700" : ""}">${v}</td>`;
+    const lamA = E.c ? `${f(lamArg, 1)}°` : lamArg === 180 ? "180° (λ < 0)" : "0°";
+    const tab = `<div class="scroll-x"><table class="data es-tab" style="margin:6px 0"><thead><tr><th></th><th>deze x</th><th>gemiddeld</th><th>uit λ</th></tr></thead><tbody>
+<tr><td>hoek per stap</td>${cell(`${f(Math.abs(phi), 1)}°`, same(Math.abs(phi), lamArg, 0.6))}${cell(`${f(avgA, 1)}°`, same(avgA, lamArg, 1.5))}<td>${lamA}</td></tr>
+<tr><td>factor per stap</td>${cell(f(rho), same(rho, lamAbs, 0.006))}${cell(f(avgF), same(avgF, lamAbs, 0.02))}<td>${f(lamAbs)}</td></tr></tbody></table></div>`;
+
+    let note, ok = false;
+    if (exact && E.c) { ok = true; note = `Exact. Elke x draait over ${f(lamArg, 0)}° en wordt ${f(lamAbs)} keer zo lang. Beide curves zijn vlak, want A heeft de vorm [a −b; b a].`; }
+    else if (E.c) note = `Niet exact. Per stap schommelt de hoek tussen ${f(Math.abs(aMin), 0)}° en ${f(Math.abs(aMax), 0)}°, de factor tussen ${f(fMin)} en ${f(fMax)}. Pas gemiddeld over veel stappen draait x over arg λ = ${f(lamArg, 0)}° en groeit hij met |λ| = ${f(lamAbs)}.`;
+    else if (P.k === "shf") note = `λ = 1, en toch is A niet de identiteit. Enkel x op de x₁-as blijft staan, de rest schuift opzij. A is niet diagonaliseerbaar, dus λ vertelt niet wat A doet.`;
+    else if (P.k === "neg") note = `Geen draaiing. Langs de x₁-as klapt x om (λ = ${g0(E.ls[1])}), langs de x₂-as krimpt hij (λ = ${g0(E.ls[0])}). Elke andere x krijgt een andere hoek. Enkel A = λI met λ < 0, bv. −I, is een draaiing over 180°.`;
+    else note = `Geen draaiing. Langs de eigenrichtingen draait x niet en rekt A met λ = ${g0(E.ls[0])} of ${g0(E.ls[1])}. Na veel stappen ligt x langs de eigenrichting van λ = ${g0(E.ls[0])}, de methode van de machten.`;
+    out.innerHTML = tab + DEMO.note(note, ok);
+    ctl.querySelectorAll(".es-seg button").forEach((b, i) => { b.setAttribute("aria-pressed", i === pi); b.setAttribute("aria-checked", i === pi); });
+  };
+  ctl.querySelector(".es-seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { pi = +b.dataset.i; draw(); } });
+  draw();
+  return { pick: (i) => { pi = i; draw(); }, sl };
+};
+
 lessons.push({
   id: "h2-givens",
   title: "QR met Givens-rotaties",
@@ -379,9 +514,29 @@ $$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
     );
     add(
       root,
-      tex`<div class="prose"><p><b>Waarom de eigenwaarden?</b> De cursus vermeldt hier dat \(G\) de eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\) heeft. Dat is een zijopmerking. Je hebt ze niet nodig om Givens-rotaties te gebruiken. Ze tonen wel de draaihoek. Een rotatie over een hoek \(\varphi\) heeft als eigenwaarden</p>
+      tex`<div class="prose"><h2>Waarom de eigenwaarden?</h2>
+<p>De cursus vermeldt dat \(G\) de eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\) heeft. Dat is een zijopmerking, maar ze tonen de draaihoek. Een rotatie over een hoek \(\varphi\) heeft als eigenwaarden</p>
 $$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\lambda\end{bmatrix}=0\iff\lambda=\cos\varphi\pm i\sin\varphi=e^{\pm i\varphi}.$$
-<p>Hun modulus is 1, want de lengte blijft gelijk. Hun argument is de draaihoek. Hier is \(\varphi=90^\circ=\frac\pi2\), dus \(\lambda=\pm i\). Ze zijn niet reëel. Een reële eigenwaarde \(\lambda\) zou betekenen dat \(Gv=\lambda v\) voor een reële \(v\ne0\), dus dat \(v\) op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
+<p>De modulus \(|\lambda|=1\) is de rekfactor, want de lengte blijft gelijk. Het argument \(\arg\lambda=\varphi\) is de draaihoek. Hier is \(\varphi=90^\circ\), dus \(\lambda=\pm i\). Een reële eigenwaarde zou een vector \(v\) geven die op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
+
+<h2>Demo, mag je |λ| en arg λ altijd zo lezen?</h2>
+<p><b>De vraag.</b> Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\)?</p>
+<p><b>Wat je ziet.</b> Links \(x\) (blauw), \(Ax\) (oranje) en het beeld van de eenheidscirkel. De rode stippen 1, 2, 3, … zijn de richtingen van \(Ax\), \(A^2x\), \(A^3x\), enzovoort. Rechts de draaihoek en de rekfactor voor elke richting van \(x\), met \(\arg\lambda\) en \(|\lambda|\) groen gestippeld. De tabel vergelijkt één stap met het gemiddelde over 60 stappen.</p>
+<p><b>Probeer dit.</b> Kies een matrix en schuif \(x\) rond. Zijn beide curves vlak?</p></div>`,
+    );
+    eigSchaalFig(root);
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b></p>
+<div class="scroll-x"><table class="data" style="margin:6px 0;width:100%"><thead><tr><th style="text-align:left">eigenwaarden en matrix</th><th style="text-align:left;white-space:normal">schaalfactor \(|\lambda|\) en draaihoek \(\arg\lambda\)?</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">\(a\pm bi\) en \(A=\begin{bmatrix}a&-b\\b&a\end{bmatrix}\)</td><td style="text-align:left;font-family:inherit;white-space:normal"><b style="color:var(--ok)">ja, exact</b>, voor elke \(x\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">\(a\pm bi\), een andere vorm</td><td style="text-align:left;font-family:inherit;white-space:normal">enkel in een andere basis, of gemiddeld over veel stappen</td></tr>
+<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">reëel, diagonaliseerbaar</td><td style="text-align:left;font-family:inherit;white-space:normal">geen draaiing, enkel rekken met \(\lambda\) langs de eigenrichtingen (\(\lambda\lt0\) klapt om)</td></tr>
+<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">dubbel, zoals \(\begin{bmatrix}1&1\\0&1\end{bmatrix}\)</td><td style="text-align:left;font-family:inherit;white-space:normal">nee, \(\lambda=1\) maar \(A\) schuift</td></tr>
+</tbody></table></div>
+<p>Een complex paar \(\lambda=a\pm bi\) met eigenvector \(v\) maakt van \(A\) wel altijd een draaiing met rekking, maar in de scheve basis van \(\operatorname{Re}v\) en \(\operatorname{Im}v\),</p>
+$$A=P\begin{bmatrix}a&-b\\b&a\end{bmatrix}P^{-1},\qquad P=\begin{bmatrix}\operatorname{Re}v&-\operatorname{Im}v\end{bmatrix}.$$
+<p>In de gewone basis zie je dat als een draaiing langs een ellips in plaats van een cirkel. Daarom klopt \(\arg\lambda\) per stap niet, maar wel gemiddeld. Na \(k\) stappen groeit \(\|A^kx\|\) als \(|\lambda|^k\).</p>
 
 <h2>Een QR-factorisatie met één rotatie</h2>
 <p>Bij een \(2\times2\)-matrix volstaat één rotatie. Neem</p>
