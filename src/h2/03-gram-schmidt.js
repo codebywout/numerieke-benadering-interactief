@@ -215,10 +215,12 @@ const rankZoom = (fig) => {
 };
 
 const duelDemo = (fig) => {
-  fig.innerHTML = `<div class="controls"></div><div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
+  fig.innerHTML = `<div class="controls"></div><div class="duel-plot" style="max-width:520px"></div>
+    <div style="font-size:13px;color:var(--muted);margin:10px 0 4px">De kolommen van \\(\\hat Q\\). Vakje (i, j) toont hoe scheef qᵢ en qⱼ op elkaar staan.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>
     <p class="duel-ans" style="margin:10px 0 0;font-weight:600;display:none"></p>`;
-  const c = fig.children[0], row = fig.children[1], ans = fig.children[3], M = 50, MAX = 20;
+  const c = fig.children[0], plot = fig.children[1], row = fig.children[3], ans = fig.children[5], M = 50, MAX = 20;
   const A = Array.from({ length: MAX }, (_, k) => Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k));
   const dot = (x, y) => x.reduce((t, z, i) => t + z * y[i], 0);
   const gs = (mgs, rondes) => {
@@ -241,7 +243,10 @@ const duelDemo = (fig) => {
     const el = add(row, `<div style="flex:1 1 150px;max-width:210px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: afwijking van loodrecht tussen elk paar kolommen van Q"></svg><div style="font-size:14px"></div></div>`);
     return { G, svg: el.children[1], out: el.children[2] };
   });
+  const xs = Array.from({ length: M }, (_, i) => i / (M - 1));
   const draw = (n) => {
+    plot.innerHTML = ui.plot({ x: [0, 1], y: [0, 1], xlabel: 'x', ylabel: 'kolommen van A', height: 170, aria: 'de kolommen 1, x, …, x^(n−1) van A',
+      series: Array.from({ length: n }, (_, k) => ({ pts: xs.map((x) => [x, x ** k]), color: k === n - 1 ? 'var(--hot)' : k >= n - 3 && n > 3 ? 'var(--warm)' : 'color-mix(in srgb, var(--ink) 30%, transparent)', width: k === n - 1 ? 2.6 : 1.4 })) });
     P.forEach(({ G, svg, out }) => {
       const d = 140 / n;
       let s = '', worst = 0;
@@ -261,7 +266,7 @@ const duelDemo = (fig) => {
   DEMO.answer(c, 'toon het antwoord', () => {
     DEMO.setSlider(sl, 12);
     ans.style.display = '';
-    ans.textContent = 'Klassiek valt rond n = 10 om, de laatste kolommen staan dan bijna evenwijdig. Gewijzigd verliest maar langzaam en blijft tot n = 20 onder 1°. Met twee rondes blijft alles loodrecht, op machineprecisie na.';
+    ans.textContent = 'Besluit. Hoe meer de kolommen van A op elkaar lijken, hoe meer orthogonaliteit klassiek Gram-Schmidt verliest. Rond n = 10 valt het volledig om. Gewijzigd verliest ook, maar veel trager. Twee rondes klassiek blijft loodrecht.';
   });
   draw(4);
 };
@@ -684,8 +689,7 @@ $$A\approx\hat Q_1\hat R_1,\qquad \hat Q_1\approx\hat Q_2\hat R_2\quad\Rightarro
     add(
       root,
       tex`<div class="prose"><h2>Demo, wie houdt het recht?</h2>
-<p>Drie versies van Gram-Schmidt orthogonaliseren dezelfde kolommen \(1,x,x^2,\ldots,x^{n-1}\) in 50 punten van \([0,1]\). Hoe groter \(n\), hoe meer die kolommen op elkaar lijken. Vakje \((i,j)\) toont hoeveel \(q_i\) en \(q_j\) van loodrecht afwijken. Grijs is loodrecht, rood is scheef.</p>
-<p>Verhoog \(n\). Welke versie houdt de kolommen van \(\hat Q\) loodrecht, en welke niet?</p>
+<p>De kolommen \(1,x,\ldots,x^{n-1}\) lijken steeds meer op elkaar (bovenste plot). Verhoog \(n\). Welke versie van Gram-Schmidt houdt \(\hat Q\) loodrecht?</p>
 <figure class="fig-plot gs-duel" style="max-width:700px;margin-left:0"></figure></div>`,
     );
     duelDemo(root.querySelector(".gs-duel"));
