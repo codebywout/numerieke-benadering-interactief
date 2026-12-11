@@ -668,7 +668,7 @@ $$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{b
 <p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
-<p>Je draait in het vlak van twee componenten \(i\ne j\). De rest blijft staan. Hieronder is \(m=5\), \(i=2\) en \(j=4\).</p>
+<p>Je draait in het vlak van twee componenten \(i\ne j\). De rest blijft staan.</p>
 <p><b>De matrix.</b> De eenheidsmatrix, met \(c\) en \(s\) op de kruisingen van \(i\) en \(j\).</p>
 ${gvPanels.matrix()}
 $$(G_{i,j})_{ii}=c,\quad(G_{i,j})_{ij}=-\overline{s},\quad(G_{i,j})_{ji}=s,\quad(G_{i,j})_{jj}=\overline{c},\tag{2.28}$$
