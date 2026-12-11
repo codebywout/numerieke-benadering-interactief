@@ -507,12 +507,15 @@ const givensRun = (root) => {
   }
   push({ ln: 13, done: true, t: "klaar, R is bovendriehoeks en A = QR" });
   const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
-  const mat = (M, cell) => `<div class="gr-m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, p) => r.map((z, q) => `<span style="${cell(p, q)}">${f(z)}</span>`).join("")).join("")}</div>`;
-  box.innerHTML = `<style>.gr-m{display:inline-grid;gap:2px;padding:3px 5px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gr-m>span{min-width:4.4ch;padding:2px 5px;text-align:right;border-radius:4px;font-size:14px}.gr-l{font-size:15px;font-style:italic;font-weight:600;margin-right:6px}.gr-r{display:flex;align-items:center;margin:4px 0}</style>
+  const mat = (M, cell) => `<div class="gr-m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, p) => r.map((z, q) => `<span style="${cell(p, q)}"><span class="gr-g"><i aria-hidden="true">−0.0000</i><span>${f(z)}</span></span></span>`).join("")).join("")}</div>`;
+  box.innerHTML = `<style>.gr-g{display:inline-grid;justify-items:end}.gr-g>*{grid-area:1/1}.gr-g>i{visibility:hidden;font-style:normal;font-weight:700}.gr-m{display:inline-grid;gap:2px;padding:3px 5px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gr-m>span{padding:2px 5px;text-align:right;border-radius:4px;font-size:14px}.gr-l{font-size:15px;font-style:italic;font-weight:600;margin-right:6px}.gr-r{display:flex;align-items:center;margin:4px 0}</style>
 <div class="gr-t" style="font-size:14px;font-variant-numeric:tabular-nums;margin:0 0 8px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb, #f5c400 18%, transparent)"></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center"><div class="gr-r"><span class="gr-l">R =</span><span class="gr-mr"></span></div>
 <div class="gr-r"><span class="gr-l">Q =</span><span class="gr-mq"></span></div></div>`;
   const elR = box.querySelector(".gr-mr"), elQ = box.querySelector(".gr-mq"), elT = box.querySelector(".gr-t");
+  // alle regels liggen op elkaar (enkel de huidige is zichtbaar), zodat de hoogte van het vak nooit verspringt
+  elT.style.display = "grid";
+  elT.innerHTML = S.map((x) => `<span style="grid-area:1/1">${x.t}</span>`).join("");
   const draw = (k) => {
     const s = S[k];
     elR.innerHTML = mat(s.R, (p, q) => {
@@ -526,7 +529,7 @@ const givensRun = (root) => {
       return st;
     });
     elQ.innerHTML = mat(s.Q, (p, q) => (s.qcols ? (q === s.qcols[0] ? tint("var(--accent)", 16) + ";font-weight:700" : q === s.qcols[1] ? tint("var(--warm)", 18) + ";font-weight:700" : "color:var(--muted)") : ""));
-    elT.textContent = s.t;
+    [...elT.children].forEach((e, q) => { e.style.visibility = q === k ? "visible" : "hidden"; e.setAttribute("aria-hidden", q !== k); });
     alg.highlight(s.ln === 7 ? [6, 7] : s.ln === 10 ? [9, 10] : s.ln);
   };
   ui.stepper(fig, S.length, draw, { fmt: (k) => k + 1, speed: 2200 });
