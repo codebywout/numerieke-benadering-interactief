@@ -521,9 +521,7 @@ $$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\
 <p>De modulus \(|\lambda|=1\) is de rekfactor, want de lengte blijft gelijk. Het argument \(\arg\lambda=\varphi\) is de draaihoek. Hier is \(\varphi=90^\circ\), dus \(\lambda=\pm i\). Een reële eigenwaarde zou een vector \(v\) geven die op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
 
 <h2>Demo, mag je |λ| en arg λ altijd zo lezen?</h2>
-<p><b>De vraag.</b> Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\)?</p>
-<p><b>Wat je ziet.</b> Links \(x\) (blauw), \(Ax\) (oranje) en het beeld van de eenheidscirkel. De rode stippen 1, 2, 3, … zijn de richtingen van \(Ax\), \(A^2x\), \(A^3x\), enzovoort. Rechts de draaihoek en de rekfactor voor elke richting van \(x\), met \(\arg\lambda\) en \(|\lambda|\) groen gestippeld. De tabel vergelijkt één stap met het gemiddelde over 60 stappen.</p>
-<p><b>Probeer dit.</b> Kies een matrix en schuif \(x\) rond. Zijn beide curves vlak?</p></div>`,
+<p>Kies een matrix en schuif \(x\) rond. Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\), dus zijn beide curves vlak op de groene stippellijn? De rode stippen tonen de richting van \(Ax\), \(A^2x\), \(A^3x\), enzovoort.</p></div>`,
     );
     eigSchaalFig(root);
     add(
