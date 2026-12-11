@@ -227,8 +227,7 @@ $$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^
 $$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
 <p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\) de eerste eenheidsvector. Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De richting \(v\) van de spiegeling is die van \(x-R_{\langle v\rangle^\perp}x\). Dat geeft</p>
 $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
-<p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p>
-<p>De figuur toont beide keuzes voor \(x=[2\ 1\ 2]^T\). De vector \(v\) loopt van het beeld \(Rx\) naar \(x\). Elke spiegel staat loodrecht op haar \(v\) en gaat door het midden van \(x\) en \(Rx\). Beide brengen \(x\) op de \(x_1\)-as.</p></div>`);
+<p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
     add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
