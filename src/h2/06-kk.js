@@ -89,6 +89,19 @@ $$\begin{aligned}\|Ax-b\|_2^2&=\sum_{i=1}^{m}\bigl(y_i-(c_1g_1(x_i)+\cdots+c_ng_
 <h2>Karakterisering door het normaalstelsel</h2></div>`);
     add(root, B('stelling', ' 2.4.1', tex`<p>De vector \(\hat y\) is een beste benadering van \(b\) in de deelruimte \(\mathcal D\) als \(b-\hat y\) loodrecht staat op \(\mathcal D\).</p>`));
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Vergelijk \(\hat y\) met een ander punt \(y\) van \(\mathcal D\). Van \(b\) naar \(y\) ga je via \(\hat y\), en die twee stukken staan loodrecht op elkaar. Pythagoras zegt dan dat de weg naar \(y\) langer is.</p>
+<figure style="margin:10px auto;max-width:340px"><svg viewBox="0 0 340 190" width="100%" role="img" aria-label="Rechthoekige driehoek met b boven het vlak D, ŷ en y in D. De loodlijn van b naar ŷ is korter dan het lijnstuk van b naar y." style="display:block">
+<line x1="14" y1="150" x2="318" y2="150" style="stroke:var(--accent);stroke-width:2.5"/><text x="322" y="154" text-anchor="end" dy="-8" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">D</text>
+<line x1="70" y1="150" x2="230" y2="40" style="stroke:var(--muted);stroke-width:2"/>
+<line x1="230" y1="40" x2="230" y2="150" style="stroke:var(--hot);stroke-width:3"/>
+<line x1="70" y1="150" x2="230" y2="150" style="stroke:var(--muted);stroke-width:2.5"/>
+<polyline points="212,150 212,132 230,132" style="fill:none;stroke:var(--hot);stroke-width:1.4"/>
+<circle cx="230" cy="40" r="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5"/><text x="240" y="38" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">b</text>
+<circle cx="230" cy="150" r="6" style="fill:var(--ok)"/><text x="236" y="172" style="fill:var(--ok);font-size:15px;font-weight:600;font-style:italic">ŷ</text>
+<circle cx="70" cy="150" r="6" style="fill:var(--surface);stroke:var(--muted);stroke-width:2.5"/><text x="64" y="172" style="fill:var(--muted);font-size:15px;font-weight:600;font-style:italic">y</text>
+<text x="238" y="100" style="fill:var(--hot);font-size:13px;font-weight:600">‖b − ŷ‖</text>
+<text x="150" y="168" text-anchor="middle" style="fill:var(--muted);font-size:13px;font-weight:600">‖y − ŷ‖</text>
+<text x="132" y="86" text-anchor="middle" style="fill:var(--muted);font-size:13px;font-weight:600" transform="rotate(-34 132 86)">‖b − y‖</text>
+</svg></figure>
 <p>Neem een willekeurige \(y\in\mathcal D\). Omdat \(y-\hat y\) in \(\mathcal D\) ligt, staat het loodrecht op \(b-\hat y\). Volgens de stelling van Pythagoras is</p>
 $$\|b-y\|_2^2=\|b-\hat y\|_2^2+\|y-\hat y\|_2^2\ge\|b-\hat y\|_2^2. \tag{2.44}$$
 <p>Dus \(y\) benadert \(b\) niet beter dan \(\hat y\).</p>`));
