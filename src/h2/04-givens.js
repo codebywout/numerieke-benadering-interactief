@@ -260,7 +260,6 @@ $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}
 <p><b>Controle.</b> Uit \(c^2+s^2=1\) volgt \(G^TG=I\). En</p>
 $$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}\\&=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix},\end{aligned}$$
 <p>dus (2.25) met het plusteken.</p>
-<p><b>Meetkundig.</b> Met \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\) is \(c=\cos\theta\) en \(s=\sin\theta\). Dus \(G\) draait over \(\theta\) tegen wijzerzin, en \(G^T=G^{-1}\) draait \(x\) in wijzerzin naar de positieve \(x_1\)-as.</p>
 
 <h2>Demo, de wijzer van een klok</h2>
 <p>Zie \(x\) als de wijzer van een klok, met 3 uur op de positieve \(x_1\)-as. \(G^T\) draait de wijzer naar 3 uur. De lengte blijft gelijk. Sleep de wijzer en laat los.</p></div>`,
