@@ -715,8 +715,7 @@ $$\sim(6m^2n-n^3). \tag{2.35}$$
 Daarbij tellen we enkel de termen met de hoogste totale graad in \(m\) en \(n\). We veronderstellen ook dat een vierkantswortel een aantal bewerkingen kost dat begrensd is door een constante. Om dit na te rekenen zijn deze reeksen nuttig.
 $$\begin{aligned}1+2+\cdots+n&=\frac{n(n+1)}2\sim\tfrac12n^2,\\1^2+2^2+\cdots+n^2&=\frac{n(n+1)(2n+1)}6\sim\tfrac13n^3\end{aligned}$$</li>
 <li>Net als bij een achterwaarts stabiel algoritme horen de berekende \(Q\) en \(R\) bij een factorisatie van een matrix die maar een relatieve fout van de orde van de machineprecisie van \(A\) verschilt. Bovendien is \(Q^*Q\approx I\), met een fout van de orde van de machineprecisie. De sleutel tot die stabiliteit is dat het algoritme enkel uit unitaire transformaties bestaat, met \(\kappa(G_{i,j})=1\).</li>
-<li>Algoritme 3 werkt ook als \(A\) niet van volle rang is, of als \(A\) zeer kleine singuliere waarden heeft. In dat laatste geval zeg je dat \(A\) numeriek van lage rang is.</li></ul>
-<p>Waar komt \(3mn^2-n^3\) vandaan? In kolom \(j\) zijn er \(m-j\) rotaties. Elke rotatie past een \(2\times2\)-matrix toe op twee rijen van lengte ongeveer \(n-j\). Dat kost ongeveer \(6(n-j)\) bewerkingen. Samen is dat \(\sum_j6(m-j)(n-j)\). Werk het product uit en gebruik de twee reeksen. Je krijgt \(6mn\cdot n-6(m+n)\tfrac{n^2}2+6\tfrac{n^3}3=3mn^2-n^3\).</p></div>`,
+<li>Algoritme 3 werkt ook als \(A\) niet van volle rang is, of als \(A\) zeer kleine singuliere waarden heeft. In dat laatste geval zeg je dat \(A\) numeriek van lage rang is.</li></ul></div>`,
     );
     ui.quiz(root, {
       q: "Waarom werkt Algoritme 3 per kolom van onder naar boven?",
