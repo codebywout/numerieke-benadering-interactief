@@ -105,8 +105,7 @@ lessons.push({
 <p>Men kan bewijzen dat in \(\mathbb{R}^n\) elke orthogonale transformatie een opeenvolging is van rotaties en spiegelingen. Ook met een spiegeling kan je een nul maken. Kom terug op Voorbeeld 2.6.</p>
 <p><b>Voorbeeld 2.8.</b> Ook de orthogonale matrix</p>
 $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
-<p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p>
-<p>De figuur toont dat in het \(x_1x_2\)-vlak. De spiegel staat loodrecht op \(v_2\) en bevat \(v_1\). Sleep over de figuur om ze te draaien.</p></div>`);
+<p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[0, 1, 0]], colors: ["var(--accent)"], labels: ["x"], name: "x", v: [-1, 1, 0], rows: 2, dim2: true, S: 54, ext: 2.4, glass: 1.7, yaw: 0.45, pit: 0.7,
       F: [[0, 1], [1, 0]],
