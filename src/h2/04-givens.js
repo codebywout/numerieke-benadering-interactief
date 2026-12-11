@@ -553,7 +553,7 @@ const gvPanels = (() => {
     },
     vector: () => {
       const x = [["x₁"], ["x₂"], ["x₃"], ["x₄"], ["x₅"]], y = [["x₁"], ["√(|x₂|²+|x₄|²)"], ["x₃"], ["0"], ["x₅"]];
-      return `<div class="gp"><span class="gp-c">${mat(x, (p) => (bg(p) ? `background:${bg(p)};font-weight:700` : ""))}<span class="gp-t">x</span></span>${arrow(Gs)}<span class="gp-c">${mat(y, (p) => (p === J ? `background:${OR};color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)` : p === I ? `background:${BL};font-weight:700` : "color:var(--muted)"))}<span class="gp-t">${Gs}x &nbsp;(2.31)</span></span></div>`;
+      return `<div class="gp"><span class="gp-c">${mat(x, (p) => (bg(p) ? `background:${bg(p)};font-weight:700` : ""))}<span class="gp-t">x</span></span>${arrow(Gs)}<span class="gp-c">${mat(y, (p) => (p === J ? `background:${OR};color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)` : p === I ? `background:${BL};font-weight:700` : "color:var(--muted)"))}<span class="gp-t">${Gs}x &nbsp;</span></span></div>`;
     },
     rows: () => {
       const st = (p) => (bg(p) ? `background:${bg(p)};font-weight:700` : "color:var(--muted)");
