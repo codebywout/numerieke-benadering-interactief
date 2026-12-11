@@ -31,6 +31,7 @@ const nestFig = fig => {
     // de trap r_1k q_1 + r_2k q_2 + ...
     const a = R[k - 1]; let cur = [0, 0, 0];
     for (let i = 0; i < k; i++) {
+      if (k === 1) break; // bij a₁ toont een maatlijn r₁₁ (zie onder)
       const nxt = cur.slice(); nxt[i] = a[i];
       s += arrow(cur, nxt, COL[i], 2.4, '6 4');
       const mid = cur.map((z, j) => (z + nxt[j]) / 2);
@@ -40,9 +41,16 @@ const nestFig = fig => {
     // a_k zelf
     s += arrow([0, 0, 0], a, 'var(--ink)', 3);
     s += txt(a, 'a' + sub[k - 1], 'var(--ink)', 8, -6, 'start', true);
+    if (k === 1) { // r₁₁ is de lengte van a₁, q₁ heeft lengte 1: maatlijn onder de as, q₁ bovenop a₁
+      const [x1, y1] = P([0, 0, 0]), [x2] = P(a), y = y1 + 16;
+      s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:${COL[0]};stroke-width:1.5"/>`
+        + [x1, x2].map(x => `<line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}" style="stroke:${COL[0]};stroke-width:1.5"/>`).join('')
+        + `<text x="${(x1 + x2) / 2}" y="${y + 21}" text-anchor="middle" style="fill:${COL[0]};font-size:14px">r₁₁ = ‖a₁‖₂, de lengte van a₁</text>`;
+      s += arrow([0, 0, 0], [1, 0, 0], 'var(--surface)', 4.5) + arrow([0, 0, 0], [1, 0, 0], 'var(--muted)', 1.8);
+    }
     const lab = ['⟨q₁⟩', '⟨q₁, q₂⟩', '⟨q₁, q₂, q₃⟩'][k - 1];
     s += `<text x="12" y="18" style="fill:var(--muted);font-size:13px">a${sub[k - 1]} ligt in ${lab}</text>`;
-    out.innerHTML = `<svg viewBox="0 0 340 208" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
+    out.innerHTML = `<svg viewBox="0 0 340 ${k === 1 ? 228 : 208}" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
   };
   ui.select(fig.children[0], 'kolom', [{ v: 1, t: 'a₁' }, { v: 2, t: 'a₂' }, { v: 3, t: 'a₃' }], v => draw(+v), 2);
   draw(2);
