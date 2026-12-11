@@ -164,7 +164,7 @@ lessons.push({
       cols: [[2, 1, 2]], colors: ["var(--accent)"], labels: ["x"], name: "x",
       aria: "Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden. Sleep om te draaien.",
     });
-    add(root, tex`<div class="prose"><p>Dezelfde spiegel werkt op elke kolom van een matrix \(A\). Neem \(A=\begin{bmatrix}2&1&0\\1&2&-2\\2&4&1\end{bmatrix}\). De spiegel is die van \(a_1\), dus \(Fa_1\) komt op de eerste coördinaatas en de elementen onder het eerste worden nul. De andere kolommen worden mee gespiegeld. Kolom \(a_3\) ligt in de spiegel en blijft staan.</p></div>`);
+    add(root, tex`<div class="prose"><p>Dezelfde spiegel werkt op elke kolom van een matrix \(A\). \\ \(A=\begin{bmatrix}2&1&0\\1&2&-2\\2&4&1\end{bmatrix}\) \\ De spiegel is die van \(a_1\), dus \(Fa_1\) komt op de eerste coördinaatas en de elementen onder het eerste worden nul. De andere kolommen worden mee gespiegeld. Kolom \(a_3\) ligt in de spiegel en blijft staan.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[2, 1, 2], [1, 2, 4], [0, -2, 1]], colors: ["var(--accent)", "var(--warm)", "var(--hot)"], labels: ["a₁", "a₂", "a₃"], name: "A", S: 30, ext: 4.4, glass: 3.2,
       aria: "Dezelfde spiegel werkt op de drie kolommen van A. De eerste kolom komt op de x1-as, de derde ligt in de spiegel en blijft staan. Sleep om te draaien.",
