@@ -320,17 +320,17 @@ const fpDemo = (fig) => {
 
 /* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
    Links licht de huidige regel op, rechts toont een draaibare 3D-figuur de toestand. */
-const gsRun = (root) => {
+const gsRun = (root, mgs) => {
   const fig = add(
     root,
     '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>',
   );
   const row = fig.children[0];
-  const alg = ui.algo("Algoritme 1 · Klassiek Gram-Schmidt", [
+  const alg = ui.algo(mgs ? "Algoritme 2 · Gewijzigd Gram-Schmidt" : "Algoritme 1 · Klassiek Gram-Schmidt", [
     "for j = 1 to n do",
     "    vⱼ = aⱼ",
     "    for i = 1 to j − 1 do",
-    "        rᵢⱼ = qᵢ* aⱼ",
+    mgs ? "        rᵢⱼ = qᵢ* vⱼ" : "        rᵢⱼ = qᵢ* aⱼ",
     "        vⱼ = vⱼ − rᵢⱼ qᵢ",
     "    end for",
     "    rⱼⱼ = ‖vⱼ‖₂",
@@ -373,14 +373,14 @@ const gsRun = (root) => {
     for (let i = 0; i < j; i++) {
       const I = sub[i];
       S.push({ ln: 3, j, q: Q.slice(), v, t: `i = ${i + 1}` });
-      const r = dt(Q[i], A[j]);
+      const from = mgs ? v : A[j], r = dt(Q[i], from);
       S.push({
         ln: 4,
         j,
         q: Q.slice(),
         v,
-        pr: { i, r },
-        t: `r${I}${J} = q${I}ᵀa${J} = ${f2(r)}`,
+        pr: { i, r, from },
+        t: `r${I}${J} = q${I}ᵀ${mgs ? 'v' : 'a'}${J} = ${f2(r)}`,
       });
       const nv = mn(v, sc(r, Q[i]));
       S.push({
@@ -389,7 +389,7 @@ const gsRun = (root) => {
         q: Q.slice(),
         v: nv,
         old: v,
-        pr: { i, r },
+        pr: { i, r, from },
         t: `v${J} = v${J} − ${f2(r)} q${I}`,
       });
       v = nv;
@@ -517,7 +517,7 @@ const gsRun = (root) => {
     if (s0.pr) {
       const p = sc(s0.pr.r, s0.q[s0.pr.i]);
       s +=
-        ln(A[s0.j], p, "var(--muted)", 1.2, "2 4") +
+        ln(s0.pr.from, p, "var(--muted)", 1.2, "2 4") +
         arr([0, 0, 0], p, "var(--hot)", 2.4, "6 4") +
         side(
           p,
@@ -630,33 +630,23 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <figure class="fig-plot gs-fp" style="max-width:470px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
-<p>Bij het <b>gewijzigde Gram-Schmidt-algoritme</b> is het verlies aan orthogonaliteit er nog, maar minder uitgesproken. Enkel regel 4 verschilt van het klassieke algoritme. Je neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\).</p></div>`,
+<p>Het <b>gewijzigde Gram-Schmidt-algoritme</b> verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
     );
-    const alg2 = ui.algo("Algoritme 2 · Gewijzigd Gram-Schmidt", [
-      "for j = 1 to n do",
-      "    vⱼ = aⱼ",
-      "    for i = 1 to j − 1 do",
-      "        rᵢⱼ = qᵢ* vⱼ",
-      "        vⱼ = vⱼ − rᵢⱼ qᵢ",
-      "    end for",
-      "    rⱼⱼ = ‖vⱼ‖₂",
-      "    qⱼ = vⱼ / rⱼⱼ",
-      "end for",
-    ]);
-    alg2.highlight(4);
-    root.appendChild(alg2);
+    gsRun(root, true);
     fpDemo(root.querySelector(".gs-fp"));
     add(
       root,
-      tex`<div class="prose"><p>Wat is het principe erachter? De twee stappen in de binnenste lus berekenen samen \((I-P_{\langle q_i\rangle})v_j\). Bekijk nu de \(k\)-de kolom \(a_k\) van \(A\). Het klassieke algoritme verwijdert de stukken langs \(q_1,\ldots,q_{k-1}\) in één keer. Het berekent</p>
-$$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k, \tag{2.23}$$
-<p>en normaliseert \(v\) daarna tot \(q_k\). Het gewijzigde algoritme verwijdert eerst het stuk langs \(q_1\), dan het stuk langs \(q_2\), enzovoort.</p>
+      tex`<div class="prose"><p><b>Waarom is dat beter?</b> Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
+$$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k \tag{2.23}$$
+<p>Het gewijzigde algoritme trekt ze één voor één af, telkens van wat al overblijft.</p>
 $$v=(I-P_{\langle q_{k-1}\rangle})\cdots(I-P_{\langle q_2\rangle})(I-P_{\langle q_1\rangle})\,a_k \tag{2.24}$$
-<p>Je gaat gemakkelijk na dat (2.23) en (2.24) wiskundig hetzelfde zijn. Werk het product in (2.24) uit. Je krijgt \(I\), dan \(-q_iq_i^*\) voor elke \(i\), en kruistermen met \(q_iq_i^*q_jq_j^*\). Omdat \(q_i^*q_j=0\) voor \(i\ne j\), vallen alle kruistermen weg. Wat overblijft, is \(I-\sum_iq_iq_i^*=I-P_{\langle q_1,\ldots,q_{k-1}\rangle}\) volgens (2.15).</p>
-<p>Het grote verschil zit in de berekening van \(r_{ij}\). Het klassieke algoritme rekent het inwendig product van \(q_i\) en \(a_j\) rechtstreeks uit. Het gewijzigde algoritme rekent het inwendig product van \(q_i\) met een vector \(v_j\). Die vector heb je uit \(a_j\) gekregen door de stukken langs \(q_1,\ldots,q_{i-1}\) al te verwijderen. In theorie maakt dat geen verschil. In eindige precisie heeft het een gunstig effect op de voortplanting van fouten. Een aanwijzing daarvoor is dat \(\|v_j\|_2\le\|a_j\|_2\). Elke volgende projectie ruimt ook de afrondingsfout op die in de vorige stap in de richting van een eerdere \(q_i\) geslopen is.</p>
-<p>Een klein voorbeeld toont het verschil. Neem de matrix van Läuchli met \(\varepsilon=10^{-8}\), zodat \(1+\varepsilon^2\) in dubbele precisie gelijk is aan \(1\).</p>
+<p>Wiskundig is dat hetzelfde. Werk het product in (2.24) uit. Elke kruisterm bevat een \(q_i^*q_j=0\) en valt weg, zodat \(I-\sum_iq_iq_i^*\) overblijft. In eindige precisie is er wel een verschil. Gewijzigd rekent \(r_{ij}\) met een vector waaruit de stukken langs \(q_1,\ldots,q_{i-1}\) al weg zijn. Zo ruimt elke projectie ook de afrondingsfout op die eerder in de richting van een vorige \(q_i\) sloop.</p>
+<p><b>Voorbeeld.</b> Neem de matrix van Läuchli met \(\varepsilon=10^{-8}\). In dubbele precisie is \(1+\varepsilon^2=1\).</p>
 $$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{bmatrix}$$
-<p>Beide varianten geven \(q_1=(1,\varepsilon,0,0)\) en \(q_2=\tfrac1{\sqrt2}(0,-1,1,0)\). Bij de derde kolom berekent het klassieke algoritme \(r_{23}=q_2^Ta_3=0\), want \(a_3\) heeft geen tweede of derde component. Het vindt dan \(q_3=\tfrac1{\sqrt2}(0,-1,0,1)\). Maar \(q_2^Tq_3=\tfrac12\). Die twee vectoren maken een hoek van 60° in plaats van 90°. Het gewijzigde algoritme rekent \(r_{23}\) met de rest \(v=a_3-q_1=(0,-\varepsilon,0,\varepsilon)\). Dan is \(r_{23}=\varepsilon/\sqrt2\ne0\), en je vindt \(q_3=\tfrac1{\sqrt6}(0,-1,-1,2)\). Nu is \(q_2^Tq_3=0\), en \(q_1^Tq_3\) is van de orde \(\varepsilon\). Het addendum gebruikt hier een \(3\times3\)-variant. Daar geven alle varianten exact dezelfde orthogonale \(Q\), dus zie je het effect niet.</p>
+<p>Beide varianten geven \(q_1=(1,\varepsilon,0,0)\) en \(q_2=\tfrac1{\sqrt2}(0,-1,1,0)\). Het verschil zit in \(r_{23}\). Klassiek rekent met \(a_3\), en \(a_3\) heeft geen tweede of derde component.</p>
+$$r_{23}=q_2^Ta_3=0,\qquad q_3=\tfrac1{\sqrt2}(0,-1,0,1),\qquad q_2^Tq_3=\tfrac12.$$
+<p>De hoek tussen \(q_2\) en \(q_3\) is dus 60° in plaats van 90°. Gewijzigd rekent met de rest \(v_3=a_3-q_1=(0,-\varepsilon,0,\varepsilon)\).</p>
+$$r_{23}=q_2^Tv_3=\tfrac{\varepsilon}{\sqrt2},\qquad q_3=\tfrac1{\sqrt6}(0,-1,-1,2),\qquad q_2^Tq_3=0.$$
 
 <h2>Herorthogonalisatie</h2>
 <p>In de praktijk kan je de stabiliteit van Gram-Schmidt sterk verbeteren met een <b>herorthogonalisatie</b>. Er zijn twee varianten. De eerste wordt het meest gebruikt.</p>
