@@ -276,13 +276,6 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
         }
         return grid(4, c, false);
       };
-      const notes = [
-        "Start met A. Een × is een element dat niet nul hoeft te zijn.",
-        "Q₁,₄* = F₄ werkt op kolom 1, vanaf rij 1. Ze maakt de drie elementen onder het eerste element nul. Alle rijen worden gecombineerd, dus ook de andere kolommen veranderen.",
-        "Q₂,₄* = [1 0ᵀ; 0 F₃] laat rij 1 ongemoeid. F₃ werkt op kolom 2, vanaf rij 2, en maakt de twee elementen onder het tweede element nul. De nul in kolom 1 blijft staan, want rij 2 tot 4 combineren enkel nullen.",
-        "",
-      ];
-      const noteStack = (cur) => `<div style="display:grid;margin-top:8px">${notes.map((t, q) => `<p style="grid-area:1/1;margin:0;font-weight:600;${q === 3 ? "color:var(--ok);" : ""}${q === cur ? "" : "visibility:hidden;"}" aria-hidden="${q !== cur}">${t}</p>`).join("")}</div>`;
       ui.stepper(fig, 4, (i) => {
         const j = Math.max(i, 1), g = i === 0;
         const lab = (t, ghost) => `<div style="text-align:center;font-size:13px;color:var(--muted);margin-top:3px;width:0;min-width:100%;min-height:2.6em;overflow-wrap:anywhere;${ghost ? "visibility:hidden" : ""}">${t}</div>`;
@@ -292,7 +285,7 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
         out.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 14px">
 <div><div style="${g ? "visibility:hidden" : ""}">${qblok(j)}</div>${lab(`Q${sub(j)},₄* = [I${sub(j - 1)} 0; 0 F${sub(5 - j)}]`, g)}</div>${op("·")}
 <div><div style="${g ? "visibility:hidden" : ""}">${pat(j - 1, j - 1, false)}</div>${lab(prevName, g)}</div>${op("=")}
-<div>${pat(i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>${noteStack(i)}`;
+<div>${pat(i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>`;
       }, { label: "Stap", fmt: (k) => k });
     }
     add(root, tex`<div class="prose"><p>Samengevat</p>
