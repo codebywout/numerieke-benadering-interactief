@@ -1,106 +1,98 @@
 /* =====================================================================
    Hoofdstuk 2 · stap 4: QR met Givens-rotaties (§2.3.3)
    ===================================================================== */
-/* Eén Givens-rotatie in het vlak: sleep x, zie θ, c, s en Gᵀx op de positieve x₁-as */
+/* Eén Givens-rotatie als de wijzer van een klok: x is de wijzer, Gᵀ draait hem naar 3 uur (positieve x₁-as) */
 const givensVlakFig = (fig) => {
   fig.innerHTML = `<div class="controls"><button type="button" class="gv-play">▶ draai naar 3 uur</button><button type="button" class="gv-reset">beginstand</button></div>
-<svg viewBox="0 0 320 300" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vector x, de draaihoek theta en de gedraaide vector G transpose x op de positieve x1-as"></svg>
-<div class="gv-num" style="display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;margin-top:4px"></div>`;
+<svg viewBox="0 0 320 320" width="100%" style="display:block;max-height:380px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="klok met wijzer x die in wijzerzin naar 3 uur draait"></svg>
+<div class="gv-num" style="font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums;text-align:center;margin-top:2px"></div>`;
   fig.querySelectorAll('button').forEach(b => { b.style.cssText = 'height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px'; });
   const svg = fig.querySelector('svg'), num = fig.querySelector('.gv-num');
-  const S = 25, OX = 160, OY = 150, LIM = 5.5;
+  const S = 25, OX = 160, OY = 160, RMAX = 5;
   const X = u => OX + S * u, Y = v => OY - S * v;
   const START = [3, 4];
-  let x = START.slice(), anim = null, drag = false;
+  let x = START.slice(), t = 0, anim = null, drag = false;
   const f = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−').replace('.', ',');
-  const arrow = (p, col, w = 2.6) => {
-    const px = X(p[0]), py = Y(p[1]), g = Math.atan2(py - OY, px - OX), L = 11, h = 5, len = Math.hypot(px - OX, py - OY);
+  const fx = v => (Number.isInteger(v) ? String(v) : f(v, 1)).replace('-', '−');
+  const arrow = (p, col, w) => {
+    const px = X(p[0]), py = Y(p[1]), g = Math.atan2(py - OY, px - OX), L = 12, h = 5.5, len = Math.hypot(px - OX, py - OY);
     if (len < L + 2) return '';
     const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
     return `<line x1="${OX}" y1="${OY}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
   };
-  // boog van hoek a naar hoek b (radialen, wiskundige zin) op straal r (pixels)
-  const arc = (r, a, b) => {
-    const p = t => `${(OX + r * Math.cos(t)).toFixed(1)},${(OY - r * Math.sin(t)).toFixed(1)}`;
-    const large = Math.abs(b - a) > Math.PI ? 1 : 0, sweep = b > a ? 0 : 1;
-    return `M${p(a)} A${r},${r} 0 ${large} ${sweep} ${p(b)}`;
-  };
-  const draw = (phi) => { // phi: hoe ver Gᵀ al gedraaid heeft (0..1), undefined = volledig
-    const r = Math.hypot(...x), th = Math.atan2(x[1], x[0]), c = x[0] / r, s = x[1] / r;
+  const pt = (r, a) => `${(OX + r * Math.cos(a)).toFixed(1)},${(OY - r * Math.sin(a)).toFixed(1)}`;
+  const arc = (r, a, b) => `M${pt(r, a)} A${r},${r} 0 ${Math.abs(b - a) > Math.PI ? 1 : 0} ${b > a ? 0 : 1} ${pt(r, b)}`;
+  const lab = (r, a, txt, col, size = 15, extra = '') => `<text x="${OX + r * Math.cos(a)}" y="${OY - r * Math.sin(a) + size / 3}" text-anchor="middle" style="fill:${col};font-size:${size}px;${extra}">${txt}</text>`;
+  const draw = () => {
+    const r = Math.hypot(...x), th = Math.atan2(x[1], x[0]), R0 = S * r, cur = th * (1 - t), done = t >= 1, moving = t > 0 && !done;
     let g = '';
-    g += `<line x1="0" y1="${OY}" x2="320" y2="${OY}" style="stroke:var(--line);stroke-width:1.2"/><line x1="${OX}" y1="0" x2="${OX}" y2="300" style="stroke:var(--line);stroke-width:1.2"/>`;
-    g += `<text x="314" y="${OY - 6}" text-anchor="end" style="fill:var(--muted);font-size:13px;font-style:italic">x₁</text><text x="${OX + 6}" y="14" style="fill:var(--muted);font-size:13px;font-style:italic">x₂</text>`;
-    // wijzerplaat met straal ‖x‖₂: de wijzer x wordt niet langer of korter
-    const R0 = S * r;
+    // wijzerplaat: straal = lengte van de wijzer
     g += `<circle cx="${OX}" cy="${OY}" r="${R0}" style="fill:color-mix(in srgb, var(--accent) 5%, transparent);stroke:var(--muted);stroke-width:1.4"/>`;
     for (let h = 0; h < 12; h++) {
       const a = h * Math.PI / 6, big = h % 3 === 0, l = big ? 9 : 5;
       g += `<line x1="${OX + R0 * Math.cos(a)}" y1="${OY - R0 * Math.sin(a)}" x2="${OX + (R0 - l) * Math.cos(a)}" y2="${OY - (R0 - l) * Math.sin(a)}" style="stroke:var(--muted);stroke-width:${big ? 2 : 1.2}"/>`;
     }
-    if (R0 > 45) [[0, '3'], [1, '12'], [2, '9'], [3, '6']].forEach(([q, t]) => { const a = q * Math.PI / 2, d = R0 - 20; g += `<text x="${OX + d * Math.cos(a)}" y="${OY - d * Math.sin(a) + 5}" text-anchor="middle" style="fill:var(--muted);font-size:13px">${t}</text>`; });
-    // x₁ en x₂: hoe ver de punt van de wijzer naar rechts en naar boven staat
-    g += `<line x1="${X(x[0])}" y1="${Y(x[1])}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/>`;
-    g += `<line x1="${OX}" y1="${OY}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/>`;
-    if (Math.abs(x[0]) >= 1) g += `<text x="${X(x[0] / 2)}" y="${OY + (x[1] >= 0 ? 17 : -7)}" text-anchor="middle" style="fill:var(--accent);font-size:13px;font-style:italic">x₁</text>`;
-    if (Math.abs(x[1]) >= 1) g += `<text x="${X(x[0]) + (x[0] >= 0 ? 6 : -6)}" y="${Y(x[1] / 2) + 4}" text-anchor="${x[0] >= 0 ? 'start' : 'end'}" style="fill:var(--accent);font-size:13px;font-style:italic">x₂</text>`;
-    // draaihoek θ bij de oorsprong
+    [[0, '3 uur'], [1, '12'], [2, '9'], [3, '6']].forEach(([q, txt]) => { g += lab(R0 + (q === 0 ? 24 : 13), q * Math.PI / 2, txt, q === 0 ? 'var(--ok)' : 'var(--muted)', 13, q === 0 ? 'font-weight:600' : ''); });
+    // x₁ en x₂ van de wijzer (enkel vóór het draaien)
+    if (t === 0) {
+      g += `<line x1="${X(x[0])}" y1="${Y(x[1])}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/><line x1="${OX}" y1="${OY}" x2="${X(x[0])}" y2="${OY}" style="stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3"/>`;
+      if (Math.abs(x[0]) >= 1) g += `<text x="${X(x[0] / 2)}" y="${OY + (x[1] >= 0 ? 17 : -7)}" text-anchor="middle" style="fill:var(--accent);font-size:13px;font-style:italic">x₁</text>`;
+      if (Math.abs(x[1]) >= 1) g += `<text x="${X(x[0]) + (x[0] >= 0 ? 6 : -6)}" y="${Y(x[1] / 2) + 4}" text-anchor="${x[0] >= 0 ? 'start' : 'end'}" style="fill:var(--accent);font-size:13px;font-style:italic">x₂</text>`;
+    }
+    // hoek θ tussen 3 uur en x
     if (Math.abs(th) > 0.02) {
-      const rr = Math.min(34, S * r - 14);
-      g += `<path d="${arc(rr, 0, th)}" style="fill:none;stroke:var(--accent);stroke-width:1.8"/>`;
-      const m = th / 2, lr = rr + 12;
-      g += `<text x="${OX + lr * Math.cos(m)}" y="${OY - lr * Math.sin(m) + 5}" text-anchor="middle" style="fill:var(--accent);font-size:15px;font-style:italic">θ</text>`;
+      const rr = Math.min(30, R0 - 16);
+      g += `<path d="${arc(rr, 0, th)}" style="fill:none;stroke:var(--accent);stroke-width:1.8"/>` + lab(rr + 12, th / 2, 'θ', 'var(--accent)', 15, 'font-style:italic');
     }
-    // de draaiing van Gᵀ: van x terug naar de positieve x₁-as, langs de cirkel
-    const t = phi === undefined ? 1 : phi, cur = th * (1 - t);
-    if (Math.abs(th) > 0.05) {
-      const R = S * r, end = th * (1 - t);
-      if (Math.abs(th - end) > 0.03) {
-        const e = [OX + R * Math.cos(end), OY - R * Math.sin(end)], dir = th > 0 ? 1 : -1;
-        // pijlpunt aan het einde van de boog, in de draairichting
-        const tx = Math.sin(end) * dir, ty = Math.cos(end) * dir, h = 5;
-        g += `<path d="${arc(R, th, end)}" style="fill:none;stroke:var(--warm);stroke-width:2.4"/>`;
-        g += `<polygon points="${e[0] + 9 * tx},${e[1] + 9 * ty} ${e[0] - h * ty},${e[1] + h * tx} ${e[0] + h * ty},${e[1] - h * tx}" style="fill:var(--warm)"/>`;
-        const m = (th + end) / 2, lr = R + 16;
-        if (t === 1) g += `<text x="${OX + lr * Math.cos(m)}" y="${OY - lr * Math.sin(m) + 5}" text-anchor="middle" style="fill:var(--warm);font-size:14px;font-weight:600">Gᵀ</text>`;
-      }
+    // het spoor van de draaiing
+    if (t > 0 && Math.abs(th - cur) > 0.03) {
+      g += `<path d="${arc(R0, th, cur)}" style="fill:none;stroke:var(--warm);stroke-width:3"/>`;
+      if (done) g += lab(R0 + 16, th / 2, 'Gᵀ', 'var(--warm)', 14, 'font-weight:600');
     }
-    // Gᵀx (op de as zodra de draaiing klaar is)
-    const gx = [r * Math.cos(cur), r * Math.sin(cur)], done = t === 1;
-    g += arrow(gx, done ? 'var(--ok)' : 'var(--warm)', 3);
-    if (done) g += `<text x="${X(r) + 4}" y="${OY + 20}" text-anchor="${r > 4.3 ? 'end' : 'start'}" style="fill:var(--ok);font-size:15px;font-weight:600">Gᵀx</text>`;
-    g += `<circle cx="${OX}" cy="${OY}" r="4" style="fill:var(--ink)"/>`;
-    // x, sleepbaar
-    g += arrow(x, 'var(--accent)', 2.6);
+    // de wijzer x (vaag zodra hij gedraaid is) en de gedraaide wijzer
+    g += `<g style="opacity:${t > 0 ? 0.35 : 1}">${arrow(x, 'var(--accent)', 3)}</g>`;
+    if (t > 0) g += arrow([r * Math.cos(cur), r * Math.sin(cur)], done ? 'var(--ok)' : 'var(--warm)', 3.5);
+    if (done) g += `<text x="${X(r) - 4}" y="${OY - 9}" text-anchor="end" style="fill:var(--ok);font-size:15px;font-weight:600">Gᵀx</text>`;
+    g += `<circle cx="${OX}" cy="${OY}" r="4.5" style="fill:var(--ink)"/>`;
+    // greep op de punt van x
     const nx = x[0] / r, ny = x[1] / r;
-    g += `<text x="${X(x[0]) + 18 * nx}" y="${Y(x[1]) - 18 * ny + 5}" text-anchor="middle" style="fill:var(--accent);font-size:17px;font-weight:600;font-style:italic;pointer-events:none">x</text>`;
-    g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab" data-k="x"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab" data-k="x"/>`;
+    g += `<text x="${X(x[0]) + 19 * nx}" y="${Y(x[1]) - 19 * ny + 6}" text-anchor="middle" style="fill:var(--accent);font-size:17px;font-weight:600;font-style:italic;pointer-events:none">x</text>`;
+    g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="7" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab" data-k="x"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab" data-k="x"/>`;
     svg.innerHTML = g;
-    num.innerHTML = `<span>x = (${f(x[0], 1)}; ${f(x[1], 1)})</span><span style="color:var(--accent)">θ = ${f(th * 180 / Math.PI, 1)}°</span><span>c = x₁/‖x‖₂ = ${f(c, 3)}</span><span>s = x₂/‖x‖₂ = ${f(s, 3)}</span><span style="color:var(--ok)">Gᵀx = (‖x‖₂; 0) = (${f(r, 3)}; 0)</span>`;
+    const n = f(r, 2);
+    num.innerHTML = `<div><span style="color:var(--accent)">θ = ${f(th * 180 / Math.PI, 1)}°</span> &nbsp; lengte wijzer ‖x‖₂ = ${n}</div>
+<div>c = cos θ = x₁/‖x‖₂ = ${fx(x[0])}/${n} = <b>${f(x[0] / r, 3)}</b></div>
+<div>s = sin θ = x₂/‖x‖₂ = ${fx(x[1])}/${n} = <b>${f(x[1] / r, 3)}</b></div>
+<div style="color:var(--ok);visibility:${done ? 'visible' : 'hidden'}">Gᵀx = (${n}; 0), even lang als x</div>`;
   };
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
   const play = () => {
-    stop(); const t0 = performance.now(), T = 600 + 900 * Math.abs(Math.atan2(x[1], x[0])) / Math.PI;
-    const step = now => { const u = Math.min(1, (now - t0) / T), e = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(e); anim = u < 1 ? requestAnimationFrame(step) : null; };
-    draw(0); anim = requestAnimationFrame(step);
+    stop(); const t0 = performance.now(), T = 700 + 1100 * Math.abs(Math.atan2(x[1], x[0])) / Math.PI;
+    const step = now => { const u = Math.min(1, (now - t0) / T); t = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(); anim = u < 1 ? requestAnimationFrame(step) : null; };
+    t = 0; draw(); anim = requestAnimationFrame(step);
   };
   const toWorld = e => {
-    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const cl = v => Math.max(-5, Math.min(5, Math.round(2 * v) / 2));
-    return [cl((q.x - OX) / S), cl((OY - q.y) / S)];
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    let u = [Math.round(2 * (q.x - OX) / S) / 2, Math.round(2 * (OY - q.y) / S) / 2];
+    while (Math.hypot(...u) > RMAX + 1e-9) u = [u[0] - Math.sign(u[0]) * 0.5 * (Math.abs(u[0]) >= Math.abs(u[1])), u[1] - Math.sign(u[1]) * 0.5 * (Math.abs(u[1]) > Math.abs(u[0]))];
+    return u;
   };
-  svg.addEventListener('pointerdown', e => { if (!(e.target.dataset && e.target.dataset.k)) return; stop(); drag = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener('pointerdown', e => { if (!(e.target.dataset && e.target.dataset.k)) return; stop(); drag = true; t = 0; draw(); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
   svg.addEventListener('pointermove', e => {
     if (!drag) return; const p = toWorld(e);
     if (p[0] === 0 && p[1] === 0) return;
     if (p[0] !== x[0] || p[1] !== x[1]) { x = p; draw(); }
   });
-  const end = () => { drag = false; };
+  const end = () => { if (drag) { drag = false; setTimeout(play, 250); } };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   fig.querySelector('.gv-play').addEventListener('click', play);
-  fig.querySelector('.gv-reset').addEventListener('click', () => { stop(); x = START.slice(); draw(); });
+  fig.querySelector('.gv-reset').addEventListener('click', () => { stop(); x = START.slice(); t = 0; draw(); });
   draw();
+  // de eerste keer in beeld draait de wijzer vanzelf
+  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (t === 0 && !drag) play(); }, 600); } }, { threshold: 0.6 }); io.observe(svg); }
 };
+
 lessons.push({
   id: 'h2-givens', title: 'QR met Givens-rotaties',
   lead: 'Kan je de QR-factorisatie stabiel berekenen? Ja, door \\(A\\) links te vermenigvuldigen met kleine rotaties. Elke rotatie maakt één element onder de diagonaal nul. Omdat rotaties unitair zijn, worden fouten niet uitvergroot.',
@@ -120,8 +112,8 @@ $$\begin{aligned}G^Tx&=\begin{bmatrix}c&s\\-s&c\end{bmatrix}\begin{bmatrix}x_1\\
 <p>Dat is (2.25) met het plusteken.</p>
 <p><b>Meetkundig</b> is \(G\) een rotatie in het vlak. Noem \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\). Dan is \(x=\|x\|_2\,[\cos\theta\ \sin\theta]^T\), dus \(c=\cos\theta\) en \(s=\sin\theta\). De matrix \(G\) draait over \(\theta\) tegen wijzerzin. De afbeelding \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot hij op de positieve \(x_1\)-as ligt.</p>
 <h2>Demo, de wijzer van een klok</h2>
-<p>Zie \(x\) als de wijzer van een klok. De positieve \(x_1\)-as wijst naar 3 uur. \(G^T\) draait de wijzer in wijzerzin tot hij op 3 uur staat. Zoals bij een echte klok wordt de wijzer daarbij niet langer of korter. Daarom eindigt \(G^Tx\) op \(\|x\|_2\) en niet ergens anders. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p>
-<p>Sleep de punt van de wijzer en druk op ▶. Over welke hoek draait de wijzer, en hoe hangen \(c\) en \(s\) af van de stand van de wijzer?</p></div>`);
+<p>Zie \(x\) als de wijzer van een klok, met 3 uur op de positieve \(x_1\)-as. \(G^T\) draait de wijzer in wijzerzin naar 3 uur, over de hoek \(\theta\). Een wijzer wordt daarbij niet langer of korter. Daarom is \(G^Tx=(\|x\|_2,0)\).</p>
+<p>Sleep de punt van de wijzer en laat los. Kijk hoe \(c\) en \(s\) uit \(x_1\), \(x_2\) en de lengte volgen. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p></div>`);
     givensVlakFig(add(root, `<figure class="fig-plot gv-fig" style="max-width:420px;margin-left:0"></figure>`));
 
 
