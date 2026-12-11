@@ -252,7 +252,7 @@ lessons.push({
 <p>Eén draaiing werkt op twee rijen tegelijk. Je kiest de hoek zo dat het onderste van twee getallen nul wordt. Een draaiing verandert geen lengtes en vergroot dus geen fouten. Daarom is de methode stabiel.</p>
 
 <h2>Eén rotatie in het vlak</h2>
-<p>Uit (2.21) volgt \(Q^*A=R\). Je zoekt dus unitaire transformaties die onder de diagonaal van \(A\) nullen maken. Begin met één vector in het vlak.</p>
+<p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die onder de diagonaal van \(A\) nullen maken. We beginnen met één vector in het vlak.</p>
 <p><b>Doel.</b> Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale \(G\in\mathbb{R}^{2\times2}\) waarvoor de tweede component van \(G^Tx\) nul is. Omdat \(G\) de Euclidische norm bewaart, is dan</p>
 $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
 <p><b>Oplossing.</b></p>
