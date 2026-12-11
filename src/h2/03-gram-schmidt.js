@@ -141,68 +141,233 @@ const nestFig = (fig) => {
 /* Inzoombare figuur bij A zonder volle rang: a₂ = 0.3 a₁. Exact is v₂ = 0, in dubbele precisie blijft
    er afrondingsfout over. Inzoomen op de top van a₂ toont het rooster van dubbele-precisiegetallen. */
 const rankZoom = (fig) => {
-  fig.innerHTML = '<p class="rz-cap" style="margin:0 0 8px;font-weight:600;min-height:3em"></p><div></div>';
-  const cap = fig.children[0], out = fig.children[1];
-  const W = 340, H = 240, S = 70, CX = 0.3, CY = 0.6;
-  const a1 = [1, 2], a2 = [0.3, 0.6];
-  const r11 = Math.hypot(...a1), q1 = a1.map((z) => z / r11), r12 = q1[0] * a2[0] + q1[1] * a2[1];
-  const p = q1.map((z) => r12 * z), v = [a2[0] - p[0], a2[1] - p[1]], nv = Math.hypot(...v), q2 = v.map((z) => z / nv);
+  fig.innerHTML =
+    '<p class="rz-cap" style="margin:0 0 8px;font-weight:600;min-height:3em"></p><div></div>';
+  const cap = fig.children[0],
+    out = fig.children[1];
+  const W = 340,
+    H = 240,
+    S = 70,
+    CX = 0.3,
+    CY = 0.6;
+  const a1 = [1, 2],
+    a2 = [0.3, 0.6];
+  const r11 = Math.hypot(...a1),
+    q1 = a1.map((z) => z / r11),
+    r12 = q1[0] * a2[0] + q1[1] * a2[1];
+  const p = q1.map((z) => r12 * z),
+    v = [a2[0] - p[0], a2[1] - p[1]],
+    nv = Math.hypot(...v),
+    q2 = v.map((z) => z / nv);
   out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:460px" role="img" aria-label="Gram-Schmidt met a2 = 0.3 a1: afronding maakt v2 verschillend van nul"></svg>`;
   const svg = out.firstChild;
   const ulp = (x) => 2 ** (Math.floor(Math.log2(Math.abs(x))) - 52);
   const clip = (x1, y1, x2, y2) => {
-    const lo = -400, hx = W + 400, hy = H + 400; let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
-    for (const [pp, q] of [[-dx, x1 - lo], [dx, hx - x1], [-dy, y1 - lo], [dy, hy - y1]]) {
-      if (pp === 0) { if (q < 0) return null; continue; }
-      const r = q / pp; if (pp < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+    const lo = -400,
+      hx = W + 400,
+      hy = H + 400;
+    let t0 = 0,
+      t1 = 1;
+    const dx = x2 - x1,
+      dy = y2 - y1;
+    for (const [pp, q] of [
+      [-dx, x1 - lo],
+      [dx, hx - x1],
+      [-dy, y1 - lo],
+      [dy, hy - y1],
+    ]) {
+      if (pp === 0) {
+        if (q < 0) return null;
+        continue;
+      }
+      const r = q / pp;
+      if (pp < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
     }
-    return t0 > t1 ? null : [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy, t1 === 1];
+    return t0 > t1
+      ? null
+      : [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy, t1 === 1];
   };
   const arrow = (x1, y1, x2, y2, col, w, dash, head = true) => {
-    const cl = clip(x1, y1, x2, y2); if (!cl) return '';
-    const [a, b, e, f, end] = cl, len = Math.hypot(e - a, f - b); if (len < 1) return '';
-    const hd = head && end, g = Math.atan2(f - b, e - a), L = hd ? Math.min(11, len * 0.5) : 0, h = L * 0.45, bx = e - L * Math.cos(g), by = f - L * Math.sin(g);
-    return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`
-      + (hd ? `<polygon points="${e.toFixed(1)},${f.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>` : '');
+    const cl = clip(x1, y1, x2, y2);
+    if (!cl) return "";
+    const [a, b, e, f, end] = cl,
+      len = Math.hypot(e - a, f - b);
+    if (len < 1) return "";
+    const hd = head && end,
+      g = Math.atan2(f - b, e - a),
+      L = hd ? Math.min(11, len * 0.5) : 0,
+      h = L * 0.45,
+      bx = e - L * Math.cos(g),
+      by = f - L * Math.sin(g);
+    return (
+      `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ";stroke-dasharray:" + dash : ""}"/>` +
+      (hd
+        ? `<polygon points="${e.toFixed(1)},${f.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`
+        : "")
+    );
   };
-  const txt = (x, y, t, col, an = 'start', ex = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${ex}">${t}</text>`;
+  const txt = (x, y, t, col, an = "start", ex = "") =>
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${ex}">${t}</text>`;
   const STEPS = [
-    { z: 0, t: 'a₂ = 0.3 a₁ heeft dezelfde richting als a₁. Dus v₂ = a₂ − r₁₂q₁ = 0.' },
-    { z: 16, t: 'Zoom 10¹⁶ keer in op de top van a₂. De computer kent enkel de roosterpunten, de getallen in dubbele precisie.' },
-    { z: 16, p: 1, t: 'Na afronding landt r₁₂q₁ op een ander roosterpunt dan a₂.' },
-    { z: 16, p: 1, v: 1, t: 'Het verschil v₂ is daardoor geen 0. Het is één roosterstap lang, ongeveer 10⁻¹⁶, en wijst langs a₁.' },
-    { z: 0, q: 1, t: 'Normaliseren rekt die piepkleine v₂ op tot lengte 1. De berekende q₂ ligt op q₁, in plaats van loodrecht erop.' },
+    {
+      z: 0,
+      t: "a₂ = 0.3 a₁ heeft dezelfde richting als a₁. Dus v₂ = a₂ − r₁₂q₁ = 0.",
+    },
+    {
+      z: 16,
+      t: "De computer ziet alleen dubbele-precisie-roosterpunten.",
+    },
+    {
+      z: 16,
+      p: 1,
+      t: "Na afronding landt r₁₂q₁ op een ander roosterpunt dan a₂.",
+    },
+    {
+      z: 16,
+      p: 1,
+      v: 1,
+      t: "Het verschil v₂ is daardoor geen 0. Het is één roosterstap lang, ongeveer 10⁻¹⁶, en wijst langs a₁.",
+    },
+    {
+      z: 0,
+      q: 1,
+      t: "Normaliseren rekt die piepkleine v₂ op tot lengte 1. De berekende q₂ ligt op q₁, in plaats van loodrecht erop.",
+    },
   ];
   const draw = (i) => {
-    const st = STEPS[i], z = st.z;
+    const st = STEPS[i],
+      z = st.z;
     cap.textContent = st.t;
-    const k = S * 10 ** z, X = (x) => W / 2 - 30 + (x - CX) * k, Y = (y) => H / 2 + 10 - (y - CY) * k;
-    const ray = (u, col, w, dash, head) => { const tx = X(u[0]), ty = Y(u[1]), n = Math.hypot(...u), back = Math.min(n * k, 900); return arrow(tx - (back * u[0]) / n, ty + (back * u[1]) / n, tx, ty, col, w, dash, head); };
-    let s = '';
-    const gx = ulp(CX) * k, gy = ulp(CY) * k;
+    const k = S * 10 ** z,
+      X = (x) => W / 2 - 30 + (x - CX) * k,
+      Y = (y) => H / 2 + 10 - (y - CY) * k;
+    const ray = (u, col, w, dash, head) => {
+      const tx = X(u[0]),
+        ty = Y(u[1]),
+        n = Math.hypot(...u),
+        back = Math.min(n * k, 900);
+      return arrow(
+        tx - (back * u[0]) / n,
+        ty + (back * u[1]) / n,
+        tx,
+        ty,
+        col,
+        w,
+        dash,
+        head,
+      );
+    };
+    let s = "";
+    const gx = ulp(CX) * k,
+      gy = ulp(CY) * k;
     if (z) {
-      for (let j = -60; j <= 60; j++) { const x = X(CX) + j * gx; if (x >= 0 && x <= W) s += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H}" style="stroke:var(--line)"/>`; }
-      for (let j = -60; j <= 60; j++) { const y = Y(CY) + j * gy; if (y >= 0 && y <= H) s += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" style="stroke:var(--line)"/>`; }
+      for (let j = -60; j <= 60; j++) {
+        const x = X(CX) + j * gx;
+        if (x >= 0 && x <= W)
+          s += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H}" style="stroke:var(--line)"/>`;
+      }
+      for (let j = -60; j <= 60; j++) {
+        const y = Y(CY) + j * gy;
+        if (y >= 0 && y <= H)
+          s += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" style="stroke:var(--line)"/>`;
+      }
     }
-    { const d = [q1[0] * 700, -q1[1] * 700], cx0 = X(z ? CX : 0), cy0 = Y(z ? CY : 0), t0 = z ? -1 : -0.05;
-      s += arrow(cx0 + t0 * d[0], cy0 + t0 * d[1], cx0 + d[0], cy0 + d[1], 'color-mix(in srgb, var(--accent) 25%, transparent)', 7, null, false); }
+    {
+      const d = [q1[0] * 700, -q1[1] * 700],
+        cx0 = X(z ? CX : 0),
+        cy0 = Y(z ? CY : 0),
+        t0 = z ? -1 : -0.05;
+      s += arrow(
+        cx0 + t0 * d[0],
+        cy0 + t0 * d[1],
+        cx0 + d[0],
+        cy0 + d[1],
+        "color-mix(in srgb, var(--accent) 25%, transparent)",
+        7,
+        null,
+        false,
+      );
+    }
     if (!z) {
       s += `<circle cx="${X(0)}" cy="${Y(0)}" r="3" style="fill:var(--muted)"/>`;
-      s += ray(a1, 'color-mix(in srgb, var(--ink) 40%, transparent)', 2) + txt(X(a1[0]) + 8, Y(a1[1]) + 4, 'a₁', 'var(--muted)', 'start', 'font-style:italic');
+      s +=
+        ray(a1, "color-mix(in srgb, var(--ink) 40%, transparent)", 2) +
+        txt(
+          X(a1[0]) + 8,
+          Y(a1[1]) + 4,
+          "a₁",
+          "var(--muted)",
+          "start",
+          "font-style:italic",
+        );
       if (st.q) {
-        s += ray([-q1[1], q1[0]], 'var(--muted)', 2, '5 4') + txt(X(-q1[1]) + 6, Y(q1[0]) - 12, 'verwacht q₂', 'var(--muted)', 'middle');
-        s += ray(q1, 'var(--accent)', 3.2) + ray([q2[0] * 1.3, q2[1] * 1.3], 'var(--hot)', 2.6);
-        s += txt(X(q1[0]) - 10, Y(q1[1]) + 4, 'q₁', 'var(--accent)', 'end', 'font-style:italic') + txt(X(q2[0] * 1.3) + 10, Y(q2[1] * 1.3) + 4, 'berekende q₂', 'var(--hot)');
+        s +=
+          ray([-q1[1], q1[0]], "var(--muted)", 2, "5 4") +
+          txt(
+            X(-q1[1]) + 6,
+            Y(q1[0]) - 12,
+            "verwacht q₂",
+            "var(--muted)",
+            "middle",
+          );
+        s +=
+          ray(q1, "var(--accent)", 3.2) +
+          ray([q2[0] * 1.3, q2[1] * 1.3], "var(--hot)", 2.6);
+        s +=
+          txt(
+            X(q1[0]) - 10,
+            Y(q1[1]) + 4,
+            "q₁",
+            "var(--accent)",
+            "end",
+            "font-style:italic",
+          ) +
+          txt(
+            X(q2[0] * 1.3) + 10,
+            Y(q2[1] * 1.3) + 4,
+            "berekende q₂",
+            "var(--hot)",
+          );
       } else {
-        s += ray(a2, 'var(--ink)', 2.6) + `<circle cx="${X(a2[0])}" cy="${Y(a2[1])}" r="7" style="fill:none;stroke:var(--hot);stroke-width:1.5"/>`;
-        s += txt(X(a2[0]) + 12, Y(a2[1]) + 5, 'top van a₂ = top van r₁₂q₁', 'var(--ink)');
+        s +=
+          ray(a2, "var(--ink)", 2.6) +
+          `<circle cx="${X(a2[0])}" cy="${Y(a2[1])}" r="7" style="fill:none;stroke:var(--hot);stroke-width:1.5"/>`;
+        s += txt(
+          X(a2[0]) + 12,
+          Y(a2[1]) + 5,
+          "top van a₂ = top van r₁₂q₁",
+          "var(--ink)",
+        );
       }
     } else {
-      s += ray(a2, 'var(--ink)', 2.6, null, false);
-      s += `<circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="5" style="fill:var(--ink)"/>` + txt(X(a2[0]) + 10, Y(a2[1]) - 6, 'top van a₂', 'var(--ink)');
-      if (st.p) s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" style="fill:var(--accent)"/>` + txt(X(p[0]) + 10, Y(p[1]) + 18, 'top van r₁₂q₁', 'var(--accent)');
-      if (st.v) s += arrow(X(p[0]), Y(p[1]), X(a2[0]), Y(a2[1]), 'var(--hot)', 3.4) + txt((X(p[0]) + X(a2[0])) / 2 - 12, (Y(p[1]) + Y(a2[1])) / 2 + 4, 'v₂', 'var(--hot)', 'end', 'font-style:italic;font-weight:600');
-      s += txt(W - 8, H - 10, '×10¹⁶ ingezoomd', 'var(--muted)', 'end', 'font-size:12.5px');
+      s += ray(a2, "var(--ink)", 2.6, null, false);
+      s +=
+        `<circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="5" style="fill:var(--ink)"/>` +
+        txt(X(a2[0]) + 10, Y(a2[1]) - 6, "top van a₂", "var(--ink)");
+      if (st.p)
+        s +=
+          `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" style="fill:var(--accent)"/>` +
+          txt(X(p[0]) + 10, Y(p[1]) + 18, "top van r₁₂q₁", "var(--accent)");
+      if (st.v)
+        s +=
+          arrow(X(p[0]), Y(p[1]), X(a2[0]), Y(a2[1]), "var(--hot)", 3.4) +
+          txt(
+            (X(p[0]) + X(a2[0])) / 2 - 12,
+            (Y(p[1]) + Y(a2[1])) / 2 + 4,
+            "v₂",
+            "var(--hot)",
+            "end",
+            "font-style:italic;font-weight:600",
+          );
+      s += txt(
+        W - 8,
+        H - 10,
+        "×10¹⁶ ingezoomd",
+        "var(--muted)",
+        "end",
+        "font-size:12.5px",
+      );
     }
     svg.innerHTML = s;
   };
@@ -214,8 +379,14 @@ const duelDemo = (fig) => {
     <div style="font-size:13px;color:var(--muted);margin:10px 0 4px">De kolommen van \\(\\hat Q\\). Vakje (i, j) toont hoe scheef qᵢ en qⱼ op elkaar staan.</div>
     <div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>`;
-  const c = fig.children[0], plot = fig.children[1], row = fig.children[3], M = 50, MAX = 20;
-  const A = Array.from({ length: MAX }, (_, k) => Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k));
+  const c = fig.children[0],
+    plot = fig.children[1],
+    row = fig.children[3],
+    M = 50,
+    MAX = 20;
+  const A = Array.from({ length: MAX }, (_, k) =>
+    Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k),
+  );
   const dot = (x, y) => x.reduce((t, z, i) => t + z * y[i], 0);
   const gs = (mgs, rondes) => {
     const Q = [];
@@ -223,40 +394,102 @@ const duelDemo = (fig) => {
       let v = a.slice();
       for (let r = 0; r < rondes; r++) {
         const w = v.slice();
-        Q.forEach((q) => { const h = dot(q, mgs ? v : w); v = v.map((z, i) => z - h * q[i]); });
+        Q.forEach((q) => {
+          const h = dot(q, mgs ? v : w);
+          v = v.map((z, i) => z - h * q[i]);
+        });
       }
       const nv = Math.sqrt(dot(v, v));
       Q.push(v.map((z) => z / nv));
     });
     // afwijking van 90° (in graden) tussen elk paar kolommen
-    return Q.map((x) => Q.map((y) => 90 - (Math.acos(Math.min(1, Math.abs(dot(x, y)))) * 180) / Math.PI));
+    return Q.map((x) =>
+      Q.map(
+        (y) =>
+          90 - (Math.acos(Math.min(1, Math.abs(dot(x, y)))) * 180) / Math.PI,
+      ),
+    );
   };
-  const sup = (k) => String(k).replace('-', '⁻').split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] ?? d).join('');
-  const deg = (x) => (x < 1e-15 ? '0°' : x >= 0.1 ? x.toFixed(x >= 10 ? 0 : 1).replace('.', ',') + '°' : `10${sup(Math.round(Math.log10(x)))}°`);
-  const P = [['Klassiek', gs(false, 1)], ['Gewijzigd', gs(true, 1)], ['Klassiek, twee rondes', gs(false, 2)]].map(([naam, G]) => {
-    const el = add(row, `<div style="flex:1 1 150px;max-width:210px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: afwijking van loodrecht tussen elk paar kolommen van Q"></svg><div style="font-size:14px"></div></div>`);
+  const sup = (k) =>
+    String(k)
+      .replace("-", "⁻")
+      .split("")
+      .map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] ?? d)
+      .join("");
+  const deg = (x) =>
+    x < 1e-15
+      ? "0°"
+      : x >= 0.1
+        ? x.toFixed(x >= 10 ? 0 : 1).replace(".", ",") + "°"
+        : `10${sup(Math.round(Math.log10(x)))}°`;
+  const P = [
+    ["Klassiek", gs(false, 1)],
+    ["Gewijzigd", gs(true, 1)],
+    ["Klassiek, twee rondes", gs(false, 2)],
+  ].map(([naam, G]) => {
+    const el = add(
+      row,
+      `<div style="flex:1 1 150px;max-width:210px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: afwijking van loodrecht tussen elk paar kolommen van Q"></svg><div style="font-size:14px"></div></div>`,
+    );
     return { G, svg: el.children[1], out: el.children[2] };
   });
   const xs = Array.from({ length: M }, (_, i) => i / (M - 1));
   const draw = (n) => {
-    plot.innerHTML = ui.plot({ x: [0, 1], y: [0, 1], xlabel: 'x', ylabel: 'kolommen van A', height: 170, aria: 'de kolommen 1, x, …, x^(n−1) van A',
-      series: Array.from({ length: n }, (_, k) => ({ pts: xs.map((x) => [x, x ** k]), color: k === n - 1 ? 'var(--hot)' : k >= n - 3 && n > 3 ? 'var(--warm)' : 'color-mix(in srgb, var(--ink) 30%, transparent)', width: k === n - 1 ? 2.6 : 1.4 })) });
+    plot.innerHTML = ui.plot({
+      x: [0, 1],
+      y: [0, 1],
+      xlabel: "x",
+      ylabel: "kolommen van A",
+      height: 170,
+      aria: "de kolommen 1, x, …, x^(n−1) van A",
+      series: Array.from({ length: n }, (_, k) => ({
+        pts: xs.map((x) => [x, x ** k]),
+        color:
+          k === n - 1
+            ? "var(--hot)"
+            : k >= n - 3 && n > 3
+              ? "var(--warm)"
+              : "color-mix(in srgb, var(--ink) 30%, transparent)",
+        width: k === n - 1 ? 2.6 : 1.4,
+      })),
+    });
     P.forEach(({ G, svg, out }) => {
       const d = 140 / n;
-      let s = '', worst = 0;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        const g = G[i][j];
-        if (i !== j) worst = Math.max(worst, g);
-        // kleur op een logaritmische schaal: 10⁻¹² graden is nog grijs, 90 graden volledig rood
-        const t = i === j ? 0 : Math.max(0, Math.min(1, (Math.log10(Math.max(g, 1e-30)) + 12) / (12 + Math.log10(90))));
-        s += `<rect x="${(j * d + 0.6).toFixed(2)}" y="${(i * d + 0.6).toFixed(2)}" width="${(d - 1.2).toFixed(2)}" height="${(d - 1.2).toFixed(2)}" rx="1.5" style="fill:${i === j ? 'var(--line)' : `color-mix(in srgb, var(--hot) ${Math.round(100 * t)}%, var(--surface-2))`}"/>`;
-      }
+      let s = "",
+        worst = 0;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          const g = G[i][j];
+          if (i !== j) worst = Math.max(worst, g);
+          // kleur op een logaritmische schaal: 10⁻¹² graden is nog grijs, 90 graden volledig rood
+          const t =
+            i === j
+              ? 0
+              : Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    (Math.log10(Math.max(g, 1e-30)) + 12) /
+                      (12 + Math.log10(90)),
+                  ),
+                );
+          s += `<rect x="${(j * d + 0.6).toFixed(2)}" y="${(i * d + 0.6).toFixed(2)}" width="${(d - 1.2).toFixed(2)}" height="${(d - 1.2).toFixed(2)}" rx="1.5" style="fill:${i === j ? "var(--line)" : `color-mix(in srgb, var(--hot) ${Math.round(100 * t)}%, var(--surface-2))`}"/>`;
+        }
       svg.innerHTML = s;
-      const woord = worst < 1e-6 ? ['recht', '--ok'] : worst < 1 ? ['licht scheef', '--warm'] : ['scheef', '--hot'];
+      const woord =
+        worst < 1e-6
+          ? ["recht", "--ok"]
+          : worst < 1
+            ? ["licht scheef", "--warm"]
+            : ["scheef", "--hot"];
       out.innerHTML = `<b style="color:var(${woord[1]})">${woord[0]}</b><br><span style="color:var(--muted)">grootste afwijking ${deg(worst)}</span>`;
     });
   };
-  ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
+  ui.slider(
+    c,
+    { label: "aantal kolommen n", min: 2, max: MAX, step: 1, value: 4 },
+    (v) => draw(+v),
+  );
 
   draw(4);
 };
@@ -264,60 +497,182 @@ const duelDemo = (fig) => {
 /* Speler bij de herorthogonalisatie: j = 2 in het vlak, met q₁ = (1, 0) en a₂ = (5, 1).
    Elk inwendig product krijgt 10% rekenfout; de tweede ronde maakt die fout op een veel kleiner getal. */
 const reorthRun = (root) => {
-  const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>');
+  const fig = add(
+    root,
+    '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>',
+  );
   const row = fig.children[0];
-  const alg = ui.algo('Stapsgewijze herorthogonalisatie', [
-    'vⱼ = aⱼ',
-    'for i = 1 to j − 1 do',
-    '    rᵢⱼ = qᵢ* aⱼ',
-    '    vⱼ = vⱼ − rᵢⱼ qᵢ',
-    'end for',
-    'wⱼ = vⱼ',
-    'for i = 1 to j − 1 do',
-    '    sᵢⱼ = qᵢ* wⱼ',
-    '    vⱼ = vⱼ − sᵢⱼ qᵢ',
-    '    rᵢⱼ = rᵢⱼ + sᵢⱼ',
-    'end for',
+  const alg = ui.algo("Stapsgewijze herorthogonalisatie", [
+    "vⱼ = aⱼ",
+    "for i = 1 to j − 1 do",
+    "    rᵢⱼ = qᵢ* aⱼ",
+    "    vⱼ = vⱼ − rᵢⱼ qᵢ",
+    "end for",
+    "wⱼ = vⱼ",
+    "for i = 1 to j − 1 do",
+    "    sᵢⱼ = qᵢ* wⱼ",
+    "    vⱼ = vⱼ − sᵢⱼ qᵢ",
+    "    rᵢⱼ = rᵢⱼ + sᵢⱼ",
+    "end for",
   ]);
-  alg.classList.add('geel');
-  alg.style.cssText = 'flex:1 1 230px;max-width:290px;margin:0';
+  alg.classList.add("geel");
+  alg.style.cssText = "flex:1 1 230px;max-width:290px;margin:0";
   row.appendChild(alg);
-  const box = add(row, '<div style="flex:1 1 300px;min-width:0;max-width:440px"><svg viewBox="0 0 420 180" width="100%" style="display:block" role="img" aria-label="a2 wordt twee keer loodrecht gemaakt op q1, met telkens tien procent rekenfout"></svg><p aria-live="polite" style="margin:8px 0 0;min-height:4.6em"></p></div>');
-  const svg = box.children[0], msg = box.children[1];
+  const box = add(
+    row,
+    '<div style="flex:1 1 300px;min-width:0;max-width:440px"><svg viewBox="0 0 420 180" width="100%" style="display:block" role="img" aria-label="a2 wordt twee keer loodrecht gemaakt op q1, met telkens tien procent rekenfout"></svg><p aria-live="polite" style="margin:8px 0 0;min-height:4.6em"></p></div>',
+  );
+  const svg = box.children[0],
+    msg = box.children[1];
   /* r = wat al is afgetrokken (null: nog niets), s = de correctie die nu berekend is, n = naam van de rest */
   const S = [
-    { ln: 1, r: null, n: 'v₂ = a₂', t: 'We maken \\(a_2\\) loodrecht op \\(q_1\\). Om het goed te zien, zit er op elk inwendig product <b>10% rekenfout</b>.' },
-    { ln: 3, r: null, pr: 4.5, n: 'v₂ = a₂', t: '<b>Ronde 1.</b> Exact is \\(r_{12}=5\\). Met 10% fout krijgen we \\(r_{12}=4{,}5\\).' },
-    { ln: 4, r: 4.5, n: 'v₂', t: 'We trekken dus te weinig af. Er blijft \\(0{,}5\\) langs \\(q_1\\) over, en \\(v_2\\) staat scheef.' },
-    { ln: 6, r: 4.5, n: 'w₂', t: 'Onthoud die scheve rest als \\(w_2\\).' },
-    { ln: 8, r: 4.5, s: 0.45, n: 'w₂', t: '<b>Ronde 2.</b> Exact is \\(s_{12}=0{,}5\\). Met weer 10% fout krijgen we \\(s_{12}=0{,}45\\).' },
-    { ln: 9, r: 4.95, n: 'v₂', t: 'Nu blijft maar \\(0{,}05\\) over. De fout is nog altijd 10%, maar wel <b>10% van iets kleins</b>.' },
-    { ln: 10, r: 4.95, n: 'v₂', t: 'Tel de correctie op, \\(r_{12}=4{,}5+0{,}45=4{,}95\\). Dat ligt veel dichter bij de exacte 5.' },
+    {
+      ln: 1,
+      r: null,
+      n: "v₂ = a₂",
+      t: "We maken \\(a_2\\) loodrecht op \\(q_1\\). Om het goed te zien, zit er op elk inwendig product <b>10% rekenfout</b>.",
+    },
+    {
+      ln: 3,
+      r: null,
+      pr: 4.5,
+      n: "v₂ = a₂",
+      t: "<b>Ronde 1.</b> Exact is \\(r_{12}=5\\). Met 10% fout krijgen we \\(r_{12}=4{,}5\\).",
+    },
+    {
+      ln: 4,
+      r: 4.5,
+      n: "v₂",
+      t: "We trekken dus te weinig af. Er blijft \\(0{,}5\\) langs \\(q_1\\) over, en \\(v_2\\) staat scheef.",
+    },
+    { ln: 6, r: 4.5, n: "w₂", t: "Onthoud die scheve rest als \\(w_2\\)." },
+    {
+      ln: 8,
+      r: 4.5,
+      s: 0.45,
+      n: "w₂",
+      t: "<b>Ronde 2.</b> Exact is \\(s_{12}=0{,}5\\). Met weer 10% fout krijgen we \\(s_{12}=0{,}45\\).",
+    },
+    {
+      ln: 9,
+      r: 4.95,
+      n: "v₂",
+      t: "Nu blijft maar \\(0{,}05\\) over. De fout is nog altijd 10%, maar wel <b>10% van iets kleins</b>.",
+    },
+    {
+      ln: 10,
+      r: 4.95,
+      n: "v₂",
+      t: "Tel de correctie op, \\(r_{12}=4{,}5+0{,}45=4{,}95\\). Dat ligt veel dichter bij de exacte 5.",
+    },
   ];
-  const X = (x) => 22 + 72 * x, Y = (y) => 135 - 72 * y;
-  const line = (x1, y1, x2, y2, css) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${css}"/>`;
+  const X = (x) => 22 + 72 * x,
+    Y = (y) => 135 - 72 * y;
+  const line = (x1, y1, x2, y2, css) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${css}"/>`;
   const arr = (x1, y1, x2, y2, col, w) => {
-    const g = Math.atan2(y2 - y1, x2 - x1), L = 11, h = 5, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
-    return line(x1, y1, bx, by, `stroke:${col};stroke-width:${w};stroke-linecap:round`) + `<polygon points="${x2},${y2} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
+    const g = Math.atan2(y2 - y1, x2 - x1),
+      L = 11,
+      h = 5,
+      bx = x2 - L * Math.cos(g),
+      by = y2 - L * Math.sin(g);
+    return (
+      line(
+        x1,
+        y1,
+        bx,
+        by,
+        `stroke:${col};stroke-width:${w};stroke-linecap:round`,
+      ) +
+      `<polygon points="${x2},${y2} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`
+    );
   };
-  const txt = (x, y, t, col, an = 'middle', css = 'font-size:15px;font-style:italic') => `<text x="${x}" y="${y}" text-anchor="${an}" style="fill:${col};${css}">${t}</text>`;
+  const txt = (
+    x,
+    y,
+    t,
+    col,
+    an = "middle",
+    css = "font-size:15px;font-style:italic",
+  ) =>
+    `<text x="${x}" y="${y}" text-anchor="${an}" style="fill:${col};${css}">${t}</text>`;
   const draw = (k) => {
-    const o = S[k], AC = 'var(--accent)', H = 'var(--hot)', W = 'var(--warm)', y0 = Y(0);
-    let s = line(X(0), y0, 415, y0, 'stroke:color-mix(in srgb, var(--accent) 35%, transparent);stroke-width:1.5');
+    const o = S[k],
+      AC = "var(--accent)",
+      H = "var(--hot)",
+      W = "var(--warm)",
+      y0 = Y(0);
+    let s = line(
+      X(0),
+      y0,
+      415,
+      y0,
+      "stroke:color-mix(in srgb, var(--accent) 35%, transparent);stroke-width:1.5",
+    );
     if (o.r !== null || o.pr) {
-      s += line(X(5), y0, X(5), Y(1), 'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4');
-      s += txt(X(5) + 5, y0 + 22, '5', 'var(--muted)', 'start', 'font-size:14px');
+      s += line(
+        X(5),
+        y0,
+        X(5),
+        Y(1),
+        "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4",
+      );
+      s += txt(
+        X(5) + 5,
+        y0 + 22,
+        "5",
+        "var(--muted)",
+        "start",
+        "font-size:14px",
+      );
     }
     const p = o.pr || o.r;
-    if (p) s += line(X(0), y0, X(p), y0, `stroke:${H};stroke-width:3;stroke-dasharray:6 4`) + `<circle cx="${X(p)}" cy="${y0}" r="4" style="fill:${H}"/>` + txt(X(2.8), y0 + 24, `r₁₂ q₁`, H);
-    s += arr(X(0), y0, X(1), y0, AC, 3) + txt(X(0.5), y0 + 24, 'q₁', AC);
-    if (o.r === null) s += arr(X(0), y0, X(5), Y(1), W, 3) + txt(X(2.5) - 10, Y(0.5) - 14, o.n, W);
+    if (p)
+      s +=
+        line(
+          X(0),
+          y0,
+          X(p),
+          y0,
+          `stroke:${H};stroke-width:3;stroke-dasharray:6 4`,
+        ) +
+        `<circle cx="${X(p)}" cy="${y0}" r="4" style="fill:${H}"/>` +
+        txt(X(2.8), y0 + 24, `r₁₂ q₁`, H);
+    s += arr(X(0), y0, X(1), y0, AC, 3) + txt(X(0.5), y0 + 24, "q₁", AC);
+    if (o.r === null)
+      s +=
+        arr(X(0), y0, X(5), Y(1), W, 3) + txt(X(2.5) - 10, Y(0.5) - 14, o.n, W);
     else {
-      s += arr(X(0), y0, X(5), Y(1), 'color-mix(in srgb, var(--ink) 30%, transparent)', 1.8) + txt(X(2.5) - 10, Y(0.5) - 14, 'a₂', 'var(--muted)');
-      s += arr(X(o.r), y0, X(5), Y(1), W, 3.4) + txt(X((o.r + 5) / 2) - 12, Y(0.5) - 4, o.n, W, 'end');
-      if (o.s) s += line(X(o.r), y0, X(o.r + o.s), y0, 'stroke:var(--ok);stroke-width:5') + txt(X(4.55), y0 + 24, 's₁₂ q₁', 'var(--ok)');
+      s +=
+        arr(
+          X(0),
+          y0,
+          X(5),
+          Y(1),
+          "color-mix(in srgb, var(--ink) 30%, transparent)",
+          1.8,
+        ) + txt(X(2.5) - 10, Y(0.5) - 14, "a₂", "var(--muted)");
+      s +=
+        arr(X(o.r), y0, X(5), Y(1), W, 3.4) +
+        txt(X((o.r + 5) / 2) - 12, Y(0.5) - 4, o.n, W, "end");
+      if (o.s)
+        s +=
+          line(
+            X(o.r),
+            y0,
+            X(o.r + o.s),
+            y0,
+            "stroke:var(--ok);stroke-width:5",
+          ) + txt(X(4.55), y0 + 24, "s₁₂ q₁", "var(--ok)");
       const hoek = (Math.atan2(1, 5 - o.r) * 180) / Math.PI;
-      s += txt(10, 24, `hoek met q₁ = ${Math.round(hoek)}°`, hoek > 85 ? 'var(--ok)' : H, 'start', 'font-size:17px;font-weight:600');
+      s += txt(
+        10,
+        24,
+        `hoek met q₁ = ${Math.round(hoek)}°`,
+        hoek > 85 ? "var(--ok)" : H,
+        "start",
+        "font-size:17px;font-weight:600",
+      );
     }
     svg.innerHTML = s;
     msg.innerHTML = o.t;
@@ -335,17 +690,22 @@ const gsRun = (root, mgs) => {
     '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>',
   );
   const row = fig.children[0];
-  const alg = ui.algo(mgs ? "Algoritme 2 · Gewijzigd Gram-Schmidt" : "Algoritme 1 · Klassiek Gram-Schmidt", [
-    "for j = 1 to n do",
-    "    vⱼ = aⱼ",
-    "    for i = 1 to j − 1 do",
-    mgs ? "        rᵢⱼ = qᵢ* vⱼ" : "        rᵢⱼ = qᵢ* aⱼ",
-    "        vⱼ = vⱼ − rᵢⱼ qᵢ",
-    "    end for",
-    "    rⱼⱼ = ‖vⱼ‖₂",
-    "    qⱼ = vⱼ / rⱼⱼ",
-    "end for",
-  ]);
+  const alg = ui.algo(
+    mgs
+      ? "Algoritme 2 · Gewijzigd Gram-Schmidt"
+      : "Algoritme 1 · Klassiek Gram-Schmidt",
+    [
+      "for j = 1 to n do",
+      "    vⱼ = aⱼ",
+      "    for i = 1 to j − 1 do",
+      mgs ? "        rᵢⱼ = qᵢ* vⱼ" : "        rᵢⱼ = qᵢ* aⱼ",
+      "        vⱼ = vⱼ − rᵢⱼ qᵢ",
+      "    end for",
+      "    rⱼⱼ = ‖vⱼ‖₂",
+      "    qⱼ = vⱼ / rⱼⱼ",
+      "end for",
+    ],
+  );
   alg.classList.add("geel");
   alg.style.cssText = "flex:1 1 250px;max-width:330px;margin:0";
   row.appendChild(alg);
@@ -382,14 +742,15 @@ const gsRun = (root, mgs) => {
     for (let i = 0; i < j; i++) {
       const I = sub[i];
       S.push({ ln: 3, j, q: Q.slice(), v, t: `i = ${i + 1}` });
-      const from = mgs ? v : A[j], r = dt(Q[i], from);
+      const from = mgs ? v : A[j],
+        r = dt(Q[i], from);
       S.push({
         ln: 4,
         j,
         q: Q.slice(),
         v,
         pr: { i, r, from },
-        t: `r${I}${J} = q${I}ᵀ${mgs ? 'v' : 'a'}${J} = ${f2(r)}`,
+        t: `r${I}${J} = q${I}ᵀ${mgs ? "v" : "a"}${J} = ${f2(r)}`,
       });
       const nv = mn(v, sc(r, Q[i]));
       S.push({
