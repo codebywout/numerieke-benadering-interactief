@@ -355,26 +355,8 @@ $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
     add(root, tex`<div class="prose"><h2>Efficiënt rekenen, zonder \(F\) te vormen</h2>
 <p>Je hoeft de matrix \(F_m\) nooit op te schrijven. Om \(F_mq\) te berekenen heb je enkel \(v\) en \(q\) nodig,</p>
 $$F_mq=q-2\frac{(v^*q)}{v^*v}\,v. \tag{2.40}$$
-<p>Je berekent het getal \(v^*q\), vermenigvuldigt \(v\) ermee en trekt het resultaat van \(q\) af. Dat kost \(O(m)\) bewerkingen. Het product met de volledige matrix \(F_m\) zou \(O(m^2)\) kosten.</p></div>`);
-    {
-      // (2.40) in vier stappen: v*q, coëfficiënt, correctie, resultaat; v=x+‖x‖e₁ voor x=[2,1,2]
-      const v = [5, 1, 2], q = [1, 2, 3];
-      const vv = v.reduce((a, c) => a + c * c, 0), d = v.reduce((a, c, i) => a + c * q[i], 0), cf = 2 * d / vv;
-      const w = v.map((z) => cf * z), res = q.map((z, i) => z - w[i]);
-      const f = (x) => (Math.abs(x) < 5e-10 ? 0 : x).toFixed(2).replace("-", "−");
-      const col = (a, bg, hide) => `<div style="display:inline-grid;grid-template-columns:4.6em;gap:2px;padding:3px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;font-size:14px;${hide ? "visibility:hidden" : ""}">${a.map((z) => `<span style="box-sizing:border-box;padding:2px 6px;text-align:right;border-radius:4px;background:${bg}">${f(z)}</span>`).join("")}</div>`;
-      const item = (a, bg, name, hide) => `<div style="text-align:center">${col(a, bg, hide)}<div style="font-size:13px;color:var(--muted);margin-top:3px;${hide ? "visibility:hidden" : ""}">${name}</div></div>`;
-      const op = (t, hide) => `<span style="font-size:20px;align-self:center;${hide ? "visibility:hidden" : ""}">${t}</span>`;
-      const A = "color-mix(in srgb,var(--accent) 18%,transparent)", W = "color-mix(in srgb,var(--warm) 22%,transparent)", G = "color-mix(in srgb,var(--ok) 22%,transparent)";
-      const fig = add(root, '<figure class="fig-plot"></figure>');
-      const out = add(fig, "<div></div>");
-      ui.stepper(fig, 4, (i) => {
-        const num = `<div style="text-align:center;align-self:center;font-size:14px;font-variant-numeric:tabular-nums;width:7em;${i < 1 ? "visibility:hidden" : ""}"><b>${(cf).toFixed(3).replace(".", ",")}</b><br><span style="font-size:12px;color:var(--muted)">= 2·${d}/${vv}</span></div>`;
-        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 12px">
-${item(q, A, "q")}${op("−")}${num}${op("·", i < 1)}${item(v, W, "v", i < 1)}${op("=", i < 2)}${item(w, W, "correctie", i < 2)}${op("→", i < 3)}${item(res, G, "F q", i < 3)}</div>`;
-      }, { label: "Stap", fmt: (k) => k });
-    }
-    add(root, tex`<div class="prose"><p>Zo gebruik je (2.40) in het algoritme:</p>
+<p>Je berekent het getal \(v^*q\), vermenigvuldigt \(v\) ermee en trekt het resultaat van \(q\) af. Dat kost \(O(m)\) bewerkingen. Het product met de volledige matrix \(F_m\) zou \(O(m^2)\) kosten.</p>
+<p>Zo gebruik je (2.40) in het algoritme:</p>
 <ul>
 <li><b>Voor \(R\):</b> in stap \(j\) bereken je \(v_j\) uit de huidige kolom \(j\), vanaf rij \(j\). Daarna pas je (2.40) toe op de rest van elke volgende kolom \(k>j\), ook vanaf rij \(j\).</li>
 <li><b>Voor \(Q\):</b> je bewaart enkel de vectoren \(v_1,\ldots,v_n\). Een product met \(Q\) bereken je door de spiegelingen één voor één toe te passen, te beginnen met de laatste,
