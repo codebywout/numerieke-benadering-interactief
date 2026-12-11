@@ -256,28 +256,6 @@ $$Q_{1,4}^*a_1=\begin{bmatrix}-3.8730\\0\\0\\0\end{bmatrix}=-\operatorname{sign}
 $$\begin{aligned}Q_{1,4}^*A&\to\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&-2.0067&4.1724\\0&4.9865&-0.6552\\0&1.0202&4.4827\end{bmatrix}\\[4pt]&\xrightarrow{Q_{2,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&2.9885\\0&0&5.2282\end{bmatrix}\\[4pt]&\xrightarrow{Q_{3,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&-6.0220\\0&0&0\end{bmatrix}.\end{aligned}$$
 <p>Vergelijk met (2.34) bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
 
-    add(root, tex`<div class="prose"><h2>Demo, Voorbeeld 2.9 stap voor stap</h2>
-<p><b>De vraag.</b> Householder maakt dezelfde matrix (2.33) bovendriehoeks als Givens in Voorbeeld 2.7. Hoeveel stappen heb je nu nodig, en welk deel van de matrix verandert bij elke stap?</p>
-<p><b>Wat je ziet.</b> De huidige matrix. Het blok dat de spiegeling verandert is gekleurd, de nieuwe nullen zijn groen. Daaronder de lijst van de spiegelingen met hun vector \(v\) en het nieuwe diagonaalelement. De huidige stap is omkaderd, latere stappen zijn vervaagd.</p>
-<p><b>Probeer dit.</b> Stap door de drie spiegelingen. Vergelijk de diagonaal op het einde met die van Givens, \(3.8730,\ 5.4711,\ 6.0220\). Voorspel telkens eerst welke elementen nul worden.</p></div>`);
-    {
-      const snaps = householderSnapshots(A233);
-      const fig = add(root, '<figure class="fig-plot"></figure>'), out = add(fig, '<div></div>');
-      const rows = snaps.slice(1).map((s, k) => {
-        const j = s.col, x = snaps[k].R.slice(j).map(r => r[j]), nx = norm(x), sg = x[0] >= 0 ? 1 : -1, v = x.slice(); v[0] += sg * nx;
-        return [`${k + 1}`, `Q<sub>${j + 1},4</sub>`, `[${v.map(q => nl(q, 3)).join(', ')}]ᵀ`, nl(-sg * nx, 4)];
-      });
-      ui.stepper(fig, snaps.length, i => {
-        const s = snaps[i], j = s.col, end = i === snaps.length - 1;
-        out.innerHTML = ui.matrix(s.R, { d: 4, label: i ? 'R =' : 'A =',
-          cls: (r, k) => j === undefined ? '' : (k === j && r > j ? 'newzero' : (r >= j && k >= j ? 'chg' : '')) })
-          + DEMO.steps(['stap', 'spiegeling', 'v (niet genormeerd)', 'nieuwe rⱼⱼ'], rows, i - 1, 'spiegelingen van Algoritme 4')
-          + DEMO.note(i === 0 ? 'Start met R = A. De eerste spiegeling werkt op heel kolom 1 tegelijk.'
-            : end ? 'Klaar na drie spiegelingen. De diagonaal is −3.8730, 5.4711, −6.0220. Op de tekens na is dat dezelfde R als bij Givens.'
-            : `Spiegeling ${i} werkt op rijen ${j + 1} tot 4 en kolommen ${j + 1} tot 3. Ze maakt in één keer ${3 - j} ${3 - j === 1 ? 'nul' : 'nullen'} onder r${j + 1}${j + 1}. ${j ? `De rijen erboven blijven ongemoeid.` : `Alle vier de rijen doen mee.`}`, end);
-      }, { label: 'Spiegeling' });
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Householder heeft drie stappen nodig in plaats van zes. Elke spiegeling maakt alle nullen van een kolom tegelijk, en raakt de rijen erboven niet aan. Rij 1 en rij 3 van \(R\) hebben een ander teken dan bij Givens. Dat volgt uit de tekenkeuze in (2.39), die \(r_{jj}=-\mathrm{sign}(x_1)\|x\|_2\) geeft. De QR-factorisatie is maar uniek op tekens na. Draai je het teken van een rij van \(R\) om, en ook van de overeenkomstige kolom van \(Q\), dan blijft \(QR\) gelijk.</p></div>`);
 
 
     add(root, tex`<div class="prose"><h2>Efficiënt rekenen, zonder \(F\) te vormen</h2>
