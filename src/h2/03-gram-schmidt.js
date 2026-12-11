@@ -136,53 +136,49 @@ const nestFig = (fig) => {
   draw(2);
 };
 
-/* Demo: de afrondingsfout op v₂ is een vlek met vaste straal. Wordt de hoek tussen a₁ en a₂ kleiner,
-   dan krimpt v₂ maar de vlek niet, en waaiert de richting van q₂ uit. */
-const vlekDemo = (fig) => {
-  fig.innerHTML = `<div class="controls"></div><div style="display:flex;flex-wrap:wrap;gap:8px 24px">
-    <div style="flex:1 1 270px;max-width:340px"><b>De rest v₂ en zijn fout</b><svg viewBox="0 0 280 230" width="100%" style="display:block" role="img" aria-label="a2 gesplitst in een stuk langs q1 en de rest v2, met een rode foutvlek van vaste grootte aan de top"></svg></div>
-    <div style="flex:1 1 220px;max-width:280px"><b>Waar q₂ kan uitkomen</b><svg viewBox="0 0 230 230" width="100%" style="display:block" role="img" aria-label="q1 en de waaier van mogelijke richtingen voor q2"></svg></div></div>
-    <p aria-live="polite" style="margin:8px 0 0"></p>`;
-  const c = fig.children[0], [L, R] = fig.querySelectorAll('svg'), msg = fig.lastElementChild;
-  const RHO = 0.06, LEN = 190;
-  const line = (x1, y1, x2, y2, css) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${css}"/>`;
-  const arrow = (x1, y1, x2, y2, col, w, op = 1) => {
-    const len = Math.hypot(x2 - x1, y2 - y1), g = Math.atan2(y2 - y1, x2 - x1), l = Math.min(11, len * 0.6), h = l * 0.45;
-    const bx = x2 - l * Math.cos(g), by = y2 - l * Math.sin(g);
-    return `<g style="opacity:${op}">${line(x1, y1, bx, by, `stroke:${col};stroke-width:${w};stroke-linecap:round`)}<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/></g>`;
+/* Demo op het einde: klassiek, gewijzigd en klassiek met herorthogonalisatie op dezelfde matrix, met de
+   kolommen 1, x, x², … in 50 punten van [0, 1]. Echte dubbele precisie. Elk vakje toont |qᵢᵀqⱼ|. */
+const duelDemo = (fig) => {
+  fig.innerHTML = `<div class="controls"></div><div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.9em">Hoe roder, hoe schever. Ook een afwijking die te klein is om in de hoek te zien, kleurt al een beetje. Blauw is een kolom met zichzelf.</p>`;
+  const c = fig.children[0], row = fig.children[1], M = 50, MAX = 14;
+  const A = Array.from({ length: MAX }, (_, k) => Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k));
+  const dot = (x, y) => x.reduce((t, z, i) => t + z * y[i], 0);
+  const gs = (mgs, rondes) => {
+    const Q = [];
+    A.forEach((a) => {
+      let v = a.slice();
+      for (let r = 0; r < rondes; r++) {
+        const w = v.slice();
+        Q.forEach((q) => { const h = dot(q, mgs ? v : w); v = v.map((z, i) => z - h * q[i]); });
+      }
+      const nv = Math.sqrt(dot(v, v));
+      Q.push(v.map((z) => z / nv));
+    });
+    return Q.map((x) => Q.map((y) => Math.abs(dot(x, y))));
   };
-  const txt = (x, y, t, col, an = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:15px;font-style:italic">${t}</text>`;
-  /* vaste punten in de vlek: elk is een mogelijke berekende top van v₂ */
-  const dots = Array.from({ length: 16 }, (_, i) => {
-    const r = i < 10 ? 1 : 0.55, g = i < 10 ? (i * Math.PI) / 5 : (i * Math.PI) / 3;
-    return [RHO * r * Math.cos(g), RHO * r * Math.sin(g)];
+  const P = [['Klassiek', gs(false, 1)], ['Gewijzigd', gs(true, 1)], ['Klassiek, twee rondes', gs(false, 2)]].map(([naam, G]) => {
+    const el = add(row, `<div style="flex:1 1 150px;max-width:200px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: hoeken tussen de kolommen van Q"></svg><div aria-live="polite"></div></div>`);
+    return { G, svg: el.children[1], out: el.children[2] };
   });
-  const draw = (deg) => {
-    const t = (deg * Math.PI) / 180, cs = Math.cos(t), v = Math.sin(t), x0 = 25, y0 = 195;
-    const fx = x0 + LEN * cs, ty = y0 - LEN * v, rr = RHO * LEN;
-    const K = 'var(--ink)', AC = 'var(--accent)', W = 'var(--warm)', H = 'var(--hot)';
-    const pt = dots.map(([dx, dy]) => [fx + dx * LEN, ty - dy * LEN]);
-    let s = line(x0, y0, 268, y0, 'stroke:color-mix(in srgb, var(--accent) 35%, transparent);stroke-width:1.5');
-    s += arrow(x0, y0, fx, ty, K, 2.4) + arrow(x0, y0, x0 + 60, y0, AC, 3);
-    s += arrow(fx, y0, fx, ty, W, 3.4);
-    s += `<circle cx="${fx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${rr.toFixed(1)}" style="fill:color-mix(in srgb, var(--hot) 25%, transparent);stroke:var(--hot);stroke-width:1.5"/>`;
-    s += pt.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" style="fill:${H}"/>`).join('');
-    s += txt(x0 + 40, y0 + 20, 'q₁', AC, 'middle') + txt(fx - 14, ty - 12, 'a₂', K, 'end') + txt(fx + 16, ty - 8, 'fout', H);
-    s += txt(fx + (deg < 12 ? 20 : 8), deg < 12 ? y0 + 20 : (ty + rr + y0) / 2 + 5, 'v₂', W);
-    L.innerHTML = s;
-    const ox = 115, oy = 115, r = 92;
-    let q = `<circle cx="${ox}" cy="${oy}" r="${r}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
-    q += dots.map(([dx, dy]) => { const n = Math.hypot(dx, v + dy) || 1; return arrow(ox, oy, ox + (r * dx) / n, oy - (r * (v + dy)) / n, H, 1.6, 0.6); }).join('');
-    q += line(ox, oy, ox, oy - r, 'stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4');
-    q += arrow(ox, oy, ox + r, oy, AC, 3) + txt(ox + r + 4, oy - 6, 'q₁', AC) + txt(ox, oy - r - 6, 'q₂', K, 'middle');
-    R.innerHTML = q;
-    const f = v / RHO;
-    msg.innerHTML = f <= 1
-      ? '<b style="color:var(--hot)">De fout is groter dan v₂ zelf. q₂ kan eender welke kant op wijzen.</b>'
-      : `v₂ is <b>${f.toFixed(1).replace('.', ',')} keer</b> zo lang als de fout. q₂ kan tot <b style="color:var(--hot)">${Math.round((Math.asin(1 / f) * 180) / Math.PI)}°</b> scheef staan.`;
+  const draw = (n) => {
+    P.forEach(({ G, svg, out }) => {
+      const d = 140 / n;
+      let s = '', worst = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const g = G[i][j], t = Math.max(0, Math.min(1, (Math.log10(g || 1e-30) + 9) / 9));
+        if (i !== j) worst = Math.max(worst, g);
+        const fill = i === j ? 'var(--accent)' : `color-mix(in srgb, var(--hot) ${Math.round(100 * t)}%, var(--surface-2))`;
+        s += `<rect x="${(j * d + 0.6).toFixed(2)}" y="${(i * d + 0.6).toFixed(2)}" width="${(d - 1.2).toFixed(2)}" height="${(d - 1.2).toFixed(2)}" rx="1.5" style="fill:${fill}"/>`;
+      }
+      svg.innerHTML = s;
+      const h = (Math.acos(Math.min(1, worst)) * 180) / Math.PI;
+      const tekst = h > 89.95 ? '90°' : h < 0.1 ? 'minder dan 0,1°' : h.toFixed(1).replace('.', ',') + '°';
+      out.innerHTML = `kleinste hoek <b style="color:var(${h > 89 ? '--ok' : '--hot'})">${tekst}</b>`;
+    });
   };
-  ui.slider(c, { label: 'hoek tussen a₁ en a₂', min: 2, max: 60, step: 1, value: 50, fmt: (v) => v + '°' }, (v) => draw(+v));
-  draw(50);
+  ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
+  draw(4);
 };
 
 /* Speler bij de herorthogonalisatie: j = 2 in het vlak, met q₁ = (1, 0) en a₂ = (5, 1).
@@ -563,15 +559,11 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <p>Een klein verschil tussen \(\hat Q\hat R\) en \(A\) volstaat hier dus niet. Je wil ook dat \(\hat Q\) orthogonaal is. Daarom past deze analyse niet helemaal in het schema van Appendix B.</p>
 <p><b>Waar loopt het mis?</b> Bij de aftrekking in (2.22). Stel dat \(a_j\) bijna in de ruimte van de vorige kolommen ligt. Dan trek je twee bijna gelijke vectoren van elkaar af, en is de rest \(v_j\) heel klein. De afrondingsfout wordt niet mee kleiner. Op een kleine \(v_j\) weegt ze dus zwaar door, en \(q_j\) wijst de verkeerde kant op.</p>
 <p>Hoe schever de basis, hoe erger. In het uiterste geval heeft \(A\) geen volle rang. Dan is in theorie \(v_j=0\), en blijft op de computer enkel afrondingsfout over.</p>
-<h3>Demo, de fout krimpt niet mee</h3>
-<p>Door afronding ligt de top van de berekende \(v_2\) ergens in de rode vlek. Die vlek is hier sterk uitvergroot en blijft altijd even groot. Schuif \(a_2\) naar \(a_1\) toe. Wat gebeurt er met \(q_2\)?</p>
-<figure class="fig-plot gs-fp" style="max-width:660px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
 <p>Het <b>gewijzigde Gram-Schmidt-algoritme</b> verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
     );
     gsRun(root, true);
-    vlekDemo(root.querySelector(".gs-fp"));
     add(
       root,
       tex`<div class="prose"><p><b>Waarom is dat beter?</b> Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
@@ -608,6 +600,14 @@ $$A\approx\hat Q_1\hat R_1,\qquad \hat Q_1\approx\hat Q_2\hat R_2\quad\Rightarro
 <li>De kolommen van \(A\) hoeven niet vooraf gekend te zijn. Je kan de orthonormale basis "on the fly" uitbreiden. Dat is belangrijk bij Krylovmethodes, zoals het algoritme van Arnoldi in hoofdstuk 9.</li>
 <li>In principe kan je met Algoritme 1 en 2 ook een volledige QR-factorisatie berekenen. Breid \(A\) dan eerst uit tot een vierkante, inverteerbare \(m\times m\)-matrix, en beperk achteraf de \(R\)-factor tot de eerste \(n\) kolommen. Er bestaan wel betere, stabiele methodes met orthogonale transformaties. Die komen in de volgende twee lessen.</li></ul></div>`,
     );
+
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, wie houdt het recht?</h2>
+<p>Drie versies van Gram-Schmidt krijgen dezelfde matrix, met de kolommen \(1,x,x^2,\ldots\) in 50 punten. Die kolommen gaan steeds meer op elkaar lijken. Elk vakje vergelijkt twee kolommen van \(\hat Q\). Voeg kolommen toe. Welke versie gaat het eerst scheef?</p>
+<figure class="fig-plot gs-duel" style="max-width:700px;margin-left:0"></figure></div>`,
+    );
+    duelDemo(root.querySelector(".gs-duel"));
 
     ui.quiz(root, {
       q: "Welk verschil is er tussen Algoritme 1 en Algoritme 2?",
