@@ -2,17 +2,16 @@
    Hoofdstuk 2 · stap 6: Beste benadering, kleinste kwadraten (§2.4)
    ===================================================================== */
 /* Beste benadering in ℝ³: b boven het vlak D, ŷ het voetpunt van de loodlijn, y een ander punt van D.
-   Vaste figuur die je kan draaien door te slepen. D = het x₁x₂-vlak, opgespannen door a₁ en a₂. */
+   Vaste figuur die je kan draaien door te slepen. D = het x₁x₂-vlak. */
 const kkBenaderingFig = (fig) => {
-  const a1 = [2, 0, 0], a2 = [1, 1, 0], b = [1, 2, 3], yh = [1, 2, 0], y0 = [0, 0, 0];
+  const b = [1, 2, 3], yh = [1, 2, 0], y0 = [0, 0, 0];
   const f = (v) => "[" + v.join(" ").replace(/-/g, "−") + "]ᵀ";
-  const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", y: "var(--muted)", a: "var(--warm)" };
+  const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", y: "var(--muted)" };
   const row = (lbl, c, txt, note) => `<div style="display:flex;align-items:baseline;gap:8px;margin:7px 0;font-size:15px"><span style="min-width:3.2em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span><span style="font-variant-numeric:tabular-nums">${txt}</span>${note ? `<span style="color:var(--muted);font-size:13px">${note}</span>` : ""}</div>`;
   fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
 <div style="flex:1 1 320px;max-width:460px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b boven het vlak D, zijn orthogonale projectie ŷ op D, het verschil b − ŷ loodrecht op D en een ander punt y van D"></svg>
 <div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
-<div>${row("b", col.b, f(b))}${row("ŷ", col.yh, f(yh), "beste benadering")}${row("b − ŷ", col.r, f([0, 0, 3]), "loodrecht op D")}${row("y", col.y, f(y0), "een ander punt van D")}
-<div style="margin-top:8px;font-size:14px;color:var(--muted)">‖b − y‖² = 14 = 9 + 5 = ‖b − ŷ‖² + ‖y − ŷ‖²</div></div></div>`;
+<div>${row("b", col.b, f(b))}${row("ŷ", col.yh, f(yh), "beste benadering")}${row("b − ŷ", col.r, f([0, 0, 3]), "loodrecht op D")}${row("y", col.y, f(y0), "een ander punt van D")}</div></div>`;
   const svg = fig.querySelector("svg");
   const S = 40, OX = 190, OY = 210, EXT = 3.4;
   let yaw = 0.9, pit = 0.6, drag = null;
@@ -25,11 +24,6 @@ const kkBenaderingFig = (fig) => {
   const ln = (p, q, st) => { const A = P(p), B = P(q); return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="${st}"/>`; };
   const dotp = (p, c, fill) => { const q = P(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="6" style="${fill ? `fill:${c}` : `fill:var(--surface);stroke:${c};stroke-width:2.5`}"/>`; };
   const lbl = (p, t, c, dx = 11, dy = -8) => { const q = P(p); return `<text x="${q[0] + dx}" y="${q[1] + dy}" style="fill:${c};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
-  const arrow = (p, c, w) => {
-    const [px, py] = P(p), [ox, oy] = P([0, 0, 0]), g = Math.atan2(py - oy, px - ox), L = 11, h = 5;
-    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
-    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${c}"/>`;
-  };
   const draw = () => {
     let g = "";
     // het vlak D
@@ -41,8 +35,6 @@ const kkBenaderingFig = (fig) => {
       const a = P(e.map((c) => -EXT * c)), z = P(e.map((c) => EXT * c)), tip = P(e.map((c) => (EXT + 0.4) * c));
       g += `<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" style="stroke:var(--muted);stroke-width:1.4"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:var(--muted);font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
     });
-    // a₁ en a₂ spannen D op
-    g += arrow(a1, col.a, 2.4) + lbl(a1, "a₁", col.a, 6, 16) + arrow(a2, col.a, 2.4) + lbl(a2, "a₂", col.a, 6, -8);
     // Pythagoras: b–y, y–ŷ en b–ŷ
     g += ln(b, y0, `stroke:${col.y};stroke-width:1.6;stroke-dasharray:6 4`);
     g += ln(y0, yh, `stroke:${col.y};stroke-width:1.6;stroke-dasharray:6 4`);
