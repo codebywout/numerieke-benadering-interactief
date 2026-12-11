@@ -77,58 +77,68 @@ const spiegelFig = (fig) => {
   }
 };
 
-/* Een spiegel in ℝ³ die x = [2 1 2]ᵀ op de x₁-as brengt. Vaste figuur die je kan draaien door te slepen; rechts staan x en Fx. */
-const spiegelAsFig = (fig) => {
-  const x = [2, 1, 2], n = 3, img = [-3, 0, 0], v = [5, 1, 2]; // Fx = −‖x‖e₁ (sign(x₁) = +), v = x + ‖x‖e₁
-  const col = (vals, colr, nul) => `<span style="display:inline-grid;grid-template-columns:auto;gap:2px;padding:3px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;text-align:right">${vals.map((c, i) => `<span style="min-width:2.6ch;padding:1px 4px;color:${nul && i > 0 ? "var(--ok)" : colr};${nul && i > 0 ? "font-weight:700;background:color-mix(in srgb, var(--ok) 16%, transparent);border-radius:4px" : ""}">${String(c).replace("-", "−")}</span>`).join("")}</span>`;
-  const row = (lbl, m, extra) => `<div style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px"><span style="min-width:2.6em;text-align:right;font-style:italic;font-weight:600">${lbl}</span><span>=</span>${m}${extra ? `<span style="color:var(--muted);font-size:13px">${extra}</span>` : ""}</div>`;
+/* Een spiegel in ℝ³ die de eerste kolom op de x₁-as brengt. cols = de kolommen (één kolom x, of de kolommen van een matrix A).
+   Vaste figuur die je kan draaien door te slepen; rechts staan de kolommen of matrices met de nullen in het groen. */
+const spiegelAsFig = (fig, o) => {
+  const cols = o.cols, k = cols.length, colors = o.colors, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const c0 = cols[0], n0 = Math.hypot(...c0), v = [c0[0] + (c0[0] >= 0 ? 1 : -1) * n0, c0[1], c0[2]], vv = dot(v, v);
+  const rd = (z) => Math.round(z * 1e6) / 1e6;
+  const imgs = cols.map((c) => c.map((z, i) => rd(z - (2 * dot(v, c) / vv) * v[i])));
+  const txt = (z) => String(z).replace("-", "−").replace(".", ",");
+  // matrix (of kolom) met kolomkleuren; in de beeldmatrix staan de nullen onder de eerste plaats van kolom 1 in het groen
+  const mat = (M, nul) => `<span style="display:inline-grid;grid-template-columns:repeat(${k},auto);gap:2px 4px;padding:3px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;text-align:right">${[0, 1, 2].map((r) => M.map((c, j) => { const z = nul && j === 0 && r > 0; return `<span style="min-width:2.6ch;padding:1px 5px;border-radius:4px;color:${z ? "var(--ok)" : colors[j]};${z ? "font-weight:700;background:color-mix(in srgb, var(--ok) 16%, transparent)" : ""}">${txt(c[r])}</span>`; }).join("")).join("")}</span>`;
+  const row = (lbl, m, c, extra) => `<div style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px"><span style="min-width:2.4em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span>${m}${extra ? `<span style="color:var(--muted);font-size:13px">${extra}</span>` : ""}</div>`;
   fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
-<div style="flex:1 1 320px;max-width:460px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden. Sleep om te draaien."></svg>
+<div style="flex:1 1 320px;max-width:460px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="${o.aria}"></svg>
 <div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
-<div class="sa-side" style="flex:0 0 auto">${row("x", col([2, 1, 2], "var(--accent)"), "‖x‖₂ = 3")}${row("Fx", col([-3, 0, 0], "var(--ok)", true), "")}</div></div>`;
-  fig.querySelector(".sa-side").firstElementChild.firstElementChild.style.color = "var(--accent)";
-  fig.querySelector(".sa-side").lastElementChild.firstElementChild.style.color = "var(--ok)";
+<div>${row(o.name, mat(cols, false), "var(--accent)", o.note || "")}${row("F" + o.name, mat(imgs, true), "var(--ok)", "")}</div></div>`;
   const svg = fig.querySelector("svg");
-  const S = 38, OX = 200, OY = 170;
+  const S = o.S || 38, EXT = o.ext || 3.6, OX = 200, OY = 170;
   let yaw = 0.6, pit = 0.45, drag = null;
   // draaien: eerst om de verticale x₃-as (yaw), dan kantelen (pit)
-  const V = (p) => {
+  const P = (p) => {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
-    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy, q3 = p[2];
-    return { x: OX + S * q2, y: OY - S * (q3 * cp - q1 * sp) };
+    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
+    return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)];
   };
-  const P = (p) => { const r = V(p); return [r.x, r.y]; };
   const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((c) => c / l); };
-  const arrow = (p, colr, w) => {
+  const arrow = (p, colr, w, dash) => {
     const [px, py] = P(p), [ox, oy] = P([0, 0, 0]), g = Math.atan2(py - oy, px - ox), L = 12, h = 5.5, len = Math.hypot(px - ox, py - oy);
     if (len < L + 2) return "";
     const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
-    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${colr};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${colr}"/>`;
+    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${colr};stroke-width:${w};stroke-linecap:round;${dash ? "stroke-dasharray:7 5" : ""}"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${colr}"/>`;
   };
+  const lbl = (p, t, colr) => { const q = P(p); return `<text x="${q[0] + 11}" y="${q[1] - 8}" style="fill:${colr};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
   const draw = () => {
     let g = "";
     // de spiegel: glas loodrecht op v
-    const u = nrm(v), h = [0, 0, 1], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = 2.7;
+    const u = nrm(v), h = [0, 0, 1], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = o.glass || 2.7;
     const corner = (a, b) => b1.map((c, i) => L * (a * c + b * b2[i]));
     g += `<polygon points="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => pt(corner(a, b))).join(" ")}" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>`;
     const T = P(corner(-1, 1));
     g += `<text x="${T[0]}" y="${T[1] - 8}" style="fill:var(--accent);font-size:13px;font-weight:600">spiegel</text>`;
     // de assen
     [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e], i) => {
-      const a = P(e.map((c) => -3.6 * c)), b = P(e.map((c) => 3.6 * c)), tip = P(e.map((c) => 4 * c)), cc = i === 0 ? "var(--ok)" : "var(--muted)";
+      const a = P(e.map((c) => -EXT * c)), b = P(e.map((c) => EXT * c)), tip = P(e.map((c) => (EXT + 0.4) * c)), cc = i === 0 ? "var(--ok)" : "var(--muted)";
       g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:${cc};stroke-width:${i === 0 ? 2.2 : 1.6}"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:${cc};font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
-      for (let k = 1; k <= 3; k++) { const q = P(e.map((c) => k * c)); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${cc}"/>`; }
+      for (let t = 1; t <= Math.floor(EXT); t++) { const q = P(e.map((c) => t * c)); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${cc}"/>`; }
     });
-    // x, Fx en de streep ertussen
-    const X = P(x), I = P(img), M = P(x.map((c, i) => (c + img[i]) / 2)), O = P([0, 0, 0]);
-    g += `<line x1="${X[0]}" y1="${X[1]}" x2="${I[0]}" y2="${I[1]}" style="stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"/><circle cx="${M[0]}" cy="${M[1]}" r="3.5" style="fill:var(--ink)"/>`;
-    g += arrow(x, "var(--accent)", 3) + arrow(img, "var(--ok)", 3);
+    // elke kolom en haar spiegelbeeld, met de streep ertussen (loodrecht door de spiegel)
+    cols.forEach((c, j) => {
+      const m = imgs[j], X = P(c), I = P(m), M = P(c.map((z, i) => (z + m[i]) / 2));
+      if (Math.hypot(...c.map((z, i) => z - m[i])) > 1e-6) g += `<line x1="${X[0]}" y1="${X[1]}" x2="${I[0]}" y2="${I[1]}" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/><circle cx="${M[0]}" cy="${M[1]}" r="3" style="fill:var(--ink)"/>`;
+    });
+    cols.forEach((c, j) => {
+      const m = imgs[j], same = Math.hypot(...c.map((z, i) => z - m[i])) < 1e-6, X = P(c), I = P(m);
+      g += arrow(c, colors[j], 3);
+      if (!same) g += arrow(m, colors[j], 3, true);
+      g += `<circle cx="${X[0]}" cy="${X[1]}" r="6" style="fill:var(--surface);stroke:${colors[j]};stroke-width:2.5"/>` + lbl(c, o.labels[j], colors[j]);
+      if (!same) g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:${colors[j]}"/>` + lbl(m, "F" + o.labels[j], colors[j]);
+    });
+    const O = P([0, 0, 0]);
     g += `<circle cx="${O[0]}" cy="${O[1]}" r="4" style="fill:var(--ink)"/>`;
-    g += `<circle cx="${X[0]}" cy="${X[1]}" r="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5"/><text x="${X[0] + 12}" y="${X[1] - 8}" style="fill:var(--accent);font-size:16px;font-weight:600;font-style:italic">x</text>`;
-    g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:var(--ok)"/><text x="${I[0] + 12}" y="${I[1] - 8}" style="fill:var(--ok);font-size:16px;font-weight:600;font-style:italic">Fx</text>`;
     svg.innerHTML = g;
   };
   svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
@@ -151,7 +161,15 @@ lessons.push({
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
 <p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p>
 <p>In de figuur brengt een spiegel in \(\mathbb{R}^3\) de kolom \(x\) op de eerste coördinaatas. De spiegel staat halverwege \(x\) en haar beeld \(Fx\), en loodrecht op de streep ertussen. Sleep over de figuur om ze te draaien.</p></div>`);
-    spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
+    spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
+      cols: [[2, 1, 2]], colors: ["var(--accent)"], labels: ["x"], name: "x", note: "‖x‖₂ = 3",
+      aria: "Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden. Sleep om te draaien.",
+    });
+    add(root, tex`<div class="prose"><p>Dezelfde spiegel werkt op elke kolom van een matrix \(A\). Neem \(A=\begin{bmatrix}2&1&0\\1&2&-2\\2&4&1\end{bmatrix}\) met kolommen \(a_1\), \(a_2\) en \(a_3\). De spiegel is die van \(a_1\), dus \(Fa_1\) komt op de eerste coördinaatas en de elementen onder het eerste worden nul. De andere kolommen worden mee gespiegeld. Kolom \(a_3\) ligt in de spiegel en blijft staan.</p></div>`);
+    spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
+      cols: [[2, 1, 2], [1, 2, 4], [0, -2, 1]], colors: ["var(--accent)", "var(--warm)", "var(--hot)"], labels: ["a₁", "a₂", "a₃"], name: "A", S: 30, ext: 4.4, glass: 3.2,
+      aria: "Dezelfde spiegel werkt op de drie kolommen van A. De eerste kolom komt op de x1-as, de derde ligt in de spiegel en blijft staan. Sleep om te draaien.",
+    });
     add(root, tex`<div class="prose">
 <p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden, op de positieve of de negatieve as. Je kiest het beeld dat het verst van de kolom ligt. Zo vermijd je een gevaarlijke aftrekking.</p>
 
