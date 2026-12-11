@@ -136,64 +136,53 @@ const nestFig = (fig) => {
   draw(2);
 };
 
-/* Demo: inzoomen op de gevaarlijke aftrekking v₂ = a₂ − r₁₂q₁. De computer rekent met 3 cijfers,
-   dus elk getal ligt op een rooster. Hoe kleiner de hoek tussen a₁ en a₂, hoe kleiner v₂ tegenover
-   de roosterafstand, en hoe verder de berekende richting van q₂ afwijkt. */
-const zoomDemo = (fig) => {
-  fig.innerHTML = '<div class="controls"></div><div></div>';
-  const c = fig.children[0], out = fig.children[1];
-  const D = 3, fl = (x) => (x === 0 ? 0 : +x.toPrecision(D)), B = (41 * Math.PI) / 180;
-  const W = 340, H = 250;
-  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:460px" role="img" aria-label="ingezoomd op de rest v2 met het rooster van getallen met 3 cijfers"></svg>`;
-  const svg = out.firstChild;
-  const arrow = (x1, y1, x2, y2, col, w) => {
-    const len = Math.hypot(x2 - x1, y2 - y1); if (len < 2) return '';
-    const g = Math.atan2(y2 - y1, x2 - x1), L = Math.min(11, len * 0.5), h = L * 0.45, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
-    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`;
+/* Demo: de afrondingsfout op v₂ is een vlek met vaste straal. Wordt de hoek tussen a₁ en a₂ kleiner,
+   dan krimpt v₂ maar de vlek niet, en waaiert de richting van q₂ uit. */
+const vlekDemo = (fig) => {
+  fig.innerHTML = `<div class="controls"></div><div style="display:flex;flex-wrap:wrap;gap:8px 24px">
+    <div style="flex:1 1 270px;max-width:340px"><b>De rest v₂ en zijn fout</b><svg viewBox="0 0 280 230" width="100%" style="display:block" role="img" aria-label="a2 gesplitst in een stuk langs q1 en de rest v2, met een rode foutvlek van vaste grootte aan de top"></svg></div>
+    <div style="flex:1 1 220px;max-width:280px"><b>Waar q₂ kan uitkomen</b><svg viewBox="0 0 230 230" width="100%" style="display:block" role="img" aria-label="q1 en de waaier van mogelijke richtingen voor q2"></svg></div></div>
+    <p aria-live="polite" style="margin:8px 0 0"></p>`;
+  const c = fig.children[0], [L, R] = fig.querySelectorAll('svg'), msg = fig.lastElementChild;
+  const RHO = 0.06, LEN = 190;
+  const line = (x1, y1, x2, y2, css) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${css}"/>`;
+  const arrow = (x1, y1, x2, y2, col, w, op = 1) => {
+    const len = Math.hypot(x2 - x1, y2 - y1), g = Math.atan2(y2 - y1, x2 - x1), l = Math.min(11, len * 0.6), h = l * 0.45;
+    const bx = x2 - l * Math.cos(g), by = y2 - l * Math.sin(g);
+    return `<g style="opacity:${op}">${line(x1, y1, bx, by, `stroke:${col};stroke-width:${w};stroke-linecap:round`)}<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/></g>`;
   };
-  const txt = (x, y, t, col, an = 'start', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${extra}">${t}</text>`;
+  const txt = (x, y, t, col, an = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:15px;font-style:italic">${t}</text>`;
+  /* vaste punten in de vlek: elk is een mogelijke berekende top van v₂ */
+  const dots = Array.from({ length: 16 }, (_, i) => {
+    const r = i < 10 ? 1 : 0.55, g = i < 10 ? (i * Math.PI) / 5 : (i * Math.PI) / 3;
+    return [RHO * r * Math.cos(g), RHO * r * Math.sin(g)];
+  });
   const draw = (deg) => {
-    const t = (deg * Math.PI) / 180;
-    const a1 = [fl(2.6 * Math.cos(B)), fl(2.6 * Math.sin(B))], a2 = [fl(2.2 * Math.cos(B + t)), fl(2.2 * Math.sin(B + t))];
-    // berekend met 3 cijfers
-    const r11 = fl(Math.sqrt(fl(fl(a1[0] * a1[0]) + fl(a1[1] * a1[1])))), q1 = [fl(a1[0] / r11), fl(a1[1] / r11)];
-    const r12 = fl(fl(q1[0] * a2[0]) + fl(q1[1] * a2[1])), pc = [fl(r12 * q1[0]), fl(r12 * q1[1])];
-    const vc = [fl(a2[0] - pc[0]), fl(a2[1] - pc[1])];
-    // exact
-    const n1 = Math.hypot(...a1), e1 = [a1[0] / n1, a1[1] / n1], d = a2[0] * e1[0] + a2[1] * e1[1], p = [d * e1[0], d * e1[1]];
-    const v = [a2[0] - p[0], a2[1] - p[1]], nv = Math.hypot(...v);
-    // venster: v₂ wordt altijd ongeveer 130 px lang
-    const pts = [p, a2, pc, [pc[0] + vc[0], pc[1] + vc[1]]], xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-    const dx = Math.max(...xs) - Math.min(...xs) || 1e-9, dy = Math.max(...ys) - Math.min(...ys) || 1e-9;
-    const k = Math.min(130 / nv, (W - 90) / dx, (H - 110) / dy), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-    const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + 10 - (y - cy) * k;
-    let s = '';
-    // rooster van getallen met 3 cijfers
-    const gx = 10 ** (Math.floor(Math.log10(Math.abs(cx))) - D + 1), gy = 10 ** (Math.floor(Math.log10(Math.abs(cy))) - D + 1);
-    if (gx * k >= 7) for (let x = Math.ceil((cx - W / 2 / k) / gx) * gx; x <= cx + W / 2 / k; x += gx) s += `<line x1="${X(x).toFixed(1)}" y1="0" x2="${X(x).toFixed(1)}" y2="${H}" style="stroke:var(--line);stroke-width:1"/>`;
-    if (gy * k >= 7) for (let y = Math.ceil((cy - H / 2 / k) / gy) * gy; y <= cy + H / 2 / k; y += gy) s += `<line x1="0" y1="${Y(y).toFixed(1)}" x2="${W}" y2="${Y(y).toFixed(1)}" style="stroke:var(--line);stroke-width:1"/>`;
-    // de lijn door a₁
-    const far = 50 / k;
-    s += `<line x1="${X(p[0] - e1[0] * far * 20).toFixed(1)}" y1="${Y(p[1] - e1[1] * far * 20).toFixed(1)}" x2="${X(p[0] + e1[0] * far * 20).toFixed(1)}" y2="${Y(p[1] + e1[1] * far * 20).toFixed(1)}" style="stroke:color-mix(in srgb, var(--accent) 45%, transparent);stroke-width:1.5"/>`;
-    // exacte rest (grijs gestippeld)
-    s += `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(a2[0]).toFixed(1)}" y2="${Y(a2[1]).toFixed(1)}" style="stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4"/>`;
-    // berekende rest
-    const ang = Math.acos(Math.max(-1, Math.min(1, (q1[0] * vc[0] + q1[1] * vc[1]) / Math.hypot(...q1) / (Math.hypot(...vc) || 1)))) * 180 / Math.PI;
-    const ok = Math.abs(ang - 90) < 0.95, col = ok ? 'var(--ok)' : 'var(--hot)';
-    s += arrow(X(pc[0]), Y(pc[1]), X(pc[0] + vc[0]), Y(pc[1] + vc[1]), col, 3);
-    s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" style="fill:var(--surface);stroke:var(--accent);stroke-width:2"/>`;
-    s += `<circle cx="${X(pc[0]).toFixed(1)}" cy="${Y(pc[1]).toFixed(1)}" r="4" style="fill:var(--accent)"/>`;
-    s += `<circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="4" style="fill:var(--ink)"/>`;
-    s += txt(X(a2[0]) + 9, Y(a2[1]) - 6, 'a₂', 'var(--ink)', 'start', 'font-style:italic');
-    s += txt(X(p[0]) + 10, Y(p[1]) + 18, 'r₁₂q₁', 'var(--accent)', 'start', 'font-style:italic');
-    s += txt(X((pc[0] + a2[0]) / 2) - 12, Y((pc[1] + a2[1]) / 2), 'v₂', col, 'end', 'font-style:italic');
-    s += `<rect x="${W - 180}" y="4" width="176" height="${nv * k < 1 ? 22 : 44}" rx="6" style="fill:var(--surface);opacity:.85"/>`;
-    s += txt(W - 10, 22, Math.hypot(...vc) === 0 ? 'v₂ = 0, geen q₂' : `hoek q₁, q₂ = ${ang.toFixed(1).replace('.', ',')}°`, col, 'end', 'font-weight:600;font-size:15px');
-    s += txt(W - 10, 42, gx * k >= 7 ? 'rooster = getallen met 3 cijfers' : 'rooster te fijn om te tekenen', 'var(--muted)', 'end', 'font-size:12.5px');
-    svg.innerHTML = s;
+    const t = (deg * Math.PI) / 180, cs = Math.cos(t), v = Math.sin(t), x0 = 25, y0 = 195;
+    const fx = x0 + LEN * cs, ty = y0 - LEN * v, rr = RHO * LEN;
+    const K = 'var(--ink)', AC = 'var(--accent)', W = 'var(--warm)', H = 'var(--hot)';
+    const pt = dots.map(([dx, dy]) => [fx + dx * LEN, ty - dy * LEN]);
+    let s = line(x0, y0, 268, y0, 'stroke:color-mix(in srgb, var(--accent) 35%, transparent);stroke-width:1.5');
+    s += arrow(x0, y0, fx, ty, K, 2.4) + arrow(x0, y0, x0 + 60, y0, AC, 3);
+    s += arrow(fx, y0, fx, ty, W, 3.4);
+    s += `<circle cx="${fx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${rr.toFixed(1)}" style="fill:color-mix(in srgb, var(--hot) 25%, transparent);stroke:var(--hot);stroke-width:1.5"/>`;
+    s += pt.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" style="fill:${H}"/>`).join('');
+    s += txt(x0 + 40, y0 + 20, 'q₁', AC, 'middle') + txt(fx - 14, ty - 12, 'a₂', K, 'end') + txt(fx + 16, ty - 8, 'fout', H);
+    s += txt(fx + (deg < 12 ? 20 : 8), deg < 12 ? y0 + 20 : (ty + rr + y0) / 2 + 5, 'v₂', W);
+    L.innerHTML = s;
+    const ox = 115, oy = 115, r = 92;
+    let q = `<circle cx="${ox}" cy="${oy}" r="${r}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+    q += dots.map(([dx, dy]) => { const n = Math.hypot(dx, v + dy) || 1; return arrow(ox, oy, ox + (r * dx) / n, oy - (r * (v + dy)) / n, H, 1.6, 0.6); }).join('');
+    q += line(ox, oy, ox, oy - r, 'stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4');
+    q += arrow(ox, oy, ox + r, oy, AC, 3) + txt(ox + r + 4, oy - 6, 'q₁', AC) + txt(ox, oy - r - 6, 'q₂', K, 'middle');
+    R.innerHTML = q;
+    const f = v / RHO;
+    msg.innerHTML = f <= 1
+      ? '<b style="color:var(--hot)">De fout is groter dan v₂ zelf. q₂ kan eender welke kant op wijzen.</b>'
+      : `v₂ is <b>${f.toFixed(1).replace('.', ',')} keer</b> zo lang als de fout. q₂ kan tot <b style="color:var(--hot)">${Math.round((Math.asin(1 / f) * 180) / Math.PI)}°</b> scheef staan.`;
   };
-  ui.select(c, 'hoek tussen a₁ en a₂', [{ v: 30, t: '30°' }, { v: 10, t: '10°' }, { v: 3, t: '3°' }, { v: 1, t: '1°' }, { v: 0.3, t: '0,3°' }], (v) => draw(+v), 10);
-  draw(10);
+  ui.slider(c, { label: 'hoek tussen a₁ en a₂', min: 2, max: 60, step: 1, value: 50, fmt: (v) => v + '°' }, (v) => draw(+v));
+  draw(50);
 };
 
 /* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
@@ -452,9 +441,10 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Je hebt een paar basisvectoren die scheef op elkaar staan. Je wil loodrechte vectoren die dezelfde ruimte opspannen. Neem de eerste vector en maak hem lengte 1. Neem de tweede vector en trek het stuk af dat langs de eerste richting ligt. Wat overblijft, staat loodrecht op de eerste. Maak het lengte 1. Zo ga je verder met elke volgende vector.</p>
-<p>De getallen die je onderweg aftrekt, vormen een bovendriehoeksmatrix \(R\). De loodrechte vectoren vormen een matrix \(Q\). Samen is \(A=QR\). Dat heet de QR-factorisatie. Ze is een van de belangrijkste ontbindingen van de numerieke lineaire algebra.</p>
+      tex`<div class="prose"><h2>Wat voeg jij nog toe?</h2>
+<p>Stel, \(a_1\) wijst naar het oosten en \(a_2\) naar het noordoosten. Dan is \(a_2\) voor een deel oud nieuws, want naar het oosten kon je al. Alleen het stuk naar het noorden is nieuw. Gram-Schmidt stelt elke vector dezelfde vraag, <b>wat voeg jij nog toe?</b> Het oude stuk gaat eraf. Wat overblijft, staat loodrecht op alles wat je al had.</p>
+$$a_2=\underbrace{r_{12}\,q_1}_{\text{oud nieuws}}+\underbrace{r_{22}\,q_2}_{\text{nieuw}}$$
+<p>De richtingen komen in \(Q\), de hoeveelheden in \(R\). Meer is \(A=QR\) niet.</p>
 
 <h2>Orthogonalisatieprocedures</h2>
 <p>De eerste les toonde waarom een orthogonale basis belangrijk is. Deze les en de volgende twee leggen uit hoe je een orthonormale basis opstelt. Eerst zie je het verband tussen een geneste orthogonale basis en de QR-factorisatie. Daarna komen drie algoritmes, Gram-Schmidt, Givens-rotaties en Householder-transformaties.</p>
@@ -503,15 +493,15 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <h2>Gram-Schmidt is niet numeriek stabiel</h2>
 <p>In eindige precisie verliest Gram-Schmidt de orthogonaliteit van \(\hat Q\). Het product \(\hat Q\hat R\) blijft wel goed. De berekende factoren horen bij een matrix die maar op machineprecisie na van \(A\) verschilt. Maar bij groeiende \(n\) staan de kolommen van \(\hat Q\) steeds minder loodrecht op elkaar. Daarom past deze analyse niet helemaal in het schema van Appendix B. Naast de factoren is er ook de eis dat \(\hat Q\) orthogonaal is.</p>
 <p>De oorzaak zit in (2.22). Ligt \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\), dan is de rest \(v_j\) veel kleiner dan \(a_j\). Je trekt dan twee bijna gelijke vectoren van elkaar af. Dat is een gevaarlijke aftrekking. De afrondingsfouten blijven even groot, maar \(v_j\) wordt klein. Relatief is de fout op \(v_j\), en dus op de richting van \(q_j\), dan groot. Hoe schever de basis, hoe sneller de orthogonaliteit verloren gaat. Het extreme geval is een matrix zonder volle rang. Dan is in theorie \(v_j=0\).</p>
-<h3>Demo, inzoomen op de rest \(v_2\)</h3>
-<p>De computer rekent hier met 3 cijfers, dus elk getal ligt op een rooster. De figuur zoomt in op \(v_2=a_2-r_{12}q_1\). Wat gebeurt er met de berekende \(v_2\) als de hoek tussen \(a_1\) en \(a_2\) kleiner wordt?</p>
-<figure class="fig-plot gs-fp" style="max-width:490px;margin-left:0"></figure>
+<h3>Demo, de fout krimpt niet mee</h3>
+<p>Door afronding ligt de top van de berekende \(v_2\) ergens in de rode vlek. Die vlek is hier sterk uitvergroot en blijft altijd even groot. Schuif \(a_2\) naar \(a_1\) toe. Wat gebeurt er met \(q_2\)?</p>
+<figure class="fig-plot gs-fp" style="max-width:660px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
 <p>Het <b>gewijzigde Gram-Schmidt-algoritme</b> verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
     );
     gsRun(root, true);
-    zoomDemo(root.querySelector(".gs-fp"));
+    vlekDemo(root.querySelector(".gs-fp"));
     add(
       root,
       tex`<div class="prose"><p><b>Waarom is dat beter?</b> Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
