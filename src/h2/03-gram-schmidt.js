@@ -128,6 +128,87 @@ const fpDemo = fig => {
   draw();
 };
 
+/* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
+   Links licht de huidige regel op, rechts toont een draaibare 3D-figuur de toestand. */
+const gsRun = root => {
+  const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>');
+  const row = fig.children[0];
+  const alg = ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
+  alg.classList.add('geel'); alg.style.cssText = 'flex:1 1 250px;max-width:330px;margin:0';
+  row.appendChild(alg);
+  const box = add(row, '<div style="flex:1 1 280px;min-width:0;max-width:420px"></div>');
+  const A = [[2.2, 0.4, 0], [1.2, 1.9, 0.2], [0.7, 0.9, 1.7]];
+  const sub = '₁₂₃', dt = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], sc = (c, x) => x.map(z => c * z), mn = (x, y) => x.map((z, k) => z - y[k]);
+  const f2 = x => x.toFixed(2).replace('-', '−');
+  /* het spoor: per uitgevoerde regel de toestand */
+  const S = [], Q = [];
+  for (let j = 0; j < 3; j++) {
+    const J = sub[j];
+    S.push({ ln: 1, j, q: Q.slice(), t: `j = ${j + 1}` });
+    let v = A[j].slice();
+    S.push({ ln: 2, j, q: Q.slice(), v, t: `v${J} = a${J}` });
+    if (j === 0) S.push({ ln: 3, j, q: Q.slice(), v, t: 'geen i, er valt niets af te trekken' });
+    for (let i = 0; i < j; i++) {
+      const I = sub[i];
+      S.push({ ln: 3, j, q: Q.slice(), v, t: `i = ${i + 1}` });
+      const r = dt(Q[i], A[j]);
+      S.push({ ln: 4, j, q: Q.slice(), v, pr: { i, r }, t: `r${I}${J} = q${I}ᵀa${J} = ${f2(r)}` });
+      const nv = mn(v, sc(r, Q[i]));
+      S.push({ ln: 5, j, q: Q.slice(), v: nv, old: v, pr: { i, r }, t: `v${J} = v${J} − ${f2(r)} q${I}` });
+      v = nv;
+    }
+    if (j > 0) S.push({ ln: 6, j, q: Q.slice(), v, t: `v${J} staat loodrecht op ${j === 1 ? 'q₁' : 'q₁ en q₂'}` });
+    const r = Math.hypot(...v);
+    S.push({ ln: 7, j, q: Q.slice(), v, t: `r${J}${J} = ‖v${J}‖₂ = ${f2(r)}` });
+    Q.push(sc(1 / r, v));
+    S.push({ ln: 8, j, q: Q.slice(), v, t: `q${J} = v${J} / ${f2(r)}, lengte 1` });
+  }
+  S.push({ ln: 9, j: 2, q: Q.slice(), t: 'klaar, q₁, q₂, q₃ zijn orthonormaal' });
+  /* draaibare 3D-figuur */
+  box.innerHTML = '<svg viewBox="0 0 320 260" width="100%" style="display:block;touch-action:none;cursor:grab;user-select:none" role="img" aria-label="toestand van Gram-Schmidt in 3D"></svg>';
+  const svg = box.firstChild;
+  let az = -0.95, el = 0.4, drag = null, cur = 0;
+  const P = u => { const x = u[0] * Math.cos(az) - u[1] * Math.sin(az), y = u[0] * Math.sin(az) + u[1] * Math.cos(az);
+    return [62 + 72 * x, 175 - 72 * (u[2] * Math.cos(el) - y * Math.sin(el))]; };
+  const arr = (a, b, col, w = 2.6, dash) => {
+    const [x1, y1] = P(a), [x2, y2] = P(b), len = Math.hypot(x2 - x1, y2 - y1); if (len < 3) return '';
+    const g = Math.atan2(y2 - y1, x2 - x1), L = Math.min(10, len * 0.6), h = L * 0.45, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`;
+  };
+  const ln = (a, b, col, w, dash) => { const [x1, y1] = P(a), [x2, y2] = P(b); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`; };
+  const lab = (p, t, col, dx = 6, dy = -6) => { const [x, y] = P(p); return `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" style="fill:${col};font-size:14px;font-style:italic;pointer-events:none">${t}</text>`; };
+  /* label naast een vector: t ∈ [0,1] langs de vector, side = +1 of −1 loodrecht erop (op het scherm) */
+  const side = (p, t, txt, col, sd) => { const [x0, y0] = P([0, 0, 0]), [x1, y1] = P(p), L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+    const x = x0 + t * (x1 - x0) + sd * 15 * nx, y = y0 + t * (y1 - y0) + sd * 15 * ny + 5;
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="fill:${col};font-size:14px;font-style:italic;pointer-events:none">${txt}</text>`; };
+  const draw = () => {
+    const s0 = S[cur]; let s = '';
+    // assen
+    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(e => { s += ln(sc(-0.3, e), sc(2.4, e), 'var(--line)', 1); });
+    // vlak van de q's die al klaar zijn (twee q's)
+    if (s0.q.length >= 2) {
+      const [u, w] = s0.q, c = (a, b) => u.map((z, k) => a * z + b * w[k]);
+      s += `<polygon points="${[c(-0.4, -0.4), c(2.4, -0.4), c(2.4, 2.2), c(-0.4, 2.2)].map(p => P(p).map(z => z.toFixed(1)).join(',')).join(' ')}" style="fill:color-mix(in srgb, var(--accent) 10%, transparent);stroke:var(--line)"/>`;
+    }
+    // alle a's: vervaagd behalve de huidige
+    const same = s0.v && Math.hypot(...mn(s0.v, A[s0.j])) < 1e-9 && s0.ln !== 8;
+    A.forEach((a, k) => { const on = k === s0.j && s0.ln !== 9; s += arr([0, 0, 0], a, on ? 'var(--ink)' : 'color-mix(in srgb, var(--ink) 22%, transparent)', on ? 2.6 : 1.6) + (on && !same ? lab(a, 'a' + sub[k], 'var(--ink)') : ''); });
+    // de q's die al berekend zijn
+    s0.q.forEach((q, k) => { const now = s0.ln === 8 && k === s0.j; s += arr([0, 0, 0], q, 'var(--accent)', now ? 3.6 : 3) + side(q, 0.75, 'q' + sub[k], 'var(--accent)', 1); });
+    // projectie r_ij q_i en de rest v_j
+    if (s0.pr) { const p = sc(s0.pr.r, s0.q[s0.pr.i]); s += ln(A[s0.j], p, 'var(--muted)', 1.2, '2 4') + arr([0, 0, 0], p, 'var(--hot)', 2.4, '6 4') + side(p, 1.45, `r${sub[s0.pr.i]}${sub[s0.j]}q${sub[s0.pr.i]}`, 'var(--hot)', -1);
+      if (s0.old) s += ln(s0.old, s0.v, 'var(--hot)', 1.3, '3 4'); }
+    if (s0.v && s0.ln !== 8) s += arr([0, 0, 0], s0.v, 'var(--warm)', 3) + (same ? lab(s0.v, `v${sub[s0.j]} = a${sub[s0.j]}`, 'var(--warm)', 8, 4) : side(s0.v, 0.6, 'v' + sub[s0.j], 'var(--warm)', 1));
+    s += `<text x="10" y="22" style="fill:var(--ink);font-size:15px;font-weight:600">${s0.t}</text>`;
+    svg.innerHTML = s;
+    alg.highlight(s0.ln);
+  };
+  svg.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = 'grabbing'; });
+  svg.addEventListener('pointermove', e => { if (!drag) return; az -= (e.clientX - drag[0]) * 0.01; el = Math.max(-0.1, Math.min(1.3, el + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); });
+  const end = () => { drag = null; svg.style.cursor = 'grab'; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  ui.stepper(fig, S.length, k => { cur = k; draw(); }, { fmt: k => k + 1 });
+};
+
 lessons.push({
   id: 'h2-gram-schmidt', title: 'QR-factorisatie en Gram-Schmidt',
   lead: 'Hoe maak je van een scheve basis een orthonormale? Met Gram-Schmidt trek je van elke nieuwe kolom de stukken langs de vorige richtingen af. Dat geeft een QR-factorisatie. In eindige precisie verliest de klassieke versie wel orthogonaliteit.',
@@ -163,14 +244,9 @@ $$A=QR, \tag{2.21}$$
 <p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
 <h2>Gram-Schmidt orthogonalisatie</h2>
-<p>Bepaal \(\hat Q\) en \(\hat R\) kolom per kolom. In stap \(j\) ken je \(q_1,\ldots,q_{j-1}\) al, en zoek je \(q_j\) en \(r_{1j},\ldots,r_{jj}\) uit</p>
-$$a_j=r_{1j}q_1+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
-<p><b>De getallen \(r_{ij}\) met \(i\lt j\).</b> Vermenigvuldig links met \(q_i^*\). Door de orthonormaliteit valt elke term weg behalve één, dus \(r_{ij}=q_i^*a_j\).</p>
-<p><b>De vector \(q_j\).</b> Breng de gekende termen naar links.</p>
-$$r_{jj}q_j=a_j-r_{1j}q_1-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
-<p>Dus \(q_j\) heeft de richting van \(v_j\) en lengte 1. Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Voor \(j=1\) is \(v_1=a_1\), dus \(r_{11}=\|a_1\|_2\). Dat geeft Algoritme 1.</p></div>`);
+<p>Algoritme 1 bepaalt \(\hat Q\) en \(\hat R\) kolom per kolom. Volg het hieronder lijn per lijn op drie vectoren in de ruimte. Sleep de figuur om te draaien.</p></div>`);
     nestFig(root.querySelector('.qr-nest'));
-    root.appendChild(ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
+    gsRun(root);
     add(root, tex`<div class="prose"><h3>Meetkundige betekenis</h3>
 <p>Noem \(Q_j=[q_1,\ldots,q_j]\). In de \(j\)-de stap van de buitenste lus bouwt het algoritme \(v_j\) op tot</p>
 $$\begin{aligned}v_j&=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}\\&=a_j-q_1(q_1^*a_j)-q_2(q_2^*a_j)-\cdots-q_{j-1}(q_{j-1}^*a_j)\\&=a_j-Q_{j-1}Q_{j-1}^*a_j\\&=a_j-P_{\langle q_1,\ldots,q_{j-1}\rangle}a_j.\end{aligned} \tag{2.22}$$

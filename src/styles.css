@@ -304,6 +304,7 @@ svg.plot .axis { stroke: var(--muted); stroke-width: 1; }
 .algo .ln { display: flex; gap: 12px; padding: 0 14px; white-space: pre; }
 .algo .ln .n { color: var(--muted); min-width: 1.6em; text-align: right; user-select: none; }
 .algo .ln.on { background: var(--warm-soft); box-shadow: inset 3px 0 0 var(--warm); }
+.algo.geel .ln.on { background: color-mix(in srgb, #f5c400 38%, transparent); box-shadow: inset 3px 0 0 #d9a300; }
 
 /* ---------- quiz ---------- */
 .quiz { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 24px 0; background: var(--surface); max-width: 72ch; }
