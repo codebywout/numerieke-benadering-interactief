@@ -240,6 +240,52 @@ const givensVlakFig = (fig) => {
   }
 };
 
+/* Kleine draaifiguur: vectoren draaien samen over een hoek (wijzerzin als ang > 0), met spoor en vage beginstand */
+const givensDraaiFig = (fig, o) => {
+  const { vecs, S, box, knoppen } = o; // box = [xmin, xmax, ymin, ymax] in wereldcoördinaten
+  const W = (box[1] - box[0]) * S, H = (box[3] - box[2]) * S;
+  const X = (u) => (u - box[0]) * S, Y = (v) => (box[3] - v) * S;
+  fig.innerHTML = `<div class="controls">${knoppen.map((k, i) => `<button type="button" data-i="${i}">▶ ${k.label}</button>`).join("")}</div>
+<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${Math.round(W * 1.15)}px;max-height:300px;margin:0 auto;overflow:hidden" role="img" aria-label="${o.aria}"></svg>`;
+  fig.querySelectorAll("button").forEach((b) => { b.style.cssText = "height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px"; });
+  const svg = fig.querySelector("svg");
+  const rot = (p, a) => [Math.cos(a) * p[0] + Math.sin(a) * p[1], -Math.sin(a) * p[0] + Math.cos(a) * p[1]]; // over a in wijzerzin
+  const arrow = (p, col, w) => {
+    const px = X(p[0]), py = Y(p[1]), ox = X(0), oy = Y(0), g = Math.atan2(py - oy, px - ox), L = 11, h = 5;
+    if (Math.hypot(px - ox, py - oy) < L + 2) return "";
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
+  };
+  const arcPath = (p, a) => { // spoor van p bij draaien over a (wijzerzin)
+    const r = Math.hypot(...p) * S, a0 = Math.atan2(p[1], p[0]), a1 = a0 - a, pt = (t) => `${(X(0) + r * Math.cos(t)).toFixed(1)},${(Y(0) - r * Math.sin(t)).toFixed(1)}`;
+    return `M${pt(a0)} A${r},${r} 0 ${Math.abs(a) > Math.PI ? 1 : 0} ${a > 0 ? 1 : 0} ${pt(a1)}`;
+  };
+  const txt = (p, s, col, dx = 0, dy = 0, anchor = "middle") => `<text x="${X(p[0]) + dx}" y="${Y(p[1]) + dy}" text-anchor="${anchor}" style="fill:${col};font-size:15px;font-weight:600">${s}</text>`;
+  let cur = null, t = 0, anim = null;
+  const draw = () => {
+    let g = "";
+    g += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" style="stroke:var(--line);stroke-width:1.2"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" style="stroke:var(--line);stroke-width:1.2"/>`;
+    if (o.extra) g += o.extra({ X, Y, S });
+    const k = cur === null ? null : knoppen[cur], a = k ? k.ang * t : 0, done = k && t >= 1;
+    vecs.forEach((v) => {
+      if (k && Math.abs(a) > 0.01) g += `<path d="${arcPath(v.p, a)}" style="fill:none;stroke:var(--warm);stroke-width:2.2"/>`;
+      g += `<g style="opacity:${k ? 0.35 : 1}">${arrow(v.p, v.col, 3)}</g>` + txt(v.p, v.name, v.col, ...v.lab);
+      if (k) { const q = rot(v.p, a); g += arrow(q, done ? "var(--ok)" : "var(--warm)", 3.2); if (done) g += txt(q, k.res(v), "var(--ok)", ...(k.lab ? k.lab(v) : v.labNa)); }
+    });
+    svg.innerHTML = g;
+    fig.querySelectorAll("button").forEach((b, i) => { b.style.background = i === cur ? "var(--ink)" : "var(--surface)"; b.style.color = i === cur ? "var(--surface)" : "var(--ink)"; });
+  };
+  const play = (i) => {
+    if (anim) cancelAnimationFrame(anim);
+    cur = i; const t0 = performance.now(), T = 600 + 900 * Math.abs(knoppen[i].ang) / Math.PI;
+    const step = (now) => { const u = Math.min(1, (now - t0) / T); t = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(); anim = u < 1 ? requestAnimationFrame(step) : null; };
+    t = 0; anim = requestAnimationFrame(step);
+  };
+  fig.addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) play(+b.dataset.i); });
+  draw();
+  if (window.IntersectionObserver) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (cur === null) play(0); }, 600); } }, { threshold: 0.6 }); io.observe(svg); }
+};
+
 lessons.push({
   id: "h2-givens",
   title: "QR met Givens-rotaties",
@@ -274,10 +320,66 @@ $$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1
     add(
       root,
       tex`<div class="prose"><h2>Voorbeeld 2.6, een rotatie over 90°</h2>
-<p>Met \(x=[0\ 1]^T\) wordt (2.26)</p>
+<p>Neem \(x=[0\ 1]^T\), de wijzer op 12 uur. Dan is \(\|x\|_2=1\), \(c=0\) en \(s=1\), en (2.26) wordt</p>
 $$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
-<p>Deze orthogonale matrix heeft eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\). De matrix \(G\) draait een vector over 90° tegen wijzerzin, \(G^T\) draait over 90° in wijzerzin. Er geldt \(G^Tx=[1\ 0]^T\).</p>
-<p>Met één rotatie maak je ook al een QR-factorisatie van een \(2\times2\)-matrix. Neem \(A=\begin{bmatrix}3&1\\4&2\end{bmatrix}\). De eerste kolom heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\). Dan is \(G^T\begin{bmatrix}3\\4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}\) en \(G^T\begin{bmatrix}1\\2\end{bmatrix}=\begin{bmatrix}11/5\\2/5\end{bmatrix}\). Dus \(R=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}\) en \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
+<p>\(G^T\) draait een kwartslag in wijzerzin, van 12 uur naar 3 uur, dus \(G^Tx=[1\ 0]^T\). \(G\) draait een kwartslag de andere kant op.</p></div>`,
+    );
+    givensDraaiFig(
+      add(root, `<figure class="fig-plot" style="max-width:420px;margin-left:0"></figure>`),
+      {
+        aria: "x = [0 1] draait over 90 graden naar [1 0] of naar [-1 0]",
+        S: 100,
+        box: [-1.45, 1.45, -0.35, 1.35],
+        vecs: [{ p: [0, 1], name: "x", col: "var(--accent)", lab: [-10, 14, "end"] }],
+        extra: ({ X, Y, S }) => `<circle cx="${X(0)}" cy="${Y(0)}" r="${S}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>`,
+        knoppen: [
+          { label: "Gᵀx, in wijzerzin", ang: Math.PI / 2, res: () => "Gᵀx", lab: () => [-6, -10, "end"] },
+          { label: "Gx, tegen wijzerzin", ang: -Math.PI / 2, res: () => "Gx", lab: () => [6, -10, "start"] },
+        ],
+      },
+    );
+    add(
+      root,
+      tex`<div class="prose"><p><b>Waarom de eigenwaarden?</b> De cursus vermeldt hier dat \(G\) de eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\) heeft. Dat is een zijopmerking. Je hebt ze niet nodig om Givens-rotaties te gebruiken. Ze tonen wel de draaihoek. Een rotatie over een hoek \(\varphi\) heeft als eigenwaarden</p>
+$$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\lambda\end{bmatrix}=0\iff\lambda=\cos\varphi\pm i\sin\varphi=e^{\pm i\varphi}.$$
+<p>Hun modulus is 1, want de lengte blijft gelijk. Hun argument is de draaihoek. Hier is \(\varphi=90^\circ=\frac\pi2\), dus \(\lambda=\pm i\). Ze zijn niet reëel, want geen enkele reële vector behoudt zijn richting.</p>
+
+<h2>Een QR-factorisatie met één rotatie</h2>
+<p>Bij een \(2\times2\)-matrix volstaat één rotatie. Neem</p>
+$$A=\begin{bmatrix}3&1\\4&2\end{bmatrix}.$$
+<p>Kies \(G\) met de eerste kolom \(a_1=[3\ 4]^T\). Die heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\). Draai nu beide kolommen met dezelfde \(G^T\). De eerste komt op de \(x_1\)-as en de tweede draait even ver mee.</p></div>`,
+    );
+    givensDraaiFig(
+      add(root, `<figure class="fig-plot" style="max-width:420px;margin-left:0"></figure>`),
+      {
+        aria: "de kolommen a1 = [3 4] en a2 = [1 2] draaien samen naar r1 = [5 0] en r2 = [11/5 2/5]",
+        S: 45,
+        box: [-0.6, 5.8, -0.9, 4.6],
+        vecs: [
+          { p: [3, 4], name: "a₁", col: "var(--accent)", lab: [10, 4, "start"] },
+          { p: [1, 2], name: "a₂", col: "var(--accent)", lab: [-8, 4, "end"] },
+        ],
+        extra: ({ X, Y }) => {
+          let g = "";
+          for (let k = 1; k <= 5; k++) g += `<line x1="${X(k)}" y1="${Y(-0.6)}" x2="${X(k)}" y2="${Y(4.5)}" style="stroke:var(--line);stroke-width:1;opacity:.6"/><text x="${X(k)}" y="${Y(0) + 15}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${k}</text>`;
+          for (let k = 1; k <= 4; k++) g += `<line x1="${X(-0.5)}" y1="${Y(k)}" x2="${X(5.7)}" y2="${Y(k)}" style="stroke:var(--line);stroke-width:1;opacity:.6"/>`;
+          return g;
+        },
+        knoppen: [
+          {
+            label: "Gᵀ op beide kolommen",
+            ang: Math.atan2(4, 3),
+            res: (v) => (v.name === "a₁" ? "r₁" : "r₂"),
+            lab: (v) => (v.name === "a₁" ? [-16, -8, "end"] : [4, -12, "start"]),
+          },
+        ],
+      },
+    );
+    add(
+      root,
+      tex`<div class="prose"><p>In matrixvorm</p>
+$$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{bmatrix}=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}=R.$$
+<p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
 <p>Je kan dit algebraïsch veralgemenen naar \(\mathbb{C}^m\) met \(m\ge2\). Een \(m\)-dimensionale <b>Givens-rotatie</b> is een unitaire matrix \(G_{i,j}\in\mathbb{C}^{m\times m}\). Ze is gelijk aan de eenheidsmatrix, behalve op de kruisingen van de rijen en kolommen \(i\) en \(j\). Daar is</p>
