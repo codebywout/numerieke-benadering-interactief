@@ -234,6 +234,11 @@ const rankZoom = (fig) => {
       q: 1,
       t: "Normaliseren rekt die piepkleine v₂ op tot lengte 1. De berekende q₂ ligt op q₁, in plaats van loodrecht erop.",
     },
+    {
+      z: 0,
+      q: 1,
+      t: "Besluit. Ligt aⱼ (bijna) in de ruimte van de vorige kolommen, dan is vⱼ vooral afrondingsfout. Normaliseren blaast die op, dus qⱼ wijst in een toevallige richting.",
+    },
   ];
   const draw = (i) => {
     const st = STEPS[i],
