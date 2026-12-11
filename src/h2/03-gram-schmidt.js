@@ -141,17 +141,15 @@ const nestFig = (fig) => {
 /* Inzoombare figuur bij A zonder volle rang: a₂ = 0.3 a₁. Exact is v₂ = 0, in dubbele precisie blijft
    er afrondingsfout over. Inzoomen op de top van a₂ toont het rooster van dubbele-precisiegetallen. */
 const rankZoom = (fig) => {
-  fig.innerHTML = '<div class="controls"></div><div></div>';
-  const c = fig.children[0], out = fig.children[1];
-  const W = 340, H = 270, S = 70, CX = 0.3, CY = 0.6;
+  fig.innerHTML = '<p class="rz-cap" style="margin:0 0 8px;font-weight:600;min-height:3em"></p><div></div>';
+  const cap = fig.children[0], out = fig.children[1];
+  const W = 340, H = 240, S = 70, CX = 0.3, CY = 0.6;
   const a1 = [1, 2], a2 = [0.3, 0.6];
   const r11 = Math.hypot(...a1), q1 = a1.map((z) => z / r11), r12 = q1[0] * a2[0] + q1[1] * a2[1];
   const p = q1.map((z) => r12 * z), v = [a2[0] - p[0], a2[1] - p[1]], nv = Math.hypot(...v), q2 = v.map((z) => z / nv);
-  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:460px" role="img" aria-label="inzoomen op de top van a2 tot op de afrondingsfout"></svg>`;
+  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:460px" role="img" aria-label="Gram-Schmidt met a2 = 0.3 a1: afronding maakt v2 verschillend van nul"></svg>`;
   const svg = out.firstChild;
   const ulp = (x) => 2 ** (Math.floor(Math.log2(Math.abs(x))) - 52);
-  const sup = (k) => String(k).replace('-', '⁻').split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] ?? d).join('');
-  const sci = (x) => { const e = Math.floor(Math.log10(Math.abs(x))); return `${(x / 10 ** e).toFixed(1).replace('.', ',')}·10${sup(e)}`; };
   const clip = (x1, y1, x2, y2) => {
     const lo = -400, hx = W + 400, hy = H + 400; let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
     for (const [pp, q] of [[-dx, x1 - lo], [dx, hx - x1], [-dy, y1 - lo], [dy, hy - y1]]) {
@@ -168,59 +166,55 @@ const rankZoom = (fig) => {
       + (hd ? `<polygon points="${e.toFixed(1)},${f.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>` : '');
   };
   const txt = (x, y, t, col, an = 'start', ex = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${ex}">${t}</text>`;
-  const draw = (z) => {
-    const k = S * 10 ** z, X = (x) => W / 2 - 20 + (x - CX) * k, Y = (y) => H / 2 + 34 - (y - CY) * k;
+  const STEPS = [
+    { z: 0, t: 'a₂ = 0.3 a₁ ligt op de lijn door a₁. Exact valt de top van r₁₂q₁ precies op de top van a₂, dus v₂ = a₂ − r₁₂q₁ = 0.' },
+    { z: 16, t: 'Zoom 10¹⁶ keer in op de top van a₂. De computer kent enkel de roosterpunten, de getallen in dubbele precisie.' },
+    { z: 16, p: 1, t: 'Na afronding landt r₁₂q₁ op een ander roosterpunt dan a₂.' },
+    { z: 16, p: 1, v: 1, t: 'Het verschil v₂ is daardoor geen 0. Het is één roosterstap lang, ongeveer 10⁻¹⁶, en wijst langs a₁.' },
+    { z: 0, q: 1, t: 'Normaliseren rekt die piepkleine v₂ op tot lengte 1. De berekende q₂ ligt op q₁, in plaats van loodrecht erop.' },
+  ];
+  const draw = (i) => {
+    const st = STEPS[i], z = st.z;
+    cap.textContent = st.t;
+    const k = S * 10 ** z, X = (x) => W / 2 - 30 + (x - CX) * k, Y = (y) => H / 2 + 10 - (y - CY) * k;
     const ray = (u, col, w, dash, head) => { const tx = X(u[0]), ty = Y(u[1]), n = Math.hypot(...u), back = Math.min(n * k, 900); return arrow(tx - (back * u[0]) / n, ty + (back * u[1]) / n, tx, ty, col, w, dash, head); };
     let s = '';
-    const gx = ulp(CX) * k, gy = ulp(CY) * k, grid = gx >= 6;
-    if (grid) {
-      for (let i = -60; i <= 60; i++) { const x = X(CX) + i * gx; if (x >= 0 && x <= W) s += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H}" style="stroke:var(--line)"/>`; }
-      for (let i = -60; i <= 60; i++) { const y = Y(CY) + i * gy; if (y >= 0 && y <= H) s += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" style="stroke:var(--line)"/>`; }
+    const gx = ulp(CX) * k, gy = ulp(CY) * k;
+    if (z) {
+      for (let j = -60; j <= 60; j++) { const x = X(CX) + j * gx; if (x >= 0 && x <= W) s += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H}" style="stroke:var(--line)"/>`; }
+      for (let j = -60; j <= 60; j++) { const y = Y(CY) + j * gy; if (y >= 0 && y <= H) s += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" style="stroke:var(--line)"/>`; }
     }
-    // de lijn door a₁ (en a₂), lichtblauw
-    { const d = [q1[0] * 700, -q1[1] * 700], cx0 = X(z === 0 ? 0 : CX), cy0 = Y(z === 0 ? 0 : CY), t0 = z === 0 ? 0 : -1;
-      s += arrow(cx0 + t0 * d[0], cy0 + t0 * d[1], cx0 + d[0], cy0 + d[1], 'color-mix(in srgb, var(--accent) 28%, transparent)', 7, null, false);
-      if (z) s += txt(X(CX) + 0.34 * W * q1[0] + 8, Y(CY) - 0.34 * W * q1[1], 'lijn door a₁', 'var(--accent)', 'start', 'font-size:12.5px'); }
-    if (z === 0) {
-      // wat je verwacht: een q₂ loodrecht op q₁
-      s += ray([-q1[1], q1[0]], 'var(--muted)', 2, '5 4') + txt(X(-q1[1]) - 6, Y(q1[0]) - 8, 'verwacht', 'var(--muted)', 'end');
-      s += ray(a2, 'var(--ink)', 2.6) + ray(q1, 'var(--accent)', 3.2) + ray([q2[0] * 1.35, q2[1] * 1.35], 'var(--hot)', 2.6);
-      s += txt(X(a2[0]) - 10, Y(a2[1]) + 6, 'a₂', 'var(--ink)', 'end', 'font-style:italic');
-      s += txt(X(q1[0]) - 10, Y(q1[1]) + 4, 'q₁', 'var(--accent)', 'end', 'font-style:italic');
-      s += txt(X(q2[0] * 1.35) + 10, Y(q2[1] * 1.35) + 4, 'berekende q₂', 'var(--hot)', 'start', 'font-style:italic');
+    { const d = [q1[0] * 700, -q1[1] * 700], cx0 = X(z ? CX : 0), cy0 = Y(z ? CY : 0), t0 = z ? -1 : -0.05;
+      s += arrow(cx0 + t0 * d[0], cy0 + t0 * d[1], cx0 + d[0], cy0 + d[1], 'color-mix(in srgb, var(--accent) 25%, transparent)', 7, null, false); }
+    if (!z) {
       s += `<circle cx="${X(0)}" cy="${Y(0)}" r="3" style="fill:var(--muted)"/>`;
+      s += ray(a1, 'color-mix(in srgb, var(--ink) 40%, transparent)', 2) + txt(X(a1[0]) + 8, Y(a1[1]) + 4, 'a₁', 'var(--muted)', 'start', 'font-style:italic');
+      if (st.q) {
+        s += ray([-q1[1], q1[0]], 'var(--muted)', 2, '5 4') + txt(X(-q1[1]) + 4, Y(q1[0]) + 22, 'verwacht q₂', 'var(--muted)', 'middle');
+        s += ray(q1, 'var(--accent)', 3.2) + ray([q2[0] * 1.3, q2[1] * 1.3], 'var(--hot)', 2.6);
+        s += txt(X(q1[0]) - 10, Y(q1[1]) + 4, 'q₁', 'var(--accent)', 'end', 'font-style:italic') + txt(X(q2[0] * 1.3) + 10, Y(q2[1] * 1.3) + 4, 'berekende q₂', 'var(--hot)');
+      } else {
+        s += ray(a2, 'var(--ink)', 2.6) + `<circle cx="${X(a2[0])}" cy="${Y(a2[1])}" r="7" style="fill:none;stroke:var(--hot);stroke-width:1.5"/>`;
+        s += txt(X(a2[0]) + 12, Y(a2[1]) + 5, 'top van a₂ = top van r₁₂q₁', 'var(--ink)');
+      }
     } else {
       s += ray(a2, 'var(--ink)', 2.6, null, false);
-      if (grid) s += arrow(X(p[0]), Y(p[1]), X(a2[0]), Y(a2[1]), 'var(--hot)', 3.4);
-      s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${grid ? 5 : 7}" style="fill:var(--accent)"/><circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="4.5" style="fill:var(--ink)"/>`;
-      if (grid) {
-        s += txt(X(a2[0]) + 10, Y(a2[1]) - 6, 'top van a₂', 'var(--ink)');
-        s += txt(X(p[0]) + 10, Y(p[1]) + 18, 'top van r₁₂q₁', 'var(--accent)');
-        s += txt((X(p[0]) + X(a2[0])) / 2 + 12, (Y(p[1]) + Y(a2[1])) / 2 + 6, 'v₂', 'var(--hot)', 'start', 'font-style:italic;font-weight:600');
-      } else s += txt(X(a2[0]) + 12, Y(a2[1]) + 5, 'a₂ en r₁₂q₁ vallen samen', 'var(--ink)');
-      // overzicht rechtsonder met een rode stip waar we inzoomen
-      const ox = W - 70, oy = H - 12, os = 22;
-      s += `<rect x="${ox - 16}" y="${oy - 56}" width="82" height="64" rx="6" style="fill:var(--surface);stroke:var(--line)"/>`;
-      s += `<line x1="${ox}" y1="${oy}" x2="${ox + os}" y2="${oy - 2 * os}" style="stroke:color-mix(in srgb, var(--ink) 35%, transparent);stroke-width:1.5"/><line x1="${ox}" y1="${oy}" x2="${ox + 0.3 * os}" y2="${oy - 0.6 * os}" style="stroke:var(--ink);stroke-width:2"/>`;
-      s += `<circle cx="${ox + 0.3 * os}" cy="${oy - 0.6 * os}" r="4" style="fill:none;stroke:var(--hot);stroke-width:1.5"/>` + txt(ox + 0.3 * os - 7, oy - 0.6 * os + 4, 'hier', 'var(--hot)', 'end', 'font-size:11px');
+      s += `<circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="5" style="fill:var(--ink)"/>` + txt(X(a2[0]) + 10, Y(a2[1]) - 6, 'top van a₂', 'var(--ink)');
+      if (st.p) s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" style="fill:var(--accent)"/>` + txt(X(p[0]) + 10, Y(p[1]) + 18, 'top van r₁₂q₁', 'var(--accent)');
+      if (st.v) s += arrow(X(p[0]), Y(p[1]), X(a2[0]), Y(a2[1]), 'var(--hot)', 3.4) + txt((X(p[0]) + X(a2[0])) / 2 - 12, (Y(p[1]) + Y(a2[1])) / 2 + 4, 'v₂', 'var(--hot)', 'end', 'font-style:italic;font-weight:600');
+      s += txt(W - 8, H - 10, '×10¹⁶ ingezoomd', 'var(--muted)', 'end', 'font-size:12.5px');
     }
-    const head = z === 0 ? ['Exact is v₂ = 0. Toch geeft de computer een q₂,', 'en die ligt op q₁ in plaats van loodrecht.']
-      : grid ? [`Ingezoomd ×10${sup(z)}. Het rooster toont de getallen`, `in dubbele precisie. v₂ ≈ (${sci(v[0])}; ${sci(v[1])})`]
-      : [`Ingezoomd ×10${sup(z)}. Nog geen verschil te zien.`, ''];
-    s += `<rect x="0" y="0" width="${W}" height="${head[1] ? 46 : 28}" style="fill:var(--surface);opacity:.92"/>` + txt(8, 19, head[0], 'var(--ink)', 'start', 'font-weight:600') + txt(8, 39, head[1], 'var(--ink)', 'start', 'font-weight:600');
     svg.innerHTML = s;
   };
-  ui.select(c, 'zoom', [0, 8, 16].map((z) => ({ v: z, t: z ? `×10${sup(z)}` : '×1' })), (val) => draw(+val), 0);
-  draw(0);
+  ui.stepper(fig, STEPS.length, draw, { fmt: (k) => k + 1 });
 };
 
 const duelDemo = (fig) => {
   fig.innerHTML = `<div class="controls"></div><div class="duel-plot" style="max-width:520px"></div>
     <div style="font-size:13px;color:var(--muted);margin:10px 0 4px">De kolommen van \\(\\hat Q\\). Vakje (i, j) toont hoe scheef qᵢ en qⱼ op elkaar staan.</div>
     <div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>
-    <p class="duel-ans" style="margin:10px 0 0;font-weight:600;display:none"></p>`;
-  const c = fig.children[0], plot = fig.children[1], row = fig.children[3], ans = fig.children[5], M = 50, MAX = 20;
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>`;
+  const c = fig.children[0], plot = fig.children[1], row = fig.children[3], M = 50, MAX = 20;
   const A = Array.from({ length: MAX }, (_, k) => Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k));
   const dot = (x, y) => x.reduce((t, z, i) => t + z * y[i], 0);
   const gs = (mgs, rondes) => {
@@ -262,12 +256,8 @@ const duelDemo = (fig) => {
       out.innerHTML = `<b style="color:var(${woord[1]})">${woord[0]}</b><br><span style="color:var(--muted)">grootste afwijking ${deg(worst)}</span>`;
     });
   };
-  const sl = ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
-  DEMO.answer(c, 'toon het antwoord', () => {
-    DEMO.setSlider(sl, 12);
-    ans.style.display = '';
-    ans.textContent = 'Besluit. Hoe meer de kolommen van A op elkaar lijken, hoe meer orthogonaliteit klassiek Gram-Schmidt verliest. Rond n = 10 valt het volledig om. Gewijzigd verliest ook, maar veel trager. Twee rondes klassiek blijft loodrecht.';
-  });
+  ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
+
   draw(4);
 };
 
@@ -650,7 +640,7 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <p><b>Waar loopt het mis?</b> Grotendeels bij de opbouw van \(v_j\) in (2.22). Het probleem is groot als \(\|v_j\|_2\) klein is tegenover \(\|a_j\|_2\). Dat gebeurt als \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\) ligt. Dan trek je twee bijna gelijke vectoren van elkaar af, een gevaarlijke aftrekking. De afrondingsfout wordt niet mee kleiner. Op een kleine \(v_j\) weegt ze dus zwaar door, en \(q_j\) wijst de verkeerde kant op.</p>
 <figure style="display:flex;flex-wrap:wrap;gap:12px 28px;max-width:520px;margin:8px 0"><svg viewBox="0 0 220 198" style="flex:1 1 200px;max-width:240px;align-self:flex-end" role="img" aria-label="a_j ver van de ruimte: v_j is groot en de afrondingsfout verandert zijn richting weinig"><line x1="0" y1="170" x2="220" y2="170" style="stroke:color-mix(in srgb, var(--accent) 45%, transparent);stroke-width:1.5"/><text x="4.0" y="190.0" text-anchor="start" style="fill:var(--accent);font-size:13px">ruimte van q₁, …, q<tspan baseline-shift="sub" font-size="10">j−1</tspan></text><circle cx="63.3" cy="77.3" r="12" style="fill:color-mix(in srgb, var(--hot) 16%, transparent);stroke:var(--hot);stroke-width:1;stroke-dasharray:2 2"/><line x1="14.0" y1="170.0" x2="58.6" y2="86.1" style="stroke:var(--ink);stroke-width:2.4;stroke-linecap:round"/><polygon points="63.3,77.3 62.6,88.2 54.6,84.0" style="fill:var(--ink)"/><line x1="63.3" y1="170.0" x2="63.3" y2="87.3" style="stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:4 3"/><polygon points="63.3,77.3 67.8,87.3 58.8,87.3" style="fill:var(--muted)"/><line x1="63.3" y1="170.0" x2="54.1" y2="93.2" style="stroke:var(--hot);stroke-width:2.8;stroke-linecap:round"/><polygon points="52.9,83.3 58.6,92.7 49.6,93.8" style="fill:var(--hot)"/><text x="79.3" y="81.3" text-anchor="start" style="fill:var(--ink);font-size:15px;font-style:italic">a<tspan baseline-shift="sub" font-size="11">j</tspan></text><text x="71.3" y="143.6" text-anchor="start" style="fill:var(--hot);font-size:15px;font-style:italic">v<tspan baseline-shift="sub" font-size="11">j</tspan></text><text x="4.0" y="20.0" text-anchor="start" style="fill:var(--ink);font-size:14px">a<tspan baseline-shift="sub" font-size="11">j</tspan> ver van de ruimte</text><text x="4.0" y="40.0" text-anchor="start" style="fill:var(--muted);font-size:14px">richting van v<tspan baseline-shift="sub" font-size="11">j</tspan> 7° fout</text></svg><svg viewBox="0 0 220 128" style="flex:1 1 200px;max-width:240px;align-self:flex-end" role="img" aria-label="a_j bijna in de ruimte: v_j is klein en dezelfde afrondingsfout verdraait zijn richting sterk"><line x1="0" y1="100" x2="220" y2="100" style="stroke:color-mix(in srgb, var(--accent) 45%, transparent);stroke-width:1.5"/><text x="4.0" y="120.0" text-anchor="start" style="fill:var(--accent);font-size:13px">ruimte van q₁, …, q<tspan baseline-shift="sub" font-size="10">j−1</tspan></text><circle cx="202.6" cy="76.8" r="12" style="fill:color-mix(in srgb, var(--hot) 16%, transparent);stroke:var(--hot);stroke-width:1;stroke-dasharray:2 2"/><line x1="14.0" y1="100.0" x2="192.7" y2="78.1" style="stroke:var(--ink);stroke-width:2.4;stroke-linecap:round"/><polygon points="202.6,76.8 193.2,82.5 192.1,73.6" style="fill:var(--ink)"/><line x1="202.6" y1="100.0" x2="202.6" y2="86.8" style="stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:4 3"/><polygon points="202.6,76.8 207.1,86.8 198.1,86.8" style="fill:var(--muted)"/><line x1="202.6" y1="100.0" x2="197.4" y2="91.4" style="stroke:var(--hot);stroke-width:2.8;stroke-linecap:round"/><polygon points="192.2,82.8 201.2,89.1 193.5,93.7" style="fill:var(--hot)"/><text x="198.6" y="58.8" text-anchor="end" style="fill:var(--ink);font-size:15px;font-style:italic">a<tspan baseline-shift="sub" font-size="11">j</tspan></text><text x="186.6" y="94.0" text-anchor="end" style="fill:var(--hot);font-size:15px;font-style:italic">v<tspan baseline-shift="sub" font-size="11">j</tspan></text><text x="4.0" y="20.0" text-anchor="start" style="fill:var(--ink);font-size:14px">a<tspan baseline-shift="sub" font-size="11">j</tspan> bijna in de ruimte</text><text x="4.0" y="40.0" text-anchor="start" style="fill:var(--hot);font-size:14px">richting van v<tspan baseline-shift="sub" font-size="11">j</tspan> 31° fout</text></svg></figure>
 <p>Hoe sterker de basis afwijkt van een orthogonale basis, hoe sneller de berekende \(\hat Q\) haar orthogonaliteit verliest. In het uiterste geval heeft \(A\) geen volle rang. Dan is in theorie \(v_j=0\), en blijft op de computer enkel afrondingsfout over.</p>
-<p><b>Voorbeeld.</b> Neem \(a_1=(1,2)\) en \(a_2=(0.3,0.6)=0.3\,a_1\). Exact is \(v_2=0\), want \(a_2\) ligt op de lijn door \(a_1\). Zoom in op de top van \(a_2\) om te zien wat de computer van \(v_2\) maakt.</p>
+<p><b>Voorbeeld.</b> Neem \(a_1=(1,2)\) en \(a_2=(0.3,0.6)=0.3\,a_1\). Volg stap voor stap wat de computer van \(v_2\) maakt.</p>
 <figure class="fig-plot gs-rank" style="max-width:490px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
