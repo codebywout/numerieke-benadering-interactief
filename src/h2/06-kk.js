@@ -191,54 +191,6 @@ $$\frac{\|\tilde x-\hat x\|_2}{\|\hat x\|_2}=O\bigl(\kappa(A^*A)\,\epsilon_{\tex
 <p>Vergelijk (2.53) met de conditiegetallen. Een algoritme met het normaalstelsel is niet achterwaarts stabiel. Enkel in speciale gevallen gaat het goed, als \(\kappa(A)\) klein is of als \(\tan\theta/\eta\) groot genoeg is. Bij het vereffenen van meetgegevens uit Voorbeeld 2.10 betekent een goede fit dat \(\theta\) klein is. Dan is de term met \(\kappa(A)^2\) in (2.52) meestal niet dominant, en verliest het normaalstelsel echt nauwkeurigheid tegenover QR. Een voorbeeld in getallen. Met \(\kappa(A)\approx10^8\) en \(\epsilon_{\text{mach}}\approx10^{-16}\) is de fout via QR typisch \(10^{-8}\), maar via het normaalstelsel typisch \(1\). Dan is er geen enkel juist cijfer meer over. De demo toont dat.</p></div>`);
 
 
-    add(root, tex`<div class="prose"><h2>Demo, normaalstelsel tegen Householder-QR</h2>
-<p><b>De vraag.</b> Fit een veelterm met \(n\) coëfficiënten door 50 punten in \([0,1]\), in de monomiale basis. Kies \(b=A[1\ \cdots\ 1]^T\), dan is \(\theta=0\) en is de exacte oplossing \(\hat x=[1\ \cdots\ 1]^T\) bekend. Vanaf welke \(n\) geeft het normaalstelsel minder dan twee juiste cijfers, een relatieve fout boven 1%? Hoeveel cijfers geeft QR daar nog?</p>
-<p><b>Wat je ziet.</b> De relatieve fout op \(\hat x\) voor elke \(n\), met het normaalstelsel (rood) en met Householder-QR (blauw), op een logaritmische schaal. De stippellijnen zijn de voorspellingen \(\kappa(A)^2\epsilon\) uit (2.53) en \(\kappa(A)\epsilon\) uit (2.52). De stippen horen bij de gekozen \(n\).</p>
-<p><b>Probeer dit.</b> Verhoog \(n\) en volg de rode stip. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const hhSolve = (A0, b0) => {
-        const A = A0.map(r => r.slice()), b = b0.slice(), m = A.length, n = A[0].length;
-        for (let j = 0; j < n; j++) {
-          const x = A.slice(j).map(r => r[j]), nx = norm(x), sg = x[0] >= 0 ? 1 : -1, v = x.slice(); v[0] += sg * nx;
-          const vv = dot(v, v); if (!vv) continue;
-          const ap = w => { let s = 0; for (let i = 0; i < v.length; i++) s += v[i] * w(i); return 2 * s / vv; };
-          for (let k = j; k < n; k++) { const s = ap(i => A[j + i][k]); for (let i = 0; i < v.length; i++) A[j + i][k] -= s * v[i]; }
-          const s = ap(i => b[j + i]); for (let i = 0; i < v.length; i++) b[j + i] -= s * v[i];
-        }
-        const x = new Array(n).fill(0), Rinv = LA.zeros(n, n);
-        for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let k = i + 1; k < n; k++) s -= A[i][k] * x[k]; x[i] = s / A[i][i]; }
-        for (let cI = 0; cI < n; cI++) for (let i = n - 1; i >= 0; i--) { let s = i === cI ? 1 : 0; for (let k = i + 1; k < n; k++) s -= A[i][k] * Rinv[k][cI]; Rinv[i][cI] = s / A[i][i]; }
-        return { x, Rinv };
-      };
-      const xs = linspace(0, 1, 50), nMax = 14, rows = [];
-      for (let n = 2; n <= nMax; n++) {
-        const A = xs.map(t => Array.from({ length: n }, (_, j) => Math.pow(t, j))), xt = new Array(n).fill(1), b = LA.matvec(A, xt);
-        const err = x => { let s = 0; x.forEach((v, i) => s += (v - 1) ** 2); return Math.max(Math.sqrt(s / n), 1e-17); };
-        const ne = LA.solve(matmul(T(A), A), LA.matvec(T(A), b)), hq = hhSolve(A, b);
-        const lmax = M => { const ev = LA.eigSym(matmul(T(M), M)); return Math.sqrt(ev[ev.length - 1]); };
-        rows.push({ n, kappa: lmax(A) * lmax(hq.Rinv), ne: err(ne), qr: err(hq.x) });
-      }
-      const eps = 2.2e-16, digits = e => Math.max(0, Math.min(16, Math.floor(-Math.log10(e))));
-      const draw = n => {
-        const r = rows[n - 2], ok = r.ne > 0.01 && rows[n - 3].ne <= 0.01;
-        out.innerHTML = ui.plot({ x: [2, nMax], y: [1e-17, 1e3], ylog: true, xticks: [2, 4, 6, 8, 10, 12, 14], xlabel: 'aantal coëfficiënten n', ylabel: 'relatieve fout op x̂', height: 250, aria: 'relatieve fout per n',
-          series: [
-            { pts: rows.map(q => [q.n, q.kappa * q.kappa * eps]), color: 'var(--hot)', dash: '4 4', width: 1.4, label: 'κ(A)²·ε' },
-            { pts: rows.map(q => [q.n, q.kappa * eps]), color: 'var(--accent)', dash: '4 4', width: 1.4, label: 'κ(A)·ε' },
-            { pts: rows.map(q => [q.n, q.ne]), color: 'var(--hot)', marker: true, r: 2.5, label: 'normaalstelsel' },
-            { pts: rows.map(q => [q.n, q.qr]), color: 'var(--accent)', marker: true, r: 2.5, label: 'Householder-QR' },
-            { pts: [[n, r.ne]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--hot)' },
-            { pts: [[n, r.qr]], noLine: true, marker: true, r: 6, color: 'var(--accent)' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Bij n = ${n} is κ(A) ≈ ${fmt(r.kappa, 0, 'exp')}. Het normaalstelsel heeft een fout van ${nl(100 * r.ne, 0)}%, QR geeft nog ongeveer ${digits(r.qr)} juiste cijfers.`
-            : `Bij n = ${n} is κ(A) ≈ ${fmt(r.kappa, 0, 'exp')}. Normaalstelsel ongeveer ${digits(r.ne)} juiste cijfers, QR ongeveer ${digits(r.qr)}.`, ok);
-      };
-      const sl = ui.slider(c, { label: 'n', min: 2, max: nMax, step: 1, value: 6, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 12));
-      draw(6);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=12\). Daar is \(\kappa(A)\approx10^8\), dus \(\kappa(A)^2\epsilon\approx1\). Het normaalstelsel geeft dan geen bruikbaar cijfer meer, terwijl QR er nog negen geeft. Beide fouten volgen hun voorspelling. De fout van QR groeit met \(\kappa(A)\), die van het normaalstelsel met \(\kappa(A)^2\), zoals (2.52) en (2.53) zeggen. Het normaalstelsel verliest dus twee keer zoveel cijfers. Wie \(A^TA\) vormt, kwadrateert de conditie.</p></div>`);
 
 
     ui.quiz(root, { q: 'Je lost een kleinste-kwadratenprobleem op met \\(\\kappa(A)=10^6\\) en een goede fit (\\(\\theta\\approx0\\)). Hoeveel juiste cijfers mag je ongeveer verwachten via het normaalstelsel?',
