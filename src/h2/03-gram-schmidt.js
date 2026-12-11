@@ -56,6 +56,78 @@ const nestFig = fig => {
   draw(2);
 };
 
+/* Demo: gevaarlijke aftrekking in Gram-Schmidt. In 2D met d beduidende cijfers (elke bewerking afgerond).
+   Sleep a₁ en a₂; de figuur toont r₁₂q₁, de rest v₂, de exacte q₂ (grijs) en de berekende q₂. */
+const fpDemo = fig => {
+  fig.innerHTML = '<div class="controls"></div><div></div>';
+  const c = fig.children[0], out = fig.children[1];
+  const W = 340, H = 270, S = 56, X0 = 78, Y0 = 228, X = x => X0 + x * S, Y = y => Y0 - y * S;
+  const XR = [-(X0 - 12) / S, (W - X0 - 12) / S], YR = [-(H - Y0 - 12) / S, (Y0 - 12) / S];
+  let A = { a1: [3, 0.9], a2: [1.2, 2.2] }, D = 3, drag = null;
+  const fl = x => (x === 0 || !isFinite(x) ? x : +x.toPrecision(D));
+  const cgs = (a1, a2) => { // klassiek Gram-Schmidt, elke bewerking afgerond op D cijfers
+    const r11 = fl(Math.sqrt(fl(fl(a1[0] * a1[0]) + fl(a1[1] * a1[1])))), q1 = [fl(a1[0] / r11), fl(a1[1] / r11)];
+    const r12 = fl(fl(q1[0] * a2[0]) + fl(q1[1] * a2[1]));
+    const v = [fl(a2[0] - fl(r12 * q1[0])), fl(a2[1] - fl(r12 * q1[1]))];
+    const r22 = fl(Math.sqrt(fl(fl(v[0] * v[0]) + fl(v[1] * v[1]))));
+    return { q1, r12, v, q2: r22 > 0 ? [fl(v[0] / r22), fl(v[1] / r22)] : null };
+  };
+  const ln = (p, q, col, w, dash) => `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`;
+  const arr = (p, q, col, w = 2.6, dash) => {
+    const x1 = X(p[0]), y1 = Y(p[1]), x2 = X(q[0]), y2 = Y(q[1]), len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 3) return '';
+    const g = Math.atan2(y2 - y1, x2 - x1), L = Math.min(10, len * 0.6), h = L * 0.45, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`;
+  };
+  const lab = (p, t, col, dx = 0, dy = 0, an = 'middle') => `<text x="${(X(p[0]) + dx).toFixed(1)}" y="${(Y(p[1]) + dy).toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:15px;font-style:italic;pointer-events:none">${t}</text>`;
+  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:440px;touch-action:none;user-select:none" role="img" aria-label="Gram-Schmidt met weinig cijfers: sleep a1 en a2 en bekijk of de berekende q2 loodrecht op q1 staat"></svg>`;
+  const svg = out.firstChild;
+  const draw = () => {
+    const { a1, a2 } = A, R = cgs(a1, a2);
+    const n1 = Math.hypot(...a1), e1 = [a1[0] / n1, a1[1] / n1], p = a1[0] * a2[0] + a1[1] * a2[1], proj = [p / n1 * e1[0], p / n1 * e1[1]];
+    const ve = [a2[0] - proj[0], a2[1] - proj[1]], nv = Math.hypot(...ve), e2 = nv > 0 ? [ve[0] / nv, ve[1] / nv] : null;
+    let s = '';
+    for (let gx = Math.ceil(XR[0]); gx <= XR[1]; gx++) s += ln([gx, YR[0]], [gx, YR[1]], gx ? 'var(--line)' : 'var(--muted)', 1);
+    for (let gy = Math.ceil(YR[0]); gy <= YR[1]; gy++) s += ln([XR[0], gy], [XR[1], gy], gy ? 'var(--line)' : 'var(--muted)', 1);
+    s += `<circle cx="${X(0)}" cy="${Y(0)}" r="${S}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4"/>`;
+    // de lijn door a₁, r₁₂q₁ en de rest v₂ (exact getekend)
+    s += ln([-e1[0] * 9, -e1[1] * 9], [e1[0] * 9, e1[1] * 9], 'color-mix(in srgb, var(--accent) 30%, transparent)', 1.2);
+    s += ln(proj, a2, 'var(--muted)', 1.3, '4 4');
+    s += arr([0, 0], proj, 'var(--accent)', 2, '6 4') + lab(proj, 'r₁₂q₁', 'var(--accent)', 0, 19);
+    s += arr(proj, a2, 'var(--warm)', 2.6);
+    // exacte q₂ (grijs) en berekende q₂
+    if (e2) s += arr([0, 0], e2, 'var(--muted)', 2, '3 3');
+    let ang = null;
+    if (R.q2) {
+      ang = Math.acos(Math.max(-1, Math.min(1, (R.q1[0] * R.q2[0] + R.q1[1] * R.q2[1]) / (Math.hypot(...R.q1) * Math.hypot(...R.q2))))) * 180 / Math.PI;
+    }
+    const good = ang !== null && Math.abs(ang - 90) < 0.95, col = good ? 'var(--ok)' : 'var(--hot)';
+    s += arr([0, 0], R.q1, 'var(--accent)', 3) + lab(R.q1, 'q₁', 'var(--accent)', 6, 18, 'start');
+    if (R.q2) s += arr([0, 0], R.q2, col, 3) + lab(R.q2, 'q₂', col, -10, -6, 'end');
+    // a₁ en a₂, sleepbaar
+    for (const k of ['a1', 'a2']) {
+      const q = A[k], n = Math.hypot(...q) || 1;
+      s += arr([0, 0], q, 'var(--ink)', 2.6);
+      s += `<circle data-k="${k}" cx="${X(q[0])}" cy="${Y(q[1])}" r="8" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.2;cursor:grab"/><circle data-k="${k}" cx="${X(q[0])}" cy="${Y(q[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
+      s += lab(q, k === 'a1' ? 'a₁' : 'a₂', 'var(--ink)', 20 * q[0] / n, -20 * q[1] / n + 5);
+    }
+    const mid = [(proj[0] + a2[0]) / 2, (proj[1] + a2[1]) / 2];
+    if (nv * S > 18) s += lab(mid, 'v₂', 'var(--warm)', 10, 4, 'start');
+    const t = ang === null ? 'v₂ = 0, geen q₂' : `hoek q₁, q₂ = ${ang.toFixed(1).replace('.', ',')}°`;
+    s += `<text x="${W - 10}" y="22" text-anchor="end" style="fill:${col};font-size:15px;font-weight:600">${t}</text>`;
+    const th = Math.acos(Math.max(-1, Math.min(1, p / (n1 * Math.hypot(...a2))))) * 180 / Math.PI;
+    s += `<text x="${W - 10}" y="42" text-anchor="end" style="fill:var(--muted);font-size:14px">hoek a₁, a₂ = ${th.toFixed(th < 10 ? 1 : 0).replace('.', ',')}°</text>`;
+    svg.innerHTML = s;
+  };
+  const toW = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.max(XR[0] + 0.2, Math.min(XR[1] - 0.2, (r.x - X0) / S)), Math.max(YR[0] + 0.2, Math.min(YR[1] - 0.2, (Y0 - r.y) / S))]; };
+  svg.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; drag = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => { if (!drag) return; let p = toW(e), n = Math.hypot(...p); if (n < 0.5) p = [0.5 * p[0] / (n || 1), 0.5 * p[1] / (n || 1)]; A[drag] = p; draw(); });
+  const end = () => { drag = null; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  ui.select(c, 'beduidende cijfers', [{ v: 2, t: '2' }, { v: 3, t: '3' }, { v: 4, t: '4' }, { v: 16, t: '16' }], v => { D = +v; draw(); }, 3);
+  draw();
+};
+
 lessons.push({
   id: 'h2-gram-schmidt', title: 'QR-factorisatie en Gram-Schmidt',
   lead: 'Hoe maak je van een scheve basis een orthonormale? Met Gram-Schmidt trek je van elke nieuwe kolom de stukken langs de vorige richtingen af. Dat geeft een QR-factorisatie. In eindige precisie verliest de klassieke versie wel orthogonaliteit.',
@@ -91,21 +163,12 @@ $$A=QR, \tag{2.21}$$
 <p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
 <h2>Gram-Schmidt orthogonalisatie</h2>
-<p>Begin met een algebraïsche afleiding. Je kent de kolommen \(a_1,\ldots,a_n\) van \(A\). Je zoekt de kolommen \(q_1,\ldots,q_n\) van \(\hat Q\) en de getallen \(r_{ij}\) van \(\hat R\). Je doet dat kolom per kolom, van links naar rechts. In stap \(j\) bereken je \(q_j\) en de \(j\)-de kolom van \(\hat R\), dus \(r_{1j},\ldots,r_{jj}\). Je gebruikt daarvoor enkel \(a_j\) en de vectoren \(q_1,\ldots,q_{j-1}\) die je al hebt.</p>
-<p><b>Stap 1.</b> De eerste vergelijking zegt \(a_1=r_{11}q_1\). De vector \(q_1\) heeft dus dezelfde richting als \(a_1\), en hij moet lengte 1 hebben. Neem van beide kanten de norm. Dan is \(\|a_1\|_2=r_{11}\|q_1\|_2=r_{11}\). Je vindt</p>
-$$r_{11}=\|a_1\|_2,\qquad q_1=\frac{a_1}{r_{11}}.$$
-<p><b>Stap \(j\).</b> Stel dat je \(q_1,q_2,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\) al kent. De \(j\)-de vergelijking is</p>
-$$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
-<p>Hierin ken je \(a_j\) en \(q_1,\ldots,q_{j-1}\). De getallen \(r_{1j},\ldots,r_{jj}\) en de vector \(q_j\) ken je nog niet. Je vindt ze in twee delen.</p>
-<p><i>Eerst de getallen \(r_{ij}\) met \(i\lt j\).</i> Vermenigvuldig beide kanten links met \(q_i^*\). De vectoren \(q_k\) zijn orthonormaal, dus \(q_i^*q_i=1\) en \(q_i^*q_k=0\) voor \(k\ne i\). Van de hele som blijft één term over.</p>
-$$q_i^*a_j=\sum_{k=1}^{j}r_{kj}\,q_i^*q_k=r_{ij}.$$
-<p>Zo is \(r_{ij}=q_i^*a_j\). Dat is de component van \(a_j\) langs \(q_i\).</p>
-<p><i>Dan de vector \(q_j\) en het getal \(r_{jj}\).</i> Breng de termen die je nu kent naar de andere kant. Wat overblijft, noem je \(v_j\).</p>
-$$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
-<p>Het rechterlid kan je uitrekenen. Het is \(a_j\) waarvan je de stukken langs \(q_1,\ldots,q_{j-1}\) hebt afgetrokken. Je kent \(q_j\) dus op een constante na. Hij heeft de richting van \(v_j\), en je weet dat \(\|q_j\|_2=1\). Neem zoals in stap 1 de norm van beide kanten. Dat geeft</p>
-$$r_{jj}=\|v_j\|_2,\qquad q_j=\frac{v_j}{r_{jj}}.$$
-<p>Stap 1 is gewoon het geval \(j=1\). Daar valt er niets af te trekken, en is \(v_1=a_1\).</p>
-<p>Herhaal dit voor \(j=1,2,\ldots,n\). Dat geeft Algoritme 1. Regel 2 begint met \(v_j=a_j\). De regels 3 tot 6 berekenen telkens \(r_{ij}\) en trekken het stuk \(r_{ij}q_i\) af. De regels 7 en 8 normaliseren wat overblijft.</p></div>`);
+<p>Bepaal \(\hat Q\) en \(\hat R\) kolom per kolom. In stap \(j\) ken je \(q_1,\ldots,q_{j-1}\) al, en zoek je \(q_j\) en \(r_{1j},\ldots,r_{jj}\) uit</p>
+$$a_j=r_{1j}q_1+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
+<p><b>De getallen \(r_{ij}\) met \(i\lt j\).</b> Vermenigvuldig links met \(q_i^*\). Door de orthonormaliteit valt elke term weg behalve één, dus \(r_{ij}=q_i^*a_j\).</p>
+<p><b>De vector \(q_j\).</b> Breng de gekende termen naar links.</p>
+$$r_{jj}q_j=a_j-r_{1j}q_1-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
+<p>Dus \(q_j\) heeft de richting van \(v_j\) en lengte 1. Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Voor \(j=1\) is \(v_1=a_1\), dus \(r_{11}=\|a_1\|_2\). Dat geeft Algoritme 1.</p></div>`);
     nestFig(root.querySelector('.qr-nest'));
     root.appendChild(ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
     add(root, tex`<div class="prose"><h3>Meetkundige betekenis</h3>
@@ -118,11 +181,15 @@ $$\begin{aligned}v_j&=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}\\&=a_j-q_1
 <h2>Gram-Schmidt is niet numeriek stabiel</h2>
 <p>Het algoritme van Gram-Schmidt is niet numeriek stabiel. Voor de stabiliteitsanalyse past de QR-factorisatie niet helemaal in het schema van Appendix B. Het resultaat bestaat namelijk niet enkel uit de factoren \(\hat Q\) en \(\hat R\). Er is ook een eis dat \(\hat Q\) orthogonaal is. In numerieke experimenten komen de berekende \(\hat Q\) en \(\hat R\) wel overeen met een factorisatie van een matrix die maar op machineprecisie na verschilt van \(A\). Maar bij groeiende \(n\) gaat de orthogonaliteit van de kolommen van \(\hat Q\) snel verloren.</p>
 <p>Dat komt grotendeels door de opbouw van \(v_j\) in (2.22). Het probleem is groter als \(\|v_j\|_2\) klein is tegenover \(\|a_j\|_2\). Dan treden onvermijdelijk gevaarlijke aftrekkingen op. Een kleine \(\|v_j\|_2\) betekent dat \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\) ligt. Hoe sterker de basis afwijkt van een orthogonale basis, hoe sneller de berekende \(\hat Q\) in eindige precisie haar orthogonaliteit verliest. Het extreme geval is een matrix \(A\) zonder volle rang. Dan is in theorie \(v_j=0\) voor een \(j\in\{1,\ldots,n\}\).</p>
+<h3>Demo, wanneer staat \(q_2\) niet meer loodrecht?</h3>
+<p>De computer rekent hier met weinig beduidende cijfers. Sleep \(a_2\) naar \(a_1\) toe. Wanneer staat de berekende \(q_2\) niet meer loodrecht op \(q_1\)?</p>
+<figure class="fig-plot gs-fp" style="max-width:470px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
 <p>Bij het <b>gewijzigde Gram-Schmidt-algoritme</b> is het verlies aan orthogonaliteit er nog, maar minder uitgesproken. Enkel regel 4 verschilt van het klassieke algoritme. Je neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\).</p></div>`);
     const alg2 = ui.algo('Algoritme 2 · Gewijzigd Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* vⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
     alg2.highlight(4); root.appendChild(alg2);
+    fpDemo(root.querySelector('.gs-fp'));
     add(root, tex`<div class="prose"><p>Wat is het principe erachter? De twee stappen in de binnenste lus berekenen samen \((I-P_{\langle q_i\rangle})v_j\). Bekijk nu de \(k\)-de kolom \(a_k\) van \(A\). Het klassieke algoritme verwijdert de stukken langs \(q_1,\ldots,q_{k-1}\) in één keer. Het berekent</p>
 $$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k, \tag{2.23}$$
 <p>en normaliseert \(v\) daarna tot \(q_k\). Het gewijzigde algoritme verwijdert eerst het stuk langs \(q_1\), dan het stuk langs \(q_2\), enzovoort.</p>
@@ -146,34 +213,7 @@ $$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{
 <li>In principe kan je met Algoritme 1 en 2 ook een volledige QR-factorisatie berekenen. Breid \(A\) dan eerst uit tot een vierkante, inverteerbare \(m\times m\)-matrix, en beperk achteraf de \(R\)-factor tot de eerste \(n\) kolommen. Er bestaan wel betere, stabiele methodes met orthogonale transformaties. Die komen in de volgende twee lessen.</li></ul></div>`);
 
 
-    add(root, tex`<div class="prose"><h2>Demo, wanneer is \(\hat Q\) niet meer orthogonaal?</h2>
-<p><b>De vraag.</b> Orthogonaliseer de eerste \(n\) kolommen van de Vandermonde-matrix met 40 rijen, \(a_{ij}=x_i^{\,j}\) voor equidistante \(x_i\in[0,1]\). Hoe groter \(n\), hoe slechter de conditie. Vanaf welke \(n\) is de \(\hat Q\) van de klassieke methode (CGS) helemaal niet meer orthogonaal, met \(\|I-\hat Q^T\hat Q\|_F\ge0.5\)?</p>
-<p><b>Wat je ziet.</b> Het verlies aan orthogonaliteit \(\|I-\hat Q^T\hat Q\|_F\) voor elke \(n\) van 2 tot 20, op een logaritmische schaal. Rood is CGS (Algoritme 1), oranje MGS (Algoritme 2) en blauw CGS met herorthogonalisatie (CGS2). Bij perfecte orthogonaliteit is het verlies van de orde \(10^{-16}\). De stippen horen bij de gekozen \(n\).</p>
-<p><b>Probeer dit.</b> Verhoog \(n\) en volg de rode stip. Kijk ook waar de oranje en de blauwe dan zitten. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const nMax = 20, mat = n => Array.from({ length: 40 }, (_, i) => Array.from({ length: n }, (_, j) => Math.pow(i / 39, j)));
-      const vs = [['cgs', 'var(--hot)', 'CGS'], ['mgs', 'var(--warm)', 'MGS'], ['cgs2', 'var(--accent)', 'CGS2']];
-      const res = { cgs: [], mgs: [], cgs2: [] };
-      for (let n = 2; n <= nMax; n++) { const A = mat(n); vs.forEach(([v]) => res[v].push([n, Math.max(orthLoss(gramSchmidt(A, v)), 1e-17)])); }
-      const draw = n => {
-        const at = v => res[v][n - 2][1], ok = at('cgs') >= 0.5 && res.cgs[n - 3][1] < 0.5;
-        out.innerHTML = ui.plot({ x: [2, nMax], y: [1e-17, 10], ylog: true, xticks: [2, 5, 8, 11, 14, 17, 20], xlabel: 'aantal kolommen n', ylabel: '‖I − QᵀQ‖', height: 240, aria: 'verlies aan orthogonaliteit per n',
-          series: [...vs.map(([v, color, label]) => ({ pts: res[v], color, label, marker: true, r: 2.5 })),
-            { pts: [[2, 0.5], [nMax, 0.5]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: '0.5' },
-            ...vs.map(([v, color]) => ({ pts: [[n, at(v)]], noLine: true, marker: true, r: 6, color }))] })
-          + `<div class="scroll-x"><table class="data" aria-label="verlies bij de gekozen n"><thead><tr><th>n = ${n}</th><th>CGS</th><th>MGS</th><th>CGS2</th></tr></thead><tbody><tr><td>‖I − QᵀQ‖<sub>F</sub></td><td>${fmt(at('cgs'), 1, 'exp')}</td><td>${fmt(at('mgs'), 1, 'exp')}</td><td>${fmt(at('cgs2'), 1, 'exp')}</td></tr></tbody></table></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij n = ${n} is het verlies van CGS ${nl(at('cgs'), 2)}, de kolommen van Q̂ zijn niet meer orthogonaal. MGS zit nog op ${fmt(at('mgs'), 1, 'exp')}, CGS2 op machineprecisie.`
-            : at('cgs') >= 0.5
-              ? `Bij n = ${n} is CGS al volledig onbruikbaar. De grens ligt lager.`
-              : `Bij n = ${n} is het verlies van CGS ${fmt(at('cgs'), 1, 'exp')}. Q̂ is nog ${at('cgs') < 1e-8 ? 'bijna' : 'min of meer'} orthogonaal.`, ok);
-      };
-      const sl = ui.slider(c, { label: 'n', min: 2, max: nMax, step: 1, value: 6, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 11));
-      draw(6);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=11\) is de klassieke \(\hat Q\) onbruikbaar. De monomen \(x^j\) lijken voor grote \(j\) sterk op elkaar. Een nieuwe kolom \(a_j\) ligt dan bijna in de ruimte van de vorige kolommen, en de rest \(v_j\) in (2.22) is veel kleiner dan \(a_j\). Die rest ontstaat door gevaarlijke aftrekkingen, dus de afrondingsfouten wegen zwaar door. Bij MGS is het verlies nog aanwezig, maar minder uitgesproken. Bij \(n=11\) haalt MGS nog ongeveer \(10^{-9}\). Wiskundig doen beide algoritmes hetzelfde. Het verschil zit enkel in regel 4. Met één extra orthogonalisatieronde blijft het verlies op machineprecisie, voor elke \(n\) in de demo. Twee keer is genoeg.</p></div>`);
+
 
 
     ui.quiz(root, { q: 'Welk verschil is er tussen Algoritme 1 en Algoritme 2?',
