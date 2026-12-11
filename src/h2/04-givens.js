@@ -629,16 +629,6 @@ $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,
 
     add(
       root,
-      tex`<div class="prose"><h2>Voorbeeld 2.7</h2>
-<p>Bekijk de reële matrix</p>
-$$A=\begin{bmatrix}1&-2&3\\1&-3&5\\2&3&1\\-3&4&2\end{bmatrix}. \tag{2.33}$$
-<p>Alle bewerkingen gebeuren nu met reële getallen, en de unitaire transformaties worden orthogonale transformaties. Je maakt de nullen één voor één. Na de zes rotaties vind je (2.34) van de cursus,</p>
-$$R=\begin{bmatrix}3.8730&-2.8402&1.0328\\0&5.4711&-1.2916\\0&0&6.0220\\0&0&0\end{bmatrix}.$$
-<p>De tussenstappen zie je in de demo hieronder.</p></div>`,
-    );
-
-    add(
-      root,
       tex`<div class="prose"><h2>Demo, Voorbeeld 2.7 stap voor stap</h2>
 <p><b>De vraag.</b> Algoritme 3 maakt de matrix (2.33) bovendriehoeks met zes rotaties. Voorspel bij elke stap welke twee rijen veranderen en welk element nul wordt. Waarom gaan de nullen van eerdere stappen niet verloren?</p>
 <p><b>Wat je ziet.</b> Boven de huidige matrix. De twee rijen die veranderen zijn gekleurd, de nieuwe nul is groen. Daaronder de lijst van alle rotaties met hun \(c\) en \(s\). De huidige stap is omkaderd, latere stappen zijn vervaagd. In Algoritme 3 hierboven lichten de regels op die bij de stap horen.</p>
