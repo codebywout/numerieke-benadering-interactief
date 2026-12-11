@@ -235,8 +235,8 @@ $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       x: [3, 4, 0], rows: 2, dim2: true, S: 30, ext: 5.4, glass: 3.6,
       K: [
-        { img: [-5, 0, 0], v: [8, 4, 0], col: "var(--accent)", beeld: "Fx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", note: "vᵀv = 80", lab: "v", rx: "Fx" },
-        { img: [5, 0, 0], v: [-2, 4, 0], col: "var(--warm)", beeld: "Fx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", note: "vᵀv = 20", lab: "v", rx: "Fx" },
+        { img: [-5, 0, 0], v: [8, 4, 0], col: "var(--accent)", beeld: "Fx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", lab: "v", rx: "Fx" },
+        { img: [5, 0, 0], v: [-2, 4, 0], col: "var(--warm)", beeld: "Fx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", lab: "v", rx: "Fx" },
       ],
       aria: "x = [3 4] wordt gespiegeld naar [−5 0] met v = [8 4] en naar [5 0] met v = [−2 4]. De eerste v is veel langer. Sleep om te draaien.",
     });
