@@ -167,7 +167,7 @@ const rankZoom = (fig) => {
   };
   const txt = (x, y, t, col, an = 'start', ex = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${ex}">${t}</text>`;
   const STEPS = [
-    { z: 0, t: 'a₂ = 0.3 a₁ ligt op de lijn door a₁. Exact valt de top van r₁₂q₁ precies op de top van a₂, dus v₂ = a₂ − r₁₂q₁ = 0.' },
+    { z: 0, t: 'a₂ = 0.3 a₁ heeft dezelfde richting als a₁. Dus v₂ = a₂ − r₁₂q₁ = 0.' },
     { z: 16, t: 'Zoom 10¹⁶ keer in op de top van a₂. De computer kent enkel de roosterpunten, de getallen in dubbele precisie.' },
     { z: 16, p: 1, t: 'Na afronding landt r₁₂q₁ op een ander roosterpunt dan a₂.' },
     { z: 16, p: 1, v: 1, t: 'Het verschil v₂ is daardoor geen 0. Het is één roosterstap lang, ongeveer 10⁻¹⁶, en wijst langs a₁.' },
