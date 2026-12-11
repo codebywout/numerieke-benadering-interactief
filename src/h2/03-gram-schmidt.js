@@ -227,7 +227,7 @@ const rankZoom = (fig) => {
       z: 16,
       p: 1,
       v: 1,
-      t: "Het verschil v₂ ≠ 0. Het is één roosterstap lang, ongeveer 10⁻¹⁶, en wijst langs a₁.",
+      t: "Verschil v₂ ≠ 0, één roosterstap lang en wijst langs a₁.",
     },
     {
       z: 0,
