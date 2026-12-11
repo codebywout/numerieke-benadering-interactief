@@ -190,7 +190,7 @@ const rankZoom = (fig) => {
       s += `<circle cx="${X(0)}" cy="${Y(0)}" r="3" style="fill:var(--muted)"/>`;
       s += ray(a1, 'color-mix(in srgb, var(--ink) 40%, transparent)', 2) + txt(X(a1[0]) + 8, Y(a1[1]) + 4, 'a₁', 'var(--muted)', 'start', 'font-style:italic');
       if (st.q) {
-        s += ray([-q1[1], q1[0]], 'var(--muted)', 2, '5 4') + txt(X(-q1[1]) + 4, Y(q1[0]) + 22, 'verwacht q₂', 'var(--muted)', 'middle');
+        s += ray([-q1[1], q1[0]], 'var(--muted)', 2, '5 4') + txt(X(-q1[1]) + 6, Y(q1[0]) - 12, 'verwacht q₂', 'var(--muted)', 'middle');
         s += ray(q1, 'var(--accent)', 3.2) + ray([q2[0] * 1.3, q2[1] * 1.3], 'var(--hot)', 2.6);
         s += txt(X(q1[0]) - 10, Y(q1[1]) + 4, 'q₁', 'var(--accent)', 'end', 'font-style:italic') + txt(X(q2[0] * 1.3) + 10, Y(q2[1] * 1.3) + 4, 'berekende q₂', 'var(--hot)');
       } else {
