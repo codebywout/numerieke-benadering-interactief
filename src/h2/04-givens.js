@@ -252,18 +252,18 @@ lessons.push({
 <p>Eén draaiing werkt op twee rijen tegelijk. Je kiest de hoek zo dat het onderste van twee getallen nul wordt. Een draaiing verandert geen lengtes en vergroot dus geen fouten. Daarom is de methode stabiel.</p>
 
 <h2>Eén rotatie in het vlak</h2>
-<p>De volledige QR-factorisatie (2.21) kan je schrijven als \(Q^*A=R\). Zoek dus een unitaire transformatie die onder de diagonaal van \(A\) nullen maakt. Je bouwt ze op als een product van eenvoudige unitaire transformaties. De eenvoudigste werkt op één vector in het vlak.</p>
-<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) zodat \(G^Tx\) een nul heeft als tweede component. Je schrijft \(G^T\) en niet \(G\), zoals gebruikelijk in de literatuur. Een orthogonale transformatie bewaart de Euclidische norm, dus</p>
+<p>Uit (2.21) volgt \(Q^*A=R\). Je zoekt dus unitaire transformaties die onder de diagonaal van \(A\) nullen maken. Begin met één vector in het vlak.</p>
+<p><b>Doel.</b> Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale \(G\in\mathbb{R}^{2\times2}\) waarvoor de tweede component van \(G^Tx\) nul is. Omdat \(G\) de Euclidische norm bewaart, is dan</p>
 $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
-<p>Dat lukt met</p>
+<p><b>Oplossing.</b></p>
 $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}. \tag{2.26}$$
-<p>Ga het na. Uit \(c^2+s^2=1\) volgt \(G^TG=I\), dus \(G\) is orthogonaal. En</p>
-$$\begin{aligned}G^Tx&=\begin{bmatrix}c&s\\-s&c\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}\\&=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}.\end{aligned}$$
-<p>Dat is (2.25) met het plusteken.</p>
-<p><b>Meetkundig</b> is \(G\) een rotatie in het vlak. Noem \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\). Dan is \(x=\|x\|_2\,[\cos\theta\ \sin\theta]^T\), dus \(c=\cos\theta\) en \(s=\sin\theta\). De matrix \(G\) draait over \(\theta\) tegen wijzerzin. De afbeelding \(G^T=G^{-1}\) draait \(x\) in wijzerzin tot hij op de positieve \(x_1\)-as ligt.</p>
+<p><b>Controle.</b> Uit \(c^2+s^2=1\) volgt \(G^TG=I\). En</p>
+$$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}\\&=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix},\end{aligned}$$
+<p>dus (2.25) met het plusteken.</p>
+<p><b>Meetkundig.</b> Met \(\theta\) de hoek tussen de positieve \(x_1\)-as en \(x\) is \(c=\cos\theta\) en \(s=\sin\theta\). Dus \(G\) draait over \(\theta\) tegen wijzerzin, en \(G^T=G^{-1}\) draait \(x\) in wijzerzin naar de positieve \(x_1\)-as.</p>
+
 <h2>Demo, de wijzer van een klok</h2>
-<p>Zie \(x\) als de wijzer van een klok, met 3 uur op de positieve \(x_1\)-as. \(G^T\) draait de wijzer in wijzerzin naar 3 uur, over de hoek \(\theta\). Een wijzer wordt daarbij niet langer of korter. Daarom is \(G^Tx=(\|x\|_2,0)\).</p>
-<p>Sleep de wijzer rond en laat los. Kijk hoe \(c\) en \(s\) uit \(x_1\), \(x_2\) en de lengte volgen. Staat de wijzer onder de as, dan is \(\theta\) negatief en draait hij terug.</p></div>`,
+<p>Zie \(x\) als de wijzer van een klok, met 3 uur op de positieve \(x_1\)-as. \(G^T\) draait de wijzer naar 3 uur. De lengte blijft gelijk. Sleep de wijzer en laat los.</p></div>`,
     );
     givensVlakFig(
       add(
