@@ -136,186 +136,64 @@ const nestFig = (fig) => {
   draw(2);
 };
 
-/* Demo: gevaarlijke aftrekking in Gram-Schmidt. In 2D met d beduidende cijfers (elke bewerking afgerond).
-   Sleep a₁ en a₂; de figuur toont r₁₂q₁, de rest v₂, de exacte q₂ (grijs) en de berekende q₂. */
-const fpDemo = (fig) => {
+/* Demo: inzoomen op de gevaarlijke aftrekking v₂ = a₂ − r₁₂q₁. De computer rekent met 3 cijfers,
+   dus elk getal ligt op een rooster. Hoe kleiner de hoek tussen a₁ en a₂, hoe kleiner v₂ tegenover
+   de roosterafstand, en hoe verder de berekende richting van q₂ afwijkt. */
+const zoomDemo = (fig) => {
   fig.innerHTML = '<div class="controls"></div><div></div>';
-  const c = fig.children[0],
-    out = fig.children[1];
-  const W = 340,
-    H = 270,
-    S = 56,
-    X0 = 78,
-    Y0 = 228,
-    X = (x) => X0 + x * S,
-    Y = (y) => Y0 - y * S;
-  const XR = [-(X0 - 12) / S, (W - X0 - 12) / S],
-    YR = [-(H - Y0 - 12) / S, (Y0 - 12) / S];
-  let A = { a1: [3, 0.9], a2: [1.2, 2.2] },
-    D = 3,
-    drag = null;
-  const fl = (x) => (x === 0 || !isFinite(x) ? x : +x.toPrecision(D));
-  const cgs = (a1, a2) => {
-    // klassiek Gram-Schmidt, elke bewerking afgerond op D cijfers
-    const r11 = fl(Math.sqrt(fl(fl(a1[0] * a1[0]) + fl(a1[1] * a1[1])))),
-      q1 = [fl(a1[0] / r11), fl(a1[1] / r11)];
-    const r12 = fl(fl(q1[0] * a2[0]) + fl(q1[1] * a2[1]));
-    const v = [fl(a2[0] - fl(r12 * q1[0])), fl(a2[1] - fl(r12 * q1[1]))];
-    const r22 = fl(Math.sqrt(fl(fl(v[0] * v[0]) + fl(v[1] * v[1]))));
-    return {
-      q1,
-      r12,
-      v,
-      q2: r22 > 0 ? [fl(v[0] / r22), fl(v[1] / r22)] : null,
-    };
-  };
-  const ln = (p, q, col, w, dash) =>
-    `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ";stroke-dasharray:" + dash : ""}"/>`;
-  const arr = (p, q, col, w = 2.6, dash) => {
-    const x1 = X(p[0]),
-      y1 = Y(p[1]),
-      x2 = X(q[0]),
-      y2 = Y(q[1]),
-      len = Math.hypot(x2 - x1, y2 - y1);
-    if (len < 3) return "";
-    const g = Math.atan2(y2 - y1, x2 - x1),
-      L = Math.min(10, len * 0.6),
-      h = L * 0.45,
-      bx = x2 - L * Math.cos(g),
-      by = y2 - L * Math.sin(g);
-    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ";stroke-dasharray:" + dash : ""}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`;
-  };
-  const lab = (p, t, col, dx = 0, dy = 0, an = "middle") =>
-    `<text x="${(X(p[0]) + dx).toFixed(1)}" y="${(Y(p[1]) + dy).toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:15px;font-style:italic;pointer-events:none">${t}</text>`;
-  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:440px;touch-action:none;user-select:none" role="img" aria-label="Gram-Schmidt met weinig cijfers: sleep a1 en a2 en bekijk of de berekende q2 loodrecht op q1 staat"></svg>`;
+  const c = fig.children[0], out = fig.children[1];
+  const D = 3, fl = (x) => (x === 0 ? 0 : +x.toPrecision(D)), B = (41 * Math.PI) / 180;
+  const W = 340, H = 250;
+  out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:460px" role="img" aria-label="ingezoomd op de rest v2 met het rooster van getallen met 3 cijfers"></svg>`;
   const svg = out.firstChild;
-  const draw = () => {
-    const { a1, a2 } = A,
-      R = cgs(a1, a2);
-    const n1 = Math.hypot(...a1),
-      e1 = [a1[0] / n1, a1[1] / n1],
-      p = a1[0] * a2[0] + a1[1] * a2[1],
-      proj = [(p / n1) * e1[0], (p / n1) * e1[1]];
-    const ve = [a2[0] - proj[0], a2[1] - proj[1]],
-      nv = Math.hypot(...ve),
-      e2 = nv > 0 ? [ve[0] / nv, ve[1] / nv] : null;
-    let s = "";
-    for (let gx = Math.ceil(XR[0]); gx <= XR[1]; gx++)
-      s += ln([gx, YR[0]], [gx, YR[1]], gx ? "var(--line)" : "var(--muted)", 1);
-    for (let gy = Math.ceil(YR[0]); gy <= YR[1]; gy++)
-      s += ln([XR[0], gy], [XR[1], gy], gy ? "var(--line)" : "var(--muted)", 1);
-    s += `<circle cx="${X(0)}" cy="${Y(0)}" r="${S}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4"/>`;
-    // de lijn door a₁, r₁₂q₁ en de rest v₂ (exact getekend)
-    s += ln(
-      [-e1[0] * 9, -e1[1] * 9],
-      [e1[0] * 9, e1[1] * 9],
-      "color-mix(in srgb, var(--accent) 30%, transparent)",
-      1.2,
-    );
-    s += ln(proj, a2, "var(--muted)", 1.3, "4 4");
-    s +=
-      arr([0, 0], proj, "var(--accent)", 2, "6 4") +
-      lab(proj, "r₁₂q₁", "var(--accent)", 0, 19);
-    s += arr(proj, a2, "var(--warm)", 2.6);
-    // exacte q₂ (grijs) en berekende q₂
-    if (e2) s += arr([0, 0], e2, "var(--muted)", 2, "3 3");
-    let ang = null;
-    if (R.q2) {
-      ang =
-        (Math.acos(
-          Math.max(
-            -1,
-            Math.min(
-              1,
-              (R.q1[0] * R.q2[0] + R.q1[1] * R.q2[1]) /
-                (Math.hypot(...R.q1) * Math.hypot(...R.q2)),
-            ),
-          ),
-        ) *
-          180) /
-        Math.PI;
-    }
-    const good = ang !== null && Math.abs(ang - 90) < 0.95,
-      col = good ? "var(--ok)" : "var(--hot)";
-    s +=
-      arr([0, 0], R.q1, "var(--accent)", 3) +
-      lab(R.q1, "q₁", "var(--accent)", 6, 18, "start");
-    if (R.q2)
-      s += arr([0, 0], R.q2, col, 3) + lab(R.q2, "q₂", col, -10, -6, "end");
-    // a₁ en a₂, sleepbaar
-    for (const k of ["a1", "a2"]) {
-      const q = A[k],
-        n = Math.hypot(...q) || 1;
-      s += arr([0, 0], q, "var(--ink)", 2.6);
-      s += `<circle data-k="${k}" cx="${X(q[0])}" cy="${Y(q[1])}" r="8" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.2;cursor:grab"/><circle data-k="${k}" cx="${X(q[0])}" cy="${Y(q[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
-      s += lab(
-        q,
-        k === "a1" ? "a₁" : "a₂",
-        "var(--ink)",
-        (20 * q[0]) / n,
-        (-20 * q[1]) / n + 5,
-      );
-    }
-    const mid = [(proj[0] + a2[0]) / 2, (proj[1] + a2[1]) / 2];
-    if (nv * S > 18) s += lab(mid, "v₂", "var(--warm)", 10, 4, "start");
-    const t =
-      ang === null
-        ? "v₂ = 0, geen q₂"
-        : `hoek q₁, q₂ = ${ang.toFixed(1).replace(".", ",")}°`;
-    s += `<text x="${W - 10}" y="22" text-anchor="end" style="fill:${col};font-size:15px;font-weight:600">${t}</text>`;
-    const th =
-      (Math.acos(Math.max(-1, Math.min(1, p / (n1 * Math.hypot(...a2))))) *
-        180) /
-      Math.PI;
-    s += `<text x="${W - 10}" y="42" text-anchor="end" style="fill:var(--muted);font-size:14px">hoek a₁, a₂ = ${th.toFixed(th < 10 ? 1 : 0).replace(".", ",")}°</text>`;
+  const arrow = (x1, y1, x2, y2, col, w) => {
+    const len = Math.hypot(x2 - x1, y2 - y1); if (len < 2) return '';
+    const g = Math.atan2(y2 - y1, x2 - x1), L = Math.min(11, len * 0.5), h = L * 0.45, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - h * Math.sin(g)).toFixed(1)},${(by + h * Math.cos(g)).toFixed(1)} ${(bx + h * Math.sin(g)).toFixed(1)},${(by - h * Math.cos(g)).toFixed(1)}" style="fill:${col}"/>`;
+  };
+  const txt = (x, y, t, col, an = 'start', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px;${extra}">${t}</text>`;
+  const draw = (deg) => {
+    const t = (deg * Math.PI) / 180;
+    const a1 = [fl(2.6 * Math.cos(B)), fl(2.6 * Math.sin(B))], a2 = [fl(2.2 * Math.cos(B + t)), fl(2.2 * Math.sin(B + t))];
+    // berekend met 3 cijfers
+    const r11 = fl(Math.sqrt(fl(fl(a1[0] * a1[0]) + fl(a1[1] * a1[1])))), q1 = [fl(a1[0] / r11), fl(a1[1] / r11)];
+    const r12 = fl(fl(q1[0] * a2[0]) + fl(q1[1] * a2[1])), pc = [fl(r12 * q1[0]), fl(r12 * q1[1])];
+    const vc = [fl(a2[0] - pc[0]), fl(a2[1] - pc[1])];
+    // exact
+    const n1 = Math.hypot(...a1), e1 = [a1[0] / n1, a1[1] / n1], d = a2[0] * e1[0] + a2[1] * e1[1], p = [d * e1[0], d * e1[1]];
+    const v = [a2[0] - p[0], a2[1] - p[1]], nv = Math.hypot(...v);
+    // venster: v₂ wordt altijd ongeveer 130 px lang
+    const pts = [p, a2, pc, [pc[0] + vc[0], pc[1] + vc[1]]], xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const dx = Math.max(...xs) - Math.min(...xs) || 1e-9, dy = Math.max(...ys) - Math.min(...ys) || 1e-9;
+    const k = Math.min(130 / nv, (W - 90) / dx, (H - 110) / dy), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + 10 - (y - cy) * k;
+    let s = '';
+    // rooster van getallen met 3 cijfers
+    const gx = 10 ** (Math.floor(Math.log10(Math.abs(cx))) - D + 1), gy = 10 ** (Math.floor(Math.log10(Math.abs(cy))) - D + 1);
+    if (gx * k >= 7) for (let x = Math.ceil((cx - W / 2 / k) / gx) * gx; x <= cx + W / 2 / k; x += gx) s += `<line x1="${X(x).toFixed(1)}" y1="0" x2="${X(x).toFixed(1)}" y2="${H}" style="stroke:var(--line);stroke-width:1"/>`;
+    if (gy * k >= 7) for (let y = Math.ceil((cy - H / 2 / k) / gy) * gy; y <= cy + H / 2 / k; y += gy) s += `<line x1="0" y1="${Y(y).toFixed(1)}" x2="${W}" y2="${Y(y).toFixed(1)}" style="stroke:var(--line);stroke-width:1"/>`;
+    // de lijn door a₁
+    const far = 50 / k;
+    s += `<line x1="${X(p[0] - e1[0] * far * 20).toFixed(1)}" y1="${Y(p[1] - e1[1] * far * 20).toFixed(1)}" x2="${X(p[0] + e1[0] * far * 20).toFixed(1)}" y2="${Y(p[1] + e1[1] * far * 20).toFixed(1)}" style="stroke:color-mix(in srgb, var(--accent) 45%, transparent);stroke-width:1.5"/>`;
+    // exacte rest (grijs gestippeld)
+    s += `<line x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(a2[0]).toFixed(1)}" y2="${Y(a2[1]).toFixed(1)}" style="stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4"/>`;
+    // berekende rest
+    const ang = Math.acos(Math.max(-1, Math.min(1, (q1[0] * vc[0] + q1[1] * vc[1]) / Math.hypot(...q1) / (Math.hypot(...vc) || 1)))) * 180 / Math.PI;
+    const ok = Math.abs(ang - 90) < 0.95, col = ok ? 'var(--ok)' : 'var(--hot)';
+    s += arrow(X(pc[0]), Y(pc[1]), X(pc[0] + vc[0]), Y(pc[1] + vc[1]), col, 3);
+    s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" style="fill:var(--surface);stroke:var(--accent);stroke-width:2"/>`;
+    s += `<circle cx="${X(pc[0]).toFixed(1)}" cy="${Y(pc[1]).toFixed(1)}" r="4" style="fill:var(--accent)"/>`;
+    s += `<circle cx="${X(a2[0]).toFixed(1)}" cy="${Y(a2[1]).toFixed(1)}" r="4" style="fill:var(--ink)"/>`;
+    s += txt(X(a2[0]) + 9, Y(a2[1]) - 6, 'a₂', 'var(--ink)', 'start', 'font-style:italic');
+    s += txt(X(p[0]) + 10, Y(p[1]) + 18, 'r₁₂q₁', 'var(--accent)', 'start', 'font-style:italic');
+    s += txt(X((pc[0] + a2[0]) / 2) - 12, Y((pc[1] + a2[1]) / 2), 'v₂', col, 'end', 'font-style:italic');
+    s += `<rect x="${W - 180}" y="4" width="176" height="${nv * k < 1 ? 22 : 44}" rx="6" style="fill:var(--surface);opacity:.85"/>`;
+    s += txt(W - 10, 22, Math.hypot(...vc) === 0 ? 'v₂ = 0, geen q₂' : `hoek q₁, q₂ = ${ang.toFixed(1).replace('.', ',')}°`, col, 'end', 'font-weight:600;font-size:15px');
+    s += txt(W - 10, 42, gx * k >= 7 ? 'rooster = getallen met 3 cijfers' : 'rooster te fijn om te tekenen', 'var(--muted)', 'end', 'font-size:12.5px');
     svg.innerHTML = s;
   };
-  const toW = (e) => {
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const r = pt.matrixTransform(svg.getScreenCTM().inverse());
-    return [
-      Math.max(XR[0] + 0.2, Math.min(XR[1] - 0.2, (r.x - X0) / S)),
-      Math.max(YR[0] + 0.2, Math.min(YR[1] - 0.2, (Y0 - r.y) / S)),
-    ];
-  };
-  svg.addEventListener("pointerdown", (e) => {
-    const k = e.target.dataset && e.target.dataset.k;
-    if (!k) return;
-    drag = k;
-    svg.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  svg.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    let p = toW(e),
-      n = Math.hypot(...p);
-    if (n < 0.5) p = [(0.5 * p[0]) / (n || 1), (0.5 * p[1]) / (n || 1)];
-    A[drag] = p;
-    draw();
-  });
-  const end = () => {
-    drag = null;
-  };
-  svg.addEventListener("pointerup", end);
-  svg.addEventListener("pointercancel", end);
-  ui.select(
-    c,
-    "beduidende cijfers",
-    [
-      { v: 2, t: "2" },
-      { v: 3, t: "3" },
-      { v: 4, t: "4" },
-      { v: 16, t: "16" },
-    ],
-    (v) => {
-      D = +v;
-      draw();
-    },
-    3,
-  );
-  draw();
+  ui.select(c, 'hoek tussen a₁ en a₂', [{ v: 30, t: '30°' }, { v: 10, t: '10°' }, { v: 3, t: '3°' }, { v: 1, t: '1°' }, { v: 0.3, t: '0,3°' }], (v) => draw(+v), 10);
+  draw(10);
 };
 
 /* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
@@ -623,17 +501,17 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <figure style="max-width:230px;margin:8px 0"><svg viewBox="0 0 200 228" width="100%" role="img" aria-label="a1 = (3,4), a2 = (2,1); a2 is 2q1 plus v2, en v2 staat loodrecht op q1"><line x1="16.0" y1="217.0" x2="180.0" y2="-1.8" style="stroke:color-mix(in srgb, var(--accent) 30%, transparent);stroke-width:1.2"/><line x1="40.0" y1="185.0" x2="154.0" y2="33.0" style="stroke:var(--ink);stroke-width:2.6;stroke-linecap:round"/><polygon points="160.0,25.0 157.6,35.7 150.4,30.3" style="fill:var(--ink)"/><line x1="40.0" y1="185.0" x2="111.1" y2="149.5" style="stroke:var(--ink);stroke-width:2.6;stroke-linecap:round"/><polygon points="120.0,145.0 113.1,153.5 109.0,145.4" style="fill:var(--ink)"/><line x1="40.0" y1="185.0" x2="82.0" y2="129.0" style="stroke:var(--hot);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:6 4"/><polygon points="88.0,121.0 85.6,131.7 78.4,126.3" style="fill:var(--hot)"/><line x1="88.0" y1="121.0" x2="112.0" y2="139.0" style="stroke:var(--warm);stroke-width:2.8;stroke-linecap:round"/><polygon points="120.0,145.0 109.3,142.6 114.7,135.4" style="fill:var(--warm)"/><line x1="40.0" y1="185.0" x2="58.0" y2="161.0" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><polygon points="64.0,153.0 61.6,163.7 54.4,158.3" style="fill:var(--accent)"/><line x1="40.0" y1="185.0" x2="64.0" y2="203.0" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><polygon points="72.0,209.0 61.3,206.6 66.7,199.4" style="fill:var(--accent)"/><polyline points="83.2,127.4 89.6,132.2 94.4,125.8" style="fill:none;stroke:var(--muted);stroke-width:1.2"/><text x="166" y="24" text-anchor="start" style="fill:var(--ink);font-size:14px;font-style:italic">a₁</text><text x="128" y="152" text-anchor="start" style="fill:var(--ink);font-size:14px;font-style:italic">a₂</text><text x="48" y="148" text-anchor="end" style="fill:var(--accent);font-size:14px;font-style:italic">q₁</text><text x="82" y="104" text-anchor="end" style="fill:var(--hot);font-size:14px;font-style:italic">2q₁</text><text x="110" y="114" text-anchor="start" style="fill:var(--warm);font-size:14px;font-style:italic">v₂</text><text x="84" y="214" text-anchor="start" style="fill:var(--accent);font-size:14px;font-style:italic">q₂</text></svg></figure>
 
 <h2>Gram-Schmidt is niet numeriek stabiel</h2>
-<p>Het algoritme van Gram-Schmidt is niet numeriek stabiel. Voor de stabiliteitsanalyse past de QR-factorisatie niet helemaal in het schema van Appendix B. Het resultaat bestaat namelijk niet enkel uit de factoren \(\hat Q\) en \(\hat R\). Er is ook een eis dat \(\hat Q\) orthogonaal is. In numerieke experimenten komen de berekende \(\hat Q\) en \(\hat R\) wel overeen met een factorisatie van een matrix die maar op machineprecisie na verschilt van \(A\). Maar bij groeiende \(n\) gaat de orthogonaliteit van de kolommen van \(\hat Q\) snel verloren.</p>
-<p>Dat komt grotendeels door de opbouw van \(v_j\) in (2.22). Het probleem is groter als \(\|v_j\|_2\) klein is tegenover \(\|a_j\|_2\). Dan treden onvermijdelijk gevaarlijke aftrekkingen op. Een kleine \(\|v_j\|_2\) betekent dat \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\) ligt. Hoe sterker de basis afwijkt van een orthogonale basis, hoe sneller de berekende \(\hat Q\) in eindige precisie haar orthogonaliteit verliest. Het extreme geval is een matrix \(A\) zonder volle rang. Dan is in theorie \(v_j=0\) voor een \(j\in\{1,\ldots,n\}\).</p>
-<h3>Demo, wanneer staat \(q_2\) niet meer loodrecht?</h3>
-<p>De computer rekent hier met weinig beduidende cijfers. Sleep \(a_2\) naar \(a_1\) toe. Wanneer staat de berekende \(q_2\) niet meer loodrecht op \(q_1\)?</p>
-<figure class="fig-plot gs-fp" style="max-width:470px;margin-left:0"></figure>
+<p>In eindige precisie verliest Gram-Schmidt de orthogonaliteit van \(\hat Q\). Het product \(\hat Q\hat R\) blijft wel goed. De berekende factoren horen bij een matrix die maar op machineprecisie na van \(A\) verschilt. Maar bij groeiende \(n\) staan de kolommen van \(\hat Q\) steeds minder loodrecht op elkaar. Daarom past deze analyse niet helemaal in het schema van Appendix B. Naast de factoren is er ook de eis dat \(\hat Q\) orthogonaal is.</p>
+<p>De oorzaak zit in (2.22). Ligt \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\), dan is de rest \(v_j\) veel kleiner dan \(a_j\). Je trekt dan twee bijna gelijke vectoren van elkaar af. Dat is een gevaarlijke aftrekking. De afrondingsfouten blijven even groot, maar \(v_j\) wordt klein. Relatief is de fout op \(v_j\), en dus op de richting van \(q_j\), dan groot. Hoe schever de basis, hoe sneller de orthogonaliteit verloren gaat. Het extreme geval is een matrix zonder volle rang. Dan is in theorie \(v_j=0\).</p>
+<h3>Demo, inzoomen op de rest \(v_2\)</h3>
+<p>De computer rekent hier met 3 cijfers, dus elk getal ligt op een rooster. De figuur zoomt in op \(v_2=a_2-r_{12}q_1\). Wat gebeurt er met de berekende \(v_2\) als de hoek tussen \(a_1\) en \(a_2\) kleiner wordt?</p>
+<figure class="fig-plot gs-fp" style="max-width:490px;margin-left:0"></figure>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
 <p>Het <b>gewijzigde Gram-Schmidt-algoritme</b> verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
     );
     gsRun(root, true);
-    fpDemo(root.querySelector(".gs-fp"));
+    zoomDemo(root.querySelector(".gs-fp"));
     add(
       root,
       tex`<div class="prose"><p><b>Waarom is dat beter?</b> Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
