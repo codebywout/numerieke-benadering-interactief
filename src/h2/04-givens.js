@@ -381,7 +381,7 @@ $$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
       root,
       tex`<div class="prose"><p><b>Waarom de eigenwaarden?</b> De cursus vermeldt hier dat \(G\) de eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\) heeft. Dat is een zijopmerking. Je hebt ze niet nodig om Givens-rotaties te gebruiken. Ze tonen wel de draaihoek. Een rotatie over een hoek \(\varphi\) heeft als eigenwaarden</p>
 $$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\lambda\end{bmatrix}=0\iff\lambda=\cos\varphi\pm i\sin\varphi=e^{\pm i\varphi}.$$
-<p>Hun modulus is 1, want de lengte blijft gelijk. Hun argument is de draaihoek. Hier is \(\varphi=90^\circ=\frac\pi2\), dus \(\lambda=\pm i\). Ze zijn niet reëel, want geen enkele reële vector behoudt zijn richting.</p>
+<p>Hun modulus is 1, want de lengte blijft gelijk. Hun argument is de draaihoek. Hier is \(\varphi=90^\circ=\frac\pi2\), dus \(\lambda=\pm i\). Ze zijn niet reëel. Een reële eigenwaarde \(\lambda\) zou betekenen dat \(Gv=\lambda v\) voor een reële \(v\ne0\), dus dat \(v\) op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
 
 <h2>Een QR-factorisatie met één rotatie</h2>
 <p>Bij een \(2\times2\)-matrix volstaat één rotatie. Neem</p>
