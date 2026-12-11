@@ -173,7 +173,7 @@ lessons.push({
 <p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden, op de positieve of de negatieve as. Je kiest het beeld dat het verst van de kolom ligt. Zo vermijd je een gevaarlijke aftrekking.</p>
 
 <h2>Spiegelen in plaats van draaien</h2>
-<p>Haal opnieuw inspiratie uit afbeeldingen in het vlak, zoals bij Givens. Naast een rotatie is er nog een tweede soort orthogonale transformatie, een <b>spiegeling</b>. Men kan bewijzen dat in \(\mathbb{R}^n\) elke orthogonale transformatie een opeenvolging is van rotaties en spiegelingen. Ook met een spiegeling kan je een nul maken. Kom terug op Voorbeeld 2.6.</p>
+<p>Men kan bewijzen dat in \(\mathbb{R}^n\) elke orthogonale transformatie een opeenvolging is van rotaties en spiegelingen. Ook met een spiegeling kan je een nul maken. Kom terug op Voorbeeld 2.6.</p>
 <p><b>Voorbeeld 2.8.</b> Ook de orthogonale matrix</p>
 $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
 <p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p>
