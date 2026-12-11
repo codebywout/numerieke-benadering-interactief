@@ -140,8 +140,9 @@ const nestFig = (fig) => {
    kolommen 1, x, x², … in 50 punten van [0, 1]. Echte dubbele precisie. Elk vakje toont |qᵢᵀqⱼ|. */
 const duelDemo = (fig) => {
   fig.innerHTML = `<div class="controls"></div><div style="display:flex;flex-wrap:wrap;gap:16px 24px"></div>
-    <p style="margin:12px 0 0;color:var(--muted);font-size:.9em">Hoe roder, hoe schever. Ook een afwijking die te klein is om in de hoek te zien, kleurt al een beetje. Blauw is een kolom met zichzelf.</p>`;
-  const c = fig.children[0], row = fig.children[1], M = 50, MAX = 14;
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)"><span>loodrecht</span><span style="flex:0 1 220px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--surface-2),var(--hot))"></span><span>volledig scheef</span></div>
+    <p class="duel-ans" style="margin:10px 0 0;font-weight:600;display:none"></p>`;
+  const c = fig.children[0], row = fig.children[1], ans = fig.children[3], M = 50, MAX = 20;
   const A = Array.from({ length: MAX }, (_, k) => Array.from({ length: M }, (_, i) => (i / (M - 1)) ** k));
   const dot = (x, y) => x.reduce((t, z, i) => t + z * y[i], 0);
   const gs = (mgs, rondes) => {
@@ -155,10 +156,13 @@ const duelDemo = (fig) => {
       const nv = Math.sqrt(dot(v, v));
       Q.push(v.map((z) => z / nv));
     });
-    return Q.map((x) => Q.map((y) => Math.abs(dot(x, y))));
+    // afwijking van 90° (in graden) tussen elk paar kolommen
+    return Q.map((x) => Q.map((y) => 90 - (Math.acos(Math.min(1, Math.abs(dot(x, y)))) * 180) / Math.PI));
   };
+  const sup = (k) => String(k).replace('-', '⁻').split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] ?? d).join('');
+  const deg = (x) => (x < 1e-15 ? '0°' : x >= 0.1 ? x.toFixed(x >= 10 ? 0 : 1).replace('.', ',') + '°' : `10${sup(Math.round(Math.log10(x)))}°`);
   const P = [['Klassiek', gs(false, 1)], ['Gewijzigd', gs(true, 1)], ['Klassiek, twee rondes', gs(false, 2)]].map(([naam, G]) => {
-    const el = add(row, `<div style="flex:1 1 150px;max-width:200px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: hoeken tussen de kolommen van Q"></svg><div aria-live="polite"></div></div>`);
+    const el = add(row, `<div style="flex:1 1 150px;max-width:210px"><b>${naam}</b><svg viewBox="0 0 140 140" width="100%" style="display:block;margin:6px 0" role="img" aria-label="${naam}: afwijking van loodrecht tussen elk paar kolommen van Q"></svg><div style="font-size:14px"></div></div>`);
     return { G, svg: el.children[1], out: el.children[2] };
   });
   const draw = (n) => {
@@ -166,18 +170,23 @@ const duelDemo = (fig) => {
       const d = 140 / n;
       let s = '', worst = 0;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        const g = G[i][j], t = Math.max(0, Math.min(1, (Math.log10(g || 1e-30) + 9) / 9));
+        const g = G[i][j];
         if (i !== j) worst = Math.max(worst, g);
-        const fill = i === j ? 'var(--accent)' : `color-mix(in srgb, var(--hot) ${Math.round(100 * t)}%, var(--surface-2))`;
-        s += `<rect x="${(j * d + 0.6).toFixed(2)}" y="${(i * d + 0.6).toFixed(2)}" width="${(d - 1.2).toFixed(2)}" height="${(d - 1.2).toFixed(2)}" rx="1.5" style="fill:${fill}"/>`;
+        // kleur op een logaritmische schaal: 10⁻¹² graden is nog grijs, 90 graden volledig rood
+        const t = i === j ? 0 : Math.max(0, Math.min(1, (Math.log10(Math.max(g, 1e-30)) + 12) / (12 + Math.log10(90))));
+        s += `<rect x="${(j * d + 0.6).toFixed(2)}" y="${(i * d + 0.6).toFixed(2)}" width="${(d - 1.2).toFixed(2)}" height="${(d - 1.2).toFixed(2)}" rx="1.5" style="fill:${i === j ? 'var(--line)' : `color-mix(in srgb, var(--hot) ${Math.round(100 * t)}%, var(--surface-2))`}"/>`;
       }
       svg.innerHTML = s;
-      const h = (Math.acos(Math.min(1, worst)) * 180) / Math.PI;
-      const tekst = h > 89.95 ? '90°' : h < 0.1 ? 'minder dan 0,1°' : h.toFixed(1).replace('.', ',') + '°';
-      out.innerHTML = `kleinste hoek <b style="color:var(${h > 89 ? '--ok' : '--hot'})">${tekst}</b>`;
+      const woord = worst < 1e-6 ? ['recht', '--ok'] : worst < 1 ? ['licht scheef', '--warm'] : ['scheef', '--hot'];
+      out.innerHTML = `<b style="color:var(${woord[1]})">${woord[0]}</b><br><span style="color:var(--muted)">grootste afwijking ${deg(worst)}</span>`;
     });
   };
-  ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
+  const sl = ui.slider(c, { label: 'aantal kolommen n', min: 2, max: MAX, step: 1, value: 4 }, (v) => draw(+v));
+  DEMO.answer(c, 'toon het antwoord', () => {
+    DEMO.setSlider(sl, 12);
+    ans.style.display = '';
+    ans.textContent = 'Klassiek valt rond n = 10 om, de laatste kolommen staan dan bijna evenwijdig. Gewijzigd verliest maar langzaam en blijft tot n = 20 onder 1°. Met twee rondes blijft alles loodrecht, op machineprecisie na.';
+  });
   draw(4);
 };
 
@@ -599,7 +608,8 @@ $$A\approx\hat Q_1\hat R_1,\qquad \hat Q_1\approx\hat Q_2\hat R_2\quad\Rightarro
     add(
       root,
       tex`<div class="prose"><h2>Demo, wie houdt het recht?</h2>
-<p>Drie versies van Gram-Schmidt krijgen dezelfde matrix, met de kolommen \(1,x,x^2,\ldots\) in 50 punten. Die kolommen gaan steeds meer op elkaar lijken. Elk vakje vergelijkt twee kolommen van \(\hat Q\). Voeg kolommen toe. Welke versie gaat het eerst scheef?</p>
+<p>Drie versies van Gram-Schmidt orthogonaliseren dezelfde kolommen \(1,x,x^2,\ldots,x^{n-1}\) in 50 punten van \([0,1]\). Hoe groter \(n\), hoe meer die kolommen op elkaar lijken. Vakje \((i,j)\) toont hoeveel \(q_i\) en \(q_j\) van loodrecht afwijken. Grijs is loodrecht, rood is scheef.</p>
+<p>Verhoog \(n\). Welke versie houdt de kolommen van \(\hat Q\) loodrecht, en welke niet?</p>
 <figure class="fig-plot gs-duel" style="max-width:700px;margin-left:0"></figure></div>`,
     );
     duelDemo(root.querySelector(".gs-duel"));
