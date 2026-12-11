@@ -457,7 +457,7 @@ const eigSchaalFig = (root) => {
   draw();
 };
 
-/* Speler naast Algoritme 3: Givens-QR van (2.33) lijn per lijn. Links licht de huidige regel op (geel), rechts R en Q. */
+/* Speler naast Algoritme 3: Givens-QR van de matrix van Voorbeeld 2.7 lijn per lijn. Links licht de huidige regel op (geel), rechts R en Q. */
 const givensRun = (root) => {
   const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start"></div></figure>');
   const row = fig.children[0];

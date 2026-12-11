@@ -291,9 +291,9 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$</div>`);
 $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 
 <h2>Voorbeeld 2.9</h2>
-<p>Vertrek van de matrix (2.33) en maak ze bovendriehoeks met Householder-transformaties. Bij elke stap zie je de matrix vóór de spiegeling, de vector \(v\) en de matrix erna. De gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.</p></div>`);
+<p>Vertrek van dezelfde matrix \(A\) als bij Givens in Voorbeeld 2.7 en maak ze bovendriehoeks met Householder-transformaties. Bij elke stap zie je de matrix vóór de spiegeling, de vector \(v\) en de matrix erna. De gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.</p></div>`);
     {
-      // Voorbeeld 2.9: Householder op (2.33). Elke stap: matrix vóór, de vector v, matrix ná. Gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.
+      // Voorbeeld 2.9: Householder op dezelfde matrix als Voorbeeld 2.7. Elke stap: matrix vóór, de vector v, matrix ná. Gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.
       const m = 4, n = 3;
       const tint = (col, pc) => `background:color-mix(in srgb, ${col} ${pc}%, transparent)`;
       const f = (z) => (Math.abs(z) < 5e-5 ? "0" : Number.isInteger(z) ? String(z) : z.toFixed(4)).replace("-", "−");
@@ -348,7 +348,7 @@ $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 <div>${mat(s.R, i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>`;
       }, { label: "Stap", fmt: (k) => k });
     }
-    add(root, tex`<div class="prose"><p>Vergelijk met (2.34) bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
+    add(root, tex`<div class="prose"><p>Vergelijk met de matrix \(R\) uit Voorbeeld 2.7 bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
 
 
 

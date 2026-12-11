@@ -35,7 +35,7 @@ function gramSchmidt(A, variant) {
 /* ||I - Q^T Q||_F voor een lijst kolommen */
 const orthLoss = Q => { let s = 0; for (let i = 0; i < Q.length; i++) for (let j = 0; j < Q.length; j++) { const d = dot(Q[i], Q[j]) - (i === j ? 1 : 0); s += d * d; } return Math.sqrt(s); };
 
-/* Matrix (2.33) uit Voorbeeld 2.7 en 2.9 */
+/* Matrix van Voorbeeld 2.7 en 2.9 */
 const A233 = [[1, -2, 3], [1, -3, 5], [2, 3, 1], [-3, 4, 2]];
 
 /* Givens-QR (Algoritme 3, reëel), met een momentopname na elke rotatie */
