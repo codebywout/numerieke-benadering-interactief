@@ -457,6 +457,81 @@ const eigSchaalFig = (root) => {
   draw();
 };
 
+/* Speler naast Algoritme 3: Givens-QR van (2.33) lijn per lijn. Links licht de huidige regel op (geel), rechts R en Q. */
+const givensRun = (root) => {
+  const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start"></div></figure>');
+  const row = fig.children[0];
+  const alg = ui.algo("Algoritme 3 · QR met Givens-rotaties", [
+    "Q = I,  R = A",
+    "for j = 1 to n do",
+    "    for i = m downto j + 1 do",
+    "        h = √(|rᵢ₋₁,ⱼ|² + |rᵢⱼ|²);  c = rᵢ₋₁,ⱼ / h,  s = rᵢⱼ / h",
+    "        rᵢⱼ = 0,  rᵢ₋₁,ⱼ = h",
+    "        for k = j + 1 to n do",
+    "            [rᵢ₋₁,ₖ; rᵢₖ] = [c̄  s̄; −s  c] · [rᵢ₋₁,ₖ; rᵢₖ]",
+    "        end for",
+    "        for k = 1 to m do",
+    "            [qₖ,ᵢ₋₁  qₖᵢ] = [qₖ,ᵢ₋₁  qₖᵢ] · [c  −s̄; s  c̄]",
+    "        end for",
+    "    end for",
+    "end for",
+  ]);
+  alg.classList.add("geel");
+  alg.style.cssText = "flex:1 1 340px;max-width:600px;margin:0";
+  row.appendChild(alg);
+  const box = add(row, '<div class="gr-box" style="flex:1 1 100%;min-width:0"></div>');
+  const A = [[1, -2, 3], [1, -3, 5], [2, 3, 1], [-3, 4, 2]], m = 4, n = 3;
+  const sub = (p) => String(p).split("").map((d) => "₀₁₂₃₄₅₆₇₈₉"[d]).join("");
+  const f = (v) => (Math.abs(v) < 5e-5 ? "0" : Number.isInteger(v) ? String(v) : v.toFixed(4)).replace("-", "−");
+  const cp = (M) => M.map((r) => r.slice());
+  /* het spoor */
+  const S = [];
+  let R = cp(A), Q = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+  const zeros = [];
+  const push = (o) => S.push({ R: cp(R), Q: cp(Q), zeros: zeros.slice(), ...o });
+  push({ ln: 1, t: "Q = I, R = A" });
+  for (let j = 0; j < n; j++) {
+    push({ ln: 2, j, t: `j = ${j + 1}, kolom ${j + 1}` });
+    for (let i = m - 1; i >= j + 1; i--) {
+      const I = i + 1, J = j + 1;
+      push({ ln: 3, j, rows: [i - 1, i], t: `i = ${I}, rijen ${I - 1} en ${I}` });
+      const a = R[i - 1][j], b = R[i][j], h = Math.hypot(a, b), c = a / h, s = b / h;
+      push({ ln: 4, j, rows: [i - 1, i], pair: [i, j], t: `h = √(${a < 0 ? `(${f(a)})` : f(a)}² + ${b < 0 ? `(${f(b)})` : f(b)}²) = ${f(h)},  c = ${f(c)},  s = ${f(s)}` });
+      R[i][j] = 0; R[i - 1][j] = h; zeros.push(`${i},${j}`);
+      push({ ln: 5, j, rows: [i - 1, i], pair: [i, j], nz: [i, j], t: `r${sub(I)}${sub(J)} = 0,  r${sub(I - 1)}${sub(J)} = ${f(h)}` });
+      for (let k = j + 1; k < n; k++) { const x = R[i - 1][k], y = R[i][k]; R[i - 1][k] = c * x + s * y; R[i][k] = -s * x + c * y; }
+      push({ ln: 7, j, rows: [i - 1, i], rest: true, nz: [i, j], t: j + 1 < n ? `rijen ${I - 1} en ${I} in kolommen ${j + 2}${j + 2 < n ? ` tot ${n}` : ""} gedraaid` : "geen kolommen meer rechts" });
+      for (let k = 0; k < m; k++) { const x = Q[k][i - 1], y = Q[k][i]; Q[k][i - 1] = c * x + s * y; Q[k][i] = -s * x + c * y; }
+      push({ ln: 10, j, qcols: [i - 1, i], t: `kolommen ${I - 1} en ${I} van Q gedraaid` });
+    }
+  }
+  push({ ln: 13, done: true, t: "klaar, R is bovendriehoeks en A = QR" });
+  const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
+  const mat = (M, cell) => `<div class="gr-m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, p) => r.map((z, q) => `<span style="${cell(p, q)}">${f(z)}</span>`).join("")).join("")}</div>`;
+  box.innerHTML = `<style>.gr-m{display:inline-grid;gap:2px;padding:3px 5px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gr-m>span{min-width:4.4ch;padding:2px 5px;text-align:right;border-radius:4px;font-size:14px}.gr-l{font-size:15px;font-style:italic;font-weight:600;margin-right:6px}.gr-r{display:flex;align-items:center;margin:4px 0}</style>
+<div class="gr-t" style="font-size:14px;font-variant-numeric:tabular-nums;margin:0 0 8px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb, #f5c400 18%, transparent)"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center"><div class="gr-r"><span class="gr-l">R =</span><span class="gr-mr"></span></div>
+<div class="gr-r"><span class="gr-l">Q =</span><span class="gr-mq"></span></div></div>`;
+  const elR = box.querySelector(".gr-mr"), elQ = box.querySelector(".gr-mq"), elT = box.querySelector(".gr-t");
+  const draw = (k) => {
+    const s = S[k];
+    elR.innerHTML = mat(s.R, (p, q) => {
+      let st = "";
+      if (s.rows && s.ln !== 10) st += p === s.rows[0] ? tint("var(--accent)", 16) : p === s.rows[1] ? tint("var(--warm)", 18) : "color:var(--muted)";
+      if (s.zeros.includes(`${p},${q}`)) st += ";color:var(--ok)";
+      if (s.pair && q === s.pair[1] && (p === s.pair[0] || p === s.pair[0] - 1)) st += ";font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)";
+      if (s.nz && p === s.nz[0] && q === s.nz[1]) st += ";font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)";
+      if (s.rest && s.rows.includes(p) && q > s.j) st += ";font-weight:700";
+      if (s.done && p > q) st += ";font-weight:700";
+      return st;
+    });
+    elQ.innerHTML = mat(s.Q, (p, q) => (s.qcols ? (q === s.qcols[0] ? tint("var(--accent)", 16) + ";font-weight:700" : q === s.qcols[1] ? tint("var(--warm)", 18) + ";font-weight:700" : "color:var(--muted)") : ""));
+    elT.textContent = s.t;
+    alg.highlight(s.ln === 7 ? [6, 7] : s.ln === 10 ? [9, 10] : s.ln);
+  };
+  ui.stepper(fig, S.length, draw, { fmt: (k) => k + 1, speed: 2200 });
+};
+
 lessons.push({
   id: "h2-givens",
   title: "QR met Givens-rotaties",
@@ -595,7 +670,7 @@ $$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_
 <p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\). Dat is (2.30) met \(x\) de kolom \(k\).</p>
 
 <h2>Demo, een nul op een gekozen plaats</h2>
-<p>Klik in de matrix (2.33) uit Voorbeeld 2.7 het element aan dat nul moet worden, en kies de tweede rij \(i\).</p></div>`,
+<p>Klik in de matrix van Voorbeeld 2.7 het element aan dat nul moet worden, en kies de tweede rij \(i\).</p></div>`,
     );
     givensNulFig(add(root, `<figure class="fig-plot" style="margin-left:0"></figure>`));
     add(
@@ -610,88 +685,12 @@ $$G_{3,4}^{(3)*}G_{2,3}^{(2)*}G_{3,4}^{(2)*}G_{1,2}^{(1)*}G_{2,3}^{(1)*}G_{3,4}^
 $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,4}^{(3)}\bigr)R:=QR.$$
 <p>In pseudocode wordt dat Algoritme 3. Twee opmerkingen. Regels 6 tot 8 en regels 9 tot 11 kan je schrijven en implementeren als bewerkingen op rijen, respectievelijk kolommen. En Algoritme 3 berekent \(Q\) expliciet. Je kan \(Q\) ook in gefactoriseerde vorm bewaren, door enkel de opeenvolgende waarden van \(c\) en \(s\) op te slaan.</p></div>`,
     );
-    const alg = ui.algo("Algoritme 3 · QR met Givens-rotaties", [
-      "Q = I,  R = A",
-      "for j = 1 to n do",
-      "    for i = m downto j + 1 do",
-      "        h = √(|rᵢ₋₁,ⱼ|² + |rᵢⱼ|²);  c = rᵢ₋₁,ⱼ / h,  s = rᵢⱼ / h",
-      "        rᵢⱼ = 0,  rᵢ₋₁,ⱼ = h",
-      "        for k = j + 1 to n do",
-      "            [rᵢ₋₁,ₖ; rᵢₖ] = [c̄  s̄; −s  c] · [rᵢ₋₁,ₖ; rᵢₖ]",
-      "        end for",
-      "        for k = 1 to m do",
-      "            [qₖ,ᵢ₋₁  qₖᵢ] = [qₖ,ᵢ₋₁  qₖᵢ] · [c  −s̄; s  c̄]",
-      "        end for",
-      "    end for",
-      "end for",
-    ]);
-    root.appendChild(alg);
 
     add(
       root,
-      tex`<div class="prose"><h2>Demo, Voorbeeld 2.7 stap voor stap</h2>
-<p><b>De vraag.</b> Algoritme 3 maakt de matrix (2.33) bovendriehoeks met zes rotaties. Voorspel bij elke stap welke twee rijen veranderen en welk element nul wordt. Waarom gaan de nullen van eerdere stappen niet verloren?</p>
-<p><b>Wat je ziet.</b> Boven de huidige matrix. De twee rijen die veranderen zijn gekleurd, de nieuwe nul is groen. Daaronder de lijst van alle rotaties met hun \(c\) en \(s\). De huidige stap is omkaderd, latere stappen zijn vervaagd. In Algoritme 3 hierboven lichten de regels op die bij de stap horen.</p>
-<p><b>Probeer dit.</b> Bekijk de vervaagde volgende stap en voorspel het resultaat. Druk dan op "Volgende".</p></div>`,
+      tex`<div class="prose"><h2>Voorbeeld 2.7, stap voor stap</h2></div>`,
     );
-    {
-      const snaps = givensSnapshots(A233);
-      const fig = add(root, '<figure class="fig-plot"></figure>'),
-        out = add(fig, "<div></div>");
-      const rows = snaps.slice(1).map((s, k) => {
-        const prev = snaps[k].R,
-          [i, j] = s.zero,
-          a = prev[i - 1][j],
-          b = prev[i][j],
-          h = Math.hypot(a, b);
-        return [
-          `${k + 1}`,
-          `${i}, ${i + 1}`,
-          `(${i + 1}, ${j + 1})`,
-          nl(a / h, 4),
-          nl(b / h, 4),
-        ];
-      });
-      ui.stepper(
-        fig,
-        snaps.length,
-        (i) => {
-          const s = snaps[i],
-            end = i === snaps.length - 1;
-          out.innerHTML =
-            ui.matrix(s.R, {
-              d: 4,
-              label: i ? "R =" : "A =",
-              cls: (r, k) =>
-                s.zero && r === s.zero[0] && k === s.zero[1]
-                  ? "newzero"
-                  : s.rows && s.rows.includes(r)
-                    ? "chg"
-                    : "",
-            }) +
-            DEMO.steps(
-              ["stap", "rijen", "nul in", "c", "s"],
-              rows,
-              i - 1,
-              "rotaties van Algoritme 3",
-            ) +
-            DEMO.note(
-              i === 0
-                ? "Start met R = A. De eerste rotatie werkt op de onderste twee rijen van kolom 1."
-                : end
-                  ? "Klaar. R is bovendriehoeks, met diagonaal 3.8730, 5.4711 en 6.0220. Merk op dat r₁₁ = √15, de lengte van de eerste kolom van A."
-                  : `Rotatie ${i} combineert rijen ${s.rows[0] + 1} en ${s.rows[1] + 1} en maakt element (${s.zero[0] + 1}, ${s.zero[1] + 1}) nul. In de kolommen links ervan staan op die rijen al nullen, dus die blijven nul.`,
-              end,
-            );
-          alg.highlight(i === 0 ? 1 : [4, 5, 7]);
-        },
-        { label: "Rotatie" },
-      );
-    }
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Elke rotatie verandert precies twee naburige rijen. Ze maakt het onderste element van het paar nul in de huidige kolom. Omdat je per kolom van onder naar boven werkt, zijn die twee rijen in alle vorige kolommen al nul. Een combinatie van nullen blijft nul. Elke rotatie bewaart ook de lengte van elke kolom. Daarom is \(r_{11}=\sqrt{1+1+4+9}=\sqrt{15}\approx3.8730\). Dat is een handige controle als je met de hand rekent.</p></div>`,
-    );
+    givensRun(root);
 
     add(
       root,
