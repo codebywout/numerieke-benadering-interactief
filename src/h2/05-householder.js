@@ -444,16 +444,7 @@ $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 <p>Je hoeft de matrix \(F_m\) nooit op te schrijven. Om \(F_mq\) te berekenen heb je enkel \(v\) en \(q\) nodig,</p>
 $$F_mq=q-2\frac{(v^*q)}{v^*v}\,v. \tag{2.40}$$
 <p>Je berekent het getal \(v^*q\), vermenigvuldigt \(v\) ermee en trekt het resultaat van \(q\) af. Dat kost \(O(m)\) bewerkingen. Het product met de volledige matrix \(F_m\) zou \(O(m^2)\) kosten.</p>
-<p>Zo gebruik je (2.40) in het algoritme:</p>
-<ul>
-<li><b>Voor \(R\):</b> in stap \(j\) bereken je \(v_j\) uit de huidige kolom \(j\), vanaf rij \(j\). Daarna pas je (2.40) toe op de rest van elke volgende kolom \(k>j\), ook vanaf rij \(j\).</li>
-<li><b>Voor \(Q\):</b> je bewaart enkel de vectoren \(v_1,\ldots,v_n\). Een product met \(Q\) bereken je door de spiegelingen één voor één toe te passen, te beginnen met de laatste,
-$$Qw=Q_{1,m}\cdots Q_{n-1,m}Q_{n,m}w.$$
-Elke \(Q_{k,m}\) laat de eerste \(k-1\) componenten van \(w\) staan en past \(F_{m-k+1}\) toe op de rest, met (2.40).</li>
-<li><b>Voor \(Q\) expliciet:</b> bereken \(Qe_i\) voor \(i=1,\ldots,m\), met \(e_i\) de \(i\)-de eenheidsvector. Dat zijn de kolommen van \(Q\).</li>
-</ul>
-<p>Noteer \(A_{i:j,k}\) voor het stuk van kolom \(k\) van \(A\) van rij \(i\) tot rij \(j\), en \(w_{i:j}\) voor het stuk van \(w\) van component \(i\) tot component \(j\). In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\). Dan valt de noemer in (2.40) weg en is \(F_mq=q-2(v^*q)\,v\).</p>
-<p>Zo kom je tot Algoritme 4. Regels 1 tot 10 berekenen \(R\) en regels 11 tot 17 berekenen \(Q\).</p></div>`);
+<p>In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\) en de noemer in (2.40) wegvalt. Regels 1 tot 10 van Algoritme 4 berekenen \(R\), regels 11 tot 17 berekenen \(Q\).</p></div>`);
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
     householderRun(root, alg);
     add(root, tex`<div class="prose"><h2>Kosten</h2>
