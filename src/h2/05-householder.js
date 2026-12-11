@@ -93,24 +93,41 @@ $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
 <p>Sleep \(x\) in de figuur en druk op "spiegel". Het deel van \(x\) langs \(v_1\) blijft staan, het deel langs \(v_2\) keert om.</p></div>`);
     spiegelFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
     add(root, tex`<div class="prose"><h2>De reflector</h2>
-<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\) en de projector op het orthogonaal complement van \(\langle v\rangle\). In een reële driedimensionale ruimte is dat complement het vlak met normaal \(v\). Volgens (2.14) is die projector</p>
+<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\), met \(v\ne0\), en de projector op het orthogonaal complement van \(\langle v\rangle\). In \(\mathbb{R}^3\) is dat complement het vlak loodrecht op \(v\). Volgens (2.14) is die projector</p>
 $$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
-<p>De <b>reflector</b> of spiegeling \(R_{\langle v\rangle^\perp}\) ten opzichte van dat complement, in de richting van \(v\), beeldt \(x\) af op \(x+2(P_{\langle v\rangle^\perp}x-x)\). Je gaat van \(x\) naar het vlak, en dan nog eens even ver verder. Dus</p>
+<p>De <b>reflector</b> \(R_{\langle v\rangle^\perp}\) spiegelt in dat vlak, zoals een spiegel met normaal \(v\). Vanaf \(x\) ga je naar de projectie \(P_{\langle v\rangle^\perp}x\) op het vlak, en dan nog eens even ver verder. Dat is \(x+2(P_{\langle v\rangle^\perp}x-x)\), dus</p>
 $$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
-<figure style="max-width:380px;margin:8px 0"><svg viewBox="0 0 360 245" width="100%" role="img" aria-label="Reflectie over het vlak loodrecht op v: x en zijn spiegelbeeld liggen even ver aan weerszijden van hun projectie">
-<polygon points="38,176 214,176 322,114 146,114" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5"/>
-<line x1="72" y1="70" x2="72" y2="210" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5"/>
-<line x1="72" y1="70" x2="72" y2="160" style="stroke:var(--accent);stroke-width:3"/>
-<line x1="72" y1="160" x2="72" y2="210" style="stroke:var(--warm);stroke-width:3"/>
-<circle cx="72" cy="70" r="5" style="fill:var(--ink)"/><circle cx="72" cy="160" r="5" style="fill:var(--accent)"/><circle cx="72" cy="210" r="5" style="fill:var(--warm)"/>
-<text x="86" y="67" style="fill:var(--ink);font-size:15px;font-style:italic">x</text><text x="86" y="156" style="fill:var(--accent);font-size:14px">P₍ᵥ⊥₎x</text><text x="86" y="215" style="fill:var(--warm);font-size:15px">R₍ᵥ⊥₎x</text>
-<text x="260" y="193" style="fill:var(--muted);font-size:14px">vlak ⟨v⟩⊥</text><text x="83" y="100" style="fill:var(--muted);font-size:13px">v</text>
+<figure style="max-width:400px;margin:8px 0"><svg viewBox="0 0 380 320" width="100%" role="img" aria-label="Een spiegel als vlak loodrecht op v: x ligt voor de spiegel, het spiegelbeeld Rx even ver erachter, en de projectie Px ligt midden tussen beide op de spiegel">
+<defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.12"/></linearGradient></defs>
+<!-- achter de spiegel: het spiegelbeeld Rx (gezien door het glas) -->
+<line x1="190" y1="170" x2="190" y2="268" style="stroke:var(--warm);stroke-width:3;stroke-dasharray:6 5"/>
+<circle cx="190" cy="268" r="6" style="fill:var(--surface);stroke:var(--warm);stroke-width:2.5"/>
+<text x="204" y="273" style="fill:var(--warm);font-size:16px;font-weight:600;font-style:italic">Rx</text>
+<!-- de spiegel: dikte, glas, glans en rand -->
+<polygon points="40,200 240,200 340,140 140,140" style="fill:var(--ink);opacity:.25" transform="translate(0,9)"/>
+<polygon points="40,200 240,200 340,140 140,140" style="fill:url(#spg);stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>
+<polygon points="78,189 116,189 216,129 178,129" transform="translate(0,14)" style="fill:#fff;opacity:.16"/>
+<polygon points="128,189 142,189 242,129 228,129" transform="translate(0,14)" style="fill:#fff;opacity:.12"/>
+<text x="232" y="219" style="fill:var(--accent);font-size:13px;font-weight:600">spiegel = vlak ⟨v⟩⊥</text>
+<!-- v staat loodrecht op de spiegel -->
+<line x1="285" y1="168" x2="285" y2="96" style="stroke:var(--ok);stroke-width:3;stroke-linecap:round"/><polygon points="285,86 279.5,99 290.5,99" style="fill:var(--ok)"/>
+<path d="M277,170 l0,-8 l8,0" style="fill:none;stroke:var(--ok);stroke-width:1.5"/>
+<text x="296" y="100" style="fill:var(--ok);font-size:16px;font-weight:600;font-style:italic">v</text>
+<!-- voor de spiegel: x en de projectie -->
+<line x1="190" y1="62" x2="190" y2="170" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="190" cy="62" r="6" style="fill:var(--accent)"/><circle cx="190" cy="170" r="5" style="fill:var(--ink)"/>
+<text x="204" y="66" style="fill:var(--accent);font-size:16px;font-weight:600;font-style:italic">x</text>
+<text x="202" y="156" style="fill:var(--ink);font-size:14px;font-style:italic">Px</text>
+<!-- even ver aan beide kanten -->
+<g style="stroke:var(--muted);stroke-width:1.3;fill:none"><path d="M160,66 v100 M155,66 h10 M155,166 h10"/><path d="M160,174 v94 M155,174 h10 M155,268 h10" style="stroke-dasharray:4 3"/></g>
+<text x="146" y="122" text-anchor="end" style="fill:var(--muted);font-size:14px;font-style:italic">d</text>
+<text x="146" y="226" text-anchor="end" style="fill:var(--muted);font-size:14px;font-style:italic">d</text>
 </svg></figure>
-<p>Figuur 2.3 van de cursus tekent dat. Je gaat gemakkelijk na dat \(R_{\langle v\rangle^\perp}\) unitair is. Ze is Hermitisch, want \((vv^*)^*=vv^*\). En haar kwadraat is</p>
+<p>Het vlak werkt als een spiegel. Het spiegelbeeld \(Rx\) ligt even ver achter het vlak als \(x\) ervoor ligt, en \(Px\) ligt precies in het midden. Je gaat gemakkelijk na dat \(R_{\langle v\rangle^\perp}\) Hermitisch is, want \((vv^*)^*=vv^*\). Haar kwadraat is</p>
 $$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I.$$
-<p>Twee keer spiegelen brengt je dus terug, en \(R^*R=R^2=I\).</p>
-
-<h2>Een reflector die nullen maakt</h2>
+<p>Twee keer spiegelen brengt je dus terug. Dan is \(R^*R=R^2=I\), en dus is \(R\) unitair.</p>
+</div>`);
+    add(root, tex`<div class="prose"><h2>Een reflector die nullen maakt</h2>
 <p>Bouw nu een reflector die nullen maakt in een vector, en later in een matrix. Anders dan bij Givens-rotaties kan je meerdere nullen tegelijk maken. Zoek voor een gegeven \(x\in\mathbb{C}^m\) een reflector die de laatste \(m-1\) componenten van \(x\) nul maakt.</p>
 $$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
 <p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\) de eerste eenheidsvector. Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De richting \(v\) van de spiegeling is die van \(x-R_{\langle v\rangle^\perp}x\). Dat geeft</p>
