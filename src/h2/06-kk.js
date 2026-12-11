@@ -88,7 +88,7 @@ $$\begin{aligned}\|Ax-b\|_2^2&=\sum_{i=1}^{m}\bigl(y_i-(c_1g_1(x_i)+\cdots+c_ng_
 
 <h2>Karakterisering door het normaalstelsel</h2></div>`);
     add(root, B('stelling', ' 2.4.1', tex`<p>De vector \(\hat y\) is een beste benadering van \(b\) in de deelruimte \(\mathcal D\) als \(b-\hat y\) loodrecht staat op \(\mathcal D\).</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Vergelijk \(\hat y\) met een ander punt \(y\) van \(\mathcal D\). Van \(b\) naar \(y\) ga je via \(\hat y\), en die twee stukken staan loodrecht op elkaar. Pythagoras zegt dan dat de weg naar \(y\) langer is.</p>
+    add(root, P(tex`
 <figure style="margin:10px auto;max-width:340px"><svg viewBox="0 0 340 190" width="100%" role="img" aria-label="Rechthoekige driehoek met b boven het vlak D, ŷ en y in D. De loodlijn van b naar ŷ is korter dan het lijnstuk van b naar y." style="display:block">
 <line x1="14" y1="150" x2="318" y2="150" style="stroke:var(--accent);stroke-width:2.5"/><text x="322" y="154" text-anchor="end" dy="-8" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">D</text>
 <line x1="70" y1="150" x2="230" y2="40" style="stroke:var(--muted);stroke-width:2"/>
