@@ -159,8 +159,7 @@ lessons.push({
   lead: 'Kan het met minder stappen dan Givens? Ja. Een spiegeling maakt in één keer alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper, en even stabiel. Daarom is Householder de standaard voor volle matrices.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p>
-<p>In de figuur brengt een spiegel in \(\mathbb{R}^3\) de kolom \(x\) op de eerste coördinaatas. De spiegel staat halverwege \(x\) en haar beeld \(Fx\), en loodrecht op de streep ertussen. Sleep over de figuur om ze te draaien.</p></div>`);
+<p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[2, 1, 2]], colors: ["var(--accent)"], labels: ["x"], name: "x",
       aria: "Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden. Sleep om te draaien.",
