@@ -247,9 +247,55 @@ $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)
 $$Q_{2,m}^*=\begin{bmatrix}1&0^T\\0&F_{m-1}\end{bmatrix},\qquad Q_{3,m}^*=\begin{bmatrix}I_2&0\\0&F_{m-2}\end{bmatrix},$$
 <p>enzovoort tot</p>
 $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
-<p>De matrix \(F_{m-j+1}\) werkt op kolom \(j\), vanaf rij \(j\). De eenheidsmatrix links boven laat de eerste \(j-1\) rijen ongemoeid. Zo blijven de nullen in de vorige kolommen staan. Voor een \(4\times3\)-matrix gaat dat zo.</p>
-$$\begin{aligned}A=\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}&\xrightarrow{Q_{1,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{Q_{2,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\xrightarrow{Q_{3,4}^*}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}\end{aligned}$$
-<p>Samengevat</p>
+<p>De matrix \(F_{m-j+1}\) werkt op kolom \(j\), vanaf rij \(j\). De eenheidsmatrix links boven laat de eerste \(j-1\) rijen ongemoeid. Zo blijven de nullen in de vorige kolommen staan. Voor een \(4\times3\)-matrix gaat dat zo. Druk op "Volgende" om de stappen te volgen. De gekleurde rijen worden gecombineerd, de rijen erboven blijven ongemoeid.</p></div>`);
+    {
+      // speler: Q*ⱼ · (vorige stand) = (nieuwe stand), voor een 4×3-matrix. De gekleurde rijen worden gecombineerd, de rijen erboven blijven ongemoeid.
+      const sub = (d) => String(d).split("").map((c) => "₀₁₂₃₄₅₆₇₈₉"[c]).join("");
+      const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
+      const fig = add(root, '<figure class="fig-plot"></figure>');
+      const out = add(fig, "<div></div>");
+      const grid = (nc, cells, ghost) => `<div style="display:inline-grid;grid-template-columns:repeat(${nc},auto);gap:2px;padding:3px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;font-size:15px;${ghost ? "visibility:hidden" : ""}">${cells}</div>`;
+      const cell = (t, st) => `<span style="min-width:2.4ch;padding:2px 6px;text-align:right;border-radius:4px;${st}">${t}</span>`;
+      // stand van de 4×3-matrix na i transformaties; band = eerste rij (0-gebaseerd) van de rijen die gecombineerd worden
+      const pat = (i, band, nieuw) => {
+        let c = "";
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) {
+          const zero = k < i && r > k, nz = nieuw && k === i - 1 && r > k;
+          let st = r >= band ? tint("var(--accent)", 16) : "color:var(--muted)";
+          if (zero && !nz) st += ";color:var(--muted)";
+          if (nz) st += ";color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)";
+          c += cell(zero ? "0" : "×", st);
+        }
+        return grid(3, c, false);
+      };
+      const qblok = (j) => {
+        let c = "";
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+          const inI = r < j - 1 && k < j - 1, inF = r >= j - 1 && k >= j - 1;
+          c += cell(inI ? (r === k ? "1" : "0") : inF ? "F" : "0", inF ? tint("var(--accent)", 16) + ";font-style:italic;font-weight:600" : "color:var(--muted)");
+        }
+        return grid(4, c, false);
+      };
+      const notes = [
+        "Start met A. Een × is een element dat niet nul hoeft te zijn.",
+        "Q₁,₄* = F₄ werkt op kolom 1, vanaf rij 1. Ze maakt de drie elementen onder het eerste element nul. Alle rijen worden gecombineerd, dus ook de andere kolommen veranderen.",
+        "Q₂,₄* = [1 0ᵀ; 0 F₃] laat rij 1 ongemoeid. F₃ werkt op kolom 2, vanaf rij 2, en maakt de twee elementen onder het tweede element nul. De nul in kolom 1 blijft staan, want rij 2 tot 4 combineren enkel nullen.",
+        "Q₃,₄* = [I₂ 0; 0 F₂] laat de rijen 1 en 2 ongemoeid. F₂ maakt het element onder het derde element nul. Nu is de matrix bovendriehoeks: Q₃,₄*Q₂,₄*Q₁,₄*A = R, dus A = (Q₁,₄Q₂,₄Q₃,₄)R = QR.",
+      ];
+      const noteStack = (cur) => `<div style="display:grid;margin-top:8px">${notes.map((t, q) => `<p style="grid-area:1/1;margin:0;font-weight:600;${q === 3 ? "color:var(--ok);" : ""}${q === cur ? "" : "visibility:hidden;"}" aria-hidden="${q !== cur}">${t}</p>`).join("")}</div>`;
+      ui.stepper(fig, 4, (i) => {
+        const j = Math.max(i, 1), g = i === 0;
+        const lab = (t, ghost) => `<div style="text-align:center;font-size:13px;color:var(--muted);margin-top:3px;${ghost ? "visibility:hidden" : ""}">${t}</div>`;
+        const op = (t) => `<span style="font-size:18px;${g ? "visibility:hidden" : ""}">${t}</span>`;
+        const prevName = j === 1 ? "A" : j === 2 ? "Q₁,₄*A" : "Q₂,₄*Q₁,₄*A";
+        const newName = i === 0 ? "A" : i === 1 ? "Q₁,₄*A" : i === 2 ? "Q₂,₄*Q₁,₄*A" : "Q₃,₄*Q₂,₄*Q₁,₄*A = R";
+        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 14px">
+<div><div style="${g ? "visibility:hidden" : ""}">${qblok(j)}</div>${lab(`Q${sub(j)},₄* = [I${sub(j - 1)} 0; 0 F${sub(5 - j)}]`, g)}</div>${op("·")}
+<div><div style="${g ? "visibility:hidden" : ""}">${pat(j - 1, j - 1, false)}</div>${lab(prevName, g)}</div>${op("=")}
+<div>${pat(i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>${noteStack(i)}`;
+      }, { label: "Stap", fmt: (k) => k });
+    }
+    add(root, tex`<div class="prose"><p>Samengevat</p>
 $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 
 <h2>Voorbeeld 2.9</h2>
