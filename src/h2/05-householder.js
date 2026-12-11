@@ -158,6 +158,94 @@ const spiegelKeuzeFig = (fig, o = {}) => {
   draw();
 };
 
+/* Speler naast Algoritme 4: Householder-QR van de matrix van Voorbeeld 2.7/2.9 regel per regel. Links licht de huidige regel op, rechts R, v en Q. */
+const householderRun = (root, alg) => {
+  const fig = add(root, '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start"></div></figure>');
+  const row = fig.children[0];
+  alg.classList.add("geel");
+  alg.style.cssText = "flex:1 1 340px;max-width:600px;margin:0";
+  row.appendChild(alg);
+  const box = add(row, '<div style="flex:1 1 340px;min-width:0"></div>');
+  const m = 4, n = 3;
+  const sub = (p) => String(p).split("").map((d) => "₀₁₂₃₄₅₆₇₈₉"[d]).join("");
+  const f = (v) => (Math.abs(v) < 5e-5 ? "0" : Number.isInteger(v) ? String(v) : v.toFixed(4)).replace("-", "−");
+  const cp = (M) => M.map((r) => r.slice());
+  const dot = (a, b) => a.reduce((s, z, i) => s + z * b[i], 0);
+  let R = cp(A233);
+  const Q = Array.from({ length: m }, () => Array(m).fill(null));
+  const Vs = [];
+  const S = [];
+  const push = (o) => S.push({ R: cp(R), Q: cp(Q), ...o });
+  push({ ln: 1, t: "R = A" });
+  for (let j = 0; j < n; j++) {
+    const J = j + 1;
+    const x = R.slice(j).map((r) => r[j]), nx = Math.hypot(...x), sg = x[0] >= 0 ? 1 : -1;
+    push({ ln: 2, j, t: `j = ${J}, kolom ${J}` });
+    push({ ln: 3, j, hx: true, t: `x = [${x.map(f).join(", ")}]ᵀ, het stuk van kolom ${J} vanaf rij ${J}` });
+    const v = x.slice(); v[0] += sg * nx;
+    const full = Array(j).fill(0).concat(v);
+    push({ ln: 4, j, hx: true, v: full, t: `v${sub(J)} = x ${sg > 0 ? "+" : "−"} ‖x‖₂ e₁ met ‖x‖₂ = ${f(nx)}` });
+    const nv = Math.hypot(...v), vn = full.map((z) => z / nv);
+    Vs.push(vn);
+    push({ ln: 5, j, hx: true, v: vn, t: `v${sub(J)} gedeeld door ‖v${sub(J)}‖₂ = ${f(nv)}, dus lengte 1` });
+    R[j][j] = -sg * nx; for (let r = j + 1; r < m; r++) R[r][j] = 0;
+    push({ ln: 6, j, v: vn, newcol: j, t: `r${sub(J)}${sub(J)} = ${f(-sg * nx)}, de nullen onder de diagonaal in kolom ${J}` });
+    for (let k = j + 1; k < n; k++) {
+      const col = R.map((r) => r[k]), d = dot(vn, col);
+      for (let r = j; r < m; r++) R[r][k] -= 2 * d * vn[r];
+      push({ ln: 8, j, k, v: vn, t: `kolom ${k + 1} van R vanaf rij ${J}: aftrekken van 2·(v${sub(J)}*·kolom)·v${sub(J)} = 2·${f(d)}·v${sub(J)}` });
+    }
+  }
+  for (let i = 0; i < m; i++) {
+    const I = i + 1;
+    let w = Array(m).fill(0); w[i] = 1;
+    Q[0].forEach((_, c) => 0);
+    const setcol = () => { for (let r = 0; r < m; r++) Q[r][i] = w[r]; };
+    setcol();
+    push({ ln: 11, i, qi: i, t: `i = ${I}, kolom ${I} van Q` });
+    push({ ln: 12, i, qi: i, t: `w = e${sub(I)}` });
+    for (let k = n - 1; k >= 0; k--) {
+      const d = dot(Vs[k], w);
+      w = w.map((z, r) => z - 2 * d * Vs[k][r]); setcol();
+      push({ ln: 14, i, qi: i, v: Vs[k], t: `w = w − 2·(v${sub(k + 1)}*w)·v${sub(k + 1)}, met v${sub(k + 1)}*w = ${f(d)}` });
+    }
+    push({ ln: 16, i, qi: i, done: true, t: `w is kolom ${I} van Q` });
+  }
+  push({ ln: 17, fin: true, t: "klaar, R is bovendriehoeks en A = QR" });
+  const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
+  const mat = (M, cell, nul) => `<div class="hr-m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, p) => r.map((z, q) => `<span style="${cell(p, q)}"><span class="hr-g"><i aria-hidden="true">−0.0000</i><span>${z === null ? "" : f(z)}</span></span></span>`).join("")).join("")}</div>`;
+  box.innerHTML = `<style>.hr-g{display:inline-grid;justify-items:end}.hr-g>*{grid-area:1/1}.hr-g>i{visibility:hidden;font-style:normal;font-weight:700}.hr-m{display:inline-grid;gap:2px;padding:3px 5px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.hr-m>span{padding:2px 5px;text-align:right;border-radius:4px;font-size:14px}.hr-l{font-size:15px;font-style:italic;font-weight:600;margin-right:6px}.hr-r{display:flex;align-items:center;margin:4px 0}</style>
+<div class="hr-t" style="display:grid;font-size:14px;margin:0 0 8px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb, #f5c400 18%, transparent);min-height:3.4em;align-items:center"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center"><div class="hr-r"><span class="hr-l">R =</span><span class="hr-mr"></span></div>
+<div class="hr-r"><span class="hr-l">v =</span><span class="hr-mv"></span></div></div>
+<div class="hr-r"><span class="hr-l">Q =</span><span class="hr-mq"></span></div>`;
+  const elR = box.querySelector(".hr-mr"), elV = box.querySelector(".hr-mv"), elQ = box.querySelector(".hr-mq"), elT = box.querySelector(".hr-t");
+  elT.innerHTML = S.map((x) => `<span style="grid-area:1/1">${x.t}</span>`).join("");
+  const draw = (idx) => {
+    const s = S[idx];
+    elR.innerHTML = mat(s.R, (p, q) => {
+      let st = "";
+      if (s.j !== undefined && s.ln !== 2 && !s.fin) {
+        const inX = (s.hx || s.newcol !== undefined) && q === s.j && p >= s.j;
+        const inK = s.k !== undefined && q === s.k && p >= s.j;
+        if (inX) st += tint("var(--accent)", 18) + ";font-weight:700";
+        if (inK) st += tint("var(--accent)", 18) + ";font-weight:700";
+        if (s.newcol !== undefined && q === s.j && p > s.j) st += ";color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)";
+      }
+      if (s.ln === 2 && q === s.j) st += tint("var(--accent)", 10);
+      if (p > q && s.ln >= 6 && s.ln < 11 && (q < (s.j ?? 0) || (q === s.j && s.ln >= 6))) st += ";color:var(--ok)";
+      if (s.ln >= 11) st += (p > q ? ";color:var(--ok)" : "");
+      return st;
+    });
+    const v = s.v || Array(m).fill(0);
+    elV.innerHTML = mat(v.map((z) => [z]), (p) => (s.v ? (s.ln === 14 || p >= s.j ? tint("var(--warm)", 22) + ";font-weight:600" : "color:var(--muted)") : "visibility:hidden"));
+    elQ.innerHTML = mat(s.Q, (p, q) => (s.qi === q ? tint("var(--warm)", 18) + ";font-weight:700" + (s.done ? ";box-shadow:inset 0 0 0 2px var(--ok)" : "") : ""));
+    [...elT.children].forEach((e, q) => { e.style.visibility = q === idx ? "visible" : "hidden"; e.setAttribute("aria-hidden", q !== idx); });
+    alg.highlight(s.ln === 2 ? [2] : s.ln === 8 ? [7, 8] : s.ln === 14 ? [13, 14] : s.ln);
+  };
+  ui.stepper(fig, S.length, draw, { fmt: (k) => k + 1, speed: 2200 });
+};
+
 lessons.push({
   id: 'h2-householder', title: 'QR met Householder-transformaties',
   lead: 'Kan het met minder stappen dan Givens? Ja. Een spiegeling maakt in één keer alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper, en even stabiel. Daarom is Householder de standaard voor volle matrices.',
@@ -367,7 +455,7 @@ Elke \(Q_{k,m}\) laat de eerste \(k-1\) componenten van \(w\) staan en past \(F_
 <p>Noteer \(A_{i:j,k}\) voor het stuk van kolom \(k\) van \(A\) van rij \(i\) tot rij \(j\), en \(w_{i:j}\) voor het stuk van \(w\) van component \(i\) tot component \(j\). In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\). Dan valt de noemer in (2.40) weg en is \(F_mq=q-2(v^*q)\,v\).</p>
 <p>Zo kom je tot Algoritme 4. Regels 1 tot 10 berekenen \(R\) en regels 11 tot 17 berekenen \(Q\).</p></div>`);
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
-    alg.highlight([4, 8]); root.appendChild(alg);
+    householderRun(root, alg);
     add(root, tex`<div class="prose"><h2>Kosten</h2>
 <p>Om enkel \(R\) te berekenen, regels 1 tot 10, heb je \(2mn^2-\tfrac23n^3\) elementaire bewerkingen nodig. Om zowel \(R\) als \(Q\) te berekenen, zijn het er</p>
 $$4m^2n-\tfrac23n^3. \tag{2.41}$$
