@@ -124,6 +124,16 @@ $$b=\underbrace{P_{\mathcal D}b}_{\in R(P_{\mathcal D})}+\underbrace{(I-P_{\math
     add(root, B('stelling', ' 2.4.3: normaalstelsel', tex`<p>De vector \(\hat x\) is een oplossing van (2.42) als en slechts als \(x=\hat x\) voldoet aan het <b>normaalstelsel</b></p>
 $$A^*A\,x=A^*b. \tag{2.46}$$`));
     add(root, P(tex`<p><b>Idee van het bewijs.</b> "Het residu staat loodrecht op \(\mathcal D\)" is hetzelfde als "het residu staat loodrecht op elke basisvector \(a_i\)". Die \(n\) voorwaarden onder elkaar vormen het normaalstelsel.</p>
+<figure style="margin:10px auto;max-width:360px"><svg viewBox="0 76 360 160" width="100%" role="img" aria-label="Het residu b − Ax̂ staat loodrecht op de basisvectoren a₁ en a₂ van het vlak D" style="display:block">
+<polygon points="24.5,213.8 184.1,213.8 249.2,133.1 89.6,133.1" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>
+<text x="93.6" y="127.1"  style="fill:var(--accent);font-size:14px;font-weight:600;font-style:italic">D</text>
+<line x1="56.0" y1="206.0" x2="106.4" y2="206.0" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/><line x1="106.4" y1="206.0" x2="127.4" y2="180.0" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>
+<line x1="56.0" y1="206.0" x2="129.0" y2="206.0" style="stroke:var(--warm);stroke-width:2.6;stroke-linecap:round"/><polygon points="140,206 129.0,211.0 129.0,201.0" style="fill:var(--warm)"/><line x1="56.0" y1="206.0" x2="91.1" y2="162.5" style="stroke:var(--warm);stroke-width:2.6;stroke-linecap:round"/><polygon points="98,153.9 95.0,165.6 87.2,159.3" style="fill:var(--warm)"/><line x1="56.0" y1="206.0" x2="117.1" y2="183.8" style="stroke:var(--ok);stroke-width:3;stroke-linecap:round"/><polygon points="127.4,180 118.8,188.5 115.4,179.1" style="fill:var(--ok)"/>
+<line x1="127.4" y1="180.0" x2="127.4" y2="107.0" style="stroke:var(--hot);stroke-width:3;stroke-linecap:round"/><polygon points="127.4,96 132.4,107.0 122.4,107.0" style="fill:var(--hot)"/><polyline points="127.4,167.4 140.0,167.4 140.0,180.0" style="fill:none;stroke:var(--hot);stroke-width:1.4"/><polyline points="127.4,167.4 133.7,159.5 133.7,172.1" style="fill:none;stroke:var(--hot);stroke-width:1.4"/>
+<circle cx="56.0" cy="206.0" r="3.5" style="fill:var(--ink)"/>
+<circle cx="127.4" cy="96.0" r="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5"/>
+<text x="137.4" y="100"  style="fill:var(--accent);font-size:14px;font-weight:600;font-style:italic">b</text><text x="134" y="226"  style="fill:var(--warm);font-size:14px;font-weight:600;font-style:italic">a₁</text><text x="106" y="155.9"  style="fill:var(--warm);font-size:14px;font-weight:600;font-style:italic">a₂</text><text x="137.4" y="200"  style="fill:var(--ok);font-size:14px;font-weight:600;font-style:italic">ŷ = Ax̂</text><text x="137.4" y="142"  style="fill:var(--hot);font-size:14px;font-weight:600;font-style:italic">b − Ax̂</text>
+</svg></figure>
 <p><b>De voorwaarde is nodig.</b> Stel dat \(A\hat x=\hat y\), met \(\hat y\) zoals in (2.45). Je weet dat \((b-A\hat x)\perp\mathcal D=\langle a_1,\ldots,a_n\rangle\). Daaruit volgt</p>
 $$(a_i,\,b-A\hat x)=0\iff a_i^*(b-A\hat x)=0,\qquad i=1,\ldots,n.$$
 <p>In matrixvorm zegt dat precies dat \(\hat x\) voldoet aan (2.46).</p>
