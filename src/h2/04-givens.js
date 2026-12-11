@@ -589,29 +589,7 @@ $$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
     );
     add(
       root,
-      tex`<div class="prose"><h2>Waarom de eigenwaarden?</h2>
-<p>De cursus vermeldt dat \(G\) de eigenwaarden \(\pm i=e^{\pm\frac\pi2i}\) heeft. Dat is een zijopmerking, maar ze tonen de draaihoek. Een rotatie over een hoek \(\varphi\) heeft als eigenwaarden</p>
-$$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\lambda\end{bmatrix}=0\iff\lambda=\cos\varphi\pm i\sin\varphi=e^{\pm i\varphi}.$$
-<p>De modulus \(|\lambda|=1\) is de rekfactor, want de lengte blijft gelijk. Het argument \(\arg\lambda=\varphi\) is de draaihoek. Hier is \(\varphi=90^\circ\), dus \(\lambda=\pm i\). Een reële eigenwaarde zou een vector \(v\) geven die op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
-
-<h2>Demo, mag je |λ| en arg λ altijd zo lezen?</h2>
-<p>Kies een matrix en sleep \(x\) rond. Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\)? Dan liggen beide curves vlak op de groene stippellijn. De rode stippen zijn de richtingen van \(Ax\), \(A^2x\), \(A^3x\), enzovoort.</p></div>`,
-    );
-    eigSchaalFig(root);
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b></p>
-<div class="scroll-x"><table class="data" style="margin:6px 0;width:100%"><thead><tr><th style="text-align:left">eigenwaarden en matrix</th><th style="text-align:left;white-space:normal">schaalfactor \(|\lambda|\) en draaihoek \(\arg\lambda\)?</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">\(a\pm bi\) en \(A=\begin{bmatrix}a&-b\\b&a\end{bmatrix}\)</td><td style="text-align:left;font-family:inherit;white-space:normal"><b style="color:var(--ok)">ja, exact</b>, voor elke \(x\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">\(a\pm bi\), een andere vorm</td><td style="text-align:left;font-family:inherit;white-space:normal">enkel in een andere basis, of gemiddeld over veel stappen</td></tr>
-<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">reëel, diagonaliseerbaar</td><td style="text-align:left;font-family:inherit;white-space:normal">geen draaiing, enkel rekken met \(\lambda\) langs de eigenrichtingen (\(\lambda\lt0\) klapt om)</td></tr>
-<tr><td style="text-align:left;font-family:inherit;white-space:normal;width:45%">dubbel, zoals \(\begin{bmatrix}1&1\\0&1\end{bmatrix}\)</td><td style="text-align:left;font-family:inherit;white-space:normal">nee, \(\lambda=1\) maar \(A\) schuift</td></tr>
-</tbody></table></div>
-<p>Een complex paar \(\lambda=a\pm bi\) met eigenvector \(v\) maakt van \(A\) wel altijd een draaiing met rekking, maar in de scheve basis van \(\operatorname{Re}v\) en \(\operatorname{Im}v\),</p>
-$$A=P\begin{bmatrix}a&-b\\b&a\end{bmatrix}P^{-1},\qquad P=\begin{bmatrix}\operatorname{Re}v&-\operatorname{Im}v\end{bmatrix}.$$
-<p>In de gewone basis zie je dat als een draaiing langs een ellips in plaats van een cirkel. Daarom klopt \(\arg\lambda\) per stap niet, maar wel gemiddeld. Na \(k\) stappen groeit \(\|A^kx\|\) als \(|\lambda|^k\).</p>
-
-<h2>Een QR-factorisatie met één rotatie</h2>
+      tex`<div class="prose"><h2>Een QR-factorisatie met één rotatie</h2>
 <p>Bij een \(2\times2\)-matrix volstaat één rotatie. Neem</p>
 $$A=\begin{bmatrix}3&1\\4&2\end{bmatrix}.$$
 <p>Kies \(G\) met de eerste kolom \(a_1=[3\ 4]^T\). Die heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\). Draai nu beide kolommen met dezelfde \(G^T\). De eerste komt op de \(x_1\)-as en de tweede draait even ver mee.</p></div>`,
