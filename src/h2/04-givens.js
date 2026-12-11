@@ -310,12 +310,9 @@ const givensNulFig = (fig) => {
     };
     const mat = (M, klik) => `<div class="gn-m" style="grid-template-columns:repeat(${n},auto)">${M.map((row, p) => row.map((_, q) => cell(M, p, q, klik)).join("")).join("")}</div>`;
     out.innerHTML = `<div class="gn-wrap"><div>${mat(A, true)}<div class="gn-cap">A</div></div>
-<div class="gn-arr" style="text-align:center;font-size:15px;color:var(--warm);font-weight:600">G<sub>${i + 1},${j + 1}</sub>* <span class="gn-pijl"></span></div>
+<div class="gn-arr" style="text-align:center;font-size:15px;color:var(--warm);font-weight:600">G<sub>${i + 1},${j + 1}</sub>* <span class="gn-pijl"></span><div style="font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5">c = ${f(c)}<br>s = ${f(s)}</div></div>
 <div>${mat(B, false)}<div class="gn-cap">G<sub>${i + 1},${j + 1}</sub>*A</div></div></div>
-<div class="gn-info">
-<div class="gn-rcs"><span>r = √(${sq(a, "var(--accent)")} + ${sq(b, "var(--warm)")}) = ${f(r)}</span><span>c = <span class="gn-fr"><span style="color:var(--accent)">${f(a)}</span><span>${f(r)}</span></span> = ${f(c)}</span><span>s = <span class="gn-fr"><span style="color:var(--warm)">${f(b)}</span><span>${f(r)}</span></span> = ${f(s)}</span></div>
-<div class="gn-eq"><span class="gn-grp"><span class="gn-blk">${blk([[c, s], [-s, c]], () => "")}<span class="gn-lab">c, s</span></span><span class="gn-blk">${blk([A[i], A[j]], (p, q) => (p ? tint("var(--warm)", 18) : tint("var(--accent)", 16)) + (q === k ? ";font-weight:700" : ""))}<span class="gn-lab">rij ${i + 1} en ${j + 1} van A</span></span></span>
-<span class="gn-grp"><span>=</span><span class="gn-blk">${blk([B[i], B[j]], (p, q) => (p ? tint("var(--warm)", 18) : tint("var(--accent)", 16)) + (q === k ? (p ? ";font-weight:700;color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)" : ";font-weight:700") : ""))}<span class="gn-lab">nieuwe rij ${i + 1} en ${j + 1}</span></span></span></div></div>`;
+`;
     ctl.innerHTML = `<span style="font-size:14px">samen met rij i =</span>` + A.map((_, p) => p === j ? "" : `<button type="button" data-i="${p}" style="min-width:36px;height:30px;border-radius:7px;border:1px solid ${p === i ? "var(--ink)" : "var(--line)"};background:${p === i ? "var(--ink)" : "var(--surface)"};color:${p === i ? "var(--surface)" : "var(--ink)"};font:inherit;font-size:13px;cursor:pointer" aria-pressed="${p === i}">${p + 1}</button>`).join("");
   };
   fig.addEventListener("click", (e) => {
