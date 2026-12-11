@@ -45,7 +45,7 @@ const nestFig = fig => {
       const [x1, y1] = P([0, 0, 0]), [x2] = P(a), y = y1 + 16;
       s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:${COL[0]};stroke-width:1.5"/>`
         + [x1, x2].map(x => `<line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}" style="stroke:${COL[0]};stroke-width:1.5"/>`).join('')
-        + `<text x="${(x1 + x2) / 2}" y="${y + 21}" text-anchor="middle" style="fill:${COL[0]};font-size:14px">r₁₁ = ‖a₁‖₂, de lengte van a₁</text>`;
+        + `<text x="${(x1 + x2) / 2}" y="${y + 21}" text-anchor="middle" style="fill:${COL[0]};font-size:14px;font-style:italic">r₁₁</text>`;
       s += arrow([0, 0, 0], [1, 0, 0], 'var(--surface)', 4.5) + arrow([0, 0, 0], [1, 0, 0], 'var(--muted)', 1.8);
     }
     const lab = ['⟨q₁⟩', '⟨q₁, q₂⟩', '⟨q₁, q₂, q₃⟩'][k - 1];
