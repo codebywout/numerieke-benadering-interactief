@@ -1,6 +1,53 @@
 /* =====================================================================
    Hoofdstuk 2 · stap 3: QR-factorisatie en Gram-Schmidt (§2.3.1–2.3.2)
    ===================================================================== */
+/* Figuur bij de geneste basis: a_k is een trap van r_1k q_1, r_2k q_2, ... en ligt in <q_1,...,q_k> */
+const nestFig = fig => {
+  fig.innerHTML = '<div class="controls"></div><div class="nest-svg"></div>';
+  const out = fig.children[1];
+  const S = 70; // schuine projectie: q₁ naar rechts, q₂ schuin naar achter, q₃ omhoog
+  const P = ([x, y, z]) => [52 + S * (x + 0.55 * y), 186 - S * (0.38 * y + z)];
+  const R = [[2.4, 0, 0], [1.5, 1.7, 0], [1.4, 1.1, 1.5]];
+  const COL = ['var(--accent)', 'var(--warm)', 'var(--ok)'];
+  const sub = '₁₂₃';
+  const f = a => a.map(z => z.toFixed(1)).join(',');
+  const arrow = (a, b, col, w, dash) => {
+    const [x1, y1] = P(a), [x2, y2] = P(b), g = Math.atan2(y2 - y1, x2 - x1), L = 9 + w, h = 3.5 + w * 0.6;
+    const ex = x2 - L * Math.cos(g), ey = y2 - L * Math.sin(g);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" style="stroke:${col};stroke-width:${w};stroke-linecap:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`
+      + `<polygon points="${f([x2, y2])} ${f([ex - h * Math.sin(g), ey + h * Math.cos(g)])} ${f([ex + h * Math.sin(g), ey - h * Math.cos(g)])}" style="fill:${col}"/>`;
+  };
+  const txt = (p, t, col, dx = 0, dy = 0, an = 'middle', it) => { const [x, y] = P(p); return `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${an}" style="fill:${col};font-size:14px${it ? ';font-style:italic' : ''}">${t}</text>`; };
+  const draw = k => {
+    let s = '';
+    const T = 'color-mix(in srgb, var(--accent) 14%, transparent)';
+    // de deelruimte <q_1,...,q_k>
+    if (k === 1) s += (() => { const [x1, y1] = P([-0.4, 0, 0]), [x2, y2] = P([2.8, 0, 0]); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${T};stroke-width:14;stroke-linecap:round"/>`; })();
+    if (k >= 2) s += `<polygon points="${[[-0.4, -0.4, 0], [2.8, -0.4, 0], [2.8, 2.1, 0], [-0.4, 2.1, 0]].map(q => f(P(q))).join(' ')}" style="fill:${k === 2 ? T : 'var(--surface-2)'};stroke:var(--line);stroke-width:1"/>`;
+    // assen en de vectoren q_i (lengte 1)
+    const ax = [[2.8, 0, 0], [0, 2.2, 0], [0, 0, 2.0]];
+    ax.forEach((e, i) => { const [x1, y1] = P([0, 0, 0]), [x2, y2] = P(e); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--line);stroke-width:1;${i >= k ? 'stroke-dasharray:3 4' : ''}"/>`; });
+    ax.forEach((e, i) => { const u = e.map(z => z && 1); s += arrow([0, 0, 0], u, 'var(--muted)', 1.6); s += txt(u, 'q' + sub[i], 'var(--muted)', [-4, -12, -12][i], [-9, -8, 4][i], 'middle', true); });
+    // de trap r_1k q_1 + r_2k q_2 + ...
+    const a = R[k - 1]; let cur = [0, 0, 0];
+    for (let i = 0; i < k; i++) {
+      const nxt = cur.slice(); nxt[i] = a[i];
+      s += arrow(cur, nxt, COL[i], 2.4, '6 4');
+      const mid = cur.map((z, j) => (z + nxt[j]) / 2);
+      s += txt(mid, 'r' + sub[i] + sub[k - 1], COL[i], [0, 8, 8][i], [19, 12, 5][i], i ? 'start' : 'middle', true);
+      cur = nxt;
+    }
+    // a_k zelf
+    s += arrow([0, 0, 0], a, 'var(--ink)', 3);
+    s += txt(a, 'a' + sub[k - 1], 'var(--ink)', 8, -6, 'start', true);
+    const lab = ['⟨q₁⟩', '⟨q₁, q₂⟩', '⟨q₁, q₂, q₃⟩'][k - 1];
+    s += `<text x="12" y="18" style="fill:var(--muted);font-size:13px">a${sub[k - 1]} ligt in ${lab}</text>`;
+    out.innerHTML = `<svg viewBox="0 0 340 208" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
+  };
+  ui.select(fig.children[0], 'kolom', [{ v: 1, t: 'a₁' }, { v: 2, t: 'a₂' }, { v: 3, t: 'a₃' }], v => draw(+v), 2);
+  draw(2);
+};
+
 lessons.push({
   id: 'h2-gram-schmidt', title: 'QR-factorisatie en Gram-Schmidt',
   lead: 'Hoe maak je van een scheve basis een orthonormale? Met Gram-Schmidt trek je van elke nieuwe kolom de stukken langs de vorige richtingen af. Dat geeft een QR-factorisatie. In eindige precisie verliest de klassieke versie wel orthogonaliteit.',
@@ -17,6 +64,7 @@ lessons.push({
 $$\begin{aligned}\langle a_1\rangle&=\langle q_1\rangle\\\langle a_1,a_2\rangle&=\langle q_1,q_2\rangle\\\langle a_1,a_2,a_3\rangle&=\langle q_1,q_2,q_3\rangle\\&\;\;\vdots\\\langle a_1,a_2,\ldots,a_n\rangle&=\langle q_1,q_2,\ldots,q_n\rangle\end{aligned} \tag{2.17}$$
 <p>Daaruit volgt dat \(a_1\) in de ruimte ligt die \(q_1\) opspant, dat \(a_2\) in de ruimte ligt die \(q_1\) en \(q_2\) opspannen, enzovoort.</p>
 $$\begin{aligned}a_1&=r_{11}q_1\\a_2&=r_{12}q_1+r_{22}q_2\\a_3&=r_{13}q_1+r_{23}q_2+r_{33}q_3\\&\;\;\vdots\\a_n&=r_{1n}q_1+r_{2n}q_2+\cdots+r_{nn}q_n\end{aligned}$$
+<figure class="fig-plot qr-nest" style="max-width:420px;margin-left:0"></figure>
 <p>In matrixvorm wordt dat</p>
 $$A=[q_1\ q_2\ \ldots\ q_n]\begin{bmatrix}r_{11}&r_{12}&r_{13}&\cdots&r_{1n}\\0&r_{22}&r_{23}&\cdots&r_{2n}\\0&0&r_{33}&\cdots&r_{3n}\\\vdots&\vdots&\vdots&\ddots&\vdots\\0&0&0&\cdots&r_{nn}\end{bmatrix}:=\hat Q\hat R, \tag{2.18}$$
 <p>met \(\hat Q\in\mathbb{C}^{m\times n}\) en \(\hat R\in\mathbb{C}^{n\times n}\). Die ontbinding heet de <b>onvolledige QR-factorisatie</b> van \(A\). Er geldt</p>
@@ -42,6 +90,7 @@ $$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
 <p>Neem het inwendig product met \(q_i\) voor \(i\lt j\). Omdat de vectoren \(q_i\) orthonormaal zijn, blijft enkel \(q_i^*a_j=r_{ij}\) over. Verder is</p>
 $$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
 <p>Je kent \(q_j\) dus op een constante na, en je weet dat \(\|q_j\|_2=1\). Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Dat geeft Algoritme 1.</p></div>`);
+    nestFig(root.querySelector('.qr-nest'));
     root.appendChild(ui.algo('Algoritme 1 · Klassiek Gram-Schmidt', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = qᵢ* aⱼ', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖₂', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
     add(root, tex`<div class="prose"><h3>Meetkundige betekenis</h3>
 <p>Noem \(Q_j=[q_1,\ldots,q_j]\). In de \(j\)-de stap van de buitenste lus bouwt het algoritme \(v_j\) op tot</p>
