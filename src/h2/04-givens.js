@@ -286,6 +286,45 @@ const givensDraaiFig = (fig, o) => {
   if (window.IntersectionObserver) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (cur === null) play(0); }, 600); } }, { threshold: 0.6 }); io.observe(svg); }
 };
 
+/* Eén Givens-rotatie op een matrix: klik het element (j,k) dat nul moet worden, kies rij i */
+const givensNulFig = (fig) => {
+  const A = [[1, -2, 3], [1, -3, 5], [2, 3, 1], [-3, 4, 2]], m = A.length, n = A[0].length;
+  let j = 3, k = 0, i = 2;
+  fig.innerHTML = `<div class="controls gn-ctl" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div><div class="gn-out"></div>
+<style>.gn-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:8px 0}.gn-m{display:inline-grid;gap:2px;padding:4px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gn-m>span{min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button{all:unset;cursor:pointer;min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button:focus-visible{outline:2px solid var(--accent)}.gn-cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}.gn-pijl::after{content:"→"}.gn-info{text-align:center;font-size:14px;line-height:1.9;font-variant-numeric:tabular-nums}.gn-info>div{white-space:nowrap}@media (max-width:600px){.gn-wrap{flex-direction:column}.gn-pijl::after{content:"↓"}}</style>`;
+  const ctl = fig.querySelector(".gn-ctl"), out = fig.querySelector(".gn-out");
+  const f = (v) => (Math.abs(v) < 5e-5 ? "0" : Number.isInteger(v) ? String(v) : v.toFixed(4)).replace("-", "−");
+  const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
+  const draw = () => {
+    const a = A[i][k], b = A[j][k], r = Math.hypot(a, b), c = a / r, s = b / r;
+    const B = A.map((row) => row.slice());
+    for (let q = 0; q < n; q++) { B[i][q] = c * A[i][q] + s * A[j][q]; B[j][q] = -s * A[i][q] + c * A[j][q]; }
+    const cell = (M, p, q, klik) => {
+      let st = p === i ? tint("var(--accent)", 16) : p === j ? tint("var(--warm)", 18) : "color:var(--muted)";
+      if (p === j && q === k) st += klik ? ";box-shadow:inset 0 0 0 2px var(--hot)" : ";box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok);font-weight:700";
+      if (p === i && q === k) st += ";font-weight:700";
+      return klik ? `<button type="button" data-p="${p}" data-q="${q}" style="${st}" aria-label="maak element (${p + 1},${q + 1}) nul">${f(M[p][q])}</button>` : `<span style="${st}">${f(M[p][q])}</span>`;
+    };
+    const mat = (M, klik) => `<div class="gn-m" style="grid-template-columns:repeat(${n},auto)">${M.map((row, p) => row.map((_, q) => cell(M, p, q, klik)).join("")).join("")}</div>`;
+    out.innerHTML = `<div class="gn-wrap"><div>${mat(A, true)}<div class="gn-cap">A, klik een element</div></div>
+<div class="gn-arr" style="text-align:center;font-size:15px;color:var(--warm);font-weight:600">G<sub>${i + 1},${j + 1}</sub>* <span class="gn-pijl"></span></div>
+<div>${mat(B, false)}<div class="gn-cap">G<sub>${i + 1},${j + 1}</sub>*A</div></div></div>
+<div class="gn-info">
+<div>r = √(a<sub>${i + 1}${k + 1}</sub>² + a<sub>${j + 1}${k + 1}</sub>²) = √(${a < 0 ? `(${f(a)})` : f(a)}² + ${b < 0 ? `(${f(b)})` : f(b)}²) = ${f(r)}</div>
+<div>c = a<sub>${i + 1}${k + 1}</sub>/r = ${f(c)} &nbsp; s = a<sub>${j + 1}${k + 1}</sub>/r = ${f(s)}</div>
+<div><span style="${tint("var(--accent)", 16)};padding:1px 5px;border-radius:4px">nieuwe rij ${i + 1} = c·rij ${i + 1} + s·rij ${j + 1}</span></div>
+<div><span style="${tint("var(--warm)", 18)};padding:1px 5px;border-radius:4px">nieuwe rij ${j + 1} = −s·rij ${i + 1} + c·rij ${j + 1}</span></div>
+<div style="color:var(--muted)">de andere rijen blijven gelijk</div></div>`;
+    ctl.innerHTML = `<span style="font-size:14px">samen met rij i =</span>` + A.map((_, p) => p === j ? "" : `<button type="button" data-i="${p}" style="min-width:36px;height:30px;border-radius:7px;border:1px solid ${p === i ? "var(--ink)" : "var(--line)"};background:${p === i ? "var(--ink)" : "var(--surface)"};color:${p === i ? "var(--surface)" : "var(--ink)"};font:inherit;font-size:13px;cursor:pointer" aria-pressed="${p === i}">${p + 1}</button>`).join("");
+  };
+  fig.addEventListener("click", (e) => {
+    const c = e.target.closest("button[data-p]"), b = e.target.closest("button[data-i]");
+    if (c) { j = +c.dataset.p; k = +c.dataset.q; if (i === j) i = j > 0 ? j - 1 : 1; if (A[i][k] === 0 && A[j][k] === 0) return; draw(); }
+    if (b) { i = +b.dataset.i; draw(); }
+  });
+  draw();
+};
+
 lessons.push({
   id: "h2-givens",
   title: "QR met Givens-rotaties",
@@ -382,25 +421,36 @@ $$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{b
 <p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
 
 <h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
-<p>Je kan dit algebraïsch veralgemenen naar \(\mathbb{C}^m\) met \(m\ge2\). Een \(m\)-dimensionale <b>Givens-rotatie</b> is een unitaire matrix \(G_{i,j}\in\mathbb{C}^{m\times m}\). Ze is gelijk aan de eenheidsmatrix, behalve op de kruisingen van de rijen en kolommen \(i\) en \(j\). Daar is</p>
+<p>In \(\mathbb{C}^m\) met \(m\ge2\) draai je in het vlak van twee componenten \(i\) en \(j\) en laat je de rest staan. Een <b>Givens-rotatie</b> \(G_{i,j}\in\mathbb{C}^{m\times m}\) is de eenheidsmatrix, behalve op de kruisingen van de rijen en kolommen \(i\) en \(j\). Daar is</p>
 $$(G_{i,j})_{ii}=c,\qquad(G_{i,j})_{ij}=-\overline{s},\qquad(G_{i,j})_{ji}=s,\qquad(G_{i,j})_{jj}=\overline{c}, \tag{2.28}$$
-<p>met</p>
 $$|c|^2+|s|^2=1. \tag{2.29}$$
-<p>Neem een vector</p>
-$$x=[x_1\ \ldots\ x_{i-1}\ x_i\ x_{i+1}\ \ldots\ x_{j-1}\ x_j\ x_{j+1}\ \ldots\ x_m]^T\in\mathbb{C}^m.$$
-<p>Je kan \(G_{i,j}\) zo bouwen dat de \(j\)-de component van \(G_{i,j}^*x\) nul is. Kies daarvoor</p>
-$$c=\frac{x_i}{\sqrt{|x_i|^2+|x_j|^2}}\qquad\text{en}\qquad s=\frac{x_j}{\sqrt{|x_i|^2+|x_j|^2}}. \tag{2.30}$$
-<p>Dat geeft</p>
-$$\begin{aligned}G_{i,j}^*x=\bigl[&x_1\ \ldots\ x_{i-1}\ \sqrt{|x_i|^2+|x_j|^2}\ x_{i+1}\ \ldots\\&x_{j-1}\ 0\ x_{j+1}\ \ldots\ x_m\bigr]^T.\end{aligned} \tag{2.31}$$
-<p>Vermenigvuldig je een vector \(y\) vooraan met \(G_{i,j}^*\), dan blijven alle componenten behalve \(i\) en \(j\) ongewijzigd. Voor die twee is</p>
-$$(G_{i,j}^*y)_i=\overline{c}\,y_i+\overline{s}\,y_j\qquad\text{en}\qquad(G_{i,j}^*y)_j=-s\,y_i+c\,y_j.$$
-<p>Bij een matrix \(A\) werkt dat per rij en per kolom.</p>
-<ul><li>Vooraan vermenigvuldigen met \(G_{i,j}^*\) laat alle rijen behalve \(i\) en \(j\) ongewijzigd. Rij \(i\) van \(G_{i,j}^*A\) is \(\overline{c}\) keer rij \(i\) van \(A\) plus \(\overline{s}\) keer rij \(j\) van \(A\). Rij \(j\) van \(G_{i,j}^*A\) is \(-s\) keer rij \(i\) van \(A\) plus \(c\) keer rij \(j\) van \(A\).</li>
-<li>Achteraan vermenigvuldigen met \(G_{i,j}\) laat alle kolommen behalve \(i\) en \(j\) ongewijzigd. Kolom \(i\) van \(AG_{i,j}\) is \(c\) keer kolom \(i\) van \(A\) plus \(s\) keer kolom \(j\) van \(A\). Kolom \(j\) van \(AG_{i,j}\) is \(-\overline{s}\) keer kolom \(i\) van \(A\) plus \(\overline{c}\) keer kolom \(j\) van \(A\).</li></ul>
-<p>Met Givens-rotaties maak je dus op een gekozen plaats in een matrix een nul. Stel dat je het element op plaats \((j,k)\) nul wil maken. Kies een element in dezelfde kolom, bijvoorbeeld op plaats \((i,k)\), en bouw \(G_{i,j}\) met</p>
-$$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}}. \tag{2.32}$$
-<p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\).</p>
+<p>Bijvoorbeeld met \(m=5\), \(i=2\) en \(j=4\) is</p>
+$$G_{2,4}=\begin{bmatrix}1&0&0&0&0\\0&c&0&-\overline{s}&0\\0&0&1&0&0\\0&s&0&\overline{c}&0\\0&0&0&0&1\end{bmatrix}.$$
 
+<p><b>Een nul in een vector.</b> Neem \(x\in\mathbb{C}^m\) en kies</p>
+$$c=\frac{x_i}{\sqrt{|x_i|^2+|x_j|^2}},\qquad s=\frac{x_j}{\sqrt{|x_i|^2+|x_j|^2}}. \tag{2.30}$$
+<p>Dan is de \(j\)-de component van \(G_{i,j}^*x\) nul,</p>
+$$\begin{aligned}G_{i,j}^*x=\bigl[&x_1\ \ldots\ x_{i-1}\ \sqrt{|x_i|^2+|x_j|^2}\ x_{i+1}\ \ldots\\&x_{j-1}\ 0\ x_{j+1}\ \ldots\ x_m\bigr]^T.\end{aligned} \tag{2.31}$$
+<p>Het is (2.26), toegepast op het paar \((x_i,x_j)\).</p>
+
+<p><b>Enkel twee rijen of kolommen veranderen.</b> Voor elke vector \(y\) blijven alle componenten van \(G_{i,j}^*y\) gelijk, behalve</p>
+$$(G_{i,j}^*y)_i=\overline{c}\,y_i+\overline{s}\,y_j,\qquad(G_{i,j}^*y)_j=-s\,y_i+c\,y_j.$$
+<p>Bij een matrix \(A\) gebeurt dat in elke kolom. Dus \(G_{i,j}^*A\) verandert enkel de rijen \(i\) en \(j\),</p>
+$$\begin{aligned}\text{rij }i\text{ van }G_{i,j}^*A&=\overline{c}\cdot\text{rij }i+\overline{s}\cdot\text{rij }j,\\\text{rij }j\text{ van }G_{i,j}^*A&=-s\cdot\text{rij }i+c\cdot\text{rij }j,\end{aligned}$$
+<p>met de rijen van \(A\) rechts. Achteraan vermenigvuldigen verandert enkel de kolommen \(i\) en \(j\),</p>
+$$\begin{aligned}\text{kolom }i\text{ van }AG_{i,j}&=c\cdot\text{kolom }i+s\cdot\text{kolom }j,\\\text{kolom }j\text{ van }AG_{i,j}&=-\overline{s}\cdot\text{kolom }i+\overline{c}\cdot\text{kolom }j.\end{aligned}$$
+
+<p><b>Een nul op plaats \((j,k)\).</b> Kies een element in dezelfde kolom, bijvoorbeeld op plaats \((i,k)\), en neem</p>
+$$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}}. \tag{2.32}$$
+<p>Dan heeft \(G_{i,j}^*A\) een nul op plaats \((j,k)\). Dat is (2.30) met \(x\) de kolom \(k\).</p>
+
+<h2>Demo, een nul op een gekozen plaats</h2>
+<p>Klik in de matrix (2.33) uit Voorbeeld 2.7 het element aan dat nul moet worden, en kies de tweede rij \(i\).</p></div>`,
+    );
+    givensNulFig(add(root, `<figure class="fig-plot" style="margin-left:0"></figure>`));
+    add(
+      root,
+      tex`<div class="prose">
 <h2>Van \(A\) naar \(R\)</h2>
 <p>Door \(A\in\mathbb{C}^{m\times n}\) vooraan te vermenigvuldigen met Givens-rotaties, maak je er een bovendriehoeksmatrix \(R\) van. Voor een \(4\times3\)-matrix gaat dat zo. Een \(\times\) is een element dat niet nul hoeft te zijn.</p>
 $$\begin{aligned}A=\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}&\xrightarrow{G_{3,4}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{2,3}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\xrightarrow{G_{1,2}^{(1)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&0&\times\end{bmatrix}\xrightarrow{G_{2,3}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(3)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}=:R\end{aligned}$$
