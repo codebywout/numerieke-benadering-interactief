@@ -255,7 +255,7 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
       const fig = add(root, '<figure class="fig-plot"></figure>');
       const out = add(fig, "<div></div>");
       const grid = (nc, cells, ghost) => `<div style="display:inline-grid;grid-template-columns:repeat(${nc},auto);gap:2px;padding:3px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;font-size:15px;${ghost ? "visibility:hidden" : ""}">${cells}</div>`;
-      const cell = (t, st) => `<span style="min-width:2.4ch;padding:2px 6px;text-align:right;border-radius:4px;${st}">${t}</span>`;
+      const cell = (t, st) => `<span style="width:2.6em;box-sizing:border-box;padding:2px 6px;text-align:right;border-radius:4px;${st}">${t}</span>`;
       // stand van de 4×3-matrix na i transformaties; band = eerste rij (0-gebaseerd) van de rijen die gecombineerd worden
       const pat = (i, band, nieuw) => {
         let c = "";
@@ -280,12 +280,12 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
         "Start met A. Een × is een element dat niet nul hoeft te zijn.",
         "Q₁,₄* = F₄ werkt op kolom 1, vanaf rij 1. Ze maakt de drie elementen onder het eerste element nul. Alle rijen worden gecombineerd, dus ook de andere kolommen veranderen.",
         "Q₂,₄* = [1 0ᵀ; 0 F₃] laat rij 1 ongemoeid. F₃ werkt op kolom 2, vanaf rij 2, en maakt de twee elementen onder het tweede element nul. De nul in kolom 1 blijft staan, want rij 2 tot 4 combineren enkel nullen.",
-        "Q₃,₄* = [I₂ 0; 0 F₂] laat de rijen 1 en 2 ongemoeid. F₂ maakt het element onder het derde element nul. Nu is de matrix bovendriehoeks: Q₃,₄*Q₂,₄*Q₁,₄*A = R, dus A = (Q₁,₄Q₂,₄Q₃,₄)R = QR.",
+        "",
       ];
       const noteStack = (cur) => `<div style="display:grid;margin-top:8px">${notes.map((t, q) => `<p style="grid-area:1/1;margin:0;font-weight:600;${q === 3 ? "color:var(--ok);" : ""}${q === cur ? "" : "visibility:hidden;"}" aria-hidden="${q !== cur}">${t}</p>`).join("")}</div>`;
       ui.stepper(fig, 4, (i) => {
         const j = Math.max(i, 1), g = i === 0;
-        const lab = (t, ghost) => `<div style="text-align:center;font-size:13px;color:var(--muted);margin-top:3px;${ghost ? "visibility:hidden" : ""}">${t}</div>`;
+        const lab = (t, ghost) => `<div style="text-align:center;font-size:13px;color:var(--muted);margin-top:3px;width:0;min-width:100%;min-height:2.6em;overflow-wrap:anywhere;${ghost ? "visibility:hidden" : ""}">${t}</div>`;
         const op = (t) => `<span style="font-size:18px;${g ? "visibility:hidden" : ""}">${t}</span>`;
         const prevName = j === 1 ? "A" : j === 2 ? "Q₁,₄*A" : "Q₂,₄*Q₁,₄*A";
         const newName = i === 0 ? "A" : i === 1 ? "Q₁,₄*A" : i === 2 ? "Q₂,₄*Q₁,₄*A" : "Q₃,₄*Q₂,₄*Q₁,₄*A = R";
