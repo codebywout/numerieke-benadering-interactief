@@ -535,7 +535,13 @@ $$A=QR, \tag{2.21}$$
 <p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
 <h2>Gram-Schmidt orthogonalisatie</h2>
-<p>Algoritme 1 bepaalt \(\hat Q\) en \(\hat R\) kolom per kolom. Volg het hieronder lijn per lijn op drie vectoren in de ruimte. Sleep de figuur om te draaien.</p></div>`,
+<p>Vertrek van de kolommen van \(A\). In stap \(j\) bepaal je de \(j\)-de kolom van \(\hat Q\) en de \(j\)-de kolom van \(\hat R\).</p>
+<p><b>Stap 1.</b> \(r_{11}=\|a_1\|_2\) en \(q_1=a_1/r_{11}\).</p>
+<p><b>Stap \(j\).</b> Je kent \(q_1,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\). Er geldt</p>
+$$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
+<p>Vermenigvuldig links met \(q_i^*\), voor \(i\lt j\). Omdat de \(q\)'s orthonormaal zijn, blijft enkel \(q_i^*a_j=r_{ij}\) over. Verder is</p>
+$$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
+<p>Je kent \(q_j\) dus op een constante na, en je weet dat \(\|q_j\|_2=1\). Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Dat geeft Algoritme 1. Volg het hieronder lijn per lijn op drie vectoren in de ruimte. Sleep de figuur om te draaien.</p></div>`,
     );
     nestFig(root.querySelector(".qr-nest"));
     gsRun(root);
@@ -545,7 +551,7 @@ $$A=QR, \tag{2.21}$$
 <p>Noem \(Q_{j-1}=[q_1,\ldots,q_{j-1}]\). De binnenste lus trekt van \(a_j\) het stuk langs elke vorige \(q_i\) af. Samen is dat de orthogonale projectie van \(a_j\) op \(\langle q_1,\ldots,q_{j-1}\rangle\).</p>
 $$\begin{aligned}v_j&=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}\\&=a_j-q_1(q_1^*a_j)-q_2(q_2^*a_j)-\cdots-q_{j-1}(q_{j-1}^*a_j)\\&=a_j-Q_{j-1}Q_{j-1}^*a_j\\&=a_j-P_{\langle q_1,\ldots,q_{j-1}\rangle}a_j.\end{aligned} \tag{2.22}$$
 <p>De laatste stap volgt uit (2.15). Wat overblijft, staat dus loodrecht op \(q_1,\ldots,q_{j-1}\). Het is de projectie van \(a_j\) op het orthogonaal complement van \(\langle q_1,\ldots,q_{j-1}\rangle\). Je moet \(v_j\) enkel nog normaliseren tot \(q_j\).</p>
-<p><b>Uniek op een teken na.</b> Ook \(-q_j\) heeft lengte 1 en staat loodrecht op de vorige vectoren. In \(\mathbb{C}^m\) geldt dat zelfs voor elke \(e^{i\phi}q_j\). Met de keuze \(r_{jj}=\|v_j\|_2\gt0\) leg je die vrijheid vast. Dan zijn \(\hat Q\) en \(\hat R\) uniek.</p>
+<p><b>Uniek op een teken na.</b> Ook \(-q_j\) heeft lengte 1 en staat loodrecht op de vorige vectoren. In \(\mathbb{C}^m\) geldt dat zelfs voor elke \(e^{i\phi}q_j\). De normalisatie is dus uniek op een complex getal met modulus 1 na. Met de keuze \(r_{jj}=\|v_j\|_2\gt0\) leg je die vrijheid vast, want de diagonaalelementen van \(\hat R\) worden reëel en positief. Dan zijn \(\hat Q\) en \(\hat R\) uniek.</p>
 <p><b>Klein voorbeeld.</b> Neem \(a_1=(3,4)\) en \(a_2=(2,1)\).</p>
 $$r_{11}=\|a_1\|_2=5,\qquad q_1=\tfrac15(3,4).$$
 $$r_{12}=q_1^Ta_2=\tfrac{6+4}5=2,\qquad v_2=a_2-2q_1=\tfrac15(4,-3).$$
@@ -553,24 +559,24 @@ $$r_{22}=\|v_2\|_2=1,\qquad q_2=\tfrac15(4,-3),\qquad \hat R=\begin{bmatrix}5&2\
 <figure style="max-width:230px;margin:8px 0"><svg viewBox="0 0 200 228" width="100%" role="img" aria-label="a1 = (3,4), a2 = (2,1); a2 is 2q1 plus v2, en v2 staat loodrecht op q1"><line x1="16.0" y1="217.0" x2="180.0" y2="-1.8" style="stroke:color-mix(in srgb, var(--accent) 30%, transparent);stroke-width:1.2"/><line x1="40.0" y1="185.0" x2="154.0" y2="33.0" style="stroke:var(--ink);stroke-width:2.6;stroke-linecap:round"/><polygon points="160.0,25.0 157.6,35.7 150.4,30.3" style="fill:var(--ink)"/><line x1="40.0" y1="185.0" x2="111.1" y2="149.5" style="stroke:var(--ink);stroke-width:2.6;stroke-linecap:round"/><polygon points="120.0,145.0 113.1,153.5 109.0,145.4" style="fill:var(--ink)"/><line x1="40.0" y1="185.0" x2="82.0" y2="129.0" style="stroke:var(--hot);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:6 4"/><polygon points="88.0,121.0 85.6,131.7 78.4,126.3" style="fill:var(--hot)"/><line x1="88.0" y1="121.0" x2="112.0" y2="139.0" style="stroke:var(--warm);stroke-width:2.8;stroke-linecap:round"/><polygon points="120.0,145.0 109.3,142.6 114.7,135.4" style="fill:var(--warm)"/><line x1="40.0" y1="185.0" x2="58.0" y2="161.0" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><polygon points="64.0,153.0 61.6,163.7 54.4,158.3" style="fill:var(--accent)"/><line x1="40.0" y1="185.0" x2="64.0" y2="203.0" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><polygon points="72.0,209.0 61.3,206.6 66.7,199.4" style="fill:var(--accent)"/><polyline points="83.2,127.4 89.6,132.2 94.4,125.8" style="fill:none;stroke:var(--muted);stroke-width:1.2"/><text x="166" y="24" text-anchor="start" style="fill:var(--ink);font-size:14px;font-style:italic">a₁</text><text x="128" y="152" text-anchor="start" style="fill:var(--ink);font-size:14px;font-style:italic">a₂</text><text x="48" y="148" text-anchor="end" style="fill:var(--accent);font-size:14px;font-style:italic">q₁</text><text x="82" y="104" text-anchor="end" style="fill:var(--hot);font-size:14px;font-style:italic">2q₁</text><text x="110" y="114" text-anchor="start" style="fill:var(--warm);font-size:14px;font-style:italic">v₂</text><text x="84" y="214" text-anchor="start" style="fill:var(--accent);font-size:14px;font-style:italic">q₂</text></svg></figure>
 
 <h2>Gram-Schmidt is niet numeriek stabiel</h2>
-<p>Op papier geeft Gram-Schmidt perfect loodrechte vectoren. Op een computer niet.</p>
-<ul><li><b>Het product blijft goed.</b> \(\hat Q\hat R\) is gelijk aan \(A\), op een fout van de grootte van de machineprecisie na.</li>
-<li><b>De loodrechte stand gaat verloren.</b> Hoe meer kolommen, hoe schever de kolommen van \(\hat Q\) op elkaar komen te staan.</li></ul>
+<p>Het algoritme van Gram-Schmidt is niet numeriek stabiel. Op papier geeft het perfect loodrechte vectoren, op een computer niet. In numerieke experimenten zie je twee dingen.</p>
+<ul><li><b>Het product blijft goed.</b> De berekende \(\hat Q\) en \(\hat R\) vormen een factorisatie van een matrix die maar op machineprecisie na van \(A\) verschilt.</li>
+<li><b>De loodrechte stand gaat verloren.</b> Bij groeiende \(n\) gaat de orthogonaliteit snel verloren. Hoe meer kolommen, hoe schever de kolommen van \(\hat Q\) op elkaar komen te staan.</li></ul>
 <p>Een klein verschil tussen \(\hat Q\hat R\) en \(A\) volstaat hier dus niet. Je wil ook dat \(\hat Q\) orthogonaal is. Daarom past deze analyse niet helemaal in het schema van Appendix B.</p>
-<p><b>Waar loopt het mis?</b> Bij de aftrekking in (2.22). Stel dat \(a_j\) bijna in de ruimte van de vorige kolommen ligt. Dan trek je twee bijna gelijke vectoren van elkaar af, en is de rest \(v_j\) heel klein. De afrondingsfout wordt niet mee kleiner. Op een kleine \(v_j\) weegt ze dus zwaar door, en \(q_j\) wijst de verkeerde kant op.</p>
-<p>Hoe schever de basis, hoe erger. In het uiterste geval heeft \(A\) geen volle rang. Dan is in theorie \(v_j=0\), en blijft op de computer enkel afrondingsfout over.</p>
+<p><b>Waar loopt het mis?</b> Grotendeels bij de opbouw van \(v_j\) in (2.22). Het probleem is groot als \(\|v_j\|_2\) klein is tegenover \(\|a_j\|_2\). Dat gebeurt als \(a_j\) bijna in de ruimte van \(a_1,\ldots,a_{j-1}\) ligt. Dan trek je twee bijna gelijke vectoren van elkaar af, een gevaarlijke aftrekking. De afrondingsfout wordt niet mee kleiner. Op een kleine \(v_j\) weegt ze dus zwaar door, en \(q_j\) wijst de verkeerde kant op.</p>
+<p>Hoe sterker de basis afwijkt van een orthogonale basis, hoe sneller de berekende \(\hat Q\) haar orthogonaliteit verliest. In het uiterste geval heeft \(A\) geen volle rang. Dan is in theorie \(v_j=0\), en blijft op de computer enkel afrondingsfout over.</p>
 
 <h2>Gewijzigd Gram-Schmidt</h2>
-<p>Het <b>gewijzigde Gram-Schmidt-algoritme</b> verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
+<p>Bij het <b>gewijzigde Gram-Schmidt-algoritme</b> is het verlies aan orthogonaliteit er nog steeds, maar minder uitgesproken. Het verschilt enkel in regel 4. Het neemt het inwendig product met de huidige rest \(v_j\), en niet met de oorspronkelijke kolom \(a_j\). Volg het hieronder op dezelfde drie vectoren. De stippellijn vertrekt nu van de rest \(v_j\), niet van \(a_j\).</p></div>`,
     );
     gsRun(root, true);
     add(
       root,
-      tex`<div class="prose"><p><b>Waarom is dat beter?</b> Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
+      tex`<div class="prose"><p><b>Waarom is dat beter?</b> De twee regels in de binnenste lus berekenen samen \((I-P_{\langle q_i\rangle})v_j\). Bekijk de \(k\)-de kolom \(a_k\). Het klassieke algoritme trekt alle stukken in één keer af van \(a_k\).</p>
 $$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k \tag{2.23}$$
 <p>Het gewijzigde algoritme trekt ze één voor één af, telkens van wat al overblijft.</p>
 $$v=(I-P_{\langle q_{k-1}\rangle})\cdots(I-P_{\langle q_2\rangle})(I-P_{\langle q_1\rangle})\,a_k \tag{2.24}$$
-<p>Wiskundig is dat hetzelfde. Werk het product in (2.24) uit. Elke kruisterm bevat een \(q_i^*q_j=0\) en valt weg, zodat \(I-\sum_iq_iq_i^*\) overblijft. In eindige precisie is er wel een verschil. Gewijzigd rekent \(r_{ij}\) met een vector waaruit de stukken langs \(q_1,\ldots,q_{i-1}\) al weg zijn. Zo ruimt elke projectie ook de afrondingsfout op die eerder in de richting van een vorige \(q_i\) sloop.</p>
+<p>Wiskundig is dat hetzelfde. Werk het product in (2.24) uit. Elke kruisterm bevat een \(q_i^*q_j=0\) en valt weg, zodat \(I-\sum_iq_iq_i^*\) overblijft. Het grote verschil zit in de berekening van \(r_{ij}\). Klassiek rekent \(q_i^*a_j\) rechtstreeks uit. Gewijzigd rekent met een vector \(v_j\) waaruit de stukken langs \(q_1,\ldots,q_{i-1}\) al weg zijn. In theorie maakt dat geen verschil. In eindige precisie heeft het een gunstig effect op de voortplanting van fouten. Een aanwijzing daarvoor is dat \(\|v_j\|_2\le\|a_j\|_2\). Zo ruimt elke projectie ook de afrondingsfout op die eerder in de richting van een vorige \(q_i\) sloop.</p>
 <h3>Voorbeeld, drie bijna gelijke kolommen</h3>
 <p>De kolommen van deze matrix van Läuchli verschillen enkel in een piepkleine \(\varepsilon=10^{-8}\).</p>
 $$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{bmatrix}$$
