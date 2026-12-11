@@ -85,22 +85,22 @@ const spiegelAsFig = (fig, o) => {
 
 /* De twee keuzes voor v in (2.38): Rx = −‖x‖e₁ met v = x + ‖x‖e₁, en Rx = +‖x‖e₁ met v = x − ‖x‖e₁.
    Elke v loopt van het beeld naar x, en de spiegel staat loodrecht op v, door het midden van x en het beeld. Vaste figuur, te draaien door te slepen. */
-const spiegelKeuzeFig = (fig) => {
-  const x = [2, 1, 2], n = 3;
-  const K = [
+const spiegelKeuzeFig = (fig, o = {}) => {
+  const x = o.x || [2, 1, 2], R = o.rows || 3;
+  const K = o.K || [
     { img: [-3, 0, 0], v: [5, 1, 2], col: "var(--accent)", beeld: "Rx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", lab: "v" },
     { img: [3, 0, 0], v: [-1, 1, 2], col: "var(--warm)", beeld: "Rx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", lab: "v" },
   ];
   const txt = (z) => String(z).replace("-", "−");
   const colv = (c, colr) => `<span style="display:inline-grid;grid-template-columns:auto;gap:2px;padding:3px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;text-align:right">${c.map((z) => `<span style="min-width:2.6ch;padding:1px 4px;color:${colr}">${txt(z)}</span>`).join("")}</span>`;
-  const eq = (l, c, colr) => `<div style="margin:3px 0;font-size:15px;font-variant-numeric:tabular-nums;color:${colr};white-space:nowrap"><b>${l}</b> = [${c.map(txt).join(" ")}]ᵀ</div>`;
+  const eq = (l, c, colr, note) => `<div style="margin:3px 0;font-size:15px;font-variant-numeric:tabular-nums;color:${colr};white-space:nowrap"><b>${l}</b> = [${c.slice(0, R).map(txt).join(" ")}]ᵀ${note ? `, ${note}` : ""}</div>`;
   fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
-<div style="flex:1 1 360px;max-width:480px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="De twee keuzes voor v: de spiegel brengt x op +‖x‖e1 of op −‖x‖e1, en staat loodrecht op v = x min dat beeld. Sleep om te draaien."></svg>
+<div style="flex:1 1 360px;max-width:480px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="${o.aria || "De twee keuzes voor v: de spiegel brengt x op +‖x‖e1 of op −‖x‖e1, en staat loodrecht op v = x min dat beeld. Sleep om te draaien."}"></svg>
 <div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
-<div>${eq("x", x, "var(--ink)")}${K.map((k) => `<div style="margin-top:12px">${eq(k.beeld, k.img, k.col)}${eq(k.vf, k.v, k.col)}</div>`).join("")}</div></div>`;
+<div>${eq("x", x, "var(--ink)")}${K.map((k) => `<div style="margin-top:12px">${eq(k.beeld, k.img, k.col)}${eq(k.vf, k.v, k.col, k.note)}</div>`).join("")}</div></div>`;
   const svg = fig.querySelector("svg");
-  const S = 38, EXT = 3.6, OX = 200, OY = 170;
-  let yaw = 0.6, pit = 0.45, drag = null;
+  const S = o.S || 38, EXT = o.ext || 3.6, OX = 200, OY = 170;
+  let yaw = o.yaw ?? 0.6, pit = o.pit ?? 0.45, drag = null;
   const P = (p) => {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
     const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
@@ -121,15 +121,15 @@ const spiegelKeuzeFig = (fig) => {
     let g = "";
     // de twee spiegels (glas loodrecht op v)
     K.forEach((k) => {
-      const u = nrm(k.v), h = [0, 0, 1], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = 2.5;
+      const u = nrm(k.v), h = [0, 0, 1], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = o.glass || 2.5;
       const corner = (a, b) => b1.map((c, i) => L * (a * c + b * b2[i]));
       g += `<polygon points="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => pt(corner(a, b))).join(" ")}" style="fill:${k.col};fill-opacity:.14;stroke:${k.col};stroke-width:1.8;stroke-linejoin:round"/>`;
     });
     // de assen
-    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e], i) => {
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].slice(0, o.dim2 ? 2 : 3).forEach(([nm, e], i) => {
       const a = P(e.map((c) => -EXT * c)), b = P(e.map((c) => EXT * c)), tip = P(e.map((c) => (EXT + 0.4) * c)), cc = i === 0 ? "var(--ok)" : "var(--muted)";
       g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:${cc};stroke-width:${i === 0 ? 2.2 : 1.6}"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:${cc};font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
-      for (let t = 1; t <= 3; t++) { const q = P(e.map((c) => t * c)); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${cc}"/>`; }
+      for (let t = 1; t <= Math.floor(EXT); t++) { const q = P(e.map((c) => t * c)); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${cc}"/>`; }
     });
     // x en voor elke keuze: de pijl v van het beeld naar x, het midden en het beeld
     const O = P([0, 0, 0]);
@@ -137,7 +137,7 @@ const spiegelKeuzeFig = (fig) => {
       const M = P(x.map((c, i) => (c + k.img[i]) / 2)), I = P(k.img);
       g += arrow(k.img, x, k.col, 3);
       g += `<circle cx="${M[0]}" cy="${M[1]}" r="3.5" style="fill:var(--ink)"/>`;
-      g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:${k.col}"/>` + text(k.img, "Rx", k.col, 11, k.img[0] > 0 ? 20 : -9);
+      g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:${k.col}"/>` + text(k.img, k.rx || "Rx", k.col, 11, k.img[0] > 0 ? 20 : -9);
       g += text(x.map((c, i) => k.img[i] + 0.72 * (c - k.img[i])), k.lab, k.col, 8, 16);
     });
     g += `<circle cx="${O[0]}" cy="${O[1]}" r="4" style="fill:var(--ink)"/>` + arrow([0, 0, 0], x, "var(--ink)", 2.5);
@@ -233,6 +233,14 @@ $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p>
 <p>Een klein voorbeeld. Neem \(x=[3\ 4]^T\), met \(\|x\|_2=5\). Volgens (2.39) is \(v=x+5e_1=[8\ 4]^T\), met \(v^Tv=80\) en \(v^Tx=40\). Dus \(Fx=x-2\tfrac{40}{80}v=x-v=[-5\ 0]^T\). De andere keuze geeft \(v=[-2\ 4]^T\), met \(v^Tv=20\). Die vector is kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed.</p></div>`);
+    spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
+      x: [3, 4, 0], rows: 2, dim2: true, S: 30, ext: 5.4, glass: 3.6,
+      K: [
+        { img: [-5, 0, 0], v: [8, 4, 0], col: "var(--accent)", beeld: "Fx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", note: "vᵀv = 80", lab: "v", rx: "Fx" },
+        { img: [5, 0, 0], v: [-2, 4, 0], col: "var(--warm)", beeld: "Fx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", note: "vᵀv = 20", lab: "v", rx: "Fx" },
+      ],
+      aria: "x = [3 4] wordt gespiegeld naar [−5 0] met v = [8 4] en naar [5 0] met v = [−2 4]. De eerste v is veel langer. Sleep om te draaien.",
+    });
 
 
     add(root, tex`<div class="prose"><h2>Van spiegeling naar QR</h2>
