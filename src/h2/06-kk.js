@@ -110,6 +110,15 @@ $$\hat y=P_{\mathcal D}b, \tag{2.45}$$
 <p>met \(P_{\mathcal D}\) de orthogonale projector op \(\mathcal D\).</p>`));
     add(root, P(tex`<p>Zoals in les 2 kan je \(b\) ontbinden als</p>
 $$b=\underbrace{P_{\mathcal D}b}_{\in R(P_{\mathcal D})}+\underbrace{(I-P_{\mathcal D})b}_{\in N(P_{\mathcal D})}.$$
+<figure style="margin:10px auto;max-width:340px"><svg viewBox="0 0 340 190" width="100%" role="img" aria-label="De vector b is de som van zijn projectie op D en een vector loodrecht op D" style="display:block">
+<line x1="14" y1="150" x2="318" y2="150" style="stroke:var(--accent);stroke-width:2.5"/><text x="322" y="142" text-anchor="end" style="fill:var(--accent);font-size:14px;font-weight:600;font-style:italic">D</text>
+<line x1="230" y1="40" x2="230" y2="150" style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4"/>
+<line x1="70" y1="40" x2="230" y2="40" style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4"/>
+<line x1="70" y1="150" x2="219.0" y2="150.0" style="stroke:var(--ok);stroke-width:3;stroke-linecap:round"/><polygon points="230,150 219.0,155.0 219.0,145.0" style="fill:var(--ok)"/><line x1="70" y1="150" x2="70.0" y2="51.0" style="stroke:var(--hot);stroke-width:3;stroke-linecap:round"/><polygon points="70,40 75.0,51.0 65.0,51.0" style="fill:var(--hot)"/><line x1="70" y1="150" x2="220.9" y2="46.2" style="stroke:var(--accent);stroke-width:3;stroke-linecap:round"/><polygon points="230,40 223.8,50.4 218.1,42.1" style="fill:var(--accent)"/>
+<polyline points="88,150 88,132 70,132" style="fill:none;stroke:var(--hot);stroke-width:1.4"/>
+<circle cx="70" cy="150" r="3.5" style="fill:var(--ink)"/>
+<text x="238" y="38"  style="fill:var(--accent);font-size:14px;font-weight:600;font-style:italic">b</text><text x="236" y="172"  style="fill:var(--ok);font-size:14px;font-weight:600;font-style:italic">ŷ = P<tspan baseline-shift="sub" font-size="10">D</tspan>b</text><text x="14" y="92"  style="fill:var(--hot);font-size:14px;font-weight:600;font-style:italic">b − ŷ</text><text x="14" y="112"  style="fill:var(--hot);font-size:14px;font-weight:600;font-style:italic">∈ D<tspan baseline-shift="super" font-size="10">⊥</tspan></text>
+</svg></figure>
 <p>Daaruit volgt \(b-\hat y=b-P_{\mathcal D}b\in N(P_{\mathcal D})=R(P_{\mathcal D^\perp})\). Dat stuk staat loodrecht op \(\mathcal D\). Volgens Stelling 2.4.1 is \(\hat y\) dus een beste benadering. De uniciteit volgt uit (2.44). Is \(y\ne\hat y\), dan is \(\|y-\hat y\|_2\gt0\) en dus is \(y\) strikt slechter.</p>`));
     add(root, tex`<div class="prose"><p>Bepaal nu \(\hat x\). Die vector is de oplossing van een stelsel met als matrix de grammatrix \(G=A^*A\) van de basis \(a_1,\ldots,a_n\).</p></div>`);
     add(root, B('stelling', ' 2.4.3: normaalstelsel', tex`<p>De vector \(\hat x\) is een oplossing van (2.42) als en slechts als \(x=\hat x\) voldoet aan het <b>normaalstelsel</b></p>
