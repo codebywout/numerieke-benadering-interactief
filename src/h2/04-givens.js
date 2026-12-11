@@ -350,19 +350,19 @@ const eigSchaalFig = (root) => {
     return { c: false, ls, vs: ls.map(vec), dub: Math.abs(s) < 1e-9 };
   };
 
+  const BTN = "height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 10px";
+  const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
   root.insertAdjacentHTML("beforeend", `<figure class="fig-plot es-fig" style="margin-left:0">
-<div class="controls"><div class="seg es-seg" role="radiogroup" aria-label="kies de matrix A">${PRE.map((p, i) => `<button type="button" role="radio" data-i="${i}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${p.t}</button>`).join("")}</div></div>
+<div class="controls"><div role="group" aria-label="kies de matrix A" style="display:flex;gap:4px;flex-wrap:wrap">${PRE.map((p, i) => `<button type="button" data-i="${i}" style="${BTN}">${p.t}</button>`).join("")}</div></div>
 <div class="es-top"></div>
-<div class="es-grid"><svg class="es-svg" viewBox="0 0 300 300" width="100%" role="img" aria-label="x, Ax, de eenheidscirkel en haar beeld"></svg><div class="es-plots"></div></div>
-<div class="es-out"></div>
+<div class="es-grid"><svg class="es-svg" viewBox="0 0 300 300" width="100%" style="touch-action:none;user-select:none" role="img" aria-label="sleepbare x, Ax en het beeld van de eenheidscirkel"></svg><div class="es-plots"></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px">${stat("deze x: hoek, factor", "es-k1")}${stat("gemiddeld over 60 stappen", "es-k2")}${stat("uit λ: arg λ, |λ|", "es-k3")}${stat("schaal en hoek exact?", "es-k4")}</div>
 <style>.es-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 14px;align-items:start}.es-svg{display:block;max-width:330px;margin:0 auto}.es-plots .plot-box{margin:0}.es-cap{font-size:13px;font-weight:600;margin:2px 0 -4px 58px}
-.es-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 4px;font-variant-numeric:tabular-nums}.es-m{display:inline-grid;grid-template-columns:auto auto;gap:1px 10px;padding:2px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;text-align:right;vertical-align:middle}
-.es-tab td,.es-tab th{text-align:center}.es-tab td:first-child,.es-tab th:first-child{text-align:left;font-family:inherit}
+.es-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:4px 0;font-variant-numeric:tabular-nums}.es-m{display:inline-grid;grid-template-columns:auto auto;gap:1px 10px;padding:2px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;text-align:right;vertical-align:middle}
 @media (max-width:640px){.es-grid{grid-template-columns:1fr}.es-svg{max-width:280px}}</style></figure>`);
   const fig = root.lastElementChild, ctl = fig.querySelector(".controls"), top = fig.querySelector(".es-top"),
-    svg = fig.querySelector(".es-svg"), plots = fig.querySelector(".es-plots"), out = fig.querySelector(".es-out");
-  let pi = 0, th = 30;
-  const sl = ui.slider(ctl, { label: "richting van x (°)", min: 0, max: 359, step: 1, value: th, fmt: (v) => v }, (v) => { th = v; draw(); });
+    svg = fig.querySelector(".es-svg"), plots = fig.querySelector(".es-plots"), q = (k) => fig.querySelector("." + k);
+  let pi = 0, th = 30, drag = false;
 
   const draw = () => {
     const P = PRE[pi], A = P.A, E = eig(A);
@@ -406,7 +406,7 @@ const eigSchaalFig = (root) => {
     g += `<polygon points="${ring((p) => mul(A, p))}" style="fill:color-mix(in srgb, var(--warm) 9%, transparent);stroke:var(--warm);stroke-width:1.3"/>`;
     g += `<polygon points="${ring((p) => p)}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>`;
     // richting van x, Ax, A²x, … als stippen op de eenheidscirkel
-    orbit.forEach((p, k) => { if (k) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${4.2 - 0.25 * k}" style="fill:var(--hot);opacity:${1 - 0.09 * k}"/><text x="${X((1.13 + 0.035 * k) * p[0])}" y="${Y((1.13 + 0.035 * k) * p[1]) + 4}" text-anchor="middle" style="fill:var(--hot);font-size:10.5px;opacity:${1 - 0.07 * k}">${k}</text>`; });
+    orbit.forEach((p, k) => { if (k) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${4.4 - 0.4 * k}" style="fill:var(--hot);opacity:${1 - 0.13 * k}"/>`; });
     // boog van x naar Ax
     if (Math.abs(phi) > 1) {
       const r = 0.42 * Math.min(1, rho) * S, a0 = t, a1 = t + (phi * Math.PI) / 180, pt = (a) => `${(150 + r * Math.cos(a)).toFixed(1)},${(150 - r * Math.sin(a)).toFixed(1)}`;
@@ -415,6 +415,7 @@ const eigSchaalFig = (root) => {
     g += arrow(x, "var(--accent)", 2.8) + arrow(Ax, "var(--warm)", 3.2) + `<circle cx="150" cy="150" r="3.5" style="fill:var(--ink)"/>`;
     const lab = (p, s, col) => { const n = Math.hypot(...p) || 1; return `<text x="${X(p[0]) + 14 * p[0] / n}" y="${Y(p[1]) - 14 * p[1] / n + 5}" text-anchor="middle" style="fill:${col};font-size:15px;font-weight:600;font-style:italic">${s}</text>`; };
     g += lab(x, "x", "var(--accent)") + lab(Ax, "Ax", "var(--warm)");
+    g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="7" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab" data-k="x"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab" data-k="x"/>`;
     svg.innerHTML = g;
 
     // rechts: draaihoek en rekfactor voor elke richting
@@ -439,26 +440,22 @@ const eigSchaalFig = (root) => {
       `<div class="es-cap" style="color:var(--warm)">rekfactor ‖Ax‖ / ‖x‖</div>` +
       ui.plot({ width: 380, height: 150, x: [0, 360], y: [0, fTop], xticks: [0, 90, 180, 270, 360], xlabel: "richting van x (°)", series: facSer, aria: "rekfactor voor elke richting van x" });
 
-    // tabel: voor deze x, gemiddeld over 60 stappen, uit de eigenwaarde
+    // kaartjes
     const same = (a, b, tol) => Math.abs(a - b) < tol;
-    const cell = (v, ok) => `<td style="${ok ? "color:var(--ok);font-weight:700" : ""}">${v}</td>`;
-    const lamA = E.c ? `${f(lamArg, 1)}°` : lamArg === 180 ? "180° (λ < 0)" : "0°";
-    const tab = `<div class="scroll-x"><table class="data es-tab" style="margin:6px 0"><thead><tr><th></th><th>deze x</th><th>gemiddeld</th><th>uit λ</th></tr></thead><tbody>
-<tr><td>hoek per stap</td>${cell(`${f(Math.abs(phi), 1)}°`, same(Math.abs(phi), lamArg, 0.6))}${cell(`${f(avgA, 1)}°`, same(avgA, lamArg, 1.5))}<td>${lamA}</td></tr>
-<tr><td>factor per stap</td>${cell(f(rho), same(rho, lamAbs, 0.006))}${cell(f(avgF), same(avgF, lamAbs, 0.02))}<td>${f(lamAbs)}</td></tr></tbody></table></div>`;
-
-    let note, ok = false;
-    if (exact && E.c) { ok = true; note = `Exact. Elke x draait over ${f(lamArg, 0)}° en wordt ${f(lamAbs)} keer zo lang. Beide curves zijn vlak, want A heeft de vorm [a −b; b a].`; }
-    else if (E.c) note = `Niet exact. Per stap schommelt de hoek tussen ${f(Math.abs(aMin), 0)}° en ${f(Math.abs(aMax), 0)}°, de factor tussen ${f(fMin)} en ${f(fMax)}. Pas gemiddeld over veel stappen draait x over arg λ = ${f(lamArg, 0)}° en groeit hij met |λ| = ${f(lamAbs)}.`;
-    else if (P.k === "shf") note = `λ = 1, en toch is A niet de identiteit. Enkel x op de x₁-as blijft staan, de rest schuift opzij. A is niet diagonaliseerbaar, dus λ vertelt niet wat A doet.`;
-    else if (P.k === "neg") note = `Geen draaiing. Langs de x₁-as klapt x om (λ = ${g0(E.ls[1])}), langs de x₂-as krimpt hij (λ = ${g0(E.ls[0])}). Elke andere x krijgt een andere hoek. Enkel A = λI met λ < 0, bv. −I, is een draaiing over 180°.`;
-    else note = `Geen draaiing. Langs de eigenrichtingen draait x niet en rekt A met λ = ${g0(E.ls[0])} of ${g0(E.ls[1])}. Na veel stappen ligt x langs de eigenrichting van λ = ${g0(E.ls[0])}, de methode van de machten.`;
-    out.innerHTML = tab + DEMO.note(note, ok);
-    ctl.querySelectorAll(".es-seg button").forEach((b, i) => { b.setAttribute("aria-pressed", i === pi); b.setAttribute("aria-checked", i === pi); });
+    const put = (k, txt, ok) => { const e = q(k); e.innerHTML = txt; e.style.color = ok === true ? "var(--ok)" : ok === false ? "var(--hot)" : ""; };
+    put("es-k1", `${f(Math.abs(phi), 1)}°, ${f(rho)}`, same(Math.abs(phi), lamArg, 0.6) && same(rho, lamAbs, 0.006) ? true : undefined);
+    put("es-k2", `${f(avgA, 1)}°, ${f(avgF)}`, same(avgA, lamArg, 1.5) && same(avgF, lamAbs, 0.02) ? true : undefined);
+    put("es-k3", E.c ? `${f(lamArg, 1)}°, ${f(lamAbs)}` : "geen hoek, λ reëel");
+    put("es-k4", exact && E.c ? "ja, voor elke x" : E.c ? "nee, enkel gemiddeld" : P.k === "shf" ? "nee, A schuift" : "nee, geen draaiing", exact && E.c);
+    ctl.querySelectorAll("button[data-i]").forEach((b, i) => { const on = i === pi; b.style.background = on ? "var(--ink)" : "var(--surface)"; b.style.color = on ? "var(--surface)" : "var(--ink)"; b.style.borderColor = on ? "var(--ink)" : "var(--line)"; b.setAttribute("aria-pressed", String(on)); });
   };
-  ctl.querySelector(".es-seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { pi = +b.dataset.i; draw(); } });
+  ctl.addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { pi = +b.dataset.i; draw(); } });
+  const toAng = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return Math.round(((Math.atan2(150 - r.y, r.x - 150) * 180) / Math.PI + 360) % 360); };
+  svg.addEventListener("pointerdown", (e) => { if (!(e.target.dataset && e.target.dataset.k)) return; drag = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => { if (!drag) return; th = toAng(e); draw(); });
+  const end = () => { drag = false; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
   draw();
-  return { pick: (i) => { pi = i; draw(); }, sl };
 };
 
 lessons.push({
@@ -521,7 +518,7 @@ $$\det\begin{bmatrix}\cos\varphi-\lambda&-\sin\varphi\\\sin\varphi&\cos\varphi-\
 <p>De modulus \(|\lambda|=1\) is de rekfactor, want de lengte blijft gelijk. Het argument \(\arg\lambda=\varphi\) is de draaihoek. Hier is \(\varphi=90^\circ\), dus \(\lambda=\pm i\). Een reële eigenwaarde zou een vector \(v\) geven die op zijn eigen rechte blijft. Een kwartslag draait elke vector loodrecht op zichzelf, dus zo'n \(v\) bestaat niet.</p>
 
 <h2>Demo, mag je |λ| en arg λ altijd zo lezen?</h2>
-<p>Kies een matrix en schuif \(x\) rond. Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\), dus zijn beide curves vlak op de groene stippellijn? De rode stippen tonen de richting van \(Ax\), \(A^2x\), \(A^3x\), enzovoort.</p></div>`,
+<p>Kies een matrix en sleep \(x\) rond. Bij welke matrices draait elke \(x\) over \(\arg\lambda\) en rekt ze met \(|\lambda|\)? Dan liggen beide curves vlak op de groene stippellijn. De rode stippen zijn de richtingen van \(Ax\), \(A^2x\), \(A^3x\), enzovoort.</p></div>`,
     );
     eigSchaalFig(root);
     add(
