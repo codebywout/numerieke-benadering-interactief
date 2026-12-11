@@ -246,8 +246,7 @@ $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)
 <p>Gebruik nu de reflectoren in een algoritme voor de QR-factorisatie. Vertrek van \(A\) en maak kolom per kolom nullen onder de diagonaal. Je past daarvoor links de transformaties \(Q_{1,m}^*,\ldots,Q_{n,m}^*\) toe, met \(Q_{1,m}^*=F_m\) en</p>
 $$Q_{2,m}^*=\begin{bmatrix}1&0^T\\0&F_{m-1}\end{bmatrix},\qquad Q_{3,m}^*=\begin{bmatrix}I_2&0\\0&F_{m-2}\end{bmatrix},$$
 <p>enzovoort tot</p>
-$$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
-<p>De matrix \(F_{m-j+1}\) werkt op kolom \(j\), vanaf rij \(j\). De eenheidsmatrix links boven laat de eerste \(j-1\) rijen ongemoeid. Zo blijven de nullen in de vorige kolommen staan. Voor een \(4\times3\)-matrix gaat dat zo. Druk op "Volgende" om de stappen te volgen. De gekleurde rijen worden gecombineerd, de rijen erboven blijven ongemoeid.</p></div>`);
+$$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$</div>`);
     {
       // speler: Q*ⱼ · (vorige stand) = (nieuwe stand), voor een 4×3-matrix. De gekleurde rijen worden gecombineerd, de rijen erboven blijven ongemoeid.
       const sub = (d) => String(d).split("").map((c) => "₀₁₂₃₄₅₆₇₈₉"[c]).join("");
@@ -283,7 +282,7 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$
         const prevName = j === 1 ? "A" : j === 2 ? "Q₁,₄*A" : "Q₂,₄*Q₁,₄*A";
         const newName = i === 0 ? "A" : i === 1 ? "Q₁,₄*A" : i === 2 ? "Q₂,₄*Q₁,₄*A" : "Q₃,₄*Q₂,₄*Q₁,₄*A = R";
         out.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 14px">
-<div><div style="${g ? "visibility:hidden" : ""}">${qblok(j)}</div>${lab(`Q${sub(j)},₄* = [I${sub(j - 1)} 0; 0 F${sub(5 - j)}]`, g)}</div>${op("·")}
+<div><div style="${g ? "visibility:hidden" : ""}">${qblok(j)}</div>${lab(`Q${sub(j)},₄*`, g)}</div>${op("·")}
 <div><div style="${g ? "visibility:hidden" : ""}">${pat(j - 1, j - 1, false)}</div>${lab(prevName, g)}</div>${op("=")}
 <div>${pat(i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>`;
       }, { label: "Stap", fmt: (k) => k });
