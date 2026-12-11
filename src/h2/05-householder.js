@@ -364,7 +364,7 @@ $$Qw=Q_{1,m}\cdots Q_{n-1,m}Q_{n,m}w.$$
 Elke \(Q_{k,m}\) laat de eerste \(k-1\) componenten van \(w\) staan en past \(F_{m-k+1}\) toe op de rest, met (2.40).</li>
 <li><b>Voor \(Q\) expliciet:</b> bereken \(Qe_i\) voor \(i=1,\ldots,m\), met \(e_i\) de \(i\)-de eenheidsvector. Dat zijn de kolommen van \(Q\).</li>
 </ul>
-<p>Noteer \(A_{i:j,k}\) voor het stuk van kolom \(k\) van \(A\) van rij \(i\) tot rij \(j\), en \(w_{i:j}\) voor het stuk van \(w\) van component \(i\) tot component \(j\). In regel 5 maak je \(v_j\) genormaliseerd, zodat \(v_j^*v_j=1\). Dan valt de noemer in (2.40) weg en is \(F_mq=q-2(v^*q)\,v\).</p>
+<p>Noteer \(A_{i:j,k}\) voor het stuk van kolom \(k\) van \(A\) van rij \(i\) tot rij \(j\), en \(w_{i:j}\) voor het stuk van \(w\) van component \(i\) tot component \(j\). In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\). Dan valt de noemer in (2.40) weg en is \(F_mq=q-2(v^*q)\,v\).</p>
 <p>Zo kom je tot Algoritme 4. Regels 1 tot 10 berekenen \(R\) en regels 11 tot 17 berekenen \(Q\).</p></div>`);
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
     alg.highlight([4, 8]); root.appendChild(alg);
