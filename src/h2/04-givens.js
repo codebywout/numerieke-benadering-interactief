@@ -253,11 +253,11 @@ lessons.push({
 
 <h2>Eén rotatie in het vlak</h2>
 <p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die onder de diagonaal van \(A\) nullen maken. We beginnen met één vector in het vlak.</p>
-<p><b>Doel.</b> Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale \(G\in\mathbb{R}^{2\times2}\) waarvoor de tweede component van \(G^Tx\) nul is. Omdat \(G\) de Euclidische norm bewaart, is dan</p>
+<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). Zoek een orthogonale \(G\in\mathbb{R}^{2\times2}\) waarvoor de tweede component van \(G^Tx\) nul is. Omdat \(G\) de Euclidische norm bewaart, is dan</p>
 $$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
-<p><b>Oplossing.</b></p>
+<p>We kiezen de rotatiematrix</p>
 $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}. \tag{2.26}$$
-<p><b>Controle.</b> Uit \(c^2+s^2=1\) volgt \(G^TG=I\). En</p>
+<p>Aangezien \(c^2+s^2=1\), is \(G\) orthogonaal, want \(G^TG=I\). Vervolgens berekenen we:</p>
 $$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}\\&=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix},\end{aligned}$$
 <p>dus (2.25) met het plusteken.</p>
 
