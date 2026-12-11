@@ -237,7 +237,7 @@ const rankZoom = (fig) => {
     {
       z: 0,
       q: 1,
-      t: "Ligt \(a_{j}\) bijna in de ruimte van de vorige kolommen, dan bestaat \(v_{j}\) vooral uit afrondingsfouten. Normaliseren blaast dit op.",
+      t: "Ligt aᵢ bijna in de ruimte van de vorige kolommen, dan bestaat vⱼ vooral uit afrondingsfouten. Normaliseren blaast dit op.",
     },
   ];
   const draw = (i) => {
