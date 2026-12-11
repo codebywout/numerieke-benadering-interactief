@@ -457,14 +457,10 @@ Elke \(Q_{k,m}\) laat de eerste \(k-1\) componenten van \(w\) staan en past \(F_
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
     householderRun(root, alg);
     add(root, tex`<div class="prose"><h2>Kosten</h2>
-<p>We tellen elementaire bewerkingen (optellingen en vermenigvuldigingen) voor een volle \(m\times n\)-matrix \(A\) met \(m\ge n\). Alleen \(R\) berekenen, regels 1 tot 10 van Algoritme 4, kost</p>
-$$2mn^2-\tfrac23n^3.$$
-<p>Ook \(Q\) expliciet berekenen, regels 11 tot 17, kost er nog \(4m^2n-2mn^2\) bij. Samen zijn dat</p>
+<p>Voor een volle \(m\times n\)-matrix kost enkel \(R\) berekenen, regels 1 tot 10, \(2mn^2-\tfrac23n^3\) elementaire bewerkingen. Samen met \(Q\) zijn het er</p>
 $$4m^2n-\tfrac23n^3. \tag{2.41}$$
-<p>Givens heeft voor hetzelfde \(6m^2n-n^3\) bewerkingen nodig, zie (2.35). Householder is dus ongeveer anderhalf keer zo goedkoop. De reden is dat één spiegeling in één keer alle \(m-j\) nullen onder de diagonaal van kolom \(j\) maakt, terwijl Givens daarvoor \(m-j\) aparte rotaties nodig heeft.</p>
-<p>Daarom kies je bij volle matrices zonder speciale structuur Algoritme 4.</p>
-<p>(2.41) is een bovengrens. Het houdt geen rekening met de structuur van \(w=e_i\) in regel 12. Voor \(e_1\) zijn \(w_{2:m}\) en dus ook de spiegelingen met \(v_2,\ldots,v_n\) nutteloos, want \(w\) is nul vanaf component 2. In de lus van regels 13 tot 15 moet je dan enkel \(k=1\) uitvoeren. Algemeen volstaat \(k\le i\).</p>
-<p>De tabel vergelijkt de drie methodes. Bij Gram-Schmidt is een volle \(Q\) niet zinvol. Je hebt dan enkel \(\hat Q\), met \(n\) kolommen, en die verliest bovendien orthogonaliteit.</p></div>`);
+<p>Givens heeft er \(6m^2n-n^3\) nodig, zie (2.35). Householder is ongeveer anderhalf keer zo goedkoop, omdat één spiegeling alle nullen van een kolom tegelijk maakt. Daarom kies je bij volle matrices Algoritme 4.</p>
+<p>(2.41) is een bovengrens. Voor \(w=e_i\) in regel 12 volstaat \(k\le i\) in de lus van regels 13 tot 15, want \(w\) is nul vanaf component \(i+1\). Voor \(e_1\) is dat enkel \(k=1\).</p></div>`);
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="vergelijking van de QR-algoritmes" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">methode</th><th scope="col">enkel \(R\) (of \(\hat Q\))</th><th scope="col">met volle \(Q\)</th><th scope="col" style="text-align:left">orthogonaliteit van \(Q\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">Gram-Schmidt</td><td>\(2mn^2\)</td><td>niet zinvol</td><td style="text-align:left;font-family:inherit">gaat verloren</td></tr>
 <tr><td style="text-align:left;font-family:inherit">Givens</td><td>\(3mn^2-n^3\)</td><td>\(6m^2n-n^3\)</td><td style="text-align:left;font-family:inherit">op machineprecisie</td></tr>
