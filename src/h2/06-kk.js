@@ -105,8 +105,6 @@ $$\begin{aligned}\|Ax-b\|_2^2&=\sum_{i=1}^{m}\bigl(y_i-(c_1g_1(x_i)+\cdots+c_ng_
 <p>Neem een willekeurige \(y\in\mathcal D\). Omdat \(y-\hat y\) in \(\mathcal D\) ligt, staat het loodrecht op \(b-\hat y\). Volgens de stelling van Pythagoras is</p>
 $$\|b-y\|_2^2=\|b-\hat y\|_2^2+\|y-\hat y\|_2^2\ge\|b-\hat y\|_2^2. \tag{2.44}$$
 <p>Dus \(y\) benadert \(b\) niet beter dan \(\hat y\).</p>`));
-    add(root, tex`<div class="prose"><p>Een klein voorbeeld. Neem \(b=[1\ 2\ 3]^T\) en \(\mathcal D=\{x\mid x_3=0\}\). Dan is \(\hat y=[1\ 2\ 0]^T\), want \(b-\hat y=[0\ 0\ 3]^T\) staat loodrecht op het vlak. Kies een ander punt, bijvoorbeeld \(y=[0\ 0\ 0]^T\). Dan is \(\|b-y\|^2=14\), en dat is \(\|b-\hat y\|^2+\|y-\hat y\|^2=9+5\), zoals (2.44) zegt.</p>
-<p>Door het volgende resultaat mag je spreken van <em>de</em> beste benadering.</p></div>`);
     add(root, B('stelling', ' 2.4.2: orthogonale projectiestelling', tex`<p>De beste benadering van \(b\) in de deelruimte \(\mathcal D\) bestaat en is uniek. Ze is</p>
 $$\hat y=P_{\mathcal D}b, \tag{2.45}$$
 <p>met \(P_{\mathcal D}\) de orthogonale projector op \(\mathcal D\).</p>`));
