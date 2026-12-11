@@ -291,13 +291,64 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$</div>`);
 $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 
 <h2>Voorbeeld 2.9</h2>
-<p>Vertrek van de matrix (2.33). In de eerste stap is</p>
-$$x=a_1,\qquad v=x+\operatorname{sign}(x_1)\|x\|_2e_1=x+\sqrt{15}\begin{bmatrix}1\\0\\0\\0\end{bmatrix}=\begin{bmatrix}4.8730\\1.0000\\2.0000\\-3.0000\end{bmatrix},$$
-<p>zodat</p>
-$$Q_{1,4}^*a_1=\begin{bmatrix}-3.8730\\0\\0\\0\end{bmatrix}=-\operatorname{sign}(x_1)\|x\|_2e_1.$$
-<p>Het effect op de hele matrix is</p>
-$$\begin{aligned}Q_{1,4}^*A&\to\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&-2.0067&4.1724\\0&4.9865&-0.6552\\0&1.0202&4.4827\end{bmatrix}\\[4pt]&\xrightarrow{Q_{2,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&2.9885\\0&0&5.2282\end{bmatrix}\\[4pt]&\xrightarrow{Q_{3,4}^*}\begin{bmatrix}-3.8730&2.8402&-1.0328\\0&5.4711&-1.2916\\0&0&-6.0220\\0&0&0\end{bmatrix}.\end{aligned}$$
-<p>Vergelijk met (2.34) bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
+<p>Vertrek van de matrix (2.33) en maak ze bovendriehoeks met Householder-transformaties. Bij elke stap zie je de matrix vóór de spiegeling, de vector \(v\) en de matrix erna. De gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.</p></div>`);
+    {
+      // Voorbeeld 2.9: Householder op (2.33). Elke stap: matrix vóór, de vector v, matrix ná. Gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.
+      const m = 4, n = 3;
+      const tint = (col, pc) => `background:color-mix(in srgb, ${col} ${pc}%, transparent)`;
+      const f = (z) => (Math.abs(z) < 5e-5 ? "0" : Number.isInteger(z) ? String(z) : z.toFixed(4)).replace("-", "−");
+      const cp = (M) => M.map((r) => r.slice());
+      // de stappen berekenen
+      const S = [{ R: cp(A233) }];
+      {
+        let R = cp(A233);
+        for (let j = 0; j < n; j++) {
+          const x = R.slice(j).map((r) => r[j]), nx = Math.hypot(...x), sg = x[0] >= 0 ? 1 : -1;
+          const v = x.slice(); v[0] += sg * nx;
+          const vv = v.reduce((a, c) => a + c * c, 0);
+          const N = cp(R);
+          for (let k = j; k < n; k++) {
+            const d = v.reduce((a, c, q) => a + c * R[j + q][k], 0);
+            for (let q = 0; q < v.length; q++) N[j + q][k] = R[j + q][k] - (2 * d / vv) * v[q];
+          }
+          for (let r = j + 1; r < m; r++) N[r][j] = 0;
+          S.push({ R: N, v: Array(j).fill(0).concat(v), j });
+          R = N;
+        }
+      }
+      const fig = add(root, '<figure class="fig-plot"></figure>');
+      const out = add(fig, "<div></div>");
+      const grid = (nc, cells) => `<div style="display:inline-grid;grid-template-columns:repeat(${nc},auto);gap:2px;padding:3px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums;font-size:14px">${cells}</div>`;
+      const cell = (t, st) => `<span style="width:4.6em;box-sizing:border-box;padding:2px 6px;text-align:right;border-radius:4px;${st}">${t}</span>`;
+      // matrix na i stappen; band = eerste rij die gecombineerd wordt (4 = geen band); nieuw = groene nullen van stap i
+      const mat = (R, i, band, nieuw) => {
+        let c = "";
+        for (let r = 0; r < m; r++) for (let k = 0; k < n; k++) {
+          const zero = k < i && r > k, nz = nieuw && k === i - 1 && r > k;
+          let st = r >= band ? tint("var(--accent)", 16) : "color:var(--muted)";
+          if (zero && !nz) st += ";color:var(--muted)";
+          if (nz) st += ";color:var(--ok);font-weight:700;box-shadow:inset 0 0 0 2px var(--ok)";
+          c += cell(f(R[r][k]), st);
+        }
+        return grid(n, c);
+      };
+      const vkol = (v, j) => grid(1, v.map((z, r) => cell(f(z), r >= j ? tint("var(--warm)", 20) + ";font-weight:600" : "color:var(--muted)")).join(""));
+      const sub = (d) => String(d).split("").map((c) => "₀₁₂₃₄₅₆₇₈₉"[c]).join("");
+      ui.stepper(fig, S.length, (i) => {
+        const g = i === 0, j = Math.max(i, 1) - 1, s = S[i];
+        const lab = (t, ghost) => `<div style="text-align:center;font-size:13px;color:var(--muted);margin-top:3px;width:0;min-width:100%;min-height:2.6em;overflow-wrap:anywhere;${ghost ? "visibility:hidden" : ""}">${t}</div>`;
+        const vis = g ? "visibility:hidden" : "";
+        const prev = S[Math.max(i - 1, 0)];
+        const prevName = j === 0 ? "A" : j === 1 ? "Q₁,₄*A" : "Q₂,₄*Q₁,₄*A";
+        const newName = i === 0 ? "A" : i === 1 ? "Q₁,₄*A" : i === 2 ? "Q₂,₄*Q₁,₄*A" : "Q₃,₄*Q₂,₄*Q₁,₄*A = R";
+        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 14px">
+<div style="${vis}">${mat(prev.R, g ? 0 : j, j, false)}${lab(prevName, g)}</div>
+<div style="${vis};text-align:center"><div style="margin-top:0">${vkol(g ? [0, 0, 0, 0] : s.v, j)}</div>${lab(`v${sub(j + 1)}`, g)}</div>
+<span style="font-size:20px;align-self:center;${vis}">→</span>
+<div>${mat(s.R, i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>`;
+      }, { label: "Stap", fmt: (k) => k });
+    }
+    add(root, tex`<div class="prose"><p>Vergelijk met (2.34) bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
 
 
 
