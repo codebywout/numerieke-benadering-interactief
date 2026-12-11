@@ -232,7 +232,6 @@ $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
     add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p>
-<p>Waarom dat teken? In de eerste component van \(v\) tel je \(x_1\) en \(\operatorname{sign}(x_1)\|x\|_2\) op. Die hebben hetzelfde teken, dus je telt twee getallen van hetzelfde teken op. Met het andere teken zou je ze aftrekken. Ligt \(x\) bijna langs \(e_1\), dan is \(|x_1|\approx\|x\|_2\) en zou je bijna alle beduidende cijfers verliezen.</p>
 <p>Een klein voorbeeld. Neem \(x=[3\ 4]^T\), met \(\|x\|_2=5\). Volgens (2.39) is \(v=x+5e_1=[8\ 4]^T\), met \(v^Tv=80\) en \(v^Tx=40\). Dus \(Fx=x-2\tfrac{40}{80}v=x-v=[-5\ 0]^T\). De andere keuze geeft \(v=[-2\ 4]^T\), met \(v^Tv=20\). Die vector is kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed.</p></div>`);
 
 
