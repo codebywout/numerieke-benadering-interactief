@@ -77,84 +77,86 @@ const spiegelFig = (fig) => {
   }
 };
 
-/* Een spiegel die de kolom x op de eerste coördinaatas brengt: de spiegel staat halverwege x en haar beeld, loodrecht op de streep ertussen. */
+/* Een spiegel die de kolom x ∈ ℝ³ op de eerste coördinaatas brengt: de spiegel staat loodrecht op v = x − Fx, halverwege x en Fx. Zo worden x₂ en x₃ nul. */
 const spiegelAsFig = (fig) => {
-  fig.innerHTML = `<div class="controls"><button type="button" class="sa-play">▶ spiegel</button><span style="font-size:14px;margin-left:4px">beeld op de as:</span><button type="button" data-m="far">het verste</button><button type="button" data-m="near">het dichtste</button></div>
-<svg viewBox="0 0 380 320" width="100%" style="display:block;max-width:440px;max-height:400px;margin:0 auto;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Een spiegel brengt de kolom x op de eerste coördinaatas"></svg>
+  const SL = (i, nm) => `<label style="display:inline-flex;align-items:center;gap:4px;font-size:14px;margin-right:8px"><i>${nm}</i><input type="range" min="-3" max="3" step="0.5" value="0" data-i="${i}" style="width:84px"><output style="min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums"></output></label>`;
+  fig.innerHTML = `<div class="controls" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px">${SL(0, "x₁")}${SL(1, "x₂")}${SL(2, "x₃")}</div>
+<div class="controls" style="margin-top:4px"><button type="button" class="sa-play">▶ spiegel</button><span style="font-size:14px;margin:0 4px">beeld op de x₁-as:</span><button type="button" data-m="far">het verste</button><button type="button" data-m="near">het dichtste</button></div>
+<svg viewBox="0 0 400 340" width="100%" style="display:block;max-width:480px;max-height:420px;margin:0 auto;overflow:hidden" role="img" aria-label="Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden"></svg>
 <div class="sa-num" style="font-size:15px;font-variant-numeric:tabular-nums;text-align:center;line-height:1.7;min-height:3.4em;margin-top:4px"></div>`;
   fig.querySelectorAll("button").forEach((b) => {
     b.style.cssText = "height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px";
   });
-  const svg = fig.querySelector("svg"), num = fig.querySelector(".sa-num"), btns = [...fig.querySelectorAll("button[data-m]")];
-  const S = 32, OX = 190, OY = 190, X = (u) => OX + S * u, Y = (v) => OY - S * v;
-  let x = [3, 4], mode = "far", t = 0, anim = null, drag = false;
+  const svg = fig.querySelector("svg"), num = fig.querySelector(".sa-num"), btns = [...fig.querySelectorAll("button[data-m]")], sl = [...fig.querySelectorAll("input[data-i]")];
+  const S = 38, OX = 200, OY = 165;
+  // schuine projectie: x₁ naar links onder, x₂ naar rechts, x₃ omhoog
+  const P = (p) => [OX + S * (0.95 * p[1] - 0.75 * p[0]), OY - S * 0.95 * p[2] + S * 0.45 * p[0]];
+  const pt = (p) => P(p).map((v) => v.toFixed(1)).join(",");
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+  let x = [0, 0, 0], mode = "far", t = 0, anim = null, tm = null;
+  x = [2, 1, 2]; sl.forEach((s, i) => (s.value = x[i]));
   const f = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace(/\.?0+$/, "").replace("-", "−").replace(".", ",");
   const arrow = (p, col, w) => {
-    const px = X(p[0]), py = Y(p[1]), g = Math.atan2(py - OY, px - OX), L = 12, h = 5.5, len = Math.hypot(px - OX, py - OY);
+    const [px, py] = P(p), [ox, oy] = P([0, 0, 0]), g = Math.atan2(py - oy, px - ox), L = 12, h = 5.5, len = Math.hypot(px - ox, py - oy);
     if (len < L + 2) return "";
     const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
-    return `<line x1="${OX}" y1="${OY}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
-  };
-  const lab = (p, txt, col, dy = 0) => {
-    const n = Math.hypot(p[0], p[1]) || 1;
-    return `<text x="${X(p[0]) + (19 * p[0]) / n}" y="${Y(p[1]) - (19 * p[1]) / n + 6 + dy}" text-anchor="middle" style="fill:${col};font-size:17px;font-weight:600;font-style:italic;pointer-events:none">${txt}</text>`;
+    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${col}"/>`;
   };
   const draw = () => {
-    const n = Math.hypot(...x), sg = x[0] >= 0 ? 1 : -1, img = [(mode === "far" ? -sg : sg) * n, 0];
-    const v = [x[0] - img[0], x[1]], vn = Math.hypot(...v), ok = vn > 1e-9, done = t >= 1;
-    let g = `<line x1="0" y1="${OY}" x2="380" y2="${OY}" style="stroke:var(--line);stroke-width:1.4"/><line x1="${OX}" y1="0" x2="${OX}" y2="320" style="stroke:var(--line)"/>`;
-    g += `<text x="372" y="${OY + 18}" text-anchor="end" style="fill:var(--muted);font-size:13px">eerste coördinaatas</text>`;
-    g += `<circle cx="${OX}" cy="${OY}" r="${S * n}" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 5;opacity:.7"/>`;
+    const n = Math.hypot(...x), sg = x[0] >= 0 ? 1 : -1, img = [(mode === "far" ? -sg : sg) * n, 0, 0];
+    const v = [x[0] - img[0], x[1], x[2]], vv = dot(v, v), ok = vv > 1e-9, done = t >= 1;
+    let g = "";
+    // de assen
+    const ax = [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]];
+    ax.forEach(([nm, e], i) => {
+      const a = e.map((c) => -3.6 * c), b = e.map((c) => 3.6 * c), tip = e.map((c) => 3.95 * c);
+      g += `<line x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}" style="stroke:${i === 0 ? "var(--ok)" : "var(--muted)"};stroke-width:${i === 0 ? 2.2 : 1.6}"/>`;
+      g += `<text x="${P(tip)[0]}" y="${P(tip)[1] + 5}" text-anchor="middle" style="fill:${i === 0 ? "var(--ok)" : "var(--muted)"};font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
+      for (let k = 1; k <= 3; k++) { const m = e.map((c) => k * c), q = P(m); g += `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" style="fill:${i === 0 ? "var(--ok)" : "var(--muted)"}"/>`; }
+    });
+    // de spiegel: glas loodrecht op v
     if (ok) {
-      const u = [v[0] / vn, v[1] / vn], d = [-u[1], u[0]], M = [(x[0] + img[0]) / 2, x[1] / 2];
-      const P = (a, b) => [M[0] + a * d[0] + b * u[0], M[1] + a * d[1] + b * u[1]];
-      // de streep van x naar het beeld, met gelijke stukken aan weerszijden van de spiegel
-      g += `<line x1="${X(x[0])}" y1="${Y(x[1])}" x2="${X(img[0])}" y2="${Y(img[1])}" style="stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"/>`;
-      const tick = (A, B) => { const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], q = [-(B[1] - A[1]), B[0] - A[0]], l = Math.hypot(...q) || 1; return `<line x1="${X(m[0]) - (5 * q[0]) / l}" y1="${Y(m[1]) + (5 * q[1]) / l}" x2="${X(m[0]) + (5 * q[0]) / l}" y2="${Y(m[1]) - (5 * q[1]) / l}" style="stroke:var(--muted);stroke-width:1.6"/>`; };
-      g += tick(x, M) + tick(M, img);
-      // de spiegel: dikke lijn met arcering aan de achterkant
-      const a = P(-1.9, 0), b = P(1.9, 0);
-      for (let k = -6; k <= 6; k++) { const q = P(k * 0.3, 0), r = P(k * 0.3 + 0.22, -0.3); g += `<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(r[0])}" y2="${Y(r[1])}" style="stroke:var(--accent);stroke-width:1.4;opacity:.7"/>`; }
-      g += `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" style="stroke:var(--accent);stroke-width:5;stroke-linecap:round;opacity:.9"/>`;
-      const T = P(1.9, 0.45);
-      g += `<text x="${X(T[0])}" y="${Y(T[1])}" text-anchor="${T[0] >= M[0] ? "start" : "end"}" style="fill:var(--accent);font-size:13px;font-weight:600">spiegel</text>`;
+      const u = nrm(v), h = Math.abs(u[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0], b1 = nrm(h.map((c, i) => c - dot(h, u) * u[i])), b2 = cross(u, b1), L = 2.6;
+      const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => pt(b1.map((c, i) => L * (a * c + b * b2[i]))));
+      g += `<polygon points="${C.join(" ")}" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>`;
+      const T = P(b1.map((c, i) => L * (-c + b2[i]) * 0.98));
+      g += `<text x="${T[0] + 4}" y="${T[1] - 6}" style="fill:var(--accent);font-size:13px;font-weight:600">spiegel ⟨v⟩⊥</text>`;
+      // de streep van x naar Fx, loodrecht door de spiegel
+      g += `<line x1="${P(x)[0]}" y1="${P(x)[1]}" x2="${P(img)[0]}" y2="${P(img)[1]}" style="stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"/>`;
+      const M = P(x.map((c, i) => (c + img[i]) / 2));
+      g += `<circle cx="${M[0]}" cy="${M[1]}" r="3.5" style="fill:var(--ink)"/>`;
     }
-    // x, het beeld en de bewegende pijl
-    const k = ok ? ((v[0] * x[0] + v[1] * x[1]) / (vn * vn)) * (1 - Math.cos(Math.PI * t)) : 0, cur = [x[0] - k * v[0], x[1] - k * v[1]];
+    // x, de bewegende pijl en het beeld
+    const k = ok ? (dot(v, x) / vv) * (1 - Math.cos(Math.PI * t)) : 0, cur = x.map((c, i) => c - k * v[i]);
+    g += `<circle cx="${P([0, 0, 0])[0]}" cy="${P([0, 0, 0])[1]}" r="4" style="fill:var(--ink)"/>`;
     g += `<g style="opacity:${t > 0 && ok ? 0.35 : 1}">${arrow(x, "var(--accent)", 3)}</g>`;
     if (t > 0 && ok) g += arrow(cur, done ? "var(--ok)" : "var(--warm)", 3.5);
-    g += `<circle cx="${X(img[0])}" cy="${Y(img[1])}" r="6" style="fill:${done ? "var(--ok)" : "var(--surface)"};stroke:var(--ok);stroke-width:2.5"/>`;
-    g += `<circle cx="${OX}" cy="${OY}" r="4.5" style="fill:var(--ink)"/>` + lab(x, "x", "var(--accent)");
-    g += `<text x="${X(img[0])}" y="${Y(0) + (img[0] >= 0 ? 24 : 24)}" text-anchor="middle" style="fill:var(--ok);font-size:16px;font-weight:600;font-style:italic">${ok ? "Fx" : "x"}</text>`;
-    g += `<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="7" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5;cursor:grab"/><circle cx="${X(x[0])}" cy="${Y(x[1])}" r="22" style="fill:transparent;cursor:grab"/>`;
+    const X = P(x), I = P(img);
+    g += `<circle cx="${I[0]}" cy="${I[1]}" r="6" style="fill:${done ? "var(--ok)" : "var(--surface)"};stroke:var(--ok);stroke-width:2.5"/>`;
+    g += `<text x="${I[0] + (img[0] >= 0 ? -14 : 14)}" y="${I[1] + (img[0] >= 0 ? 20 : -10)}" text-anchor="middle" style="fill:var(--ok);font-size:16px;font-weight:600;font-style:italic">${ok ? "Fx" : "x"}</text>`;
+    g += `<circle cx="${X[0]}" cy="${X[1]}" r="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5"/><text x="${X[0] + 12}" y="${X[1] - 8}" style="fill:var(--accent);font-size:16px;font-weight:600;font-style:italic">x</text>`;
     svg.innerHTML = g;
-    num.innerHTML = `<span style="color:var(--accent)">x</span> = [${f(x[0])}, ${f(x[1])}]ᵀ, &nbsp;‖x‖₂ = ${f(n)}<br><span style="color:var(--ok)">Fx</span> = [${f(img[0])}, 0]ᵀ, &nbsp;${mode === "far" ? "het beeld dat het verst van x ligt" : "het beeld dat het dichtst bij x ligt"}`;
+    const z = (c) => (c === 0 ? `<b style="color:var(--ok)">0</b>` : f(c));
+    num.innerHTML = `<span style="color:var(--accent)">x</span> = [${f(x[0])}, ${f(x[1])}, ${f(x[2])}]ᵀ, &nbsp;‖x‖₂ = ${f(n)}<br><span style="color:var(--ok)">Fx</span> = [${f(img[0])}, ${z(0)}, ${z(0)}]ᵀ`;
     btns.forEach((b) => { const on = b.dataset.m === mode; b.style.background = on ? "var(--ink)" : "var(--surface)"; b.style.color = on ? "var(--surface)" : "var(--ink)"; });
+    sl.forEach((s, i) => (s.nextElementSibling.textContent = f(x[i])));
   };
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
   const play = () => {
     stop();
-    const t0 = performance.now(), T = 1200;
+    const t0 = performance.now(), T = 1300;
     const step = (now) => { const u = Math.min(1, (now - t0) / T); t = u < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * u) : 1; draw(); anim = u < 1 ? requestAnimationFrame(step) : null; };
     t = 0; draw(); anim = requestAnimationFrame(step);
   };
-  const toWorld = (e) => {
-    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-    const q = p.matrixTransform(svg.getScreenCTM().inverse());
-    let u = Math.round((2 * (q.x - OX)) / S) / 2, w = Math.round((2 * (OY - q.y)) / S) / 2;
-    const n = Math.hypot(u, w);
-    if (n > 4) { u = Math.round((2 * u * 4) / n) / 2; w = Math.round((2 * w * 4) / n) / 2; }
-    return Math.hypot(u, w) < 0.5 ? x : [u, w];
-  };
-  svg.addEventListener("pointerdown", (e) => { stop(); drag = true; t = 0; x = toWorld(e); draw(); svg.setPointerCapture(e.pointerId); e.preventDefault(); });
-  svg.addEventListener("pointermove", (e) => { if (!drag) return; const p = toWorld(e); if (p[0] !== x[0] || p[1] !== x[1]) { x = p; draw(); } });
-  const end = () => { if (drag) { drag = false; setTimeout(play, 250); } };
-  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  const later = () => { clearTimeout(tm); tm = setTimeout(play, 450); };
+  sl.forEach((s, i) => s.addEventListener("input", () => { stop(); x = x.slice(); x[i] = +s.value; if (!Math.hypot(...x)) x[i] = 0.5; t = 0; draw(); later(); }));
   fig.querySelector(".sa-play").addEventListener("click", play);
-  btns.forEach((b) => b.addEventListener("click", () => { stop(); mode = b.dataset.m; t = 0; draw(); setTimeout(play, 250); }));
+  btns.forEach((b) => b.addEventListener("click", () => { stop(); mode = b.dataset.m; t = 0; draw(); later(); }));
   draw();
   if (window.IntersectionObserver) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (t === 0 && !drag) play(); }, 600); } }, { threshold: 0.6 });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (t === 0) play(); }, 600); } }, { threshold: 0.6 });
     io.observe(svg);
   }
 };
@@ -165,7 +167,7 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
 <p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p>
-<p>Sleep in de figuur de kolom \(x\) en druk op "spiegel". De spiegel staat halverwege \(x\) en haar beeld, en loodrecht op de streep ertussen.</p></div>`);
+<p>Kies in de figuur een kolom \(x\in\mathbb{R}^3\) met de schuifregelaars en druk op "spiegel". De spiegel staat halverwege \(x\) en haar beeld, en loodrecht op de streep ertussen.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
     add(root, tex`<div class="prose">
 <p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden, op de positieve of de negatieve as. Je kiest het beeld dat het verst van de kolom ligt. Zo vermijd je een gevaarlijke aftrekking.</p>
