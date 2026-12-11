@@ -535,13 +535,7 @@ $$A=QR, \tag{2.21}$$
 <p>Vertrek je van een reële matrix \(A\), dan kan je \(Q\) en \(R\) reëel kiezen. De algoritmes in deze en de volgende lessen geven dan een factorisatie in reële matrices. De matrix \(Q\) voldoet dan aan \(Q^TQ=I\). Ze is een orthogonale matrix.</p>
 
 <h2>Gram-Schmidt orthogonalisatie</h2>
-<p>Vertrek van de kolommen van \(A\). In stap \(j\) bepaal je de \(j\)-de kolom van \(\hat Q\) en de \(j\)-de kolom van \(\hat R\).</p>
-<p><b>Stap 1.</b> \(r_{11}=\|a_1\|_2\) en \(q_1=a_1/r_{11}\).</p>
-<p><b>Stap \(j\).</b> Je kent \(q_1,\ldots,q_{j-1}\) en de eerste \(j-1\) kolommen van \(\hat R\). Er geldt</p>
-$$a_j=r_{1j}q_1+r_{2j}q_2+\cdots+r_{j-1,j}q_{j-1}+r_{jj}q_j.$$
-<p>Vermenigvuldig links met \(q_i^*\), voor \(i\lt j\). Omdat de \(q\)'s orthonormaal zijn, blijft enkel \(q_i^*a_j=r_{ij}\) over. Verder is</p>
-$$r_{jj}q_j=a_j-r_{1j}q_1-r_{2j}q_2-\cdots-r_{j-1,j}q_{j-1}:=v_j.$$
-<p>Je kent \(q_j\) dus op een constante na, en je weet dat \(\|q_j\|_2=1\). Kies \(r_{jj}=\|v_j\|_2\) en \(q_j=v_j/r_{jj}\). Dat geeft Algoritme 1. Volg het hieronder lijn per lijn op drie vectoren in de ruimte. Sleep de figuur om te draaien.</p></div>`,
+<p>Algoritme 1 bepaalt \(\hat Q\) en \(\hat R\) kolom per kolom. Volg het hieronder lijn per lijn op drie vectoren in de ruimte. Sleep de figuur om te draaien.</p></div>`,
     );
     nestFig(root.querySelector(".qr-nest"));
     gsRun(root);
@@ -577,15 +571,6 @@ $$v=(I-P_{\langle q_1,\ldots,q_{k-1}\rangle})\,a_k \tag{2.23}$$
 <p>Het gewijzigde algoritme trekt ze één voor één af, telkens van wat al overblijft.</p>
 $$v=(I-P_{\langle q_{k-1}\rangle})\cdots(I-P_{\langle q_2\rangle})(I-P_{\langle q_1\rangle})\,a_k \tag{2.24}$$
 <p>Wiskundig is dat hetzelfde. Werk het product in (2.24) uit. Elke kruisterm bevat een \(q_i^*q_j=0\) en valt weg, zodat \(I-\sum_iq_iq_i^*\) overblijft. Het grote verschil zit in de berekening van \(r_{ij}\). Klassiek rekent \(q_i^*a_j\) rechtstreeks uit. Gewijzigd rekent met een vector \(v_j\) waaruit de stukken langs \(q_1,\ldots,q_{i-1}\) al weg zijn. In theorie maakt dat geen verschil. In eindige precisie heeft het een gunstig effect op de voortplanting van fouten. Een aanwijzing daarvoor is dat \(\|v_j\|_2\le\|a_j\|_2\). Zo ruimt elke projectie ook de afrondingsfout op die eerder in de richting van een vorige \(q_i\) sloop.</p>
-<h3>Voorbeeld, drie bijna gelijke kolommen</h3>
-<p>De kolommen van deze matrix van Läuchli verschillen enkel in een piepkleine \(\varepsilon=10^{-8}\).</p>
-$$A=\begin{bmatrix}1&1&1\\\varepsilon&0&0\\0&\varepsilon&0\\0&0&\varepsilon\end{bmatrix}$$
-<p><b>De fout.</b> Exact is \(\|a_1\|_2=\sqrt{1+\varepsilon^2}\). Maar \(\varepsilon^2=10^{-16}\) is te klein voor dubbele precisie, dus de computer maakt er 1 van.</p>
-<p><b>Tot hier doen beide hetzelfde.</b> Ze vinden dezelfde \(q_1\) en \(q_2\). Daarna trekken ze \(q_1\) af van \(a_3\).</p>
-$$q_1=\begin{bmatrix}1\\\varepsilon\\0\\0\end{bmatrix},\qquad q_2=\frac1{\sqrt2}\begin{bmatrix}0\\-1\\1\\0\end{bmatrix},\qquad v_3=a_3-q_1=\begin{bmatrix}0\\-\varepsilon\\0\\\varepsilon\end{bmatrix}$$
-<p><b>Nu nog het stuk langs \(q_2\).</b> Dat zit wel degelijk in \(v_3\), want allebei hebben ze een negatieve tweede component. Wie merkt het?</p>
-$$\begin{array}{l|c|c}&\text{klassiek kijkt naar }a_3&\text{gewijzigd kijkt naar }v_3\\[4pt]\hline\\[-8pt]r_{23}&q_2^Ta_3=0&q_2^Tv_3=\varepsilon/\sqrt2\\[6pt]q_3&\tfrac1{\sqrt2}(0,-1,0,1)&\tfrac1{\sqrt6}(0,-1,-1,2)\\[6pt]q_2^Tq_3&\tfrac12&0\\[6pt]\text{hoek}&60^\circ&90^\circ\end{array}$$
-<p>Klassiek ziet in \(a_3\) niets langs \(q_2\) en trekt dus niets af. Gewijzigd kijkt naar wat er echt overblijft en haalt het stuk wel weg.</p>
 
 <h2>Herorthogonalisatie</h2>
 <p>Staat \(v_j\) na Gram-Schmidt nog een beetje scheef? <b>Doe het dan gewoon nog eens.</b> De tweede ronde veegt weg wat de eerste liet liggen. Dat maakt Gram-Schmidt in de praktijk veel stabieler. Er zijn twee varianten. De eerste wordt het meest gebruikt.</p>
