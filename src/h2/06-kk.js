@@ -1,6 +1,75 @@
 /* =====================================================================
    Hoofdstuk 2 · stap 6: Beste benadering, kleinste kwadraten (§2.4)
    ===================================================================== */
+/* Beste benadering in ℝ³: b boven het vlak D, ŷ het voetpunt van de loodlijn, y een ander punt van D.
+   Vaste figuur die je kan draaien door te slepen. D = het x₁x₂-vlak, opgespannen door a₁ en a₂. */
+const kkBenaderingFig = (fig) => {
+  const a1 = [2, 0, 0], a2 = [1, 1, 0], b = [1, 2, 3], yh = [1, 2, 0], y0 = [0, 0, 0];
+  const f = (v) => "[" + v.join(" ").replace(/-/g, "−") + "]ᵀ";
+  const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", y: "var(--muted)", a: "var(--warm)" };
+  const row = (lbl, c, txt, note) => `<div style="display:flex;align-items:baseline;gap:8px;margin:7px 0;font-size:15px"><span style="min-width:3.2em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span><span style="font-variant-numeric:tabular-nums">${txt}</span>${note ? `<span style="color:var(--muted);font-size:13px">${note}</span>` : ""}</div>`;
+  fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
+<div style="flex:1 1 320px;max-width:460px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b boven het vlak D, zijn orthogonale projectie ŷ op D, het verschil b − ŷ loodrecht op D en een ander punt y van D"></svg>
+<div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
+<div>${row("b", col.b, f(b))}${row("ŷ", col.yh, f(yh), "beste benadering")}${row("b − ŷ", col.r, f([0, 0, 3]), "loodrecht op D")}${row("y", col.y, f(y0), "een ander punt van D")}
+<div style="margin-top:8px;font-size:14px;color:var(--muted)">‖b − y‖² = 14 = 9 + 5 = ‖b − ŷ‖² + ‖y − ŷ‖²</div></div></div>`;
+  const svg = fig.querySelector("svg");
+  const S = 40, OX = 190, OY = 210, EXT = 3.4;
+  let yaw = 0.9, pit = 0.6, drag = null;
+  const P = (p) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
+    return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)];
+  };
+  const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
+  const ln = (p, q, st) => { const A = P(p), B = P(q); return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="${st}"/>`; };
+  const dotp = (p, c, fill) => { const q = P(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="6" style="${fill ? `fill:${c}` : `fill:var(--surface);stroke:${c};stroke-width:2.5`}"/>`; };
+  const lbl = (p, t, c, dx = 11, dy = -8) => { const q = P(p); return `<text x="${q[0] + dx}" y="${q[1] + dy}" style="fill:${c};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
+  const arrow = (p, c, w) => {
+    const [px, py] = P(p), [ox, oy] = P([0, 0, 0]), g = Math.atan2(py - oy, px - ox), L = 11, h = 5;
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${c}"/>`;
+  };
+  const draw = () => {
+    let g = "";
+    // het vlak D
+    const L = 3.2;
+    g += `<polygon points="${[[-L, -L, 0], [L, -L, 0], [L, L, 0], [-L, L, 0]].map(pt).join(" ")}" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>`;
+    g += `<text x="${P([-L, L, 0])[0] + 4}" y="${P([-L, L, 0])[1] - 6}" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">D</text>`;
+    // assen
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e]) => {
+      const a = P(e.map((c) => -EXT * c)), z = P(e.map((c) => EXT * c)), tip = P(e.map((c) => (EXT + 0.4) * c));
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" style="stroke:var(--muted);stroke-width:1.4"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:var(--muted);font-size:15px;font-weight:600;font-style:italic">${nm}</text>`;
+    });
+    // a₁ en a₂ spannen D op
+    g += arrow(a1, col.a, 2.4) + lbl(a1, "a₁", col.a, 6, 16) + arrow(a2, col.a, 2.4) + lbl(a2, "a₂", col.a, 6, -8);
+    // Pythagoras: b–y, y–ŷ en b–ŷ
+    g += ln(b, y0, `stroke:${col.y};stroke-width:1.6;stroke-dasharray:6 4`);
+    g += ln(y0, yh, `stroke:${col.y};stroke-width:1.6;stroke-dasharray:6 4`);
+    g += ln(b, yh, `stroke:${col.r};stroke-width:3`);
+    // rechte hoek in ŷ
+    const d1 = [0, 0, 0.45], d2 = [-1 / Math.sqrt(5) * 0.45, -2 / Math.sqrt(5) * 0.45, 0];
+    g += `<polygon points="${[yh, yh.map((z, i) => z + d1[i]), yh.map((z, i) => z + d1[i] + d2[i]), yh.map((z, i) => z + d2[i])].map(pt).join(" ")}" style="fill:none;stroke:${col.r};stroke-width:1.4"/>`;
+    g += dotp(y0, col.y, false) + lbl(y0, "y", col.y, -16, -8);
+    g += dotp(yh, col.yh, true) + lbl(yh, "ŷ", col.yh, 10, 18);
+    g += dotp(b, col.b, false) + lbl(b, "b", col.b);
+    const O = P([0, 0, 0]);
+    g += `<circle cx="${O[0]}" cy="${O[1]}" r="3" style="fill:var(--ink)"/>`;
+    svg.innerHTML = g;
+  };
+  svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    yaw -= (e.clientX - drag[0]) * 0.012;
+    pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    draw();
+  });
+  const end = () => { drag = null; svg.style.cursor = "grab"; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -14,9 +83,9 @@ lessons.push({
 $$\mathcal D=\langle a_1,\ldots,a_n\rangle$$
 <p>We veronderstellen \(m\gt n\) en stellen de vraag. Zoek de beste benadering van een vector \(b\in\mathbb{C}^m\) in \(\mathcal D\), volgens de 2-norm. Neem \(A=[a_1\ \ldots\ a_n]\). Omdat \(R(A)=\mathcal D\), kan je het probleem ook zo stellen. Bepaal \(\hat x\in\mathbb{C}^n\) zodat het minimum</p>
 $$\min_{x\in\mathbb{C}^n}\|Ax-b\|_2 \tag{2.42}$$
-<p>bereikt wordt voor \(x=\hat x\). De vector \(\hat y=A\hat x\) is dan een beste benadering van \(b\). Het zoeken naar \(\hat x\) heet het <b>kleinste-kwadratenprobleem</b>. Je komt het tegen bij het vereffenen van meetgegevens en bij wiskundige modellering.</p>
-
-<h2>Voorbeeld 2.10, meetgegevens vereffenen</h2>
+<p>bereikt wordt voor \(x=\hat x\). De vector \(\hat y=A\hat x\) is dan een beste benadering van \(b\). Het zoeken naar \(\hat x\) heet het <b>kleinste-kwadratenprobleem</b>. Je komt het tegen bij het vereffenen van meetgegevens en bij wiskundige modellering.</p></div>`);
+    kkBenaderingFig(add(root, '<figure class="fig-plot"></figure>'));
+    add(root, tex`<div class="prose"><h2>Voorbeeld 2.10, meetgegevens vereffenen</h2>
 <p>Stel dat je meetwaarden \((x_i,y_i)\) hebt, \(i=1,2,\ldots,m\). Je wil de functie erachter vinden of benaderen als een lineaire combinatie van gegeven basisfuncties \(g_1,\ldots,g_n\). Je zoekt dus coëfficiënten \(c_1,\ldots,c_n\) zodat</p>
 $$f(x)\approx V(x):=c_1g_1(x)+c_2g_2(x)+\cdots+c_ng_n(x). \tag{2.43}$$
 <p>Voor \(m\gt n\) is de interpolatie-eis \(V(x_i)=y_i\), \(i=1,\ldots,m\), te streng. Je zwakt ze af tot \(V(x_i)\approx y_i\). In matrixvorm is dat</p>
