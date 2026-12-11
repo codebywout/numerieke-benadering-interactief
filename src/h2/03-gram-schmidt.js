@@ -237,7 +237,7 @@ const rankZoom = (fig) => {
     {
       z: 0,
       q: 1,
-      t: "Besluit. Ligt aⱼ (bijna) in de ruimte van de vorige kolommen, dan is vⱼ vooral afrondingsfout. Normaliseren blaast die op, dus qⱼ wijst in een toevallige richting.",
+      t: "Besluit. Ligt aⱼ (bijna) in de ruimte van de vorige kolommen, dan is vⱼ vooral afrondingsfout. Normaliseren blaast die op, dus qⱼ wijst in de richting van de afrondingsfout, vaak bijna langs de vorige qᵢ, en staat er niet loodrecht op.",
     },
   ];
   const draw = (i) => {
