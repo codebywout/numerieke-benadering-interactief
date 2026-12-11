@@ -108,7 +108,7 @@ $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
 <p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p>
 <p>De figuur toont dat in het \(x_1x_2\)-vlak. De spiegel staat loodrecht op \(v_2\) en bevat \(v_1\). Sleep over de figuur om ze te draaien.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
-      cols: [[0, 1, 0]], colors: ["var(--accent)"], labels: ["x"], name: "x", v: [-1, 1, 0], rows: 2, dim2: true, S: 62, ext: 2.4, glass: 2.1, yaw: 0.5, pit: 0.85,
+      cols: [[0, 1, 0]], colors: ["var(--accent)"], labels: ["x"], name: "x", v: [-1, 1, 0], rows: 2, dim2: true, S: 54, ext: 2.4, glass: 1.7, yaw: 0.45, pit: 0.7,
       F: [[0, 1], [1, 0]],
       extras: [{ p: [1.8, 1.8, 0], line: true, col: "var(--ok)", label: "v₁, λ = 1" }, { p: [1.3, -1.3, 0], col: "var(--warm)", label: "v₂, λ = −1" }],
       aria: "De spiegeling F in het x1x2-vlak: x = [0 1] wordt Fx = [1 0]. De spiegel bevat v1 en staat loodrecht op v2. Sleep om te draaien.",
