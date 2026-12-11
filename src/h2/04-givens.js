@@ -636,8 +636,10 @@ $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,
     );
     {
       const snaps = givensSnapshots(A233);
-      const fig = add(root, '<figure class="fig-plot"></figure>'),
+      const fig = add(root, '<figure class="fig-plot gn-r"></figure>'),
         out = add(fig, "<div></div>");
+      // vaste kolombreedte (breedste getal "−2.8402" past), zodat R niet verspringt als er nullen of grotere getallen komen
+      fig.insertAdjacentHTML("afterbegin", "<style>.gn-r .mat .c{min-width:calc(8ch + 14px)}</style>");
       const rows = snaps.slice(1).map((s, k) => {
         const prev = snaps[k].R,
           [i, j] = s.zero,
@@ -652,6 +654,21 @@ $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,
           nl(b / h, 4),
         ];
       });
+      const noteTxt = (i) => {
+        const s = snaps[i], end = i === snaps.length - 1;
+        return (
+                i === 0
+                  ? "Start met R = A. De eerste rotatie werkt op de onderste twee rijen van kolom 1."
+                  : end
+                    ? "Klaar. R is bovendriehoeks, met diagonaal 3.8730, 5.4711 en 6.0220. Merk op dat r₁₁ = √15, de lengte van de eerste kolom van A."
+                    : `Rotatie ${i} combineert rijen ${s.rows[0] + 1} en ${s.rows[1] + 1} en maakt element (${s.zero[0] + 1}, ${s.zero[1] + 1}) nul. In de kolommen links ervan staan op die rijen al nullen, dus die blijven nul.`
+        );
+      };
+      // alle zinnen liggen op elkaar; enkel de huidige is zichtbaar, zodat de hoogte nooit verspringt
+      const noteStack = (cur) =>
+        `<div style="display:grid">${snaps
+          .map((_, q) => `<p class="demo-note" aria-hidden="${q !== cur}" style="grid-area:1/1;margin:8px 0 6px;font-weight:600;${q === snaps.length - 1 ? "color:var(--ok);" : ""}${q === cur ? "" : "visibility:hidden;"}">${noteTxt(q)}</p>`)
+          .join("")}</div>`;
       ui.stepper(
         fig,
         snaps.length,
@@ -675,14 +692,7 @@ $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,
               i - 1,
               "rotaties van Algoritme 3",
             ) +
-            DEMO.note(
-              i === 0
-                ? "Start met R = A. De eerste rotatie werkt op de onderste twee rijen van kolom 1."
-                : end
-                  ? "Klaar. R is bovendriehoeks, met diagonaal 3.8730, 5.4711 en 6.0220. Merk op dat r₁₁ = √15, de lengte van de eerste kolom van A."
-                  : `Rotatie ${i} combineert rijen ${s.rows[0] + 1} en ${s.rows[1] + 1} en maakt element (${s.zero[0] + 1}, ${s.zero[1] + 1}) nul. In de kolommen links ervan staan op die rijen al nullen, dus die blijven nul.`,
-              end,
-            );
+            noteStack(i);
           alg.highlight(i === 0 ? 1 : [4, 5, 7]);
         },
         { label: "Rotatie" },
