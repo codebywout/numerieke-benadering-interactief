@@ -157,38 +157,7 @@ $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p>
 <p>Waarom dat teken? In de eerste component van \(v\) tel je \(x_1\) en \(\operatorname{sign}(x_1)\|x\|_2\) op. Die hebben hetzelfde teken, dus je telt twee getallen van hetzelfde teken op. Met het andere teken zou je ze aftrekken. Ligt \(x\) bijna langs \(e_1\), dan is \(|x_1|\approx\|x\|_2\) en zou je bijna alle beduidende cijfers verliezen.</p>
-<p>Een klein voorbeeld. Neem \(x=[3\ 4]^T\), met \(\|x\|_2=5\). Volgens (2.39) is \(v=x+5e_1=[8\ 4]^T\), met \(v^Tv=80\) en \(v^Tx=40\). Dus \(Fx=x-2\tfrac{40}{80}v=x-v=[-5\ 0]^T\). De andere keuze geeft \(v=[-2\ 4]^T\), met \(v^Tv=20\). Die vector is kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed. De demo toont wat er gebeurt als \(x\) bijna langs \(e_1\) ligt.</p></div>`);
-
-    add(root, tex`<div class="prose"><h2>Demo, waarom het teken in (2.39) ertoe doet</h2>
-<p><b>De vraag.</b> Neem \(x=[1\ \ \delta]^T\) met kleine \(\delta\). Een spiegeling moet de tweede component nul maken. Bereken \(Fx\) in dubbele precisie met de keuze uit (2.39), \(v=x+\|x\|_2e_1\), en met het andere teken, \(v=x-\|x\|_2e_1\). Vanaf welke \(\delta\) doet de spiegeling met het verkeerde teken helemaal niets meer, zodat de "nul" even groot blijft als \(\delta\) zelf?</p>
-<p><b>Wat je ziet.</b> De tweede component van \(Fx\), gedeeld door \(\delta\), voor beide keuzes en voor elke \(\delta\). Dat is de fractie van \(\delta\) die blijft staan. Beide assen zijn logaritmisch. De tabel geeft voor de gekozen \(\delta\) de eerste component \(v_1\) van beide vectoren, zoals de computer ze uitrekent.</p>
-<p><b>Probeer dit.</b> Maak \(\delta\) kleiner en kijk naar \(v_1\) in de tabel. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const hh = (d, sg) => { const nx = Math.hypot(1, d), v = [1 + sg * nx, d], vv = v[0] * v[0] + v[1] * v[1], vx = v[0] + v[1] * d; return { v1: v[0], r: vv === 0 ? d : Math.abs(d - 2 * vx / vv * v[1]) }; };
-      const good = [], bad = [];
-      for (let e = 1; e <= 14; e += 0.25) { const d = 10 ** -e; good.push([e, Math.max(hh(d, 1).r / d, 1.1e-16)]); bad.push([e, Math.max(hh(d, -1).r / d, 1.1e-16)]); }
-      const draw = e => {
-        const d = 10 ** -e, g = hh(d, 1), b = hh(d, -1), rb = b.r / d, ok = rb > 0.99 && hh(10 ** -(e - 0.5), -1).r / 10 ** -(e - 0.5) < 0.99;
-        out.innerHTML = ui.plot({ x: [1, 14], y: [1e-17, 10], ylog: true, xticks: [2, 4, 6, 8, 10, 12, 14], xlabel: '−log₁₀ δ', ylabel: '|(Fx)₂| / δ', height: 230, aria: 'wat van delta overblijft na de spiegeling', series: [
-          { pts: bad, color: 'var(--hot)', width: 2, label: 'v = x − ‖x‖e₁' },
-          { pts: good, color: 'var(--accent)', width: 2, label: 'v = x + ‖x‖e₁, zoals (2.39)' },
-          { pts: [[1, 1], [14, 1]], color: 'var(--muted)', dash: '4 3', width: 1.2, label: 'niets weggewerkt' },
-          { pts: [[e, Math.max(rb, 1.1e-16)]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--hot)' },
-          { pts: [[e, Math.max(g.r / d, 1.1e-16)]], noLine: true, marker: true, r: 6, color: 'var(--accent)' }] })
-          + `<div class="scroll-x"><table class="data" aria-label="eerste component van v"><thead><tr><th style="text-align:left">δ = ${d.toExponential(1)}</th><th>v₁</th><th>(Fx)₂</th></tr></thead><tbody>
-          <tr><td style="text-align:left;font-family:inherit">teken uit (2.39)</td><td>${g.v1.toPrecision(6)}</td><td>${g.r === 0 ? '0' : g.r.toExponential(1)}</td></tr>
-          <tr><td style="text-align:left;font-family:inherit">ander teken</td><td>${b.v1 === 0 ? '0' : b.v1.toExponential(3)}</td><td>${b.r.toExponential(1)}</td></tr></tbody></table></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij δ = ${d.toExponential(0)} is 1 + δ² in dubbele precisie gewoon 1, dus v₁ = 1 − √(1 + δ²) = 0. Dan is v = [0, δ]ᵀ en spiegelt F enkel het teken van de tweede component. Niets wordt nul.`
-            : rb > 0.99 ? `Bij δ = ${d.toExponential(0)} doet het verkeerde teken niets meer. De grens ligt bij een grotere δ.`
-            : `Bij δ = ${d.toExponential(0)} blijft met het verkeerde teken een fractie ${rb.toExponential(0)} van δ staan, met (2.39) hooguit de machineprecisie.`, ok);
-      };
-      const sl = ui.slider(c, { label: '−log₁₀ δ', min: 1, max: 14, step: 0.5, value: 2, fmt: v => v.toFixed(1) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 8));
-      draw(2);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(\delta\approx10^{-8}\) werkt de verkeerde keuze niet meer. Met dat teken is \(v_1=1-\sqrt{1+\delta^2}\approx-\delta^2/2\). Je trekt twee bijna gelijke getallen af, een gevaarlijke aftrekking. Al voor grotere \(\delta\) verlies je zo cijfers, want de fractie die blijft staan groeit zodra \(\delta\) kleiner wordt dan \(10^{-2}\). Onder \(\delta\approx10^{-8}\) is \(\delta^2\) kleiner dan de machineprecisie, en wordt \(v_1\) exact nul. Met de keuze uit (2.39) is \(v_1=1+\sqrt{1+\delta^2}\approx2\), een som van twee positieve getallen. Daar gaat niets verloren, en de tweede component wordt nul op machineprecisie na.</p></div>`);
+<p>Een klein voorbeeld. Neem \(x=[3\ 4]^T\), met \(\|x\|_2=5\). Volgens (2.39) is \(v=x+5e_1=[8\ 4]^T\), met \(v^Tv=80\) en \(v^Tx=40\). Dus \(Fx=x-2\tfrac{40}{80}v=x-v=[-5\ 0]^T\). De andere keuze geeft \(v=[-2\ 4]^T\), met \(v^Tv=20\). Die vector is kleiner, omdat \(3\) en \(5\) van elkaar afgetrokken worden. Hier gaat dat nog goed.</p></div>`);
 
 
     add(root, tex`<div class="prose"><h2>Van spiegeling naar QR</h2>
