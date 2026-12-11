@@ -290,8 +290,9 @@ const givensDraaiFig = (fig, o) => {
 const givensNulFig = (fig) => {
   const A = [[1, -2, 3], [1, -3, 5], [2, 3, 1], [-3, 4, 2]], m = A.length, n = A[0].length;
   let j = 3, k = 0, i = 2;
+  fig.classList.add("gn-hint");
   fig.innerHTML = `<div class="controls gn-ctl" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div><div class="gn-out"></div>
-<style>.gn-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:8px 0}.gn-m{display:inline-grid;gap:2px;padding:4px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gn-m>span{min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button{all:unset;cursor:pointer;min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button:focus-visible{outline:2px solid var(--accent)}.gn-cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}.gn-pijl::after{content:"→"}.gn-info{text-align:center;font-size:14px;line-height:1.9;font-variant-numeric:tabular-nums}.gn-info>div{white-space:nowrap}@media (max-width:600px){.gn-wrap{flex-direction:column}.gn-pijl::after{content:"↓"}}</style>`;
+<style>.gn-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:8px 0}.gn-m{display:inline-grid;gap:2px;padding:4px 6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;font-variant-numeric:tabular-nums}.gn-m>span{min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button{all:unset;cursor:pointer;min-width:4.6ch;padding:3px 6px;text-align:right;border-radius:5px;font-size:15px}.gn-m button:focus-visible{outline:2px solid var(--accent)}.gn-m button:hover{box-shadow:inset 0 0 0 2px var(--hot)!important}.gn-hint .gn-m button{animation:gn-puls 1.6s ease-in-out infinite}@keyframes gn-puls{0%,100%{outline:2px solid transparent;outline-offset:-2px}50%{outline:2px solid color-mix(in srgb, var(--hot) 55%, transparent);outline-offset:-2px}}@media (prefers-reduced-motion:reduce){.gn-hint .gn-m button{animation:none;outline:1px dashed var(--hot)}}.gn-rcs{white-space:normal!important;margin-bottom:6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 18px}.gn-rcs>span{white-space:nowrap}.gn-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:13px}.gn-fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}.gn-eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px 8px;white-space:normal!important}.gn-grp{display:inline-flex;align-items:flex-start;gap:6px}.gn-grp>span:first-child:not(.gn-blk){margin-top:18px}.gn-blk{display:inline-flex;flex-direction:column;align-items:center}.gn-lab{font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px}.gn-s>span{font-size:14px!important;min-width:4ch!important;padding:2px 5px!important}.gn-cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}.gn-pijl::after{content:"→"}.gn-info{text-align:center;font-size:14px;line-height:1.9;font-variant-numeric:tabular-nums}.gn-info>div{white-space:nowrap}@media (max-width:600px){.gn-wrap{flex-direction:column}.gn-pijl::after{content:"↓"}}</style>`;
   const ctl = fig.querySelector(".gn-ctl"), out = fig.querySelector(".gn-out");
   const f = (v) => (Math.abs(v) < 5e-5 ? "0" : Number.isInteger(v) ? String(v) : v.toFixed(4)).replace("-", "−");
   const tint = (col, p) => `background:color-mix(in srgb, ${col} ${p}%, transparent)`;
@@ -299,6 +300,8 @@ const givensNulFig = (fig) => {
     const a = A[i][k], b = A[j][k], r = Math.hypot(a, b), c = a / r, s = b / r;
     const B = A.map((row) => row.slice());
     for (let q = 0; q < n; q++) { B[i][q] = c * A[i][q] + s * A[j][q]; B[j][q] = -s * A[i][q] + c * A[j][q]; }
+    const sq = (v, col) => `<span style="color:${col}">${v < 0 ? `(${f(v)})` : f(v)}</span>²`;
+    const blk = (M, st) => `<span class="gn-m gn-s" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((row, p) => row.map((z, q) => `<span style="${st(p, q)}">${f(z)}</span>`).join("")).join("")}</span>`;
     const cell = (M, p, q, klik) => {
       let st = p === i ? tint("var(--accent)", 16) : p === j ? tint("var(--warm)", 18) : "color:var(--muted)";
       if (p === j && q === k) st += klik ? ";box-shadow:inset 0 0 0 2px var(--hot)" : ";box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok);font-weight:700";
@@ -306,20 +309,18 @@ const givensNulFig = (fig) => {
       return klik ? `<button type="button" data-p="${p}" data-q="${q}" style="${st}" aria-label="maak element (${p + 1},${q + 1}) nul">${f(M[p][q])}</button>` : `<span style="${st}">${f(M[p][q])}</span>`;
     };
     const mat = (M, klik) => `<div class="gn-m" style="grid-template-columns:repeat(${n},auto)">${M.map((row, p) => row.map((_, q) => cell(M, p, q, klik)).join("")).join("")}</div>`;
-    out.innerHTML = `<div class="gn-wrap"><div>${mat(A, true)}<div class="gn-cap">A, klik een element</div></div>
+    out.innerHTML = `<div class="gn-wrap"><div>${mat(A, true)}<div class="gn-cap">A</div></div>
 <div class="gn-arr" style="text-align:center;font-size:15px;color:var(--warm);font-weight:600">G<sub>${i + 1},${j + 1}</sub>* <span class="gn-pijl"></span></div>
 <div>${mat(B, false)}<div class="gn-cap">G<sub>${i + 1},${j + 1}</sub>*A</div></div></div>
 <div class="gn-info">
-<div>r = √(a<sub>${i + 1}${k + 1}</sub>² + a<sub>${j + 1}${k + 1}</sub>²) = √(${a < 0 ? `(${f(a)})` : f(a)}² + ${b < 0 ? `(${f(b)})` : f(b)}²) = ${f(r)}</div>
-<div>c = a<sub>${i + 1}${k + 1}</sub>/r = ${f(c)} &nbsp; s = a<sub>${j + 1}${k + 1}</sub>/r = ${f(s)}</div>
-<div><span style="${tint("var(--accent)", 16)};padding:1px 5px;border-radius:4px">nieuwe rij ${i + 1} = c·rij ${i + 1} + s·rij ${j + 1}</span></div>
-<div><span style="${tint("var(--warm)", 18)};padding:1px 5px;border-radius:4px">nieuwe rij ${j + 1} = −s·rij ${i + 1} + c·rij ${j + 1}</span></div>
-<div style="color:var(--muted)">de andere rijen blijven gelijk</div></div>`;
+<div class="gn-rcs"><span>r = √(${sq(a, "var(--accent)")} + ${sq(b, "var(--warm)")}) = ${f(r)}</span><span>c = <span class="gn-fr"><span style="color:var(--accent)">${f(a)}</span><span>${f(r)}</span></span> = ${f(c)}</span><span>s = <span class="gn-fr"><span style="color:var(--warm)">${f(b)}</span><span>${f(r)}</span></span> = ${f(s)}</span></div>
+<div class="gn-eq"><span class="gn-grp"><span class="gn-blk">${blk([[c, s], [-s, c]], () => "")}<span class="gn-lab">c, s</span></span><span class="gn-blk">${blk([A[i], A[j]], (p, q) => (p ? tint("var(--warm)", 18) : tint("var(--accent)", 16)) + (q === k ? ";font-weight:700" : ""))}<span class="gn-lab">rij ${i + 1} en ${j + 1} van A</span></span></span>
+<span class="gn-grp"><span>=</span><span class="gn-blk">${blk([B[i], B[j]], (p, q) => (p ? tint("var(--warm)", 18) : tint("var(--accent)", 16)) + (q === k ? (p ? ";font-weight:700;color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)" : ";font-weight:700") : ""))}<span class="gn-lab">nieuwe rij ${i + 1} en ${j + 1}</span></span></span></div></div>`;
     ctl.innerHTML = `<span style="font-size:14px">samen met rij i =</span>` + A.map((_, p) => p === j ? "" : `<button type="button" data-i="${p}" style="min-width:36px;height:30px;border-radius:7px;border:1px solid ${p === i ? "var(--ink)" : "var(--line)"};background:${p === i ? "var(--ink)" : "var(--surface)"};color:${p === i ? "var(--surface)" : "var(--ink)"};font:inherit;font-size:13px;cursor:pointer" aria-pressed="${p === i}">${p + 1}</button>`).join("");
   };
   fig.addEventListener("click", (e) => {
     const c = e.target.closest("button[data-p]"), b = e.target.closest("button[data-i]");
-    if (c) { j = +c.dataset.p; k = +c.dataset.q; if (i === j) i = j > 0 ? j - 1 : 1; if (A[i][k] === 0 && A[j][k] === 0) return; draw(); }
+    if (c) { fig.classList.remove("gn-hint"); j = +c.dataset.p; k = +c.dataset.q; if (i === j) i = j > 0 ? j - 1 : 1; if (A[i][k] === 0 && A[j][k] === 0) return; draw(); }
     if (b) { i = +b.dataset.i; draw(); }
   });
   draw();
