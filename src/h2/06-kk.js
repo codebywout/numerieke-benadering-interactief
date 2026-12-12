@@ -205,6 +205,34 @@ ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", c
   draw();
 };
 
+/* Voorbeeld 2.11: de coëfficiënten bij uitbreiding van de basis, scheef (links) tegenover orthogonaal (rechts). Per stap i; het ruitje is de waarde in de vorige stap. */
+const kkUitbreidFig = (root) => {
+  const fig = add(root, '<figure class="fig-plot"></figure>');
+  const out = add(fig, "<div></div>");
+  const C = [[1], [-14, 15], [-9, 5, 5]], D = [[1], [1, 3 / Math.SQRT2], [1, 3 / Math.SQRT2, -1 / Math.SQRT2]];
+  const fmt = (z) => (Number.isInteger(z) ? String(z) : z.toFixed(2)).replace("-", "−").replace(".", ",");
+  const panel = (title, V, name, col, scale, i) => {
+    const W = 230, H = 190, Z = 95, bw = 40, x0 = 28, gap = 22;
+    let g = "";
+    g += '<line x1="6" y1="' + Z + '" x2="' + (W - 6) + '" y2="' + Z + '" style="stroke:var(--muted);stroke-width:1.2"/>';
+    for (let j = 0; j < 3; j++) {
+      const x = x0 + j * (bw + gap), cur = V[i][j], prev = i > 0 ? V[i - 1][j] : undefined;
+      g += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" style="fill:var(--muted);font-size:13px;font-style:italic">' + name + "₁₂₃"[j] + "</text>";
+      if (prev !== undefined && j < i) { const h = prev * scale; g += '<rect x="' + x + '" y="' + (h >= 0 ? Z - h : Z) + '" width="' + bw + '" height="' + Math.abs(h) + '" rx="3" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3"/>'; }
+      if (cur !== undefined) {
+        const h = cur * scale, nieuw = j === i;
+        g += '<rect x="' + x + '" y="' + (h >= 0 ? Z - h : Z) + '" width="' + bw + '" height="' + Math.abs(h) + '" rx="3" style="fill:color-mix(in srgb, ' + col + ' ' + (nieuw ? 55 : 28) + '%, transparent);stroke:' + col + ';stroke-width:' + (nieuw ? 2.4 : 1.4) + '"/>';
+        g += '<text x="' + (x + bw / 2) + '" y="' + (h >= 0 ? Z - h - 5 : Z - h + 15) + '" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">' + fmt(cur) + "</text>";
+      }
+    }
+    return '<div style="flex:1 1 230px;max-width:270px"><div style="text-align:center;font-weight:600;font-size:14px;margin-bottom:2px">' + title + '</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="' + title + ", stap " + (i + 1) + '">' + g + "</svg></div>";
+  };
+  const proj = ["(1, 0, 0)", "(1, 1.5, 1.5)", "(1, 1, 2)"];
+  ui.stepper(fig, 3, (i) => {
+    out.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px">' + panel("scheve basis", C, "c", "var(--warm)", 60 / 15, i) + panel("orthogonale basis", D, "d", "var(--accent)", 60 / 2.2, i) + '</div><div style="text-align:center;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums">i = ' + (i + 1) + ': P b = ' + proj[i] + "</div>";
+  }, { label: "Stap", fmt: (k) => k + 1 });
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -309,6 +337,7 @@ $$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad q_2=\begin{bmatrix}0\\1/\sqrt2\\
 <p>Merk op dat \(\langle a_1\rangle=\langle q_1\rangle\), \(\langle a_1,a_2\rangle=\langle q_1,q_2\rangle\) en \(\langle a_1,a_2,a_3\rangle=\langle q_1,q_2,q_3\rangle\). De cursus schrijft in het laatste geval \(q_2\) twee keer, maar bedoeld is \(q_3\). De basis \(q_1,q_2,q_3\) is een orthonormale basis van \(\mathbb{C}^3\). De basis \(a_1,a_2,a_3\) is scheef. Bereken de beste benadering van \(b=[1\ 1\ 2]^T\) in de ruimte \(\langle a_1,\ldots,a_i\rangle\), en schrijf ze in beide bases.</p>
 $$\begin{aligned}P_{\langle a_1,\ldots,a_i\rangle}b&=c_1^{(i)}a_1+\cdots+c_i^{(i)}a_i\\&=d_1^{(i)}q_1+\cdots+d_i^{(i)}q_i,\qquad i\in\{1,2,3\}\end{aligned}$$
 <p>De tabel geeft de resultaten. Dat is Tabel 2.2 van de cursus.</p></div>`);
+    kkUitbreidFig(root);
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 2.2, ontbindingen in scheve en orthogonale basis" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left"></th><th scope="col">\(P_{\langle a_1,\ldots,a_i\rangle}b\)</th><th scope="col">scheve basis</th><th scope="col">orthogonale basis</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(i=1\)</td><td>\((1,\,0,\,0)\)</td><td>\(c_1=1\)</td><td>\(d_1=1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(i=2\)</td><td>\((1,\,1.5,\,1.5)\)</td><td>\(c_1=-14,\ c_2=15\)</td><td>\(d_1=1,\ d_2=3/\sqrt2\)</td></tr>
