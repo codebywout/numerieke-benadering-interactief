@@ -412,10 +412,10 @@ $$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\frac d2\,\|\mathbf e_
 <p>Het midden \(\tfrac12(\mathbf v_1+\mathbf v_2)\) ligt in \(D\) en ligt dichter bij \(\mathbf v\) dan de kleinst mogelijke afstand \(d\). Dat is een tegenspraak. De beste benadering is dus uniek.</p>`));
     add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
 ${middenFig()}
-<p><b>Zonder eindige dimensie hoeft er geen beste benadering te bestaan.</b> Benader \(f(x)=|x-\tfrac12|\) op \([0,1]\), in de maximumnorm, door een veelterm van om het even welke graad. De ruimte van alle veeltermen is oneindigdimensionaal.</p>
-<ul><li>Hoe klein je de fout ook wilt, er is een veelterm die daaraan voldoet. Je moet enkel de graad hoog genoeg nemen. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand \(d\) is dus 0.</li>
-<li>Een beste benadering zou dan fout 0 hebben, en dus gelijk zijn aan \(f\). Dat kan niet: \(f\) heeft een knik in \(x=\tfrac12\) en een veelterm niet.</li></ul>
-<p>Je kunt dus altijd beter benaderen, maar een beste veelterm bestaat niet.</p>
+<p><b>In oneindige dimensie kan het bestaan mislopen.</b> Neem voor \(D\) alle veeltermen en benader \(f(x)=|x-\tfrac12|\) op \([0,1]\) in de maximumnorm.</p>
+<ul><li><b>De afstand is 0.</b> Volgens de stelling van Weierstrass (volgend hoofdstuk) kun je de grootste fout zo klein maken als je wilt, door de graad hoog genoeg te nemen.</li>
+<li><b>Geen enkele veelterm haalt 0.</b> Fout 0 betekent dat de veelterm overal gelijk is aan \(f\). Een veelterm is overal afleidbaar, maar \(f\) heeft een knik in \(x=\tfrac12\).</li></ul>
+<p>Het infimum \(d=0\) wordt dus niet bereikt: er is geen beste benadering.</p>
 ${weierstrassFig()}</div>`);
     ui.quiz(root, { q: 'In welke ruimte is de beste benadering in een eindigdimensionale deelruimte altijd uniek?',
       opts: ['ℝⁿ met de ∞-norm', 'C[a, b] met de maximumnorm', 'ℝⁿ met de p-norm, 1 < p < ∞'], correct: 2,
