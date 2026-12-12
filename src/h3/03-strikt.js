@@ -48,6 +48,21 @@ const eenheidsbolFig = (root) => {
     + paneel("in ℝ³: een boloppervlak", "de eenheidsbol in de ruimte met een vector van lengte 1", g2) + "</figure>");
 };
 
+/* Figuur 3.4: de eenheidsbollen voor p = 1, 2, 4 en oneindig naast elkaar; rechte zijden in het rood. */
+const vierBollenFig = (root) => {
+  const R = 56, c = 75, X = (x) => c + R * x, Y = (y) => c - R * y;
+  const bollen = [[1, "p = 1", "ruit"], [2, "p = 2", "cirkel"], [4, "p = 4", "afgerond vierkant"], [Infinity, "p = ∞", "vierkant"]];
+  const panelen = bollen.map(([p, titel, naam]) => {
+    const recht = p === 1 || p === Infinity, kleur = recht ? "var(--hot)" : "var(--accent)";
+    const d = ballPath(p, 1).map((q, k) => (k ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join(" ") + "Z";
+    const L = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1.1"/>';
+    const T = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--muted);font-size:13px">' + t + "</text>";
+    const g = L(6, c, 144, c) + L(c, 6, c, 144) + '<path d="' + d + '" style="fill:' + kleur + ";fill-opacity:.12;stroke:" + kleur + ';stroke-width:2.8;stroke-linejoin:round"/>' + T(X(1) + 7, c + 15, "1") + T(c - 9, Y(1) - 5, "1");
+    return '<div style="flex:1 1 115px;max-width:170px;text-align:center"><svg viewBox="0 0 150 150" width="100%" style="display:block" role="img" aria-label="eenheidsbol voor ' + titel + ": " + naam + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:13px;color:var(--muted)">' + naam + "</div></div>";
+  });
+  add(root, '<figure style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:10px 0 18px;max-width:68ch">' + panelen.join("") + "</figure>");
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -62,22 +77,17 @@ $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
 <p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p></div>`);
     eenheidsbolFig(root);
     add(root, tex`<div class="prose"><h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
-<p>De figuur toont de eenheidscirkels in het vlak voor de 1-norm, de 2-norm, de 4-norm en de \(\infty\)-norm, zoals Figuur 3.4 van de cursus. Elke kromme bevat de punten \((x,y)\) met \(\|(x,y)\|_p=1\).</p></div>`);
-    {
-      const ang = linspace(0, 2 * Math.PI, 361), ring = p => ang.map(a => {
-        const c = Math.cos(a), s = Math.sin(a), r = p === Infinity ? Math.max(Math.abs(c), Math.abs(s)) : Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(s), p), 1 / p);
-        return [c / r, s / r];
-      });
-      add(root, tex`<figure class="fig-plot"><div style="max-width:420px;margin:0 auto">${ui.plot({ x: [-1.25, 1.25], y: [-1.25, 1.25], width: 420, height: 420, equal: true, xticks: [-1, -0.5, 0, 0.5, 1], yticks: [-1, -0.5, 0, 0.5, 1], aria: 'eenheidscirkels voor de 1-, 2-, 4- en oneindig-norm',
-        series: [{ pts: ring(1), color: 'var(--hot)', width: 2.2, label: 'p = 1' }, { pts: ring(2), color: 'var(--accent)', width: 2.2, label: 'p = 2' },
-          { pts: ring(4), color: 'var(--ok)', width: 2.2, label: 'p = 4' }, { pts: ring(Infinity), color: 'var(--warm)', width: 2.2, label: 'p = ∞' }] })}</div><figcaption>Eenheidscirkels \(\{(x,y):\|(x,y)\|_p=1\}\). Hoe groter \(p\), hoe meer de cirkel naar het vierkant van de \(\infty\)-norm opschuift. De ruit (\(p=1\)) en het vierkant (\(p=\infty\)) hebben rechte zijden, de andere krommen niet.</figcaption></figure>`);
-    }
-    add(root, tex`<div class="prose"><p>Figuur 3.5 van de cursus toont eenheidsbollen in de ruimte, onder meer \(\{\mathbf x:\|\mathbf x\|_2\le1\}\) en \(\{\mathbf x:\|\mathbf x\|_\infty\le1\}\), een gewone bol en een kubus. De demo hieronder tekent de cirkels ook, voor elke \(p\).</p>
-<p>Benader een punt \(\mathbf f\) van het vlak door een punt \(\mathbf y\) van een rechte \(Y\) door de oorsprong. Zoek daarvoor de "cirkel" met middelpunt \(\mathbf f\) en een straal \(r\) die de rechte \(Y\) net raakt. Het raakpunt is het punt \(\mathbf y\) met de kleinste natuurlijke afstand tot \(\mathbf f\). Uit Figuur 3.6 van de cursus volgt dat de beste benadering volgens de 2-norm altijd bestaat en uniek is. Volgens de 1- en de \(\infty\)-norm bestaat ze ook altijd, maar ze is niet altijd uniek. Voor een welbepaalde rechte zijn er in de 1-norm oneindig veel beste benaderingen.</p>
-<p>Reken dat na met \(\mathbf f=(1,1)\) en \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is</p>
+<p>Hoe de eenheidsbol eruitziet, hangt af van de norm. In het vlak bestaat ze uit alle punten \((x,y)\) met \(\|(x,y)\|_p=1\). Vier keuzes van \(p\) zie je hieronder (Figuur 3.4 van de cursus).</p></div>`);
+    vierBollenFig(root);
+    add(root, tex`<div class="prose"><p>Voor \(p=1\) krijg je een ruit, voor \(p=2\) de gewone cirkel. Hoe groter \(p\), hoe voller de vorm, tot ze bij \(p=\infty\) een vierkant wordt. Alleen de ruit en het vierkant hebben <b>rechte zijden</b>. In de ruimte zie je hetzelfde (Figuur 3.5): met de 2-norm is de bol echt rond, met de \(\infty\)-norm is het een kubus.</p>
+<h3>Waarom de vorm belangrijk is</h3>
+<p>Stel dat je een punt \(\mathbf f\) wil benaderen door een punt van een rechte \(Y\) door de oorsprong. Blaas de bol met middelpunt \(\mathbf f\) op tot ze \(Y\) raakt. De straal is dan de kleinste afstand van \(\mathbf f\) tot \(Y\), en de raakpunten zijn de beste benaderingen (Figuur 3.6). Zo'n beste benadering bestaat in elk van deze normen. Of ze uniek is, hangt af van de vorm:</p>
+<ul><li>Een ronde bol (\(1\lt p\lt\infty\)) raakt een rechte in precies één punt. De beste benadering is uniek.</li>
+<li>Een ruit of vierkant kan een hele zijde op de rechte leggen. Dan zijn er oneindig veel beste benaderingen.</li></ul>
+<p><b>Voorbeeld.</b> Neem \(\mathbf f=(1,1)\) en de rechte \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is de afstand van \(\mathbf f\) tot een punt van \(Y\)</p>
 $$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$
-<p>Voor \(t\in[-1,1]\) is dat \((1-t)+(1+t)=2\). Voor \(|t|\gt1\) is het \(2|t|\gt2\). Elk punt \(t(1,-1)\) met \(t\in[-1,1]\) is dus een beste benadering, allemaal op afstand 2. Een zijde van de ruit valt hier samen met \(Y\).</p>
-<p>Ook in hoogdimensionale ruimten gedragen normen zich typisch zoals de \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering. Of ze gedragen zich zoals de 1- of de \(\infty\)-norm, met mogelijk oneindig veel beste benaderingen.</p></div>`);
+<p>Voor \(-1\le t\le1\) is dat \((1-t)+(1+t)=2\), dus telkens even groot. Voor \(|t|\gt1\) is het \(2|t|\), en dat is meer dan 2. Alle punten \(t(1,-1)\) met \(-1\le t\le1\) zijn dus een beste benadering, op afstand 2. Dit is de zijde van de ruit die op \(Y\) ligt.</p>
+<p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
 <p>De oranje bol rond \(\mathbf f\) is zo ver opgeblazen dat ze de rechte \(Y\) net raakt. Sleep om \(Y\) te draaien, en probeer elke norm. Wanneer raakt de bol in een heel lijnstuk?</p></div>`);
     {
