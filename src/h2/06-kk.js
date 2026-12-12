@@ -78,7 +78,6 @@ ${step(1, "Aᵀb", v([3, 5]))}
 ${step(2, "x̂", `<span>⅓</span>${v([1, 7])}`, col.a)}
 ${step(3, "ŷ = Ax̂", `<span>⅓</span>${v([1, 8, 7])}`, col.yh)}
 ${step(4, "b − ŷ", `<span>⅓</span>${v([2, "−2", 2])}`, col.r)}
-<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">1. stel het normaalstelsel op, 2. los het op, 3. bereken ŷ, 4. het residu. Controle: a₁ᵀ(b − ŷ) = ⅓(2 − 2) = 0 en a₂ᵀ(b − ŷ) = ⅓(−2 + 2) = 0.</div>
 </div></div>`;
   const svg = fig.querySelector("svg");
   const S = 40, OX = 170, OY = 215, EXT = 3.6;
