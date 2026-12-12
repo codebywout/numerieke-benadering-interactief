@@ -59,21 +59,6 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
-// v, de projectie P_D v en een andere y in D: een rechthoekige driehoek
-function pythagorasProjectieFig() {
-  const lijn = (x1, y1, x2, y2, kleur, extra = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${kleur}" stroke-width="2.6" ${extra}/>`;
-  const punt = (x, y, kleur) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${kleur}"/>`;
-  const t = (x, y, tekst, kleur) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${kleur}" font-size="14" font-weight="600">${tekst}</text>`;
-  return '<svg viewBox="0 0 360 220" style="display:block;width:100%;max-width:420px;margin:8px auto" role="img" aria-label="v, zijn projectie op D en een andere vector y in D vormen een rechthoekige driehoek">'
-    + '<polygon points="20,200 270,200 340,115 90,115" fill="color-mix(in srgb, var(--accent) 12%, transparent)" stroke="var(--line)"/>'
-    + t(46, 190, 'D', 'var(--accent)')
-    + lijn(150, 30, 150, 160, 'var(--ok)') + lijn(150, 160, 265, 145, 'var(--warm)') + lijn(150, 30, 265, 145, 'var(--hot)', 'stroke-dasharray="7 4"')
-    + '<path d="M150 148l12 -1.6v12" fill="none" stroke="var(--muted)"/>'
-    + punt(150, 30, 'var(--ink)') + punt(150, 160, 'var(--ok)') + punt(265, 145, 'var(--warm)')
-    + t(150, 20, 'v', 'var(--ink)') + t(142, 178, 'P_D v', 'var(--ok)').replace('P_D', 'P<tspan font-size="10" dy="3">D</tspan><tspan dy="-3"> </tspan>') + t(278, 143, 'y', 'var(--warm)')
-    + t(106, 98, 'kortste', 'var(--ok)') + t(246, 80, '‖v − y‖, langer', 'var(--hot)') + '</svg>';
-}
-
 // speler naast Algoritme 5: de vectoren zijn de functies 1, x, x²
 function gramSchmidtFunctieSpeler(root) {
   const fig = el('<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start"></div></figure>');
@@ -281,8 +266,7 @@ $$\widehat{\mathbf y}=P_D\mathbf v,$$
 <p>met \(P_D\) de orthogonale projector op \(D\). Die wordt gegeven door (3.48)-(3.49) in het algemeen, door (3.51) voor een orthogonale basis en door (3.52) voor een orthonormale basis.</p>`));
     add(root, P(tex`<p>Neem een willekeurige \(\mathbf y\in D\). Dan is \(\mathbf v-\mathbf y=(\mathbf v-P_D\mathbf v)+(P_D\mathbf v-\mathbf y)\). Het eerste stuk staat loodrecht op \(D\), en het tweede ligt in \(D\). Pythagoras (Stelling 3.3.7) geeft</p>
 $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf y\|^2\ge\|\mathbf v-P_D\mathbf v\|^2,$$
-<p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>
-${pythagorasProjectieFig()}`));
+<p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>`));
     add(root, tex`<div class="prose"><h2>Waarom niet gewoon het normaalstelsel?</h2>
 <p>Je kan de beste benadering berekenen met het normaalstelsel. Bij een «scheve» basis, waarvan de vectoren sterk op elkaar lijken, is dat onnauwkeurig: de grammatrix \(G\) is dan slecht geconditioneerd.</p>
 <p><b>Voorbeeld 3.3.</b> Neem de basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\). Het conditiegetal van de grammatrix \(G_n\) ontploft met de graad.</p></div>`);
