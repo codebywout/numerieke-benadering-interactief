@@ -149,7 +149,6 @@ ${step("", "b", v([3, 2, 2]), col.b)}
 ${step(1, "x̂₁", "<span>a₁ᵀb / a₁ᵀa₁ = 6/4 = 3/2</span>", col.a)}
 ${step(2, "x̂₂", "<span>a₂ᵀb / a₂ᵀa₂ = 2/1 = 2</span>", col.a)}
 ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", col.yh)}
-<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">Elke coëfficiënt hangt enkel van zijn eigen aⱼ af. Het residu b − ŷ = [0 0 2]ᵀ staat loodrecht op beide.</div>
 </div></div>`;
   const svg = fig.querySelector("svg");
   const S = 44, OX = 235, OY = 150, EXT = 3.2;
