@@ -39,20 +39,28 @@ const AF = (() => {
   const wrap = (w, h, aria, g) => '<div style="margin:8px 0 12px"><svg viewBox="0 0 ' + w + " " + h + '" style="display:block;margin:0 auto;width:' + w + 'px;max-width:100%" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
   const dot = "fill:var(--surface);stroke:var(--ink);stroke-width:2.2";
   return {
-    // zij-aanzicht van de bol van Riemann: het vlak C door de evenaar, de noordpool N en de koorde tussen twee beelden
+    // de bol van Riemann schuin van boven: het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
-      const R = 74, cx = 160, cy = 100, N = [cx, cy - R];
-      const img = (t) => [cx + R * (2 * t) / (t * t + 1), cy - R * (t * t - 1) / (t * t + 1)];
-      const z = [1.6, -0.7], w = z.map(img);
-      let g = L(20, cy, 320, cy, "stroke:var(--muted);stroke-width:1.6") + T(24, cy - 8, "ℂ", "var(--muted)", "start", 15, "font-style:italic");
+      const R = 80, e = (20 * Math.PI) / 180, cx = 190, cy = 100;
+      // orthogonale projectie van (x, y, h); y wijst van de kijker weg
+      const pr = (x, y, h) => [cx + R * x, cy - R * (h * Math.cos(e) + y * Math.sin(e))];
+      const beeld = ([x, y]) => { const n = x * x + y * y; return pr((2 * x) / (n + 1), (2 * y) / (n + 1), (n - 1) / (n + 1)); };
+      const z = [[1.5, -0.6], [-0.55, -0.45]], q = z.map((t) => pr(t[0], t[1], 0)), w = z.map(beeld), N = pr(0, 0, 1);
+      const pad = (d, st) => '<path d="' + d + '" style="' + st + '"/>';
+      const hoek = [[-2.3, -1.6], [2.3, -1.6], [1.8, 1.6], [-1.8, 1.6]].map(([x, y]) => pr(x, y, 0).join(",")).join(" ");
+      const boog = (sweep) => "M " + (cx - R) + " " + cy + " A " + R + " " + R * Math.sin(e) + " 0 0 " + sweep + " " + (cx + R) + " " + cy;
+      let g = '<polygon points="' + hoek + '" style="fill:var(--muted);fill-opacity:.09;stroke:var(--muted);stroke-width:1.2"/>';
+      g += T(cx - 2.1 * R + 12, cy + 32, "ℂ", "var(--muted)", "start", 16, "font-style:italic");
       g += C(cx, cy, R, "fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2");
-      z.forEach((t) => { g += L(N[0], N[1], cx + R * t, cy, "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"); });
+      g += pad(boog(1), "fill:none;stroke:var(--accent);stroke-width:1.3;stroke-dasharray:4 4;stroke-opacity:.7") + pad(boog(0), "fill:none;stroke:var(--accent);stroke-width:1.5");
+      // elke projectielijn loopt van N tot het verste van z en zijn beeld
+      z.forEach((t, i) => { const v = Math.hypot(...t) > 1 ? q[i] : w[i]; g += L(N[0], N[1], v[0], v[1], "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 3"); });
       g += L(w[0][0], w[0][1], w[1][0], w[1][1], "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
-      w.forEach((q) => { g += C(q[0], q[1], 5, "fill:var(--accent)"); });
-      z.forEach((t, i) => { g += C(cx + R * t, cy, 5.5, dot) + T(cx + R * t, cy + 22, "z" + "₁₂"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
-      g += C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0] + 9, N[1] - 4, "N", "var(--ink)", "start", 14, "font-style:italic");
-      g += T(cx + R + 12, cy + 60, "koorde = ρ(z₁, z₂)", "var(--hot)", "start", 13);
-      return wrap(340, 190, "Zijaanzicht van de bol van Riemann: twee complexe getallen, hun beelden op de bol en de koorde ertussen", g);
+      w.forEach((v, i) => { g += C(v[0], v[1], 5, "fill:var(--hot)") + T(v[0] + (i ? -13 : 12), v[1] + (i ? 14 : -6), "P" + "₁₂"[i], "var(--hot)", "middle", 14, "font-style:italic"); });
+      q.forEach((v, i) => { g += C(v[0], v[1], 5, dot) + T(v[0] + (i ? 14 : 6), v[1] + (i ? 1 : 20), "z" + "₁₂"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
+      g += C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0], N[1] - 11, "N", "var(--ink)", "middle", 14, "font-style:italic");
+      g += T(cx + 62, cy + 76, "koorde P₁P₂ = ρ(z₁, z₂)", "var(--hot)", "start", 13);
+      return wrap(400, 190, "De bol van Riemann: twee complexe getallen in het vlak, verbonden met de noordpool, hun beelden op de bol en de koorde daartussen", g);
     },
     // (x − y)² als oppervlakte: het grote vierkant tegenover de twee kleine van de omweg via z = ½
     kwadraat() {
