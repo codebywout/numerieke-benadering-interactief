@@ -98,7 +98,7 @@ $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
     add(root, tex`<div class="prose"><h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
 <p>Hoe de eenheidsbol eruitziet, hangt af van de norm. In het vlak bestaat ze uit alle punten \((x,y)\) met \(\|(x,y)\|_p=1\). Vier keuzes van \(p\) zie je hieronder.</p></div>`);
     vierBollenFig(root);
-    add(root, tex`<div class="prose"><p>Voor \(p=1\) krijg je een ruit, voor \(p=2\) de gewone cirkel. Hoe groter \(p\), hoe voller de vorm, tot ze bij \(p=\infty\) een vierkant wordt. Alleen de ruit en het vierkant hebben <b>rechte zijden</b>. In de ruimte zie je hetzelfde (Figuur 3.5): met de 2-norm is de bol echt rond, met de \(\infty\)-norm is het een kubus.</p>
+    add(root, tex`<div class="prose"><p>Voor \(p=1\) krijg je een ruit, voor \(p=2\) de gewone cirkel. Hoe groter \(p\), hoe voller de vorm, tot ze bij \(p=\infty\) een vierkant wordt. Alleen de ruit en het vierkant hebben <b>rechte zijden</b>. In de ruimte zie je hetzelfde: met de 2-norm is de bol echt rond, met de \(\infty\)-norm is het een kubus.</p>
 ${ruimteBollenFig()}
 <h3>Waarom de vorm belangrijk is</h3>
 <p>Stel dat je een punt \(\mathbf f\) wil benaderen door een punt van een rechte \(Y\) door de oorsprong. Blaas de bol met middelpunt \(\mathbf f\) op tot ze \(Y\) raakt. De straal is dan de kleinste afstand van \(\mathbf f\) tot \(Y\), en de raakpunten zijn de beste benaderingen (Figuur 3.6). Zo'n beste benadering bestaat in elk van deze normen. Of ze uniek is, hangt af van de vorm:</p>
