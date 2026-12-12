@@ -282,6 +282,59 @@ const maxnormFig = () => {
     + "</div>";
 };
 
+/* Twee punten op afstand d van f: waar ligt hun midden? */
+const middenFig = () => {
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const dot = (p, c) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="fill:' + c + '"/>';
+  const open = (p, c) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="fill:var(--surface);stroke:' + c + ';stroke-width:2.5"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const bol = "fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round";
+  const paneel = (titel, sub, kleur, g) => '<div style="flex:1 1 180px;max-width:230px;text-align:center"><svg viewBox="0 0 200 180" width="100%" style="display:block" role="img" aria-label="' + titel + ": " + sub + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:12.5px;font-weight:700;color:' + kleur + '">' + sub + "</div></div>";
+  // 1-norm: f = (1,1), Y = {(t,−t)}
+  const P = (x, y) => [15 + (x + 1.6) * 34, 175 - (y + 1.6) * 34];
+  const f = P(1, 1), v1 = P(-0.6, 0.6), v2 = P(0.6, -0.6);
+  const ruit = '<path d="M' + [P(3, 1), P(1, 3), P(-1, 1), P(1, -1)].map((q) => q.join(" ")).join("L") + 'Z" style="' + bol + '"/>'
+    + L(P(-1.5, 1.5), P(1.5, -1.5), "stroke:var(--muted);stroke-width:1.5") + L(v1, v2, "stroke:var(--hot);stroke-width:3.5")
+    + dot(v1, "var(--hot)") + dot(v2, "var(--hot)") + open(P(0, 0), "var(--hot)") + dot(f, "var(--ink)")
+    + T(f[0] + 10, f[1] - 6, "f") + T(v1[0] - 12, v1[1] + 8, "v₁") + T(v2[0] - 12, v2[1] + 8, "v₂");
+  // 2-norm: het midden van de koorde ligt binnen de bol
+  const c = [100, 82], w1 = [52, 121], w2 = [148, 121], m = [100, 121];
+  const cirkel = '<circle cx="100" cy="82" r="62" style="' + bol + '"/>'
+    + L(c, m, "stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4") + L(w1, w2, "stroke:var(--ok);stroke-width:3.5")
+    + dot(w1, "var(--ok)") + dot(w2, "var(--ok)") + open(m, "var(--ok)") + dot(c, "var(--ink)")
+    + T(110, 76, "f") + T(40, 134, "v₁") + T(160, 134, "v₂");
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 16px">'
+    + paneel("1-norm", "midden op afstand d", "var(--hot)", ruit)
+    + paneel("2-norm", "midden dichter dan d", "var(--ok)", cirkel)
+    + "</div>";
+};
+
+/* |x − ½| en veeltermen die er steeds dichter bij liggen (afgebroken Chebyshev-reeks). */
+const weierstrassFig = () => {
+  const veelterm = (n, x) => {
+    const th = Math.acos(Math.max(-1, Math.min(1, 2 * x - 1)));
+    let som = 2 / Math.PI;
+    for (let k = 1; 2 * k <= n; k++) som += (4 / Math.PI) * (k % 2 ? 1 : -1) * Math.cos(2 * k * th) / (4 * k * k - 1);
+    return som / 2;
+  };
+  const X = (x) => 40 + 320 * x, Y = (y) => 190 - 300 * y;
+  const xs = Array.from({ length: 201 }, (_, i) => i / 200);
+  const pad = (g) => "M" + xs.map((x) => X(x).toFixed(1) + " " + Y(g(x)).toFixed(1)).join("L");
+  const lijnen = [[2, "var(--warm)"], [6, "var(--ok)"], [20, "var(--hot)"]];
+  const kromme = (g, c, b) => '<path d="' + pad(g) + '" style="fill:none;stroke:' + c + ";stroke-width:" + b + '"/>';
+  const as = (a, b, c, d) => '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + d + '" style="stroke:var(--muted);stroke-width:1.3"/>';
+  const T = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:700">' + t + "</text>";
+  const legende = [["var(--accent)", "f(x) = |x − ½|"]].concat(lijnen.map(([n, c]) => {
+    const fout = Math.max(...xs.map((x) => Math.abs(veelterm(n, x) - Math.abs(x - 0.5))));
+    return [c, "graad " + n + ": fout " + fout.toFixed(3)];
+  })).map(([c, t]) => '<div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:3px;background:' + c + '"></span>' + t + "</div>").join("");
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px;margin:10px 0 4px">'
+    + '<svg viewBox="0 0 390 215" width="100%" style="display:block;max-width:390px" role="img" aria-label="de functie |x − ½| met veeltermen van graad 2, 6 en 20 die er steeds dichter bij liggen">'
+    + as(40, 190, 372, 190) + as(40, 190, 40, 14) + T(40, 207, "0") + T(200, 207, "½") + T(360, 207, "1")
+    + kromme((x) => Math.abs(x - 0.5), "var(--accent)", 6) + lijnen.map(([n, c]) => kromme((x) => veelterm(n, x), c, 2)).join("")
+    + '</svg><div style="font-size:13px;font-weight:700">' + legende + "</div></div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -348,7 +401,9 @@ $$\|\mathbf v-\mathbf v_1\|=\|\mathbf v-\mathbf v_2\|=d.$$
 $$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\Bigl\|d\Bigl(\tfrac12\mathbf e_1+\tfrac12\mathbf e_2\Bigr)\Bigr\|\lt d.$$
 <p>Dus \(\tfrac12(\mathbf v_1+\mathbf v_2)\in D\) is een betere benadering dan \(\mathbf v_1\). Dat is in tegenspraak met de veronderstelling.</p>`));
     add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
-<p>Ook de eindige dimensie is nodig. In \(C[0,1]\) met de maximumnorm liggen de veeltermen willekeurig dicht bij elke continue functie. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand van \(f(x)=|x-\tfrac12|\) tot de deelruimte van alle veeltermen is dus 0. Maar \(f\) is zelf geen veelterm, dus het infimum wordt niet bereikt.</p></div>`);
+${middenFig()}
+<p>Ook de eindige dimensie is nodig. In \(C[0,1]\) met de maximumnorm liggen de veeltermen willekeurig dicht bij elke continue functie. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand van \(f(x)=|x-\tfrac12|\) tot de deelruimte van alle veeltermen is dus 0. Maar \(f\) is zelf geen veelterm, dus het infimum wordt niet bereikt.</p>
+${weierstrassFig()}</div>`);
     ui.quiz(root, { q: 'In welke ruimte is de beste benadering in een eindigdimensionale deelruimte altijd uniek?',
       opts: ['ℝⁿ met de ∞-norm', 'C[a, b] met de maximumnorm', 'ℝⁿ met de p-norm, 1 < p < ∞'], correct: 2,
       why: 'Voor 1 < p < ∞ is de eenheidsbol strikt convex, dus Stelling 3.2.3 geeft bestaan en uniciteit. De ∞-norm en de maximumnorm zijn niet strikt. Daar bestaat de beste benadering wel, maar ze hoeft niet uniek te zijn.' });
