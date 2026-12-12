@@ -54,6 +54,31 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
+/* Cauchy-Schwarz in beeld: een tekening met daaronder de balken voor links en rechts. */
+const cauchyFig = () => {
+  const L = (p, q, c, b = 3) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="stroke:' + c + ";stroke-width:" + b + ';stroke-linecap:round"/>';
+  const pijl = (p, q, c, b) => {
+    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 10 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 10 * Math.sin(h + d)).toFixed(1);
+    return L(p, q, c, b) + '<path d="M' + q.join(" ") + "L" + punt(0.45) + "L" + punt(-0.45) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:12.5px;font-weight:700">' + t + "</text>";
+  // twee balken: |(x, y)| en het product van de normen
+  const balken = (links, rechts, l, r) => [["|(x, y)|", links, l, "var(--ok)", 128], ["‖x‖‖y‖", rechts, r, "var(--muted)", 152]]
+    .map(([naam, w, tekst, c, y]) => T(50, y + 11, naam, "var(--ink)", "end") + '<rect x="56" y="' + y + '" width="' + (80 * w) / rechts + '" height="14" rx="3" style="fill:' + c + '"/>' + T(62 + (80 * w) / rechts, y + 11, tekst, "var(--ink)", "start")).join("");
+  const paneel = (aria, g) => '<div style="flex:1 1 160px;max-width:200px"><svg viewBox="0 0 180 172" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
+  const vlak = paneel("x = (1, 2) en y = (3, 1): links 5, rechts 7,07",
+    pijl([40, 105], [68, 49], "var(--accent)") + pijl([40, 105], [124, 77], "var(--hot)") + T(66, 40, "x", "var(--accent)") + T(136, 76, "y", "var(--hot)")
+    + balken(5, Math.sqrt(50), "5", "7,07"));
+  const rechte = paneel("y = 2x: links en rechts 10",
+    pijl([50, 108], [106, 12], "var(--hot)", 6) + pijl([50, 108], [78, 60], "var(--accent)") + T(66, 58, "x", "var(--accent)") + T(122, 18, "y = 2x", "var(--hot)")
+    + balken(10, 10, "10", "10"));
+  const functies = paneel("f = 1 en g = x op [0, 1]: links 0,5, rechts 0,58",
+    '<path d="M36 100L146 100L146 30Z" style="fill:var(--ok);fill-opacity:.3"/>' + L([36, 100], [156, 100], "var(--muted)", 1.3) + L([36, 100], [36, 12], "var(--muted)", 1.3)
+    + L([36, 30], [146, 30], "var(--accent)") + L([36, 100], [146, 30], "var(--hot)") + T(90, 22, "f = 1", "var(--accent)") + T(84, 58, "g = x", "var(--hot)") + T(146, 115, "1")
+    + balken(0.5, 1 / Math.sqrt(3), "0,50", "0,58"));
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin:10px 0 8px">' + vlak + rechte + functies + "</div>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -79,9 +104,7 @@ $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voo
     add(root, tex`<div class="prose"><p>Merk op dat het scalair product in een vectorruimte over \(\mathbb R\) symmetrisch is, in tegenstelling tot in een vectorruimte over \(\mathbb C\).</p>
 <p>In algemene unitaire ruimten geldt de zogenaamde <b>ongelijkheid van Cauchy-Schwarz</b>, die afgeleid kan worden uit de axioma's van het scalair product:</p>
 $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
-<p><b>Voorbeeld.</b> Neem in \(\mathbb R^2\) het gewone scalair product met \(\mathbf x=(1,2)\) en \(\mathbf y=(3,1)\). Links staat \(|(\mathbf x,\mathbf y)|=1\cdot3+2\cdot1=5\). Rechts staat \(\sqrt5\,\sqrt{10}\approx7{,}07\). Inderdaad is \(5\le7{,}07\).</p>
-<p>Neem je \(\mathbf y=(2,4)=2\mathbf x\), dan is links 10 en rechts \(\sqrt5\,\sqrt{20}=10\). Gelijkheid treedt op als de vectoren op dezelfde rechte liggen.</p>
-<p>Ook voor functies geldt ze. Voor \(f(x)=1\) en \(g(x)=x\) op \([0,1]\) is \((f,g)=\int_0^1x\,dx=\tfrac12\), en \(\sqrt{(f,f)}\,\sqrt{(g,g)}=1\cdot\tfrac1{\sqrt3}\approx0{,}58\).</p>
+${cauchyFig()}
 <h2>Verband met genormeerde ruimten</h2>
 <p>Unitaire en genormeerde ruimten verhouden zich zoals genormeerde en metrische ruimten. Elke unitaire ruimte is genormeerd, maar niet omgekeerd. Een genormeerde ruimte is enkel unitair als de norm aan een bepaalde voorwaarde voldoet. Tot slot is de norm van een unitaire ruimte altijd strikt. Volgens Stelling 3.2.3 bestaat de beste benadering in een deelruimte dan altijd en is ze uniek.</p></div>`);
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
