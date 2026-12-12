@@ -3,7 +3,7 @@
    ===================================================================== */
 /* Twee afstanden uit de meetkunde: |x − y| op de getallenlijn (3.1) en de afstand tussen twee punten in het vlak (3.2). */
 const afstandKlassiekFig = (root) => {
-  const fig = add(root, '<figure style="margin:10px 0;max-width:540px;display:flex;flex-wrap:wrap;gap:12px"></figure>');
+  const fig = add(root, '<figure style="margin:10px 0 10px max(0px,calc((min(68ch,100%) - 540px) / 2));max-width:540px;display:flex;flex-wrap:wrap;gap:12px"></figure>');
   const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
   const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
   let g = "", h = "";
@@ -36,7 +36,7 @@ const AF = (() => {
   const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
   const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
   const C = (x, y, r, st) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="' + st + '"/>';
-  const wrap = (w, h, aria, g) => '<div style="margin:8px 0 12px"><svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:100%" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
+  const wrap = (w, h, aria, g) => '<div style="margin:8px 0 12px"><svg viewBox="0 0 ' + w + " " + h + '" style="display:block;margin:0 auto;width:' + w + 'px;max-width:100%" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
   const dot = "fill:var(--surface);stroke:var(--ink);stroke-width:2.2";
   return {
     // zij-aanzicht van de bol van Riemann: het vlak C door de evenaar, de noordpool N en de koorde tussen twee beelden
@@ -103,7 +103,7 @@ const AF = (() => {
     frobenius() {
       const A = [[1, 2], [3, 4]], B = [[1, 0], [3, 1]], D = A.map((r, i) => r.map((v, j) => (v - B[i][j]) ** 2));
       const mat = (M, nm, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-style:italic;font-weight:600;color:' + c + '">' + nm + '</span><span style="display:inline-grid;grid-template-columns:repeat(2,auto);gap:1px 10px;padding:2px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;font-variant-numeric:tabular-nums;text-align:right">' + M.map((r) => r.map((v) => "<span>" + v + "</span>").join("")).join("") + "</span></span>";
-      return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 12px;font-size:15px">' + mat(A, "A", "var(--accent)") + mat(B, "B", "var(--warm)") + "<span>→</span>" + mat(D, "|A−B|²", "var(--hot)") + '<span>→ ρ(A, B) = √(0 + 4 + 0 + 9) = √13 ≈ 3,61</span></div>';
+      return '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;margin:8px 0 12px;font-size:15px">' + mat(A, "A", "var(--accent)") + mat(B, "B", "var(--warm)") + "<span>→</span>" + mat(D, "|A−B|²", "var(--hot)") + '<span>→ ρ(A, B) = √(0 + 4 + 0 + 9) = √13 ≈ 3,61</span></div>';
     },
   };
 })();
