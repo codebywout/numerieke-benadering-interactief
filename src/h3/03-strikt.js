@@ -64,36 +64,63 @@ const vierBollenFig = (root) => {
   add(root, '<figure style="margin:10px 0 18px;max-width:68ch"><svg viewBox="0 0 410 250" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="de eenheidsbollen in het vlak voor p = 1, 2, 4 en oneindig: een ruit binnen een cirkel binnen een afgerond vierkant binnen een vierkant">' + g + "</svg></figure>");
 };
 
-/* Figuur 3.5 in één tekening met assen: de bol van de 2-norm past in de kubus van de ∞-norm (zonder achtergrond). */
-const ruimteBollenFig = () => {
-  const R = 74, cx = 160, cy = 160, a = (28 * Math.PI) / 180, e = (20 * Math.PI) / 180;
+/* Figuur 3.5, draaibaar: ruitvormig achtvlak (1-norm) in de bol (2-norm) in de kubus (∞-norm), met assen. */
+const ruimteBollenTekening = (az, kantel) => {
+  const R = 74, cx = 160, cy = 160, a = (az * Math.PI) / 180, e = (kantel * Math.PI) / 180;
   // draaien om de verticale as, dan orthogonaal projecteren; diepte > 0 ligt achteraan
   const pr = ([x, y, z]) => [cx + R * (x * Math.cos(a) - y * Math.sin(a)), cy - R * (z * Math.cos(e) + (x * Math.sin(a) + y * Math.cos(a)) * Math.sin(e))];
   const diepte = ([x, y, z]) => (x * Math.sin(a) + y * Math.cos(a)) * Math.cos(e) - z * Math.sin(e);
   const L = (p, q, c, w, dash = "") => { const [u, v] = [pr(p), pr(q)]; return '<line x1="' + u[0] + '" y1="' + u[1] + '" x2="' + v[0] + '" y2="' + v[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>'; };
-  const T = (p, t, c, dx = 0, dy = 0) => { const [u, v] = pr(p); return '<text x="' + (u + dx) + '" y="' + (v + dy) + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>"; };
+  const T = (p, t, c, dy = 0) => { const [u, v] = pr(p); return '<text x="' + u + '" y="' + (v + dy) + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>"; };
+  const tekens = [-1, 1];
+  // kubus: een ribbe is zichtbaar als een van haar twee zijvlakken naar de kijker gericht is
   const hoeken = [];
-  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) hoeken.push([x, y, z]);
-  // de achterste hoek is onzichtbaar: haar drie ribben gestippeld
-  const achter = hoeken.reduce((m, h) => (diepte(h) > diepte(m) ? h : m));
-  const ribben = [];
-  hoeken.forEach((p, i) => hoeken.slice(i + 1).forEach((q) => { if (p.filter((v, k) => v !== q[k]).length === 1) ribben.push([p, q]); }));
-  const verborgen = ([p, q]) => p === achter || q === achter;
-  let g = ribben.filter(verborgen).map(([p, q]) => L(p, q, "var(--warm)", 1.4, "4 4")).join("");
-  // assen
-  const assen = [[[1.9, 0, 0], "x₁", 12, 4], [[0, 3, 0], "x₂", -10, -2], [[0, 0, 1.7], "x₃", 0, -7]];
-  assen.forEach(([p, t, dx, dy]) => { g += L(p.map((v) => (v ? -1.25 : 0)), p, "var(--muted)", 1.3) + T(p, t, "var(--muted)", dx, dy); });
+  for (const x of tekens) for (const y of tekens) for (const z of tekens) hoeken.push([x, y, z]);
+  const kubus = [];
+  hoeken.forEach((p, i) => hoeken.slice(i + 1).forEach((q) => {
+    if (p.filter((v, k) => v !== q[k]).length !== 1) return;
+    const zichtbaar = [0, 1, 2].some((k) => p[k] === q[k] && diepte([0, 1, 2].map((j) => (j === k ? p[k] : 0))) < 0);
+    kubus.push({ p, q, zichtbaar });
+  }));
+  // achtvlak: acht driehoeken; een ribbe is zichtbaar als een aangrenzende driehoek zichtbaar is
+  const driehoeken = hoeken.map((n) => ({ n, punten: [[n[0], 0, 0], [0, n[1], 0], [0, 0, n[2]]], zichtbaar: diepte(n) < 0 }));
+  const ribben = new Map();
+  driehoeken.forEach((d) => d.punten.forEach((p, i) => {
+    const q = d.punten[(i + 1) % 3], sleutel = [String(p), String(q)].sort().join("|");
+    const r = ribben.get(sleutel) || { p, q, zichtbaar: false };
+    r.zichtbaar = r.zichtbaar || d.zichtbaar;
+    ribben.set(sleutel, r);
+  }));
+  let g = kubus.filter((r) => !r.zichtbaar).map((r) => L(r.p, r.q, "var(--warm)", 1.4, "4 4")).join("");
+  [[[1.9, 0, 0], "x₁"], [[0, 1.8, 0], "x₂"], [[0, 0, 1.75], "x₃"]].forEach(([p, t]) => { g += L(p.map((v) => (v ? -1.3 : 0)), p, "var(--muted)", 1.3) + T(p.map((v) => v * 1.1), t, "var(--muted)", 4); });
   // de bol met haar evenaar
-  g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2.2"/>';
+  g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2.2"/>';
   for (let i = 0; i < 72; i++) {
     const [t0, t1] = [(i * Math.PI) / 36, ((i + 1) * Math.PI) / 36], p = [Math.cos(t0), Math.sin(t0), 0], q = [Math.cos(t1), Math.sin(t1), 0];
     const ver = diepte(p) > 0;
-    if (!ver || i % 3 < 2) g += L(p, q, "var(--accent)", ver ? 1.2 : 1.7);
+    if (!ver || i % 3 < 2) g += L(p, q, "var(--accent)", ver ? 1.1 : 1.6);
   }
-  g += ribben.filter((r) => !verborgen(r)).map(([p, q]) => L(p, q, "var(--warm)", 2.2)).join("");
+  g += [...ribben.values()].filter((r) => !r.zichtbaar).map((r) => L(r.p, r.q, "var(--hot)", 1.3, "3 3")).join("");
+  g += driehoeken.filter((d) => d.zichtbaar).map((d) => '<polygon points="' + d.punten.map((p) => pr(p).join(",")).join(" ") + '" style="fill:var(--hot);fill-opacity:.2"/>').join("");
+  g += [...ribben.values()].filter((r) => r.zichtbaar).map((r) => L(r.p, r.q, "var(--hot)", 2.2)).join("");
+  g += kubus.filter((r) => r.zichtbaar).map((r) => L(r.p, r.q, "var(--warm)", 2.2)).join("");
   const sleutel = (y, c, t) => '<line x1="330" y1="' + y + '" x2="350" y2="' + y + '" style="stroke:' + c + ';stroke-width:4"/><text x="358" y="' + (y + 4) + '" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
-  g += sleutel(145, "var(--accent)", "‖x‖₂ ≤ 1: bol") + sleutel(171, "var(--warm)", "‖x‖∞ ≤ 1: kubus");
-  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 480 320" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="de eenheidsbol van de 2-norm, een ronde bol, binnen de eenheidsbol van de oneindig-norm, een kubus, met de drie assen">' + g + "</svg></div>";
+  return g + sleutel(134, "var(--hot)", "‖x‖₁ ≤ 1: achtvlak") + sleutel(160, "var(--accent)", "‖x‖₂ ≤ 1: bol") + sleutel(186, "var(--warm)", "‖x‖∞ ≤ 1: kubus");
+};
+const ruimteBollenFig = () => '<div data-bollen3d style="margin:10px 0 18px;text-align:center"><svg viewBox="0 0 480 320" width="100%" tabindex="0" style="display:block;max-width:500px;margin:0 auto;cursor:grab;touch-action:pan-y;user-select:none" role="img" aria-label="de eenheidsbollen in de ruimte: een achtvlak van driehoeken voor de 1-norm, binnen een ronde bol voor de 2-norm, binnen een kubus voor de oneindig-norm. Draai met de pijltjestoetsen.">'
+  + ruimteBollenTekening(28, 20) + '</svg><div style="font-size:12px;color:var(--muted)">sleep om te draaien</div></div>';
+/* slepen of pijltjestoetsen */
+const ruimteBollenDraai = (el) => {
+  const svg = el.querySelector("svg");
+  let az = 28, kantel = 20, vorige = null;
+  const draai = (da, dk) => { az += da; kantel = Math.min(60, Math.max(-60, kantel + dk)); svg.innerHTML = ruimteBollenTekening(az, kantel); };
+  svg.addEventListener("pointerdown", (ev) => { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); svg.style.cursor = "grabbing"; vorige = [ev.clientX, ev.clientY]; });
+  svg.addEventListener("pointermove", (ev) => { if (!vorige) return; draai((ev.clientX - vorige[0]) * 0.6, (ev.clientY - vorige[1]) * 0.4); vorige = [ev.clientX, ev.clientY]; });
+  ["pointerup", "pointercancel"].forEach((n) => svg.addEventListener(n, () => { vorige = null; svg.style.cursor = "grab"; }));
+  svg.addEventListener("keydown", (ev) => {
+    const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[ev.key];
+    if (d) { ev.preventDefault(); draai(...d); }
+  });
 };
 
 /* Figuur 3.6: rond f groeit de bol (hier de 2-norm) tot ze de rechte Y raakt. */
@@ -141,6 +168,7 @@ ${opblazenFig()}
 $$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$
 <p>Voor \(-1\le t\le1\) is dat \((1-t)+(1+t)=2\), dus telkens even groot. Voor \(|t|\gt1\) is het \(2|t|\), en dat is meer dan 2. Alle punten \(t(1,-1)\) met \(-1\le t\le1\) zijn dus een beste benadering, op afstand 2. Dit is de zijde van de ruit die op \(Y\) ligt.</p>
 <p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
+    ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
     add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
 <p>De oranje bol rond \(\mathbf f\) is zo ver opgeblazen dat ze de rechte \(Y\) net raakt. Sleep om \(Y\) te draaien, en probeer elke norm. Wanneer raakt de bol in een heel lijnstuk?</p></div>`);
     {
