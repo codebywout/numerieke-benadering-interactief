@@ -147,7 +147,7 @@ const opblazenFig = () => {
     g += L([318, 130 + 25 * i], [338, 130 + 25 * i], b.kleur, 4) + T(346, 134 + 25 * i, b.naam, b.kleur, "start");
   });
   g += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="4.5" style="fill:var(--ink)"/>' + T(f[0] - 10, f[1] - 7, "f", "var(--ink)");
-  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 470 270" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="rond f een ruit, een cirkel en een vierkant die elk de rechte Y raken, telkens in een ander punt">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Elke bol raakt Y in een ander punt: de beste benadering hangt af van de norm.</div></div>';
+  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 470 270" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="rond f een ruit, een cirkel en een vierkant die elk de rechte Y raken, telkens in een ander punt">' + g + '</svg></div>';
 };
 
 lessons.push({
