@@ -150,6 +150,29 @@ const opblazenFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 470 270" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="rond f een ruit, een cirkel en een vierkant die elk de rechte Y raken, telkens in een ander punt">' + g + '</svg></div>';
 };
 
+/* Voorbeeld f = (1,1): links de ruit die met een zijde op Y ligt, rechts de afstand in functie van t. */
+const ruitVoorbeeldFig = () => {
+  const L = (a, b, c, w = 2, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const T = (x, y, t, c, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const C = (q, c, r = 5) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + r + '" style="fill:' + c + '"/>';
+  // links: het vlak
+  const P = (x, y) => [80 + 42 * x, 150 - 42 * y], f = P(1, 1);
+  let g = L(P(-1.7, 0), P(3.3, 0), "var(--muted)", 1) + L(P(0, -1.6), P(0, 3.3), "var(--muted)", 1);
+  g += '<polygon points="' + [P(3, 1), P(1, 3), P(-1, 1), P(1, -1)].join(" ") + '" style="fill:var(--warm);fill-opacity:.14;stroke:var(--warm);stroke-width:2.2"/>';
+  g += L(P(-1.6, 1.6), P(1.6, -1.6), "var(--ink)", 1.8) + L(P(-1, 1), P(1, -1), "var(--ok)", 6) + T(P(1.6, -1.6)[0] + 10, P(1.6, -1.6)[1], "Y", "var(--ink)");
+  // drie punten van Y: telkens een weg van lengte 2 langs de assen
+  g += L(f, P(-1, 1), "var(--hot)", 1.6, "5 4") + L(f, P(0, 1), "var(--hot)", 1.6, "5 4") + L(P(0, 1), P(0, 0), "var(--hot)", 1.6, "5 4") + L(f, P(1, -1), "var(--hot)", 1.6, "5 4");
+  [P(-1, 1), P(0, 0), P(1, -1)].forEach((q) => { g += C(q, "var(--ok)"); });
+  g += C(f, "var(--hot)", 4.5) + T(f[0] + 9, f[1] - 8, "f", "var(--hot)");
+  // rechts: d(t) = |1 − t| + |1 + t|
+  const Q = (t, d) => [345 + 45 * t, 190 - 36 * d];
+  g += L(Q(-2.2, 0), Q(2.3, 0), "var(--muted)", 1) + L(Q(0, 0), Q(0, 4.5), "var(--muted)", 1) + L(Q(-2.2, 2), Q(2.2, 2), "var(--muted)", 1, "3 4");
+  g += L(Q(-2.2, 4.4), Q(-1, 2), "var(--accent)", 2.6) + L(Q(-1, 2), Q(1, 2), "var(--ok)", 6) + L(Q(1, 2), Q(2.2, 4.4), "var(--accent)", 2.6);
+  [-1, 0, 1].forEach((t) => { g += L(Q(t, -0.08), Q(t, 0.08), "var(--muted)", 1.4) + T(Q(t, 0)[0], Q(t, 0)[1] + 17, t, "var(--muted)"); });
+  g += T(Q(2.3, 0)[0] + 8, Q(2.3, 0)[1] + 4, "t", "var(--muted)") + T(Q(0, 2)[0] + 8, Q(0, 2)[1] - 8, "2", "var(--ok)", "start") + T(Q(0, 4.5)[0] + 8, Q(0, 4.5)[1] + 8, "afstand", "var(--muted)", "start");
+  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Elk punt van het groene stuk ligt op afstand 2 van f.</div></div>';
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -176,6 +199,7 @@ ${opblazenFig()}
 <p><b>Voorbeeld.</b> Neem \(\mathbf f=(1,1)\) en de rechte \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is de afstand van \(\mathbf f\) tot een punt van \(Y\)</p>
 $$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$
 <p>Voor \(-1\le t\le1\) is dat \((1-t)+(1+t)=2\), dus telkens even groot. Voor \(|t|\gt1\) is het \(2|t|\), en dat is meer dan 2. Alle punten \(t(1,-1)\) met \(-1\le t\le1\) zijn dus een beste benadering, op afstand 2. Dit is de zijde van de ruit die op \(Y\) ligt.</p>
+${ruitVoorbeeldFig()}
 <p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
     add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
