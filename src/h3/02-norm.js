@@ -1,13 +1,44 @@
 /* =====================================================================
    Hoofdstuk 3 · stap 2: Genormeerde ruimte en lengte (§3.2.1–3.2.3)
    ===================================================================== */
+/* Drie paneeltjes: de afstand als lengte van het verschil, en wat er gebeurt bij verschuiven en verdubbelen. */
+const normAfstandFig = () => {
+  const T = (x, y, t, c, an = "middle", sz = 13, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
+  const L = (a, b, c, w = 2, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  // vector van a naar b, met pijlpunt
+  const pijl = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)) + "," + (b[1] - 9 * Math.sin(h + d)); return L(a, b, c) + '<polygon points="' + b.join(",") + " " + q(0.42) + " " + q(-0.42) + '" style="fill:' + c + '"/>'; };
+  const stip = (a, c) => '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" style="fill:' + c + '"/>';
+  const O = [24, 130], u = [60, 50], v = [130, 100];
+  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;border:1px solid var(--line);border-radius:var(--radius);padding:8px;text-align:center"><div style="font-size:13px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 145" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;color:var(--hot);font-weight:600">' + onder + "</div></div>";
+  // 1: u, v en hun verschil
+  const g1 = pijl(O, u, "var(--ink)") + pijl(O, v, "var(--accent)") + L(u, v, "var(--hot)", 3.5) + T(u[0] - 10, u[1], "u", "var(--ink)", "middle", 15, "font-style:italic") + T(v[0] + 11, v[1] + 4, "v", "var(--accent)", "middle", 15, "font-style:italic") + T(108, 66, "u − v", "var(--hot)", "start");
+  // 2: beide punten met dezelfde vector w verschoven
+  const u2 = [u[0] + 55, u[1] - 25], v2 = [v[0] + 55, v[1] - 25];
+  const g2 = L(u, v, "var(--hot)", 3.5) + L(u2, v2, "var(--hot)", 3.5) + pijl(u, u2, "var(--muted)") + pijl(v, v2, "var(--muted)") + stip(u, "var(--ink)") + stip(v, "var(--accent)") + stip(u2, "var(--ink)") + stip(v2, "var(--accent)")
+    + T(u[0] - 11, u[1] + 4, "u", "var(--ink)", "middle", 15, "font-style:italic") + T(v[0] - 4, v[1] + 18, "v", "var(--accent)", "middle", 15, "font-style:italic") + T(u2[0], u2[1] - 9, "u + w", "var(--ink)") + T(v2[0] - 9, v2[1] + 19, "v + w", "var(--accent)");
+  // 3: beide vectoren dubbel zo lang (kleinere u en v, zodat 2u en 2v passen)
+  const a = [46, 98], b = [80, 120], a2 = [2 * a[0] - O[0], 2 * a[1] - O[1]], b2 = [2 * b[0] - O[0], 2 * b[1] - O[1]];
+  const g3 = pijl(O, a2, "var(--ink)") + pijl(O, b2, "var(--accent)") + L(a, b, "var(--hot)", 3.5) + L(a2, b2, "var(--hot)", 3.5) + stip(a, "var(--ink)") + stip(b, "var(--accent)")
+    + T(a[0] - 11, a[1], "u", "var(--ink)", "middle", 15, "font-style:italic") + T(b[0] + 2, b[1] + 17, "v", "var(--accent)", "middle", 15, "font-style:italic") + T(a2[0] - 16, a2[1] + 2, "2u", "var(--ink)") + T(b2[0] + 14, b2[1] + 4, "2v", "var(--accent)");
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0 14px">'
+    + paneel("Lengte van het verschil", "ρ(u, v) = ‖u − v‖", "De afstand tussen u en v is de lengte van het verschil u min v", g1)
+    + paneel("Verschuiven", "even lang", "u en v allebei over w verschoven: de afstand blijft gelijk", g2)
+    + paneel("Verdubbelen", "dubbel zo lang", "u en v allebei met twee vermenigvuldigd: de afstand verdubbelt", g3) + "</div>";
+};
+
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een afstand kan je op elke verzameling definiëren. Een norm vraagt meer. Je moet kunnen optellen en vermenigvuldigen, dus je werkt in een vectorruimte. Een norm meet de lengte van één vector. De afstand tussen twee vectoren is dan de lengte van hun verschil, zoals in het vlak.</p>
-<p>Niet elke afstand past in dat patroon. Een afstand die van een norm komt, verandert niet als je beide punten even ver verschuift. En ze wordt dubbel zo groot als je beide punten met 2 vermenigvuldigt. Afstanden zonder die twee eigenschappen komen niet van een norm.</p>
+<p>Een afstand kan je op elke verzameling definiëren, ook als je met de elementen niet kan rekenen. Een <b>norm</b> vraagt meer: je moet de elementen kunnen optellen en met een getal kunnen vermenigvuldigen. Je werkt dus in een vectorruimte.</p>
+<p>Een norm \(\|\mathbf v\|\) is de <b>lengte</b> van één vector. Daaruit volgt meteen een afstand. De afstand tussen \(\mathbf u\) en \(\mathbf v\) is de lengte van hun verschil, zoals in het vlak:</p>
+$$\rho(\mathbf u,\mathbf v)=\|\mathbf u-\mathbf v\|.$$
+<p>Omgekeerd komt niet elke afstand van een norm. Een afstand die dat wel doet, heeft altijd deze twee eigenschappen:</p>
+<ul><li><b>Verschuiven verandert niets:</b> \(\rho(\mathbf u+\mathbf w,\mathbf v+\mathbf w)=\rho(\mathbf u,\mathbf v)\).</li>
+<li><b>Verdubbelen verdubbelt de afstand:</b> \(\rho(2\mathbf u,2\mathbf v)=2\,\rho(\mathbf u,\mathbf v)\).</li></ul>
+${normAfstandFig()}
+<p>Ontbreekt een van de twee, dan zit er geen norm achter de afstand. De triviale afstand is een voorbeeld: voor \(\mathbf u\ne\mathbf v\) is \(\rho(2\mathbf u,2\mathbf v)=1\) en niet 2.</p>
 <h2>Vectorruimten</h2>
 <p>In de rest van het hoofdstuk is de ruimte \(V\) een vectorruimte, ook lineaire ruimte genoemd. We herhalen de definitie over een veld \(F\). In deze cursus is altijd \(F=\mathbb C\) of \(F=\mathbb R\).</p></div>`);
     add(root, B('definitie', ' 3.2.3: vectorruimte', tex`<p>Een <b>vectorruimte</b> \(V\) over het veld \(F\) is een verzameling elementen (vectoren) met een optelling en een scalaire vermenigvuldiging met elementen uit \(F\), die voldoen aan</p>
