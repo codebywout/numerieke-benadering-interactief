@@ -116,7 +116,7 @@ const AF = (() => {
     eenPunt() {
       const x0 = 0.55, y0 = F(x0);
       let g = assen() + curve(F, "stroke:var(--accent);stroke-width:2.6") + L(FX(x0), FY(y0), FX(x0), FY(0.12), "stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3");
-      g += C(FX(x0), FY(0.12), 5, "fill:var(--hot)") + C(FX(x0), FY(y0), 5, "fill:var(--ink)") + T(FX(x0), FY(0) + 17, "x₀", "var(--muted)", "middle", 13);
+      g += C(FX(x0), FY(0.12), 5, "fill:var(--hot)") + C(FX(x0), FY(y0), 5, dot) + T(FX(x0), FY(0) + 17, "x₀", "var(--muted)", "middle", 13);
       g += naam(0.14, F(0.14) + 0.1, "f = g", "var(--accent)") + T(FX(x0) + 10, FY(0.12) + 5, "g(x₀)", "var(--hot)", "start", 13) + T(FX(x0) + 6, FY(y0) - 10, "f(x₀)", "var(--ink)", "start", 13);
       return wrap(360, 155, "Twee functies f en g die overal gelijk zijn behalve in het punt x nul", g);
     },
