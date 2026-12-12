@@ -1,7 +1,7 @@
 /* =====================================================================
    Hoofdstuk 4 · stap 1: Het kleinste-kwadratencriterium en de monomiale basis (§4.1.1–4.1.3)
    ===================================================================== */
-// de hogere machten lijken op elkaar, de orthogonale veeltermen van graad 10 en 11 niet
+// de hogere machten lijken op elkaar, orthogonale veeltermen niet
 function basisVergelijkingFig() {
   const xs = linspace(0, 1, 401);
   const L = (n, t) => { let a = 1, b = t; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * t * b - (k - 1) * a) / k]; return b; };
@@ -11,10 +11,10 @@ function basisVergelijkingFig() {
       + '<path d="M10 8V' + Y(lo) + 'M10 ' + Y(0) + 'H272" fill="none" stroke="var(--line)" stroke-width="1.5"/>'
       + krommen.map(([f, kleur]) => '<polyline fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linejoin="round" points="' + xs.map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>').join('') + '</svg>';
   };
-  const kleur = k => 'hsl(' + (175 + 16 * (k - 1)) + ' 75% 60%)';
+  const kleur = k => 'hsl(' + (48 - 6.8 * (k - 1)) + ' 90% 60%)';
   return '<div style="display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:center;margin:12px 0">'
     + paneel(0, 1, Array.from({ length: 11 }, (_, i) => [x => x ** (i + 1), kleur(i + 1)]), 'x tot en met x tot de elfde')
-    + paneel(-1.05, 1.05, [[x => L(10, 2 * x - 1), 'hsl(175 75% 55%)'], [x => L(11, 2 * x - 1), 'hsl(335 80% 65%)']], 'orthogonale veeltermen van graad 10 en 11')
+    + paneel(-1.05, 1.05, ['var(--accent)', 'var(--warm)', 'var(--ok)', 'var(--hot)', 'hsl(270 70% 70%)'].map((k, i) => [x => L(i + 1, 2 * x - 1), k]), 'orthogonale veeltermen van graad 1 tot en met 5')
     + '</div>';
 }
 
