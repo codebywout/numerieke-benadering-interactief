@@ -291,8 +291,8 @@ const middenFig = () => {
     + dot(w1, "var(--ok)") + dot(w2, "var(--ok)") + open(m, "var(--ok)") + dot(c, "var(--ink)")
     + T(110, 76, "f") + T(40, 134, "v₁") + T(160, 134, "v₂");
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 16px">'
-    + paneel("1-norm", "midden op afstand d", "var(--hot)", ruit)
     + paneel("2-norm", "midden dichter dan d", "var(--ok)", cirkel)
+    + paneel("1-norm", "midden op afstand d", "var(--hot)", ruit)
     + "</div>";
 };
 
@@ -410,7 +410,9 @@ Dus \(\|\mathbf v-\boldsymbol\zeta\|\le d\). Kleiner dan \(d\) kan niet, want \(
 <li>De norm is strikt, dus volgens (3.29) is \(\|\mathbf e_1+\mathbf e_2\|\lt2\). Daarom is
 $$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\frac d2\,\|\mathbf e_1+\mathbf e_2\|\lt d.$$</li></ol>
 <p>Het midden \(\tfrac12(\mathbf v_1+\mathbf v_2)\) ligt in \(D\) en ligt dichter bij \(\mathbf v\) dan de kleinst mogelijke afstand \(d\). Dat is een tegenspraak. De beste benadering is dus uniek.</p>`));
-    add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
+    add(root, tex`<div class="prose"><p><b>Waar gebruikt het bewijs de strikte norm?</b> Bij het midden van twee beste benaderingen \(\mathbf v_1\) en \(\mathbf v_2\).</p>
+<ul><li><b>Strikte norm (2-norm).</b> Het midden ligt dichter bij \(\mathbf f\) dan \(d\). Dat kan niet, want \(d\) is de kleinste afstand. Er kunnen dus geen twee beste benaderingen zijn.</li>
+<li><b>Niet strikt (1-norm).</b> In het voorbeeld met \(\mathbf f=(1,1)\) ligt het midden weer op afstand \(d=2\). Niets spreekt elkaar tegen, en er zijn veel beste benaderingen.</li></ul>
 ${middenFig()}
 <p><b>In oneindige dimensie kan het bestaan mislopen.</b> Neem voor \(D\) alle veeltermen en benader \(f(x)=|x-\tfrac12|\) op \([0,1]\) in de maximumnorm.</p>
 <ul><li><b>De afstand is 0.</b> Volgens de stelling van Weierstrass (volgend hoofdstuk) kun je de grootste fout zo klein maken als je wilt, door de graad hoog genoeg te nemen.</li>
