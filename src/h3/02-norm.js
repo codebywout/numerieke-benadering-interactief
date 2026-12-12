@@ -139,6 +139,49 @@ const normVoorwaardeFig = (i) => {
   return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 16px);box-sizing:content-box;margin:6px 0 10px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" role="img" aria-label="' + aria + '">' + g + "</svg>";
 };
 
+/* Figuren bij de voorbeelden van genormeerde ruimten. */
+const normVb = (() => {
+  const U = "var(--accent)", V = "var(--warm)", R = "var(--hot)", M = "var(--muted)", I = "var(--ink)";
+  const T = (x, y, t, c = I, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:13px;font-weight:600">' + t + "</text>";
+  const L = (x1, y1, x2, y2, c, w = 2.4, dash = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const C = (x, y, c, r = 4) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + c + '"/>';
+  const FX = (x) => 24 + 260 * x, FY = (y) => 112 - 90 * y;
+  const assen = (a = "a", b = "b") => L(FX(0), FY(0), FX(1.02), FY(0), M, 1.2) + L(FX(0), FY(0), FX(0), FY(1.1), M, 1.2) + T(FX(0), 128, a, M) + T(FX(1), 128, b, M);
+  const pts = (f, van = 0, tot = 1) => Array.from({ length: 81 }, (_, i) => { const x = van + ((tot - van) * i) / 80; return FX(x).toFixed(1) + "," + FY(f(x)).toFixed(1); });
+  const curve = (f, c, van, tot) => '<polyline points="' + pts(f, van, tot).join(" ") + '" style="fill:none;stroke:' + c + ';stroke-width:2.4"/>';
+  const vlak = (f, van = 0, tot = 1) => '<polygon points="' + FX(van) + "," + FY(0) + " " + pts(f, van, tot).join(" ") + " " + FX(tot) + "," + FY(0) + '" style="fill:' + U + ';fill-opacity:.22"/>';
+  const staven = (d, hoog) => d.map((v, i) => { const x = FX(0.07 + 0.1 * i), c = i === hoog ? R : U; return L(x, FY(0), x, FY(v), c, 4) + C(x, FY(v), c, 4.5) + T(x, 128, i + 1, M); }).join("") + T(FX(0.93), 106, "…", M);
+  const f = (x) => 0.45 + 0.3 * Math.sin(7 * x) + 0.15 * x;
+  const figs = {
+    // 1: de drie normen van (4, 3)
+    koppels: () => ["x = (4, 3)", 335, 150, L(30, 120, 190, 120, U, 4) + L(190, 120, 190, 15, V, 4) + L(30, 120, 190, 15, R, 3) + C(30, 120, I) + C(190, 15, I)
+      + T(110, 138, "4", U) + T(202, 72, "3", V) + T(96, 60, "x", I) + T(215, 40, "‖x‖∞ = 4", U, "start") + T(215, 70, "‖x‖₂ = 5", R, "start") + T(215, 100, "‖x‖₁ = 4 + 3 = 7", V, "start")],
+    // 2: begrensde functie met een sprong: het supremum wordt niet bereikt
+    sup: () => ["begrensde functie met haar supremum", 300, 135, assen() + L(FX(0), FY(0.9), FX(1), FY(0.9), R, 1.6, "5 4") + curve((x) => 0.2 + 1.17 * x, U, 0, 0.6) + curve((x) => 0.55 - 0.3 * x, U, 0.6, 1)
+      + '<circle cx="' + FX(0.6) + '" cy="' + FY(0.9) + '" r="4.5" style="fill:var(--surface);stroke:' + U + ';stroke-width:2"/>' + C(FX(0.6), FY(0.37), U, 4.5) + T(FX(0.98), FY(0.9) - 6, "sup |f|", R, "end")],
+    // 3: continue functie: het maximum wordt bereikt
+    max: () => { const x = 0.25; return ["continue functie met het maximum van |f|", 300, 135, assen() + curve(f, U) + L(FX(x), FY(0), FX(x), FY(f(x)), R, 3.5) + C(FX(x), FY(f(x)), R) + T(FX(x) + 8, FY(f(x)) - 4, "‖f‖ = max |f|", R, "start")]; },
+    // 4: oppervlakte onder w |f|^p
+    lp: () => ["de oppervlakte onder w keer |f| tot de macht p", 300, 135, assen() + vlak((x) => f(x) ** 2) + curve((x) => f(x) ** 2, U) + T(FX(0.27), FY(0.06), "oppervlakte", U) + T(FX(0.25), FY(f(0.25) ** 2) - 7, "w |f|ᵖ", U)],
+    // 5: ook niet-continue functies
+    lpAB: () => { const h = (x) => (x < 0.45 ? 0.3 + 0.5 * x : 0.85 - 0.6 * (x - 0.45)); return ["een functie met een sprong en de oppervlakte eronder", 300, 135, assen() + vlak(h, 0, 0.449) + vlak(h, 0.45, 1) + curve(h, U, 0, 0.449) + curve(h, U, 0.45, 1) + T(FX(0.5), FY(1.02), "een sprong mag", M)]; },
+    // 6: begrensde rij
+    linf: () => ["een begrensde rij met haar supremum", 300, 135, L(FX(0), FY(0), FX(1.02), FY(0), M, 1.2) + L(FX(0), FY(0.9), FX(1), FY(0.9), R, 1.6, "5 4") + staven([0.4, 0.7, 0.3, 0.9, 0.55, 0.8, 0.45, 0.65], 3) + T(FX(0.98), FY(0.9) - 6, "sup |xᵢ|", R, "end")],
+    // 7: sommeerbare rij
+    lpRij: () => ["een rij waarvan de termen snel klein worden", 300, 135, L(FX(0), FY(0), FX(1.02), FY(0), M, 1.2) + staven([0.95, 0.6, 0.4, 0.27, 0.18, 0.12, 0.08, 0.05], -1) + T(FX(0.65), FY(0.7), "de som van |xᵢ|ᵖ is eindig", U)],
+    // 8: eenheidsbollen in het vlak
+    bollen: () => ["de eenheidsbollen van de drie normen zijn in elkaar genest", 300, 170, L(30, 85, 180, 85, M, 1.2) + L(105, 10, 105, 160, M, 1.2)
+      + '<rect x="45" y="25" width="120" height="120" style="fill:none;stroke:' + U + ';stroke-width:2.4"/><circle cx="105" cy="85" r="60" style="fill:none;stroke:' + R + ';stroke-width:2.4"/><polygon points="105,25 165,85 105,145 45,85" style="fill:none;stroke:' + V + ';stroke-width:2.4"/>'
+      + T(195, 55, "‖x‖∞ = 1", U, "start") + T(195, 85, "‖x‖₂ = 1", R, "start") + T(195, 115, "‖x‖₁ = 1", V, "start")],
+    // x^n: oppervlakte krimpt, maximum blijft 1
+    machten: () => ["x tot de eerste, vierde en twintigste macht", 300, 135, assen("0", "1") + [[1, U], [4, V], [20, R]].map(([n, c]) => curve((x) => x ** n, c)).join("") + C(FX(1), FY(1), I) + T(FX(0.45), FY(0.62), "n = 1", U) + T(FX(0.72), FY(0.45), "n = 4", V) + T(FX(0.74), FY(0.05), "n = 20", R) + T(FX(0.98), FY(1.12), "max = 1", I, "end")],
+  };
+  return (naam) => {
+    const [aria, w, h, g] = figs[naam]();
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 18px);box-sizing:content-box;margin:8px auto 18px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" role="img" aria-label="' + aria + '">' + g + "</svg>";
+  };
+})();
+
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
@@ -206,33 +249,42 @@ Verschuiven mag hier wel: alleen het verschil \(x-y\) telt, en dat verandert nie
 <p><b>1. De \(n\)-koppels.</b> In de lineaire algebra toont men aan dat dit normen zijn op de reële of complexe \(n\)-koppels \(\mathbf x=(x_1,\dots,x_n)\).</p>
 $$\begin{aligned}\|\mathbf x\|_\infty&=\max\{|x_1|,|x_2|,\dots,|x_n|\},\\\|\mathbf x\|_1&=|x_1|+|x_2|+\dots+|x_n|,\\\|\mathbf x\|_p&=\bigl(|x_1|^p+\dots+|x_n|^p\bigr)^{1/p},\ p\ge1.\end{aligned}$$
 <p>Dat zijn de vergelijkingen (3.23), (3.24) en (3.25) van de cursus. De eerste heet de \(\infty\)-norm, de discrete maximumnorm of max-norm. De laatste heet de discrete \(p\)-norm. De 1-norm heet soms de Manhattan-norm.</p>
+${normVb("koppels")}
 <p><b>2. De begrensde functies.</b> In \(B[a,b]\) is \(\sup_{x\in[a,b]}|f(x)|\) een norm. Het supremum bestaat, anders zou \(f\) niet begrensd zijn. De functionaal is dus gedefinieerd in elk punt \(f\) van \(B[a,b]\). De eerste drie eisen zijn eenvoudig na te gaan. De driehoeksongelijkheid bewijs je zo. Voor elke \(x\in[a,b]\) is</p>
 $$|f(x)|\le\sup_{x\in[a,b]}|f(x)|\quad\text{en}\quad|g(x)|\le\sup_{x\in[a,b]}|g(x)|.$$
 <p>Dus geldt</p>
 $$\begin{aligned}|f(x)+g(x)|&\le|f(x)|+|g(x)|\\&\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.\end{aligned}$$
 <p>Het rechterlid is eindig. Omdat die bovengrens voor alle \(x\in[a,b]\) geldt, volgt</p>
 $$\sup_{x\in[a,b]}|f(x)+g(x)|\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.$$
+${normVb("sup")}
 <p><b>3. De continue maximumnorm.</b> In \(C[a,b]\) is</p>
 $$\|f\|=\max_{x\in[a,b]}|f(x)| \tag{3.26}$$
 <p>een norm, de continue maximumnorm of max-norm. Daarmee is ook bewezen dat (3.11) een afstand is in \(C[a,b]\). Dat hadden we in de vorige les nog niet bewezen.</p>
+${normVb("max")}
 <p><b>4. De \(L^p\)-norm.</b> In \(C[a,b]\) is</p>
 $$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p},\quad p\ge1,\ w(x)\gt0, \tag{3.27}$$
 <p>een norm. De driehoeksongelijkheid is hier de <b>ongelijkheid van Minkowski</b>, die in de analyse bewezen wordt (bijvoorbeeld [NS82, p. 548]).</p>
 $$\begin{aligned}\Bigl(\int_a^bw\,|f+g|^p\,\mathrm dx\Bigr)^{1/p}&\le\Bigl(\int_a^bw\,|f|^p\,\mathrm dx\Bigr)^{1/p}\\&\quad+\Bigl(\int_a^bw\,|g|^p\,\mathrm dx\Bigr)^{1/p}.\end{aligned}$$
 <p>Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
+${normVb("lp")}
 <p><b>5. De ruimten \(L^p[a,b]\).</b> Voor \(1\le p\lt\infty\) is (3.27) met \(w(x)\equiv1\) een klassieke norm op \(L^p[a,b]\). Dat is de \(L^p\)-norm. Het geval \(p=2\) heet de kwadratische norm. Met een ander gewicht spreek je van een gewogen \(L^p\)-norm.</p>
+${normVb("lpAB")}
 <p><b>6. Begrensde rijen.</b> In \(l^\infty\), de rijen met \(\sup_i|x_i|\lt\infty\), is \(\sup_i|x_i|\) een norm.</p>
+${normVb("linf")}
 <p><b>7. Sommeerbare rijen.</b> In \(l^p\), de \(p\)-sommeerbare rijen, is</p>
 $$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty, \tag{3.28}$$
 <p>een norm. Dat steunt op de discrete ongelijkheid van Minkowski.</p>
 $$\Bigl(\sum_{i=1}^\infty|f_i+g_i|^p\Bigr)^{1/p}\le\Bigl(\sum_{i=1}^\infty|f_i|^p\Bigr)^{1/p}+\Bigl(\sum_{i=1}^\infty|g_i|^p\Bigr)^{1/p}.$$
+${normVb("lpRij")}
 <p><b>8. Eindigdimensionale deelruimten.</b> Ook alle eindigdimensionale deelruimten van deze ruimten zijn genormeerd. In de lineaire algebra toont men aan dat alle eindigdimensionale genormeerde ruimten in zekere zin gelijk zijn. Elke \(n\)-dimensionale vectorruimte over \(\mathbb R\) (\(\mathbb C\)) is isomorf met \(\mathbb R^n\) (\(\mathbb C^n\)). Ook de normen zijn er equivalent. Convergeert een rij volgens één norm, dan convergeert ze volgens elke andere norm. Dat heet de stelling van de <b>equivalentie van normen</b>.</p>
 <p>In \(\mathbb R^2\) zie je dat concreet. Voor elke \(\mathbf x\) geldt</p>
 $$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\infty.$$
 <p>Voor \((1,1)\) staat er \(1\le\sqrt2\le2\le2\). Voor \((1,0)\) zijn de drie normen gelijk. In \(\mathbb R^n\) wordt de laatste constante \(n\), want \(\|\mathbf x\|_1\le n\|\mathbf x\|_\infty\).</p>
+${normVb("bollen")}
 <p>In oneindige dimensie geldt die equivalentie niet. Neem \(f_n(x)=x^n\) op \([0,1]\). Dan is \(\|f_n\|_\infty=1\) voor elke \(n\), maar</p>
 $$\|f_n\|_2=\Bigl(\int_0^1x^{2n}\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt{2n+1}}\to0.$$
-<p>In de kwadratische norm gaat \(f_n\) naar de nulfunctie, in de maximumnorm niet. De demo laat dat zien.</p></div>`);
+<p>In de kwadratische norm gaat \(f_n\) naar de nulfunctie, in de maximumnorm niet. De demo laat dat zien.</p>
+${normVb("machten")}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, wanneer ligt \(x^n\) dicht bij nul?</h2>
 <p>Verhoog \(n\). De piek van \(x^n\) bij \(x=1\) wordt smaller, maar niet lager. Vanaf welke \(n\) is de norm kleiner dan \(0.1\)? Is dat voor \(\|\cdot\|_1\), \(\|\cdot\|_2\) en \(\|\cdot\|_\infty\) dezelfde \(n\)? Het kaartje van een norm wordt groen zodra ze onder \(0.1\) zit, en de knop eronder springt naar de eerste \(n\) waarvoor dat zo is.</p></div>`);
     {
