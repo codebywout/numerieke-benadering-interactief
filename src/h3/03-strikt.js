@@ -1,14 +1,63 @@
 /* =====================================================================
    Hoofdstuk 3 · stap 3: Beste benadering in een deelruimte (§3.2.4)
    ===================================================================== */
+/* Animatie bij de inleiding: rond f blaast om de beurt een cirkel, een ruit en een vierkant op tot ze hun rechte raken. */
+const opblaasAnimatie = (root) => {
+  const fig = add(root, '<figure class="fig-plot" style="max-width:420px;margin-left:0;text-align:center"></figure>');
+  /* straal waarbij de bol raakt, richting van de rechte en het raakstuk [t0, t1] op die rechte */
+  const a = (-20 * Math.PI) / 180, r2 = Math.cos(-a) + Math.sin(-a), t2 = Math.cos(a) + Math.sin(a);
+  const stappen = [
+    { naam: "cirkel", p: 2, r: r2, hoek: -20, t: [t2, t2], tekst: "cirkel: raakt in één punt" },
+    { naam: "ruit", p: 1, r: 2, hoek: -45, t: [-Math.SQRT2, Math.SQRT2], tekst: "ruit: raakt langs een hele zijde" },
+    { naam: "vierkant", p: Infinity, r: 1, hoek: 0, t: [0, 2], tekst: "vierkant: raakt langs een hele zijde" },
+  ];
+  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">' + stappen.map((st) => '<button type="button" class="pbtn" style="padding:4px 12px">' + st.naam + "</button>").join("") + '<button type="button" class="pbtn" style="padding:4px 12px"></button></div>'
+    + '<svg viewBox="0 0 320 290" width="100%" style="display:block;max-width:380px;margin:0 auto" role="img" aria-label="een bol rond f die opblaast tot ze een rechte raakt: een cirkel raakt in één punt, een ruit en een vierkant langs een zijde"></svg>'
+    + '<div data-tekst style="font-weight:700;min-height:1.5em"></div>';
+  const svg = fig.querySelector("svg"), tekst = fig.querySelector("[data-tekst]"), knoppen = [...fig.querySelectorAll("button")], pauze = knoppen.pop();
+  const X = (x) => 110 + 52 * x, Y = (y) => 200 - 52 * y;
+  const GROEI = 2000, STIL = 1600, DUUR = GROEI + STIL;
+  let tijd = 0, loopt = !matchMedia("(prefers-reduced-motion: reduce)").matches, vorige = null;
+  if (!loopt) tijd = GROEI;
+  const teken = () => {
+    const i = Math.floor(tijd / DUUR) % stappen.length, st = stappen[i], deel = Math.min(1, (tijd % DUUR) / GROEI), r = st.r * deel, raakt = deel === 1;
+    const h = (st.hoek * Math.PI) / 180, P = (t) => [X(t * Math.cos(h)), Y(t * Math.sin(h))];
+    const bol = ballPath(st.p, r, 1, 1).map((q, k) => (k ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join(" ") + "Z";
+    let g = '<line x1="' + P(-3.4)[0] + '" y1="' + P(-3.4)[1] + '" x2="' + P(3.4)[0] + '" y2="' + P(3.4)[1] + '" style="stroke:var(--ink);stroke-width:2"/>';
+    g += '<path d="' + bol + '" style="fill:var(--warm);fill-opacity:.18;stroke:var(--warm);stroke-width:2.4"/>';
+    if (raakt) {
+      const [u, v] = [P(st.t[0]), P(st.t[1])];
+      g += st.p === 2 ? '<circle cx="' + u[0] + '" cy="' + u[1] + '" r="7" style="fill:var(--ok)"/>' : '<line x1="' + u[0] + '" y1="' + u[1] + '" x2="' + v[0] + '" y2="' + v[1] + '" style="stroke:var(--ok);stroke-width:7;stroke-linecap:round"/>';
+    }
+    g += '<circle cx="' + X(1) + '" cy="' + Y(1) + '" r="4.5" style="fill:var(--hot)"/><text x="' + (X(1) + 8) + '" y="' + (Y(1) - 8) + '" style="fill:var(--hot);font-weight:700">f</text>';
+    svg.innerHTML = g;
+    tekst.textContent = raakt ? st.tekst : st.naam + " blaast op …";
+    tekst.style.color = raakt ? "var(--ok)" : "var(--muted)";
+    knoppen.forEach((k, j) => { k.style.borderColor = j === i ? "var(--accent)" : ""; k.setAttribute("aria-pressed", j === i); });
+    pauze.textContent = loopt ? "❚❚ pauze" : "▶ speel";
+  };
+  const frame = (nu) => {
+    if (!fig.isConnected || !loopt) { vorige = null; return; }
+    if (vorige !== null) tijd += Math.min(100, nu - vorige);
+    vorige = nu;
+    teken();
+    requestAnimationFrame(frame);
+  };
+  knoppen.forEach((k, j) => k.addEventListener("click", () => { tijd = j * DUUR + (loopt ? 0 : GROEI); teken(); }));
+  pauze.addEventListener("click", () => { loopt = !loopt; teken(); if (loopt) requestAnimationFrame(frame); });
+  teken();
+  if (loopt) requestAnimationFrame(frame);
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
 <p>Je zoekt het punt van een rechte dat het dichtst bij een gegeven punt \(\mathbf f\) ligt. Blaas daarvoor een bol op rond \(\mathbf f\), tot hij de rechte net raakt. Het raakpunt is de beste benadering. Welke vorm die bol heeft, hangt af van de norm. In de 2-norm is het een gewone cirkel. In de 1-norm is het een ruit, in de \(\infty\)-norm een vierkant.</p>
-<p>Een cirkel raakt een rechte altijd in precies één punt. Een vierkant kan een rechte langs een hele zijde raken. Dan zijn er oneindig veel beste benaderingen. Het verschil zit dus in de rechte stukken op de rand van de bol. Een bol zonder rechte stukken heet strikt convex. Met zo'n bol is de beste benadering altijd uniek.</p>
-<h2>De eenheidsbol</h2>
+<p>Een cirkel raakt een rechte altijd in precies één punt. Een vierkant kan een rechte langs een hele zijde raken. Dan zijn er oneindig veel beste benaderingen. Het verschil zit dus in de rechte stukken op de rand van de bol. Een bol zonder rechte stukken heet strikt convex. Met zo'n bol is de beste benadering altijd uniek.</p></div>`);
+    opblaasAnimatie(root);
+    add(root, tex`<div class="prose"><h2>De eenheidsbol</h2>
 <p>We karakteriseren benaderingen van een vector in een deelruimte. Daarbij speelt de <b>eenheidsbol</b></p>
 $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
 <p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p>
