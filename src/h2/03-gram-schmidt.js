@@ -689,24 +689,26 @@ const reorthRun = (root) => {
 
 /* Speler naast Algoritme 1: klassiek Gram-Schmidt lijn per lijn uitgevoerd op drie vectoren in 3D.
    Links licht de huidige regel op, rechts toont een draaibare 3D-figuur de toestand. */
-const gsRun = (root, mgs) => {
+const gsRun = (root, mgs, unitair) => {
   const fig = add(
     root,
     '<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"></div></figure>',
   );
   const row = fig.children[0];
   const alg = ui.algo(
-    mgs
+    unitair
+      ? "Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V"
+      : mgs
       ? "Algoritme 2 · Gewijzigd Gram-Schmidt"
       : "Algoritme 1 · Klassiek Gram-Schmidt",
     [
       "for j = 1 to n do",
       "    vⱼ = aⱼ",
       "    for i = 1 to j − 1 do",
-      mgs ? "        rᵢⱼ = qᵢ* vⱼ" : "        rᵢⱼ = qᵢ* aⱼ",
+      unitair ? "        rᵢⱼ = (qᵢ, aⱼ)" : mgs ? "        rᵢⱼ = qᵢ* vⱼ" : "        rᵢⱼ = qᵢ* aⱼ",
       "        vⱼ = vⱼ − rᵢⱼ qᵢ",
       "    end for",
-      "    rⱼⱼ = ‖vⱼ‖₂",
+      unitair ? "    rⱼⱼ = ‖vⱼ‖" : "    rⱼⱼ = ‖vⱼ‖₂",
       "    qⱼ = vⱼ / rⱼⱼ",
       "end for",
     ],
@@ -755,7 +757,7 @@ const gsRun = (root, mgs) => {
         q: Q.slice(),
         v,
         pr: { i, r, from },
-        t: `r${I}${J} = q${I}ᵀ${mgs ? "v" : "a"}${J} = ${f2(r)}`,
+        t: unitair ? `r${I}${J} = (q${I}, a${J}) = ${f2(r)}` : `r${I}${J} = q${I}ᵀ${mgs ? "v" : "a"}${J} = ${f2(r)}`,
       });
       const nv = mn(v, sc(r, Q[i]));
       S.push({
@@ -778,7 +780,7 @@ const gsRun = (root, mgs) => {
         t: `v${J} staat loodrecht op ${j === 1 ? "q₁" : "q₁ en q₂"}`,
       });
     const r = Math.hypot(...v);
-    S.push({ ln: 7, j, q: Q.slice(), v, t: `r${J}${J} = ‖v${J}‖₂ = ${f2(r)}` });
+    S.push({ ln: 7, j, q: Q.slice(), v, t: `r${J}${J} = ‖v${J}‖${unitair ? "" : "₂"} = ${f2(r)}` });
     Q.push(sc(1 / r, v));
     S.push({
       ln: 8,
@@ -941,6 +943,8 @@ const gsRun = (root, mgs) => {
     { fmt: (k) => k + 1 },
   );
 };
+
+DEMO.gsRun = gsRun; // ook gebruikt in h3 (Algoritme 5)
 
 lessons.push({
   id: "h2-gram-schmidt",
