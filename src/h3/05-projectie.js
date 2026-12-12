@@ -78,6 +78,26 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
+/* Nodig: v en w projecteren loodrecht op R(P). Alleen die schaduwen tellen in het scalair product. */
+const nodigFig = () => {
+  const O = [60, 160], v = [320, 40], Pv = [320, 160], w = [180, 50], Pw = [180, 160];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const pijl = (p, q, c, b = 3) => {
+    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
+    return L(p, q, "stroke:" + c + ";stroke-width:" + b + ";stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
+  const hulp = "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4";
+  const hoek = (q) => '<path d="M' + (q[0] - 13) + " " + q[1] + "v-13h13" + '" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>';
+  return '<svg viewBox="0 0 420 195" width="100%" style="display:block;max-width:420px;margin:10px auto" role="img" aria-label="v en w met hun loodrechte projecties Pv en Pw op R(P)">'
+    + L([20, 160], [390, 160], "stroke:var(--muted);stroke-width:1.5") + T(385, 180, "R(P)", "var(--muted)")
+    + L(v, Pv, hulp) + L(w, Pw, hulp) + hoek(Pv) + hoek(Pw)
+    + pijl(O, v, "var(--accent)") + pijl(O, w, "var(--warm)")
+    + pijl(O, Pv, "var(--accent)", 3) + pijl(O, Pw, "var(--warm)", 6)
+    + T(v[0] + 14, v[1], "v", "var(--accent)") + T(w[0] + 14, w[1], "w", "var(--warm)") + T(Pv[0], 180, "Pv", "var(--accent)") + T(Pw[0], 180, "Pw", "var(--warm)")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
@@ -120,6 +140,7 @@ $$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v),\qquad\forall\mathbf v,\mathbf w
     add(root, P(tex`<p><b>Nodig.</b> Als \(R(P)\perp N(P)\), dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
 $$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
 <p>Dus \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
+${nodigFig()}
 <p><b>Voldoende.</b> Neem \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Met (3.44) is</p>
 $$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$
 ${orthProjectorFig()}`));
