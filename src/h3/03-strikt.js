@@ -235,6 +235,21 @@ const nietConvexeBollenFig = () => {
     + paneel(1, "1", true) + paneel(2 / 3, "2/3", false) + paneel(0.5, "1/2", false) + "</div>";
 };
 
+/* Elke gesloten bol is convex: x₁, x₂ en het punt λx₁+(1−λ)x₂ liggen op afstand hoogstens r van a. */
+const bolConvexFig = () => {
+  const a = [130, 125], x1 = [62, 72], x2 = [204, 90], z = [(x1[0] + x2[0]) / 2, (x1[1] + x2[1]) / 2];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const dot = (p, c) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="fill:' + c + '"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
+  const straal = "stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4";
+  return '<svg viewBox="0 0 260 240" width="100%" style="display:block;max-width:300px;margin:10px auto" role="img" aria-label="een bol met middelpunt a en straal r, met het lijnstuk van x₁ naar x₂ erbinnen">'
+    + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="105" style="fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2.2"/>'
+    + L(a, x1, straal) + L(a, x2, straal) + L(a, z, "stroke:var(--hot);stroke-width:2") + L(a, [182.5, 215.9], straal)
+    + L(x1, x2, "stroke:var(--ok);stroke-width:3") + dot(x1, "var(--ok)") + dot(x2, "var(--ok)") + dot(z, "var(--hot)") + dot(a, "var(--ink)")
+    + T(56, 92, "x₁") + T(208, 110, "x₂") + T(133, 68, "λx₁+(1−λ)x₂", "var(--hot)") + T(118, 138, "a") + T(167, 172, "r", "var(--muted)")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -271,6 +286,7 @@ ${ruitVoorbeeldFig()}
 ${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
+${bolConvexFig()}
 $$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lambda\|\mathbf x_1-\mathbf a\|+(1-\lambda)\|\mathbf x_2-\mathbf a\|\\&\le\lambda r+(1-\lambda)r=r.\end{aligned}$$</li>
 <li><b>De eenheidsbol is dus ook convex.</b> Dat klopt met de figuren. Voor \(p\lt1\) zou je een niet-convexe bol krijgen. Met die waarden van \(p\) komt dus geen norm overeen.
 ${nietConvexeBollenFig()}</li></ul></div>`);
