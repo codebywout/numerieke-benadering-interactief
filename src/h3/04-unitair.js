@@ -63,14 +63,14 @@ const cauchyFig = () => {
   };
   const T = (x, y, t, c = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:12.5px;font-weight:700">' + t + "</text>";
   // twee balken: |(x, y)| en het product van de normen
-  const balken = (links, rechts, l, r) => [["|(x, y)|", links, l, "var(--ok)", 128], ["‖x‖‖y‖", rechts, r, "var(--muted)", 152]]
+  const balken = (links, rechts, l, r) => [["|(x, y)|", links, l, "var(--ok)", 128], ["‖x‖ · ‖y‖", rechts, r, "var(--muted)", 152]]
     .map(([naam, w, tekst, c, y]) => T(50, y + 11, naam, "var(--ink)", "end") + '<rect x="56" y="' + y + '" width="' + (80 * w) / rechts + '" height="14" rx="3" style="fill:' + c + '"/>' + T(62 + (80 * w) / rechts, y + 11, tekst, "var(--ink)", "start")).join("");
   const paneel = (aria, g) => '<div style="flex:1 1 160px;max-width:200px"><svg viewBox="0 0 180 172" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
   const vlak = paneel("x = (1, 2) en y = (3, 1): links 5, rechts 7,07",
     pijl([40, 105], [68, 49], "var(--accent)") + pijl([40, 105], [124, 77], "var(--hot)") + T(66, 40, "x", "var(--accent)") + T(136, 76, "y", "var(--hot)")
     + balken(5, Math.sqrt(50), "5", "7,07"));
   const rechte = paneel("y = 2x: links en rechts 10",
-    pijl([50, 108], [106, 12], "var(--hot)", 6) + pijl([50, 108], [78, 60], "var(--accent)") + T(66, 58, "x", "var(--accent)") + T(122, 18, "y = 2x", "var(--hot)")
+    pijl([50, 108], [106, 12], "var(--hot)", 6) + pijl([50, 108], [78, 60], "var(--accent)") + T(66, 58, "x", "var(--accent)") + T(140, 24, "y = 2x", "var(--hot)")
     + balken(10, 10, "10", "10"));
   const functies = paneel("f = 1 en g = x op [0, 1]: links 0,5, rechts 0,58",
     '<path d="M36 100L146 100L146 30Z" style="fill:var(--ok);fill-opacity:.3"/>' + L([36, 100], [156, 100], "var(--muted)", 1.3) + L([36, 100], [36, 12], "var(--muted)", 1.3)
