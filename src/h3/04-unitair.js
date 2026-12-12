@@ -91,8 +91,7 @@ $$\sqrt{(\mathbf x+\mathbf y,\mathbf x+\mathbf y)}\le\sqrt{(\mathbf x,\mathbf x)
 <p>Voor \(\mathbf x+\mathbf y=\mathbf 0\) is de driehoeksongelijkheid vanzelfsprekend.</p>`));
     add(root, B('stelling', ' 3.3.5', tex`<p>Een genormeerde vectorruimte is een unitaire ruimte met een scalair product dat voldoet aan (3.34), als en slechts als de norm voldoet aan</p>
 $$\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2=2\bigl(\|\mathbf x\|^2+\|\mathbf y\|^2\bigr). \tag{3.35}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Als de norm van een scalair product komt, werk je beide kwadraten uit. De kruistermen vallen weg. Omgekeerd haal je het scalair product terug uit de norm met de polarisatieformule.</p>
-<p><b>Nodig.</b></p>
+    add(root, P(tex`<p><b>Nodig.</b></p>
 $$\begin{aligned}&\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2\\&\quad=(\mathbf x+\mathbf y,\mathbf x+\mathbf y)+(\mathbf x-\mathbf y,\mathbf x-\mathbf y)\\&\quad=2(\mathbf x,\mathbf x)+2(\mathbf y,\mathbf y).\end{aligned}$$
 <p>De termen \((\mathbf x,\mathbf y)\) en \((\mathbf y,\mathbf x)\) komen in de eerste uitdrukking met een plus en in de tweede met een min. Ze heffen elkaar op.</p>
 <p><b>Voldoende.</b> Voor een reële vectorruimte toon je aan dat</p>
