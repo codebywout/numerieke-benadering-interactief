@@ -283,56 +283,68 @@ $$\sum_jc_j\mathbf a_j=\sum_i\Bigl(\underbrace{\sum_jr_{ij}c_j}_{=\,d_i}\Bigr)\m
 <p>Het idee is hetzelfde als bij kleinste kwadraten in §2.4.2 (Opmerking 2.4).</p>
 <p><b>Voorbeeld 3.4.</b> Benader \(f\) door een veelterm van graad drie, met de Legendre-veeltermen uit Voorbeeld 3.2:</p>
 $$d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx,\qquad g(x)=\sum_{i=1}^4d_iP_{i-1}(x).$$
-<p>Wil je \(g(x)=\sum_{i=1}^4c_ix^{i-1}\), los dan \(\widehat Rc=d\) op met \(\widehat R\) uit (3.54). De demo hieronder rekent de \(d_i\) uit.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, beste \(L^2\)-benadering met Legendre-veeltermen</h2>
-<p>De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\). Verhoog de graad tot er minder dan 1% verloren gaat, dus tot \(\|f-g\|_2^2\le0.01\,\|f\|_2^2\).</p></div>`);
+<p>Wil je \(g(x)=\sum_{i=1}^4c_ix^{i-1}\), los dan \(\widehat Rc=d\) op met \(\widehat R\) uit (3.54). In de demo hieronder zoek je ze zelf.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, zoek zelf de beste veelterm</h2>
+<p>Benader \(f\) door een veelterm van graad drie. Het <b style="color:var(--ok)">groene streepje</b> is de beste waarde van die ene schuif, als de andere blijven staan. Druk op «één ronde» en vergelijk de twee basissen.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const fs = { abs: [x => Math.abs(x), '|x|'], exp: [x => Math.exp(x), 'eˣ'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'], sign: [x => (x < 0 ? -1 : x > 0 ? 1 : 0), 'sign(x)'] };
-      let fk = 'abs', n = 0;
-      const cache = {};
-      const info = k => {
-        if (cache[k]) return cache[k];
-        const dk = Array.from({ length: 16 }, (_, j) => simpson(x => legendreOrtho(j, x) * fs[k][0](x), -1, 1, 4000)), nf = simpson(x => fs[k][0](x) ** 2, -1, 1, 4000);
-        const kept = []; let acc = 0; dk.forEach(v => { acc += v * v; kept.push(Math.min(acc, nf)); });
-        const need = kept.findIndex(v => v >= 0.99 * nf);
-        return (cache[k] = { dk, nf, kept, need });
+      const F = { exp: [Math.exp, 'eˣ'], abs: [Math.abs, '|x|'], sign: [x => Math.sign(x), 'sign(x)'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'] };
+      const BAS = {
+        leg: { phi: [0, 1, 2, 3].map(k => x => legendreOrtho(k, x)), naam: ['d₀ · P₀', 'd₁ · P₁', 'd₂ · P₂', 'd₃ · P₃'] },
+        mono: { phi: [0, 1, 2, 3].map(k => x => x ** k), naam: ['c₀ · 1', 'c₁ · x', 'c₂ · x²', 'c₃ · x³'] },
       };
+      let fk = 'exp', bk = 'mono', co = [0, 0, 0, 0], rondes = 0, G, b, nf, min;
+      const ip = (u, v) => simpson(x => u(x) * v(x), -1, 1, 400);
+      out.innerHTML = '<div class="svgbox"></div><div class="rijen" style="display:grid;gap:4px;margin:6px 0"></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="pbtn primary">één ronde</button><button type="button" class="pbtn">opnieuw</button></div><div class="stand" aria-live="polite"></div>';
+      const svgbox = $('.svgbox', out), rijen = $('.rijen', out), stand = $('.stand', out), [bRonde, bNul] = $$('button', out);
+      const rij = [0, 1, 2, 3].map(i => {
+        const node = el('<label style="display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center"><span></span>'
+          + '<span style="position:relative;display:block"><i style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ok);pointer-events:none;z-index:2"></i><input type="range" min="-3" max="3" step="0.01" value="0" style="width:100%;margin:0;display:block"></span><output style="text-align:right;font-variant-numeric:tabular-nums"></output></label>');
+        rijen.appendChild(node);
+        const inp = $('input', node);
+        inp.addEventListener('input', () => { co[i] = +inp.value; draw(); });
+        return { naam: node.firstElementChild, inp, merk: $('i', node), uit: $('output', node) };
+      });
+      // beste waarde van coëfficiënt i als de andere vast staan
+      const beste = i => (b[i] - co.reduce((s, v, j) => (j === i ? s : s + G[i][j] * v), 0)) / G[i][i];
+      const fout = () => nf - 2 * co.reduce((s, v, i) => s + v * b[i], 0) + co.reduce((s, v, i) => s + v * co.reduce((t, w, j) => t + w * G[i][j], 0), 0);
       const draw = () => {
-        const f = fs[fk][0], { dk, nf, kept, need } = info(fk), g = x => { let s = 0; for (let j = 0; j <= n; j++) s += dk[j] * legendreOrtho(j, x); return s; };
-        const xs = linspace(-1, 1, 401), ys = xs.map(f), gs = xs.map(g);
-        const lo = Math.min(...ys, ...gs), hi = Math.max(...ys, ...gs), pad = 0.1 * (hi - lo || 1);
-        const lost = k => Math.max(0, 1 - kept[k] / nf), pct = v => (v < 0.001 ? '< 0.1' : nl(100 * v, v < 0.1 ? 2 : 0)) + '%';
-        const W = 560, H = 150, L = 46, T = 10, B = 24, step = (W - L - 6) / 16;
-        const py = v => T + (H - T - B) * Math.min(3, -Math.log10(Math.max(v, 1e-3))) / 3;
-        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin:4px auto 0" role="img" aria-label="verloren deel per graad" font-size="11" fill="var(--muted)">`;
-        [1, 0.1, 0.01, 0.001].forEach(v => {
-          svg += `<line x1="${L}" x2="${W - 6}" y1="${py(v)}" y2="${py(v)}" stroke="${v === 0.01 ? 'var(--ok)' : 'var(--line)'}" stroke-width="${v === 0.01 ? 1.5 : 1}" ${v === 0.01 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 6}" y="${py(v) + 4}" text-anchor="end">${100 * v}%</text>`;
+        const f = F[fk][0], phi = BAS[bk].phi, g = x => co.reduce((s, v, i) => s + v * phi[i](x), 0);
+        const xs = linspace(-1, 1, 201), lo = fk === 'sign' ? -1.6 : -0.4, hi = fk === 'exp' ? 3 : fk === 'sign' ? 1.6 : 1.3;
+        const X = x => 320 + 300 * x, Y = y => 10 + 220 * (hi - Math.max(lo, Math.min(hi, y))) / (hi - lo);
+        const pts = h => xs.map(x => X(x) + ',' + Y(h(x))).join(' ');
+        svgbox.innerHTML = '<svg viewBox="0 0 640 240" width="100%" style="display:block" role="img" aria-label="f, de veelterm g en de fout ertussen">'
+          + '<path d="M20 ' + Y(0) + 'H620M320 10V230" stroke="var(--line)" fill="none"/>'
+          + '<polygon points="' + pts(f) + ' ' + xs.slice().reverse().map(x => X(x) + ',' + Y(g(x))).join(' ') + '" fill="var(--hot)" opacity=".25"/>'
+          + '<polyline points="' + pts(f) + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>'
+          + '<polyline points="' + pts(g) + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+          + '<text x="30" y="24" fill="var(--ink)" font-size="14" font-weight="600">f = ' + F[fk][1] + '</text><text x="30" y="43" fill="var(--accent)" font-size="14" font-weight="600">g</text></svg>';
+        rij.forEach((r, i) => {
+          r.naam.textContent = BAS[bk].naam[i];
+          r.inp.value = co[i];
+          r.uit.textContent = nl(co[i], 2);
+          const p = (Math.max(-3, Math.min(3, beste(i))) + 3) / 6;
+          r.merk.style.left = 'calc(' + (100 * p) + '% + ' + (9 - 18 * p) + 'px)';
         });
-        for (let k = 0; k < 16; k++) {
-          const x = L + k * step;
-          if (k <= n) svg += `<rect x="${x + 4}" y="${py(lost(k))}" width="${step - 8}" height="${Math.max(1, H - B - py(lost(k)))}" rx="2" fill="${lost(k) <= 0.01 ? 'var(--ok)' : 'var(--hot)'}" opacity="${k === n ? 1 : 0.45}"/>`;
-          svg += `<text x="${x + step / 2}" y="${H - 8}" text-anchor="middle"${k === n ? ' font-weight="700" fill="var(--ink)"' : ''}>${k}</text>`;
-        }
-        svg += '</svg>';
-        const ok = n === need;
-        out.innerHTML = ui.plot({ x: [-1, 1], y: [lo - pad, hi + pad], xlabel: 'x', ylabel: 'y', height: 220, aria: 'f en de beste benadering',
-          series: [{ pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--ink)', width: 2, label: 'f(x) = ' + fs[fk][1] }, { pts: xs.map((x, i) => [x, gs[i]]), color: 'var(--accent)', width: 2, label: `g, graad ${n}` }] })
-          + `<p class="caption" style="margin:12px 0 0">verloren deel ‖f − g‖² / ‖f‖² per graad</p>` + svg
-          + DEMO.note(`Graad ${n}: ${pct(lost(n))} verloren.` + (ok ? ' Dit is de kleinste graad onder 1%.'
-            : need >= 0 && n > need ? ` Graad ${need} was al genoeg.`
-            : n > 0 && Math.abs(dk[n]) < 5e-12 ? ` Niets gewonnen, want d${n} = 0.`
-            : need < 0 && n === 15 ? ' Zelfs graad 15 is niet genoeg.' : ''), ok);
+        const e = Math.max(0, fout()), ok = e - min < 2e-4;
+        stand.innerHTML = DEMO.note('Fout ‖f − g‖² = ' + nl(e, 5) + ', kleinst mogelijk ' + nl(min, 5) + '. Rondes: ' + rondes + '.' + (ok ? ' Dit is de beste veelterm.' : ''), ok);
       };
-      ui.select(c, 'f', Object.entries(fs).map(([v, [, t]]) => ({ v, t })), v => { fk = v; draw(); }, 'abs');
-      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 15, step: 1, value: 0, fmt: v => String(v) }, v => { n = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => { const k = info(fk).need; DEMO.setSlider(sl, k < 0 ? 15 : k); });
-      draw();
+      const start = () => {
+        const f = F[fk][0], phi = BAS[bk].phi;
+        G = phi.map(u => phi.map(v => ip(u, v))); b = phi.map(u => ip(u, f)); nf = ip(f, f);
+        min = Math.max(0, nf - [0, 1, 2, 3].reduce((s, k) => s + ip(BAS.leg.phi[k], f) ** 2, 0));
+        co = [0, 0, 0, 0]; rondes = 0; draw();
+      };
+      bRonde.addEventListener('click', () => { for (let i = 0; i < 4; i++) co[i] = beste(i); rondes++; draw(); });
+      bNul.addEventListener('click', start);
+      ui.select(c, 'f', Object.entries(F).map(([v, [, t]]) => ({ v, t })), v => { fk = v; start(); }, 'exp');
+      ui.select(c, 'basis', [{ v: 'mono', t: '1, x, x², x³' }, { v: 'leg', t: 'P₀ … P₃' }], v => { bk = v; start(); }, 'mono');
+      start();
     }
     add(root, tex`<div class="prose"><ul>
-<li><b>\(|x|\):</b> graad 4 volstaat. \(|x|\) is even, dus alle oneven \(d_k\) zijn nul.</li>
-<li><b>Graad verhogen</b> voegt enkel een term \(d_{n+1}P_{n+1}\) toe. De vorige \(d_k\) veranderen niet, want de basis is orthonormaal. Het verlies kan dus nooit stijgen.</li>
-<li><b>\(\operatorname{sign}(x)\):</b> de sprong maakt de convergentie traag. De \(L^2\)-fout daalt, maar de maximumfout blijft ongeveer 1.</li>
+<li><b>Orthonormale basis:</b> de streepjes blijven staan. Na één ronde ben je klaar, want \(d_k=(P_k,f)\) hangt niet af van de andere coëfficiënten.</li>
+<li><b>Monomen:</b> elke schuif verplaatst de streepjes van de andere. Je moet blijven bijsturen. Dat is het gekoppelde normaalstelsel \(Gc=b\).</li>
 </ul></div>`);
     add(root, tex`<div class="prose"><p>Onthoud ook dat de beste benadering van de norm afhangt. De \(L^2\)-beste constante voor \(x^2\) op \([0,1]\) is \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Kies dus één criterium en hou het vast.</p></div>`);
     ui.quiz(root, { q: String.raw`Je benadert \(f(x)=x^4\) in \(L^2[-1,1]\) met Legendre-veeltermen tot graad 5. Welke coëfficiënten \(d_k\) zijn nul?`,
