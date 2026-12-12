@@ -54,31 +54,6 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
-/* Bij Definitie 3.3.9: x loodrecht op een vector y, en x loodrecht op een hele deelverzameling D. */
-const orthogonaalFig = () => {
-  const L = (p, q, c, b = 3) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="stroke:' + c + ";stroke-width:" + b + ';stroke-linecap:round"/>';
-  const pijl = (p, q, c) => {
-    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 11 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 11 * Math.sin(h + d)).toFixed(1);
-    return L(p, q, c) + '<path d="M' + q.join(" ") + "L" + punt(0.45) + "L" + punt(-0.45) + 'Z" style="fill:' + c + '"/>';
-  };
-  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
-  // het tekentje voor een rechte hoek in o, tussen de richting omhoog en de richting van q
-  const hoek = (o, q) => {
-    const n = Math.hypot(q[0] - o[0], q[1] - o[1]), u = [(13 * (q[0] - o[0])) / n, (13 * (q[1] - o[1])) / n];
-    return '<path d="M' + (o[0] + u[0]) + " " + (o[1] + u[1]) + "l0 -13l" + -u[0] + " " + -u[1] + '" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>';
-  };
-  const paneel = (titel, aria, g) => '<div style="flex:1 1 180px;max-width:230px;text-align:center"><svg viewBox="0 0 200 160" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
-  const o = [60, 125], m = [95, 108];
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px;margin:12px 0 4px">'
-    + paneel("x ⊥ y", "twee vectoren die een rechte hoek maken",
-      hoek(o, [170, 125]) + pijl(o, [170, 125], "var(--accent)") + pijl(o, [60, 25], "var(--hot)") + T(178, 130, "y", "var(--accent)") + T(47, 34, "x", "var(--hot)"))
-    + paneel("x ⊥ D", "een vector die loodrecht staat op elke vector van het vlak D",
-      '<path d="M15 140L140 140L188 75L63 75Z" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:1.6"/>'
-      + [[160, 108], [140, 84], [48, 130]].map((q) => hoek(m, q) + pijl(m, q, "var(--accent)")).join("")
-      + pijl(m, [95, 18], "var(--hot)") + T(82, 28, "x", "var(--hot)") + T(160, 134, "D", "var(--accent)"))
-    + "</div>";
-};
-
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -174,7 +149,7 @@ $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{3.41}$$
 
 <h2>Het begrip orthogonaliteit</h2>
 <p>Met het scalair product kan je het begrip loodrecht veralgemenen.</p></div>`);
-    add(root, B('definitie', ' 3.3.9: orthogonaliteit', tex`<p>Twee vectoren \(\mathbf x\) en \(\mathbf y\) in een unitaire ruimte \(V\) zijn <b>orthogonaal</b>, genoteerd \(\mathbf x\perp\mathbf y\), als \((\mathbf x,\mathbf y)=0\). Een vector \(\mathbf x\) is orthogonaal op een deelverzameling \(D\) van \(V\), genoteerd \(\mathbf x\perp D\), als \(\mathbf x\) orthogonaal is op alle vectoren van \(D\).</p>${orthogonaalFig()}`));
+    add(root, B('definitie', ' 3.3.9: orthogonaliteit', tex`<p>Twee vectoren \(\mathbf x\) en \(\mathbf y\) in een unitaire ruimte \(V\) zijn <b>orthogonaal</b>, genoteerd \(\mathbf x\perp\mathbf y\), als \((\mathbf x,\mathbf y)=0\). Een vector \(\mathbf x\) is orthogonaal op een deelverzameling \(D\) van \(V\), genoteerd \(\mathbf x\perp D\), als \(\mathbf x\) orthogonaal is op alle vectoren van \(D\).</p>`));
     add(root, tex`<div class="prose"><p>Een gevolg is de stelling van Pythagoras, nu in elke unitaire ruimte.</p></div>`);
     add(root, B('stelling', ' 3.3.7: Pythagoras', tex`<p>Als \(\mathbf x\perp\mathbf y\) in een unitaire ruimte \(V\), dan geldt voor de natuurlijke norm</p>
 $$\|\mathbf x+\mathbf y\|^2=\|\mathbf x\|^2+\|\mathbf y\|^2. \tag{3.42}$$`));
