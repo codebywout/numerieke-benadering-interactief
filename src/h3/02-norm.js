@@ -153,9 +153,23 @@ const normVb = (() => {
   const staven = (d, hoog) => d.map((v, i) => { const x = FX(0.07 + 0.1 * i), c = i === hoog ? R : U; return L(x, FY(0), x, FY(v), c, 4) + C(x, FY(v), c, 4.5) + T(x, 128, i + 1, M); }).join("") + T(FX(0.93), 106, "…", M);
   const f = (x) => 0.45 + 0.3 * Math.sin(7 * x) + 0.15 * x;
   const figs = {
-    // 1: de drie normen van (4, 3)
-    koppels: () => ["x = (4, 3)", 335, 150, L(30, 120, 190, 120, U, 4) + L(190, 120, 190, 15, V, 4) + L(30, 120, 190, 15, R, 3) + C(30, 120, I) + C(190, 15, I)
-      + T(110, 138, "4", U) + T(202, 72, "3", V) + T(96, 60, "x", I) + T(215, 40, "‖x‖∞ = 4", U, "start") + T(215, 70, "‖x‖₂ = 5", R, "start") + T(215, 100, "‖x‖₁ = 4 + 3 = 7", V, "start")],
+    // 1: dezelfde vector (4, 3) drie keer, telkens met wat de norm meet in het dik
+    koppels: () => {
+      const e = 30, by = 122;
+      const paneel = (x0, c, titel, uitkomst, dik) => {
+        const P = (i, j) => [x0 + e * i, by - e * j];
+        let g = "";
+        for (let i = 0; i <= 4; i++) g += L(...P(i, 0), ...P(i, 3), M, 0.6, "2 3");
+        for (let j = 0; j <= 3; j++) g += L(...P(0, j), ...P(4, j), M, 0.6, "2 3");
+        g += L(...P(0, 0), ...P(4, 3), I, 1.8) + dik(P, c) + C(...P(0, 0), I) + C(...P(4, 3), I);
+        g += T(x0 + 60, 16, titel, c) + T(x0 + 60, by + 22, "4", I) + T(x0 + 4 * e + 10, by - 40, "3", I) + T(x0 + 60, by + 44, uitkomst, c);
+        return g;
+      };
+      const g = paneel(12, U, "maximumnorm", "‖x‖∞ = max(4, 3) = 4", (P, c) => L(...P(0, 0), ...P(4, 0), c, 6))
+        + paneel(182, R, "2-norm", "‖x‖₂ = √(16 + 9) = 5", (P, c) => L(...P(0, 0), ...P(4, 3), c, 5))
+        + paneel(352, V, "1-norm", "‖x‖₁ = 4 + 3 = 7", (P, c) => [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 2, 1], [2, 1, 3, 1], [3, 1, 3, 2], [3, 2, 4, 2], [4, 2, 4, 3]].map(([i, j, k, l]) => L(...P(i, j), ...P(k, l), c, 5)).join(""));
+      return ["De vector (4, 3) drie keer: de maximumnorm neemt de langste zijde, 4; de 2-norm de rechte lijn, 5; de 1-norm de weg langs het rooster, 7", 500, 174, g];
+    },
     // 2: begrensde functie met een sprong: het supremum wordt niet bereikt
     sup: () => ["begrensde functie met haar supremum", 300, 135, assen() + L(FX(0), FY(0.9), FX(1), FY(0.9), R, 1.6, "5 4") + curve((x) => 0.2 + 1.17 * x, U, 0, 0.6) + curve((x) => 0.55 - 0.3 * x, U, 0.6, 1)
       + '<circle cx="' + FX(0.6) + '" cy="' + FY(0.9) + '" r="4.5" style="fill:var(--surface);stroke:' + U + ';stroke-width:2"/>' + C(FX(0.6), FY(0.37), U, 4.5) + T(FX(0.98), FY(0.9) - 6, "sup |f|", R, "end")],
