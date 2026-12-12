@@ -96,6 +96,24 @@ const ruimteBollenFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 480 320" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="de eenheidsbol van de 2-norm, een ronde bol, binnen de eenheidsbol van de oneindig-norm, een kubus, met de drie assen">' + g + "</svg></div>";
 };
 
+/* Figuur 3.6: rond f groeit de bol (hier de 2-norm) tot ze de rechte Y raakt. */
+const opblazenFig = () => {
+  const f = [190, 92], R = 78, hoek = (18 * Math.PI) / 180;
+  // Y loopt op afstand R onder f; het raakpunt ligt loodrecht onder f
+  const n = [Math.sin(hoek), Math.cos(hoek)], u = [Math.cos(hoek), -Math.sin(hoek)], q = [f[0] + R * n[0], f[1] + R * n[1]];
+  const op = (t) => [q[0] + t * u[0], q[1] + t * u[1]];
+  const L = (a, b, c, w, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const T = (x, y, t, c, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
+  const C = (r, st) => '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + r + '" style="' + st + '"/>';
+  const groeiend = "fill:none;stroke:var(--warm);stroke-width:1.4;stroke-dasharray:4 4";
+  const g = C(28, groeiend) + C(53, groeiend) + C(R, "fill:var(--warm);fill-opacity:.12;stroke:var(--warm);stroke-width:2.6")
+    + L(op(-165), op(175), "var(--ink)", 2) + L(f, q, "var(--hot)", 2.4)
+    + '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="4.5" style="fill:var(--hot)"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="6" style="fill:var(--ok)"/>'
+    + T(f[0] - 10, f[1] - 7, "f", "var(--hot)") + T((f[0] + q[0]) / 2 + 10, (f[1] + q[1]) / 2, "r", "var(--hot)", "start")
+    + T(q[0] + 4, q[1] + 24, "beste benadering", "var(--ok)") + T(op(165)[0], op(165)[1] - 10, "Y", "var(--ink)");
+  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 390 225" width="100%" style="display:block;max-width:420px;margin:0 auto" role="img" aria-label="een bol rond f die groeit tot ze de rechte Y raakt; het raakpunt is de beste benadering en de straal r de kleinste afstand">' + g + "</svg></div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -116,6 +134,7 @@ $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
 ${ruimteBollenFig()}
 <h3>Waarom de vorm belangrijk is</h3>
 <p>Stel dat je een punt \(\mathbf f\) wil benaderen door een punt van een rechte \(Y\) door de oorsprong. Blaas de bol met middelpunt \(\mathbf f\) op tot ze \(Y\) raakt. De straal is dan de kleinste afstand van \(\mathbf f\) tot \(Y\), en de raakpunten zijn de beste benaderingen (Figuur 3.6). Zo'n beste benadering bestaat in elk van deze normen. Of ze uniek is, hangt af van de vorm:</p>
+${opblazenFig()}
 <ul><li>Een ronde bol (\(1\lt p\lt\infty\)) raakt een rechte in precies één punt. De beste benadering is uniek.</li>
 <li>Een ruit of vierkant kan een hele zijde op de rechte leggen. Dan zijn er oneindig veel beste benaderingen.</li></ul>
 <p><b>Voorbeeld.</b> Neem \(\mathbf f=(1,1)\) en de rechte \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is de afstand van \(\mathbf f\) tot een punt van \(Y\)</p>
