@@ -266,7 +266,7 @@ const maxnormFig = () => {
     + L(X(0), Y(1), X(1), Y(1), "stroke:var(--accent);stroke-width:3") + L(X(0), Y(0), X(1), Y(1), "stroke:var(--warm);stroke-width:3")
     + '<circle cx="' + X(1) + '" cy="' + Y(1) + '" r="5.5" style="fill:var(--hot)"/>'
     + T(X(0.45), Y(1) - 9, "f(x) = 1", "var(--accent)") + T(X(0.55), Y(0.4), "g(x) = x", "var(--warm)", "start")
-    + T(X(0.06), Y(0.6), "λf+(1−λ)g", "var(--ok)", "start") + T(X(1) + 10, Y(1) - 8, "maximum 1", "var(--hot)", "start")
+    + T(X(0.42), Y(0.1), "- - -  λf+(1−λ)g", "var(--ok)", "start") + T(X(1) + 10, Y(1) - 8, "maximum 1", "var(--hot)", "start")
     + "</svg>";
 };
 
