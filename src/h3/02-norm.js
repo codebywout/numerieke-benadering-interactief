@@ -64,6 +64,23 @@ const vectorEisFig = (() => {
   };
 })();
 
+/* (3.20): links de driehoek met zijden x, y en x − y, rechts de lengtes naast elkaar gelegd. */
+const omgekeerdeDriehoekFig = () => {
+  const T = (x, y, t, c, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:14px;font-weight:600">' + t + "</text>";
+  const L = (x1, y1, x2, y2, c, w = 2.4) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ";stroke-width:" + w + '"/>';
+  const pijl = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)) + "," + (b[1] - 9 * Math.sin(h + d)); return L(a[0], a[1], b[0], b[1], c) + '<polygon points="' + b.join(",") + " " + q(0.42) + " " + q(-0.42) + '" style="fill:' + c + '"/>'; };
+  const O = [20, 120], x = [160, 40], y = [110, 118];
+  const lx = Math.hypot(x[0] - O[0], x[1] - O[1]), ly = Math.hypot(y[0] - O[0], y[1] - O[1]), ld = Math.hypot(x[0] - y[0], x[1] - y[1]);
+  let g = pijl(O, x, "var(--accent)") + pijl(O, y, "var(--warm)") + pijl(y, x, "var(--hot)") + T(78, 68, "x", "var(--accent)") + T(68, 137, "y", "var(--warm)") + T(150, 90, "x − y", "var(--hot)", "start");
+  // de lengtes als balkjes vanaf dezelfde lijn
+  const X0 = 230, balk = (y0, van, len, c) => L(X0 + van, y0, X0 + van + len, y0, c, 7);
+  g += T(X0, 30, "‖x‖", "var(--accent)", "start") + balk(40, 0, lx, "var(--accent)") + T(X0, 68, "‖y‖", "var(--warm)", "start") + balk(78, 0, ly, "var(--warm)");
+  g += balk(78, ly, lx - ly, "var(--muted)") + T(X0 + (ly + lx) / 2, 68, "verschil", "var(--muted)");
+  g += T(X0, 108, "‖x − y‖", "var(--hot)", "start") + balk(118, ly, ld, "var(--hot)");
+  [ly, lx].forEach((v) => { g += '<line x1="' + (X0 + v) + '" y1="32" x2="' + (X0 + v) + '" y2="126" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>'; });
+  return '<div style="max-width:440px;margin:8px auto 14px"><svg viewBox="0 0 440 145" width="100%" style="display:block" role="img" aria-label="Een driehoek met zijden x, y en x min y. Het verschil tussen de lengtes van x en y is korter dan de lengte van x min y">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Het verschil in lengte is nooit groter dan de derde zijde.</div></div>';
+};
+
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
@@ -98,6 +115,7 @@ $$\begin{aligned}&1.\ \ \|\mathbf x\|\ge0,\\&2.\ \ \|\mathbf x\|=0\ \text{als en
     add(root, tex`<div class="prose"><p>De eerste twee eisen zeggen dat de norm positief definiet is. De derde heet de <b>homogeniteit</b>, de vierde de <b>driehoeksongelijkheid</b>. Uit de driehoeksongelijkheid volgt</p>
 $$\bigl|\|\mathbf x\|-\|\mathbf y\|\bigr|\le\|\mathbf x-\mathbf y\|. \tag{3.20}$$
 <p>Ga dat zo na. Schrijf \(\mathbf x=(\mathbf x-\mathbf y)+\mathbf y\). De driehoeksongelijkheid geeft \(\|\mathbf x\|\le\|\mathbf x-\mathbf y\|+\|\mathbf y\|\), dus \(\|\mathbf x\|-\|\mathbf y\|\le\|\mathbf x-\mathbf y\|\). Wissel de rollen van \(\mathbf x\) en \(\mathbf y\) om. Dan krijg je \(\|\mathbf y\|-\|\mathbf x\|\le\|\mathbf y-\mathbf x\|=\|\mathbf x-\mathbf y\|\), want \(\|-\mathbf z\|=|-1|\,\|\mathbf z\|=\|\mathbf z\|\). Samen is dat (3.20).</p>
+${omgekeerdeDriehoekFig()}
 
 <h2>Verband met metrische ruimten</h2>
 <p>De klassieke norm in het vlak geeft ook een afstand tussen punten. Dat geldt voor elke norm. Omgekeerd komt niet elke afstand van een norm.</p></div>`);
