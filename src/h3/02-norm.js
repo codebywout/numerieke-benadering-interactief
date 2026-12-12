@@ -111,9 +111,9 @@ const drieRuimtenFig = () => {
     + [[f, U], [h, V], [(x) => f(x) + h(x), R]].map(([fn, c]) => '<circle cx="' + X(x0) + '" cy="' + Y(fn(x0)) + '" r="3.5" style="fill:' + c + '"/>').join("")
     + T(45, Y(f(0.15)) - 7, "f", U) + T(178, Y(h(1)) + 17, "g", V) + T(70, Y(f(0.3) + h(0.3)) - 8, "f + g", R) + T(20, 135, "a", M) + T(185, 135, "b", M);
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0 14px">'
-    + paneel("ℝⁿ", "vectoren: pijlen", "Twee reële vectoren en hun som", g1)
-    + paneel("ℂⁿ", "per component een complex getal", "Een component van u, v en hun som in het complexe vlak", g2)
-    + paneel("C[a, b]", "vectoren zijn functies: tel punt per punt op", "Twee continue functies f en g en hun som", g3) + "</div>";
+    + paneel("ℝⁿ","Twee reële vectoren en hun som", g1)
+    + paneel("ℂⁿ", "Een component van u, v en hun som in het complexe vlak", g2)
+    + paneel("C[a, b]", "Twee continue functies f en g en hun som", g3) + "</div>";
 };
 
 lessons.push({
