@@ -225,6 +225,31 @@ const bolConvexFig = () => {
     + "</svg>";
 };
 
+/* Koorde tussen twee punten van de eenheidsbol: bij de 2-norm binnenin, bij de 1- en ∞-norm op de rand. */
+const koordeFig = () => {
+  const c = 90, r = 62;
+  const dot = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:var(--hot)"/>';
+  const T = (x, y, t, anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:var(--ink);font-size:13px;font-weight:700">' + t + "</text>";
+  const as = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1;opacity:.6"/>';
+  const bol = "fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round";
+  // p1 en p2 zijn x₁ en x₂; hun midden krijgt een open punt
+  const paneel = (titel, vorm, p1, p2) => {
+    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    return '<div style="flex:1 1 140px;max-width:200px;text-align:center"><svg viewBox="0 0 180 180" width="100%" style="display:block" role="img" aria-label="eenheidsbol in de ' + titel + ' met de koorde van x₁ naar x₂">'
+      + as(8, c, 172, c) + as(c, 8, c, 172) + vorm
+      + '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" style="stroke:var(--hot);stroke-width:3"/>'
+      + dot(p1[0], p1[1]) + dot(p2[0], p2[1])
+      + '<circle cx="' + mx + '" cy="' + my + '" r="5" style="fill:var(--surface);stroke:var(--hot);stroke-width:2.5"/>'
+      + T(p1[0] + 9, p1[1] + (p1[1] < c ? -6 : 17), "x₁", "start") + T(p2[0] + (p2[1] < c && p2[0] === c ? -9 : 9), p2[1] + (p2[1] < c ? -6 : 17), "x₂", p2[0] === c ? "end" : "start")
+      + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
+  };
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:10px 0 16px">'
+    + paneel("2-norm", '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" style="' + bol + '"/>', [c + r, c], [c, c - r])
+    + paneel("1-norm", '<path d="M' + (c + r) + " " + c + "L" + c + " " + (c - r) + "L" + (c - r) + " " + c + "L" + c + " " + (c + r) + 'Z" style="' + bol + '"/>', [c + r, c], [c, c - r])
+    + paneel("∞-norm", '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" style="' + bol + '"/>', [c + r, c + r], [c + r, c - r])
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -269,6 +294,7 @@ ${nietConvexeBollenFig()}</li></ul></div>`);
 $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|=\|\mathbf x_2\|=1,\\&\text{dan is }\|\mathbf x_1+\mathbf x_2\|\lt2.\end{aligned} \tag{3.29}$$
 <p>Het midden \(\tfrac12(\mathbf x_1+\mathbf x_2)\) van de koorde ligt dan strikt binnen de bol.</p>
 <p>De 1-norm en de \(\infty\)-norm in \(\mathbb R^n\) zijn geen strikte normen. Voor de 1-norm neem je \(\mathbf x_1=(1,0)\) en \(\mathbf x_2=(0,1)\). Beide hebben norm 1, ze verschillen, en toch is \(\|\mathbf x_1+\mathbf x_2\|_1=2\).</p>
+${koordeFig()}
 <p>De cursus vraagt je na te gaan dat de eenheidsbol in \(C[a,b]\), met de maximumnorm, niet strikt convex is. Neem op \([0,1]\) de functies \(f(x)=1\) en \(g(x)=x\). Dan is \(\|f\|_\infty=\|g\|_\infty=1\) en \(f\ne g\). Maar \(\|f+g\|_\infty=\max_{[0,1]}(1+x)=2\), dus (3.29) faalt. Alle functies \(\lambda f+(1-\lambda)g\) hebben norm 1. Ze liggen op een recht stuk van de eenheidsbol.</p>
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
