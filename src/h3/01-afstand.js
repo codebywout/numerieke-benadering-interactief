@@ -1,6 +1,35 @@
 /* =====================================================================
    Hoofdstuk 3 · stap 1: Metrische ruimte en afstand (§3.1)
    ===================================================================== */
+/* Twee afstanden uit de meetkunde: |x − y| op de getallenlijn (3.1) en de afstand tussen twee punten in het vlak (3.2). */
+const afstandKlassiekFig = (root) => {
+  const fig = add(root, '<figure style="margin:10px 0;max-width:68ch"></figure>');
+  const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  let g = "";
+  // links: de getallenlijn, x = 1 en y = 4
+  const X = (v) => 30 + 54 * v, ly = 120;
+  g += T(20, 18, "op de getallenlijn", "var(--ink)", "start", 15) + L(14, ly, 300, ly, "stroke:var(--muted);stroke-width:1.6");
+  for (let v = 0; v <= 5; v++) g += L(X(v), ly - 5, X(v), ly + 5, "stroke:var(--muted);stroke-width:1.4") + T(X(v), ly + 22, v, "var(--muted)", "middle", 12);
+  g += L(X(1), ly, X(4), ly, "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
+  g += '<circle cx="' + X(1) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + X(4) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
+  g += T(X(1), ly - 14, "x", "var(--ink)", "middle", 15, "font-style:italic") + T(X(4), ly - 14, "y", "var(--ink)", "middle", 15, "font-style:italic");
+  g += T(20, 44, "ρ(x, y) = |x − y| = 3", "var(--accent)", "start", 14);
+  // rechts: het vlak, p₁ = (1,1) en p₂ = (5,4)
+  const S = 34, PX = (v) => 350 + S * v, PY = (v) => 205 - S * v;
+  g += T(340, 18, "in het vlak", "var(--ink)", "start", 15);
+  g += L(PX(0), PY(0), PX(6.3), PY(0), "stroke:var(--muted);stroke-width:1.4") + L(PX(0), PY(0), PX(0), PY(4.2), "stroke:var(--muted);stroke-width:1.4");
+  g += T(PX(6.3), PY(0) + 16, "x", "var(--muted)", "end", 13, "font-style:italic") + T(PX(0) + 8, PY(4.2) + 4, "y", "var(--muted)", "start", 13, "font-style:italic");
+  g += L(PX(1), PY(1), PX(5), PY(1), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4") + L(PX(5), PY(1), PX(5), PY(4), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4");
+  g += '<polyline points="' + [[4.65, 1], [4.65, 1.35], [5, 1.35]].map(([a, b]) => PX(a) + "," + PY(b)).join(" ") + '" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>';
+  g += L(PX(1), PY(1), PX(5), PY(4), "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
+  g += '<circle cx="' + PX(1) + '" cy="' + PY(1) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + PX(5) + '" cy="' + PY(4) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
+  g += T(PX(1) - 10, PY(1) + 20, "p₁(x₁, y₁)", "var(--ink)", "middle", 13) + T(PX(5) + 8, PY(4) - 10, "p₂(x₂, y₂)", "var(--ink)", "middle", 13);
+  g += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
+  g += T(340, 44, "ρ(p₁, p₂) = √((x₁−x₂)² + (y₁−y₂)²) = 5", "var(--accent)", "start", 13, "");
+  fig.innerHTML = '<svg viewBox="0 0 660 230" width="100%" style="display:block" role="img" aria-label="Links de afstand |x − y| = 3 tussen twee getallen op de getallenlijn, rechts de afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek">' + g + "</svg>";
+};
+
 lessons.push({
   id: 'h3-afstand', title: 'Afstand en metrische ruimten',
   lead: 'Hoe ver liggen twee functies uit elkaar? Dat hangt af van de afstand die je kiest. Een afstand is elke functie die aan vier eenvoudige eisen voldoet, en voor functies zijn er veel goede keuzes.',
@@ -16,6 +45,9 @@ lessons.push({
 $$\rho(x,y)=|x-y|. \tag{3.1}$$
 <p>Tussen twee punten \(p_1(x_1,y_1)\) en \(p_2(x_2,y_2)\) in het vlak is dat</p>
 $$\rho(p_1,p_2)=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}. \tag{3.2}$$
+</div>`);
+    afstandKlassiekFig(root);
+    add(root, tex`<div class="prose">
 <p>Voor een functieruimte heb je een algemene definitie nodig. Je houdt enkel de belangrijkste eigenschappen van een afstand over en neemt die als axioma's. De twee afstanden hierboven moeten eraan voldoen. En de definitie moet sterk genoeg zijn om er de nuttige eigenschappen van een afstand uit af te leiden.</p></div>`);
     add(root, B('definitie', ' 3.1.1: afstand', tex`<p>Over een verzameling \(A\) is een <b>afstand</b> gedefinieerd als met elk paar \(x,y\in A\) een reëel getal \(\rho(x,y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ \rho(x,y)\ge0,\\&2.\ \ \rho(x,y)=0\ \text{als en slechts als}\ x=y,\\&3.\ \ \rho(x,y)=\rho(y,x),\\&4.\ \ \rho(x,y)\le\rho(z,x)+\rho(z,y).\end{aligned} \tag{3.3}$$`));
