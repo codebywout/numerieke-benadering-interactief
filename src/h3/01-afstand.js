@@ -187,7 +187,7 @@ $$\rho(x,D)=\min\{\rho(x,y):y\in D\}=\rho(x,d). \tag{3.5}$$
 <h2>Voorbeelden van afstanden</h2>
 <p>De functies (3.1) en (3.2) voldoen aan de definitie. We noemen (3.1) de <b>klassieke afstand</b> in \(\mathbb R\). Ook voor complexe getallen is (3.1), de modulus van het verschil, een klassieke afstand.</p>
 <h3>Enkele niet-klassieke afstanden</h3>
-<ul><li>In de complexe functieleer gebruikt men soms de <b>chordale afstand</b>. Dat is de lengte van de koorde tussen twee complexe getallen op de bol van Riemann (Figuur 3.2 van de cursus).${AF.chordaal()}</li>
+<ul><li>In de complexe functieleer gebruikt men soms de <b>chordale afstand</b>. Dat is de lengte van de koorde tussen twee complexe getallen op de bol van Riemann.${AF.chordaal()}</li>
 <li>Elke niet-lege verzameling kan je metriseren met de <b>triviale afstand</b>
 $$\rho(x,y)=1\quad\text{als }x\ne y. \tag{3.6}$$
 Praktische toepassingen heeft ze niet. Ze is wel nuttig als voorbeeld of tegenvoorbeeld.${AF.triviaal()}</li>
