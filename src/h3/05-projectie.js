@@ -59,27 +59,59 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
-// de stappen van Algoritme 5 in het vlak, voor j = 1 en j = 2
-function gramSchmidtStappenFig() {
-  const O = [44, 122], p = (x, y) => [O[0] + x, O[1] - y];
-  const pijl = (van, naar, kleur, extra = '') => {
-    const [x1, y1] = p(...van), [x2, y2] = p(...naar), h = Math.atan2(y2 - y1, x2 - x1);
-    const punt = d => `${x2 - 9 * Math.cos(h + d)},${y2 - 9 * Math.sin(h + d)}`;
-    return `<line x1="${x1}" y1="${y1}" x2="${x2 - 5 * Math.cos(h)}" y2="${y2 - 5 * Math.sin(h)}" stroke="${kleur}" stroke-width="2.4" ${extra}/><polygon points="${x2},${y2} ${punt(0.42)} ${punt(-0.42)}" fill="${kleur}"/>`;
+// speler naast Algoritme 5, zoals in hoofdstuk 2: de regel licht op, de figuur volgt
+function gramSchmidtSpeler(root) {
+  const fig = el('<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start"></div></figure>');
+  root.appendChild(fig);
+  const row = fig.firstElementChild;
+  const alg = ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
+  alg.classList.add('geel');
+  alg.style.cssText = 'flex:1 1 250px;max-width:330px;margin:0';
+  row.appendChild(alg);
+  const box = el('<div style="flex:1 1 300px;min-width:0;max-width:440px"><svg viewBox="0 0 340 215" width="100%" style="display:block" role="img" aria-label="Gram-Schmidt op twee vectoren in het vlak"></svg><p aria-live="polite" style="margin:8px 0 0;min-height:4.6em"></p></div>');
+  row.appendChild(box);
+  const [svg, msg] = box.children;
+  const X = x => 70 + 70 * x, Y = y => 180 - 70 * y;
+  const pijl = (van, naar, kleur, w = 3, streep = '') => {
+    const x1 = X(van[0]), y1 = Y(van[1]), x2 = X(naar[0]), y2 = Y(naar[1]), h = Math.atan2(y2 - y1, x2 - x1);
+    const punt = d => (x2 - 11 * Math.cos(h + d)) + ',' + (y2 - 11 * Math.sin(h + d));
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x2 - 7 * Math.cos(h)) + '" y2="' + (y2 - 7 * Math.sin(h)) + '" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '"/>'
+      + '<polygon points="' + x2 + ',' + y2 + ' ' + punt(0.42) + ' ' + punt(-0.42) + '" fill="' + kleur + '"/>';
   };
-  const t = (x, y, tekst, kleur) => `<text x="${p(x, y)[0]}" y="${p(x, y)[1]}" fill="${kleur}" font-size="15" font-weight="600">${tekst}</text>`;
-  const haaks = (x, y) => { const [X, Y] = p(x, y); return `<path d="M${X - 9} ${Y}v-9h9" fill="none" stroke="var(--muted)"/>`; };
-  const cirkel = `<circle cx="${O[0]}" cy="${O[1]}" r="40" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-  const paneel = (kop, inhoud, onder) => `<svg viewBox="0 0 170 172" style="flex:1 1 120px;max-width:210px;min-width:0" role="img" aria-label="${kop}">
-<text x="85" y="13" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${kop}</text>${inhoud}
-<text x="85" y="166" text-anchor="middle" font-size="13" fill="var(--muted)">${onder}</text></svg>`;
-  return `<div style="flex:1 1 390px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px">`
-    + paneel('j = 1: normaliseer a₁', cirkel + pijl([0, 0], [118, 0], 'var(--ink)') + pijl([0, 0], [40, 0], 'var(--accent)') + t(110, 8, 'a₁', 'var(--ink)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 7–8: q₁ = a₁ / ‖a₁‖')
-    + paneel('j = 2: projectie eraf', pijl([0, 0], [90, 92], 'var(--ink)') + pijl([0, 0], [90, 0], 'var(--warm)') + pijl([90, 0], [90, 92], 'var(--hot)', 'stroke-dasharray="6 4"') + pijl([0, 0], [40, 0], 'var(--accent)') + haaks(90, 0)
-      + t(76, 98, 'a₂', 'var(--ink)') + t(62, -18, 'r₁₂q₁', 'var(--warm)') + t(97, 42, 'v₂', 'var(--hot)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 4–5: v₂ = a₂ − r₁₂q₁')
-    + paneel('j = 2: normaliseer v₂', cirkel + pijl([0, 0], [0, 92], 'var(--hot)') + pijl([0, 0], [0, 40], 'var(--ok)') + pijl([0, 0], [40, 0], 'var(--accent)') + haaks(9, 0)
-      + t(8, 84, 'v₂', 'var(--hot)') + t(9, 36, 'q₂', 'var(--ok)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 7–8: q₂ = v₂ / ‖v₂‖')
-    + '</div>';
+  const t = (x, y, tekst, kleur) => '<text x="' + X(x) + '" y="' + Y(y) + '" text-anchor="middle" fill="' + kleur + '" font-size="15" font-weight="600">' + tekst + '</text>';
+  const S = [
+    { ln: 2, t: '\\(j=1\\). Start met \\(v_1=a_1\\). De binnenste lus is leeg.' },
+    { ln: 7, t: 'Meet de lengte: \\(r_{11}=\\|v_1\\|=3\\).' },
+    { ln: 8, t: 'Deel door die lengte: \\(q_1=v_1/r_{11}\\) heeft norm 1.' },
+    { ln: 2, t: '\\(j=2\\). Start met \\(v_2=a_2\\).' },
+    { ln: 4, t: 'Hoeveel van \\(a_2\\) ligt langs \\(q_1\\)? \\(r_{12}=(q_1,a_2)=2\\).' },
+    { ln: 5, t: 'Trek dat stuk af: \\(v_2=a_2-r_{12}q_1\\) staat loodrecht op \\(q_1\\).' },
+    { ln: 7, t: 'Meet de rest: \\(r_{22}=\\|v_2\\|=2\\).' },
+    { ln: 8, t: 'Normaliseer: \\(q_2=v_2/r_{22}\\).' },
+    { ln: 9, t: 'Klaar. \\(a_1=3q_1\\) en \\(a_2=2q_1+2q_2\\).' },
+  ];
+  const draw = k => {
+    const grijs = 'color-mix(in srgb, var(--ink) 35%, transparent)', o = [0, 0];
+    // kwart van de eenheidscirkel
+    let u = '<path d="M' + X(1) + ' ' + Y(0) + 'A70 70 0 0 0 ' + X(0) + ' ' + Y(1) + '" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>';
+    // a1 = v1, daarna q1
+    u += pijl(o, [3, 0], k < 2 ? 'var(--hot)' : grijs, k < 2 ? 3 : 2) + t(2.9, 0.12, k < 2 ? 'a₁ = v₁' : 'a₁', k < 2 ? 'var(--hot)' : 'var(--muted)');
+    if (k >= 2) u += pijl(o, [1, 0], 'var(--accent)') + t(0.7, -0.25, 'q₁', 'var(--accent)');
+    if (k === 1) u += t(1.5, -0.25, 'r₁₁ = 3', 'var(--hot)');
+    if (k >= 3) u += pijl(o, [2, 2], k === 3 || k === 4 ? 'var(--ink)' : grijs, 2.4) + t(2.14, 2.06, k === 3 ? 'a₂ = v₂' : 'a₂', 'var(--ink)');
+    if (k === 4 || k === 5) u += pijl(o, [2, 0], 'var(--warm)', 4) + t(1.6, -0.25, 'r₁₂q₁', 'var(--warm)')
+      + '<line x1="' + X(2) + '" y1="' + Y(0) + '" x2="' + X(2) + '" y2="' + Y(2) + '" stroke="var(--muted)" stroke-dasharray="5 4"/>';
+    if (k === 5) u += pijl([2, 0], [2, 2], 'var(--hot)') + t(2.22, 0.9, 'v₂', 'var(--hot)');
+    if (k >= 6) u += pijl(o, [0, 2], 'var(--hot)') + t(-0.22, 1.85, 'v₂', 'var(--hot)');
+    if (k === 6) u += t(-0.45, 1.2, 'r₂₂ = 2', 'var(--hot)');
+    if (k >= 7) u += pijl(o, [0, 1], 'var(--ok)', 4) + t(-0.22, 0.8, 'q₂', 'var(--ok)');
+    if (k >= 5) { const x = k === 5 ? X(2) - 11 : X(0), y = Y(0); u += '<path d="M' + x + ' ' + (y - 11) + 'h11v11" fill="none" stroke="var(--muted)"/>'; }
+    svg.innerHTML = u;
+    msg.innerHTML = S[k].t;
+    ui.typeset(msg);
+    alg.highlight(S[k].ln);
+  };
+  ui.stepper(fig, S.length, draw, { fmt: k => k + 1, speed: 2200 });
 }
 
 lessons.push({
@@ -170,12 +202,7 @@ ${projectieVbFig()}
 $$\begin{aligned}\mathbf a_1&=r_{11}\mathbf q_1,\\\mathbf a_2&=r_{12}\mathbf q_1+r_{22}\mathbf q_2,\\\mathbf a_3&=r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\\&\ \ \vdots\\\mathbf a_n&=r_{1n}\mathbf q_1+r_{2n}\mathbf q_2+\dots+r_{nn}\mathbf q_n,\end{aligned} \tag{3.53}$$
 <p>met \(r_{ij}\in\mathbb C\), of \(r_{ij}\in\mathbb R\) bij een vectorruimte over \(\mathbb R\). Zo'n ontbinding veralgemeent de onvolledige QR-factorisatie van een matrix. Je berekent de basis en de coëfficiënten rechtstreeks uit de eis dat de nieuwe basis orthonormaal is.</p>
 <p>Algoritme 5 doet dat kolom per kolom. Het is de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
-    const gsRij = document.createElement('div');
-    gsRij.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin:14px 0';
-    gsRij.appendChild(ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
-    gsRij.firstChild.style.cssText = 'flex:0 1 auto;margin:0';
-    gsRij.insertAdjacentHTML('beforeend', gramSchmidtStappenFig());
-    root.appendChild(gsRij);
+    gramSchmidtSpeler(root);
     add(root, tex`<div class="prose"><p>Ook de meetkundige uitleg uit hoofdstuk 2 blijft geldig. In de \(j\)-de stap bouwt Algoritme 5 de vector</p>
 $$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
 <p>De laatste stap volgt uit (3.52). Je begrijpt de procedure dus zo.</p>
