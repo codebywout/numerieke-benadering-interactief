@@ -13,6 +13,30 @@ function basisVergelijkingFig() {
     + '</div>';
 }
 
+// de beste constante voor x en x² op [0, 1], en de fout E(c) voor f = x
+function besteConstanteFig() {
+  const X = x => 30 + 140 * x, Y = y => 150 - 125 * y;
+  const punten = (f, a, b) => linspace(a, b, 61).map(x => X(x) + ',' + Y(f(x))).join(' ');
+  const t = (x, y, tekst, kleur) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" fill="' + kleur + '" font-size="13" font-weight="600">' + tekst + '</text>';
+  const paneel = (kop, inhoud) => '<svg viewBox="0 0 190 175" style="flex:1 1 170px;max-width:230px" role="img" aria-label="' + kop + '">'
+    + '<path d="M30 20V150H175" fill="none" stroke="var(--line)"/>' + t(30, 166, '0', 'var(--muted)') + t(170, 166, '1', 'var(--muted)') + t(100, 14, kop, 'var(--ink)') + inhoud + '</svg>';
+  const constante = (f, c, snij, naam) => {
+    const vlak = (a, b, kleur) => '<polygon points="' + punten(f, a, b) + ' ' + X(b) + ',' + Y(c) + ' ' + X(a) + ',' + Y(c) + '" fill="' + kleur + '" opacity=".35"/>';
+    return vlak(0, snij, 'var(--hot)') + vlak(snij, 1, 'var(--ok)')
+      + '<polyline points="' + punten(f, 0, 1) + '" fill="none" stroke="var(--ink)" stroke-width="2.4"/>'
+      + '<line x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(c) + '" y2="' + Y(c) + '" stroke="var(--accent)" stroke-width="2.4"/>'
+      + t(X(0.16), Y(c) - 7, naam, 'var(--accent)');
+  };
+  const E = c => 1 / 3 - c + c * c;
+  return '<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0">'
+    + paneel('f = x', constante(x => x, 0.5, 0.5, 'c = ½'))
+    + paneel('fout E(c)', '<polyline points="' + linspace(0, 1, 61).map(c => X(c) + ',' + Y(E(c) * 2.7)).join(' ') + '" fill="none" stroke="var(--warm)" stroke-width="2.4"/>'
+      + '<line x1="' + X(0.5) + '" x2="' + X(0.5) + '" y1="' + Y(E(0.5) * 2.7) + '" y2="150" stroke="var(--accent)" stroke-dasharray="4 3"/>'
+      + '<circle cx="' + X(0.5) + '" cy="' + Y(E(0.5) * 2.7) + '" r="4.5" fill="var(--accent)"/>' + t(X(0.5), Y(0.75), 'minimum bij ½', 'var(--accent)'))
+    + paneel('f = x²', constante(x => x * x, 1 / 3, Math.sqrt(1 / 3), 'c = ⅓'))
+    + '</div>';
+}
+
 lessons.push({
   id: 'h4-criterium', title: 'Kleinste kwadraten met veeltermen',
   lead: 'Welke veelterm benadert een functie het best? Die met de kleinste gewogen kwadratische fout over het interval. In de gewone basis 1, x, x², … is het normaalstelsel daarvoor wel heel slecht geconditioneerd.',
@@ -38,6 +62,7 @@ $$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
 <p>Een eerste voorbeeld. Zoek de constante \(c\) die \(f(x)=x\) op \([0,1]\) het best benadert, met \(w\equiv1\). De fout is</p>
 $$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2.$$
 <p>Uit \(E'(c)=-1+2c=0\) volgt \(c=\tfrac12\), met fout \(E(\tfrac12)=\tfrac1{12}\). Voor \(f(x)=x^2\) is \(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13\). De beste constante is het gemiddelde van \(f\) over het interval. Met het scalair product vind je dat zonder af te leiden, want \(c=(1,f)/(1,1)\).</p>
+${besteConstanteFig()}
 
 <h2>Een unitaire ruimte</h2>
 <p>Meestal benaderen we functies uit \(C[a,b]\), de continue functies, of uit de ruimere \(L^2[a,b]\), de functies waarvoor \(\int_a^b|f(x)|^2\,\mathrm dx\) bestaat en eindig is. Het interval \([a,b]\) mag eindig, halfoneindig of oneindig zijn. We beperken ons tot reële functieruimten. Daarin is</p>
