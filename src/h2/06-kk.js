@@ -246,8 +246,7 @@ const kkUitbreidFig = (root) => {
   ];
   ui.stepper(fig, 3, (i) => {
     out.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="P b in het vlak, met de scheve basis (boven) en de orthogonale basis (onder), zelfde schaal">' + panel(125, "scheve basis a₁, a₂", "var(--warm)", "a", skew, i) + '<line x1="8" y1="' + (H / 2 + 4) + '" x2="' + (W - 8) + '" y2="' + (H / 2 + 4) + '" style="stroke:var(--line)"/>' + panel(300, "orthogonale basis q₁, q₂", "var(--accent)", "q", orth, i) + "</svg>" +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-around;gap:4px 16px;font-size:14px"><span style="color:var(--warm);font-weight:600">scheef: ' + cap[i][0] + '</span><span style="color:var(--accent);font-weight:600">orthogonaal: ' + cap[i][1] + "</span></div>" +
-      '<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:2px">i = 2, het vlak ⟨a₁, a₂⟩ = ⟨q₁, q₂⟩, beide figuren op dezelfde schaal</div>';
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-around;gap:4px 16px;font-size:14px"><span style="color:var(--warm);font-weight:600">scheef: ' + cap[i][0] + '</span><span style="color:var(--accent);font-weight:600">orthogonaal: ' + cap[i][1] + "</span></div>";
   }, { label: "Stap", fmt: (k) => k + 1 });
 };
 
