@@ -38,7 +38,7 @@ $$\rho(\mathbf u,\mathbf v)=\|\mathbf u-\mathbf v\|.$$
 <ul><li><b>Verschuiven verandert niets:</b> \(\rho(\mathbf u+\mathbf w,\mathbf v+\mathbf w)=\rho(\mathbf u,\mathbf v)\).</li>
 <li><b>Verdubbelen verdubbelt de afstand:</b> \(\rho(2\mathbf u,2\mathbf v)=2\,\rho(\mathbf u,\mathbf v)\).</li></ul>
 ${normAfstandFig()}
-<p>Ontbreekt een van de twee, dan zit er geen norm achter de afstand. De triviale afstand is een voorbeeld: voor \(\mathbf u\ne\mathbf v\) is \(\rho(2\mathbf u,2\mathbf v)=1\) en niet 2.</p>
+<p>Ontbreekt een van de twee, dan zit er geen norm achter de afstand. Neem de triviale afstand, die voor elke twee verschillende punten gelijk is aan 1. Kies bijvoorbeeld de getallen 1 en 3. Hun afstand is 1. Verdubbel je ze, dan krijg je 2 en 6, en hun afstand is nog altijd 1. Bij een afstand uit een norm zou ze 2 geworden zijn. De triviale afstand komt dus niet van een norm.</p>
 <h2>Vectorruimten</h2>
 <p>In de rest van het hoofdstuk is de ruimte \(V\) een vectorruimte, ook lineaire ruimte genoemd. We herhalen de definitie over een veld \(F\). In deze cursus is altijd \(F=\mathbb C\) of \(F=\mathbb R\).</p></div>`);
     add(root, B('definitie', ' 3.2.3: vectorruimte', tex`<p>Een <b>vectorruimte</b> \(V\) over het veld \(F\) is een verzameling elementen (vectoren) met een optelling en een scalaire vermenigvuldiging met elementen uit \(F\), die voldoen aan</p>
