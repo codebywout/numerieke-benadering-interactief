@@ -1,13 +1,33 @@
 /* =====================================================================
    Hoofdstuk 3 · stap 4: Unitaire ruimte en orthogonaliteit (§3.3)
    ===================================================================== */
+/* Het parallellogram op x en y: de diagonalen zijn x + y en x − y. */
+const ideeParallellogramFig = () => {
+  const O = [50, 140], X = [230, 140], Y = [110, 40], S = [290, 40];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
+  const zijde = "stroke:var(--accent);stroke-width:3.5;stroke-linecap:round";
+  return '<svg viewBox="0 0 340 170" width="100%" style="display:block;max-width:380px;margin:10px auto 16px" role="img" aria-label="parallellogram met zijden x en y en diagonalen x + y en x − y">'
+    + L(Y, S, "stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4") + L(X, S, "stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4")
+    + L(O, S, "stroke:var(--ok);stroke-width:2.8") + L(Y, X, "stroke:var(--hot);stroke-width:2.8")
+    + L(O, X, zijde) + L(O, Y, zijde)
+    + [O, X, Y, S].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4.5" style="fill:var(--ink)"/>').join("")
+    + T(140, 160, "x", "var(--accent)") + T(66, 86, "y", "var(--accent)") + T(304, 28, "x + y", "var(--ok)") + T(166, 68, "x − y", "var(--hot)")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een norm meet lengtes, maar zegt niets over hoeken. Een scalair product doet dat wel. Met een scalair product kan je zeggen wanneer twee vectoren loodrecht op elkaar staan. Voor functies kan dat ook. Twee functies staan loodrecht als de integraal van hun product nul is.</p>
-<p>Elk scalair product geeft een norm, de wortel uit het scalair product van een vector met zichzelf. Omgekeerd komt niet elke norm van een scalair product. De test is de parallellogramgelijkheid uit de meetkunde. De 2-norm doorstaat die test, de 1-norm en de maximumnorm niet. Een norm die van een scalair product komt, is bovendien altijd strikt. Daardoor is de beste benadering in een unitaire ruimte altijd uniek.</p>
+<p>Een norm meet <b>lengtes</b>, maar geen hoeken. Een <b>scalair product</b> doet dat wel: twee vectoren staan loodrecht op elkaar als hun scalair product nul is. Dat werkt ook voor functies. Daar is het scalair product bijvoorbeeld de integraal van hun product.</p>
+<p>Elk scalair product geeft een norm, \(\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)}\). Omgekeerd komt niet elke norm van een scalair product. Je test dat met de <b>parallellogramgelijkheid</b>: de kwadraten van de twee diagonalen zijn samen gelijk aan de kwadraten van de vier zijden.</p>
+$$\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2=2\|\mathbf x\|^2+2\|\mathbf y\|^2$$
+${ideeParallellogramFig()}
+<ul><li>De 2-norm voldoet hieraan.</li>
+<li>De 1-norm en de maximumnorm niet. Neem \(\mathbf x=(1,0)\) en \(\mathbf y=(0,1)\): rechts staat 4, maar links 8 in de 1-norm en 2 in de maximumnorm.</li></ul>
+<p>Een norm die van een scalair product komt, is altijd strikt. In een eindigdimensionale deelruimte is de beste benadering dan uniek.</p>
 <h2>Het begrip scalair product</h2>
 <p>Een <b>unitaire ruimte</b> is een vectorruimte met een scalair product. Voor een vectorruimte over \(\mathbb C\) is de definitie als volgt.</p></div>`);
     add(root, B('definitie', ' 3.3.7: scalair product en unitaire ruimte', tex`<p>Een vectorruimte \(V\) over de complexe getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een complex getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
