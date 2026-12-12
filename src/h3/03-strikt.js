@@ -196,9 +196,12 @@ ${ruimteBollenFig()}
 ${opblazenFig()}
 <ul><li>Een ronde bol (\(1\lt p\lt\infty\)) raakt een rechte in precies één punt. De beste benadering is uniek.</li>
 <li>Een ruit of vierkant kan een hele zijde op de rechte leggen. Dan zijn er oneindig veel beste benaderingen.</li></ul>
-<p><b>Voorbeeld.</b> Neem \(\mathbf f=(1,1)\) en de rechte \(Y=\{t(1,-1):t\in\mathbb R\}\). In de 1-norm is de afstand van \(\mathbf f\) tot een punt van \(Y\)</p>
-$$\|(1,1)-t(1,-1)\|_1=|1-t|+|1+t|.$$
-<p>Voor \(-1\le t\le1\) is dat \((1-t)+(1+t)=2\), dus telkens even groot. Voor \(|t|\gt1\) is het \(2|t|\), en dat is meer dan 2. Alle punten \(t(1,-1)\) met \(-1\le t\le1\) zijn dus een beste benadering, op afstand 2. Dit is de zijde van de ruit die op \(Y\) ligt.</p>
+<p><b>Voorbeeld.</b> Benader \(\mathbf f=(1,1)\) in de 1-norm door een punt van de rechte \(Y\), de rechte door de oorsprong in de richting \((1,-1)\). Elk punt van \(Y\) heeft de vorm \(t(1,-1)=(t,-t)\). Zijn afstand tot \(\mathbf f\) is</p>
+$$\|(1,1)-(t,-t)\|_1=|1-t|+|1+t|.$$
+<p>Welke \(t\) maakt dit zo klein mogelijk?</p>
+<ul><li><b>Tussen \(-1\) en \(1\)</b> zijn \(1-t\) en \(1+t\) allebei niet negatief. De afstand is \((1-t)+(1+t)=2\). De \(t\) valt weg.</li>
+<li><b>Daarbuiten</b> is de afstand \(2|t|\), en dat is groter dan 2.</li></ul>
+<p>De kleinste afstand is dus 2, en die wordt niet in één punt bereikt maar in alle punten \((t,-t)\) met \(-1\le t\le1\). Er zijn <b>oneindig veel beste benaderingen</b>. Meetkundig is dat de zijde van de ruit die op \(Y\) ligt.</p>
 ${ruitVoorbeeldFig()}
 <p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
