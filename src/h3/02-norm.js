@@ -87,7 +87,7 @@ const omgekeerdeDriehoekFig = () => {
   g += balk(78, ly, lx - ly, "var(--muted)") + T(X0 + (ly + lx) / 2, 68, "verschil", "var(--muted)");
   g += T(X0, 108, "‖x − y‖", "var(--hot)", "start") + balk(118, ly, ld, "var(--hot)");
   [ly, lx].forEach((v) => { g += '<line x1="' + (X0 + v) + '" y1="32" x2="' + (X0 + v) + '" y2="126" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>'; });
-  return '<div style="max-width:440px;margin:8px auto 14px"><svg viewBox="0 0 440 145" width="100%" style="display:block" role="img" aria-label="Een driehoek met zijden x, y en x min y. Het verschil tussen de lengtes van x en y is korter dan de lengte van x min y">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Het verschil in lengte is nooit groter dan de derde zijde.</div></div>';
+  return '<div style="max-width:440px;margin:8px auto 14px"><svg viewBox="0 0 440 145" width="100%" style="display:block" role="img" aria-label="Een driehoek met zijden x, y en x min y. Het verschil tussen de lengtes van x en y is korter dan de lengte van x min y">' + g + '</svg></div>';
 };
 
 /* Drie vectorruimten naast elkaar: telkens u, v en hun som. */
