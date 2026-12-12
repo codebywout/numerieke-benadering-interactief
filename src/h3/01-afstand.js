@@ -30,6 +30,70 @@ const afstandKlassiekFig = (root) => {
   fig.innerHTML = '<svg viewBox="0 0 660 230" width="100%" style="display:block" role="img" aria-label="Links de afstand |x − y| = 3 tussen twee getallen op de getallenlijn, rechts de afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek">' + g + "</svg>";
 };
 
+/* Figuurtjes bij de niet-klassieke afstanden (HTML-strings, vast, zonder achtergrond). */
+const AF = (() => {
+  const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  const C = (x, y, r, st) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="' + st + '"/>';
+  const wrap = (w, h, aria, g) => '<div style="margin:8px 0 12px"><svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:100%" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
+  const dot = "fill:var(--surface);stroke:var(--ink);stroke-width:2.2";
+  return {
+    // zij-aanzicht van de bol van Riemann: het vlak C door de evenaar, de noordpool N en de koorde tussen twee beelden
+    chordaal() {
+      const R = 74, cx = 160, cy = 100, N = [cx, cy - R];
+      const img = (t) => [cx + R * (2 * t) / (t * t + 1), cy - R * (t * t - 1) / (t * t + 1)];
+      const z = [1.6, -0.7], w = z.map(img);
+      let g = L(20, cy, 320, cy, "stroke:var(--muted);stroke-width:1.6") + T(24, cy - 8, "ℂ", "var(--muted)", "start", 15, "font-style:italic");
+      g += C(cx, cy, R, "fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2");
+      z.forEach((t) => { g += L(N[0], N[1], cx + R * t, cy, "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"); });
+      g += L(w[0][0], w[0][1], w[1][0], w[1][1], "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
+      w.forEach((q) => { g += C(q[0], q[1], 5, "fill:var(--accent)"); });
+      z.forEach((t, i) => { g += C(cx + R * t, cy, 5.5, dot) + T(cx + R * t, cy + 22, "z" + "₁₂"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
+      g += C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0] + 9, N[1] - 4, "N", "var(--ink)", "start", 14, "font-style:italic");
+      g += T(cx + R + 12, cy + 60, "koorde = ρ(z₁, z₂)", "var(--hot)", "start", 13);
+      return wrap(340, 190, "Zijaanzicht van de bol van Riemann: twee complexe getallen, hun beelden op de bol en de koorde ertussen", g);
+    },
+    // de triviale afstand: drie punten, alle onderlinge afstanden 1
+    triviaal() {
+      const p = [[60, 100], [180, 100], [120, 22]];
+      let g = "";
+      [[0, 1], [1, 2], [0, 2]].forEach(([a, b]) => { g += L(p[a][0], p[a][1], p[b][0], p[b][1], "stroke:var(--accent);stroke-width:2.6"); g += T((p[a][0] + p[b][0]) / 2 + (a === 0 && b === 2 ? -10 : b === 2 ? 10 : 0), (p[a][1] + p[b][1]) / 2 + (a === 0 && b === 1 ? 20 : 4), "1", "var(--accent)", "middle", 15); });
+      p.forEach(([x, y], i) => { g += C(x, y, 6, dot) + T(x + (i === 0 ? -14 : i === 1 ? 14 : 0), y + (i === 2 ? -12 : 6), "xyz"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
+      return wrap(240, 125, "Drie punten die onderling op afstand 1 liggen", g);
+    },
+    // Silverman: de elementen die in juist één van de twee verzamelingen zitten
+    silverman() {
+      let g = '<defs><clipPath id="af-clipA"><circle cx="105" cy="70" r="55"/></clipPath></defs>';
+      g += C(105, 70, 55, "fill:var(--accent);fill-opacity:.28;stroke:var(--accent);stroke-width:2") + C(175, 70, 55, "fill:var(--accent);fill-opacity:.28;stroke:var(--accent);stroke-width:2");
+      g += '<circle cx="175" cy="70" r="55" clip-path="url(#af-clipA)" style="fill:var(--surface);stroke:var(--accent);stroke-width:2"/>';
+      g += T(70, 22, "A", "var(--accent)", "middle", 16, "font-style:italic") + T(210, 22, "B", "var(--accent)", "middle", 16, "font-style:italic");
+      [[75, 58, 1, 1], [80, 88, 2, 1], [140, 52, 3, 0], [140, 88, 4, 0], [205, 70, 5, 1]].forEach(([x, y, n, on]) => { g += C(x, y, 11, on ? "fill:var(--hot);fill-opacity:.9" : "fill:none;stroke:var(--muted);stroke-width:1.4") + T(x, y + 5, n, on ? "var(--surface)" : "var(--muted)", "middle", 13); });
+      g += T(250, 60, "ρ(A, B) = 3", "var(--hot)", "start", 14) + T(250, 80, "de rode elementen", "var(--muted)", "start", 12);
+      return wrap(380, 140, "Twee verzamelingen A en B. De elementen in juist een van beide zijn gemarkeerd, het aantal is de Silverman-afstand 3", g);
+    },
+    // Hamming: de plaatsen waar twee koppels verschillen
+    hamming() {
+      const x = [1, 0, 0, 1, 1, 0, 1], y = [0, 1, 0, 1, 0, 1, 1], w = 36;
+      let g = T(10, 33, "x", "var(--ink)", "start", 15, "font-style:italic") + T(10, 93, "y", "var(--ink)", "start", 15, "font-style:italic");
+      x.forEach((b, i) => {
+        const d = b !== y[i], X = 40 + i * w;
+        const st = "fill:" + (d ? "var(--hot)" : "var(--surface)") + ";fill-opacity:" + (d ? ".28" : "1") + ";stroke:" + (d ? "var(--hot)" : "var(--muted)") + ";stroke-width:1.5";
+        g += '<rect x="' + X + '" y="14" width="' + (w - 4) + '" height="28" rx="4" style="' + st + '"/>' + T(X + (w - 4) / 2, 34, b, "var(--ink)", "middle", 16);
+        g += '<rect x="' + X + '" y="74" width="' + (w - 4) + '" height="28" rx="4" style="' + st + '"/>' + T(X + (w - 4) / 2, 94, y[i], "var(--ink)", "middle", 16);
+        if (d) g += L(X + (w - 4) / 2, 44, X + (w - 4) / 2, 72, "stroke:var(--hot);stroke-width:2");
+      });
+      g += T(40, 128, "4 plaatsen verschillen, dus ρ(x, y) = 4", "var(--hot)", "start", 14);
+      return wrap(300, 140, "Twee binaire koppels van lengte 7 onder elkaar, de vier plaatsen waar ze verschillen zijn rood", g);
+    },
+    // Frobenius: A, B en het kwadraat van het verschil per element
+    frobenius() {
+      const A = [[1, 2], [3, 4]], B = [[1, 0], [3, 1]], D = A.map((r, i) => r.map((v, j) => (v - B[i][j]) ** 2));
+      const mat = (M, nm, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-style:italic;font-weight:600;color:' + c + '">' + nm + '</span><span style="display:inline-grid;grid-template-columns:repeat(2,auto);gap:1px 10px;padding:2px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;font-variant-numeric:tabular-nums;text-align:right">' + M.map((r) => r.map((v) => "<span>" + v + "</span>").join("")).join("") + "</span></span>";
+      return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 12px;font-size:15px">' + mat(A, "A", "var(--accent)") + mat(B, "B", "var(--warm)") + "<span>→</span>" + mat(D, "|A−B|²", "var(--hot)") + '<span>→ ρ(A, B) = √(0 + 4 + 0 + 9) = √13 ≈ 3,61</span></div>';
+    },
+  };
+})();
+
 lessons.push({
   id: 'h3-afstand', title: 'Afstand en metrische ruimten',
   lead: 'Hoe ver liggen twee functies uit elkaar? Dat hangt af van de afstand die je kiest. Een afstand is elke functie die aan vier eenvoudige eisen voldoet, en voor functies zijn er veel goede keuzes.',
@@ -68,18 +132,18 @@ $$\rho(x,D)=\min\{\rho(x,y):y\in D\}=\rho(x,d). \tag{3.5}$$
 <h2>Voorbeelden van afstanden</h2>
 <p>De functies (3.1) en (3.2) voldoen aan de definitie. We noemen (3.1) de <b>klassieke afstand</b> in \(\mathbb R\). Ook voor complexe getallen is (3.1), de modulus van het verschil, een klassieke afstand.</p>
 <h3>Enkele niet-klassieke afstanden</h3>
-<ul><li>In de complexe functieleer gebruikt men soms de <b>chordale afstand</b>. Dat is de lengte van de koorde tussen twee complexe getallen op de bol van Riemann (Figuur 3.2 van de cursus).</li>
+<ul><li>In de complexe functieleer gebruikt men soms de <b>chordale afstand</b>. Dat is de lengte van de koorde tussen twee complexe getallen op de bol van Riemann (Figuur 3.2 van de cursus).${AF.chordaal()}</li>
 <li>Elke niet-lege verzameling kan je metriseren met de <b>triviale afstand</b>
 $$\rho(x,y)=1\quad\text{als }x\ne y. \tag{3.6}$$
-Praktische toepassingen heeft ze niet. Ze is wel nuttig als voorbeeld of tegenvoorbeeld.</li>
+Praktische toepassingen heeft ze niet. Ze is wel nuttig als voorbeeld of tegenvoorbeeld.${AF.triviaal()}</li>
 <li>Zij \(S\) een verzameling van eindige verzamelingen \(A,B,\dots\) Dan is
 $$\rho(A,B)=\#\bigl((A\cup B)\setminus(A\cap B)\bigr) \tag{3.7}$$
-een afstand, de <b>Silverman-afstand</b>. Ze telt de elementen die in juist één van beide verzamelingen zitten.</li>
+een afstand, de <b>Silverman-afstand</b>. Ze telt de elementen die in juist één van beide verzamelingen zitten.${AF.silverman()}</li>
 <li>In de codetheorie telt de <b>Hamming-afstand</b> tussen twee \(n\)-koppels het aantal plaatsen waar ze verschillen. Bijvoorbeeld
 $$\rho\bigl((1,0,0,1,1,0,1),(0,1,0,1,0,1,1)\bigr)=4.$$
-Waarom geldt de driehoeksongelijkheid? Als \(x_i\ne y_i\), dan is \(x_i\ne z_i\) of \(z_i\ne y_i\). Elke plaats die meetelt in \(\rho(x,y)\), telt dus mee in \(\rho(z,x)\) of in \(\rho(z,y)\).</li>
+${AF.hamming()}Waarom geldt de driehoeksongelijkheid? Als \(x_i\ne y_i\), dan is \(x_i\ne z_i\) of \(z_i\ne y_i\). Elke plaats die meetelt in \(\rho(x,y)\), telt dus mee in \(\rho(z,x)\) of in \(\rho(z,y)\).</li>
 <li>Voor complexe \(n\times n\)-matrices bestaat de <b>Frobenius-afstand</b>
-$$\rho(A,B)=\Bigl(\sum_{i=1}^n\sum_{j=1}^n|A_{ij}-B_{ij}|^2\Bigr)^{1/2}.$$</li></ul>
+$$\rho(A,B)=\Bigl(\sum_{i=1}^n\sum_{j=1}^n|A_{ij}-B_{ij}|^2\Bigr)^{1/2}.$$${AF.frobenius()}</li></ul>
 
 <h3>Afstanden tussen continue functies</h3>
 <p>Als we \(1\le p\lt\infty\) schrijven, is \(p\) een reëel getal.</p>
