@@ -21,6 +21,25 @@ const projectorOntbindingFig = () => {
     + "</svg>";
 };
 
+/* Orthogonale projector: N(P) staat loodrecht op R(P), dus Pv ⊥ (I − P)w voor alle v en w. */
+const orthProjectorFig = () => {
+  const O = [110, 170], v = [330, 90], Pv = [330, 170], w = [210, 40], Qw = [110, 40];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const pijl = (p, q, c, b = 3.2) => {
+    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
+    return L(p, q, "stroke:" + c + ";stroke-width:" + b + ";stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c, anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
+  const as = "stroke:var(--muted);stroke-width:1.5", hulp = "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4";
+  return '<svg viewBox="0 0 430 205" width="100%" style="display:block;max-width:440px;margin:10px auto 4px" role="img" aria-label="Pv in R(P) staat loodrecht op (I min P)w in N(P)">'
+    + L([20, 170], [405, 170], as) + L([110, 200], [110, 8], as) + T(405, 190, "R(P)", "var(--muted)", "end") + T(120, 18, "N(P)", "var(--muted)", "start")
+    + L(v, Pv, hulp) + L(w, Qw, hulp) + pijl(O, v, "var(--muted)", 2) + pijl(O, w, "var(--muted)", 2)
+    + pijl(O, Pv, "var(--ok)") + pijl(O, Qw, "var(--hot)")
+    + '<path d="M126 170L126 154L110 154" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>'
+    + T(v[0] + 14, v[1] - 2, "v", "var(--ink)") + T(w[0] + 14, w[1] - 2, "w", "var(--ink)") + T(Pv[0], Pv[1] + 20, "Pv", "var(--ok)") + T(96, 46, "(I − P)w", "var(--hot)", "end")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
@@ -65,7 +84,8 @@ $$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
 <p>Daaruit volgt \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
 <p><b>Voldoende.</b> Neem willekeurige \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Dan is</p>
 $$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$
-<p>Dat bewijst de orthogonaliteit.</p>`));
+<p>Dat bewijst de orthogonaliteit.</p>
+${orthProjectorFig()}`));
     add(root, tex`<div class="prose"><h3>De projector op een deelruimte</h3>
 <p>Zij \(D\) een deelruimte van dimensie \(n\) van een (eventueel oneindigdimensionale) vectorruimte \(V\), met basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\). We construeren de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor tonen we aan dat je elke \(\mathbf v\in V\) uniek kan ontbinden als</p>
 $$\mathbf v=\mathbf v_1+\mathbf v_2\quad\text{met }\mathbf v_1\in D\text{ en }\mathbf v_2\perp D. \tag{3.45}$$
