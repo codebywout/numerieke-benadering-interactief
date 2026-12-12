@@ -300,14 +300,18 @@ $$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{
 <p>De driehoeksongelijkheid is hier de discrete ongelijkheid van Minkowski.</p>
 ${normVb("lpRij")}
 <h3>8. Eindige dimensie: alle normen zijn gelijkwaardig</h3>
-<p>Ook elke eindigdimensionale deelruimte van de ruimten hierboven is genormeerd. Zo'n ruimte van dimensie \(n\) gedraagt zich als \(\mathbb R^n\) of \(\mathbb C^n\). Daar geeft elke norm een ander getal, maar ze blijven altijd binnen een vaste factor van elkaar. Convergeert een rij in de ene norm, dan dus ook in elke andere. Dat is de stelling van de <b>equivalentie van normen</b>.</p>
-<p>In \(\mathbb R^2\) geldt bijvoorbeeld voor elke \(\mathbf x\)</p>
+<p>Neem nu een deelruimte met een eindige dimensie \(n\), bijvoorbeeld de veeltermen van graad hoogstens 2. Elke norm van hierboven is daar ook een norm.</p>
+<p>Verschillende normen geven dezelfde vector een verschillende lengte. In eindige dimensie kunnen die lengtes toch nooit onbeperkt uit elkaar lopen: de ene is altijd hoogstens een vast aantal keer de andere. Dat aantal hangt niet af van de vector. Zulke normen heten <b>equivalent</b>, en de stelling van de <b>equivalentie van normen</b> zegt dat in eindige dimensie alle normen equivalent zijn.</p>
+<p>In \(\mathbb R^2\) zie je dat zo:</p>
 $$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\,\|\mathbf x\|_\infty.$$
-<p>Voor \((1,1)\) is dat \(1\le\sqrt2\le2\le2\), voor \((1,0)\) zijn de drie normen gelijk. In \(\mathbb R^n\) wordt de factor \(2\) vervangen door \(n\). In de figuur zie je de punten met norm 1 voor elk van de drie normen.</p>
+<p>Lees dit van links naar rechts. De maximumnorm is de kleinste van de drie, de 1-norm de grootste. Maar de 1-norm is nooit meer dan twee keer de maximumnorm. Voor \(\mathbf x=(1,1)\) staat er \(1\le\sqrt2\le2\le2\). In \(\mathbb R^n\) wordt de factor 2 een factor \(n\).</p>
+<p>Het gevolg: wordt een vector klein in de ene norm, dan wordt hij ook klein in de andere. Een rij die convergeert in de ene norm, convergeert dus in elke norm.</p>
+<p>De figuur toont voor elke norm alle punten met lengte 1. De ruit ligt binnen de cirkel en de cirkel binnen het vierkant. Geen van de drie kan dus willekeurig ver van de andere afwijken.</p>
 ${normVb("bollen")}
-<p><b>In oneindige dimensie gaat dat niet meer op.</b> Neem \(f_n(x)=x^n\) op \([0,1]\). Het maximum blijft altijd 1, maar de oppervlakte onder de grafiek wordt steeds kleiner:</p>
-$$\|f_n\|_\infty=1,\qquad\|f_n\|_2=\frac1{\sqrt{2n+1}}\to0.$$
-<p>De rij gaat dus naar de nulfunctie in de kwadratische norm, maar niet in de maximumnorm. De demo laat dat zien.</p>
+<p><b>In oneindige dimensie geldt dit niet.</b> Neem de functies \(f_n(x)=x^n\) op \([0,1]\) en laat \(n\) groeien.</p>
+<ul><li>De <b>hoogste waarde</b> blijft 1, want \(f_n(1)=1\). Dus \(\|f_n\|_\infty=1\).</li>
+<li>De <b>oppervlakte</b> onder de grafiek wordt steeds kleiner. In de kwadratische norm is \(\|f_n\|_2=1/\sqrt{2n+1}\), en dat gaat naar 0.</li></ul>
+<p>In de kwadratische norm gaat de rij dus naar de nulfunctie, in de maximumnorm niet. Geen enkele vaste factor kan die twee normen aan elkaar koppelen. De demo laat dit zien.</p>
 ${normVb("machten")}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, wanneer ligt \(x^n\) dicht bij nul?</h2>
 <p>Verhoog \(n\). De piek van \(x^n\) bij \(x=1\) wordt smaller, maar niet lager. Vanaf welke \(n\) is de norm kleiner dan \(0.1\)? Is dat voor \(\|\cdot\|_1\), \(\|\cdot\|_2\) en \(\|\cdot\|_\infty\) dezelfde \(n\)? Het kaartje van een norm wordt groen zodra ze onder \(0.1\) zit, en de knop eronder springt naar de eerste \(n\) waarvoor dat zo is.</p></div>`);
