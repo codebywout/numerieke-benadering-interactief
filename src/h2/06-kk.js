@@ -400,7 +400,14 @@ $$\hat Rx=b_1 \tag{2.51}$$
 <p><b>Opmerking 2.4.</b> Je kan de oplossing via QR en (2.51) ook zo lezen.</p>
 <ol><li>Vervang de basis \(a_1,\ldots,a_n\) door een orthonormale basis \(q_1,\ldots,q_n\). Volgens (2.48) is de beste benadering van \(b\) dan \(\sum_{i=1}^{n}(q_i^*b)\,q_i\). Die coëfficiënten zijn coördinaten. Samen vormen ze de vector \(b_1\).</li>
 <li>Reken die coördinaten terug om naar de basis \(a_1,\ldots,a_n\), door het stelsel (2.51) op te lossen.</li></ol>
-<p>Een klein voorbeeld. Zoek de rechte \(a+bt\) door \((0,1)\), \((1,2)\) en \((2,2)\). Dan is \(A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\) en \(b=[1\ 2\ 2]^T\). Gram-Schmidt geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\), \(r_{11}=\sqrt3\), \(r_{12}=\sqrt3\), \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\) en \(r_{22}=\sqrt2\). Dan is \(b_1=\hat Q^Tb=(5/\sqrt3,\,1/\sqrt2)\). Terugsubstitutie geeft eerst \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\), en dan \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\). Het normaalstelsel \(\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\) geeft dezelfde rechte.</p></div>`);
+<p><b>Een klein voorbeeld.</b> Zoek de rechte \(y=a+bt\) die het best past bij de punten \((0,1)\), \((1,2)\) en \((2,2)\). Dat geeft</p>
+$$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad x=\begin{bmatrix}a\\b\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}.$$
+<ol>
+<li><b>Orthonormale basis.</b> Pas Gram-Schmidt toe op de kolommen \(a_1=[1\ 1\ 1]^T\) en \(a_2=[0\ 1\ 2]^T\). Dan is \(r_{11}=\|a_1\|=\sqrt3\) en \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\). Verder is \(r_{12}=q_1^Ta_2=\sqrt3\) en \(a_2-r_{12}q_1=[-1\ 0\ 1]^T\). Die vector heeft lengte \(r_{22}=\sqrt2\), dus \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\).</li>
+<li><b>Coördinaten van de benadering.</b> De coëfficiënten bij \(q_1\) en \(q_2\) zijn \(b_1=\hat Q^Tb=(q_1^Tb,\,q_2^Tb)=(5/\sqrt3,\,1/\sqrt2)\).</li>
+<li><b>Terug naar de basis \(a_1,a_2\).</b> Los \(\hat Rx=b_1\) op met terugsubstitutie, \(\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\). De onderste rij geeft \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\). De bovenste rij geeft \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\).</li>
+</ol>
+<p>De rechte is dus \(y=\tfrac76+\tfrac12t\). Controle met het normaalstelsel \(A^TAx=A^Tb\), dus \(\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\). Invullen geeft \(3\cdot\tfrac76+3\cdot\tfrac12=5\) en \(3\cdot\tfrac76+5\cdot\tfrac12=6\), dezelfde rechte.</p></div>`);
     kkRechteFig(root);
     add(root, tex`<div class="prose">
 
