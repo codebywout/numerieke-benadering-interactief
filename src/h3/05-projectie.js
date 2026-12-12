@@ -133,13 +133,15 @@ $$P_D\mathbf v=\sum_{i=1}^n\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2}\,\m
 <p>Is de basis bovendien orthonormaal, dan vallen ook de noemers weg, zoals in (2.16):</p>
 $$P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.52}$$
 <h3>Voorbeelden</h3>
-<p>Neem \(L^2[-1,1]\) met \(w\equiv1\) en \(D=\langle1,x\rangle\), de rechten. Die basis is orthogonaal, want \((1,x)=0\). Verder is \((1,1)=2\) en \((x,x)=\tfrac23\). Je past dus (3.51) toe.</p>
+<p>Benader \(f\) door een rechte in \(L^2[-1,1]\), dus \(D=\langle1,x\rangle\) en \(w\equiv1\). De basis is orthogonaal met \((1,1)=2\) en \((x,x)=\tfrac23\). Met (3.51):</p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto 10px">
+<tr><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(f\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\((1,f)\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\((x,f)\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(P_Df=\dfrac{(1,f)}{2}+\dfrac{(x,f)}{2/3}\,x\)</th></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(x^2\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/3\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(0\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(\tfrac13\)</td></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(x^3\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(0\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/5\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(\tfrac35x\)</td></tr>
+<tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e^x\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e-e^{-1}\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/e\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(1{,}175+1{,}104\,x\)</td></tr>
+</table></div>
 ${projectieVbFig()}
-<ul><li><b>\(f=x^2\).</b> \((1,x^2)=\tfrac23\) en \((x,x^2)=0\). Dus \(P_Df=\dfrac{2/3}{2}=\tfrac13\).</li>
-<li><b>\(f=x^3\).</b> \((1,x^3)=0\) en \((x,x^3)=\int_{-1}^1x^4\,\mathrm dx=\tfrac25\). Dus \(P_Df=\dfrac{2/5}{2/3}\,x=\tfrac35x\).</li>
-<li><b>\(f=e^x\).</b> \((1,e^x)=e-e^{-1}\), en met partiële integratie \((x,e^x)=\bigl[xe^x-e^x\bigr]_{-1}^1=2/e\). Dus
-$$c_0=\frac{e-e^{-1}}2=\sinh1\approx1.1752,\qquad c_1=\frac{2/e}{2/3}=\frac3e\approx1.1036.$$</li></ul>
-<p><b>Controle bij \(x^3\).</b> De fout \(x^3-\tfrac35x\) moet loodrecht staan op \(D\). Tegen \(1\) geeft ze nul, want ze is oneven. Tegen \(x\) is de integraal \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
+<p><b>Controle voor \(x^3\):</b> de fout \(x^3-\tfrac35x\) staat loodrecht op \(1\) (ze is oneven) en op \(x\), want \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
 
 <h2>Orthogonalisatieprocedures</h2>
 <p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
