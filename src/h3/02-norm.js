@@ -285,7 +285,7 @@ ${normVb("max")}
 <h3>4. De \(L^p\)-norm van continue functies</h3>
 <p>Hier telt niet alleen de grootste waarde, maar de functie over het hele interval. Je neemt de oppervlakte onder \(w\,|f|^p\) en daarvan de \(p\)-de machtswortel, met \(p\ge1\) en een gewicht \(w(x)\gt0\):</p>
 $$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p}. \tag{3.27}$$
-<p>Het moeilijke deel is de driehoeksongelijkheid \(\|f+g\|_p\le\|f\|_p+\|g\|_p\). Die heet de <b>ongelijkheid van Minkowski</b> en wordt in de analyse bewezen (bijvoorbeeld [NS82, p. 548]). Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
+<p>Het moeilijke deel is de driehoeksongelijkheid \(\|f+g\|_p\le\|f\|_p+\|g\|_p\). Die heet de <b>ongelijkheid van Minkowski</b> en wordt in de analyse bewezen. Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
 ${normVb("lp")}
 <h3>5. De ruimten \(L^p[a,b]\)</h3>
 <p>Dezelfde formule werkt ook voor functies die niet continu zijn, bijvoorbeeld met een sprong. Je beschouwt dan functies die bijna overal gelijk zijn als dezelfde. Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de \(L^p\)-norm. Voor \(p=2\) spreek je van de kwadratische norm, met een ander gewicht van een gewogen \(L^p\)-norm.</p>
