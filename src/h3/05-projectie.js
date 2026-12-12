@@ -20,12 +20,14 @@ $$\int(e^x-y)\cdot1\,\mathrm dx=0\qquad\text{en}\qquad\int(e^x-y)\cdot x\,\mathr
 $$G=\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}. \tag{3.43}$$`));
     add(root, tex`<div class="prose"><p>Met deze matrix kan je nagaan of de vectoren \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk zijn.</p></div>`);
     add(root, B('stelling', ' 3.4.8', tex`<p>De grammatrix (3.43) is Hermitisch positief definiet als en slechts als de vectoren \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) lineair onafhankelijk zijn.</p>`));
-    add(root, P(tex`<p>Uit de derde eis van een scalair product in (3.31) volgt \((\mathbf a_j,\mathbf a_i)=\overline{(\mathbf a_i,\mathbf a_j)}\), dus \(G=G^*\). De matrix is Hermitisch. Zij \(\upsilon=[v_1\ \cdots\ v_n]^T\) een willekeurige vector in \(\mathbb C^n\). Met de lineariteit van het scalair product is de \(i\)-de component van \(G\upsilon\)</p>
-$$\sum_{j=1}^n(\mathbf a_i,\mathbf a_j)v_j=\bigl(\mathbf a_i,\,v_1\mathbf a_1+\dots+v_n\mathbf a_n\bigr).$$
-<p>Vermenigvuldig links met \([\bar v_1\ \cdots\ \bar v_n]\). Omdat \(\bar v_i(\mathbf a_i,\mathbf y)=(v_i\mathbf a_i,\mathbf y)\), krijg je</p>
-$$\begin{aligned}\upsilon^*G\upsilon&=\bigl(v_1\mathbf a_1+\dots+v_n\mathbf a_n,\,v_1\mathbf a_1+\dots+v_n\mathbf a_n\bigr)\\&=\|v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n\|^2.\end{aligned}$$
-<p>Zijn \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk, dan is \(v_1\mathbf a_1+\dots+v_n\mathbf a_n\ne\mathbf 0\) voor \(\upsilon\ne0\). Dus \(\upsilon^*G\upsilon\gt0\), en \(G\) is positief definiet.</p>
-<p>Zijn de vectoren lineair afhankelijk, dan bestaat er \(\hat\upsilon=(\hat v_1,\dots,\hat v_n)\ne0\) met \(\hat v_1\mathbf a_1+\dots+\hat v_n\mathbf a_n=\mathbf 0\). Dan is \(\hat\upsilon^*G\hat\upsilon=0\), en zelfs \(G\hat\upsilon=0\), want elke component \((\mathbf a_i,\mathbf 0)\) is nul. De matrix \(G\) is dus singulier en niet Hermitisch positief definiet.</p>`));
+    add(root, P(tex`<p>Uit de derde voorwaarde voor een scalair product in (3.31) volgt dat \(G=G^*\), dus \(G\) is een Hermitische matrix. Zij \(\upsilon=[v_1\ \cdots\ v_n]^T\) een willekeurige vector in \(\mathbb C^n\). Steunend op de lineariteit van het scalair product kunnen we \(\upsilon^*G\upsilon\) herschrijven als</p>
+$$\upsilon^*G\upsilon=\begin{bmatrix}\bar v_1&\cdots&\bar v_n\end{bmatrix}\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}\begin{bmatrix}v_1\\\vdots\\v_n\end{bmatrix}$$
+$$=\begin{bmatrix}\bar v_1&\cdots&\bar v_n\end{bmatrix}\begin{bmatrix}(\mathbf a_1,\,v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n)\\\vdots\\(\mathbf a_n,\,v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n)\end{bmatrix}$$
+$$\begin{aligned}&=(v_1\mathbf a_1+\dots+v_n\mathbf a_n,\,v_1\mathbf a_1+\dots+v_n\mathbf a_n)\\&=\|v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n\|^2.\end{aligned}$$
+<p>Als \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) <b>lineair onafhankelijk</b> zijn, dan geldt voor \(\upsilon\ne0\) dat \(v_1\mathbf a_1+v_2\mathbf a_2+\dots+v_n\mathbf a_n\ne\mathbf 0\), en bijgevolg \(\upsilon^*G\upsilon\gt0\). Dit bewijst dat \(G\) positief definiet is.</p>
+<p>Als de \(n\) vectoren \(\{\mathbf a_1,\dots,\mathbf a_n\}\) <b>lineair afhankelijk</b> zijn, dan bestaat er \(\hat\upsilon=(\hat v_1,\dots,\hat v_n)\ne0\) zodat</p>
+$$\hat v_1\mathbf a_1+\hat v_2\mathbf a_2+\dots+\hat v_n\mathbf a_n=\mathbf 0.$$
+<p>Bijgevolg is \(\hat\upsilon^*G\hat\upsilon=0\), wat \(G\hat\upsilon=0\) impliceert. De matrix \(G\) is dus singulier en niet Hermitisch positief definiet.</p>`));
     add(root, tex`<div class="prose"><p><b>Gevolg.</b> De grammatrix (3.43) is inverteerbaar als en slechts als de vectoren \(\{\mathbf a_1,\dots,\mathbf a_n\}\) lineair onafhankelijk zijn. In \(\mathbb C^m\) wordt de grammatrix \(G=A^*A\), met de basisvectoren als kolommen van \(A\), zoals in (2.3).</p>
 
 <h2>De orthogonale projector</h2></div>`);
