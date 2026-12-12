@@ -65,7 +65,7 @@ const intervalFig = () => {
     + L(14, Y(0), 208, Y(0), as) + L(X(0), 10, X(0), 170, as)
     + g + L(X(a), Y(a), X(1), Y(1), "stroke:var(--accent);stroke-width:3") + T(X(1) - 4, Y(1) - 8, "x", "var(--accent)")
     + T(X(1), Y(0) + 17, "1") + (a < 0 ? T(X(-1), Y(0) - 8, "−1") : "")
-    + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
+    + "</svg></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 14px">'
     + paneel("op [−1, 1]", -1,
       vlak(-1, "var(--hot)") + vlak(1, "var(--ok)") + T(X(-0.67), Y(-0.25), "−", "var(--hot)") + T(X(0.67), Y(0.25) + 6, "+", "var(--ok)"))
