@@ -120,14 +120,20 @@ const AF = (() => {
       g += naam(0.14, F(0.14) + 0.1, "f = g", "var(--accent)") + T(FX(x0) + 10, FY(0.12) + 5, "g(x₀)", "var(--hot)", "start", 13) + T(FX(x0) + 6, FY(y0) - 10, "f(x₀)", "var(--ink)", "start", 13);
       return wrap(360, 155, "Twee functies f en g die overal gelijk zijn behalve in het punt x nul", g);
     },
-    // maat nul: eindig veel punten bedekken met intervallen van totale lengte kleiner dan ε
+    // maat nul in twee stappen: eerst elk punt bedekken, dan de intervallen naast elkaar leggen en vergelijken met ε
     maatNul() {
-      let g = L(20, 40, 340, 40, "stroke:var(--muted);stroke-width:1.6");
-      [60, 130, 225, 300].forEach((x, i) => {
-        g += L(x - 14, 40, x + 14, 40, "stroke:var(--hot);stroke-width:5;stroke-opacity:.35") + T(x - 14, 46, "(", "var(--hot)", "middle", 18) + T(x + 14, 46, ")", "var(--hot)", "middle", 18);
-        g += C(x, 40, 4, "fill:var(--ink)") + T(x, 66, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic") + T(x, 20, "ε/8", "var(--hot)", "middle", 12);
-      });
-      return wrap(360, 76, "Vier punten op de getallenlijn, elk bedekt door een klein open interval van lengte epsilon gedeeld door acht", g) + onder("N = 4: de totale lengte is 4 · ε/8 = ε/2 &lt; ε, hoe klein je ε ook kiest.");
+      const x0 = 40, eps = 240, w = eps / 8;
+      const stuk = (x, y) => '<rect x="' + x + '" y="' + (y - 7) + '" width="' + w + '" height="14" style="fill:var(--hot);fill-opacity:.35;stroke:var(--hot);stroke-width:1.5"/>';
+      let g = T(10, 16, "1. Bedek elk punt met een interval van lengte ε/8", "var(--ink)", "start", 13) + L(20, 48, 340, 48, "stroke:var(--muted);stroke-width:1.6");
+      [50, 125, 225, 300].forEach((x, i) => { g += stuk(x - w / 2, 48) + C(x, 48, 3.5, "fill:var(--ink)") + T(x, 74, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic"); });
+      g += T(10, 108, "2. Leg de vier intervallen naast elkaar", "var(--ink)", "start", 13);
+      for (let i = 0; i < 4; i++) g += stuk(x0 + i * w, 136) + T(x0 + (i + 0.5) * w, 122 + 36, "ε/8", "var(--hot)", "middle", 11);
+      // de maatlat van lengte ε eronder
+      g += L(x0, 176, x0 + eps, 176, "stroke:var(--ink);stroke-width:2") + L(x0, 170, x0, 182, "stroke:var(--ink);stroke-width:2") + L(x0 + eps, 170, x0 + eps, 182, "stroke:var(--ink);stroke-width:2");
+      g += T(x0 + eps / 2, 196, "ε", "var(--ink)", "middle", 15) + L(x0 + eps / 2, 126, x0 + eps / 2, 176, "stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3");
+      g += T(x0 + eps / 2 + 12, 141, "samen maar ε/2", "var(--hot)", "start", 13);
+      return wrap(360, 204, "Vier punten, elk bedekt door een interval van lengte epsilon gedeeld door acht. Naast elkaar gelegd zijn de intervallen samen maar half zo lang als epsilon", g)
+        + onder("Dit lukt voor elke ε, hoe klein ook. De vier punten hebben dus samen “lengte” nul.");
     },
     // (3.15)/(3.16): waarden in een eindig stel punten, met het grootste verschil in het rood
     discreet() {
