@@ -148,9 +148,14 @@ ${drieRuimtenFig()}
     add(root, B('definitie', ' 3.2.4: norm en genormeerde ruimte', tex`<p>Een <b>norm</b> over de vectorruimte \(V\) is een functionaal van \(V\) naar \(\mathbb R\) waarvan de beelden \(\|\mathbf x\|\) voldoen aan</p>
 $$\begin{aligned}&1.\ \ \|\mathbf x\|\ge0,\\&2.\ \ \|\mathbf x\|=0\ \text{als en slechts als}\ \mathbf x=\mathbf 0,\\&3.\ \ \|a\mathbf x\|=|a|\,\|\mathbf x\|,\\&4.\ \ \|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|.\end{aligned} \tag{3.19}$$
 <p>Een vectorruimte met een norm heet een <b>genormeerde ruimte</b>.</p>`));
-    add(root, tex`<div class="prose"><p>De eerste twee eisen zeggen dat de norm positief definiet is. De derde heet de <b>homogeniteit</b>, de vierde de <b>driehoeksongelijkheid</b>. Uit de driehoeksongelijkheid volgt</p>
+    add(root, tex`<div class="prose"><p>De eisen hebben elk een naam. De eerste twee samen zeggen dat de norm <b>positief definiet</b> is: een lengte is nooit negatief, en alleen de nulvector heeft lengte nul. De derde is de <b>homogeniteit</b>: maak je een vector \(a\) keer zo groot, dan wordt zijn lengte \(|a|\) keer zo groot. De vierde is de <b>driehoeksongelijkheid</b>: een zijde van een driehoek is nooit langer dan de andere twee samen.</p>
+<p>Uit die laatste eis volgt nog een nuttige ongelijkheid. De lengtes van twee vectoren verschillen nooit meer dan de lengte van hun verschil:</p>
 $$\bigl|\|\mathbf x\|-\|\mathbf y\|\bigr|\le\|\mathbf x-\mathbf y\|. \tag{3.20}$$
-<p>Ga dat zo na. Schrijf \(\mathbf x=(\mathbf x-\mathbf y)+\mathbf y\). De driehoeksongelijkheid geeft \(\|\mathbf x\|\le\|\mathbf x-\mathbf y\|+\|\mathbf y\|\), dus \(\|\mathbf x\|-\|\mathbf y\|\le\|\mathbf x-\mathbf y\|\). Wissel de rollen van \(\mathbf x\) en \(\mathbf y\) om. Dan krijg je \(\|\mathbf y\|-\|\mathbf x\|\le\|\mathbf y-\mathbf x\|=\|\mathbf x-\mathbf y\|\), want \(\|-\mathbf z\|=|-1|\,\|\mathbf z\|=\|\mathbf z\|\). Samen is dat (3.20).</p>
+<p><b>Bewijs.</b> De truc is \(\mathbf x\) te schrijven als \((\mathbf x-\mathbf y)+\mathbf y\). De driehoeksongelijkheid geeft dan</p>
+$$\|\mathbf x\|\le\|\mathbf x-\mathbf y\|+\|\mathbf y\|,\quad\text{dus}\quad\|\mathbf x\|-\|\mathbf y\|\le\|\mathbf x-\mathbf y\|.$$
+<p>Hetzelfde geldt met \(\mathbf x\) en \(\mathbf y\) verwisseld:</p>
+$$\|\mathbf y\|-\|\mathbf x\|\le\|\mathbf y-\mathbf x\|=\|\mathbf x-\mathbf y\|.$$
+<p>De laatste gelijkheid komt uit de homogeniteit met \(a=-1\): een vector en zijn tegengestelde zijn even lang. Zowel \(\|\mathbf x\|-\|\mathbf y\|\) als het tegengestelde ervan is dus hoogstens \(\|\mathbf x-\mathbf y\|\). Dat is precies (3.20).</p>
 ${omgekeerdeDriehoekFig()}
 
 <h2>Verband met metrische ruimten</h2>
