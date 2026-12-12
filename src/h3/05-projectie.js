@@ -6,8 +6,15 @@ lessons.push({
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In hoofdstuk 2 vond je de beste benadering van een vector in een deelruimte door loodrecht te projecteren. De fout stond dan loodrecht op de deelruimte. Dat idee werkt in elke unitaire ruimte, dus ook voor functies. Wil je \(e^x\) benaderen door een rechte, dan zoek je de rechte waarvoor de fout loodrecht staat op \(1\) en op \(x\). Loodrecht betekent nu dat een integraal nul is.</p>
-<p>Alle stukken uit hoofdstuk 2 krijgen een nieuwe naam. De matrix \(A^*A\) wordt de grammatrix. Het normaalstelsel blijft het normaalstelsel. Gram-Schmidt werkt nog altijd, met integralen in plaats van inproducten. Householder en Givens werken niet meer. En ook hier is een orthonormale basis veel beter dan het normaalstelsel, omdat de grammatrix van de gewone machten \(1,x,x^2,\dots\) slecht geconditioneerd is.</p>
+<p>In hoofdstuk 2 vond je de beste benadering van een vector door <b>loodrecht te projecteren</b>: de fout staat loodrecht op de deelruimte. Dat werkt in elke unitaire ruimte, dus ook voor functies. Loodrecht betekent dan dat een integraal nul is.</p>
+<p><b>Voorbeeld.</b> Benader \(e^x\) door een rechte \(y=a+bx\). Je kiest \(a\) en \(b\) zo dat de fout \(e^x-y\) loodrecht staat op \(1\) en op \(x\):</p>
+$$\int(e^x-y)\cdot1\,\mathrm dx=0\qquad\text{en}\qquad\int(e^x-y)\cdot x\,\mathrm dx=0.$$
+<p>Dat zijn twee vergelijkingen voor de twee onbekenden \(a\) en \(b\).</p>
+<p><b>Wat verandert er tegenover hoofdstuk 2?</b></p>
+<ul><li>De matrix \(A^*A\) heet nu de <b>grammatrix</b>. Het <b>normaalstelsel</b> houdt zijn naam.</li>
+<li><b>Gram-Schmidt</b> werkt nog, met integralen als scalair product.</li>
+<li><b>Householder en Givens</b> werken niet meer.</li>
+<li>Een <b>orthonormale basis</b> blijft veel beter dan het normaalstelsel. Met de gewone machten \(1,x,x^2,\dots\) is de grammatrix slecht geconditioneerd.</li></ul>
 <h2>Benaderen in een eindigdimensionale deelruimte</h2>
 <p>We zoeken beste benaderingen in een eindigdimensionale deelruimte van een mogelijk oneindigdimensionale unitaire ruimte. Denk aan \(\mathcal P_n[a,b]\), de veeltermen op \([a,b]\) met graad hoogstens \(n\), als deelruimte van \(C[a,b]\). Stap voor stap zie je hoe begrippen, resultaten en algoritmen uit hoofdstuk 2 veralgemenen.</p>
 <h2>De grammatrix van een stel vectoren</h2></div>`);
