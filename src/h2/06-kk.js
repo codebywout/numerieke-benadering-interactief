@@ -62,6 +62,77 @@ const kkBenaderingFig = (fig) => {
   draw();
 };
 
+/* Klein voorbeeld bij het normaalstelsel: A = [1 0; 1 1; 0 1], b = [1 2 3]ᵀ. Vaste figuur die je kan draaien door te slepen; rechts staan de stappen. */
+const kkVoorbeeldFig = (fig) => {
+  const a1 = [1, 1, 0], a2 = [0, 1, 1], b = [1, 2, 3], yh = [1 / 3, 8 / 3, 7 / 3], r = [2 / 3, -2 / 3, 2 / 3];
+  const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", a: "var(--warm)" };
+  const mat = (M, c = "var(--ink)") => `<span style="display:inline-grid;grid-template-columns:repeat(${M[0].length},auto);gap:1px 8px;padding:2px 7px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;font-variant-numeric:tabular-nums;text-align:right;color:${c}">${M.map((r) => r.map((z) => `<span>${z}</span>`).join("")).join("")}</span>`;
+  const step = (n, lbl, body, c = "var(--ink)") => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px"><span style="flex:none;width:1.5em;height:1.5em;border-radius:50%;background:color-mix(in srgb, ${c} 18%, transparent);color:${c};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><span style="min-width:3.4em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span>${body}</div>`;
+  const v = (a, c) => mat(a.map((z) => [z]), c);
+  fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
+<div style="flex:1 1 320px;max-width:440px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b, het vlak D opgespannen door de kolommen van A, de beste benadering ŷ en het residu loodrecht op D"></svg>
+<div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
+<div>
+${step(1, "AᵀA", mat([[2, 1], [1, 2]]))}
+${step(1, "Aᵀb", v([3, 5]))}
+${step(2, "x̂", `<span>⅓</span>${v([1, 7])}`, col.a)}
+${step(3, "ŷ = Ax̂", `<span>⅓</span>${v([1, 8, 7])}`, col.yh)}
+${step(4, "b − ŷ", `<span>⅓</span>${v([2, "−2", 2])}`, col.r)}
+<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">1. stel het normaalstelsel op, 2. los het op, 3. bereken ŷ, 4. het residu. Controle: a₁ᵀ(b − ŷ) = ⅓(2 − 2) = 0 en a₂ᵀ(b − ŷ) = ⅓(−2 + 2) = 0.</div>
+</div></div>`;
+  const svg = fig.querySelector("svg");
+  const S = 40, OX = 170, OY = 215, EXT = 3.6;
+  let yaw = 0.9, pit = 0.45, drag = null;
+  const P = (p) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
+    return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)];
+  };
+  const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
+  const add = (...vs) => vs.reduce((x, y) => x.map((z, i) => z + y[i]));
+  const sc = (k, a) => a.map((z) => k * z);
+  const ln = (p, q, st) => { const A = P(p), B = P(q); return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="${st}"/>`; };
+  const dotp = (p, c, fill) => { const q = P(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="6" style="${fill ? `fill:${c}` : `fill:var(--surface);stroke:${c};stroke-width:2.5`}"/>`; };
+  const lbl = (p, t, c, dx = 11, dy = -8) => { const q = P(p); return `<text x="${q[0] + dx}" y="${q[1] + dy}" style="fill:${c};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
+  const arrow = (from, to, c, w) => {
+    const [fx, fy] = P(from), [px, py] = P(to), g = Math.atan2(py - fy, px - fx), L = 11, h = 5;
+    if (Math.hypot(px - fx, py - fy) < L + 2) return "";
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${fx}" y1="${fy}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${c}"/>`;
+  };
+  const draw = () => {
+    let g = "";
+    const Z = [0, 0, 0], corner = (s, t) => add(sc(s, a1), sc(t, a2));
+    g += `<polygon points="${[[-0.7, -0.7], [1.5, -0.7], [1.5, 3.1], [-0.7, 3.1]].map(([s, t]) => pt(corner(s, t))).join(" ")}" style="fill:var(--accent);fill-opacity:.17;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>`;
+    const T = P(corner(-0.7, 3.1)); g += `<text x="${T[0] - 4}" y="${T[1] - 8}" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">D</text>`;
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e]) => {
+      const a = P(sc(-EXT, e)), z = P(sc(EXT, e)), tip = P(sc(EXT + 0.4, e));
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" style="stroke:var(--muted);stroke-width:1.3"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:var(--muted);font-size:14px;font-weight:600;font-style:italic">${nm}</text>`;
+    });
+    // ŷ = ⅓a₁ + 7/3·a₂
+    g += ln(Z, sc(1 / 3, a1), "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3") + ln(sc(1 / 3, a1), yh, "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3");
+    g += arrow(Z, a1, col.a, 2.4) + arrow(Z, a2, col.a, 2.4) + lbl(a1, "a₁", col.a, 8, 14) + lbl(a2, "a₂", col.a, 8, -6);
+    g += arrow(Z, yh, col.yh, 3) + ln(yh, b, `stroke:${col.r};stroke-width:3`);
+    // rechte hoek tussen residu en D
+    const ru = sc(0.4 / Math.hypot(...r), r), av = sc(-0.4 / Math.hypot(...a2), a2);
+    g += `<polyline points="${[add(yh, ru), add(yh, ru, av), add(yh, av)].map(pt).join(" ")}" style="fill:none;stroke:${col.r};stroke-width:1.4"/>`;
+    const O = P(Z); g += `<circle cx="${O[0]}" cy="${O[1]}" r="3.5" style="fill:var(--ink)"/>`;
+    g += dotp(yh, col.yh, true) + lbl(yh, "ŷ", col.yh, 10, 16) + dotp(b, col.b, false) + lbl(b, "b", col.b);
+    svg.innerHTML = g;
+  };
+  svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    yaw -= (e.clientX - drag[0]) * 0.012;
+    pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    draw();
+  });
+  const end = () => { drag = null; svg.style.cursor = "grab"; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -143,7 +214,9 @@ $$\hat x=(A^*A)^{-1}A^*b=A^+b, \tag{2.47}$$
 <p>en dus</p>
 $$\hat y=A\hat x=A(A^*A)^{-1}A^*b.$$
 <p>Dat klopt met (2.45) en (2.13). Heeft \(A\) geen volle rang, dan heeft (2.46) oneindig veel oplossingen. Daar komen we op terug bij de singuliere-waardenontbinding verderop.</p>
-<p>Een klein voorbeeld. Neem \(A=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}\) en \(b=[1\ 2\ 3]^T\). Dan is \(A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix}\) en \(A^Tb=[3\ 5]^T\). Het normaalstelsel geeft \(\hat x=\tfrac13[1\ 7]^T\) en \(\hat y=\tfrac13[1\ 8\ 7]^T\). Het residu \(b-\hat y=\tfrac13[2\ {-2}\ 2]^T\) staat loodrecht op beide kolommen van \(A\).</p>
+<p><b>Een klein voorbeeld.</b> Neem \(A=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}\) en \(b=[1\ 2\ 3]^T\). De kolommen \(a_1\) en \(a_2\) van \(A\) spannen een vlak \(\mathcal D\) op. De figuur toont \(b\), de beste benadering \(\hat y\) in dat vlak en het residu, dat loodrecht op het vlak staat.</p></div>`);
+    kkVoorbeeldFig(add(root, '<figure class="fig-plot"></figure>'));
+    add(root, tex`<div class="prose">
 
 <h2>Met een orthogonale basis</h2>
 <p>Zijn de vectoren \(a_1,\ldots,a_n\) orthogonaal, dan is het normaalstelsel diagonaal. Dan is</p>
