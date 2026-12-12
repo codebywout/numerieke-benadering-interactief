@@ -141,7 +141,6 @@ $$P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i,\qquad\mathbf v\
 <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e^x\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e-e^{-1}\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/e\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(1{,}175+1{,}104\,x\)</td></tr>
 </table></div>
 ${projectieVbFig()}
-<p><b>Controle voor \(x^3\):</b> de fout \(x^3-\tfrac35x\) staat loodrecht op \(1\) (ze is oneven) en op \(x\), want \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
 
 <h2>Orthogonalisatieprocedures</h2>
 <p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
