@@ -108,29 +108,44 @@ $$|(\mathbf x,\mathbf y)|\le\|\mathbf x\|\,\|\mathbf y\|. \tag{3.37}$$
 <p>Spreek je over afstand, dan bedoel je de natuurlijke afstand van die natuurlijke norm. Unitaire ruimten zijn dus een speciaal geval van genormeerde ruimten, zoals genormeerde ruimten een speciaal geval zijn van metrische ruimten.</p>
 
 <h2>Enkele voorbeelden</h2>
-<p><b>1. Eindige dimensie.</b> Zij \((\mathbf x,\mathbf y)\) een scalair product in een reële \(n\)-dimensionale vectorruimte \(V\). Kies een basis \(\mathbf e_1,\dots,\mathbf e_n\). Dan is</p>
-$$(\mathbf x,\mathbf y)=\Bigl(\sum_{i=1}^nx_i\mathbf e_i,\sum_{j=1}^ny_j\mathbf e_j\Bigr)=\sum_{i=1}^n\sum_{j=1}^nx_iy_j(\mathbf e_i,\mathbf e_j).$$
-<p>Noem \(g_{ij}=(\mathbf e_i,\mathbf e_j)\) de scalaire producten van de basisvectoren. Dan is</p>
-$$(\mathbf x,\mathbf y)=\sum_{i=1}^n\sum_{j=1}^ng_{ij}x_iy_j=X^TGY, \tag{3.38}$$
-<p>met \(X\) en \(Y\) de kolomvectoren van de componenten van \(\mathbf x\) en \(\mathbf y\). In een complexe ruimte krijg je</p>
+<p>Een ruimte is unitair als haar norm van een scalair product komt. Is de parallellogramgelijkheid (3.35) ergens niet voldaan, dan kan dat niet.</p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto 14px"><tr><th style="padding:6px 12px;text-align:left">ruimte</th><th style="padding:6px 12px;text-align:left">wel unitair</th><th style="padding:6px 12px;text-align:left">niet unitair</th></tr>
+<tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">vectoren in \(\mathbb R^n\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">2-norm</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">\(p\)-norm, \(p\ne2\)</td></tr>
+<tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">rijen</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">\(l^2\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">\(l^p\), \(p\ne2\)</td></tr>
+<tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">continue functies</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">met \(\int w\,fg\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">maximumnorm</td></tr>
+<tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">integreerbare functies</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">\(L^2\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">\(L^p\), \(p\ne2\)</td></tr></table></div>
+
+<h3>1. Vectoren in eindige dimensie</h3>
+<p>Neem een basis \(\mathbf e_1,\dots,\mathbf e_n\) van een reële ruimte \(V\). Dan hoef je enkel de scalaire producten van de basisvectoren te kennen, \(g_{ij}=(\mathbf e_i,\mathbf e_j)\). Want</p>
+$$(\mathbf x,\mathbf y)=\sum_{i=1}^n\sum_{j=1}^ng_{ij}x_iy_j=X^TGY. \tag{3.38}$$
+<p>\(X\) en \(Y\) zijn de kolommen met de componenten van \(\mathbf x\) en \(\mathbf y\). In een complexe ruimte wordt dat</p>
 $$(\mathbf x,\mathbf y)=\sum_{i=1}^n\sum_{j=1}^ng_{ij}\bar x_iy_j=X^*GY. \tag{3.39}$$
-<p>De matrix \(G\) heet de <b>fundamentele metrische matrix</b> van het scalair product ten opzichte van de gekozen basis. In de volgende les blijkt ze symmetrisch positief definiet in reële ruimten, en Hermitisch positief definiet in complexe. Vormen de basisvectoren een orthonormaal stel, dan is \(G\) de eenheidsmatrix. Dan spreek je van het <b>klassieke scalair product</b>. In \(\mathbb R^n\) is de natuurlijke norm daarvan de 2-norm.</p>
-<p>Een voorbeeld. Neem \(\mathcal P_1[0,1]\) met basis \(\mathbf e_1=1\), \(\mathbf e_2=x\) en het scalair product \(\int_0^1fg\,\mathrm dx\). Dan is</p>
-$$G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}.$$
-<p>Voor \(a+bx\) met \(X=(a,b)^T\) is \(\|a+bx\|^2=X^TGX=a^2+ab+\tfrac13b^2\). Voor \(1+x\) geeft dat \(\tfrac73\), en inderdaad is \(\int_0^1(1+x)^2\,\mathrm dx=\tfrac73\). De matrix is geen eenheidsmatrix, want de basis \(\{1,x\}\) is niet orthonormaal.</p>
-<p>De \(p\)-norm met \(p\ne2\) komt niet van een scalair product. De grootheid</p>
-$$\|\mathbf x\|_p=\Bigl(\sum_{i=1}^n|x_i|^p\Bigr)^{1/p}$$
-<p>is wel een norm, maar voldoet niet aan de parallellogramgelijkheid. Neem als tegenvoorbeeld \(\mathbf x=(1,1,0,\dots,0)\) en \(\mathbf y=(1,-1,0,\dots,0)\). Dan is \(\mathbf x+\mathbf y=(2,0,\dots,0)\) en \(\mathbf x-\mathbf y=(0,2,0,\dots,0)\). Het linkerlid van (3.35) is \(2\cdot2^2=8\). Het rechterlid is \(2(2^{2/p}+2^{2/p})=4\cdot2^{2/p}\). Dat is enkel 8 als \(2^{2/p}=2\), dus als \(p=2\).</p>
-<p><b>2. Rijen.</b> De ruimte \(l^2\) van de kwadratisch sommeerbare rijen in \(\mathbb C\) is unitair met</p>
+<ul><li>\(G\) heet de <b>fundamentele metrische matrix</b>. Ze is symmetrisch positief definiet (reëel) of Hermitisch positief definiet (complex). Dat volgt in de volgende les.</li>
+<li>Is de basis orthonormaal, dan is \(G\) de eenheidsmatrix. Dat is het <b>klassieke scalair product</b>. In \(\mathbb R^n\) hoort daar de 2-norm bij.</li></ul>
+<p><b>Voorbeeld.</b> Veeltermen van graad 1 op \([0,1]\), met basis \(1,x\) en \((f,g)=\int_0^1fg\,\mathrm dx\):</p>
+$$G=\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}.$$
+<p>Voor \(f=1+x\) is \(X=(1,1)^T\) en \(\|f\|^2=X^TGX=1+\tfrac12+\tfrac12+\tfrac13=\tfrac73\).</p>
+<p><b>Andere \(p\)-normen komen niet van een scalair product.</b> Neem \(\mathbf x=(1,1,0,\dots,0)\) en \(\mathbf y=(1,-1,0,\dots,0)\). Dan is \(\mathbf x+\mathbf y=(2,0,\dots,0)\) en \(\mathbf x-\mathbf y=(0,2,0,\dots,0)\). In (3.35) staat dan</p>
+$$\underbrace{2^2+2^2}_{\text{links}\,=\,8}\quad\text{tegenover}\quad\underbrace{2\bigl(2^{2/p}+2^{2/p}\bigr)}_{\text{rechts}\,=\,4\cdot2^{2/p}}.$$
+<p>Die zijn enkel gelijk als \(p=2\).</p>
+
+<h3>2. Rijen</h3>
+<p>De ruimte \(l^2\) van de kwadratisch sommeerbare rijen in \(\mathbb C\) is unitair met</p>
 $$(\mathbf x,\mathbf y)=\sum_{i=1}^\infty\bar x_iy_i. \tag{3.40}$$
-<p>De ruimten \(l^p\) met \(p\ne2\) zijn niet unitair, want de parallellogramgelijkheid faalt. De cursus vraagt dat te illustreren voor \(l^1\) en \(l^\infty\). Neem dezelfde \(\mathbf x\) en \(\mathbf y\) als hierboven. In \(l^1\) is \(\|\mathbf x\pm\mathbf y\|_1=2\), dus het linkerlid is 8. Maar \(\|\mathbf x\|_1=\|\mathbf y\|_1=2\), dus het rechterlid is \(2(4+4)=16\). In \(l^\infty\) is \(\|\mathbf x\pm\mathbf y\|_\infty=2\), dus het linkerlid is opnieuw 8. Maar \(\|\mathbf x\|_\infty=\|\mathbf y\|_\infty=1\), dus het rechterlid is 4.</p>
-<p><b>3. Continue functies.</b> De maximumnorm in \(C[a,b]\) komt niet van een scalair product. De parallellogramgelijkheid zou dan luiden</p>
-$$\begin{aligned}&\Bigl(\max_{x\in[a,b]}|f(x)+g(x)|\Bigr)^2+\Bigl(\max_{x\in[a,b]}|f(x)-g(x)|\Bigr)^2\\&\quad=2\Bigl(\max_{x\in[a,b]}|f(x)|\Bigr)^2+2\Bigl(\max_{x\in[a,b]}|g(x)|\Bigr)^2.\end{aligned}$$
-<p>Ga na dat dit niet klopt voor \(f(x)=1\) en \(g(x)=x\) op \([0,1]\). Links is \(\max(1+x)=2\) en \(\max(1-x)=1\), samen \(4+1=5\). Rechts staat \(2\cdot1+2\cdot1=4\).</p>
-<p>De norm (3.27) met \(p=2\) komt wel van een scalair product. Men bewijst eenvoudig dat in \(C([a,b],w(x))\)</p>
+<p>De andere ruimten \(l^p\) zijn niet unitair. Met dezelfde \(\mathbf x\) en \(\mathbf y\) als hierboven:</p>
+<ul><li>in \(l^1\) is links 8 en rechts 16;</li>
+<li>in \(l^\infty\) is links 8 en rechts 4.</li></ul>
+
+<h3>3. Continue functies</h3>
+<p><b>De maximumnorm komt niet van een scalair product.</b> Neem \(f(x)=1\) en \(g(x)=x\) op \([0,1]\).</p>
+<ul><li>Links: \(\|f+g\|^2+\|f-g\|^2=2^2+1^2=5\).</li>
+<li>Rechts: \(2\|f\|^2+2\|g\|^2=2+2=4\).</li></ul>
+<p><b>De norm (3.27) met \(p=2\) wel.</b> In \(C([a,b],w(x))\) is dit een scalair product. In een reële ruimte valt de complexe toevoeging weg.</p>
 $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{3.41}$$
-<p>aan de definitie van scalair product voldoet. In een reële ruimte valt de complexe toevoeging weg.</p>
-<p><b>4. Kwadratisch integreerbare functies.</b> De ruimte \(L^2[a,b]\) van de kwadratisch (Lebesgue-)integreerbare reële functies is groter dan \(C[a,b]\), want ze bevat ook discontinue functies. Ook daar voldoet (3.41), als Lebesgue-integraal, aan de vier voorwaarden. De ruimten \(L^p[a,b]\) met \(p\ne2\) zijn niet unitair voor de \(L^p\)-norm, want de parallellogramgelijkheid faalt opnieuw.</p>
+
+<h3>4. Kwadratisch integreerbare functies</h3>
+<p>\(L^2[a,b]\) bevat alle reële functies waarvan het kwadraat (volgens Lebesgue) integreerbaar is. Ze is groter dan \(C[a,b]\), want ook discontinue functies horen erbij. Met (3.41) als Lebesgue-integraal is ze unitair.</p>
+<p>De ruimten \(L^p[a,b]\) met \(p\ne2\) zijn niet unitair voor de \(L^p\)-norm: de parallellogramgelijkheid faalt.</p>
 
 <h2>Het begrip orthogonaliteit</h2>
 <p>Met het scalair product kan je het begrip loodrecht veralgemenen.</p></div>`);
