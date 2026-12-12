@@ -154,9 +154,12 @@ $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{3.41}$$
     add(root, B('stelling', ' 3.3.7: Pythagoras', tex`<p>Als \(\mathbf x\perp\mathbf y\) in een unitaire ruimte \(V\), dan geldt voor de natuurlijke norm</p>
 $$\|\mathbf x+\mathbf y\|^2=\|\mathbf x\|^2+\|\mathbf y\|^2. \tag{3.42}$$`));
     add(root, P(tex`$$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=(\mathbf x,\mathbf x)+(\mathbf x,\mathbf y)+(\mathbf y,\mathbf x)+(\mathbf y,\mathbf y)\\&=\|\mathbf x\|^2+0+0+\|\mathbf y\|^2.\end{aligned}$$`));
-    add(root, tex`<div class="prose"><p>Een voorbeeld in \(L^2[-1,1]\) met \(w\equiv1\). Daar is \((1,x)=\int_{-1}^1x\,\mathrm dx=0\), dus \(1\perp x\). Pythagoras geeft</p>
-$$\|1+x\|^2=\int_{-1}^1(1+2x+x^2)\,\mathrm dx=\tfrac83=2+\tfrac23=\|1\|^2+\|x\|^2.$$
-<p>Op \([0,1]\) staan 1 en \(x\) niet loodrecht, want daar is \((1,x)=\tfrac12\). Of twee functies orthogonaal zijn, hangt dus af van het interval en van het gewicht.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Voorbeeld.</b> Zijn de functies \(1\) en \(x\) loodrecht op \([-1,1]\)? Neem het scalair product zonder gewicht (\(w\equiv1\)) en reken na:</p>
+$$(1,x)=\int_{-1}^1x\,\mathrm dx=0.$$
+<p>Ja, dus \(1\perp x\). Dan moet Pythagoras kloppen:</p>
+$$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/3}.$$
+<p><b>Op een ander interval niet.</b> Op \([0,1]\) is \((1,x)=\int_0^1x\,\mathrm dx=\tfrac12\ne0\). Dezelfde twee functies staan daar niet loodrecht.</p>
+<p>Loodrecht is dus geen eigenschap van de functies alleen. Het hangt ook af van het interval en het gewicht.</p></div>`);
     ui.quiz(root, { q: 'Welke norm komt van een scalair product?',
       opts: ['De maximumnorm op C[0, 1]', '‖f‖ = (∫₀¹ eˣ f(x)² dx)^½', '‖x‖₄ op ℝ³'], correct: 1,
       why: 'Het tweede is de natuurlijke norm van het gewogen scalair product (f, g) = ∫ eˣ f g dx, met een positief gewicht. De andere twee schenden de parallellogramgelijkheid.' });
