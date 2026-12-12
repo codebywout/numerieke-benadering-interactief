@@ -68,11 +68,11 @@ const kkVoorbeeldFig = (fig) => {
   const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", a: "var(--warm)" };
   const mat = (M, c = "var(--ink)") => `<span style="display:inline-grid;grid-template-columns:repeat(${M[0].length},auto);gap:1px 8px;padding:2px 7px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;font-variant-numeric:tabular-nums;text-align:right;color:${c}">${M.map((r) => r.map((z) => `<span>${z}</span>`).join("")).join("")}</span>`;
   const step = (n, lbl, body, c = "var(--ink)") => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px"><span style="flex:none;width:1.5em;height:1.5em;border-radius:50%;background:color-mix(in srgb, ${c} 18%, transparent);color:${c};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><span style="min-width:3.4em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span>${body}</div>`;
-  const v = (a, c) => mat(a.map((z) => [z]), c);
+  const v = (a) => `<span style="font-variant-numeric:tabular-nums">[${a.join(" ")}]ᵀ</span>`;
   fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
-<div style="flex:1 1 320px;max-width:440px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b, het vlak D opgespannen door de kolommen van A, de beste benadering ŷ en het residu loodrecht op D"></svg>
+<div style="flex:1 1 300px;max-width:380px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b, het vlak D opgespannen door de kolommen van A, de beste benadering ŷ en het residu loodrecht op D"></svg>
 <div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
-<div>
+<div style="flex:0 1 270px">
 ${step(1, "AᵀA", mat([[2, 1], [1, 2]]))}
 ${step(1, "Aᵀb", v([3, 5]))}
 ${step(2, "x̂", `<span>⅓</span>${v([1, 7])}`, col.a)}
@@ -82,7 +82,7 @@ ${step(4, "b − ŷ", `<span>⅓</span>${v([2, "−2", 2])}`, col.r)}
 </div></div>`;
   const svg = fig.querySelector("svg");
   const S = 40, OX = 170, OY = 215, EXT = 3.6;
-  let yaw = 0.9, pit = 0.45, drag = null;
+  let yaw = -0.05, pit = 0.3, drag = null;
   const P = (p) => {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
     const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
