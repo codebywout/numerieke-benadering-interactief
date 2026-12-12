@@ -21,25 +21,6 @@ const projectorOntbindingFig = () => {
     + "</svg>";
 };
 
-/* Orthogonale projector: N(P) staat loodrecht op R(P), dus Pv ⊥ (I − P)w voor alle v en w. */
-const orthProjectorFig = () => {
-  const O = [110, 170], v = [330, 90], Pv = [330, 170], w = [210, 40], Qw = [110, 40];
-  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
-  const pijl = (p, q, c, b = 3.2) => {
-    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
-    return L(p, q, "stroke:" + c + ";stroke-width:" + b + ";stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
-  };
-  const T = (x, y, t, c, anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
-  const as = "stroke:var(--muted);stroke-width:1.5", hulp = "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4";
-  return '<svg viewBox="0 0 430 205" width="100%" style="display:block;max-width:440px;margin:10px auto 4px" role="img" aria-label="Pv in R(P) staat loodrecht op (I min P)w in N(P)">'
-    + L([20, 170], [405, 170], as) + L([110, 200], [110, 8], as) + T(405, 190, "R(P)", "var(--muted)", "end") + T(120, 18, "N(P)", "var(--muted)", "start")
-    + L(v, Pv, hulp) + L(w, Qw, hulp) + pijl(O, v, "var(--muted)", 2) + pijl(O, w, "var(--muted)", 2)
-    + pijl(O, Pv, "var(--ok)") + pijl(O, Qw, "var(--hot)")
-    + '<path d="M126 170L126 154L110 154" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>'
-    + T(v[0] + 14, v[1] - 2, "v", "var(--ink)") + T(w[0] + 14, w[1] - 2, "w", "var(--ink)") + T(Pv[0], Pv[1] + 20, "Pv", "var(--ok)") + T(96, 46, "(I − P)w", "var(--hot)", "end")
-    + "</svg>";
-};
-
 /* v = v₁ + v₂ met v₁ in D en v₂ loodrecht op D. */
 const deelruimteFig = () => {
   const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
@@ -76,26 +57,6 @@ const projectieVbFig = () => {
     + paneel("x³ ≈ ⅗x", (x) => x ** 3, (x) => 0.6 * x, -1.1, 1.1)
     + paneel("eˣ ≈ 1.175 + 1.104x", Math.exp, (x) => Math.sinh(1) + (3 / Math.E) * x, -0.3, 2.9)
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
-};
-
-/* Nodig: v en w projecteren loodrecht op R(P). Alleen die schaduwen tellen in het scalair product. */
-const nodigFig = () => {
-  const O = [60, 160], v = [320, 40], Pv = [320, 160], w = [180, 50], Pw = [180, 160];
-  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
-  const pijl = (p, q, c, b = 3) => {
-    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
-    return L(p, q, "stroke:" + c + ";stroke-width:" + b + ";stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
-  };
-  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
-  const hulp = "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4";
-  const hoek = (q) => '<path d="M' + (q[0] - 13) + " " + q[1] + "v-13h13" + '" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>';
-  return '<svg viewBox="0 0 420 195" width="100%" style="display:block;max-width:420px;margin:10px auto" role="img" aria-label="v en w met hun loodrechte projecties Pv en Pw op R(P)">'
-    + L([20, 160], [390, 160], "stroke:var(--muted);stroke-width:1.5") + T(385, 180, "R(P)", "var(--muted)")
-    + L(v, Pv, hulp) + L(w, Pw, hulp) + hoek(Pv) + hoek(Pw)
-    + pijl(O, v, "var(--accent)") + pijl(O, w, "var(--warm)")
-    + pijl(O, Pv, "var(--accent)", 3) + pijl(O, Pw, "var(--warm)", 6)
-    + T(v[0] + 14, v[1], "v", "var(--accent)") + T(w[0] + 14, w[1], "w", "var(--warm)") + T(Pv[0], 180, "Pv", "var(--accent)") + T(Pw[0], 180, "Pw", "var(--warm)")
-    + "</svg>";
 };
 
 lessons.push({
@@ -140,10 +101,8 @@ $$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v),\qquad\forall\mathbf v,\mathbf w
     add(root, P(tex`<p><b>Nodig.</b> Als \(R(P)\perp N(P)\), dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
 $$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
 <p>Dus \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
-${nodigFig()}
 <p><b>Voldoende.</b> Neem \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Met (3.44) is</p>
-$$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$
-${orthProjectorFig()}`));
+$$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$`));
     add(root, tex`<div class="prose"><h3>De projector op een deelruimte</h3>
 <p>Zij \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) een \(n\)-dimensionale deelruimte van \(V\). We zoeken de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor splitsen we elke \(\mathbf v\in V\) in een stuk in \(D\) en een stuk loodrecht op \(D\):</p>
 $$\mathbf v=\mathbf v_1+\mathbf v_2\quad\text{met }\mathbf v_1\in D\text{ en }\mathbf v_2\perp D. \tag{3.45}$$
