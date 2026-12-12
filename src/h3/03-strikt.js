@@ -173,29 +173,37 @@ const ruitVoorbeeldFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg></div>';
 };
 
-/* Bij Definitie 3.2.5: eerst wat λx₁+μx₂ is, dan niet convex, convex en strikt convex. */
+/* Bij Definitie 3.2.5: het lijnstuk van x₁ naar x₂. Beweeg erover om λ en μ van een punt λx₁+μx₂ te zien. */
 const convexFig = () => {
-  const dot = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + c + '"/>';
-  const open = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:var(--surface);stroke:' + c + ';stroke-width:2.5"/>';
-  const T = (x, y, t, c = "var(--ink)", g = 13) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:' + g + 'px;font-weight:700">' + t + "</text>";
-  const L = (x1, x2, y, c) => '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" style="stroke:' + c + ';stroke-width:3"/>';
-  // het lijnstuk met drie waarden van λ en μ
-  const uitleg = '<svg viewBox="0 0 520 62" width="100%" style="display:block;max-width:520px;margin:0 auto" role="img" aria-label="het lijnstuk van x₁ naar x₂ met drie punten λx₁+μx₂">'
-    + L(60, 460, 46, "var(--accent)") + dot(60, 46, "var(--accent)") + dot(460, 46, "var(--accent)")
-    + T(38, 51, "x₁", "var(--ink)", 15) + T(482, 51, "x₂", "var(--ink)", 15)
-    + [[160, "¾", "¼"], [260, "½", "½"], [360, "¼", "¾"]].map(([x, l, m]) => open(x, 46, "var(--accent)") + T(x, 28, "λ=" + l + ", μ=" + m)).join("")
-    + "</svg>";
-  const vorm = (d) => '<path d="' + d + '" style="fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>';
-  // lijnstuk van x₁ naar x₂ met het midden, en daaronder waar dat midden ligt
-  const lijn = (x1, x2, y, c, plaats, py) => L(x1, x2, y, c) + dot(x1, y, c) + dot(x2, y, c) + open(90, y, c)
-    + T(x1 - 4, y + 20, "x₁") + T(x2 + 4, y + 20, "x₂") + T(90, y - 12, "λx₁+μx₂") + T(90, py, plaats, c);
-  const paneel = (titel, kleur, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 180 160" width="100%" style="display:block" role="img" aria-label="' + titel + '">' + g + '</svg><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + titel + "</div></div>";
-  // een U-vorm, een vierkant en een schijf
-  return '<div style="margin:10px 0 4px">' + uitleg + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:14px">'
-    + paneel("niet convex", "var(--hot)", vorm("M 15 20 H 62 V 100 H 118 V 20 H 165 V 145 H 15 Z") + lijn(38, 142, 60, "var(--hot)", "buiten C", 84))
-    + paneel("convex", "var(--warm)", vorm("M 30 20 H 150 V 125 H 30 Z") + lijn(52, 128, 125, "var(--warm)", "op de rand", 148))
-    + paneel("strikt convex", "var(--ok)", vorm("M 90 14 A 66 66 0 1 1 89.9 14 Z") + lijn(33, 147, 113, "var(--ok)", "binnenin", 134))
-    + "</div></div>";
+  const dot = (x) => '<circle cx="' + x + '" cy="60" r="6" style="fill:var(--accent)"/>';
+  const T = (x, y, t, g = 16) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--ink);font-size:' + g + 'px;font-weight:700">' + t + "</text>";
+  return '<svg data-lijnstuk viewBox="0 0 520 104" width="100%" tabindex="0" style="display:block;max-width:520px;margin:10px auto 0;cursor:crosshair;touch-action:none" role="img" aria-label="lijnstuk van x₁ naar x₂; beweeg erover of gebruik de pijltjestoetsen om λ en μ te zien">'
+    + '<line x1="60" y1="60" x2="460" y2="60" style="stroke:var(--accent);stroke-width:4"/>' + dot(60) + dot(460) + T(34, 66, "x₁") + T(486, 66, "x₂")
+    + '<g data-punt transform="translate(260 0)"><circle cx="0" cy="60" r="7" style="fill:var(--surface);stroke:var(--hot);stroke-width:3"/>'
+    + '<g data-waarde>' + T(0, 34, "λ = 0.50, μ = 0.50", 15) + "</g>" + T(0, 90, "λx₁+μx₂", 14) + "</g></svg>";
+};
+const convexBedien = (root) => {
+  const svg = root.querySelector('[data-lijnstuk]');
+  const punt = svg.querySelector('[data-punt]'), tekst = svg.querySelector('[data-waarde] text');
+  let mu = 0.5;
+  // λ > 0 en μ > 0, dus de eindpunten zelf horen er niet bij
+  const zet = (m) => {
+    mu = Math.round(Math.min(0.99, Math.max(0.01, m)) * 100) / 100;
+    punt.setAttribute('transform', 'translate(' + (60 + 400 * mu) + ' 0)');
+    tekst.textContent = 'λ = ' + nl(1 - mu, 2) + ', μ = ' + nl(mu, 2);
+  };
+  const volg = (e) => {
+    const k = svg.getBoundingClientRect();
+    zet(((e.clientX - k.left) / k.width * 520 - 60) / 400);
+  };
+  svg.addEventListener('pointermove', volg);
+  svg.addEventListener('pointerdown', volg);
+  svg.addEventListener('keydown', (e) => {
+    const stap = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key];
+    if (!stap) return;
+    e.preventDefault();
+    zet(mu + stap);
+  });
 };
 
 /* Figuur 3.7: vijf verzamelingen in het vlak. A en B zijn convex, C, D en E niet. */
@@ -282,6 +290,7 @@ ${ruitVoorbeeldFig()}
     add(root, tex`<div class="prose"><h2>Convexiteit</h2>
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
     add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>${convexFig()}`));
+    convexBedien(root);
     add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
 ${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
