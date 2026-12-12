@@ -29,21 +29,21 @@ const scalairEisFig = () => {
   const as = (x1, y1, x2, y2) => L(x1, y1, x2, y2, "var(--muted)", 1.3);
   const paneel = (titel, aria, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 170 130" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;font-weight:700">' + titel + "</div></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
-    + paneel("1. (x, ay) = a(x, y)", "de projectie van 2y is dubbel zo lang als die van y",
+    + paneel("", "de projectie van 2y is dubbel zo lang als die van y",
       as(15, 105, 160, 105) + L(60, 105, 60, 65, "var(--muted)", 1.3, hulp) + L(100, 105, 100, 25, "var(--muted)", 1.3, hulp)
       + L(20, 105, 100, 105, "var(--ok)", 4, "opacity:.55") + L(20, 105, 60, 105, "var(--ok)", 6)
       + pijl(20, 105, 100, 25, "var(--hot)") + pijl(20, 105, 60, 65, "var(--accent)")
       + T(48, 68, "y", "var(--accent)") + T(90, 20, "2y", "var(--hot)") + T(154, 122, "x"))
-    + paneel("2. (x + y, z) = (x, z) + (y, z)", "de projecties van x en y op z tellen op",
+    + paneel("", "de projecties van x en y op z tellen op",
       as(15, 105, 160, 105) + L(70, 105, 70, 65, "var(--muted)", 1.3, hulp) + L(130, 105, 130, 30, "var(--muted)", 1.3, hulp)
       + L(20, 105, 70, 105, "var(--accent)", 6) + L(70, 105, 130, 105, "var(--warm)", 6)
       + pijl(20, 105, 70, 65, "var(--accent)") + pijl(70, 65, 130, 30, "var(--warm)") + pijl(20, 105, 130, 30, "var(--ok)")
       + T(34, 82, "x", "var(--accent)") + T(108, 60, "y", "var(--warm)") + T(66, 45, "x + y", "var(--ok)") + T(154, 122, "z"))
-    + paneel('3. (x, y) is het toegevoegde van (y, x)', "in het complexe vlak zijn (x,y) en (y,x) elkaars spiegelbeeld in de reële as",
+    + paneel('3', "in het complexe vlak zijn (x,y) en (y,x) elkaars spiegelbeeld in de reële as",
       as(10, 65, 160, 65) + as(40, 8, 40, 122) + T(152, 80, "Re") + T(56, 16, "Im")
       + L(105, 30, 105, 100, "var(--muted)", 1.3, hulp) + pijl(40, 65, 105, 30, "var(--accent)") + pijl(40, 65, 105, 100, "var(--hot)")
       + T(132, 30, "(x, y)", "var(--accent)") + T(132, 108, "(y, x)", "var(--hot)"))
-    + paneel("4. (x, x) &gt; 0 als x ≠ 0", "het vierkant op x heeft een positieve oppervlakte",
+    + paneel("", "het vierkant op x heeft een positieve oppervlakte",
       '<path d="M55 118L115 88L85 28L25 58Z" style="fill:var(--ok);fill-opacity:.18;stroke:var(--ok);stroke-width:1.6"/>'
       + pijl(55, 118, 115, 88, "var(--accent)") + T(94, 114, "x", "var(--accent)") + T(70, 78, "(x, x)", "var(--ok)"))
     + "</div>";
