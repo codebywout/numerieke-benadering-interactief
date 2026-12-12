@@ -99,7 +99,7 @@ const AF = (() => {
       const x = Array.from({ length: 201 }, (_, i) => i / 200).reduce((a, b) => (V(b) > V(a) ? b : a));
       let g = assen() + paar() + L(FX(x), FY(F(x)), FX(x), FY(G(x)), "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
       g += C(FX(x), FY(F(x)), 4.5, "fill:var(--hot)") + C(FX(x), FY(G(x)), 4.5, "fill:var(--hot)") + T(FX(x) + 10, FY((F(x) + G(x)) / 2) + 5, "ρ(f, g)", "var(--hot)", "start", 14);
-      return wrap(360, 155, "Twee functies f en g met het grootste verticale verschil gemarkeerd", g) + onder("ρ(f, g) is het grootste verticale verschil tussen de grafieken.");
+      return wrap(360, 155, "Twee functies f en g met het grootste verticale verschil gemarkeerd", g);
     },
     // het voorbeeld f(x) = x en g(x) = x²
     voorbeeld() {
