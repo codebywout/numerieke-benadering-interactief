@@ -60,8 +60,7 @@ ${projectorOntbindingFig()}</div>`);
     add(root, tex`<div class="prose"><p>Eigenschap 2.1 zei dat een projector \(P\in\mathbb C^{m\times m}\) orthogonaal is als en slechts als \(P=P^*\). Dat veralgemeent zo.</p></div>`);
     add(root, B('eigenschap', ' 3.1', tex`<p>Een projector \(P\) is orthogonaal als en slechts als</p>
 $$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v),\qquad\forall\mathbf v,\mathbf w\in V. \tag{3.44}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Splits \(\mathbf v\) en \(\mathbf w\) in een stuk in \(R(P)\) en een stuk in \(N(P)\). Staan die twee ruimten loodrecht, dan vallen de gemengde termen weg.</p>
-<p><b>Nodig.</b> Als \(R(P)\) en \(N(P)\) orthogonaal zijn, dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
+    add(root, P(tex`<p><b>Nodig.</b> Als \(R(P)\) en \(N(P)\) orthogonaal zijn, dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
 $$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
 <p>Daaruit volgt \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
 <p><b>Voldoende.</b> Neem willekeurige \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Dan is</p>
