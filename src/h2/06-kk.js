@@ -403,7 +403,7 @@ $$\hat Rx=b_1 \tag{2.51}$$
 <p><b>Een klein voorbeeld.</b> Zoek de rechte \(y=a+bt\) die het best past bij de punten \((0,1)\), \((1,2)\) en \((2,2)\). Dat geeft</p>
 $$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad x=\begin{bmatrix}a\\b\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}.$$
 <ol>
-<li><b>Orthonormale basis.</b> Gram-Schmidt op de kolommen \(a_1=[1\ 1\ 1]^T\) en \(a_2=[0\ 1\ 2]^T\) geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\) en \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\), met \(\hat R=\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\).</li>
+<li><b>Orthonormale basis.</b> Gram-Schmidt op de kolommen geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\) en \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\), met \(\hat R=\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\).</li>
 <li><b>Coördinaten van de benadering.</b> De coëfficiënten bij \(q_1\) en \(q_2\) zijn \(b_1=\hat Q^Tb=(q_1^Tb,\,q_2^Tb)=(5/\sqrt3,\,1/\sqrt2)\).</li>
 <li><b>Terug naar de basis \(a_1,a_2\).</b> Los \(\hat Rx=b_1\) op met terugsubstitutie, dus \(\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\). De onderste rij geeft \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\). De bovenste rij geeft \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\).</li>
 </ol>
