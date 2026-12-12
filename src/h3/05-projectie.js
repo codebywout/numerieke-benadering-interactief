@@ -284,21 +284,23 @@ $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf 
 <p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>
 ${pythagorasProjectieFig()}`));
     add(root, tex`<div class="prose"><h2>Waarom niet gewoon het normaalstelsel?</h2>
-<p>Zoals in §2.1 en §2.4 hebben orthogonale basissen veel voordelen. Het normaalstelsel rechtstreeks oplossen vermijd je best. Het volgende voorbeeld sluit aan bij Voorbeeld 3.2.</p>
-<p><b>Voorbeeld 3.3.</b> Neem \(L^2[-1,1]\) met het scalair product (3.41) en \(w(x)\equiv1\). Bekijk de deelruimte \(\mathcal P_n[-1,1]\), met als basisvector \(\mathbf a_i\) de functie \(x^{i-1}\), voor \(i=1,\dots,n+1\). Tabel 3.1 toont het conditiegetal van de grammatrix \(G_n(\mathbf a_1,\dots,\mathbf a_{n+1})\) als functie van \(n\).</p></div>`);
+<p>Je kan de beste benadering berekenen met het normaalstelsel. Bij een «scheve» basis, waarvan de vectoren sterk op elkaar lijken, is dat onnauwkeurig: de grammatrix \(G\) is dan slecht geconditioneerd.</p>
+<p><b>Voorbeeld 3.3.</b> Neem de basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\). Het conditiegetal van de grammatrix \(G_n\) ontploft met de graad.</p></div>`);
     add(root, tex`<figure class="fig-plot"><div class="scroll-x"><table class="data" aria-label="Tabel 3.1, conditiegetal van de grammatrix"><thead><tr><th style="text-align:left;font-family:inherit">\(n\)</th><th>3</th><th>6</th><th>9</th><th>12</th><th>15</th><th>18</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div>
 <figcaption>Tabel 3.1. Conditiegetal van de grammatrix voor de monomiale basis \(1,x,\dots,x^n\) op \([-1,1]\).</figcaption></figure>`);
-    add(root, tex`<div class="prose"><p>Het conditiegetal groeit sterk, ongeveer met een factor 6 per extra graad. Bij \(n=18\) verlies je zo rond 13 van de 16 beduidende cijfers als je het normaalstelsel oplost.</p>
-<p>Vertrek je van een niet-orthogonale basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\), dan is dit het aangewezen algoritme.</p>
-<ul><li>Vervang de basis door een orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\). Die vind je met Algoritme 5, eventueel met herorthogonalisatie. De beste benadering van \(\mathbf v\) is dan \(\widehat{\mathbf y}=\sum_{i=1}^nd_i\mathbf q_i\), met \(d_i=(\mathbf q_i,\mathbf v)\).</li>
-<li>Enkel als je de coördinaten \(c=[c_1\ \cdots\ c_n]^T\) in de oorspronkelijke basis nodig hebt, dus \(\widehat{\mathbf y}=\sum_{i=1}^nc_i\mathbf a_i\), los je het bovendriehoekige stelsel \(\widehat Rc=d\) op, met \(d=[d_1\ \cdots\ d_n]^T\).</li></ul>
-<p>Waarom klopt die tweede stap? Uit (3.53) volgt \(\sum_jc_j\mathbf a_j=\sum_j c_j\sum_{i\le j}r_{ij}\mathbf q_i=\sum_i\bigl(\sum_jr_{ij}c_j\bigr)\mathbf q_i\). De coëfficiënt van \(\mathbf q_i\) moet \(d_i\) zijn, dus \(\widehat Rc=d\). Het idee is hetzelfde als bij het oplossen van het kleinste-kwadratenprobleem in §2.4.2 (Opmerking 2.4).</p>
-<p><b>Voorbeeld 3.4.</b> We gaan verder met Voorbeeld 3.2. De beste benadering \(g\) van een functie \(f\) door een veelterm van graad drie is</p>
-$$g(x)=\sum_{i=1}^4d_iP_{i-1}(x),\qquad d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx.$$
-<p>In de oorspronkelijke basis is</p>
-$$g(x)=\sum_{i=1}^4c_ix^{i-1},$$
-<p>met \(c=\widehat R^{-1}d\) en \(\widehat R\) uit (3.54). De demo rekent de \(d_k\) uit voor enkele functies.</p></div>`);
+    add(root, tex`<div class="prose"><p>Per graad komt er ongeveer een factor 6 bij. Bij \(n=18\) verlies je zo'n 13 van je 16 beduidende cijfers.</p>
+<h3>Beter: eerst orthonormaliseren</h3>
+<p>Je hebt een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) en zoekt de beste benadering \(\widehat{\mathbf y}\) van \(\mathbf v\).</p>
+<ol><li><b>Orthonormaliseer</b> met Algoritme 5 (eventueel met herorthogonalisatie). Je krijgt \(\mathbf q_1,\dots,\mathbf q_n\) en de matrix \(\widehat R\).</li>
+<li><b>Projecteer:</b> \(d_i=(\mathbf q_i,\mathbf v)\). Dan is \(\widehat{\mathbf y}=\sum_{i=1}^nd_i\mathbf q_i\). Je lost geen stelsel op.</li>
+<li><b>Enkel als je coëfficiënten bij \(\mathbf a_i\) wil</b> (\(\widehat{\mathbf y}=\sum_ic_i\mathbf a_i\)): los het bovendriehoekige stelsel \(\widehat Rc=d\) op.</li></ol>
+<p>Waarom \(\widehat Rc=d\)? Vul (3.53) in en groepeer per \(\mathbf q_i\):</p>
+$$\sum_jc_j\mathbf a_j=\sum_i\Bigl(\underbrace{\sum_jr_{ij}c_j}_{=\,d_i}\Bigr)\mathbf q_i.$$
+<p>Het idee is hetzelfde als bij kleinste kwadraten in §2.4.2 (Opmerking 2.4).</p>
+<p><b>Voorbeeld 3.4.</b> Benader \(f\) door een veelterm van graad drie, met de Legendre-veeltermen uit Voorbeeld 3.2:</p>
+$$d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx,\qquad g(x)=\sum_{i=1}^4d_iP_{i-1}(x).$$
+<p>Wil je \(g(x)=\sum_{i=1}^4c_ix^{i-1}\), los dan \(\widehat Rc=d\) op met \(\widehat R\) uit (3.54). De demo hieronder rekent de \(d_i\) uit.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, beste \(L^2\)-benadering met Legendre-veeltermen</h2>
 <p>De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\). Verhoog de graad tot er minder dan 1% verloren gaat, dus tot \(\|f-g\|_2^2\le0.01\,\|f\|_2^2\).</p></div>`);
     {
