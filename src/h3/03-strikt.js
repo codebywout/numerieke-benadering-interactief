@@ -250,36 +250,23 @@ const koordeFig = () => {
     + "</div>";
 };
 
-/* f = 1, g = x en hun midden: links als grafieken, rechts als punten op de eenheidsbol.
-   Voor a + bx op [0,1] is de maximumnorm max(|a|, |a+b|), dus die bol is een parallellogram. */
+/* f = 1, g = x en hun midden: alle drie hebben ze als grootste waarde 1. */
 const maxnormFig = () => {
-  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
-  const T = (x, y, t, c = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
-  const dot = (p, c, r = 6) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" style="fill:' + c + '"/>';
+  const X = (x) => 30 + 110 * x, Y = (y) => 130 - 95 * y;
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
   const as = "stroke:var(--muted);stroke-width:1.3";
-  const lijn = (c) => "stroke:" + c + ";stroke-width:3.5";
-  const paneel = (titel, aria, g) => '<div style="flex:1 1 230px;max-width:280px;text-align:center"><svg viewBox="0 0 240 220" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
-  // grafieken op [0,1]
-  const G = (x, y) => [36 + 160 * x, 180 - 130 * y];
-  const grafieken = L(G(0, 0), [224, 180], as) + L(G(0, 0), [36, 20], as)
-    + L(G(1, 0), G(1, 1), "stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3")
-    + T(24, 55, "1") + T(24, 185, "0") + T(196, 197, "1") + T(228, 195, "x")
-    + L(G(0, 1), G(1, 1), lijn("var(--accent)")) + L(G(0, 0.5), G(1, 1), lijn("var(--ok)")) + L(G(0, 0), G(1, 1), lijn("var(--warm)"))
-    + dot(G(1, 1), "var(--hot)")
-    + T(90, 40, "f", "var(--accent)") + T(78, 86, "½f+½g", "var(--ok)") + T(124, 145, "g", "var(--warm)")
-    + T(206, 40, "max 1", "var(--hot)", "middle");
-  // de functie a + bx is het punt (a, b)
-  const B = (a, b) => [120 + 70 * a, 110 - 42 * b];
-  const f = B(1, 0), g = B(0, 1), m = B(0.5, 0.5);
-  const bol = L([20, 110], [225, 110], as) + L([120, 10], [120, 212], as)
-    + '<path d="M' + [B(1, 0), B(-1, 2), B(-1, 0), B(1, -2)].map((q) => q.join(" ")).join("L") + 'Z" style="fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>'
-    + L(f, g, "stroke:var(--hot);stroke-width:5")
-    + dot(f, "var(--accent)") + dot(g, "var(--warm)") + dot(m, "var(--ok)")
-    + T(f[0] + 9, f[1] + 18, "f", "var(--accent)", "start") + T(g[0] + 8, g[1] - 6, "g", "var(--warm)", "start") + T(m[0] + 9, m[1] - 5, "½f+½g", "var(--ok)", "start");
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 16px">'
-    + paneel("als functies", "de grafieken van f = 1, g = x en hun midden, alle drie met maximum 1", grafieken)
-    + paneel("als punten op de eenheidsbol", "de eenheidsbol van de functies a + bx: het lijnstuk van f naar g ligt op een zijde", bol)
-    + "</div>";
+  // y0 en y1 zijn de waarden in x = 0 en x = 1
+  const paneel = (titel, y0, y1) => '<div style="flex:1 1 130px;max-width:180px;text-align:center"><svg viewBox="0 0 160 150" width="100%" style="display:block" role="img" aria-label="de grafiek van ' + titel + ', met grootste waarde 1">'
+    + L(X(0), Y(0), X(1) + 10, Y(0), as) + L(X(0), Y(0), X(0), 14, as)
+    + L(X(0), Y(1), X(1) + 10, Y(1), "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 4")
+    + T(X(0) - 11, Y(1) + 5, "1") + T(X(0) - 11, Y(0) + 5, "0") + T(X(1), Y(0) + 16, "1")
+    + L(X(0), Y(y0), X(1), Y(y1), "stroke:var(--accent);stroke-width:3.5")
+    + '<circle cx="' + X(1) + '" cy="' + Y(1) + '" r="5.5" style="fill:var(--hot)"/>'
+    + T(X(1) - 14, Y(1) - 11, "max 1", "var(--hot)")
+    + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:10px 0 16px">'
+    + paneel("f(x) = 1", 1, 1) + paneel("g(x) = x", 0, 1) + paneel("midden: (1 + x)/2", 0.5, 1) + "</div>";
 };
 
 /* Twee punten op afstand d van f: waar ligt hun midden? */
@@ -380,7 +367,7 @@ $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|
 <p>Het midden \(\tfrac12(\mathbf x_1+\mathbf x_2)\) van de koorde ligt dan strikt binnen de bol.</p>
 <p>De 1-norm en de \(\infty\)-norm in \(\mathbb R^n\) zijn geen strikte normen. Voor de 1-norm neem je \(\mathbf x_1=(1,0)\) en \(\mathbf x_2=(0,1)\). Beide hebben norm 1, ze verschillen, en toch is \(\|\mathbf x_1+\mathbf x_2\|_1=2\).</p>
 ${koordeFig()}
-<p>De cursus vraagt je na te gaan dat de eenheidsbol in \(C[a,b]\), met de maximumnorm, niet strikt convex is. Neem op \([0,1]\) de functies \(f(x)=1\) en \(g(x)=x\). Dan is \(\|f\|_\infty=\|g\|_\infty=1\) en \(f\ne g\). Maar \(\|f+g\|_\infty=\max_{[0,1]}(1+x)=2\), dus (3.29) faalt. Ook alle functies \(\lambda f+(1-\lambda)g\) ertussen, met \(0\lt\lambda\lt1\), hebben norm 1. Het hele lijnstuk van \(f\) naar \(g\) ligt dus op de rand van de eenheidsbol, net als een zijde van het vierkant.</p>
+<p><b>Ook de maximumnorm op \(C[0,1]\) is niet strikt.</b> Hier zijn de punten van de bol functies, en de norm van een functie is haar grootste absolute waarde. Neem \(f(x)=1\) en \(g(x)=x\). Beide hebben norm 1. Bij een strikte norm zou hun midden een norm kleiner dan 1 hebben. Maar het midden \(\tfrac12(f+g)=\tfrac12(1+x)\) bereikt in \(x=1\) ook de waarde 1.</p>
 ${maxnormFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
