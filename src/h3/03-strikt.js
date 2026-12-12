@@ -170,7 +170,7 @@ const ruitVoorbeeldFig = () => {
   g += L(Q(-2.2, 4.4), Q(-1, 2), "var(--accent)", 2.6) + L(Q(-1, 2), Q(1, 2), "var(--ok)", 6) + L(Q(1, 2), Q(2.2, 4.4), "var(--accent)", 2.6);
   [-1, 0, 1].forEach((t) => { g += L(Q(t, -0.08), Q(t, 0.08), "var(--muted)", 1.4) + T(Q(t, 0)[0], Q(t, 0)[1] + 17, t, "var(--muted)"); });
   g += T(Q(2.3, 0)[0] + 8, Q(2.3, 0)[1] + 4, "t", "var(--muted)") + T(Q(0, 2)[0] + 8, Q(0, 2)[1] - 8, "2", "var(--ok)", "start") + T(Q(0, 4.5)[0] + 8, Q(0, 4.5)[1] + 8, "afstand", "var(--muted)", "start");
-  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Elk punt van het groene stuk ligt op afstand 2 van f.</div></div>';
+  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg></div>';
 };
 
 lessons.push({
