@@ -115,29 +115,43 @@ $$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\inf
 <p>In oneindige dimensie geldt die equivalentie niet. Neem \(f_n(x)=x^n\) op \([0,1]\). Dan is \(\|f_n\|_\infty=1\) voor elke \(n\), maar</p>
 $$\|f_n\|_2=\Bigl(\int_0^1x^{2n}\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt{2n+1}}\to0.$$
 <p>In de kwadratische norm gaat \(f_n\) naar de nulfunctie, in de maximumnorm niet. De demo laat dat zien.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, dezelfde functie, drie lengtes</h2>
-<p><b>De vraag.</b> Neem de rij \(f_n(x)=x^n\) op \([0,1]\). Vanaf welke \(n\) is \(f_n\) in de kwadratische norm dichter dan \(0.1\) bij de nulfunctie, dus \(\|f_n\|_2\lt0.1\)? Hoe ver ligt \(f_n\) dan van nul in de maximumnorm?</p>
-<p><b>Wat je ziet.</b> Links de grafiek van \(x^n\). Rechts de drie normen \(\|x^n\|_1=1/(n+1)\) (oranje), \(\|x^n\|_2=1/\sqrt{2n+1}\) (blauw) en \(\|x^n\|_\infty=1\) (rood), voor \(n\) van 1 tot 60. De stippen horen bij de gekozen \(n\), de stippellijn staat op \(0.1\).</p>
-<p><b>Probeer dit.</b> Verhoog \(n\) en kijk hoe de piek bij \(x=1\) smaller wordt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, wanneer ligt \(x^n\) dicht bij nul?</h2>
+<p>Verhoog \(n\). De piek van \(x^n\) bij \(x=1\) wordt smaller, maar niet lager. Vanaf welke \(n\) is de norm kleiner dan \(0.1\)? Is dat voor \(\|\cdot\|_1\), \(\|\cdot\|_2\) en \(\|\cdot\|_\infty\) dezelfde \(n\)? Het kaartje van een norm wordt groen zodra ze onder \(0.1\) zit, en de knop eronder springt naar de eerste \(n\) waarvoor dat zo is.</p></div>`);
     {
-      const { c, out } = DEMO.fig(root);
-      const xs = linspace(0, 1, 301), ns = Array.from({ length: 60 }, (_, k) => k + 1);
+      const { box, c, out } = DEMO.fig(root);
+      const xs = linspace(0, 1, 301), arcering = linspace(0.005, 0.995, 80), ns = Array.from({ length: 60 }, (_, k) => k + 1);
+      /* per norm: kleur, naam, waarde in functie van n, formule en de eerste n onder 0.1 */
+      const normen = [['var(--warm)', '‖·‖₁', n => 1 / (n + 1), 'oppervlakte onder |xⁿ|', 10],
+        ['var(--accent)', '‖·‖₂', n => 1 / Math.sqrt(2 * n + 1), 'wortel van de oppervlakte onder x²ⁿ', 50],
+        ['var(--hot)', '‖·‖∞', () => 1, 'hoogste waarde', null]];
+      box.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">' + normen.map(([col, lab, , uitleg]) =>
+        `<div data-kaart style="flex:1 1 170px;min-width:0;border:2px solid var(--line);border-top:5px solid ${col};border-radius:var(--radius);padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div style="color:var(--muted);font-size:12px">${uitleg}</div><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-status style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
+      const kaarten = [...box.lastElementChild.children];
       const draw = n => {
-        const n2 = 1 / Math.sqrt(2 * n + 1), n1 = 1 / (n + 1), ok = n2 < 0.1 && 1 / Math.sqrt(2 * n - 1) >= 0.1;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [0, 1.05], xlabel: 'x', ylabel: 'xⁿ', height: 210, aria: 'grafiek van x tot de n',
-          series: [{ pts: xs.map(x => [x, Math.pow(x, n)]), color: 'var(--accent)', width: 2, label: `n = ${n}` }] })}</div><div>${ui.plot({ x: [1, 60], y: [0, 1.05], xticks: [1, 10, 20, 30, 40, 50, 60], xlabel: 'n', ylabel: 'norm', height: 210, aria: 'drie normen per n',
-          series: [{ pts: ns.map(k => [k, 1]), color: 'var(--hot)', width: 2, label: '‖·‖∞' }, { pts: ns.map(k => [k, 1 / Math.sqrt(2 * k + 1)]), color: 'var(--accent)', width: 2, label: '‖·‖₂' }, { pts: ns.map(k => [k, 1 / (k + 1)]), color: 'var(--warm)', width: 2, label: '‖·‖₁' },
-            { pts: [[1, 0.1], [60, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.2 },
-            { pts: [[n, 1]], noLine: true, marker: true, r: 5.5, color: 'var(--hot)' }, { pts: [[n, n2]], noLine: true, marker: true, r: 5.5, color: ok ? 'var(--ok)' : 'var(--accent)' }, { pts: [[n, n1]], noLine: true, marker: true, r: 5.5, color: 'var(--warm)' }] })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij n = ${n} is ‖xⁿ‖₂ = 1/√${2 * n + 1} = ${nl(n2, 4)} < 0.1. In de maximumnorm is de afstand tot nul nog altijd 1.`
-            : `Bij n = ${n} is ‖xⁿ‖₂ = ${nl(n2, 4)} en ‖xⁿ‖₁ = ${nl(n1, 4)}, maar ‖xⁿ‖∞ = 1. ${n2 < 0.1 ? 'De grens ligt al bij een kleinere n.' : 'Verhoog n.'}`, ok);
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [0, 1.1], xlabel: 'x', ylabel: 'xⁿ', height: 240, aria: 'grafiek van x tot de n met de oppervlakte eronder',
+          series: [...arcering.map(x => ({ pts: [[x, 0], [x, Math.pow(x, n)]], color: 'color-mix(in srgb, var(--accent) 30%, transparent)', width: 2.5 })),
+            { pts: xs.map(x => [x, Math.pow(x, n)]), color: 'var(--accent)', width: 2.4, label: `n = ${n}` },
+            { pts: [[1, 1]], noLine: true, marker: true, r: 6, color: 'var(--hot)', label: 'maximum = 1' }] })}</div><div>${ui.plot({ x: [1, 60], y: [0, 1.1], xticks: [1, 10, 20, 30, 40, 50, 60], xlabel: 'n', ylabel: 'norm', height: 240, aria: 'drie normen in functie van n',
+          series: [{ pts: [[1, 0.1], [60, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.4, label: 'grens 0.1' }, { pts: [[n, 0], [n, 1.1]], color: 'var(--muted)', dash: '5 4', width: 1.2 },
+            ...normen.map(([col, lab, f]) => ({ pts: ns.map(k => [k, f(k)]), color: col, width: 2.2, label: lab })),
+            ...normen.map(([col, , f]) => ({ pts: [[n, f(n)]], noLine: true, marker: true, r: 5, color: col }))] })}</div></div>`;
+        kaarten.forEach((k, i) => {
+          const [col, , f, , eerste] = normen[i], v = f(n), ok = v < 0.1;
+          k.style.borderColor = ok ? 'var(--ok)' : 'var(--line)';
+          k.style.borderTopColor = col;
+          k.querySelector('[data-waarde]').textContent = nl(v, 4);
+          k.querySelector('[data-balk]').style.width = 100 * v + '%';
+          k.querySelector('[data-status]').textContent = ok ? '✓ kleiner dan 0.1' : 'nog niet kleiner dan 0.1';
+          const knop = k.querySelector('button');
+          knop.textContent = eerste ? 'eerste n: ' + eerste : 'bij geen enkele n';
+          knop.disabled = !eerste;
+        });
       };
       const sl = ui.slider(c, { label: 'n', min: 1, max: 60, step: 1, value: 4, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 50));
+      kaarten.forEach((k, i) => k.querySelector('button').addEventListener('click', () => DEMO.setSlider(sl, normen[i][4])));
       draw(4);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=50\), want \(1/\sqrt{2n+1}\lt0.1\) vraagt \(2n+1\gt100\). Toch blijft \(\|x^n\|_\infty=1\) voor elke \(n\). De piek bij \(x=1\) wordt smaller, maar niet lager. De kwadratische norm meet de oppervlakte onder \(|f|^2\), en die krimpt. De maximumnorm kijkt enkel naar de hoogste waarde. Welke norm je kiest, bepaalt dus wat "dichtbij" betekent. In \(C[0,1]\) volgt uit convergentie in de kwadratische norm geen convergentie in de maximumnorm. In eindige dimensie kan dat niet, want daar zijn alle normen equivalent.</p></div>`);
+    add(root, tex`<div class="prose"><p>In de kwadratische norm gaat \(x^n\) naar nul, in de maximumnorm niet: die blijft \(1\). In \(C[0,1]\) volgt uit convergentie in de ene norm dus geen convergentie in de andere. In eindige dimensie kan dat niet, want daar zijn alle normen equivalent.</p></div>`);
     ui.quiz(root, { q: 'Waarom komt ρ(x, y) = |x − y| / (1 + |x − y|) niet van een norm?',
       opts: ['Ze is niet translatie-invariant', 'Ze is niet homogeen: ρ(2x, 2y) ≠ 2ρ(x, y)', 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
       why: 'Ze hangt enkel af van x − y, dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus ρ(ax, ay) = aρ(x, y) kan niet voor grote a. Volgens Stelling 3.2.2 komt ze dan niet van een norm.' });
