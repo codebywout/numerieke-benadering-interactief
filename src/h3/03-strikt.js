@@ -48,19 +48,20 @@ const eenheidsbolFig = (root) => {
     + paneel("in ℝ³: een boloppervlak", "de eenheidsbol in de ruimte met een vector van lengte 1", g2) + "</figure>");
 };
 
-/* Figuur 3.4: de eenheidsbollen voor p = 1, 2, 4 en oneindig naast elkaar; rechte zijden in het rood. */
+/* Figuur 3.4: de eenheidsbollen voor p = 1, 2, 4 en oneindig in één tekening, met een legende ernaast. */
 const vierBollenFig = (root) => {
-  const R = 56, c = 75, X = (x) => c + R * x, Y = (y) => c - R * y;
-  const bollen = [[1, "p = 1", "ruit"], [2, "p = 2", "cirkel"], [4, "p = 4", "afgerond vierkant"], [Infinity, "p = ∞", "vierkant"]];
-  const panelen = bollen.map(([p, titel, naam]) => {
-    const recht = p === 1 || p === Infinity, kleur = recht ? "var(--hot)" : "var(--accent)";
+  const R = 100, c = 125, X = (x) => c + R * x, Y = (y) => c - R * y;
+  const bollen = [[Infinity, "var(--warm)", "p = ∞ (vierkant)"], [4, "var(--ok)", "p = 4"], [2, "var(--accent)", "p = 2 (cirkel)"], [1, "var(--hot)", "p = 1 (ruit)"]];
+  const L = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1.1"/>';
+  const T = (x, y, t, c2 = "var(--muted)", an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c2 + ';font-size:13px;font-weight:600">' + t + "</text>";
+  let g = L(6, c, 244, c) + L(c, 6, c, 244) + T(X(1) + 8, c + 16, "1") + T(c - 9, Y(1) - 6, "1");
+  bollen.forEach(([p, kleur], i) => {
     const d = ballPath(p, 1).map((q, k) => (k ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join(" ") + "Z";
-    const L = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1.1"/>';
-    const T = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--muted);font-size:13px">' + t + "</text>";
-    const g = L(6, c, 144, c) + L(c, 6, c, 144) + '<path d="' + d + '" style="fill:' + kleur + ";fill-opacity:.12;stroke:" + kleur + ';stroke-width:2.8;stroke-linejoin:round"/>' + T(X(1) + 7, c + 15, "1") + T(c - 9, Y(1) - 5, "1");
-    return '<div style="flex:1 1 115px;max-width:170px;text-align:center"><svg viewBox="0 0 150 150" width="100%" style="display:block" role="img" aria-label="eenheidsbol voor ' + titel + ": " + naam + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:13px;color:var(--muted)">' + naam + "</div></div>";
+    g += '<path d="' + d + '" style="fill:none;stroke:' + kleur + ';stroke-width:2.6;stroke-linejoin:round"/>';
+    const y = 90 + 24 * i;
+    g += L(262, y, 282, y).replace("var(--muted);stroke-width:1.1", kleur + ";stroke-width:4") + T(290, y + 4, bollen[i][2], kleur, "start");
   });
-  add(root, '<figure style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:10px 0 18px;max-width:68ch">' + panelen.join("") + "</figure>");
+  add(root, '<figure style="margin:10px 0 18px;max-width:68ch"><svg viewBox="0 0 410 250" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="de eenheidsbollen in het vlak voor p = 1, 2, 4 en oneindig: een ruit binnen een cirkel binnen een afgerond vierkant binnen een vierkant">' + g + "</svg></figure>");
 };
 
 lessons.push({
