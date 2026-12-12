@@ -1053,7 +1053,7 @@ const App = {
     const { ch, lesson, index } = found, ls = ch.lessons, main = $('#content');
     document.body.classList.remove('is-home');
     main.innerHTML = '';
-    const head = el(`<header class="lesson-head"><div class="eyebrow">${chapLabel(ch.num)} · Stap ${index + 1} van ${ls.length}</div>
+    const head = el(`<header class="lesson-head">
       <h1>${lesson.title}</h1><span class="lh-redo"${this.status(lesson.id) === 'redo' ? '' : ' hidden'}>↻ Opnieuw doen</span>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
     main.appendChild(head);
     const wrap = el('<div class="lesson-wrap"></div>');
