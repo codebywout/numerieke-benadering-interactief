@@ -204,32 +204,28 @@ ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", c
   draw();
 };
 
-/* Voorbeeld 2.11: de coëfficiënten bij uitbreiding van de basis, scheef (links) tegenover orthogonaal (rechts). Per stap i; het ruitje is de waarde in de vorige stap. */
+/* Voorbeeld 2.11: de coëfficiënten bij uitbreiding van de basis. Per coëfficiënt drie staven, voor i = 1, 2, 3; links scheef, rechts orthogonaal. Vaste figuur. */
 const kkUitbreidFig = (root) => {
   const fig = add(root, '<figure class="fig-plot"></figure>');
-  const out = add(fig, "<div></div>");
   const C = [[1], [-14, 15], [-9, 5, 5]], D = [[1], [1, 3 / Math.SQRT2], [1, 3 / Math.SQRT2, -1 / Math.SQRT2]];
   const fmt = (z) => (Number.isInteger(z) ? String(z) : z.toFixed(2)).replace("-", "−").replace(".", ",");
-  const panel = (title, V, name, col, scale, i) => {
-    const W = 230, H = 190, Z = 95, bw = 40, x0 = 28, gap = 22;
-    let g = "";
-    g += '<line x1="6" y1="' + Z + '" x2="' + (W - 6) + '" y2="' + Z + '" style="stroke:var(--muted);stroke-width:1.2"/>';
+  const op = [0.3, 0.6, 1];
+  const panel = (title, V, name, col, scale) => {
+    const W = 270, H = 232, Z = 112, bw = 20, gw = 82, x0 = 10;
+    let g = '<line x1="4" y1="' + Z + '" x2="' + (W - 4) + '" y2="' + Z + '" style="stroke:var(--muted);stroke-width:1.2"/>';
     for (let j = 0; j < 3; j++) {
-      const x = x0 + j * (bw + gap), cur = V[i][j], prev = i > 0 ? V[i - 1][j] : undefined;
-      g += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" style="fill:var(--muted);font-size:13px;font-style:italic">' + name + "₁₂₃"[j] + "</text>";
-      if (prev !== undefined && j < i) { const h = prev * scale; g += '<rect x="' + x + '" y="' + (h >= 0 ? Z - h : Z) + '" width="' + bw + '" height="' + Math.abs(h) + '" rx="3" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3"/>'; }
-      if (cur !== undefined) {
-        const h = cur * scale, nieuw = j === i;
-        g += '<rect x="' + x + '" y="' + (h >= 0 ? Z - h : Z) + '" width="' + bw + '" height="' + Math.abs(h) + '" rx="3" style="fill:color-mix(in srgb, ' + col + ' ' + (nieuw ? 55 : 28) + '%, transparent);stroke:' + col + ';stroke-width:' + (nieuw ? 2.4 : 1.4) + '"/>';
-        g += '<text x="' + (x + bw / 2) + '" y="' + (h >= 0 ? Z - h - 5 : Z - h + 15) + '" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">' + fmt(cur) + "</text>";
+      const gx = x0 + j * gw;
+      g += '<text x="' + (gx + 1.5 * bw + 2) + '" y="' + (H - 4) + '" text-anchor="middle" style="fill:var(--muted);font-size:14px;font-style:italic">' + name + "₁₂₃"[j] + "</text>";
+      for (let i = j; i < 3; i++) {
+        const v = V[i][j], h = v * scale, x = gx + (i - j) * (bw + 2);
+        g += '<rect x="' + x + '" y="' + (h >= 0 ? Z - h : Z) + '" width="' + bw + '" height="' + Math.abs(h) + '" rx="2" style="fill:color-mix(in srgb, ' + col + " " + Math.round(op[i] * 70) + '%, transparent);stroke:' + col + ';stroke-width:1.4"/>';
+        g += '<text x="' + (x + bw / 2) + '" y="' + (h >= 0 ? Z - h - 4 : Z - h + 13) + '" text-anchor="middle" style="fill:var(--ink);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums">' + fmt(v) + "</text>";
       }
     }
-    return '<div style="flex:1 1 230px;max-width:270px"><div style="text-align:center;font-weight:600;font-size:14px;margin-bottom:2px">' + title + '</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="' + title + ", stap " + (i + 1) + '">' + g + "</svg></div>";
+    return '<div style="flex:1 1 260px;max-width:300px"><div style="text-align:center;font-weight:600;font-size:14px;margin-bottom:2px">' + title + '</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="' + title + '">' + g + "</svg></div>";
   };
-  const proj = ["(1, 0, 0)", "(1, 1.5, 1.5)", "(1, 1, 2)"];
-  ui.stepper(fig, 3, (i) => {
-    out.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px">' + panel("scheve basis", C, "c", "var(--warm)", 60 / 15, i) + panel("orthogonale basis", D, "d", "var(--accent)", 60 / 2.2, i) + '</div><div style="text-align:center;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums">i = ' + (i + 1) + ': P b = ' + proj[i] + "</div>";
-  }, { label: "Stap", fmt: (k) => k + 1 });
+  const legend = [1, 2, 3].map((i) => '<span style="display:inline-flex;align-items:center;gap:5px;margin:0 8px"><span style="width:14px;height:14px;border-radius:3px;border:1.4px solid var(--ink);background:color-mix(in srgb, var(--ink) ' + Math.round(op[i - 1] * 80) + '%, transparent)"></span>i = ' + i + "</span>").join("");
+  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px">' + panel("scheve basis", C, "c", "var(--warm)", 90 / 15) + panel("orthogonale basis", D, "d", "var(--accent)", 90 / 2.2) + '</div><div style="text-align:center;font-size:13px;color:var(--muted);margin-top:2px">' + legend + "</div>";
 };
 
 lessons.push({
