@@ -55,7 +55,6 @@ a { color: var(--accent); }
 .brand { font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .01em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mark { width: 30px; height: 30px; flex: none; transition: transform .2s; }
 .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
-.brand em { font: 600 11px var(--font-display); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); background: var(--accent-soft); border-radius: 99px; padding: 2px 9px; margin-left: 6px; vertical-align: 1px; }
 .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar .spacer { flex: 1; }
 .menu-btn { display: none; }
@@ -1338,4 +1337,3 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* kopbalk: knoppen even hoog en even rond */
 .topbar .menu-btn, .topbar .search-btn { height: 34px; border-radius: 10px; }
-@media (max-width: 700px) { .brand em { display: none; } }
