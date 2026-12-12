@@ -391,21 +391,25 @@ ${nietUniekMaxFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
     add(root, B('stelling', ' 3.2.3: beste benadering in een deelruimte', tex`<p>Zij \(D\) een eindigdimensionale deelruimte van een strikt genormeerde ruimte \(V\) en zij \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Voor het bestaan neem je steeds betere benaderingen. In eindige dimensie hebben die een limiet, en die limiet is de beste benadering. Voor de uniciteit neem je twee beste benaderingen. Hun midden ligt ook in \(D\). Omdat de bol geen rechte stukken heeft, ligt dat midden dichter bij \(\mathbf v\). Dat kan niet.</p>
-<p><b>Bestaan.</b> Noem \(d=\inf\{\|\mathbf v-\mathbf w\|:\mathbf w\in D\}\). We tonen aan dat dit infimum een minimum is. Volgens de definitie van een infimum bestaat er een rij \(\{\mathbf w_k\}_{k\ge1}\) in \(D\) zodat \(\{\|\mathbf v-\mathbf w_k\|\}_{k\ge1}\) dalend is en naar \(d\) convergeert. De rij \(\{\mathbf w_k\}\) is bovendien uniform begrensd, want voor alle \(k\ge1\) is</p>
-$$\begin{aligned}\|\mathbf w_k\|&=\|(\mathbf w_k-\mathbf v)+\mathbf v\|\le\|\mathbf w_k-\mathbf v\|+\|\mathbf v\|\\&\le\|\mathbf w_1-\mathbf v\|+\|\mathbf v\|.\end{aligned} \tag{3.30}$$
-<p>Zij \(n\) de dimensie van \(D\) en \(\{\mathbf a_1,\dots,\mathbf a_n\}\) een basis van \(D\). Ontbind</p>
-$$\mathbf w_k=\sum_{i=1}^nc_{ki}\mathbf a_i.$$
-<p>Uit (3.30) volgt dat de rij \(\{(c_{k1},\dots,c_{kn})\}_{k\ge1}\) begrensd is. Hier gebruik je dat alle normen in eindige dimensie equivalent zijn. Volgens de stelling van Weierstrass-Bolzano heeft die rij een convergente deelrij. Noem de limiet \((\hat c_1,\dots,\hat c_n)\). Zonder verlies van algemeenheid neem je aan dat de hele rij naar die limiet convergeert. Definieer</p>
-$$\boldsymbol\zeta=\sum_{i=1}^n\hat c_i\mathbf a_i\in D.$$
-<p>Dan geldt voor alle \(k\ge1\)</p>
-$$\|\mathbf v-\boldsymbol\zeta\|\le\underbrace{\|\mathbf v-\mathbf w_k\|}_{\to d}+\underbrace{\|\mathbf w_k-\boldsymbol\zeta\|}_{\to0}.$$
-<p>De laatste term gaat naar nul, want \(\|\mathbf w_k-\boldsymbol\zeta\|\le\sum_i|c_{ki}-\hat c_i|\,\|\mathbf a_i\|\). Dus \(\|\mathbf v-\boldsymbol\zeta\|\le d\). Omdat \(d\) het infimum is, is \(\|\mathbf v-\boldsymbol\zeta\|=d\). De vector \(\boldsymbol\zeta\) is een beste benadering.</p>
-<p><b>Uniciteit.</b> Het bewijs is uit het ongerijmde. Stel dat er twee verschillende beste benaderingen \(\mathbf v_1\) en \(\mathbf v_2\) zijn, met</p>
-$$\|\mathbf v-\mathbf v_1\|=\|\mathbf v-\mathbf v_2\|=d.$$
-<p>Dan is \(d\gt0\), anders zou \(\mathbf v_1=\mathbf v=\mathbf v_2\). De vectoren \(\mathbf e_i=\frac1d(\mathbf v-\mathbf v_i)\), \(i=1,2\), liggen op de eenheidsbol en ze verschillen. Omdat de eenheidsbol strikt convex is, geeft (3.29)</p>
-$$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\Bigl\|d\Bigl(\tfrac12\mathbf e_1+\tfrac12\mathbf e_2\Bigr)\Bigr\|\lt d.$$
-<p>Dus \(\tfrac12(\mathbf v_1+\mathbf v_2)\in D\) is een betere benadering dan \(\mathbf v_1\). Dat is in tegenspraak met de veronderstelling.</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> <i>Bestaan:</i> neem benaderingen die steeds beter worden. In eindige dimensie kun je daaruit een convergente deelrij halen, en haar limiet is een beste benadering. <i>Uniciteit:</i> waren er twee beste benaderingen, dan was hun midden nog beter, omdat de bol geen rechte stukken heeft.</p>
+<p>Noem \(d=\inf\{\|\mathbf v-\mathbf w\|:\mathbf w\in D\}\) de kleinst mogelijke afstand.</p>
+<p><b>Bestaan.</b> We zoeken een \(\boldsymbol\zeta\in D\) met \(\|\mathbf v-\boldsymbol\zeta\|=d\).</p>
+<ol><li><b>Kies een rij.</b> Omdat \(d\) het infimum is, bestaat er voor elke \(k\ge1\) een \(\mathbf w_k\in D\) met \(\|\mathbf v-\mathbf w_k\|\le d+\tfrac1k\).</li>
+<li><b>De rij is begrensd.</b> Voor elke \(k\) is
+$$\|\mathbf w_k\|\le\|\mathbf w_k-\mathbf v\|+\|\mathbf v\|\le d+1+\|\mathbf v\|.\tag{3.30}$$</li>
+<li><b>De coördinaten zijn begrensd.</b> Neem een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van \(D\) en schrijf \(\mathbf w_k=\sum_{i=1}^nc_{ki}\mathbf a_i\). In eindige dimensie zijn alle normen equivalent. Uit (3.30) volgt daarom dat de vectoren \((c_{k1},\dots,c_{kn})\) begrensd zijn.</li>
+<li><b>Neem een limiet.</b> Volgens Bolzano-Weierstrass is er een deelrij \(\mathbf w_{k_j}\) waarvan de coördinaten convergeren, zeg naar \((\hat c_1,\dots,\hat c_n)\). Stel \(\boldsymbol\zeta=\sum_{i=1}^n\hat c_i\mathbf a_i\). Dan ligt \(\boldsymbol\zeta\) in \(D\) en
+$$\|\mathbf w_{k_j}-\boldsymbol\zeta\|\le\sum_{i=1}^n|c_{k_ji}-\hat c_i|\,\|\mathbf a_i\|\to0.$$</li>
+<li><b>De limiet is optimaal.</b> De driehoeksongelijkheid geeft
+$$\|\mathbf v-\boldsymbol\zeta\|\le\underbrace{\|\mathbf v-\mathbf w_{k_j}\|}_{\to d}+\underbrace{\|\mathbf w_{k_j}-\boldsymbol\zeta\|}_{\to0}.$$
+Dus \(\|\mathbf v-\boldsymbol\zeta\|\le d\). Kleiner dan \(d\) kan niet, want \(\boldsymbol\zeta\in D\). Bijgevolg is \(\|\mathbf v-\boldsymbol\zeta\|=d\).</li></ol>
+<p>Voor het bestaan is de strikte norm niet nodig.</p>
+<p><b>Uniciteit.</b> Stel uit het ongerijmde dat \(\mathbf v_1\ne\mathbf v_2\) allebei beste benaderingen zijn, dus \(\|\mathbf v-\mathbf v_1\|=\|\mathbf v-\mathbf v_2\|=d\).</p>
+<ol><li>Dan is \(d\gt0\), want bij \(d=0\) zou \(\mathbf v_1=\mathbf v=\mathbf v_2\).</li>
+<li>De vectoren \(\mathbf e_1=\tfrac1d(\mathbf v-\mathbf v_1)\) en \(\mathbf e_2=\tfrac1d(\mathbf v-\mathbf v_2)\) zijn verschillend en hebben norm 1.</li>
+<li>De norm is strikt, dus volgens (3.29) is \(\|\mathbf e_1+\mathbf e_2\|\lt2\). Daarom is
+$$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\frac d2\,\|\mathbf e_1+\mathbf e_2\|\lt d.$$</li></ol>
+<p>Het midden \(\tfrac12(\mathbf v_1+\mathbf v_2)\) ligt in \(D\) en ligt dichter bij \(\mathbf v\) dan de kleinst mogelijke afstand \(d\). Dat is een tegenspraak. De beste benadering is dus uniek.</p>`));
     add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
 ${middenFig()}
 <p><b>Zonder eindige dimensie hoeft er geen beste benadering te bestaan.</b> Benader \(f(x)=|x-\tfrac12|\) op \([0,1]\), in de maximumnorm, door een veelterm van om het even welke graad. De ruimte van alle veeltermen is oneindigdimensionaal.</p>
