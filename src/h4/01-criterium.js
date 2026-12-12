@@ -11,10 +11,12 @@ function basisVergelijkingFig() {
       + '<path d="M10 8V' + Y(lo) + 'M10 ' + Y(0) + 'H272" fill="none" stroke="var(--line)" stroke-width="1.5"/>'
       + krommen.map(([f, kleur]) => '<polyline fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linejoin="round" points="' + xs.map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>').join('') + '</svg>';
   };
-  const kleur = k => 'hsl(' + (48 - 6.8 * (k - 1)) + ' 90% 60%)';
+  // viridis, zonder de donkerste tinten
+  const VIR = ['#6a63c9', '#5474d0', '#3f86cb', '#2f98c1', '#24aab2', '#27ba9d', '#40c983', '#69d466', '#98dc4c', '#c9e03c', '#f4e04a'];
+  const kleur = k => VIR[k - 1];
   return '<div style="display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:center;margin:12px 0">'
     + paneel(0, 1, Array.from({ length: 11 }, (_, i) => [x => x ** (i + 1), kleur(i + 1)]), 'x tot en met x tot de elfde')
-    + paneel(-1.05, 1.05, ['var(--accent)', 'var(--warm)', 'var(--ok)', 'var(--hot)', 'hsl(270 70% 70%)'].map((k, i) => [x => L(i + 1, 2 * x - 1), k]), 'orthogonale veeltermen van graad 1 tot en met 5')
+    + paneel(-1.05, 1.05, [1, 3, 6, 9, 11].map(kleur).map((k, i) => [x => L(i + 1, 2 * x - 1), k]), 'orthogonale veeltermen van graad 1 tot en met 5')
     + '</div>';
 }
 
