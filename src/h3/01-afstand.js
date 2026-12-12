@@ -374,8 +374,7 @@ ${AF.constante()}
 <p>Voor \(f(x)=x^2\) geeft de maximumafstand ook \(c=\tfrac12\), maar de kwadratische afstand geeft \(c=\tfrac13\). Dat kan je zelf zien in de demo.</p></div>`);
     AF.draaiBol(root.querySelector('[data-bol]'));
 
-    add(root, tex`<div class="prose"><h2>Demo, welke constante ligt het dichtst bij \(f\)?</h2>
-<p>Schuif \(c\) en kies een functie \(f\). De gearceerde strook is de fout \(|f-c|\), de rode streep de grootste fout. Voor welke \(c\) is de afstand het kleinst? Is dat voor \(L^1\), \(L^2\) en de maximumafstand dezelfde \(c\)? Het kaartje van een afstand wordt groen zodra ze minimaal is, en de knop eronder springt naar die \(c\).</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, welke constante ligt het dichtst bij \(f\)?</h2></div>`);
     {
       const { box, c, out } = DEMO.fig(root);
       const fs = { x2: [x => x * x, 'x²'], x: [x => x, 'x'], sq: [x => Math.sqrt(x), '√x'], stap: [x => (x < 0.7 ? 0 : 1), 'stap'] };
