@@ -246,44 +246,45 @@ Verschuiven mag hier wel: alleen het verschil \(x-y\) telt, en dat verandert nie
 <p>In een vectorruimte kan je veel normen en afstanden definiëren. Spreek je in een genormeerde ruimte over afstand, dan bedoel je altijd de afstand die via (3.21) bij de norm hoort. Die heet de <b>natuurlijke</b> of <b>geïnduceerde</b> afstand.</p>
 
 <h2>Voorbeelden van genormeerde ruimten</h2>
-<p><b>1. De \(n\)-koppels.</b> In de lineaire algebra toont men aan dat dit normen zijn op de reële of complexe \(n\)-koppels \(\mathbf x=(x_1,\dots,x_n)\).</p>
-$$\begin{aligned}\|\mathbf x\|_\infty&=\max\{|x_1|,|x_2|,\dots,|x_n|\},\\\|\mathbf x\|_1&=|x_1|+|x_2|+\dots+|x_n|,\\\|\mathbf x\|_p&=\bigl(|x_1|^p+\dots+|x_n|^p\bigr)^{1/p},\ p\ge1.\end{aligned}$$
-<p>Dat zijn de vergelijkingen (3.23), (3.24) en (3.25) van de cursus. De eerste heet de \(\infty\)-norm, de discrete maximumnorm of max-norm. De laatste heet de discrete \(p\)-norm. De 1-norm heet soms de Manhattan-norm.</p>
+<p>Hieronder staan de normen die je het vaakst tegenkomt. Eerst voor gewone vectoren, dan voor functies, dan voor rijen.</p>
+<p><b>1. Koppels van \(n\) getallen.</b> Neem \(\mathbf x=(x_1,\dots,x_n)\) in \(\mathbb R^n\) of \(\mathbb C^n\). De lineaire algebra toont aan dat de volgende drie uitdrukkingen normen zijn. De <b>maximumnorm</b> (of \(\infty\)-norm) kijkt enkel naar de grootste component:</p>
+$$\|\mathbf x\|_\infty=\max\{|x_1|,|x_2|,\dots,|x_n|\}. \tag{3.23}$$
+<p>De <b>1-norm</b> telt alle componenten op. Ze heet ook de Manhattan-norm, omdat je zo de afstand meet in een stad met een rechthoekig stratenplan:</p>
+$$\|\mathbf x\|_1=|x_1|+|x_2|+\dots+|x_n|. \tag{3.24}$$
+<p>De <b>\(p\)-norm</b>, met \(p\ge1\), bevat de vorige. Voor \(p=1\) krijg je de 1-norm, voor \(p=2\) de gewone lengte en voor \(p\to\infty\) de maximumnorm:</p>
+$$\|\mathbf x\|_p=\bigl(|x_1|^p+\dots+|x_n|^p\bigr)^{1/p}. \tag{3.25}$$
 ${normVb("koppels")}
-<p><b>2. De begrensde functies.</b> In \(B[a,b]\) is \(\sup_{x\in[a,b]}|f(x)|\) een norm. Het supremum bestaat, anders zou \(f\) niet begrensd zijn. De functionaal is dus gedefinieerd in elk punt \(f\) van \(B[a,b]\). De eerste drie eisen zijn eenvoudig na te gaan. De driehoeksongelijkheid bewijs je zo. Voor elke \(x\in[a,b]\) is</p>
-$$|f(x)|\le\sup_{x\in[a,b]}|f(x)|\quad\text{en}\quad|g(x)|\le\sup_{x\in[a,b]}|g(x)|.$$
-<p>Dus geldt</p>
-$$\begin{aligned}|f(x)+g(x)|&\le|f(x)|+|g(x)|\\&\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.\end{aligned}$$
-<p>Het rechterlid is eindig. Omdat die bovengrens voor alle \(x\in[a,b]\) geldt, volgt</p>
-$$\sup_{x\in[a,b]}|f(x)+g(x)|\le\sup_{x\in[a,b]}|f(x)|+\sup_{x\in[a,b]}|g(x)|.$$
+<p><b>2. Begrensde functies.</b> In \(B[a,b]\) is de norm van \(f\) het supremum \(\sup_{x\in[a,b]}|f(x)|\): de kleinste bovengrens van \(|f|\). Omdat \(f\) begrensd is, is dat een eindig getal. Een maximum hoeft er niet te zijn, zoals in de figuur, waar \(f\) de bovengrens net niet bereikt.</p>
+<p>De eerste drie eisen volgen direct. Voor de driehoeksongelijkheid neem je een willekeurige \(x\in[a,b]\):</p>
+$$|f(x)+g(x)|\le|f(x)|+|g(x)|\le\sup|f|+\sup|g|.$$
+<p>Het rechterlid hangt niet van \(x\) af. Het is dus een bovengrens van \(|f+g|\) op heel \([a,b]\). Het supremum is de kleinste bovengrens, dus</p>
+$$\sup|f+g|\le\sup|f|+\sup|g|.$$
 ${normVb("sup")}
-<p><b>3. De continue maximumnorm.</b> In \(C[a,b]\) is</p>
-$$\|f\|=\max_{x\in[a,b]}|f(x)| \tag{3.26}$$
-<p>een norm, de continue maximumnorm of max-norm. Daarmee is ook bewezen dat (3.11) een afstand is in \(C[a,b]\). Dat hadden we in de vorige les nog niet bewezen.</p>
+<p><b>3. Continue functies met de maximumnorm.</b> Een continue functie op \([a,b]\) bereikt haar bovengrens altijd. In \(C[a,b]\) mag je daarom maximum schrijven in plaats van supremum:</p>
+$$\|f\|=\max_{x\in[a,b]}|f(x)|. \tag{3.26}$$
+<p>Daarmee is meteen bewezen dat (3.11) een afstand is, wat in de vorige les nog openstond.</p>
 ${normVb("max")}
-<p><b>4. De \(L^p\)-norm.</b> In \(C[a,b]\) is</p>
-$$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p},\quad p\ge1,\ w(x)\gt0, \tag{3.27}$$
-<p>een norm. De driehoeksongelijkheid is hier de <b>ongelijkheid van Minkowski</b>, die in de analyse bewezen wordt (bijvoorbeeld [NS82, p. 548]).</p>
-$$\begin{aligned}\Bigl(\int_a^bw\,|f+g|^p\,\mathrm dx\Bigr)^{1/p}&\le\Bigl(\int_a^bw\,|f|^p\,\mathrm dx\Bigr)^{1/p}\\&\quad+\Bigl(\int_a^bw\,|g|^p\,\mathrm dx\Bigr)^{1/p}.\end{aligned}$$
-<p>Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
+<p><b>4. De \(L^p\)-norm van continue functies.</b> Hier telt niet alleen de grootste waarde, maar de functie over het hele interval. Je neemt de oppervlakte onder \(w\,|f|^p\) en daarvan de \(p\)-de machtswortel, met \(p\ge1\) en een gewicht \(w(x)\gt0\):</p>
+$$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p}. \tag{3.27}$$
+<p>Het moeilijke deel is de driehoeksongelijkheid \(\|f+g\|_p\le\|f\|_p+\|g\|_p\). Die heet de <b>ongelijkheid van Minkowski</b> en wordt in de analyse bewezen (bijvoorbeeld [NS82, p. 548]). Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
 ${normVb("lp")}
-<p><b>5. De ruimten \(L^p[a,b]\).</b> Voor \(1\le p\lt\infty\) is (3.27) met \(w(x)\equiv1\) een klassieke norm op \(L^p[a,b]\). Dat is de \(L^p\)-norm. Het geval \(p=2\) heet de kwadratische norm. Met een ander gewicht spreek je van een gewogen \(L^p\)-norm.</p>
+<p><b>5. De ruimten \(L^p[a,b]\).</b> Dezelfde formule werkt ook voor functies die niet continu zijn, bijvoorbeeld met een sprong. Je beschouwt dan functies die bijna overal gelijk zijn als dezelfde. Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de \(L^p\)-norm. Voor \(p=2\) spreek je van de kwadratische norm, met een ander gewicht van een gewogen \(L^p\)-norm.</p>
 ${normVb("lpAB")}
-<p><b>6. Begrensde rijen.</b> In \(l^\infty\), de rijen met \(\sup_i|x_i|\lt\infty\), is \(\sup_i|x_i|\) een norm.</p>
+<p><b>6. Begrensde rijen.</b> De ruimte \(l^\infty\) bevat alle rijen waarvan de termen niet onbeperkt groeien. De norm is de kleinste bovengrens van die termen:</p>
+$$\|x\|_\infty=\sup_i|x_i|.$$
 ${normVb("linf")}
-<p><b>7. Sommeerbare rijen.</b> In \(l^p\), de \(p\)-sommeerbare rijen, is</p>
-$$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty, \tag{3.28}$$
-<p>een norm. Dat steunt op de discrete ongelijkheid van Minkowski.</p>
-$$\Bigl(\sum_{i=1}^\infty|f_i+g_i|^p\Bigr)^{1/p}\le\Bigl(\sum_{i=1}^\infty|f_i|^p\Bigr)^{1/p}+\Bigl(\sum_{i=1}^\infty|g_i|^p\Bigr)^{1/p}.$$
+<p><b>7. Sommeerbare rijen.</b> De ruimte \(l^p\) bevat de rijen waarvoor \(\sum|x_i|^p\) eindig is. De termen moeten dus snel genoeg naar nul gaan. De norm is</p>
+$$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{3.28}$$
+<p>De driehoeksongelijkheid is hier de discrete ongelijkheid van Minkowski.</p>
 ${normVb("lpRij")}
-<p><b>8. Eindigdimensionale deelruimten.</b> Ook alle eindigdimensionale deelruimten van deze ruimten zijn genormeerd. In de lineaire algebra toont men aan dat alle eindigdimensionale genormeerde ruimten in zekere zin gelijk zijn. Elke \(n\)-dimensionale vectorruimte over \(\mathbb R\) (\(\mathbb C\)) is isomorf met \(\mathbb R^n\) (\(\mathbb C^n\)). Ook de normen zijn er equivalent. Convergeert een rij volgens één norm, dan convergeert ze volgens elke andere norm. Dat heet de stelling van de <b>equivalentie van normen</b>.</p>
-<p>In \(\mathbb R^2\) zie je dat concreet. Voor elke \(\mathbf x\) geldt</p>
-$$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\|\mathbf x\|_\infty.$$
-<p>Voor \((1,1)\) staat er \(1\le\sqrt2\le2\le2\). Voor \((1,0)\) zijn de drie normen gelijk. In \(\mathbb R^n\) wordt de laatste constante \(n\), want \(\|\mathbf x\|_1\le n\|\mathbf x\|_\infty\).</p>
+<p><b>8. Eindige dimensie: alle normen zijn gelijkwaardig.</b> Ook elke eindigdimensionale deelruimte van de ruimten hierboven is genormeerd. Zo'n ruimte van dimensie \(n\) gedraagt zich als \(\mathbb R^n\) of \(\mathbb C^n\). Daar geeft elke norm een ander getal, maar ze blijven altijd binnen een vaste factor van elkaar. Convergeert een rij in de ene norm, dan dus ook in elke andere. Dat is de stelling van de <b>equivalentie van normen</b>.</p>
+<p>In \(\mathbb R^2\) geldt bijvoorbeeld voor elke \(\mathbf x\)</p>
+$$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\,\|\mathbf x\|_\infty.$$
+<p>Voor \((1,1)\) is dat \(1\le\sqrt2\le2\le2\), voor \((1,0)\) zijn de drie normen gelijk. In \(\mathbb R^n\) wordt de factor \(2\) vervangen door \(n\). In de figuur zie je de punten met norm 1 voor elk van de drie normen.</p>
 ${normVb("bollen")}
-<p>In oneindige dimensie geldt die equivalentie niet. Neem \(f_n(x)=x^n\) op \([0,1]\). Dan is \(\|f_n\|_\infty=1\) voor elke \(n\), maar</p>
-$$\|f_n\|_2=\Bigl(\int_0^1x^{2n}\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt{2n+1}}\to0.$$
-<p>In de kwadratische norm gaat \(f_n\) naar de nulfunctie, in de maximumnorm niet. De demo laat dat zien.</p>
+<p><b>In oneindige dimensie gaat dat niet meer op.</b> Neem \(f_n(x)=x^n\) op \([0,1]\). Het maximum blijft altijd 1, maar de oppervlakte onder de grafiek wordt steeds kleiner:</p>
+$$\|f_n\|_\infty=1,\qquad\|f_n\|_2=\frac1{\sqrt{2n+1}}\to0.$$
+<p>De rij gaat dus naar de nulfunctie in de kwadratische norm, maar niet in de maximumnorm. De demo laat dat zien.</p>
 ${normVb("machten")}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, wanneer ligt \(x^n\) dicht bij nul?</h2>
 <p>Verhoog \(n\). De piek van \(x^n\) bij \(x=1\) wordt smaller, maar niet lager. Vanaf welke \(n\) is de norm kleiner dan \(0.1\)? Is dat voor \(\|\cdot\|_1\), \(\|\cdot\|_2\) en \(\|\cdot\|_\infty\) dezelfde \(n\)? Het kaartje van een norm wordt groen zodra ze onder \(0.1\) zit, en de knop eronder springt naar de eerste \(n\) waarvoor dat zo is.</p></div>`);
