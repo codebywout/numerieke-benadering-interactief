@@ -250,6 +250,27 @@ const kkUitbreidFig = (root) => {
   }, { label: "Stap", fmt: (k) => k + 1 });
 };
 
+/* Klein voorbeeld bij QR: de rechte a + b·t door (0,1), (1,2), (2,2). Rechte y = 7/6 + t/2, residuen verticaal. */
+const kkRechteFig = (root) => {
+  const fig = add(root, '<figure class="fig-plot"></figure>');
+  const pts = [[0, 1], [1, 2], [2, 2]], a = 7 / 6, bb = 1 / 2;
+  const S = 84, X = (t) => 44 + S * t, Y = (y) => 225 - S * y, W = 300, H = 250;
+  let g = '<line x1="' + X(-0.2) + '" y1="' + Y(0) + '" x2="' + X(2.7) + '" y2="' + Y(0) + '" style="stroke:var(--muted);stroke-width:1.3"/><line x1="' + X(0) + '" y1="' + Y(-0.1) + '" x2="' + X(0) + '" y2="' + Y(2.5) + '" style="stroke:var(--muted);stroke-width:1.3"/>';
+  g += '<text x="' + (X(2.7) - 2) + '" y="' + (Y(0) + 16) + '" text-anchor="end" style="fill:var(--muted);font-size:14px;font-style:italic">t</text><text x="' + (X(0) + 8) + '" y="' + (Y(2.5) + 4) + '" style="fill:var(--muted);font-size:14px;font-style:italic">y</text>';
+  for (let t = 1; t <= 2; t++) g += '<text x="' + X(t) + '" y="' + (Y(0) + 15) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + "</text>";
+  [1, 2].forEach((v) => { g += '<text x="' + (X(0) - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" style="fill:var(--muted);font-size:12px">' + v + "</text>"; });
+  g += '<line x1="' + X(-0.2) + '" y1="' + Y(a - 0.2 * bb) + '" x2="' + X(2.6) + '" y2="' + Y(a + 2.6 * bb) + '" style="stroke:var(--accent);stroke-width:2.6"/>';
+  g += '<text x="' + (X(2.6) - 4) + '" y="' + (Y(a + 2.6 * bb) - 8) + '" text-anchor="end" style="fill:var(--accent);font-size:14px;font-weight:700">y = 7/6 + t/2</text>';
+  pts.forEach(([t, y]) => { const f = a + bb * t; g += '<line x1="' + X(t) + '" y1="' + Y(y) + '" x2="' + X(t) + '" y2="' + Y(f) + '" style="stroke:var(--hot);stroke-width:2.4"/><circle cx="' + X(t) + '" cy="' + Y(f) + '" r="3.5" style="fill:var(--accent)"/><circle cx="' + X(t) + '" cy="' + Y(y) + '" r="6" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>'; });
+  const step = (n, t) => '<div style="display:flex;gap:8px;align-items:baseline;margin:7px 0;font-size:15px"><span style="flex:none;width:1.5em;height:1.5em;border-radius:50%;background:color-mix(in srgb, var(--accent) 20%, transparent);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + n + "</span><span>" + t + "</span></div>";
+  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px"><div style="flex:1 1 280px;max-width:340px"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="De punten (0,1), (1,2), (2,2) en de kleinste-kwadratenrechte y = 7/6 + t/2 met de verticale residuen">' + g + '</svg></div><div style="flex:0 1 330px">' +
+    step(1, "A = [1 0; 1 1; 1 2], b = [1 2 2]ᵀ") +
+    step(2, "Gram-Schmidt: Q̂ = [q₁ q₂], R̂ = [√3 √3; 0 √2]") +
+    step(3, "b₁ = Q̂ᵀb = (5/√3, 1/√2)") +
+    step(4, "R̂x = b₁ geeft eerst b = 1/2 en dan a = 7/6") +
+    '<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">De rode stukken zijn de residuen. Ze zijn −1/6, 1/3 en −1/6, en hun som is 0.</div></div></div>';
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -379,7 +400,9 @@ $$\hat Rx=b_1 \tag{2.51}$$
 <p><b>Opmerking 2.4.</b> Je kan de oplossing via QR en (2.51) ook zo lezen.</p>
 <ol><li>Vervang de basis \(a_1,\ldots,a_n\) door een orthonormale basis \(q_1,\ldots,q_n\). Volgens (2.48) is de beste benadering van \(b\) dan \(\sum_{i=1}^{n}(q_i^*b)\,q_i\). Die coëfficiënten zijn coördinaten. Samen vormen ze de vector \(b_1\).</li>
 <li>Reken die coördinaten terug om naar de basis \(a_1,\ldots,a_n\), door het stelsel (2.51) op te lossen.</li></ol>
-<p>Een klein voorbeeld. Zoek de rechte \(a+bt\) door \((0,1)\), \((1,2)\) en \((2,2)\). Dan is \(A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\) en \(b=[1\ 2\ 2]^T\). Gram-Schmidt geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\), \(r_{11}=\sqrt3\), \(r_{12}=\sqrt3\), \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\) en \(r_{22}=\sqrt2\). Dan is \(b_1=\hat Q^Tb=(5/\sqrt3,\,1/\sqrt2)\). Terugsubstitutie geeft eerst \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\), en dan \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\). Het normaalstelsel \(\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\) geeft dezelfde rechte.</p>
+<p>Een klein voorbeeld. Zoek de rechte \(a+bt\) door \((0,1)\), \((1,2)\) en \((2,2)\). Dan is \(A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\) en \(b=[1\ 2\ 2]^T\). Gram-Schmidt geeft \(q_1=\tfrac1{\sqrt3}[1\ 1\ 1]^T\), \(r_{11}=\sqrt3\), \(r_{12}=\sqrt3\), \(q_2=\tfrac1{\sqrt2}[-1\ 0\ 1]^T\) en \(r_{22}=\sqrt2\). Dan is \(b_1=\hat Q^Tb=(5/\sqrt3,\,1/\sqrt2)\). Terugsubstitutie geeft eerst \(\sqrt2\,b=1/\sqrt2\), dus \(b=\tfrac12\), en dan \(\sqrt3\,a+\sqrt3\cdot\tfrac12=5/\sqrt3\), dus \(a=\tfrac76\). Het normaalstelsel \(\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\) geeft dezelfde rechte.</p></div>`);
+    kkRechteFig(root);
+    add(root, tex`<div class="prose">
 
 <h2>Via de singuliere-waardenontbinding</h2>
 <p>De QR-factorisatie bepaalt een orthogonale basis van de kolomruimte van \(A\). Is \(A\) zeer slecht geconditioneerd, dan kan het om stabiliteitsredenen beter zijn om de singuliere-waardenontbinding te gebruiken. Die geeft een orthogonale basis van zowel de kolomruimte als de rijruimte. Je betaalt daarvoor met veel meer rekenwerk. Vertrek van \(A=U\Sigma V^*\), met \(U\in\mathbb{C}^{m\times m}\) en \(V\in\mathbb{C}^{n\times n}\) unitair. Dan is</p>
