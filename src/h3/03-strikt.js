@@ -26,6 +26,28 @@ const rakendeBollenFig = (root) => {
   add(root, '<figure style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:10px 0 18px;max-width:68ch">' + panelen.join("") + "</figure>");
 };
 
+/* De eenheidsbol in het vlak en in de ruimte (hier met de 2-norm), zonder achtergrond. */
+const eenheidsbolFig = (root) => {
+  const T = (x, y, t, c = "var(--ink)", st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ";font-size:13px;font-weight:600;" + st + '">' + t + "</text>";
+  const L = (x1, y1, x2, y2, c = "var(--muted)", w = 1.2, dash = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const C = (x, y, r, st) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="' + st + '"/>';
+  // vector van het middelpunt naar een punt op de rand
+  const vec = (x1, y1, x2, y2) => { const h = Math.atan2(y2 - y1, x2 - x1), q = (d) => (x2 - 9 * Math.cos(h + d)).toFixed(1) + "," + (y2 - 9 * Math.sin(h + d)).toFixed(1); return L(x1, y1, x2, y2, "var(--hot)", 2.4) + '<polygon points="' + x2 + "," + y2 + " " + q(0.4) + " " + q(-0.4) + '" style="fill:var(--hot)"/>'; };
+  const rand = "fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2.6";
+  const paneel = (titel, aria, g) => '<div style="flex:1 1 170px;max-width:240px;text-align:center"><svg viewBox="0 0 200 180" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:14px;font-weight:600">' + titel + "</div></div>";
+  const R = 66, cx = 100, cy = 90;
+  // vlak: de rand van de schijf
+  const g1 = L(14, cy, 186, cy) + L(cx, 6, cx, 174) + C(cx, cy, R, rand) + vec(cx, cy, cx + R * 0.707, cy - R * 0.707) + C(cx, cy, 3.5, "fill:var(--ink)")
+    + T(cx + 11, cy + 16, "0") + T(cx + 58, cy - 52, "y", "var(--hot)", "font-style:italic") + T(cx + R + 8, cy - 7, "1", "var(--muted)") + T(cx + 9, cy - R - 6, "1", "var(--muted)");
+  // ruimte: een bol met evenaar, achterkant gestippeld
+  const boog = (sweep, st) => '<path d="M ' + (cx - R) + " " + cy + " A " + R + " 20 0 0 " + sweep + " " + (cx + R) + " " + cy + '" style="fill:none;stroke:var(--accent);stroke-width:1.5;' + st + '"/>';
+  const g2 = L(cx, cy, 186, cy) + L(cx, cy, cx, 6) + L(cx, cy, 30, 160) + C(cx, cy, R, rand) + boog(1, "stroke-dasharray:4 4;stroke-opacity:.7") + boog(0, "")
+    + vec(cx, cy, cx + 40, cy - 46) + C(cx, cy, 3.5, "fill:var(--ink)") + T(cx - 9, cy - 6, "0") + T(cx + 50, cy - 50, "y", "var(--hot)", "font-style:italic");
+  add(root, '<figure style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:10px 0 18px;max-width:68ch">'
+    + paneel("in ℝ²: een cirkel", "de eenheidsbol in het vlak met een vector van lengte 1", g1)
+    + paneel("in ℝ³: een boloppervlak", "de eenheidsbol in de ruimte met een vector van lengte 1", g2) + "</figure>");
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -37,8 +59,9 @@ lessons.push({
     add(root, tex`<div class="prose"><h2>De eenheidsbol</h2>
 <p>We karakteriseren benaderingen van een vector in een deelruimte. Daarbij speelt de <b>eenheidsbol</b></p>
 $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
-<p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p>
-<h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
+<p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p></div>`);
+    eenheidsbolFig(root);
+    add(root, tex`<div class="prose"><h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
 <p>De figuur toont de eenheidscirkels in het vlak voor de 1-norm, de 2-norm, de 4-norm en de \(\infty\)-norm, zoals Figuur 3.4 van de cursus. Elke kromme bevat de punten \((x,y)\) met \(\|(x,y)\|_p=1\).</p></div>`);
     {
       const ang = linspace(0, 2 * Math.PI, 361), ring = p => ang.map(a => {
