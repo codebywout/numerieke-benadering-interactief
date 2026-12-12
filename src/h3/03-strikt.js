@@ -322,6 +322,23 @@ const weierstrassFig = () => {
     + '</svg><div style="font-size:13px;font-weight:700">' + legende + "</div></div>";
 };
 
+/* f = 1 benaderen door cx in de maximumnorm: elke c tussen 0 en 2 geeft fout 1. */
+const nietUniekMaxFig = () => {
+  const X = (x) => 40 + 240 * x, Y = (y) => 190 - 80 * y;
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  const T = (x, y, t, c = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const as = "stroke:var(--muted);stroke-width:1.3";
+  const lijnen = [[2, "c = 2"], [1.5, ""], [1, "c = 1"], [0.5, ""], [0, "c = 0"]]
+    .map(([c, naam]) => L(X(0), Y(0), X(1), Y(c), "stroke:var(--ok);stroke-width:" + (naam ? 3 : 1.6)) + (naam ? T(X(1) + 10, Y(c) + (c ? 5 : -5), naam, "var(--ok)", "start") : "")).join("");
+  return '<svg viewBox="0 0 360 212" width="100%" style="display:block;max-width:380px;margin:10px auto 16px" role="img" aria-label="de functie f = 1 en rechten cx met c tussen 0 en 2, alle met grootste fout 1">'
+    + L(X(0), Y(0), X(1) + 8, Y(0), as) + L(X(0), Y(0), X(0), 14, as)
+    + T(X(0) - 11, Y(1) + 5, "1") + T(X(0) - 11, Y(2) + 5, "2") + T(X(0) - 11, Y(0) + 5, "0") + T(X(1), Y(0) + 17, "1")
+    + lijnen
+    + L(X(0), Y(1), X(1), Y(1), "stroke:var(--accent);stroke-width:3.5") + T(X(0.8), Y(1) - 8, "f(x) = 1", "var(--accent)")
+    + L(X(0), Y(0), X(0), Y(1), "stroke:var(--hot);stroke-width:4") + T(X(0) + 8, Y(0.78), "fout 1", "var(--hot)", "start")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -369,6 +386,8 @@ $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|
 ${koordeFig()}
 <p><b>Ook de maximumnorm op \(C[0,1]\) is niet strikt.</b> Hier zijn de punten van de bol functies, en de norm van een functie is haar grootste absolute waarde. Neem \(f(x)=1\) en \(g(x)=x\). Beide hebben norm 1. Bij een strikte norm zou hun midden een norm kleiner dan 1 hebben. Maar het midden \(\tfrac12(f+g)=\tfrac12(1+x)\) bereikt in \(x=1\) ook de waarde 1.</p>
 ${maxnormFig()}
+<p><b>Daardoor kan de beste benadering niet uniek zijn.</b> Benader \(f(x)=1\) op \([0,1]\) door een rechte \(cx\) door de oorsprong. In \(x=0\) is de fout altijd 1, dus beter dan 1 kan niet. Voor \(0\le c\le2\) wordt de fout nergens groter. Elke zulke \(c\) geeft dus een beste benadering.</p>
+${nietUniekMaxFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
     add(root, B('stelling', ' 3.2.3: beste benadering in een deelruimte', tex`<p>Zij \(D\) een eindigdimensionale deelruimte van een strikt genormeerde ruimte \(V\) en zij \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p>`));
