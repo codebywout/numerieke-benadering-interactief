@@ -264,8 +264,7 @@ ${kolomRijFig()}
     add(root, B('stelling', ' 3.4.9: orthogonale projectiestelling', tex`<p>De beste benadering van een vector \(\mathbf v\) in een deelruimte \(D\) van een unitaire ruimte \(V\), voor de natuurlijke norm, is</p>
 $$\widehat{\mathbf y}=P_D\mathbf v,$$
 <p>met \(P_D\) de orthogonale projector op \(D\). Die wordt gegeven door (3.48)-(3.49) in het algemeen, door (3.51) voor een orthogonale basis en door (3.52) voor een orthonormale basis.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> De cursus geeft geen apart bewijs. Het argument is dat van Stelling 2.4.1, met Pythagoras. De fout \(\mathbf v-P_D\mathbf v\) staat loodrecht op \(D\). Elke andere kandidaat ligt verder weg.</p>
-<p>Neem een willekeurige \(\mathbf y\in D\). Dan is \(\mathbf v-\mathbf y=(\mathbf v-P_D\mathbf v)+(P_D\mathbf v-\mathbf y)\). Het eerste stuk staat loodrecht op \(D\), en het tweede ligt in \(D\). Pythagoras (Stelling 3.3.7) geeft</p>
+    add(root, P(tex`<p>Neem een willekeurige \(\mathbf y\in D\). Dan is \(\mathbf v-\mathbf y=(\mathbf v-P_D\mathbf v)+(P_D\mathbf v-\mathbf y)\). Het eerste stuk staat loodrecht op \(D\), en het tweede ligt in \(D\). Pythagoras (Stelling 3.3.7) geeft</p>
 $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf y\|^2\ge\|\mathbf v-P_D\mathbf v\|^2,$$
 <p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>`));
     add(root, tex`<div class="prose"><h2>Waarom niet gewoon het normaalstelsel?</h2>
