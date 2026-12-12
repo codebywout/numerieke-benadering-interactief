@@ -173,6 +173,24 @@ const ruitVoorbeeldFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg></div>';
 };
 
+/* Bij Definitie 3.2.5: niet convex, convex en strikt convex, telkens met een verbindingslijnstuk. */
+const convexFig = () => {
+  const dot = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="4.5" style="fill:' + c + '"/>';
+  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const vorm = (d) => '<path d="' + d + '" style="fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>';
+  // lijnstuk van x₁ naar x₂ met de twee eindpunten
+  const lijn = (a, b, c, da, db) => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ';stroke-width:3"/>' + dot(a[0], a[1], c) + dot(b[0], b[1], c)
+    + T(a[0] + da[0], a[1] + da[1], "x₁", "var(--ink)") + T(b[0] + db[0], b[1] + db[1], "x₂", "var(--ink)");
+  const paneel = (titel, onder, kleur, g) => '<div style="flex:1 1 140px;max-width:190px;text-align:center"><svg viewBox="0 0 160 140" width="100%" style="display:block" role="img" aria-label="' + titel + ": " + onder + '">' + g + '</svg><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + titel + '</div><div style="font-size:12.5px;color:var(--muted)">' + onder + "</div></div>";
+  // een halvemaanvorm, een vierkant en een schijf
+  const boon = "M 30 20 C 90 5 150 25 140 55 C 132 75 90 55 80 75 C 70 95 135 95 128 115 C 115 138 40 135 24 105 C 6 70 8 30 30 20 Z";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:10px 0 4px">'
+    + paneel("niet convex", "het lijnstuk verlaat C", "var(--hot)", vorm(boon) + lijn([112, 38], [108, 112], "var(--hot)", [-12, -2], [-14, 4]))
+    + paneel("convex", "kan over de rand lopen", "var(--warm)", vorm("M 30 25 L 130 25 L 130 115 L 30 115 Z") + lijn([50, 115], [112, 115], "var(--warm)", [-4, 18], [4, 18]))
+    + paneel("strikt convex", "tussenin altijd binnenin", "var(--ok)", vorm("M 80 15 A 55 55 0 1 1 79.9 15 Z") + lijn([41, 109], [119, 109], "var(--ok)", [-9, 14], [9, 14]))
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -204,7 +222,7 @@ ${ruitVoorbeeldFig()}
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
     add(root, tex`<div class="prose"><h2>Convexiteit</h2>
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
-    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));
+    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>${convexFig()}`));
     add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). Figuur 3.7 van de cursus geeft voorbeelden in \(\mathbb R^2\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
