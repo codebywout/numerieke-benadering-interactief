@@ -59,6 +59,29 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
+// de stappen van Algoritme 5 in het vlak, voor j = 1 en j = 2
+function gramSchmidtStappenFig() {
+  const O = [44, 122], p = (x, y) => [O[0] + x, O[1] - y];
+  const pijl = (van, naar, kleur, extra = '') => {
+    const [x1, y1] = p(...van), [x2, y2] = p(...naar), h = Math.atan2(y2 - y1, x2 - x1);
+    const punt = d => `${x2 - 9 * Math.cos(h + d)},${y2 - 9 * Math.sin(h + d)}`;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2 - 5 * Math.cos(h)}" y2="${y2 - 5 * Math.sin(h)}" stroke="${kleur}" stroke-width="2.4" ${extra}/><polygon points="${x2},${y2} ${punt(0.42)} ${punt(-0.42)}" fill="${kleur}"/>`;
+  };
+  const t = (x, y, tekst, kleur) => `<text x="${p(x, y)[0]}" y="${p(x, y)[1]}" fill="${kleur}" font-size="15" font-weight="600">${tekst}</text>`;
+  const haaks = (x, y) => { const [X, Y] = p(x, y); return `<path d="M${X - 9} ${Y}v-9h9" fill="none" stroke="var(--muted)"/>`; };
+  const cirkel = `<circle cx="${O[0]}" cy="${O[1]}" r="40" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+  const paneel = (kop, inhoud, onder) => `<svg viewBox="0 0 170 172" style="flex:1 1 120px;max-width:210px;min-width:0" role="img" aria-label="${kop}">
+<text x="85" y="13" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${kop}</text>${inhoud}
+<text x="85" y="166" text-anchor="middle" font-size="13" fill="var(--muted)">${onder}</text></svg>`;
+  return `<div style="flex:1 1 390px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px">`
+    + paneel('j = 1: normaliseer a₁', cirkel + pijl([0, 0], [118, 0], 'var(--ink)') + pijl([0, 0], [40, 0], 'var(--accent)') + t(110, 8, 'a₁', 'var(--ink)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 7–8: q₁ = a₁ / ‖a₁‖')
+    + paneel('j = 2: projectie eraf', pijl([0, 0], [90, 92], 'var(--ink)') + pijl([0, 0], [90, 0], 'var(--warm)') + pijl([90, 0], [90, 92], 'var(--hot)', 'stroke-dasharray="6 4"') + pijl([0, 0], [40, 0], 'var(--accent)') + haaks(90, 0)
+      + t(76, 98, 'a₂', 'var(--ink)') + t(62, -18, 'r₁₂q₁', 'var(--warm)') + t(97, 42, 'v₂', 'var(--hot)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 4–5: v₂ = a₂ − r₁₂q₁')
+    + paneel('j = 2: normaliseer v₂', cirkel + pijl([0, 0], [0, 92], 'var(--hot)') + pijl([0, 0], [0, 40], 'var(--ok)') + pijl([0, 0], [40, 0], 'var(--accent)') + haaks(9, 0)
+      + t(8, 84, 'v₂', 'var(--hot)') + t(9, 36, 'q₂', 'var(--ok)') + t(26, -18, 'q₁', 'var(--accent)'), 'lijn 7–8: q₂ = v₂ / ‖v₂‖')
+    + '</div>';
+}
+
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
@@ -146,14 +169,13 @@ ${projectieVbFig()}
 <p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
 $$\begin{aligned}\mathbf a_1&=r_{11}\mathbf q_1,\\\mathbf a_2&=r_{12}\mathbf q_1+r_{22}\mathbf q_2,\\\mathbf a_3&=r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\\&\ \ \vdots\\\mathbf a_n&=r_{1n}\mathbf q_1+r_{2n}\mathbf q_2+\dots+r_{nn}\mathbf q_n,\end{aligned} \tag{3.53}$$
 <p>met \(r_{ij}\in\mathbb C\), of \(r_{ij}\in\mathbb R\) bij een vectorruimte over \(\mathbb R\). Zo'n ontbinding veralgemeent de onvolledige QR-factorisatie van een matrix. Je berekent de basis en de coëfficiënten rechtstreeks uit de eis dat de nieuwe basis orthonormaal is.</p>
-<ul><li><b>Stap 1.</b> \(r_{11}=\|\mathbf a_1\|\) en \(\mathbf q_1=\mathbf a_1/r_{11}\).</li>
-<li><b>Stap \(j\).</b> Stel dat \(\mathbf q_1,\dots,\mathbf q_{j-1}\) en de \(r_{ik}\) met \(k\lt j\) gekend zijn. Dan is
-$$\mathbf a_j=r_{1j}\mathbf q_1+r_{2j}\mathbf q_2+\dots+r_{j-1,j}\mathbf q_{j-1}+r_{jj}\mathbf q_j.$$
-Neem het scalair product met \(\mathbf q_i\). Omdat de \(\mathbf q_i\) orthonormaal zijn, is \((\mathbf q_i,\mathbf a_j)=r_{ij}\). Verder is
-$$r_{jj}\mathbf q_j=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}=:\mathbf v_j.$$
-Je kent \(\mathbf q_j\) dus op een constante na, en je weet dat \(\|\mathbf q_j\|=1\). Kies \(r_{jj}=\|\mathbf v_j\|\) en \(\mathbf q_j=\mathbf v_j/r_{jj}\).</li></ul>
-<p>Die stappen geven Algoritme 5, de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
-    root.appendChild(ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
+<p>Algoritme 5 doet dat kolom per kolom. Het is de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
+    const gsRij = document.createElement('div');
+    gsRij.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin:14px 0';
+    gsRij.appendChild(ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']));
+    gsRij.firstChild.style.cssText = 'flex:0 1 auto;margin:0';
+    gsRij.insertAdjacentHTML('beforeend', gramSchmidtStappenFig());
+    root.appendChild(gsRij);
     add(root, tex`<div class="prose"><p>Ook de meetkundige uitleg uit hoofdstuk 2 blijft geldig. In de \(j\)-de stap bouwt Algoritme 5 de vector</p>
 $$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
 <p>De laatste stap volgt uit (3.52). Je begrijpt de procedure dus zo.</p>
