@@ -75,6 +75,27 @@ const productOppervlakFig = () => {
     + "</svg>";
 };
 
+/* a = i in het tweede argument draait (x, y) naar links, in het eerste argument naar rechts. */
+const toegevoegdLineairFig = () => {
+  const c = [180, 105], P = (re, im) => [c[0] + 40 * re, c[1] - 40 * im];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const pijl = (q, kleur) => {
+    const h = Math.atan2(q[1] - c[1], q[0] - c[0]), punt = (d) => (q[0] - 10 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 10 * Math.sin(h + d)).toFixed(1);
+    return L(c, q, "stroke:" + kleur + ";stroke-width:3") + '<path d="M' + q.join(" ") + "L" + punt(0.45) + "L" + punt(-0.45) + 'Z" style="fill:' + kleur + '"/>';
+  };
+  const T = (x, y, t, kleur = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + kleur + ';font-size:14px;font-weight:700">' + t + "</text>";
+  const as = "stroke:var(--muted);stroke-width:1.3";
+  const z = P(2, 1), links = P(-1, 2), rechts = P(1, -2);
+  return '<svg viewBox="0 0 360 212" width="100%" style="display:block;max-width:380px;margin:10px auto 4px" role="img" aria-label="in het complexe vlak: (x, iy) is (x, y) een kwartslag naar links, (ix, y) een kwartslag naar rechts">'
+    + L([50, c[1]], [320, c[1]], as) + L([c[0], 8], [c[0], 204], as) + T(332, c[1] + 5, "Re") + T(c[0] - 16, 18, "Im")
+    + pijl(z, "var(--ink)") + pijl(links, "var(--ok)") + pijl(rechts, "var(--hot)")
+    + T(z[0] + 6, z[1] - 4, "(x, y)", "var(--ink)", "start")
+    + T(links[0] - 6, links[1] - 2, "(x, iy) = i(x, y)", "var(--ok)", "end")
+    + T(rechts[0] + 10, rechts[1] + 4, "(ix, y) = −i(x, y)", "var(--hot)", "start")
+    + "</svg>"
+    + '<p style="text-align:center;font-size:14px">Een factor i bij y draait het getal een kwartslag naar links. Een factor i bij x draait het naar rechts.</p>';
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -94,7 +115,8 @@ $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voo
 <p>Het getal \((\mathbf x,\mathbf y)\) heet het <b>scalair product</b> van \(\mathbf x\) en \(\mathbf y\).</p>${scalairEisFig()}`));
     add(root, tex`<div class="prose"><p>Uit de derde eis volgt \((\mathbf x,\mathbf x)=\overline{(\mathbf x,\mathbf x)}\), dus \((\mathbf x,\mathbf x)\) is reëel. Daarom mag je in de vierde eis "\(\gt\)" schrijven. Uit de eerste en de derde eis volgt ook</p>
 $$(a\mathbf x,\mathbf y)=\overline{(\mathbf y,a\mathbf x)}=\overline{a\,(\mathbf y,\mathbf x)}=\bar a\,(\mathbf x,\mathbf y).$$
-<p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Voor een vectorruimte over \(\mathbb R\) is de definitie consistent.</p></div>`);
+<p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Voor een vectorruimte over \(\mathbb R\) is de definitie consistent.</p>
+${toegevoegdLineairFig()}</div>`);
     add(root, B('definitie', ' 3.3.8: scalair product en unitaire ruimte (reëel)', tex`<p>Een vectorruimte \(V\) over de reële getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een reëel getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voor alle}\ a\in\mathbb R,\\&2.\ \ (\mathbf x+\mathbf y,\mathbf z)=(\mathbf x,\mathbf z)+(\mathbf y,\mathbf z),\\&3.\ \ (\mathbf x,\mathbf y)=(\mathbf y,\mathbf x),\\&4.\ \ (\mathbf x,\mathbf x)\gt0\ \text{als}\ \mathbf x\ne\mathbf 0.\end{aligned} \tag{3.32}$$${scalairEisFig(true)}`));
     add(root, tex`<div class="prose"><p>Voor functies is het scalair product \((f,g)=\int_a^bf(x)g(x)\,dx\) de oppervlakte onder het <b>product</b> \(f\cdot g\). Delen onder de as tellen negatief. Twee functies staan loodrecht als de positieve en negatieve delen elkaar opheffen, zoals \(\sin x\) en \(\cos x\) op \([0,2\pi]\).</p>
