@@ -84,8 +84,7 @@ $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\math
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
 $$\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)} \tag{3.34}$$
 <p>voldoet aan de definitie van norm.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Enkel de driehoeksongelijkheid vraagt werk. Je splitst \((\mathbf x+\mathbf y,\mathbf x+\mathbf y)\) in twee stukken en schat elk stuk af met Cauchy-Schwarz.</p>
-<p>De eerste drie normeigenschappen zijn eenvoudig. Zo is \(\|a\mathbf x\|^2=(a\mathbf x,a\mathbf x)=\bar aa(\mathbf x,\mathbf x)=|a|^2\|\mathbf x\|^2\). Voor de driehoeksongelijkheid neem je eerst \(\mathbf x+\mathbf y\ne\mathbf 0\). Met Cauchy-Schwarz is</p>
+    add(root, P(tex`<p>De eerste drie normeigenschappen zijn eenvoudig. Zo is \(\|a\mathbf x\|^2=(a\mathbf x,a\mathbf x)=\bar aa(\mathbf x,\mathbf x)=|a|^2\|\mathbf x\|^2\). Voor de driehoeksongelijkheid neem je eerst \(\mathbf x+\mathbf y\ne\mathbf 0\). Met Cauchy-Schwarz is</p>
 $$\begin{aligned}0&\le(\mathbf x+\mathbf y,\mathbf x+\mathbf y)=(\mathbf x,\mathbf x+\mathbf y)+(\mathbf y,\mathbf x+\mathbf y)\\&\le\sqrt{(\mathbf x,\mathbf x)}\sqrt{(\mathbf x+\mathbf y,\mathbf x+\mathbf y)}\\&\quad+\sqrt{(\mathbf y,\mathbf y)}\sqrt{(\mathbf x+\mathbf y,\mathbf x+\mathbf y)}.\end{aligned}$$
 <p>In het complexe geval is de som van de twee termen reëel, en elke term is in absolute waarde begrensd door Cauchy-Schwarz. Deel door \(\sqrt{(\mathbf x+\mathbf y,\mathbf x+\mathbf y)}\gt0\). Dan krijg je</p>
 $$\sqrt{(\mathbf x+\mathbf y,\mathbf x+\mathbf y)}\le\sqrt{(\mathbf x,\mathbf x)}+\sqrt{(\mathbf y,\mathbf y)}.$$
