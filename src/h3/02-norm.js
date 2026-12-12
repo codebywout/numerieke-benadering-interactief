@@ -288,7 +288,7 @@ $$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p}. \tag{3.27}$$
 <p>Het moeilijke deel is de driehoeksongelijkheid \(\|f+g\|_p\le\|f\|_p+\|g\|_p\). Die heet de <b>ongelijkheid van Minkowski</b> en wordt in de analyse bewezen. Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
 ${normVb("lp")}
 <h3>5. De ruimten \(L^p[a,b]\)</h3>
-<p>Dezelfde formule werkt ook voor functies die niet continu zijn, bijvoorbeeld met een sprong. Je beschouwt dan functies die bijna overal gelijk zijn als dezelfde. Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de \(L^p\)-norm. Voor \(p=2\) spreek je van de kwadratische norm, met een ander gewicht van een gewogen \(L^p\)-norm.</p>
+<p>Dezelfde formule werkt ook voor functies die niet continu zijn, bijvoorbeeld met een sprong. Daarbij hoort wel een afspraak. Stel dat \(f=0\) overal, en \(g=0\) overal behalve \(g(\tfrac12)=1\). Eén punt heeft geen oppervlakte, dus \(\|f-g\|_p=0\), hoewel \(f\ne g\). Bij een norm mag alleen de nulvector lengte nul hebben. Daarom tellen \(f\) en \(g\) als <b>dezelfde</b> functie. Algemeen geldt dat voor twee functies die alleen verschillen op een verzameling met maat nul: ze zijn “bijna overal” gelijk. Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de \(L^p\)-norm. Voor \(p=2\) spreek je van de kwadratische norm, met een ander gewicht van een gewogen \(L^p\)-norm.</p>
 ${normVb("lpAB")}
 <h3>6. Begrensde rijen</h3>
 <p>De ruimte \(l^\infty\) bevat alle rijen waarvan de termen niet onbeperkt groeien. De norm is de kleinste bovengrens van die termen:</p>
