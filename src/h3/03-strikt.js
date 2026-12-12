@@ -173,25 +173,29 @@ const ruitVoorbeeldFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg></div>';
 };
 
-/* Bij Definitie 3.2.5: niet convex, convex en strikt convex, telkens met een verbindingslijnstuk. */
+/* Bij Definitie 3.2.5: eerst wat λx₁+μx₂ is, dan niet convex, convex en strikt convex. */
 const convexFig = () => {
-  const dot = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="4.5" style="fill:' + c + '"/>';
-  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const dot = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + c + '"/>';
+  const open = (x, y, c) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:var(--surface);stroke:' + c + ';stroke-width:2.5"/>';
+  const T = (x, y, t, c = "var(--ink)", g = 13) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:' + g + 'px;font-weight:700">' + t + "</text>";
+  const L = (x1, x2, y, c) => '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" style="stroke:' + c + ';stroke-width:3"/>';
+  // het lijnstuk met drie waarden van λ en μ
+  const uitleg = '<svg viewBox="0 0 520 62" width="100%" style="display:block;max-width:520px;margin:0 auto" role="img" aria-label="het lijnstuk van x₁ naar x₂ met drie punten λx₁+μx₂">'
+    + L(60, 460, 46, "var(--accent)") + dot(60, 46, "var(--accent)") + dot(460, 46, "var(--accent)")
+    + T(38, 51, "x₁", "var(--ink)", 15) + T(482, 51, "x₂", "var(--ink)", 15)
+    + [[160, "¾", "¼"], [260, "½", "½"], [360, "¼", "¾"]].map(([x, l, m]) => open(x, 46, "var(--accent)") + T(x, 28, "λ=" + l + ", μ=" + m)).join("")
+    + "</svg>";
   const vorm = (d) => '<path d="' + d + '" style="fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>';
-  // lijnstuk van x₁ naar x₂ met de twee eindpunten
-  const lijn = (a, b, c, da, db) => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ';stroke-width:3"/>' + dot(a[0], a[1], c) + dot(b[0], b[1], c)
-    + T(a[0] + da[0], a[1] + da[1], "x₁", "var(--ink)") + T(b[0] + db[0], b[1] + db[1], "x₂", "var(--ink)");
-  // een tussenpunt λx₁+μx₂ op het lijnstuk, met zijn naam ernaast
-  const tussen = (x, y, c, tx, ty, anker) => '<circle cx="' + x + '" cy="' + y + '" r="4.5" style="fill:var(--surface);stroke:' + c + ';stroke-width:2.5"/>'
-    + '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anker + '" style="fill:var(--ink);font-size:13px;font-weight:700">λx₁+μx₂</text>';
-  const paneel = (titel, kleur, g) => '<div style="flex:1 1 150px;max-width:210px;text-align:center"><svg viewBox="0 0 180 140" width="100%" style="display:block" role="img" aria-label="' + titel + '">' + g + '</svg><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + titel + "</div></div>";
-  // een halvemaanvorm, een vierkant en een schijf
-  const boon = "M 30 20 C 90 5 150 25 140 55 C 132 75 90 55 80 75 C 70 95 135 95 128 115 C 115 138 40 135 24 105 C 6 70 8 30 30 20 Z";
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:10px 0 4px">'
-    + paneel("niet convex", "var(--hot)", vorm(boon) + lijn([112, 38], [108, 112], "var(--hot)", [-12, -2], [-14, 4]) + tussen(110, 75, "var(--hot)", 118, 80, "start"))
-    + paneel("convex", "var(--warm)", vorm("M 30 25 L 130 25 L 130 115 L 30 115 Z") + lijn([50, 115], [112, 115], "var(--warm)", [-4, 18], [4, 18]) + tussen(84, 115, "var(--warm)", 80, 103, "middle"))
-    + paneel("strikt convex", "var(--ok)", vorm("M 80 15 A 55 55 0 1 1 79.9 15 Z") + lijn([41, 109], [119, 109], "var(--ok)", [-9, 14], [9, 14]) + tussen(84, 109, "var(--ok)", 80, 97, "middle"))
-    + "</div>";
+  // lijnstuk van x₁ naar x₂ met het midden, en daaronder waar dat midden ligt
+  const lijn = (x1, x2, y, c, plaats, py) => L(x1, x2, y, c) + dot(x1, y, c) + dot(x2, y, c) + open(90, y, c)
+    + T(x1 - 4, y + 20, "x₁") + T(x2 + 4, y + 20, "x₂") + T(90, y - 12, "λx₁+μx₂") + T(90, py, plaats, c);
+  const paneel = (titel, kleur, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 180 160" width="100%" style="display:block" role="img" aria-label="' + titel + '">' + g + '</svg><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + titel + "</div></div>";
+  // een U-vorm, een vierkant en een schijf
+  return '<div style="margin:10px 0 4px">' + uitleg + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:14px">'
+    + paneel("niet convex", "var(--hot)", vorm("M 15 20 H 62 V 100 H 118 V 20 H 165 V 145 H 15 Z") + lijn(38, 142, 60, "var(--hot)", "buiten C", 84))
+    + paneel("convex", "var(--warm)", vorm("M 30 20 H 150 V 125 H 30 Z") + lijn(52, 128, 125, "var(--warm)", "op de rand", 148))
+    + paneel("strikt convex", "var(--ok)", vorm("M 90 14 A 66 66 0 1 1 89.9 14 Z") + lijn(33, 147, 113, "var(--ok)", "binnenin", 134))
+    + "</div></div>";
 };
 
 /* Figuur 3.7: vijf verzamelingen in het vlak. A en B zijn convex, C, D en E niet. */
