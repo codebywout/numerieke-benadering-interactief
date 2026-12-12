@@ -205,50 +205,6 @@ $$\|(1,1)-(t,-t)\|_1=|1-t|+|1+t|.$$
 ${ruitVoorbeeldFig()}
 <p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
-    add(root, tex`<div class="prose"><h2>Demo, wanneer is de beste benadering niet uniek?</h2>
-<p>De oranje bol rond \(\mathbf f\) is zo ver opgeblazen dat ze de rechte \(Y\) net raakt. Sleep om \(Y\) te draaien, en probeer elke norm. Wanneer raakt de bol in een heel lijnstuk?</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let p = 2, ang = -20;
-      const F = [1, 1], S = 46, cx = 160, cy = 165, X = (x) => cx + S * x, Y = (y) => cy - S * y;
-      out.innerHTML = `<svg viewBox="0 0 320 320" style="max-width:380px;width:100%;display:block;margin:0 auto;touch-action:none;cursor:grab;user-select:none" role="img" aria-label="een bol rond f die de rechte Y raakt; sleep om Y te draaien"></svg>
-<div style="text-align:center;margin:6px 0"><span data-uitslag style="display:inline-block;padding:5px 14px;border-radius:999px;border:2px solid var(--line);font-weight:700"></span></div>`;
-      const svg = out.querySelector('svg'), uitslag = out.querySelector('[data-uitslag]');
-      const draw = () => {
-        const t0 = (ang * Math.PI) / 180, u = [Math.cos(t0), Math.sin(t0)];
-        const ts = linspace(-4, 4, 8001), vals = ts.map((t) => pnorm2(F[0] - t * u[0], F[1] - t * u[1], p));
-        const best = Math.min(...vals), on = ts.filter((t, i) => vals[i] <= best * (1 + 1e-7) + 1e-12);
-        /* enkel de ruit en het vierkant hebben rechte zijden; de andere bollen raken in één punt */
-        const tlo = on[0], thi = on[on.length - 1], veel = (p === 1 || p === Infinity) && thi - tlo > 2e-3, tm = (tlo + thi) / 2;
-        const P = (t) => [X(t * u[0]), Y(t * u[1])];
-        const bol = ballPath(p, best, F[0], F[1]).map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ') + 'Z';
-        svg.innerHTML = `<line x1="${X(-3.3)}" y1="${Y(0)}" x2="${X(3.3)}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${X(0)}" y1="${Y(-3.3)}" x2="${X(0)}" y2="${Y(3.4)}" stroke="var(--line)"/>
-<path d="${bol}" style="fill:var(--warm);fill-opacity:.16;stroke:var(--warm);stroke-width:2.4"/>
-<line x1="${P(-3.2)[0]}" y1="${P(-3.2)[1]}" x2="${P(3.2)[0]}" y2="${P(3.2)[1]}" stroke="var(--ink)" stroke-width="2"/>
-<text x="${P(2.5)[0] + 8}" y="${P(2.5)[1] - 8}" style="fill:var(--ink);font-weight:700">Y</text>
-`
-          + (veel ? `<line x1="${P(tlo)[0]}" y1="${P(tlo)[1]}" x2="${P(thi)[0]}" y2="${P(thi)[1]}" stroke="var(--ok)" stroke-width="7" stroke-linecap="round"/>`
-            : `<circle cx="${P(tm)[0]}" cy="${P(tm)[1]}" r="6.5" style="fill:var(--ok)"/>`)
-          + `<circle cx="${X(F[0])}" cy="${Y(F[1])}" r="4.5" style="fill:var(--hot)"/><text x="${X(F[0]) + 8}" y="${Y(F[1]) - 8}" style="fill:var(--hot);font-weight:700">f</text>`;
-        uitslag.textContent = veel ? 'oneindig veel beste benaderingen' : 'één beste benadering';
-        uitslag.style.borderColor = veel ? 'var(--ok)' : 'var(--line)';
-        uitslag.style.color = veel ? 'var(--ok)' : 'var(--ink)';
-      };
-      ui.select(c, 'norm', [{ v: '1', t: 'ruit (p = 1)' }, { v: '2', t: 'cirkel (p = 2)' }, { v: '4', t: 'p = 4' }, { v: 'inf', t: 'vierkant (p = ∞)' }], (v) => { p = v === 'inf' ? Infinity : +v; draw(); }, '2');
-      const sl = ui.slider(c, { label: 'richting Y', min: -90, max: 90, step: 1, value: ang, fmt: (v) => v + '°' }, (v) => { ang = v; draw(); });
-      /* slepen: Y wijst naar de muis; dicht bij −45°, 0°, 45° en ±90° klikt ze vast */
-      const sleep = (ev) => {
-        const k = svg.getBoundingClientRect(), x = ((ev.clientX - k.left) / k.width) * 320 - cx, y = cy - ((ev.clientY - k.top) / k.height) * 320;
-        let a = (Math.atan2(y, x) * 180) / Math.PI;
-        if (a > 90) a -= 180; else if (a < -90) a += 180;
-        const vast = [-90, -45, 0, 45, 90].find((v) => Math.abs(a - v) <= 3);
-        DEMO.setSlider(sl, vast === undefined ? Math.round(a) : vast);
-      };
-      svg.addEventListener('pointerdown', (ev) => { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); sleep(ev); });
-      svg.addEventListener('pointermove', (ev) => { if (svg.hasPointerCapture(ev.pointerId)) sleep(ev); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p>Alleen een bol met rechte zijden kan een rechte in een heel lijnstuk raken. Bij de ruit gebeurt dat voor \(-45^\circ\), bij het vierkant voor \(0^\circ\) en \(90^\circ\). Ronde bollen (\(1\lt p\lt\infty\)) zijn strikt convex: daar is de beste benadering altijd uniek.</p></div>`);
     add(root, tex`<div class="prose"><h2>Convexiteit</h2>
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
     add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));
