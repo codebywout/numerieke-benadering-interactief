@@ -362,35 +362,51 @@ ${AF.constante()}</div>`);
 
     add(root, tex`<div class="prose"><h2>Demo, de beste constante hangt af van de afstand</h2>
 <p><b>De vraag.</b> Benader \(f(x)=x^2\) op \([0,1]\) door een constante \(c\). Zoek de \(c\) waarbij de kwadratische afstand \(\rho_2(f,c)\) zo klein mogelijk is. Is dat ook de beste constante voor de maximumafstand en voor de \(L^1\)-afstand?</p>
-<p><b>Wat je ziet.</b> Links \(f\) (zwart) en de constante \(c\) (blauw). Rechts de drie afstanden als functie van \(c\): \(L^1\) (oranje), \(L^2\) (blauw) en de maximumafstand (rood). De stippen horen bij de gekozen \(c\), de kleine streepjes onderaan tonen waar elk minimum ligt.</p>
-<p><b>Probeer dit.</b> Schuif \(c\) tot de blauwe stip in het dal van de blauwe curve ligt. Kies daarna een andere \(f\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p><b>Wat je ziet.</b> Links \(f\) (zwart) en de constante \(c\). De gearceerde strook is de fout \(|f-c|\), de rode streep is de grootste fout. Rechts de drie afstanden als functie van \(c\), met een stippellijn bij de gekozen \(c\). Onder de grafieken staat per afstand hoe ver je nog van het minimum zit.</p>
+<p><b>Probeer dit.</b> Schuif \(c\) tot het kaartje van \(L^2\) groen wordt. Kijk dan of de andere twee ook op hun minimum zitten. Met de knop op een kaartje spring je naar de beste \(c\) voor die afstand. Herhaal dit voor een andere \(f\).</p></div>`);
     {
-      const { c, out } = DEMO.fig(root);
+      const { box, c, out } = DEMO.fig(root);
       const fs = { x2: [x => x * x, 'x²'], x: [x => x, 'x'], sq: [x => Math.sqrt(x), '√x'], stap: [x => (x < 0.7 ? 0 : 1), 'stap'] };
       const norms = [[1, 'var(--warm)', 'L¹'], [2, 'var(--accent)', 'L²'], [Infinity, 'var(--hot)', 'maximum']];
-      const cs = linspace(-0.1, 1.1, 97), xs = linspace(0, 1, 201);
-      let fk = 'x2', cc = 0.6, cache = {};
+      const cs = linspace(-0.1, 1.1, 97), xs = linspace(0, 1, 201), arcering = linspace(0.005, 0.995, 67);
+      let fk = 'x2', cc = 0.6, cache = {}, sl;
       const info = k => {
         if (cache[k]) return cache[k];
         const f = fs[k][0], curves = norms.map(([p]) => cs.map(t => [t, distP(f, () => t, 0, 1, p)]));
         const refine = (p, lo, hi) => { for (let i = 0; i < 40; i++) { const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618; if (distP(f, () => m1, 0, 1, p) < distP(f, () => m2, 0, 1, p)) hi = m2; else lo = m1; } return (lo + hi) / 2; };
-        const best = norms.map(([p], i) => { const b0 = curves[i].reduce((a, b) => (b[1] < a[1] ? b : a)); return refine(p, b0[0] - 0.02, b0[0] + 0.02); });
-        return (cache[k] = { f, curves, best });
+        const best = norms.map(([p], i) => { const b0 = curves[i].reduce((a, b) => (b[1] < a[1] ? b : a)); return Math.max(0, refine(p, b0[0] - 0.02, b0[0] + 0.02)); });
+        const min = norms.map(([p], i) => distP(f, () => best[i], 0, 1, p));
+        return (cache[k] = { f, curves, best, min });
       };
+      /* een kaartje per afstand: waarde, minimum, balk en een knop naar de beste c */
+      box.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">' + norms.map(([, col, lab]) =>
+        `<div data-kaart style="flex:1 1 170px;min-width:0;border:2px solid var(--line);border-top:5px solid ${col};border-radius:var(--radius);padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-min style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
+      const kaarten = [...box.lastElementChild.children];
       const draw = () => {
-        const { f, curves, best } = info(fk), ds = norms.map(([p]) => distP(f, () => cc, 0, 1, p)), ok = Math.abs(cc - best[1]) < 0.0051;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [-0.1, 1.1], xlabel: 'x', ylabel: 'f(x)', height: 220, aria: 'f en de constante c',
-          series: [{ pts: xs.map(x => [x, f(x)]), color: 'var(--ink)', width: 2, label: 'f(x) = ' + fs[fk][1] }, { pts: [[0, cc], [1, cc]], color: ok ? 'var(--ok)' : 'var(--accent)', width: 2.2, label: `c = ${nl(cc, 2)}` }] })}</div><div>${ui.plot({ x: [-0.1, 1.1], y: [0, 1.2], xlabel: 'c', ylabel: 'ρ(f, c)', height: 220, aria: 'drie afstanden als functie van c',
-          series: [...norms.map(([, col, lab], i) => ({ pts: curves[i], color: col, width: 2, label: lab })),
-            ...norms.map(([, col], i) => ({ pts: [[best[i], 0], [best[i], 0.09]], color: col, width: 3 })),
-            ...norms.map(([, col], i) => ({ pts: [[cc, ds[i]]], noLine: true, marker: true, r: 5.5, color: col }))] })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Voor f = ${fs[fk][1]} is c = ${nl(best[1], 3)} de beste constante in L². In de maximumafstand is dat ${nl(best[2], 3)}, in L¹ ${nl(best[0], 3)}.`
-            : `Bij c = ${nl(cc, 2)} is ρ₂(f, c) = ${nl(ds[1], 3)}. ${cc < best[1] ? 'Maak c groter.' : 'Maak c kleiner.'}`, ok);
+        const { f, curves, best, min } = info(fk), ds = norms.map(([p]) => distP(f, () => cc, 0, 1, p)), op = best.map(b => Math.abs(cc - b) < 0.0051);
+        const xm = xs.reduce((a, b) => (Math.abs(f(b) - cc) > Math.abs(f(a) - cc) ? b : a));
+        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [-0.1, 1.1], xlabel: 'x', ylabel: 'f(x)', height: 240, aria: 'f, de constante c en de fout ertussen',
+          series: [...arcering.map(x => ({ pts: [[x, cc], [x, f(x)]], color: 'color-mix(in srgb, var(--accent) 30%, transparent)', width: 2.5 })),
+            { pts: xs.map(x => [x, f(x)]), color: 'var(--ink)', width: 2.4, label: 'f(x) = ' + fs[fk][1] }, { pts: [[0, cc], [1, cc]], color: 'var(--accent)', width: 2.4, label: `c = ${nl(cc, 2)}` },
+            { pts: [[xm, cc], [xm, f(xm)]], color: 'var(--hot)', width: 4, label: 'grootste fout' }] })}</div><div>${ui.plot({ x: [-0.1, 1.1], y: [0, 1.2], xlabel: 'c', ylabel: 'ρ(f, c)', height: 240, aria: 'drie afstanden als functie van c',
+          series: [{ pts: [[cc, 0], [cc, 1.2]], color: 'var(--muted)', width: 1.4, dash: '5 4' }, ...norms.map(([, col, lab], i) => ({ pts: curves[i], color: col, width: 2.2, label: lab })),
+            ...norms.map(([, col], i) => ({ pts: [[best[i], min[i]]], noLine: true, marker: true, open: true, r: 5, color: col })),
+            ...norms.map(([, col], i) => ({ pts: [[cc, ds[i]]], noLine: true, marker: true, r: 5, color: col }))] })}</div></div>`
+          + DEMO.note(op.some(Boolean)
+            ? `c = ${nl(cc, 2)} is de beste constante voor ${norms.filter((_, i) => op[i]).map(n => n[2]).join(' en ')}.${op.every(Boolean) ? '' : ' Voor de rest nog niet.'}`
+            : `Bij c = ${nl(cc, 2)} zit geen enkele afstand op haar minimum. Voor L² moet c ${cc < best[1] ? 'groter' : 'kleiner'}.`, op.some(Boolean));
+        kaarten.forEach((k, i) => {
+          k.style.borderColor = op[i] ? 'var(--ok)' : 'var(--line)';
+          k.style.borderTopColor = norms[i][1];
+          k.querySelector('[data-waarde]').textContent = 'ρ = ' + nl(ds[i], 3);
+          k.querySelector('[data-balk]').style.width = Math.min(100, (100 * ds[i]) / 1.1) + '%';
+          k.querySelector('[data-min]').textContent = op[i] ? '✓ minimum bereikt' : `minimum ${nl(min[i], 3)}`;
+          k.querySelector('button').textContent = 'beste c = ' + nl(best[i], 2);
+        });
       };
-      const sl = ui.slider(c, { label: 'c', min: 0, max: 1, step: 0.01, value: 0.6, fmt: v => v.toFixed(2) }, v => { cc = v; draw(); });
+      sl = ui.slider(c, { label: 'c', min: 0, max: 1, step: 0.01, value: 0.6, fmt: v => v.toFixed(2) }, v => { cc = v; draw(); });
       ui.select(c, 'f', Object.entries(fs).map(([v, [, t]]) => ({ v, t })), v => { fk = v; draw(); }, 'x2');
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, Math.round(info(fk).best[1] * 100) / 100));
+      kaarten.forEach((k, i) => k.querySelector('button').addEventListener('click', () => DEMO.setSlider(sl, Math.round(info(fk).best[i] * 100) / 100)));
       draw();
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(x^2\) is de beste constante in \(L^2\) het gemiddelde \(\int_0^1x^2\,\mathrm dx=\tfrac13\). In de maximumafstand is ze \(\tfrac12\), het midden tussen het minimum 0 en het maximum 1. In \(L^1\) is ze \(\tfrac14\), de mediaan van de functiewaarden. De helft van \([0,1]\) heeft immers \(x^2\lt\tfrac14\). Een andere afstand geeft dus een ander antwoord op dezelfde vraag. Bij de stapfunctie is het verschil het grootst. Daar is \(f=0\) op 70% van het interval, dus de \(L^1\)-beste constante is 0, terwijl het gemiddelde 0.3 is.</p></div>`);
