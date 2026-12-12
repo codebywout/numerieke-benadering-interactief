@@ -156,10 +156,15 @@ ${omgekeerdeDriehoekFig()}
     add(root, B('stelling', ' 3.2.1', tex`<p>Als een vectorruimte genormeerd is, dan is ze ook metrisch. De functie</p>
 $$\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\| \tag{3.21}$$
 <p>voldoet aan de definitie van afstand.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Elke eis van een afstand volgt uit de overeenkomstige eis van een norm, toegepast op een verschil.</p>
-<p>De eerste drie eisen zijn eenvoudig. \(\|\mathbf x-\mathbf y\|\ge0\), en \(\|\mathbf x-\mathbf y\|=0\) precies als \(\mathbf x-\mathbf y=\mathbf 0\). Symmetrie volgt uit \(\|\mathbf y-\mathbf x\|=|-1|\,\|\mathbf x-\mathbf y\|\). De driehoeksongelijkheid die je moet bewijzen is</p>
-$$\|\mathbf x-\mathbf y\|\le\|\mathbf x-\mathbf z\|+\|\mathbf y-\mathbf z\|. \tag{3.22}$$
-<p>Pas de driehoeksongelijkheid van de norm, \(\|\boldsymbol\alpha+\boldsymbol\beta\|\le\|\boldsymbol\alpha\|+\|\boldsymbol\beta\|\), toe met \(\boldsymbol\alpha=\mathbf x-\mathbf z\) en \(\boldsymbol\beta=\mathbf z-\mathbf y\). Dan is \(\boldsymbol\alpha+\boldsymbol\beta=\mathbf x-\mathbf y\), en \(\|\mathbf z-\mathbf y\|=\|\mathbf y-\mathbf z\|\).</p>`));
+    add(root, P(tex`<p><b>Idee van het bewijs.</b> Je moet nagaan dat \(\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\|\) aan de vier eisen van een afstand voldoet. Telkens gebruik je een eis van de norm op het verschil van twee vectoren.</p>
+<ol><li><b>Niet negatief.</b> Een norm is nooit negatief, dus \(\|\mathbf x-\mathbf y\|\ge0\).</li>
+<li><b>Nul enkel bij gelijke punten.</b> \(\|\mathbf x-\mathbf y\|=0\) precies als \(\mathbf x-\mathbf y=\mathbf 0\), dus als \(\mathbf x=\mathbf y\).</li>
+<li><b>Symmetrie.</b> \(\mathbf y-\mathbf x\) is het tegengestelde van \(\mathbf x-\mathbf y\). Met de homogeniteit is \(\|\mathbf y-\mathbf x\|=|-1|\,\|\mathbf x-\mathbf y\|=\|\mathbf x-\mathbf y\|\).</li>
+<li><b>Driehoeksongelijkheid.</b> Voor elk derde punt \(\mathbf z\) moet gelden
+$$\|\mathbf x-\mathbf y\|\le\|\mathbf x-\mathbf z\|+\|\mathbf z-\mathbf y\|. \tag{3.22}$$
+Splits daarvoor de weg van \(\mathbf y\) naar \(\mathbf x\) op via \(\mathbf z\):
+$$\mathbf x-\mathbf y=(\mathbf x-\mathbf z)+(\mathbf z-\mathbf y).$$
+De driehoeksongelijkheid van de norm, toegepast op die twee termen, geeft meteen (3.22).</li></ol>`));
     add(root, tex`<div class="prose"><p>In een willekeurige metrische ruimte kan je niet altijd een norm vinden die via (3.21) bij de afstand past. De ruimte moet minstens een vectorruimte zijn, een metrische vectorruimte dus. En de afstand moet nog twee extra eigenschappen hebben.</p></div>`);
     add(root, B('stelling', ' 3.2.2', tex`<p>Een metrische vectorruimte kan genormeerd worden met een norm die voldoet aan (3.21), als en slechts als de afstand voldoet aan</p>
 <ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);</li>
