@@ -6,11 +6,11 @@ function basisVergelijkingFig() {
   const xs = linspace(0, 1, 401);
   const L = (n, t) => { let a = 1, b = t; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * t * b - (k - 1) * a) / k]; return b; };
   const paneel = (kop, y, series) => '<div><p style="margin:2px 0 0;text-align:center;font-weight:600">' + kop + '</p>' + ui.plot({ x: [0, 1], y, height: 220, aria: kop, series }) + '</div>';
-  const reeks = (f, color, label) => ({ pts: xs.map(x => [x, f(x)]), color, width: 2.2, label });
-  return '<figure class="fig-plot"><div class="split">'
-    + paneel('machten: bijna gelijk', [0, 1.05], [reeks(x => x ** 10, 'var(--accent)', 'x¹⁰'), reeks(x => x ** 11, 'var(--hot)', 'x¹¹')])
-    + paneel('orthogonaal: duidelijk verschillend', [-1.1, 1.1], [reeks(x => L(10, 2 * x - 1), 'var(--accent)', 'graad 10'), reeks(x => L(11, 2 * x - 1), 'var(--hot)', 'graad 11')])
-    + '</div></figure>';
+  const reeks = (f, color) => ({ pts: xs.map(x => [x, f(x)]), color, width: 2.2 });
+  return '<div class="split">'
+    + paneel('x¹⁰ en x¹¹', [0, 1.05], [reeks(x => x ** 10, 'var(--accent)'), reeks(x => x ** 11, 'var(--hot)')])
+    + paneel('orthogonaal', [-1.1, 1.1], [reeks(x => L(10, 2 * x - 1), 'var(--accent)'), reeks(x => L(11, 2 * x - 1), 'var(--hot)')])
+    + '</div>';
 }
 
 lessons.push({
