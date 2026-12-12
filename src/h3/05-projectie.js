@@ -59,6 +59,48 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
+// Voorbeeld 3.2: elke Gram-Schmidt-stap met formules en een tekening
+function legendreStappenFig() {
+  const tekening = (a, proj, v) => {
+    const X = x => 120 + 105 * x, Y = y => 70 - 55 * y;
+    const kromme = (f, kleur, w, streep = '') => '<polyline fill="none" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '" points="' + linspace(-1, 1, 81).map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>';
+    return '<svg viewBox="0 0 240 140" style="flex:0 1 220px;min-width:180px" role="img" aria-label="a, de projectie en de rest v">'
+      + '<path d="M15 70H225M120 8V132" stroke="var(--line)" fill="none"/>'
+      + kromme(a, 'color-mix(in srgb, var(--ink) 45%, transparent)', 5)
+      + (proj ? kromme(proj, 'var(--warm)', 2.2, '6 4') : '')
+      + kromme(v, 'var(--hot)', 2.2) + '</svg>';
+  };
+  const stap = (kop, formule, svg) => '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;border-top:1px solid var(--line);padding:10px 0">'
+    + '<div style="flex:1 1 300px;min-width:0"><b>' + kop + '</b>' + formule + '</div>' + svg + '</div>';
+  const sw = (kleur, t) => '<span style="display:inline-block;width:18px;height:4px;vertical-align:middle;margin:0 6px 0 14px;background:' + kleur + '"></span>' + t;
+  return '<p style="text-align:center;font-size:14px;margin:6px 0">' + sw('color-mix(in srgb, var(--ink) 45%, transparent)', 'oude functie') + sw('var(--warm)', 'projectie') + sw('var(--hot)', 'rest v') + '</p>'
+    + stap('Stap 1: de constante',
+      String.raw`$$v_1=1,\qquad r_{11}=\|v_1\|=\sqrt2,\qquad P_0=\tfrac1{\sqrt2}$$`,
+      tekening(x => 1, null, x => 1))
+    + stap('Stap 2: x',
+      String.raw`$$r_{12}=(P_0,x)=0,\qquad v_2=x$$$$r_{22}=\sqrt{\tfrac23},\qquad P_1=\sqrt{\tfrac32}\,x$$`,
+      tekening(x => x, x => 0, x => x))
+    + stap('Stap 3: x²',
+      String.raw`$$r_{13}=\tfrac{\sqrt2}3,\quad r_{23}=0$$$$v_3=x^2-\tfrac13$$$$r_{33}=\tfrac{2\sqrt2}{3\sqrt5},\qquad P_2=\sqrt{\tfrac52}\,\bigl(\tfrac32x^2-\tfrac12\bigr)$$`,
+      tekening(x => x * x, x => 1 / 3, x => x * x - 1 / 3))
+    + stap('Stap 4: x³',
+      String.raw`$$r_{14}=0,\quad r_{24}=\tfrac{\sqrt6}5,\quad r_{34}=0$$$$v_4=x^3-\tfrac35x$$$$r_{44}=\tfrac{2\sqrt2}{5\sqrt7},\qquad P_3=\sqrt{\tfrac72}\,\bigl(\tfrac52x^3-\tfrac32x\bigr)$$`,
+      tekening(x => x ** 3, x => 0.6 * x, x => x ** 3 - 0.6 * x));
+}
+
+// Opmerking 3.1: A heeft functies als kolommen
+function kolomRijFig() {
+  const kol = (x, naam, kleur) => '<rect x="' + x + '" y="34" width="40" height="92" rx="4" fill="none" stroke="' + kleur + '" stroke-width="2"/><text x="' + (x + 20) + '" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">' + naam + '</text>';
+  const paneel = (kop, kleur, inhoud) => '<svg viewBox="0 0 200 150" style="flex:0 1 230px;min-width:180px" role="img" aria-label="' + kop + '"><text x="100" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="' + kleur + '">' + kop + '</text>' + inhoud + '</svg>';
+  const kolommen = k => kol(30, '1', k) + kol(80, 'x', k) + kol(130, 'x²', k);
+  return '<div style="display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:center;margin:10px 0">'
+    + paneel('✓ kolommen combineren', 'var(--ok)', kolommen('var(--ok)') + '<path d="M50 80H150" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="80" r="4" fill="var(--ok)"/><circle cx="100" cy="80" r="4" fill="var(--ok)"/><circle cx="150" cy="80" r="4" fill="var(--ok)"/>')
+    + paneel('✗ rijen combineren', 'var(--hot)', kolommen('var(--muted)')
+      + [52, 64, 100].map(y => '<rect x="22" y="' + y + '" width="156" height="7" fill="var(--hot)" opacity=".45"/>').join('')
+      + '<text x="188" y="88" fill="var(--hot)" font-size="16">⋮</text>')
+    + '</div>';
+}
+
 // speler naast Algoritme 5, zoals in hoofdstuk 2: de regel licht op, de figuur volgt
 function gramSchmidtSpeler(root) {
   const fig = el('<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start"></div></figure>');
@@ -214,31 +256,23 @@ $$\sum_{j=1}^nj=\frac{n(n+1)}2=O(n^2).$$
 <p>Voor veeltermen kan het goedkoper. In hoofdstuk 4 zie je dat orthogonale veeltermen voldoen aan een drietermsrecursie, met een vast aantal scalaire producten per nieuwe veelterm.</p>
 
 <h2>Voorbeeld 3.2, de Legendre-veeltermen</h2>
-<p>Neem \(L^2[-1,1]\) met het scalair product (3.41) en \(w(x)\equiv1\). Het stel \(\{1,x,x^2,x^3\}\) is lineair onafhankelijk. Het is een basis van \(\mathcal P_3[-1,1]\). We stellen met Gram-Schmidt een orthonormale basis op, met basisvectoren \(P_0(x)\), \(P_1(x)\), \(P_2(x)\) en \(P_3(x)\).</p>
-<p><b>Eerste stap.</b></p>
-$$r_{11}=\sqrt{\int_{-1}^11\,\mathrm dt}=\sqrt2,\qquad P_0(x)=\frac1{\sqrt2}.$$
-<p><b>Tweede stap.</b> Het scalair product \(r_{12}=(P_0,x)=\int_{-1}^1\frac t{\sqrt2}\,\mathrm dt\) is nul, want de functie is oneven. Dus is \(v_2=x\).</p>
-$$r_{22}=\sqrt{\int_{-1}^1t^2\,\mathrm dt}=\sqrt{\tfrac23},\qquad P_1(x)=\sqrt{\tfrac32}\,x.$$
-<p><b>Derde stap.</b></p>
-$$\begin{aligned}r_{13}&=(P_0,x^2)=\int_{-1}^1\frac{t^2}{\sqrt2}\,\mathrm dt=\frac{\sqrt2}3,\qquad r_{23}=(P_1,x^2)=0,\\v_3&=x^2-\frac{\sqrt2}3\cdot\frac1{\sqrt2}=x^2-\frac13.\end{aligned}$$
-$$r_{33}=\sqrt{\int_{-1}^1\Bigl(t^2-\frac13\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{3\sqrt5},\qquad P_2(x)=\sqrt{\tfrac52}\Bigl(\tfrac32x^2-\tfrac12\Bigr).$$
-<p>Reken \(r_{33}\) na. De integraal is \(\int_{-1}^1(t^4-\tfrac23t^2+\tfrac19)\,\mathrm dt=\tfrac25-\tfrac49+\tfrac29=\tfrac8{45}\), en \(\sqrt{8/45}=\frac{2\sqrt2}{3\sqrt5}\).</p>
-<p><b>Vierde stap.</b> Hier zijn \(r_{14}=0\) en \(r_{34}=0\), want de functies zijn oneven.</p>
-$$\begin{aligned}r_{24}&=(P_1,x^3)=\int_{-1}^1\sqrt{\tfrac32}\,t^4\,\mathrm dt=\frac{\sqrt6}5,\\v_4&=x^3-\frac{\sqrt6}5\sqrt{\tfrac32}\,x=x^3-\frac35x.\end{aligned}$$
-$$r_{44}=\sqrt{\int_{-1}^1\Bigl(t^3-\frac35t\Bigr)^2\mathrm dt}=\frac{2\sqrt2}{5\sqrt7},\qquad P_3(x)=\sqrt{\tfrac72}\Bigl(\tfrac52x^3-\tfrac32x\Bigr).$$
-<p>De coëfficiënten \(r_{ij}\) vormen de matrix</p>
+<p>Pas Algoritme 5 toe op \(1,x,x^2,x^3\) in \(L^2[-1,1]\), met \((f,g)=\int_{-1}^1fg\,\mathrm dx\). Elke stap doet hetzelfde: <b>projectie aftrekken</b>, dan <b>normaliseren</b>.</p>
+${legendreStappenFig()}
+<p>Alle coëfficiënten samen:</p>
 $$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqrt6}5\\0&0&\frac{2\sqrt2}{3\sqrt5}&0\\0&0&0&\frac{2\sqrt2}{5\sqrt7}\end{bmatrix}. \tag{3.54}$$
-<p>Op een factor na zijn dit de klassieke Legendre-veeltermen \(1\), \(x\), \(\tfrac12(3x^2-1)\) en \(\tfrac12(5x^3-3x)\). De nullen in \(\widehat R\) komen van de symmetrie. Even en oneven machten staan op \([-1,1]\) loodrecht op elkaar.</p></div>`);
+<p>De nullen komen van de symmetrie: even en oneven functies staan loodrecht op elkaar.</p></div>`);
     {
       const xs = linspace(-1, 1, 201), L = (n, x) => { let a = 1, b = x; if (n === 0) return 1; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * x * b - (k - 1) * a) / k]; return b; };
       const COL = ['var(--accent)', 'var(--warm)', 'var(--ok)', 'var(--hot)'], NM = ['1', 'x', 'x²', 'x³'];
       const left = [0, 1, 2, 3].map(k => ({ pts: xs.map(x => [x, Math.pow(x, k)]), color: COL[k], width: 2.2, label: NM[k] }));
       const right = [0, 1, 2, 3].map(k => ({ pts: xs.map(x => [x, Math.sqrt((2 * k + 1) / 2) * L(k, x)]), color: COL[k], width: 2.2, label: `P${'₀₁₂₃'[k]}` }));
-      add(root, tex`<figure class="fig-plot"><div class="split"><div><p style="margin:2px 0 0;text-align:center;font-weight:600">schuine basis 1, x, x², x³</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'monomen op [-1, 1]', series: left })}</div><div><p style="margin:2px 0 0;text-align:center;font-weight:600">orthonormale basis P₀, …, P₃</p>${ui.plot({ x: [-1, 1], y: [-2, 2], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'orthonormale Legendre-veeltermen', series: right })}</div></div><figcaption>Links de schuine basis \(\{1,x,x^2,x^3\}\), rechts de orthonormale basis uit de Gram-Schmidt-stappen hierboven, zoals Figuur 3.9 van de cursus. Links lijken \(x\) en \(x^3\) (en \(1\) en \(x^2\)) sterk op elkaar. Rechts heeft elke functie een eigen vorm, met één nulpunt meer dan de vorige.</figcaption></figure>`);
+      add(root, tex`<figure class="fig-plot"><div class="split"><div><p style="margin:2px 0 0;text-align:center;font-weight:600">schuine basis 1, x, x², x³</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'monomen op [-1, 1]', series: left })}</div><div><p style="margin:2px 0 0;text-align:center;font-weight:600">orthonormale basis P₀, …, P₃</p>${ui.plot({ x: [-1, 1], y: [-2, 2], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'orthonormale Legendre-veeltermen', series: right })}</div></div></figure>`);
     }
     add(root, tex`<div class="prose">
 <p>Ook het gewijzigde Gram-Schmidt-algoritme (Algoritme 2) en herorthogonalisatie blijven bruikbaar. De aanpassingen zijn dezelfde als bij Algoritme 1.</p>
-<p><b>Opmerking 3.1.</b> De orthogonalisatie met unitaire transformaties uit §2.3.4 (Givens en Householder) kan je niet veralgemenen naar abstracte unitaire ruimten. De reden staat in Opmerking 2.2. Gram-Schmidt vormt \(A\) om tot \(\widehat Q\) met orthonormale kolommen door lineaire combinaties van kolommen te nemen. Dat veralgemeent vanzelf naar lineaire combinaties van basisvectoren, in het voorbeeld van functies. De methodes uit §2.3.4 vormen \(A\) om tot \(R\) door lineaire combinaties van rijen te nemen. In de abstracte setting zijn de kolommen van \(A\) bijvoorbeeld functies, terwijl \(\widehat R\) een gewone matrix van getallen \(r_{ij}\) blijft, zoals in (3.54). Dat is al een probleem van compatibiliteit.</p>
+<p><b>Opmerking 3.1.</b> Givens en Householder (§2.3.4) kan je hier niet gebruiken. In een functieruimte zijn de «kolommen» van \(A\) functies.</p>
+${kolomRijFig()}
+<p>Kolommen combineren is gewoon functies optellen. Rijen combineren zou de waarden in verschillende punten \(x\) mengen. Er zijn oneindig veel rijen, en \(\widehat R\) blijft een matrix van getallen (Opmerking 2.2).</p>
 
 <h2>Beste benadering in een deelruimte</h2>
 <p>Stelling 3.2.3 toonde al aan dat de beste benadering van \(\mathbf v\in V\) in een \(n\)-dimensionale deelruimte \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) bestaat en uniek is. Anders dan in het bewijs van Stelling 2.4.1 was daarvoor geen scalair product of orthogonaliteit nodig. Enkel een strikte norm was nodig, en de natuurlijke norm van een unitaire ruimte is strikt (Stelling 3.3.6). In een unitaire ruimte kan je een stap verder gaan.</p></div>`);
