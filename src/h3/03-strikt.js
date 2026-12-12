@@ -209,6 +209,25 @@ const voorbeeldVerzamelingenFig = () => {
     + "</div>";
 };
 
+/* Eenheidsbollen voor p = 1 (nog convex) en p < 1 (niet convex), met het lijnstuk tussen (1,0) en (0,1). */
+const nietConvexeBollenFig = () => {
+  const c = 70, r = 55;
+  const paneel = (q, label, convex) => {
+    const d = "M" + ballPath(q, r, c, c).map((a) => a[0].toFixed(1) + " " + a[1].toFixed(1)).join("L") + "Z";
+    const kleur = convex ? "var(--ok)" : "var(--hot)";
+    const as = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1;opacity:.6"/>';
+    const punt = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="4" style="fill:' + kleur + '"/>';
+    return '<div style="flex:1 1 110px;max-width:170px;text-align:center"><svg viewBox="0 0 140 140" width="100%" style="display:block" role="img" aria-label="eenheidsbol voor p = ' + label + ", " + (convex ? "convex" : "niet convex") + '">'
+      + as(4, c, 136, c) + as(c, 4, c, 136)
+      + '<path d="' + d + '" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>'
+      + '<line x1="' + (c + r) + '" y1="' + c + '" x2="' + c + '" y2="' + (c - r) + '" style="stroke:' + kleur + ';stroke-width:2.6"/>'
+      + punt(c + r, c) + punt(c, c - r)
+      + '</svg><div style="font-size:14px;font-weight:700"><i>p</i> = ' + label + '</div><div style="font-size:12.5px;font-weight:700;color:' + kleur + '">' + (convex ? "convex" : "niet convex") + "</div></div>";
+  };
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:10px 0 6px">'
+    + paneel(1, "1", true) + paneel(2 / 3, "2/3", false) + paneel(0.5, "1/2", false) + "</div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -246,7 +265,8 @@ ${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
 $$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lambda\|\mathbf x_1-\mathbf a\|+(1-\lambda)\|\mathbf x_2-\mathbf a\|\\&\le\lambda r+(1-\lambda)r=r.\end{aligned}$$</li>
-<li><b>De eenheidsbol is dus ook convex.</b> Dat klopt met de figuren. Voor \(p\lt1\) zou je een niet-convexe bol krijgen. Met die waarden van \(p\) komt dus geen norm overeen.</li></ul></div>`);
+<li><b>De eenheidsbol is dus ook convex.</b> Dat klopt met de figuren. Voor \(p\lt1\) zou je een niet-convexe bol krijgen. Met die waarden van \(p\) komt dus geen norm overeen.
+${nietConvexeBollenFig()}</li></ul></div>`);
     add(root, B('definitie', ' 3.2.6: strikt genormeerde ruimte en strikte norm', tex`<p>Een genormeerde ruimte is <b>strikt genormeerd</b> als haar eenheidsbol strikt convex is. Men spreekt dan van een <b>strikte norm</b>.</p>`));
     add(root, tex`<div class="prose"><p>Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) op het oppervlak van de eenheidsbol. Dan is \(L(\mathbf x_1,\mathbf x_2)\) een koorde van de bol, zonder de eindpunten. Is de bol strikt convex, dan ligt geen enkel punt van die koorde op het boloppervlak. Het boloppervlak bevat dus geen rechte lijnstukken. Wiskundig schrijf je dat zo.</p>
 $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|=\|\mathbf x_2\|=1,\\&\text{dan is }\|\mathbf x_1+\mathbf x_2\|\lt2.\end{aligned} \tag{3.29}$$
