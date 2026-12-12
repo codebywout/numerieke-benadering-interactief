@@ -26,7 +26,7 @@ const afstandKlassiekFig = (root) => {
   g += '<circle cx="' + PX(1) + '" cy="' + PY(1) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + PX(5) + '" cy="' + PY(4) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
   g += T(PX(1) - 10, PY(1) + 20, "p₁(x₁, y₁)", "var(--ink)", "middle", 13) + T(PX(5) + 8, PY(4) - 10, "p₂(x₂, y₂)", "var(--ink)", "middle", 13);
   g += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
-  g += T(340, 44, "ρ(p₁, p₂) = √((x₁−x₂)² + (y₁−y₂)²) = 5", "var(--accent)", "start", 13, "");
+  g += T(340, 44, "ρ(p₁, p₂) = 5", "var(--accent)", "start", 13, "");
   fig.innerHTML = '<svg viewBox="0 0 660 230" width="100%" style="display:block" role="img" aria-label="Links de afstand |x − y| = 3 tussen twee getallen op de getallenlijn, rechts de afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek">' + g + "</svg>";
 };
 
