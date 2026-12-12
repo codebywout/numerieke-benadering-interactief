@@ -39,10 +39,10 @@ const scalairEisFig = () => {
       + L(20, 105, 70, 105, "var(--accent)", 6) + L(70, 105, 130, 105, "var(--warm)", 6)
       + pijl(20, 105, 70, 65, "var(--accent)") + pijl(70, 65, 130, 30, "var(--warm)") + pijl(20, 105, 130, 30, "var(--ok)")
       + T(34, 82, "x", "var(--accent)") + T(108, 60, "y", "var(--warm)") + T(66, 45, "x + y", "var(--ok)") + T(154, 122, "z"))
-    + paneel('', "in het complexe vlak zijn (x,y) en (y,x) elkaars spiegelbeeld in de reële as",
+    + paneel('', "voor x = 1 en y = 2 + i zijn (x,y) = 2 + i en (y,x) = 2 − i elkaars spiegelbeeld in de reële as",
       as(10, 65, 160, 65) + as(40, 8, 40, 122) + T(152, 80, "Re") + T(56, 16, "Im")
       + L(105, 30, 105, 100, "var(--muted)", 1.3, hulp) + pijl(40, 65, 105, 30, "var(--accent)") + pijl(40, 65, 105, 100, "var(--hot)")
-      + T(132, 30, "(x, y)", "var(--accent)") + T(132, 108, "(y, x)", "var(--hot)"))
+      + T(112, 22, "(x, y) = 2 + i", "var(--accent)") + T(112, 119, "(y, x) = 2 − i", "var(--hot)"))
     + paneel("", "het vierkant op x heeft een positieve oppervlakte",
       '<path d="M55 118L115 88L85 28L25 58Z" style="fill:var(--ok);fill-opacity:.18;stroke:var(--ok);stroke-width:1.6"/>'
       + pijl(55, 118, 115, 88, "var(--accent)") + T(94, 114, "x", "var(--accent)") + T(70, 78, "(x, x)", "var(--ok)"))
