@@ -65,7 +65,52 @@ const AF = (() => {
     q.forEach((v, i) => { g += C(v[0], v[1], 5, dot) + label(v, "z" + "₁₂"[i], "var(--ink)"); });
     return g + C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0], N[1] - 11, "N", "var(--ink)", "middle", 14, "font-style:italic");
   };
+  // bouwstenen voor de functiefiguren: x in [0, 1], waarden in [0, 1]
+  const FX = (x) => 30 + 300 * x, FY = (y) => 130 - 115 * y;
+  const punten = (f) => Array.from({ length: 101 }, (_, i) => FX(i / 100).toFixed(1) + "," + FY(f(i / 100)).toFixed(1));
+  const curve = (f, st) => '<polyline points="' + punten(f).join(" ") + '" style="fill:none;' + st + '"/>';
+  const vlak = (f, h, c) => '<polygon points="' + punten(f).concat(punten(h).reverse()).join(" ") + '" style="fill:' + c + ';fill-opacity:.25;stroke:none"/>';
+  const assen = () => L(FX(0), FY(0), FX(1), FY(0), "stroke:var(--muted);stroke-width:1.4") + L(FX(0), FY(0), FX(0), FY(1.05), "stroke:var(--muted);stroke-width:1.4") + T(FX(0), FY(0) + 17, "a", "var(--muted)", "middle", 13, "font-style:italic") + T(FX(1), FY(0) + 17, "b", "var(--muted)", "middle", 13, "font-style:italic");
+  const naam = (x, y, t, c) => T(FX(x), FY(y), t, c, "middle", 14, "font-style:italic");
+  // twee algemene functies met één duidelijke uitschieter in het verschil
+  const F = (x) => 0.62 + 0.2 * Math.sin(5 * x), V = (x) => 0.07 + 0.3 * Math.exp(-(((x - 0.68) / 0.13) ** 2)), G = (x) => F(x) - V(x);
+  const paar = () => curve(F, "stroke:var(--ink);stroke-width:2.2") + curve(G, "stroke:var(--accent);stroke-width:2.2") + naam(0.12, F(0.12) + 0.09, "f", "var(--ink)") + naam(0.12, G(0.12) - 0.13, "g", "var(--accent)");
+  const onder = (t) => '<div style="text-align:center;font-size:13px;color:var(--muted);margin:-6px 0 12px">' + t + "</div>";
+  const nul = () => 0;
   return {
+    // (3.8): eerst het kwadraat van het verschil, dan de oppervlakte eronder
+    kwadratisch() {
+      const Q = (x) => 4 * V(x) ** 2;
+      const boven = assen() + vlak(F, G, "var(--muted)") + paar();
+      const beneden = assen() + vlak(Q, nul, "var(--hot)") + curve(Q, "stroke:var(--hot);stroke-width:2.2") + T(FX(0.3), FY(0.3), "|f − g|²", "var(--hot)", "middle", 14);
+      return wrap(360, 155, "Twee functies f en g en het verschil ertussen", boven) + wrap(360, 155, "Het kwadraat van het verschil, met de oppervlakte eronder gekleurd", beneden)
+        + onder("ρ(f, g) is de wortel van de rode oppervlakte (hier met w = 1, verticaal uitvergroot).");
+    },
+    // (3.9): hoe groter p, hoe meer de grootste afwijking doorweegt
+    lp() {
+      const m = V(0.68), P = (p) => (x) => 0.9 * (V(x) / m) ** p;
+      let g = assen();
+      [[1, "var(--warm)", 0.12], [2, "var(--accent)", 0.3], [8, "var(--hot)", 0.48]].forEach(([p, c, x]) => { g += curve(P(p), "stroke:" + c + ";stroke-width:2.2") + L(FX(0.04), FY(1.08 - x), FX(0.1), FY(1.08 - x), "stroke:" + c + ";stroke-width:3") + T(FX(0.12), FY(1.08 - x) + 5, "p = " + p, c, "start", 13); });
+      return wrap(360, 155, "Het verschil tot de macht p voor p gelijk aan 1, 2 en 8: bij grotere p blijft alleen de piek over", g)
+        + onder("|f − g|ᵖ, herschaald naar dezelfde hoogte. Bij grote p telt bijna alleen de piek.");
+    },
+    // (3.11): het grootste verticale verschil
+    chebyshev() {
+      const x = Array.from({ length: 201 }, (_, i) => i / 200).reduce((a, b) => (V(b) > V(a) ? b : a));
+      let g = assen() + paar() + L(FX(x), FY(F(x)), FX(x), FY(G(x)), "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
+      g += C(FX(x), FY(F(x)), 4.5, "fill:var(--hot)") + C(FX(x), FY(G(x)), 4.5, "fill:var(--hot)") + T(FX(x) + 10, FY((F(x) + G(x)) / 2) + 5, "ρ(f, g)", "var(--hot)", "start", 14);
+      return wrap(360, 155, "Twee functies f en g met het grootste verticale verschil gemarkeerd", g) + onder("ρ(f, g) is het grootste verticale verschil tussen de grafieken.");
+    },
+    // het voorbeeld f(x) = x en g(x) = x²
+    voorbeeld() {
+      const f = (x) => x, h = (x) => x * x;
+      let g = L(FX(0), FY(0), FX(1), FY(0), "stroke:var(--muted);stroke-width:1.4") + L(FX(0), FY(0), FX(0), FY(1.05), "stroke:var(--muted);stroke-width:1.4") + T(FX(0), FY(0) + 17, "0", "var(--muted)", "middle", 12) + T(FX(1), FY(0) + 17, "1", "var(--muted)", "middle", 12);
+      g += vlak(f, h, "var(--accent)") + curve(f, "stroke:var(--ink);stroke-width:2.2") + curve(h, "stroke:var(--accent);stroke-width:2.2");
+      g += L(FX(0.5), FY(0.5), FX(0.5), FY(0.25), "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round") + T(FX(0.5) - 8, FY(0.5) - 8, "¼", "var(--hot)", "middle", 15);
+      g += naam(0.8, 0.9, "f", "var(--ink)") + naam(0.86, 0.6, "g", "var(--accent)");
+      return wrap(360, 155, "De functies x en x kwadraat op het interval van 0 tot 1, met het grootste verschil een kwart in het midden", g)
+        + onder('<span style="color:var(--hot)">maximumafstand 0.25</span> · kwadratische afstand ≈ 0.183');
+    },
     // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
       return '<div data-bol style="margin:8px auto 12px;max-width:400px;text-align:center">'
@@ -204,15 +249,19 @@ $$\rho(A,B)=\Bigl(\sum_{i=1}^n\sum_{j=1}^n|A_{ij}-B_{ij}|^2\Bigr)^{1/2}.$$${AF.f
 <p><b>De kwadratische afstand.</b> Zij \(w(x)\) een positieve gewichtsfunctie die begrensd is op \([a,b]\). Dan is</p>
 $$\rho(f,g)=\Bigl(\int_a^bw(x)\,|f(x)-g(x)|^2\,\mathrm dx\Bigr)^{1/2} \tag{3.8}$$
 <p>een afstand in \(C[a,b]\), de verzameling van alle continue reële functies op \([a,b]\). De metrische ruimte die zo ontstaat, noteert men vaak als \(C([a,b],w(x))\).</p>
+${AF.kwadratisch()}
 <p><b>De \(L^p\)-afstand.</b> De kwadratische afstand is het geval \(p=2\) van</p>
 $$\rho(f,g)=\Bigl(\int_a^bw(x)\,|f(x)-g(x)|^p\,\mathrm dx\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{3.9}$$
+${AF.lp()}
 <p><b>De Chebyshev-afstand.</b> Ze heet ook gelijkmatige afstand of maximumafstand. In \(B[a,b]\), de begrensde reële functies op \([a,b]\), is ze</p>
 $$\rho(f,g)=\sup_{x\in[a,b]}|f(x)-g(x)|. \tag{3.10}$$
 <p>In \(C[a,b]\) wordt het supremum een maximum.</p>
 $$\rho(f,g)=\max_{x\in[a,b]}|f(x)-g(x)|. \tag{3.11}$$
+${AF.chebyshev()}
 <p>Een voorbeeld met \(f(x)=x\) en \(g(x)=x^2\) op \([0,1]\), met \(w\equiv1\). De kwadratische afstand is</p>
 $$\int_0^1(x-x^2)^2\,\mathrm dx=\tfrac13-\tfrac12+\tfrac15=\tfrac1{30},$$
 <p>dus \(\rho(f,g)=1/\sqrt{30}\approx0.183\). De maximumafstand is het maximum van \(x-x^2\), en dat is \(\tfrac14\) in \(x=\tfrac12\). Twee afstanden geven dus twee verschillende getallen voor hetzelfde paar functies.</p>
+${AF.voorbeeld()}
 
 <h3>Functies die niet continu zijn</h3>
 <p>Neem nu alle reële functies \(f\) waarvoor de integraal</p>
