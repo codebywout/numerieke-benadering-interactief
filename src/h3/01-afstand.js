@@ -388,10 +388,7 @@ ${AF.constante()}</div>`);
             { pts: [[xm, cc], [xm, f(xm)]], color: 'var(--hot)', width: 4, label: 'grootste fout' }] })}</div><div>${ui.plot({ x: [-0.1, 1.1], y: [0, 1.2], xlabel: 'c', ylabel: 'ρ(f, c)', height: 240, aria: 'drie afstanden als functie van c',
           series: [{ pts: [[cc, 0], [cc, 1.2]], color: 'var(--muted)', width: 1.4, dash: '5 4' }, ...norms.map(([, col, lab], i) => ({ pts: curves[i], color: col, width: 2.2, label: lab })),
             ...norms.map(([, col], i) => ({ pts: [[best[i], min[i]]], noLine: true, marker: true, open: true, r: 5, color: col })),
-            ...norms.map(([, col], i) => ({ pts: [[cc, ds[i]]], noLine: true, marker: true, r: 5, color: col }))] })}</div></div>`
-          + DEMO.note(op.some(Boolean)
-            ? `c = ${nl(cc, 2)} is de beste constante voor ${norms.filter((_, i) => op[i]).map(n => n[2]).join(' en ')}.${op.every(Boolean) ? '' : ' Voor de rest nog niet.'}`
-            : `Bij c = ${nl(cc, 2)} zit geen enkele afstand op haar minimum. Voor L² moet c ${cc < best[1] ? 'groter' : 'kleiner'}.`, op.some(Boolean));
+            ...norms.map(([, col], i) => ({ pts: [[cc, ds[i]]], noLine: true, marker: true, r: 5, color: col }))] })}</div></div>`;
         kaarten.forEach((k, i) => {
           k.style.borderColor = op[i] ? 'var(--ok)' : 'var(--line)';
           k.style.borderTopColor = norms[i][1];
