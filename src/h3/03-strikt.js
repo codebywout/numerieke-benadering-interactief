@@ -181,7 +181,7 @@ const voorbeeldVerzamelingenFig = () => {
   const L = (a, b, c) => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ';stroke-width:2.4"/>'
     + [a, b].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" style="fill:' + c + '"/>').join("");
   const paneel = (naam, convex, aria, g) => '<div style="flex:1 1 96px;max-width:140px;text-align:center"><svg viewBox="0 0 120 120" width="100%" style="display:block" role="img" aria-label="verzameling ' + naam + ", " + aria + '">' + g
-    + '</svg><div style="font-size:14px;font-weight:700"><i>' + naam + '</i></div><div style="font-size:12.5px;font-weight:700;color:' + (convex ? "var(--ok)" : "var(--hot)") + '">' + (convex ? "convex" : "niet convex") + "</div></div>";
+    + '</svg><div style="font-size:14px;font-weight:700"><i>' + naam + '</i></div></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:10px 0 16px">'
     + paneel("A", true, "een gearceerd ovaal", vorm("M 60 18 C 96 18 110 42 108 64 C 104 92 82 104 56 102 C 28 100 12 82 14 58 C 16 34 32 18 60 18 Z", vol) + L([34, 76], [88, 46], "var(--ok)"))
     + paneel("B", true, "een lijnstuk", vorm("M 18 94 L 102 26", leeg) + L([38, 78], [80, 44], "var(--ok)"))
@@ -204,7 +204,7 @@ const nietConvexeBollenFig = () => {
       + '<path d="' + d + '" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round"/>'
       + '<line x1="' + (c + r) + '" y1="' + c + '" x2="' + c + '" y2="' + (c - r) + '" style="stroke:' + kleur + ';stroke-width:2.6"/>'
       + punt(c + r, c) + punt(c, c - r)
-      + '</svg><div style="font-size:14px;font-weight:700"><i>p</i> = ' + label + '</div><div style="font-size:12.5px;font-weight:700;color:' + kleur + '">' + (convex ? "convex" : "niet convex") + "</div></div>";
+      + '</svg><div style="font-size:14px;font-weight:700"><i>p</i> = ' + label + '</div></div>";
   };
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:10px 0 6px">'
     + paneel(1, "1", true) + paneel(2 / 3, "2/3", false) + paneel(0.5, "1/2", false) + "</div>";
