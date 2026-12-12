@@ -271,8 +271,7 @@ $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf 
 <p>Je kan de beste benadering berekenen met het normaalstelsel. Bij een «scheve» basis, waarvan de vectoren sterk op elkaar lijken, is dat onnauwkeurig: de grammatrix \(G\) is dan slecht geconditioneerd.</p>
 <p><b>Voorbeeld 3.3.</b> Neem de basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\). Het conditiegetal van de grammatrix \(G_n\) ontploft met de graad.</p></div>`);
     add(root, tex`<figure class="fig-plot"><div class="scroll-x"><table class="data" aria-label="Tabel 3.1, conditiegetal van de grammatrix"><thead><tr><th style="text-align:left;font-family:inherit">\(n\)</th><th>3</th><th>6</th><th>9</th><th>12</th><th>15</th><th>18</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div>
-<figcaption>Tabel 3.1. Conditiegetal van de grammatrix voor de monomiale basis \(1,x,\dots,x^n\) op \([-1,1]\).</figcaption></figure>`);
+<tr><td style="text-align:left;font-family:inherit">\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div></figure>`);
     add(root, tex`<div class="prose"><p>Per graad komt er ongeveer een factor 6 bij. Bij \(n=18\) verlies je zo'n 13 van je 16 beduidende cijfers.</p>
 <h3>Beter: eerst orthonormaliseren</h3>
 <p>Je hebt een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) en zoekt de beste benadering \(\widehat{\mathbf y}\) van \(\mathbf v\).</p>
