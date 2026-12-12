@@ -78,6 +78,7 @@ const GLOSSARY = {
   blokdriehoeks: { t: 'blok-bovendriehoeks', d: String.raw`Van de vorm \(\begin{bmatrix}S_{11}&S_{12}\\0&S_{22}\end{bmatrix}\). De eigenwaarden zijn die van \(S_{11}\) samen met die van \(S_{22}\).` },
   machineprecisie: { t: 'machineprecisie', d: String.raw`De relatieve nauwkeurigheid van rekenen met kommagetallen in dubbele precisie, ongeveer \(10^{-16}\). Nauwkeuriger kan een computer niet rekenen.` },
   herortho: { t: 'herorthogonalisatie', d: String.raw`Het orthogonaliseren een tweede keer uitvoeren, omdat afrondingsfouten na de eerste keer kleine niet-loodrechte restjes achterlaten.` },
+  norm1: { t: '1-norm', d: String.raw`De som van de absolute waarden van de componenten: \(\|\mathbf x\|_1=|x_1|+|x_2|+\dots+|x_n|\). Voor \((4,3)\) is dat \(7\). Ze heet ook de Manhattan-norm, en haar eenheidsbol in het vlak is een ruit.` },
 };
 
 /* Woorden in de lestekst die automatisch een uitlegballon krijgen (eerste keer per stap) */
@@ -97,7 +98,10 @@ const TERM_WORDS = {
   residu: ['residu'], projectie: ['orthogonale projectie'], monisch: ['monische'], spectral: ['spectral mapping theorem'],
   bulge: ['uitstulping', 'bulge'], afsplitsen: ['afsplitsen'], blokdriehoeks: ['blok-bovendriehoeks', 'blokdriehoeks'],
   machineprecisie: ['machineprecisie'], herortho: ['herorthogonalisatie'],
+  norm1: ['1-norm'],
 };
+/* Begrippen die bij elke vermelding een ballon krijgen, niet alleen de eerste keer */
+const TERM_ALTIJD = new Set(['norm1']);
 
 const CHAPTERS = {};
 
@@ -336,7 +340,7 @@ const ui = {
           const span = el(ui.term(key, m[0]));
           const after = node.splitText(s); after.nodeValue = after.nodeValue.slice(m[0].length);
           node.parentNode.insertBefore(span, after);
-          used.add(key); done = true; break;
+          used.add(key); done = !TERM_ALTIJD.has(key); break;
         }
       }
     }
