@@ -61,15 +61,15 @@ const intervalFig = () => {
   const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
   const vlak = (a, c) => '<path d="M' + X(0) + " " + Y(0) + "L" + X(a) + " " + Y(0) + "L" + X(a) + " " + Y(a) + 'Z" style="fill:' + c + ";fill-opacity:.35;stroke:" + c + ';stroke-width:2"/>';
   const as = "stroke:var(--muted);stroke-width:1.3";
-  const paneel = (titel, sub, kleur, a, g) => '<div style="flex:1 1 200px;max-width:250px;text-align:center"><svg viewBox="0 0 220 180" width="100%" style="display:block" role="img" aria-label="' + titel + ": " + sub + '">'
+  const paneel = (titel, a, g) => '<div style="flex:1 1 200px;max-width:250px;text-align:center"><svg viewBox="0 0 220 180" width="100%" style="display:block" role="img" aria-label="' + titel + '">'
     + L(14, Y(0), 208, Y(0), as) + L(X(0), 10, X(0), 170, as)
     + g + L(X(a), Y(a), X(1), Y(1), "stroke:var(--accent);stroke-width:3") + T(X(1) - 4, Y(1) - 8, "x", "var(--accent)")
     + T(X(1), Y(0) + 17, "1") + (a < 0 ? T(X(-1), Y(0) - 8, "−1") : "")
-    + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + sub + "</div></div>";
+    + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 14px">'
-    + paneel("op [−1, 1]", "(1, x) = 0, dus loodrecht", "var(--ok)", -1,
+    + paneel("op [−1, 1]", -1,
       vlak(-1, "var(--hot)") + vlak(1, "var(--ok)") + T(X(-0.67), Y(-0.25), "−", "var(--hot)") + T(X(0.67), Y(0.25) + 6, "+", "var(--ok)"))
-    + paneel("op [0, 1]", "(1, x) = ½, niet loodrecht", "var(--hot)", 0,
+    + paneel("op [0, 1]", 0,
       vlak(1, "var(--ok)") + T(X(0.67), Y(0.25) + 6, "+", "var(--ok)"))
     + "</div>";
 };
