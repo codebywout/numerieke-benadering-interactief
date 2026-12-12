@@ -59,33 +59,73 @@ const projectieVbFig = () => {
     + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
 };
 
-// Voorbeeld 3.2: elke Gram-Schmidt-stap met formules en een tekening
-function legendreStappenFig() {
-  const tekening = (a, proj, v) => {
-    const X = x => 120 + 105 * x, Y = y => 70 - 55 * y;
-    const kromme = (f, kleur, w, streep = '') => '<polyline fill="none" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '" points="' + linspace(-1, 1, 81).map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>';
-    return '<svg viewBox="0 0 240 140" style="flex:0 1 220px;min-width:180px" role="img" aria-label="a, de projectie en de rest v">'
-      + '<path d="M15 70H225M120 8V132" stroke="var(--line)" fill="none"/>'
-      + kromme(a, 'color-mix(in srgb, var(--ink) 45%, transparent)', 5)
-      + (proj ? kromme(proj, 'var(--warm)', 2.2, '6 4') : '')
-      + kromme(v, 'var(--hot)', 2.2) + '</svg>';
+// speler naast Algoritme 5: de vectoren zijn de functies 1, x, x²
+function gramSchmidtFunctieSpeler(root) {
+  const fig = el('<figure class="fig-plot" style="margin-left:0"><div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start"></div></figure>');
+  root.appendChild(fig);
+  const row = fig.firstElementChild;
+  const alg = ui.algo('Algoritme 5 · Klassiek Gram-Schmidt in een unitaire ruimte V', ['for j = 1 to n do', '    vⱼ = aⱼ', '    for i = 1 to j − 1 do', '        rᵢⱼ = (qᵢ, aⱼ)', '        vⱼ = vⱼ − rᵢⱼ qᵢ', '    end for', '    rⱼⱼ = ‖vⱼ‖', '    qⱼ = vⱼ / rⱼⱼ', 'end for']);
+  alg.classList.add('geel');
+  alg.style.cssText = 'flex:1 1 250px;max-width:330px;margin:0';
+  row.appendChild(alg);
+  const box = el('<div style="flex:1 1 300px;min-width:0;max-width:460px"><svg viewBox="0 0 360 250" width="100%" style="display:block" role="img" aria-label="Gram-Schmidt op de functies 1, x en x kwadraat"></svg><p aria-live="polite" style="margin:8px 0 0;min-height:4.6em"></p></div>');
+  row.appendChild(box);
+  const [svg, msg] = box.children;
+  const X = x => 180 + 145 * x, Y = y => 140 - 68 * y;
+  const kromme = (f, kleur, w, streep = '') => '<polyline fill="none" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '" points="' + linspace(-1, 1, 81).map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>';
+  const naam = (y, tekst, kleur) => '<text x="330" y="' + (Y(y) + 4) + '" fill="' + kleur + '" font-size="13" font-weight="600">' + tekst + '</text>';
+  const q = [x => Math.SQRT1_2, x => Math.sqrt(1.5) * x, x => Math.sqrt(2.5) * (1.5 * x * x - 0.5)];
+  const a = [x => 1, x => x, x => x * x], nul = x => 0;
+  // j, regel, aantal klare q's, v, afgetrokken stuk, uitleg
+  const S = [
+    [0, 2, 0, a[0], null, '\\(j=1\\). Start met \\(v_1=a_1=1\\).'],
+    [0, 7, 0, a[0], null, '\\(r_{11}=\\sqrt{\\int_{-1}^1 1\\,\\mathrm dx}=\\sqrt2\\).'],
+    [0, 8, 1, null, null, '\\(q_1=1/\\sqrt2\\). Dat is \\(P_0\\).'],
+    [1, 2, 1, a[1], null, '\\(j=2\\). Start met \\(v_2=a_2=x\\).'],
+    [1, 4, 1, a[1], nul, '\\(r_{12}=(q_1,x)=0\\), want de integrand is oneven.'],
+    [1, 5, 1, a[1], nul, 'Er valt niets af te trekken: \\(v_2=x\\).'],
+    [1, 7, 1, a[1], null, '\\(r_{22}=\\sqrt{\\int_{-1}^1x^2\\,\\mathrm dx}=\\sqrt{2/3}\\).'],
+    [1, 8, 2, null, null, '\\(q_2=\\sqrt{3/2}\\,x\\). Dat is \\(P_1\\).'],
+    [2, 2, 2, a[2], null, '\\(j=3\\). Start met \\(v_3=a_3=x^2\\).'],
+    [2, 4, 2, a[2], x => 1 / 3, '\\(r_{13}=(q_1,x^2)=\\sqrt2/3\\). De projectie \\(r_{13}q_1\\) is de constante \\(1/3\\).'],
+    [2, 5, 2, x => x * x - 1 / 3, x => 1 / 3, 'Trek ze af: \\(v_3=x^2-1/3\\). De parabool zakt.'],
+    [2, 4, 2, x => x * x - 1 / 3, nul, '\\(r_{23}=(q_2,x^2)=0\\), want de integrand is oneven.'],
+    [2, 5, 2, x => x * x - 1 / 3, nul, '\\(v_3\\) verandert niet.'],
+    [2, 7, 2, x => x * x - 1 / 3, null, '\\(r_{33}=\\|v_3\\|=2\\sqrt2/(3\\sqrt5)\\).'],
+    [2, 8, 3, null, null, '\\(q_3=v_3/r_{33}\\). Dat is \\(P_2\\).'],
+    [2, 9, 3, null, null, 'Klaar: \\(q_1,q_2,q_3\\) zijn orthonormaal.'],
+  ];
+  const draw = k => {
+    const [j, ln, klaar, v, pr, tekst] = S[k];
+    let u = '<path d="M' + X(-1) + ' ' + Y(0) + 'H' + X(1) + 'M' + X(0) + ' 8V242" stroke="var(--line)" fill="none"/>'
+      + '<text x="' + X(-1) + '" y="' + (Y(0) + 15) + '" fill="var(--muted)" font-size="12">−1</text><text x="' + (X(1) - 8) + '" y="' + (Y(0) + 15) + '" fill="var(--muted)" font-size="12">1</text>';
+    for (let i = 0; i < klaar; i++) {
+      const nieuw = ln === 8 && i === j;
+      u += kromme(q[i], nieuw ? 'var(--ok)' : 'var(--accent)', nieuw ? 4 : 2) + naam(q[i](1), 'q' + '₁₂₃'[i], nieuw ? 'var(--ok)' : 'var(--accent)');
+    }
+    if (v && ln > 2) u += kromme(a[j], 'color-mix(in srgb, var(--ink) 35%, transparent)', 5);
+    if (pr) u += kromme(pr, 'var(--warm)', 2.4, '7 5');
+    if (v) u += kromme(v, 'var(--hot)', 2.8) + naam(v(1) - (klaar && Math.abs(v(1) - q[0](1)) < 0.15 ? 0.14 : 0), 'v' + '₁₂₃'[j], 'var(--hot)');
+    svg.innerHTML = u;
+    msg.innerHTML = tekst;
+    ui.typeset(msg);
+    alg.highlight(ln);
   };
-  const stap = (kop, formule, svg) => '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;border-top:1px solid var(--line);padding:10px 0">'
-    + '<div style="flex:1 1 300px;min-width:0"><b>' + kop + '</b>' + formule + '</div>' + svg + '</div>';
-  const sw = (kleur, t) => '<span style="display:inline-block;width:18px;height:4px;vertical-align:middle;margin:0 6px 0 14px;background:' + kleur + '"></span>' + t;
-  return '<p style="text-align:center;font-size:14px;margin:6px 0">' + sw('color-mix(in srgb, var(--ink) 45%, transparent)', 'oude functie') + sw('var(--warm)', 'projectie') + sw('var(--hot)', 'rest v') + '</p>'
+  ui.stepper(fig, S.length, draw, { fmt: k => k + 1, speed: 2200 });
+}
+
+// Voorbeeld 3.2: elke Gram-Schmidt-stap met formules
+function legendreStappenFig() {
+  const stap = (kop, formule) => '<div style="border-top:1px solid var(--line);padding:10px 0 0"><b>' + kop + '</b>' + formule + '</div>';
+  return ''
     + stap('Stap 1: de constante',
-      String.raw`$$v_1=1,\qquad r_{11}=\|v_1\|=\sqrt2,\qquad P_0=\tfrac1{\sqrt2}$$`,
-      tekening(x => 1, null, x => 1))
+      String.raw`$$v_1=1,\qquad r_{11}=\|v_1\|=\sqrt2,\qquad P_0=\tfrac1{\sqrt2}$$`)
     + stap('Stap 2: x',
-      String.raw`$$r_{12}=(P_0,x)=0,\qquad v_2=x$$$$r_{22}=\sqrt{\tfrac23},\qquad P_1=\sqrt{\tfrac32}\,x$$`,
-      tekening(x => x, x => 0, x => x))
+      String.raw`$$r_{12}=(P_0,x)=0,\qquad v_2=x$$$$r_{22}=\sqrt{\tfrac23},\qquad P_1=\sqrt{\tfrac32}\,x$$`)
     + stap('Stap 3: x²',
-      String.raw`$$r_{13}=\tfrac{\sqrt2}3,\quad r_{23}=0$$$$v_3=x^2-\tfrac13$$$$r_{33}=\tfrac{2\sqrt2}{3\sqrt5},\qquad P_2=\sqrt{\tfrac52}\,\bigl(\tfrac32x^2-\tfrac12\bigr)$$`,
-      tekening(x => x * x, x => 1 / 3, x => x * x - 1 / 3))
+      String.raw`$$r_{13}=\tfrac{\sqrt2}3,\quad r_{23}=0$$$$v_3=x^2-\tfrac13$$$$r_{33}=\tfrac{2\sqrt2}{3\sqrt5},\qquad P_2=\sqrt{\tfrac52}\,\bigl(\tfrac32x^2-\tfrac12\bigr)$$`)
     + stap('Stap 4: x³',
-      String.raw`$$r_{14}=0,\quad r_{24}=\tfrac{\sqrt6}5,\quad r_{34}=0$$$$v_4=x^3-\tfrac35x$$$$r_{44}=\tfrac{2\sqrt2}{5\sqrt7},\qquad P_3=\sqrt{\tfrac72}\,\bigl(\tfrac52x^3-\tfrac32x\bigr)$$`,
-      tekening(x => x ** 3, x => 0.6 * x, x => x ** 3 - 0.6 * x));
+      String.raw`$$r_{14}=0,\quad r_{24}=\tfrac{\sqrt6}5,\quad r_{34}=0$$$$v_4=x^3-\tfrac35x$$$$r_{44}=\tfrac{2\sqrt2}{5\sqrt7},\qquad P_3=\sqrt{\tfrac72}\,\bigl(\tfrac52x^3-\tfrac32x\bigr)$$`);
 }
 
 // Opmerking 3.1: A heeft functies als kolommen
@@ -189,7 +229,7 @@ ${projectieVbFig()}
 $$\begin{aligned}\mathbf a_1&=r_{11}\mathbf q_1,\\\mathbf a_2&=r_{12}\mathbf q_1+r_{22}\mathbf q_2,\\\mathbf a_3&=r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\\&\ \ \vdots\\\mathbf a_n&=r_{1n}\mathbf q_1+r_{2n}\mathbf q_2+\dots+r_{nn}\mathbf q_n,\end{aligned} \tag{3.53}$$
 <p>met \(r_{ij}\in\mathbb C\), of \(r_{ij}\in\mathbb R\) bij een vectorruimte over \(\mathbb R\). Zo'n ontbinding veralgemeent de onvolledige QR-factorisatie van een matrix. Je berekent de basis en de coëfficiënten rechtstreeks uit de eis dat de nieuwe basis orthonormaal is.</p>
 <p>Algoritme 5 doet dat kolom per kolom. Het is de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
-    DEMO.gsRun(root, false, true);
+    gramSchmidtFunctieSpeler(root);
     add(root, tex`<div class="prose"><p>Ook de meetkundige uitleg uit hoofdstuk 2 blijft geldig. In de \(j\)-de stap bouwt Algoritme 5 de vector</p>
 $$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
 <p>De laatste stap volgt uit (3.52). Je begrijpt de procedure dus zo.</p>
