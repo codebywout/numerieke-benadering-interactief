@@ -3,31 +3,32 @@
    ===================================================================== */
 /* Twee afstanden uit de meetkunde: |x − y| op de getallenlijn (3.1) en de afstand tussen twee punten in het vlak (3.2). */
 const afstandKlassiekFig = (root) => {
-  const fig = add(root, '<figure style="margin:10px 0;max-width:68ch"></figure>');
+  const fig = add(root, '<figure style="margin:10px 0;max-width:68ch;display:flex;flex-wrap:wrap;gap:16px"></figure>');
   const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
   const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
-  let g = "";
+  let g = "", h = "";
   // links: de getallenlijn, x = 1 en y = 4
   const X = (v) => 30 + 54 * v, ly = 120;
-  g += T(20, 18, "op de getallenlijn", "var(--ink)", "start", 15) + L(14, ly, 300, ly, "stroke:var(--muted);stroke-width:1.6");
+  g += L(14, ly, 300, ly, "stroke:var(--muted);stroke-width:1.6");
   for (let v = 0; v <= 5; v++) g += L(X(v), ly - 5, X(v), ly + 5, "stroke:var(--muted);stroke-width:1.4") + T(X(v), ly + 22, v, "var(--muted)", "middle", 12);
   g += L(X(1), ly, X(4), ly, "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
   g += '<circle cx="' + X(1) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + X(4) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
   g += T(X(1), ly - 14, "x", "var(--ink)", "middle", 15, "font-style:italic") + T(X(4), ly - 14, "y", "var(--ink)", "middle", 15, "font-style:italic");
-  g += T(20, 44, "ρ(x, y) = 3", "var(--accent)", "start", 14);
+  g += T(14, 24, "ρ(x, y) = 3", "var(--accent)", "start", 14);
   // rechts: het vlak, p₁ = (1,1) en p₂ = (5,4)
   const S = 34, PX = (v) => 350 + S * v, PY = (v) => 205 - S * v;
-  g += T(340, 18, "in het vlak", "var(--ink)", "start", 15);
-  g += L(PX(0), PY(0), PX(6.3), PY(0), "stroke:var(--muted);stroke-width:1.4") + L(PX(0), PY(0), PX(0), PY(4.2), "stroke:var(--muted);stroke-width:1.4");
-  g += T(PX(6.3), PY(0) + 16, "x", "var(--muted)", "end", 13, "font-style:italic") + T(PX(0) + 8, PY(4.2) + 4, "y", "var(--muted)", "start", 13, "font-style:italic");
-  g += L(PX(1), PY(1), PX(5), PY(1), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4") + L(PX(5), PY(1), PX(5), PY(4), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4");
-  g += '<polyline points="' + [[4.65, 1], [4.65, 1.35], [5, 1.35]].map(([a, b]) => PX(a) + "," + PY(b)).join(" ") + '" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>';
-  g += L(PX(1), PY(1), PX(5), PY(4), "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
-  g += '<circle cx="' + PX(1) + '" cy="' + PY(1) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + PX(5) + '" cy="' + PY(4) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
-  g += T(PX(1) - 10, PY(1) + 20, "p₁(x₁, y₁)", "var(--ink)", "middle", 13) + T(PX(5) + 8, PY(4) - 10, "p₂(x₂, y₂)", "var(--ink)", "middle", 13);
-  g += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
-  g += T(340, 44, "ρ(p₁, p₂) = 5", "var(--accent)", "start", 13, "");
-  fig.innerHTML = '<svg viewBox="0 0 660 230" width="100%" style="display:block" role="img" aria-label="Links de afstand |x − y| = 3 tussen twee getallen op de getallenlijn, rechts de afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek">' + g + "</svg>";
+  h += L(PX(0), PY(0), PX(6.3), PY(0), "stroke:var(--muted);stroke-width:1.4") + L(PX(0), PY(0), PX(0), PY(4.2), "stroke:var(--muted);stroke-width:1.4");
+  h += T(PX(6.3), PY(0) + 16, "x", "var(--muted)", "end", 13, "font-style:italic") + T(PX(0) + 8, PY(4.2) + 4, "y", "var(--muted)", "start", 13, "font-style:italic");
+  h += L(PX(1), PY(1), PX(5), PY(1), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4") + L(PX(5), PY(1), PX(5), PY(4), "stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4");
+  h += '<polyline points="' + [[4.65, 1], [4.65, 1.35], [5, 1.35]].map(([a, b]) => PX(a) + "," + PY(b)).join(" ") + '" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>';
+  h += L(PX(1), PY(1), PX(5), PY(4), "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
+  h += '<circle cx="' + PX(1) + '" cy="' + PY(1) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + PX(5) + '" cy="' + PY(4) + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
+  h += T(PX(1) - 10, PY(1) + 20, "p₁(x₁, y₁)", "var(--ink)", "middle", 13) + T(PX(5) + 8, PY(4) - 10, "p₂(x₂, y₂)", "var(--ink)", "middle", 13);
+  h += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
+  h += T(350, 24, "ρ(p₁, p₂) = 5", "var(--accent)", "start", 14);
+  // twee aparte, omkaderde afbeeldingen; de basisbreedtes houden beide op dezelfde schaal
+  const panel = (vb, w, aria, inhoud) => '<div style="flex:' + w + " 1 " + w + 'px;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:8px"><svg viewBox="' + vb + '" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + inhoud + "</svg></div>";
+  fig.innerHTML = panel("0 0 315 230", 315, "De afstand |x − y| = 3 tussen twee getallen op de getallenlijn", g) + panel("335 0 250 230", 250, "De afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek", h);
 };
 
 /* Figuurtjes bij de niet-klassieke afstanden (HTML-strings, vast, zonder achtergrond). */
