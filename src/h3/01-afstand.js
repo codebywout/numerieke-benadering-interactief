@@ -132,8 +132,7 @@ const AF = (() => {
       g += L(x0, 176, x0 + eps, 176, "stroke:var(--ink);stroke-width:2") + L(x0, 170, x0, 182, "stroke:var(--ink);stroke-width:2") + L(x0 + eps, 170, x0 + eps, 182, "stroke:var(--ink);stroke-width:2");
       g += T(x0 + eps / 2, 196, "ε", "var(--ink)", "middle", 15) + L(x0 + eps / 2, 126, x0 + eps / 2, 176, "stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3");
       g += T(x0 + eps / 2 + 12, 141, "samen maar ε/2", "var(--hot)", "start", 13);
-      return wrap(360, 204, "Vier punten, elk bedekt door een interval van lengte epsilon gedeeld door acht. Naast elkaar gelegd zijn de intervallen samen maar half zo lang als epsilon", g)
-        + onder("Dit lukt voor elke ε, hoe klein ook. De vier punten hebben dus samen “lengte” nul.");
+      return wrap(360, 204, "Vier punten, elk bedekt door een interval van lengte epsilon gedeeld door acht. Naast elkaar gelegd zijn de intervallen samen maar half zo lang als epsilon", g);
     },
     // (3.15)/(3.16): waarden in een eindig stel punten, met het grootste verschil in het rood
     discreet() {
