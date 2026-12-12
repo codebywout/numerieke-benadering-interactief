@@ -80,7 +80,11 @@ $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{4.2}$$
 $$w(x)\gt0\ \text{voor}\ x\in[a,b]\quad\text{en}\quad\int_a^bw(x)\,\mathrm dx\lt\infty. \tag{4.3}$$
 <p>Is het interval halfoneindig of oneindig, dan eisen we ook dat alle integralen</p>
 $$m_k=\int_a^bw(x)\,x^k\,\mathrm dx,\qquad k=0,1,2,\dots \tag{4.4}$$
-<p>bestaan. Ze heten de <b>momenten</b> van de gewichtsfunctie. Ze garanderen dat alle veeltermen tot de gewogen \(L^2\)-ruimte behoren. Zonder die voorwaarde kan je niet met veeltermen benaderen. Op \([0,\infty)\) met \(w(x)=e^{-x}\) is bijvoorbeeld \(m_k=k!\), dus alle momenten bestaan.</p>
+<p>bestaan. Ze heten de <b>momenten</b> van de gewichtsfunctie.</p>
+<p><b>Waarom?</b> Om een veelterm te kunnen gebruiken, moet zijn norm eindig zijn. Voor \(x^k\) is \(\|x^k\|^2=m_{2k}\). Op een oneindig interval groeit \(x^k\) onbeperkt, dus moet \(w(x)\) snel genoeg naar nul gaan.</p>
+<p><b>Voorbeeld.</b> Neem \([0,\infty)\) met \(w(x)=e^{-x}\). De exponentiële daalt sneller dan elke macht groeit, en partiële integratie geeft</p>
+$$m_k=\int_0^\infty x^k e^{-x}\,\mathrm dx=k!\,.$$
+<p>Dus \(m_0=1\), \(m_1=1\), \(m_2=2\), \(m_3=6\): elk moment is eindig. Met \(w(x)\equiv1\) lukt dat niet, want al \(\int_0^\infty1\,\mathrm dx\) is oneindig.</p>
 <p>De afstand (4.1) is de natuurlijke afstand, in het kwadraat, bij het scalair product (4.2). Het centrale probleem van dit hoofdstuk is dus het volgende. Zoek een veelterm van graad \(n\) die de afstand (4.1) minimaal maakt. Zo'n veelterm schrijf je als</p>
 $$y_n(x)=\sum_{k=0}^na_k\varphi_k(x),$$
 <p>met \(\{\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\}\) een basis van \(\mathcal P_n[a,b]\).</p>
