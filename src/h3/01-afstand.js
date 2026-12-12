@@ -3,7 +3,7 @@
    ===================================================================== */
 /* Twee afstanden uit de meetkunde: |x − y| op de getallenlijn (3.1) en de afstand tussen twee punten in het vlak (3.2). */
 const afstandKlassiekFig = (root) => {
-  const fig = add(root, '<figure style="margin:10px 0;max-width:68ch;display:flex;flex-wrap:wrap;gap:16px"></figure>');
+  const fig = add(root, '<figure style="margin:10px 0;max-width:540px;display:flex;flex-wrap:wrap;gap:12px"></figure>');
   const T = (x, y, t, c, an = "middle", sz = 14, st = "") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ";font-size:" + sz + "px;font-weight:600;" + st + '">' + t + "</text>";
   const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
   let g = "", h = "";
@@ -27,7 +27,7 @@ const afstandKlassiekFig = (root) => {
   h += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
   h += T(350, 24, "ρ(p₁, p₂) = 5", "var(--accent)", "start", 14);
   // twee aparte, omkaderde afbeeldingen; de basisbreedtes houden beide op dezelfde schaal
-  const panel = (vb, w, aria, inhoud) => '<div style="flex:' + w + " 1 " + w + 'px;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:8px"><svg viewBox="' + vb + '" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + inhoud + "</svg></div>";
+  const panel = (vb, w, aria, inhoud) => '<div style="flex:' + w + " 1 " + Math.round(0.7 * w) + 'px;min-width:0;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:8px"><svg viewBox="' + vb + '" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + inhoud + "</svg></div>";
   fig.innerHTML = panel("0 0 315 230", 315, "De afstand |x − y| = 3 tussen twee getallen op de getallenlijn", g) + panel("335 0 250 230", 250, "De afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek", h);
 };
 
