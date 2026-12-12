@@ -204,63 +204,51 @@ ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", c
   draw();
 };
 
-/* Voorbeeld 2.11: P b opbouwen met de scheve basis (links) en de orthogonale basis (rechts), term per term, voor i = 1, 2, 3.
-   Beide panelen zijn te draaien door te slepen. */
+/* Voorbeeld 2.11, i = 2: in het vlak <a₁,a₂> = <q₁,q₂> bereik je P b met de scheve en met de orthogonale basis. Beide panelen hebben dezelfde schaal.
+   Horizontaal: de richting van a₁ = q₁. Verticaal: de richting van q₂. Coördinaten in die orthonormale frame: a₁ = (1,0), a₂ = (1, 0.1414), P b = (1, 2.1213). */
 const kkUitbreidFig = (root) => {
   const fig = add(root, '<figure class="fig-plot"></figure>');
-  const r = Math.SQRT1_2;
-  const sets = [
-    { title: "scheve basis", name: "a", col: "var(--warm)", S: 9, c: [-6.5, 0.75, 0.75], EXT: 15,
-      vecs: [[1, 0, 0], [1, 0.1, 0.1], [1, 0.1, 0.3]], coef: [[1], [-14, 15], [-9, 5, 5]] },
-    { title: "orthogonale basis", name: "q", col: "var(--accent)", S: 52, c: [0.4, 0.6, 0.9], EXT: 2.6,
-      vecs: [[1, 0, 0], [0, r, r], [0, r, -r]], coef: [[1], [1, 3 * r], [1, 3 * r, -r]] },
-  ];
-  const fmt = (z) => (Number.isInteger(z) ? String(z) : z.toFixed(2)).replace("-", "−").replace(".", ",");
-  const steps = [[0, 1], [1, 1], [1, 2], [2, 1], [2, 2], [2, 3]]; // [i-1, aantal termen]
-  let yaw = 0.9, pit = 0.45, cur = 0, drag = null;
-  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px">' + sets.map((o, k) => '<div style="flex:1 1 260px;max-width:310px"><div style="text-align:center;font-weight:600;font-size:14px">' + o.title + '</div><svg viewBox="0 0 300 250" width="100%" style="display:block;touch-action:none;user-select:none;cursor:grab;overflow:hidden" role="img" aria-label="' + o.title + ': P b opgebouwd uit de basisvectoren"></svg><div class="kk-cap" style="text-align:center;font-size:14px;min-height:2.6em;font-variant-numeric:tabular-nums"></div></div>').join("") + '</div><div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien. De pijlen staan iets boven elkaar getekend, zodat ze niet over elkaar liggen.</div>';
-  const svgs = [...fig.querySelectorAll("svg")], caps = [...fig.querySelectorAll(".kk-cap")];
-  const draw = () => {
-    const [ii, nt] = steps[cur];
-    sets.forEach((o, k) => {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
-      const P = (p) => { const x = p[0] - o.c[0], y = p[1] - o.c[1], z = p[2] - o.c[2], q1 = x * cy + y * sy, q2 = -x * sy + y * cy; return [150 + o.S * q2, 125 - o.S * (z * cp - q1 * sp)]; };
-      const ln = (a, b, st) => { const A = P(a), B = P(b); return '<line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '" style="' + st + '"/>'; };
-      let g = "";
-      [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e]) => {
-        const lo = e.map((z) => -o.EXT * z), hi = e.map((z) => o.EXT * z), tip = P(e.map((z) => (o.EXT + o.EXT * 0.12) * z));
-        g += ln(lo, hi, "stroke:var(--muted);stroke-width:1.2;opacity:.7") + '<text x="' + tip[0] + '" y="' + (tip[1] + 4) + '" text-anchor="middle" style="fill:var(--muted);font-size:13px;font-weight:600;font-style:italic">' + nm + "</text>";
-      });
-      const O = P([0, 0, 0]); g += '<circle cx="' + O[0] + '" cy="' + O[1] + '" r="3" style="fill:var(--ink)"/>';
-      // P b, het doel
-      const Pb = [[1, 0, 0], [1, 1.5, 1.5], [1, 1, 2]][ii], T = P(Pb);
-      // de keten van termen, staart aan kop
-      let pos = [0, 0, 0];
-      const shade = [0.45, 0.75, 1];
-      const lab = [];
-      for (let t = 0; t < nt; t++) {
-        const c = o.coef[ii][t], d = o.vecs[t].map((z) => c * z), nx = pos.map((z, i) => z + d[i]);
-        const dy = -9 * t, A0 = P(pos), B0 = P(nx), A = [A0[0], A0[1] + dy], B = [B0[0], B0[1] + dy], ang = Math.atan2(B[1] - A[1], B[0] - A[0]), L = 10, h = 5, len = Math.hypot(B[0] - A[0], B[1] - A[1]);
-        const bx = B[0] - L * Math.cos(ang), by = B[1] - L * Math.sin(ang), colr = "color-mix(in srgb, " + o.col + " " + Math.round(shade[t] * 100) + "%, var(--surface))";
-        if (t > 0) { const Q = P(pos); g += '<line x1="' + Q[0] + '" y1="' + (Q[1] + dy + 9) + '" x2="' + Q[0] + '" y2="' + (Q[1] + dy) + '" style="stroke:' + o.col + ';stroke-width:1.2;stroke-dasharray:2 2"/>'; }
-        if (len > L + 2) g += '<line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + bx + '" y2="' + by + '" style="stroke:' + o.col + ';stroke-width:' + (t === nt - 1 ? 3.2 : 2.4) + ';stroke-linecap:round;opacity:' + (0.55 + 0.45 * shade[t]) + '"/><polygon points="' + B[0] + "," + B[1] + " " + (bx - h * Math.sin(ang)) + "," + (by + h * Math.cos(ang)) + " " + (bx + h * Math.sin(ang)) + "," + (by - h * Math.cos(ang)) + '" style="fill:' + o.col + '"/>';
-        lab.push('<text x="' + ((A[0] + B[0]) / 2 + 5) + '" y="' + ((A[1] + B[1]) / 2 - 6) + '" style="fill:' + o.col + ';font-size:13px;font-weight:700">' + fmt(c) + o.name + "₁₂₃"[t] + "</text>");
-        pos = nx;
-      }
-      g += lab.join("");
-      g += '<circle cx="' + T[0] + '" cy="' + T[1] + '" r="6" style="fill:var(--ok);fill-opacity:' + (nt === ii + 1 ? 1 : 0.35) + '"/><text x="' + (T[0] + 9) + '" y="' + (T[1] + 17) + '" style="fill:var(--ok);font-size:14px;font-weight:700;font-style:italic">P b</text>';
-      svgs[k].innerHTML = g;
-      const terms = Array.from({ length: nt }, (_, t) => fmt(o.coef[ii][t]) + o.name + "₁₂₃"[t]).join(" + ").replace(/\+ −/g, "− ");
-      caps[k].innerHTML = "i = " + (ii + 1) + ": " + terms + (nt === ii + 1 ? " = P b" : "");
-    });
+  const out = add(fig, "<div></div>");
+  const S = 34, X = (x) => 40 + S * (x + 15), W = 660, H = 340, h2 = 3 * Math.SQRT1_2, a2y = 0.1;
+  const fmt = (z) => String(z).replace("-", "−").replace(".", ",");
+  const arrow = (x1, y1, x2, y2, col, w) => {
+    const g = Math.atan2(y2 - y1, x2 - x1), L = 10, hh = 5, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + bx + '" y2="' + by + '" style="stroke:' + col + ';stroke-width:' + w + ';stroke-linecap:round"/><polygon points="' + x2 + "," + y2 + " " + (bx - hh * Math.sin(g)) + "," + (by + hh * Math.cos(g)) + " " + (bx + hh * Math.sin(g)) + "," + (by - hh * Math.cos(g)) + '" style="fill:' + col + '"/>';
   };
-  svgs.forEach((svg) => {
-    svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
-    svg.addEventListener("pointermove", (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.012; pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); });
-    const end = () => { drag = null; svg.style.cursor = "grab"; };
-    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  });
-  ui.stepper(fig, steps.length, (k) => { cur = k; draw(); }, { label: "Stap", fmt: (k) => k + 1 });
+  const txt = (x, y, t, col, an, sz = 14) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (an || "start") + '" style="fill:' + col + ";font-size:" + sz + 'px;font-weight:700">' + t + "</text>";
+  const panel = (base, title, col, name, steps, i) => {
+    const Y = (y) => base - S * y;
+    let g = txt(8, base - 100, title, "var(--ink)", "start", 15);
+    g += '<line x1="12" y1="' + Y(0) + '" x2="' + (W - 8) + '" y2="' + Y(0) + '" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>';
+    g += '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="3.5" style="fill:var(--ink)"/>';
+    // het doel P b
+    g += '<circle cx="' + X(1) + '" cy="' + Y(h2) + '" r="6.5" style="fill:var(--ok)"/>' + txt(X(1) + 11, Y(h2) + 5, "P b", "var(--ok)", "start", 15);
+    if (i === 0) {
+      // de twee basisvectoren in de oorsprong
+      g += arrow(X(0), Y(0), X(steps.v1[0]), Y(steps.v1[1]), col, 3) + arrow(X(0), Y(0), X(steps.v2[0]), Y(steps.v2[1]), col, 3);
+      g += txt(X(steps.v1[0]) + 4, Y(steps.v1[1]) + 18, name + "₁", col) + txt(X(steps.v2[0]) + 8, Y(steps.v2[1]) - 6, name + "₂", col);
+    } else {
+      const t1 = [steps.c1 * steps.v1[0], steps.c1 * steps.v1[1]], t2 = [t1[0] + steps.c2 * steps.v2[0], t1[1] + steps.c2 * steps.v2[1]];
+      g += arrow(X(0), Y(0), X(t1[0]), Y(t1[1]), col, 3.2);
+      g += txt((X(0) + X(t1[0])) / 2, Y(0) + 20, fmt(steps.c1) + name + "₁", col, "middle");
+      if (i === 2) {
+        g += arrow(X(t1[0]), Y(t1[1]), X(t2[0]), Y(t2[1]), col, 3.2);
+        g += steps.v2[0] === 0 ? txt((X(t1[0]) + X(t2[0])) / 2 - 8, (Y(t1[1]) + Y(t2[1])) / 2 + 5, fmt(steps.c2) + name + "₂", col, "end") : txt((X(t1[0]) + X(t2[0])) / 2 + 6, (Y(t1[1]) + Y(t2[1])) / 2 - 8, fmt(steps.c2) + name + "₂", col, "middle");
+      }
+    }
+    return g;
+  };
+  const skew = { c1: -14, c2: 15, v1: [1, 0], v2: [1, a2y] }, orth = { c1: 1, c2: +(3 * Math.SQRT1_2).toFixed(2), v1: [1, 0], v2: [0, 1] };
+  const cap = [
+    ["de twee basisvectoren", "de twee basisvectoren"],
+    ["eerste term: −14a₁", "eerste term: 1q₁"],
+    ["P b = −14a₁ + 15a₂", "P b = 1q₁ + 2,12q₂"],
+  ];
+  ui.stepper(fig, 3, (i) => {
+    out.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="P b in het vlak, met de scheve basis (boven) en de orthogonale basis (onder), zelfde schaal">' + panel(125, "scheve basis a₁, a₂", "var(--warm)", "a", skew, i) + '<line x1="8" y1="' + (H / 2 + 4) + '" x2="' + (W - 8) + '" y2="' + (H / 2 + 4) + '" style="stroke:var(--line)"/>' + panel(300, "orthogonale basis q₁, q₂", "var(--accent)", "q", orth, i) + "</svg>" +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-around;gap:4px 16px;font-size:14px"><span style="color:var(--warm);font-weight:600">scheef: ' + cap[i][0] + '</span><span style="color:var(--accent);font-weight:600">orthogonaal: ' + cap[i][1] + "</span></div>" +
+      '<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:2px">i = 2, het vlak ⟨a₁, a₂⟩ = ⟨q₁, q₂⟩, beide figuren op dezelfde schaal</div>';
+  }, { label: "Stap", fmt: (k) => k + 1 });
 };
 
 lessons.push({
