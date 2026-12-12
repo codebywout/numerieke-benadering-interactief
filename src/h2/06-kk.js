@@ -268,7 +268,7 @@ const kkRechteFig = (root) => {
     step(2, "Gram-Schmidt: Q̂ = [q₁ q₂], R̂ = [√3 √3; 0 √2]") +
     step(3, "b₁ = Q̂ᵀb = (5/√3, 1/√2)") +
     step(4, "R̂x = b₁ geeft eerst b = 1/2 en dan a = 7/6") +
-    '<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">De rode stukken zijn de residuen. Ze zijn −1/6, 1/3 en −1/6, en hun som is 0.</div></div></div>';
+    '</div></div>';
 };
 
 lessons.push({
