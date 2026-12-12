@@ -65,12 +65,12 @@ const ruimtenNestFig = () => {
   const straal = "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 3";
   const beste = L([30, 60], [90, 120], "stroke:var(--ok);stroke-width:6;stroke-linecap:round");
   const punt = L(f, r0, straal) + dot(r0, "var(--ok)", 6.5);
-  const paneel = (naam, sub, g) => '<div style="flex:1 1 140px;max-width:185px;text-align:center"><svg viewBox="0 0 170 145" width="100%" style="display:block" role="img" aria-label="' + naam + ": " + sub + '">' + g
+  const paneel = (naam, sub, g) => '<div style="flex:1 1 140px;max-width:185px;text-align:center"><svg viewBox="0 -4 170 149" width="100%" style="display:block" role="img" aria-label="' + naam + ": " + sub + '">' + g
     + dot(f, "var(--hot)") + '<text x="' + (f[0] + 9) + '" y="' + (f[1] - 6) + '" style="fill:var(--hot);font-size:15px;font-weight:700">f</text></svg>'
     + '<div style="font-size:14px;font-weight:700">' + naam + '</div><div style="font-size:12.5px;color:var(--muted)">' + sub + "</div></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:12px 0 16px">'
     // triviale afstand: elk punt van de rechte ligt op afstand 1
-    + paneel("metrisch", "hele rechte",
+    + paneel("metrisch", "alles op afstand 1",
       L(P, Q, "stroke:var(--ok);stroke-width:6;stroke-linecap:round") + [[34, 64], [60, 90], [90, 120]].map((q) => L(f, q, straal) + dot(q, "var(--ok)")).join(""))
     + paneel("genormeerd (1-norm)", "een lijnstuk", bol(1, 60) + rechte + beste)
     + paneel("strikt (3-norm)", "één punt", bol(3, 60 / Math.pow(2, 2 / 3)) + rechte + punt)
