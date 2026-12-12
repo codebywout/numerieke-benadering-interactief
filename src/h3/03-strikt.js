@@ -349,11 +349,11 @@ lessons.push({
     rakendeBollenFig(root);
     add(root, tex`<div class="prose"><h2>De eenheidsbol</h2>
 <p>We karakteriseren benaderingen van een vector in een deelruimte. Daarbij speelt de <b>eenheidsbol</b></p>
-$$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
-<p>een belangrijke rol. We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p></div>`);
+$$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|\le1\}$$
+<p>een belangrijke rol. De rand van die bol bestaat uit de punten met \(\|\mathbf y\|=1\). We vertrekken van meetkundige beelden in \(\mathbb R^2\) en \(\mathbb R^3\).</p></div>`);
     eenheidsbolFig(root);
     add(root, tex`<div class="prose"><h2>Voorbeeld 3.1, bollen van verschillende normen</h2>
-<p>Hoe de eenheidsbol eruitziet, hangt af van de norm. In het vlak bestaat ze uit alle punten \((x,y)\) met \(\|(x,y)\|_p=1\). Vier keuzes van \(p\) zie je hieronder.</p></div>`);
+<p>Hoe de eenheidsbol eruitziet, hangt af van de norm. In het vlak bestaat haar rand uit alle punten \((x,y)\) met \(\|(x,y)\|_p=1\). Vier keuzes van \(p\) zie je hieronder.</p></div>`);
     vierBollenFig(root);
     add(root, tex`<div class="prose"><p>Voor \(p=1\) krijg je een ruit, voor \(p=2\) de gewone cirkel. Hoe groter \(p\), hoe voller de vorm, tot ze bij \(p=\infty\) een vierkant wordt. Alleen de ruit en het vierkant hebben <b>rechte zijden</b>. In de ruimte zie je hetzelfde: met de 2-norm is de bol echt rond, met de \(\infty\)-norm is het een kubus.</p>
 ${ruimteBollenFig()}
@@ -366,11 +366,11 @@ ${opblazenFig()}
 $$\|(1,1)-(t,-t)\|_1=|1-t|+|1+t|.$$
 <p>Voor \(-1\le t\le1\) is dat altijd 2, daarbuiten meer. Er zijn dus <b>oneindig veel beste benaderingen</b>: de zijde van de ruit die op \(Y\) ligt.</p>
 ${ruitVoorbeeldFig()}
-<p>In ruimten met meer dimensies is het beeld meestal hetzelfde. Een norm gedraagt zich als een \(p\)-norm met \(1\lt p\lt\infty\), met hoogstens één beste benadering, of als de 1- of \(\infty\)-norm, met mogelijk oneindig veel.</p></div>`);
+<p>In meer dimensies geldt hetzelfde. Voor \(1\lt p\lt\infty\) is de beste benadering uniek, bij de 1-norm en de \(\infty\)-norm kunnen er oneindig veel zijn.</p></div>`);
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
     add(root, tex`<div class="prose"><h2>Convexiteit</h2>
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
-    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));    add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
+    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren voor \(\mathbf x_1\ne\mathbf x_2\) al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));    add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het, voor twee verschillende punten, zelfs in het inwendige van \(C\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
 ${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
@@ -379,14 +379,14 @@ $$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lam
 <li><b>De eenheidsbol is dus ook convex.</b> Dat klopt met de figuren. Voor \(p\lt1\) zou je een niet-convexe bol krijgen. Met die waarden van \(p\) komt dus geen norm overeen.
 ${nietConvexeBollenFig()}</li></ul></div>`);
     add(root, B('definitie', ' 3.2.6: strikt genormeerde ruimte en strikte norm', tex`<p>Een genormeerde ruimte is <b>strikt genormeerd</b> als haar eenheidsbol strikt convex is. Men spreekt dan van een <b>strikte norm</b>.</p>`));
-    add(root, tex`<div class="prose"><p>Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) op het oppervlak van de eenheidsbol. Verbind ze met een lijnstuk, een koorde. Is de bol strikt convex, dan liggen alle punten tussen \(\mathbf x_1\) en \(\mathbf x_2\) binnen de bol, niet op de rand. Het boloppervlak bevat dus geen rechte lijnstukken. Wiskundig schrijf je dat zo.</p>
+    add(root, tex`<div class="prose"><p>Neem twee verschillende punten \(\mathbf x_1\) en \(\mathbf x_2\) op het oppervlak van de eenheidsbol. Verbind ze met een lijnstuk, een koorde. Is de bol strikt convex, dan liggen alle punten tussen \(\mathbf x_1\) en \(\mathbf x_2\) binnen de bol, niet op de rand. Het boloppervlak bevat dus geen rechte lijnstukken. Wiskundig schrijf je dat zo.</p>
 $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|=\|\mathbf x_2\|=1,\\&\text{dan is }\|\mathbf x_1+\mathbf x_2\|\lt2.\end{aligned} \tag{3.29}$$
 <p>Het midden \(\tfrac12(\mathbf x_1+\mathbf x_2)\) van de koorde ligt dan strikt binnen de bol.</p>
 <p>De 1-norm en de \(\infty\)-norm in \(\mathbb R^n\) zijn geen strikte normen. Voor de 1-norm neem je \(\mathbf x_1=(1,0)\) en \(\mathbf x_2=(0,1)\). Beide hebben norm 1, ze verschillen, en toch is \(\|\mathbf x_1+\mathbf x_2\|_1=2\).</p>
 ${koordeFig()}
 <p><b>Ook de maximumnorm op \(C[0,1]\) is niet strikt.</b> Hier zijn de punten van de bol functies, en de norm van een functie is haar grootste absolute waarde. Neem \(f(x)=1\) en \(g(x)=x\). Beide hebben norm 1. Bij een strikte norm zou hun midden een norm kleiner dan 1 hebben. Maar het midden \(\tfrac12(f+g)=\tfrac12(1+x)\) bereikt in \(x=1\) ook de waarde 1.</p>
 ${maxnormFig()}
-<p><b>Daardoor kan de beste benadering niet uniek zijn.</b> Benader \(f(x)=1\) op \([0,1]\) door een rechte \(cx\) door de oorsprong. In \(x=0\) is de fout altijd 1, dus beter dan 1 kan niet. Voor \(0\le c\le2\) wordt de fout nergens groter. Elke zulke \(c\) geeft dus een beste benadering.</p>
+<p><b>Daardoor hoeft de beste benadering niet uniek te zijn.</b> Benader \(f(x)=1\) op \([0,1]\) door een rechte \(cx\) door de oorsprong. In \(x=0\) is de fout altijd 1, dus beter dan 1 kan niet. Voor \(0\le c\le2\) wordt de fout nergens groter. Elke zulke \(c\) geeft dus een beste benadering.</p>
 ${nietUniekMaxFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
@@ -408,7 +408,7 @@ $$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\Bigl\|d\Bigl(\tfrac12
 <p>Dus \(\tfrac12(\mathbf v_1+\mathbf v_2)\in D\) is een betere benadering dan \(\mathbf v_1\). Dat is in tegenspraak met de veronderstelling.</p>`));
     add(root, tex`<div class="prose"><p>Kijk terug naar het 1-norm-voorbeeld met \(\mathbf f=(1,1)\). Daar ligt het midden van twee beste benaderingen ook op afstand 2, dus op de rand van de bol. Er volgt geen tegenspraak, en de beste benadering is niet uniek. Met een convexe maar niet strikt convexe bol krijg je dus enkel \(\le d\).</p>
 ${middenFig()}
-<p>Ook de eindige dimensie is nodig. In \(C[0,1]\) met de maximumnorm liggen de veeltermen willekeurig dicht bij elke continue functie. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand van \(f(x)=|x-\tfrac12|\) tot de deelruimte van alle veeltermen is dus 0. Maar \(f\) is zelf geen veelterm, dus het infimum wordt niet bereikt.</p>
+<p>Ook de eindige dimensie speelt een rol: zonder haar hoeft een beste benadering niet te bestaan. In \(C[0,1]\) met de maximumnorm liggen de veeltermen willekeurig dicht bij elke continue functie. Dat is de stelling van Weierstrass uit het volgende hoofdstuk. De afstand van \(f(x)=|x-\tfrac12|\) tot de deelruimte van alle veeltermen is dus 0. Maar \(f\) is zelf geen veelterm, dus het infimum wordt niet bereikt.</p>
 ${weierstrassFig()}</div>`);
     ui.quiz(root, { q: 'In welke ruimte is de beste benadering in een eindigdimensionale deelruimte altijd uniek?',
       opts: ['ℝⁿ met de ∞-norm', 'C[a, b] met de maximumnorm', 'ℝⁿ met de p-norm, 1 < p < ∞'], correct: 2,
