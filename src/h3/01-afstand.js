@@ -38,29 +38,53 @@ const AF = (() => {
   const C = (x, y, r, st) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="' + st + '"/>';
   const wrap = (w, h, aria, g) => '<div style="margin:8px 0 12px"><svg viewBox="0 0 ' + w + " " + h + '" style="display:block;margin:0 auto;width:' + w + 'px;max-width:100%" role="img" aria-label="' + aria + '">' + g + "</svg></div>";
   const dot = "fill:var(--surface);stroke:var(--ink);stroke-width:2.2";
+  const bol = (az, kantel) => {
+    const R = 80, cx = 200, cy = 120, a = (az * Math.PI) / 180, e = (kantel * Math.PI) / 180;
+    // draaien rond de verticale as, dan orthogonaal projecteren
+    const draai = (x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    const pr = (x, y, h) => { const [u, v] = draai(x, y); return [cx + R * u, cy - R * (h * Math.cos(e) + v * Math.sin(e))]; };
+    const beeld = ([x, y]) => { const n = x * x + y * y; return pr((2 * x) / (n + 1), (2 * y) / (n + 1), (n - 1) / (n + 1)); };
+    const z = [[1.5, -0.6], [-0.55, -0.45]], q = z.map((t) => pr(t[0], t[1], 0)), w = z.map(beeld), N = pr(0, 0, 1);
+    const hoek = [[-1.6, -1.6], [1.6, -1.6], [1.6, 1.6], [-1.6, 1.6]].map(([x, y]) => pr(x, y, 0).join(",")).join(" ");
+    let g = '<polygon points="' + hoek + '" style="fill:var(--muted);fill-opacity:.09;stroke:var(--muted);stroke-width:1.2"/>';
+    const c = pr(-1.35, -1.35, 0);
+    g += T(c[0], c[1] + 5, "ℂ", "var(--muted)", "middle", 16, "font-style:italic");
+    g += C(cx, cy, R, "fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2");
+    // evenaar: de achterste helft gestippeld
+    for (let i = 0; i < 72; i++) {
+      const hk = [i, i + 1].map((j) => (j * Math.PI) / 36), [s1, s2] = hk.map((t) => pr(Math.cos(t), Math.sin(t), 0));
+      const achter = draai(Math.cos((hk[0] + hk[1]) / 2), Math.sin((hk[0] + hk[1]) / 2))[1] > 0;
+      if (!achter || i % 3 < 2) g += L(s1[0], s1[1], s2[0], s2[1], "stroke:var(--accent);stroke-width:1.4;stroke-opacity:" + (achter ? ".6" : "1"));
+    }
+    // elke projectielijn loopt van N tot het verste van z en zijn beeld
+    z.forEach((t, i) => { const v = Math.hypot(...t) > 1 ? q[i] : w[i]; g += L(N[0], N[1], v[0], v[1], "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 3"); });
+    g += L(w[0][0], w[0][1], w[1][0], w[1][1], "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
+    // label van een punt: van het middelpunt van de bol weg
+    const label = (v, t, kleur) => { const dx = v[0] - cx, dy = v[1] - cy, l = Math.hypot(dx, dy) || 1; return T(v[0] + (15 * dx) / l, v[1] + (15 * dy) / l + 5, t, kleur, "middle", 14, "font-style:italic"); };
+    w.forEach((v, i) => { g += C(v[0], v[1], 5, "fill:var(--hot)") + label(v, "P" + "₁₂"[i], "var(--hot)"); });
+    q.forEach((v, i) => { g += C(v[0], v[1], 5, dot) + label(v, "z" + "₁₂"[i], "var(--ink)"); });
+    return g + C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0], N[1] - 11, "N", "var(--ink)", "middle", 14, "font-style:italic");
+  };
   return {
-    // de bol van Riemann schuin van boven: het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
+    // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
-      const R = 80, e = (20 * Math.PI) / 180, cx = 190, cy = 100;
-      // orthogonale projectie van (x, y, h); y wijst van de kijker weg
-      const pr = (x, y, h) => [cx + R * x, cy - R * (h * Math.cos(e) + y * Math.sin(e))];
-      const beeld = ([x, y]) => { const n = x * x + y * y; return pr((2 * x) / (n + 1), (2 * y) / (n + 1), (n - 1) / (n + 1)); };
-      const z = [[1.5, -0.6], [-0.55, -0.45]], q = z.map((t) => pr(t[0], t[1], 0)), w = z.map(beeld), N = pr(0, 0, 1);
-      const pad = (d, st) => '<path d="' + d + '" style="' + st + '"/>';
-      const hoek = [[-2.3, -1.6], [2.3, -1.6], [1.8, 1.6], [-1.8, 1.6]].map(([x, y]) => pr(x, y, 0).join(",")).join(" ");
-      const boog = (sweep) => "M " + (cx - R) + " " + cy + " A " + R + " " + R * Math.sin(e) + " 0 0 " + sweep + " " + (cx + R) + " " + cy;
-      let g = '<polygon points="' + hoek + '" style="fill:var(--muted);fill-opacity:.09;stroke:var(--muted);stroke-width:1.2"/>';
-      g += T(cx - 2.1 * R + 12, cy + 32, "ℂ", "var(--muted)", "start", 16, "font-style:italic");
-      g += C(cx, cy, R, "fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2");
-      g += pad(boog(1), "fill:none;stroke:var(--accent);stroke-width:1.3;stroke-dasharray:4 4;stroke-opacity:.7") + pad(boog(0), "fill:none;stroke:var(--accent);stroke-width:1.5");
-      // elke projectielijn loopt van N tot het verste van z en zijn beeld
-      z.forEach((t, i) => { const v = Math.hypot(...t) > 1 ? q[i] : w[i]; g += L(N[0], N[1], v[0], v[1], "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 3"); });
-      g += L(w[0][0], w[0][1], w[1][0], w[1][1], "stroke:var(--hot);stroke-width:3.6;stroke-linecap:round");
-      w.forEach((v, i) => { g += C(v[0], v[1], 5, "fill:var(--hot)") + T(v[0] + (i ? -13 : 12), v[1] + (i ? 14 : -6), "P" + "₁₂"[i], "var(--hot)", "middle", 14, "font-style:italic"); });
-      q.forEach((v, i) => { g += C(v[0], v[1], 5, dot) + T(v[0] + (i ? 14 : 6), v[1] + (i ? 1 : 20), "z" + "₁₂"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
-      g += C(N[0], N[1], 4.5, "fill:var(--ink)") + T(N[0], N[1] - 11, "N", "var(--ink)", "middle", 14, "font-style:italic");
-      g += T(cx + 62, cy + 76, "koorde P₁P₂ = ρ(z₁, z₂)", "var(--hot)", "start", 13);
-      return wrap(400, 190, "De bol van Riemann: twee complexe getallen in het vlak, verbonden met de noordpool, hun beelden op de bol en de koorde daartussen", g);
+      return '<div data-bol style="margin:8px auto 12px;max-width:400px;text-align:center">'
+        + '<svg viewBox="0 0 400 240" tabindex="0" style="display:block;width:100%;cursor:grab;touch-action:pan-y;user-select:none" role="img" aria-label="De bol van Riemann: twee complexe getallen in het vlak, verbonden met de noordpool, hun beelden op de bol en de koorde daartussen. Draai met de pijltjestoetsen.">' + bol(0, 20) + "</svg>"
+        + '<div style="font-size:13px;font-weight:600;color:var(--hot)">koorde P₁P₂ = ρ(z₁, z₂)</div>'
+        + '<div style="font-size:12px;color:var(--muted)">sleep om te draaien</div></div>';
+    },
+    // slepen of pijltjestoetsen: horizontaal draaien rond de as door N, verticaal kantelen
+    draaiBol(el) {
+      const svg = el.querySelector("svg");
+      let az = 0, kantel = 20, vorige = null;
+      const draai = (da, dk) => { az += da; kantel = Math.min(40, Math.max(5, kantel + dk)); svg.innerHTML = bol(az, kantel); };
+      svg.addEventListener("pointerdown", (ev) => { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); svg.style.cursor = "grabbing"; vorige = [ev.clientX, ev.clientY]; });
+      svg.addEventListener("pointermove", (ev) => { if (!vorige) return; draai((ev.clientX - vorige[0]) * 0.6, (ev.clientY - vorige[1]) * 0.3); vorige = [ev.clientX, ev.clientY]; });
+      ["pointerup", "pointercancel"].forEach((n) => svg.addEventListener(n, () => { vorige = null; svg.style.cursor = "grab"; }));
+      svg.addEventListener("keydown", (ev) => {
+        const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[ev.key];
+        if (d) { ev.preventDefault(); draai(...d); }
+      });
     },
     // (x − y)² als oppervlakte: het grote vierkant tegenover de twee kleine van de omweg via z = ½
     kwadraat() {
@@ -75,13 +99,22 @@ const AF = (() => {
       g += T(185, 105, ">", "var(--ink)", "middle", 26);
       return wrap(380, 176, "Het kwadraat van de afstand als oppervlakte: het vierkant op het hele interval heeft oppervlakte 1, de twee vierkanten op de halve intervallen samen maar een half", g);
     },
-    // de triviale afstand: drie punten, alle onderlinge afstanden 1
+    // de triviale afstand: drie getallen die ver van elkaar of dicht bij elkaar liggen, telkens afstand 1
     triviaal() {
-      const p = [[60, 100], [180, 100], [120, 22]];
-      let g = "";
-      [[0, 1], [1, 2], [0, 2]].forEach(([a, b]) => { g += L(p[a][0], p[a][1], p[b][0], p[b][1], "stroke:var(--accent);stroke-width:2.6"); g += T((p[a][0] + p[b][0]) / 2 + (a === 0 && b === 2 ? -10 : b === 2 ? 10 : 0), (p[a][1] + p[b][1]) / 2 + (a === 0 && b === 1 ? 20 : 4), "1", "var(--accent)", "middle", 15); });
-      p.forEach(([x, y], i) => { g += C(x, y, 6, dot) + T(x + (i === 0 ? -14 : i === 1 ? 14 : 0), y + (i === 2 ? -12 : 6), "xyz"[i], "var(--ink)", "middle", 14, "font-style:italic"); });
-      return wrap(240, 125, "Drie punten die onderling op afstand 1 liggen", g);
+      const X = (v) => 40 + 56 * v, by = 118;
+      let g = L(20, by, 396, by, "stroke:var(--muted);stroke-width:1.6");
+      // boog tussen twee getallen, met de gewone en de triviale afstand
+      const boog = (u, v, h, onder) => {
+        const m = (X(u) + X(v)) / 2, y = onder ? by + 30 : by - 12, top = onder ? y + h : y - h;
+        g += '<path d="M ' + X(u) + " " + y + " Q " + m + " " + (2 * top - y) + " " + X(v) + " " + y + '" style="fill:none;stroke:var(--accent);stroke-width:2"/>';
+        g += T(m, onder ? top + 18 : top - 7, "ρ = 1", "var(--accent)", "middle", 14);
+      };
+      boog(0, 1, 18);
+      boog(1, 6, 52);
+      boog(0, 6, 34, true);
+      [[0, "x = 0"], [1, "y = 1"], [6, "z = 6"]].forEach(([v, t]) => { g += C(X(v), by, 6, dot) + T(X(v), by + 23, t, "var(--ink)", "middle", 13); });
+      return wrap(420, 208, "De getallen 0, 1 en 6 op een getallenlijn. Elk paar heeft triviale afstand 1, ook al liggen ze niet even ver uit elkaar", g)
+        + '<div style="text-align:center;font-size:13px;color:var(--muted);margin:-6px 0 12px">Dichtbij of ver weg maakt niet uit: twee verschillende punten hebben altijd afstand 1. Alleen ρ(x, x) = 0.</div>';
     },
     // Silverman: de elementen die in juist één van de twee verzamelingen zitten
     silverman() {
@@ -209,6 +242,7 @@ $$\rho(f,g)=\Bigl(\sum_{i=1}^\infty|f_i-g_i|^p\Bigr)^{1/p}. \tag{3.17}$$
 <p>In de limiet \(p\to\infty\) krijg je de ruimte \(l^\infty\) van alle begrensde rijen, met de afstand</p>
 $$\rho(f,g)=\sup_i|f_i-g_i|. \tag{3.18}$$
 <p>Welke afstand je kiest, bepaalt welke benadering de beste is. Dat zie je in de demo. In de maximumafstand is de beste constante voor \(f(x)=x\) op \([0,1]\) gelijk aan \(\tfrac12\). De fout \(\max(|c|,|1-c|)\) is immers het kleinst als \(c=1-c\). Voor \(x^2\) geeft de maximumafstand ook \(\tfrac12\), maar de kwadratische afstand geeft iets anders.</p></div>`);
+    AF.draaiBol(root.querySelector('[data-bol]'));
 
     add(root, tex`<div class="prose"><h2>Demo, de beste constante hangt af van de afstand</h2>
 <p><b>De vraag.</b> Benader \(f(x)=x^2\) op \([0,1]\) door een constante \(c\). Zoek de \(c\) waarbij de kwadratische afstand \(\rho_2(f,c)\) zo klein mogelijk is. Is dat ook de beste constante voor de maximumafstand en voor de \(L^1\)-afstand?</p>
