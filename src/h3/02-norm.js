@@ -116,6 +116,29 @@ const drieRuimtenFig = () => {
     + paneel("C[a, b]","","Twee continue functies f en g en hun som", g3) + "</div>";
 };
 
+/* Figuurtjes bij de twee voorwaarden van Stelling 3.2.2: verschuiven (0) en schalen (1). */
+const normVoorwaardeFig = (i) => {
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:600">' + t + "</text>";
+  const L = (a, b, c, w = 2.4, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const A = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)).toFixed(1) + "," + (b[1] - 9 * Math.sin(h + d)).toFixed(1); return L(a, [b[0] - 6 * Math.cos(h), b[1] - 6 * Math.sin(h)], c, 1.8) + '<polygon points="' + b.join(",") + " " + q(0.4) + " " + q(-0.4) + '" style="fill:' + c + '"/>'; };
+  const dot = (a, c = "var(--ink)") => '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" style="fill:' + c + '"/>';
+  const U = "var(--accent)", V = "var(--warm)", R = "var(--hot)", M = "var(--muted)";
+  let g, w, h, aria;
+  if (i === 0) {
+    const x = [24, 62], y = [96, 96], x2 = [134, 30], y2 = [206, 64];
+    g = A(x, x2, M) + A(y, y2, M) + L(x, y, R, 3.5) + L(x2, y2, R, 3.5) + dot(x, U) + dot(y, V) + dot(x2, U) + dot(y2, V)
+      + T(12, 66, "x", U) + T(98, 114, "y", V) + T(134, 18, "x + z", U) + T(228, 68, "y + z", V) + T(76, 36, "+z", M) + T(162, 94, "+z", M);
+    w = 260; h = 120; aria = "x en y allebei over z verschoven: de afstand blijft even groot";
+  } else {
+    const O = [14, 106], x = [64, 62], y = [94, 92];
+    const X2 = [2 * x[0] - O[0], 2 * x[1] - O[1]], Y2 = [2 * y[0] - O[0], 2 * y[1] - O[1]];
+    g = A(O, X2, U) + A(O, Y2, V) + L(x, y, R, 3.5) + L(X2, Y2, R, 3.5) + dot(x, U) + dot(y, V) + dot(O)
+      + T(12, 122, "0") + T(x[0] - 14, x[1], "x", U) + T(y[0] + 2, y[1] + 19, "y", V) + T(X2[0] - 20, X2[1] + 6, "2x", U) + T(Y2[0] + 14, Y2[1] + 4, "2y", V) + T(200, 40, "a = 2:", M) + T(208, 57, "dubbel zo lang", R);
+    w = 260; h = 130; aria = "x en y allebei met twee vermenigvuldigd: de afstand wordt dubbel zo groot";
+  }
+  return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 16px);box-sizing:content-box;margin:6px 0 10px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" role="img" aria-label="' + aria + '">' + g + "</svg>";
+};
+
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
@@ -167,8 +190,8 @@ $$\mathbf x-\mathbf y=(\mathbf x-\mathbf z)+(\mathbf z-\mathbf y).$$
 De driehoeksongelijkheid van de norm, toegepast op die twee termen, geeft meteen (3.22).</li></ol>`));
     add(root, tex`<div class="prose"><p>In een willekeurige metrische ruimte kan je niet altijd een norm vinden die via (3.21) bij de afstand past. De ruimte moet minstens een vectorruimte zijn, een metrische vectorruimte dus. En de afstand moet nog twee extra eigenschappen hebben.</p></div>`);
     add(root, B('stelling', ' 3.2.2', tex`<p>Een metrische vectorruimte kan genormeerd worden met een norm die voldoet aan (3.21), als en slechts als de afstand voldoet aan</p>
-<ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);</li>
-<li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).</li></ol>`));
+<ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);${normVoorwaardeFig(0)}</li>
+<li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).${normVoorwaardeFig(1)}</li></ol>`));
     add(root, tex`<div class="prose"><p>Een afstand met de eerste eigenschap heet <b>translatie-invariant</b> of supermetrisch. Een afstand met de tweede heet <b>homogeen</b>. Figuur 3.3 van de cursus illustreert beide.</p></div>`);
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Als er een norm is, kan je die terugvinden als de afstand tot de nulvector.</p>
 <p>De cursus laat de technische details weg. Het bewijs heeft twee stappen. Eerst toon je aan dat \(\|\mathbf x-\mathbf y\|\) altijd homogeen en supermetrisch is. Dat is direct, want \((\mathbf x+\mathbf z)-(\mathbf y+\mathbf z)=\mathbf x-\mathbf y\) en \(\|a\mathbf x-a\mathbf y\|=a\|\mathbf x-\mathbf y\|\) voor \(a\gt0\). Omgekeerd toon je aan dat \(\rho(\mathbf x,\mathbf 0)\) een norm is als \(\rho\) beide eigenschappen heeft.</p>`));
