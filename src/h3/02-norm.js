@@ -193,11 +193,13 @@ De driehoeksongelijkheid van de norm, toegepast op die twee termen, geeft meteen
 <ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);${normVoorwaardeFig(0)}</li>
 <li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).${normVoorwaardeFig(1)}</li></ol>`));
     add(root, tex`<div class="prose"><p>Een afstand met de eerste eigenschap heet <b>translatie-invariant</b> of supermetrisch. Een afstand met de tweede heet <b>homogeen</b>.</p></div>`);
-    add(root, tex`<div class="prose"><p>Uit deze stellingen, en uit het feit dat de verzameling een vectorruimte moet zijn, volgt dat deze afstanden niet van een norm komen.</p>
-<ul><li>De chordale afstand.</li><li>De triviale afstand (3.6). Ze is niet homogeen, want \(\rho(2x,2y)=1\ne2\).</li><li>De Silverman-afstand (3.7). Verzamelingen vormen geen vectorruimte.</li>
-<li>De afstand
+    add(root, tex`<div class="prose"><p>Met Stelling 3.2.2 kan je nu nagaan of een afstand van een norm komt. Daarvoor moet er aan drie dingen voldaan zijn: je kan met de elementen rekenen (een vectorruimte), verschuiven verandert de afstand niet, en schalen schaalt de afstand mee. Faalt er één, dan is er geen norm. Bij de volgende vier afstanden gaat het mis.</p>
+<ul><li><b>De chordale afstand.</b> Een koorde is nooit langer dan de middellijn van de bol. De afstand kan dus niet onbeperkt groeien. Bij een norm kan dat wel: maak \(x\) en \(y\) honderd keer groter, en hun afstand wordt ook honderd keer groter. De chordale afstand is dus niet homogeen.</li>
+<li><b>De triviale afstand</b> (3.6). Die is 1 voor elke twee verschillende punten. Neem \(x=1\) en \(y=3\): \(\rho(1,3)=1\). Verdubbeld is dat \(\rho(2,6)=1\), terwijl homogeniteit \(2\) vraagt. Ze is niet homogeen.</li>
+<li><b>De Silverman-afstand</b> (3.7). Hier zijn de punten verzamelingen. Je kan twee verzamelingen niet optellen of met een getal vermenigvuldigen zoals vectoren. Er is dus geen vectorruimte, en zonder vectorruimte kan er geen norm zijn.</li>
+<li><b>De afstand</b>
 $$\rho(x,y)=\frac{|x-y|}{1+|x-y|},\qquad x,y\in\mathbb R.$$
-Ze is supermetrisch, want ze hangt enkel af van \(x-y\). Maar ze is niet homogeen, want ze blijft altijd onder 1.</li></ul>
+Verschuiven mag hier wel: alleen het verschil \(x-y\) telt, en dat verandert niet als je bij beide hetzelfde optelt. Ze is dus supermetrisch. Schalen gaat mis. Zo is \(\rho(0,1)=\tfrac12\), maar \(\rho(0,2)=\tfrac23\) en niet \(2\cdot\tfrac12=1\). De breuk blijft altijd onder 1, dus ze is niet homogeen.</li></ul>
 <p>In een vectorruimte kan je veel normen en afstanden definiëren. Spreek je in een genormeerde ruimte over afstand, dan bedoel je altijd de afstand die via (3.21) bij de norm hoort. Die heet de <b>natuurlijke</b> of <b>geïnduceerde</b> afstand.</p>
 
 <h2>Voorbeelden van genormeerde ruimten</h2>
