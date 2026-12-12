@@ -250,6 +250,26 @@ const koordeFig = () => {
     + "</div>";
 };
 
+/* f = 1, g = x en de functies ertussen: allemaal hebben ze maximum 1, bereikt in x = 1. */
+const maxnormFig = () => {
+  const X = (x) => 46 + 220 * x, Y = (y) => 180 - 140 * y;
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  const T = (x, y, t, c = "var(--ink)", anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const as = "stroke:var(--muted);stroke-width:1.4";
+  // λf+(1−λ)g loopt van (0, λ) naar (1, 1)
+  const tussen = [0.75, 0.5, 0.25].map((l) => L(X(0), Y(l), X(1), Y(1), "stroke:var(--ok);stroke-width:2;stroke-dasharray:6 4")).join("");
+  return '<svg viewBox="0 0 400 212" width="100%" style="display:block;max-width:420px;margin:10px auto 16px" role="img" aria-label="de grafieken van f = 1, g = x en de functies ertussen, die allemaal in x = 1 de waarde 1 bereiken">'
+    + L(X(0), Y(0), X(1) + 20, Y(0), as) + L(X(0), Y(0), X(0), 16, as)
+    + L(X(1), Y(0), X(1), Y(1), "stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3")
+    + T(X(0) - 12, Y(1) + 5, "1") + T(X(0) - 12, Y(0) + 5, "0") + T(X(1), Y(0) + 17, "1") + T(X(1) + 30, Y(0) + 5, "x")
+    + tussen
+    + L(X(0), Y(1), X(1), Y(1), "stroke:var(--accent);stroke-width:3") + L(X(0), Y(0), X(1), Y(1), "stroke:var(--warm);stroke-width:3")
+    + '<circle cx="' + X(1) + '" cy="' + Y(1) + '" r="5.5" style="fill:var(--hot)"/>'
+    + T(X(0.45), Y(1) - 9, "f(x) = 1", "var(--accent)") + T(X(0.55), Y(0.4), "g(x) = x", "var(--warm)", "start")
+    + T(X(0.06), Y(0.6), "λf+(1−λ)g", "var(--ok)", "start") + T(X(1) + 10, Y(1) - 8, "maximum 1", "var(--hot)", "start")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -296,6 +316,7 @@ $$\begin{aligned}&\text{als }\mathbf x_1\ne\mathbf x_2\text{ en }\|\mathbf x_1\|
 <p>De 1-norm en de \(\infty\)-norm in \(\mathbb R^n\) zijn geen strikte normen. Voor de 1-norm neem je \(\mathbf x_1=(1,0)\) en \(\mathbf x_2=(0,1)\). Beide hebben norm 1, ze verschillen, en toch is \(\|\mathbf x_1+\mathbf x_2\|_1=2\).</p>
 ${koordeFig()}
 <p>De cursus vraagt je na te gaan dat de eenheidsbol in \(C[a,b]\), met de maximumnorm, niet strikt convex is. Neem op \([0,1]\) de functies \(f(x)=1\) en \(g(x)=x\). Dan is \(\|f\|_\infty=\|g\|_\infty=1\) en \(f\ne g\). Maar \(\|f+g\|_\infty=\max_{[0,1]}(1+x)=2\), dus (3.29) faalt. Alle functies \(\lambda f+(1-\lambda)g\) hebben norm 1. Ze liggen op een recht stuk van de eenheidsbol.</p>
+${maxnormFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
     add(root, B('stelling', ' 3.2.3: beste benadering in een deelruimte', tex`<p>Zij \(D\) een eindigdimensionale deelruimte van een strikt genormeerde ruimte \(V\) en zij \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p>`));
