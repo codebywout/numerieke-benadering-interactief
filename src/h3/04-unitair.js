@@ -54,6 +54,27 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
+/* sin x · cos x op [0, 2π]: evenveel oppervlakte boven als onder de as, dus loodrecht. */
+const productOppervlakFig = () => {
+  const X = (x) => 34 + (320 * x) / (2 * Math.PI), Y = (y) => 100 - 72 * y;
+  const punten = (g, a, b) => Array.from({ length: 81 }, (_, i) => a + ((b - a) * i) / 80).map((x) => X(x).toFixed(1) + " " + Y(g(x)).toFixed(1)).join("L");
+  const h = (x) => Math.sin(x) * Math.cos(x);
+  const L = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--muted);stroke-width:1.3"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  // vier stukken: afwisselend positief en negatief
+  const vlakken = [0, 1, 2, 3].map((k) => {
+    const a = (k * Math.PI) / 2, b = a + Math.PI / 2, c = k % 2 ? "var(--hot)" : "var(--ok)";
+    return '<path d="M' + X(a) + " " + Y(0) + "L" + punten(h, a, b) + "L" + X(b) + " " + Y(0) + 'Z" style="fill:' + c + ";fill-opacity:.35;stroke:" + c + ';stroke-width:2.5"/>'
+      + T(X(a + Math.PI / 4), Y(k % 2 ? -0.2 : 0.2) + 5, k % 2 ? "−" : "+", c);
+  }).join("");
+  const dun = (g, c) => '<path d="M' + punten(g, 0, 2 * Math.PI) + '" style="fill:none;stroke:' + c + ';stroke-width:1.6;stroke-dasharray:5 4"/>';
+  return '<svg viewBox="0 0 390 200" width="100%" style="display:block;max-width:420px;margin:10px auto 4px" role="img" aria-label="sin x, cos x en hun product op [0, 2π], met gelijke positieve en negatieve oppervlakte">'
+    + L(34, Y(0), 366, Y(0)) + L(34, 16, 34, 184) + T(22, Y(1) + 5, "1") + T(20, Y(-1) + 5, "−1") + T(X(Math.PI), Y(0) + 16, "π") + T(X(2 * Math.PI) + 4, Y(0) + 16, "2π")
+    + dun(Math.sin, "var(--accent)") + dun(Math.cos, "var(--warm)") + vlakken
+    + T(X(1.57), Y(1) - 6, "sin x", "var(--accent)") + T(X(0.45), Y(1) - 2, "cos x", "var(--warm)") + T(X(3.93), Y(0.68), "sin x · cos x")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -76,6 +97,8 @@ $$(a\mathbf x,\mathbf y)=\overline{(\mathbf y,a\mathbf x)}=\overline{a\,(\mathbf
 <p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Voor een vectorruimte over \(\mathbb R\) is de definitie consistent.</p></div>`);
     add(root, B('definitie', ' 3.3.8: scalair product en unitaire ruimte (reëel)', tex`<p>Een vectorruimte \(V\) over de reële getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een reëel getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voor alle}\ a\in\mathbb R,\\&2.\ \ (\mathbf x+\mathbf y,\mathbf z)=(\mathbf x,\mathbf z)+(\mathbf y,\mathbf z),\\&3.\ \ (\mathbf x,\mathbf y)=(\mathbf y,\mathbf x),\\&4.\ \ (\mathbf x,\mathbf x)\gt0\ \text{als}\ \mathbf x\ne\mathbf 0.\end{aligned} \tag{3.32}$$${scalairEisFig(true)}`));
+    add(root, tex`<div class="prose"><p>Voor functies is het scalair product \((f,g)=\int_a^bf(x)g(x)\,dx\) de oppervlakte onder het <b>product</b> \(f\cdot g\). Delen onder de as tellen negatief. Twee functies staan loodrecht als de positieve en negatieve delen elkaar opheffen, zoals \(\sin x\) en \(\cos x\) op \([0,2\pi]\).</p>
+${productOppervlakFig()}</div>`);
     add(root, tex`<div class="prose"><p>Over \(\mathbb R\) is het scalair product dus symmetrisch, over \(\mathbb C\) niet. In elke unitaire ruimte geldt de <b>ongelijkheid van Cauchy-Schwarz</b>. Je kan ze afleiden uit de axioma's.</p>
 $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
 <p>De cursus bewijst ze niet. Voor het reële geval gaat het zo. Voor elke reële \(t\) is \(0\le(\mathbf x+t\mathbf y,\mathbf x+t\mathbf y)=(\mathbf x,\mathbf x)+2t(\mathbf x,\mathbf y)+t^2(\mathbf y,\mathbf y)\). Een tweedegraadsveelterm in \(t\) die nooit negatief is, heeft een discriminant \(\le0\). Dus \(4(\mathbf x,\mathbf y)^2-4(\mathbf x,\mathbf x)(\mathbf y,\mathbf y)\le0\), en dat is (3.33).</p>
