@@ -54,33 +54,6 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
-/* Hetzelfde punt f op dezelfde rechte benaderen, in vier soorten ruimten. */
-const ruimtenNestFig = () => {
-  // in alle panelen: f en de rechte; de bol met de passende straal raakt de rechte
-  const f = [90, 60], r0 = [60, 90], P = [20, 50], Q = [104, 134];
-  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
-  const dot = (p, c, r = 5.5) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" style="fill:' + c + '"/>';
-  const bol = (q, straal) => '<path d="M' + ballPath(q, straal, 0, 0).map(([x, y]) => (f[0] + x).toFixed(1) + " " + (f[1] - y).toFixed(1)).join("L") + 'Z" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:2"/>';
-  const rechte = L(P, Q, "stroke:var(--muted);stroke-width:2");
-  const straal = "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 3";
-  const beste = L([30, 60], [90, 120], "stroke:var(--ok);stroke-width:6;stroke-linecap:round");
-  const punt = L(f, r0, straal) + dot(r0, "var(--ok)", 6.5);
-  const paneel = (naam, sub, g) => '<div style="flex:1 1 140px;max-width:185px;text-align:center"><svg viewBox="0 -4 170 149" width="100%" style="display:block" role="img" aria-label="' + naam + ": " + sub + '">' + g
-    + dot(f, "var(--hot)") + '<text x="' + (f[0] + 9) + '" y="' + (f[1] - 6) + '" style="fill:var(--hot);font-size:15px;font-weight:700">f</text></svg>'
-    + '<div style="font-size:14px;font-weight:700">' + naam + '</div><div style="font-size:12.5px;color:var(--muted)">' + sub + "</div></div>";
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:12px 0 16px">'
-    // triviale afstand: elk punt van de rechte ligt op afstand 1
-    + paneel("metrisch (triviale afstand)", "elk punt ligt op afstand 1",
-      L(P, Q, "stroke:var(--ok);stroke-width:6;stroke-linecap:round") + [[34, 64], [60, 90], [90, 120]].map((q) => L(f, q, straal) + dot(q, "var(--ok)")).join("")
-      + [[58, 54], [76, 78], [99, 100]].map(([x, y]) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">1</text>').join(""))
-    + paneel("genormeerd (1-norm)", "een lijnstuk", bol(1, 60) + rechte + beste)
-    + paneel("strikt (3-norm)", "één punt", bol(3, 60 / Math.pow(2, 2 / 3)) + rechte + punt)
-    // scalair product: het beste punt ligt loodrecht onder f
-    + paneel("unitair (2-norm)", "één punt, loodrecht", bol(2, 60 / Math.SQRT2) + rechte + punt
-      + '<path d="M67 83L74 90L67 97" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>')
-    + "</div>";
-};
-
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -108,7 +81,6 @@ $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voo
 $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
 <h2>Verband met genormeerde ruimten</h2>
 <p>Elke unitaire ruimte is genormeerd, en elke genormeerde ruimte is metrisch. Omgekeerd niet. Een norm komt enkel van een scalair product als ze aan de parallellogramgelijkheid voldoet.</p>
-${ruimtenNestFig()}
 <p>De norm van een unitaire ruimte is bovendien altijd strikt. In een eindigdimensionale deelruimte bestaat de beste benadering dan en is ze uniek (Stelling 3.2.3).</p></div>`);
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
 $$\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)} \tag{3.34}$$
