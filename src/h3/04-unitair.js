@@ -54,15 +54,29 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
-/* Elke unitaire ruimte is strikt genormeerd, elke genormeerde ruimte is metrisch. */
+/* Hetzelfde punt f op dezelfde rechte benaderen, in vier soorten ruimten. */
 const ruimtenNestFig = () => {
-  const doos = (titel, voorbeeld, kleur, binnen = "") => '<div style="border:2px solid ' + kleur + ';border-radius:var(--radius,10px);padding:8px 10px 10px;text-align:center">'
-    + '<div style="font-weight:700;color:' + kleur + '">' + titel + '</div><div style="font-size:13px;color:var(--muted);margin-bottom:' + (binnen ? "8px" : "0") + '">' + voorbeeld + "</div>" + binnen + "</div>";
-  return '<div style="max-width:440px;margin:10px auto 16px" role="img" aria-label="unitaire ruimten zijn strikt genormeerd, strikt genormeerde ruimten zijn genormeerd, genormeerde ruimten zijn metrisch">'
-    + doos("metrisch", "bv. de triviale afstand", "var(--muted)",
-      doos("genormeerd", "bv. de 1-norm en de maximumnorm", "var(--accent)",
-        doos("strikt genormeerd: beste benadering uniek", "bv. de 3-norm", "var(--warm)",
-          doos("unitair", "bv. de 2-norm en L²", "var(--ok)"))))
+  // in alle panelen: f en de rechte; de bol met de passende straal raakt de rechte
+  const f = [90, 60], r0 = [60, 90], P = [20, 50], Q = [104, 134];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const dot = (p, c, r = 5.5) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" style="fill:' + c + '"/>';
+  const bol = (q, straal) => '<path d="M' + ballPath(q, straal, 0, 0).map(([x, y]) => (f[0] + x).toFixed(1) + " " + (f[1] - y).toFixed(1)).join("L") + 'Z" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:2"/>';
+  const rechte = L(P, Q, "stroke:var(--muted);stroke-width:2");
+  const straal = "stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 3";
+  const beste = L([30, 60], [90, 120], "stroke:var(--ok);stroke-width:6;stroke-linecap:round");
+  const punt = L(f, r0, straal) + dot(r0, "var(--ok)", 6.5);
+  const paneel = (naam, sub, g) => '<div style="flex:1 1 140px;max-width:185px;text-align:center"><svg viewBox="0 0 170 145" width="100%" style="display:block" role="img" aria-label="' + naam + ": " + sub + '">' + g
+    + dot(f, "var(--hot)") + '<text x="' + (f[0] + 9) + '" y="' + (f[1] - 6) + '" style="fill:var(--hot);font-size:15px;font-weight:700">f</text></svg>'
+    + '<div style="font-size:14px;font-weight:700">' + naam + '</div><div style="font-size:12.5px;color:var(--muted)">' + sub + "</div></div>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:12px 0 16px">'
+    // triviale afstand: elk punt van de rechte ligt op afstand 1
+    + paneel("metrisch", "hele rechte",
+      L(P, Q, "stroke:var(--ok);stroke-width:6;stroke-linecap:round") + [[34, 64], [60, 90], [90, 120]].map((q) => L(f, q, straal) + dot(q, "var(--ok)")).join(""))
+    + paneel("genormeerd (1-norm)", "een lijnstuk", bol(1, 60) + rechte + beste)
+    + paneel("strikt (3-norm)", "één punt", bol(3, 60 / Math.pow(2, 2 / 3)) + rechte + punt)
+    // scalair product: het beste punt ligt loodrecht onder f
+    + paneel("unitair (2-norm)", "één punt, loodrecht", bol(2, 60 / Math.SQRT2) + rechte + punt
+      + '<path d="M67 83L74 90L67 97" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>')
     + "</div>";
 };
 
