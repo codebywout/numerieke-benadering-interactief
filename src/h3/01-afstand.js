@@ -70,8 +70,7 @@ const AF = (() => {
     chordaal() {
       return '<div data-bol style="margin:8px auto 12px;max-width:400px;text-align:center">'
         + '<svg viewBox="0 0 400 240" tabindex="0" style="display:block;width:100%;cursor:grab;touch-action:pan-y;user-select:none" role="img" aria-label="De bol van Riemann: twee complexe getallen in het vlak, verbonden met de noordpool, hun beelden op de bol en de koorde daartussen. Draai met de pijltjestoetsen.">' + bol(0, 20) + "</svg>"
-        + '<div style="font-size:13px;font-weight:600;color:var(--hot)">koorde P₁P₂ = ρ(z₁, z₂)</div>'
-        + '<div style="font-size:12px;color:var(--muted)">sleep om te draaien</div></div>';
+        + '<div style="font-size:13px;font-weight:600;color:var(--hot)">koorde P₁P₂ = ρ(z₁, z₂)</div>';
     },
     // slepen of pijltjestoetsen: horizontaal draaien rond de as door N, verticaal kantelen
     draaiBol(el) {
