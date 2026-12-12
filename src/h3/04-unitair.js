@@ -161,7 +161,7 @@ $$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/
 <p><b>Op een ander interval niet.</b> Op \([0,1]\) is \((1,x)=\int_0^1x\,\mathrm dx=\tfrac12\ne0\). Dezelfde twee functies staan daar niet loodrecht.</p>
 <p>Loodrecht is dus geen eigenschap van de functies alleen. Het hangt ook af van het interval en het gewicht.</p></div>`);
     ui.quiz(root, { q: 'Welke norm komt van een scalair product?',
-      opts: ['De maximumnorm op C[0, 1]', '‖f‖ = (∫₀¹ eˣ f(x)² dx)^½', '‖x‖₄ op ℝ³'], correct: 1,
+      opts: ['De maximumnorm op C[0, 1]', '‖f‖ = √(∫₀¹ eˣ f(x)² dx)', '‖x‖₄ op ℝ³'], correct: 1,
       why: 'Het tweede is de natuurlijke norm van het gewogen scalair product (f, g) = ∫ eˣ f g dx, met een positief gewicht. De andere twee schenden de parallellogramgelijkheid.' });
   },
 });

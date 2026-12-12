@@ -1343,3 +1343,21 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* kopbalk: knoppen even hoog en even rond */
 .topbar .menu-btn, .topbar .search-btn { height: 34px; border-radius: 10px; }
+
+/* ---------- snelle check: kop als balk, antwoorden met letter en teken ---------- */
+.quiz { overflow: hidden; }
+.quiz .q-tag { display: flex; align-items: center; gap: 8px; margin: -16px -18px 14px; padding: 9px 18px; border-radius: 0; background: var(--ok-soft); border-bottom: 1px solid color-mix(in srgb, var(--ok) 30%, var(--line)); }
+.quiz .q-tag::before { content: "?"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); color: var(--surface); font-size: 12px; letter-spacing: 0; }
+.quiz .q { font-size: 17px; line-height: 1.45; margin: 0 0 14px; }
+.quiz .opts { counter-reset: opt; gap: 8px; }
+.quiz .opts button.opt { counter-increment: opt; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 10px; border-width: 1.5px; border-radius: 10px; transition: border-color .15s, background .15s, transform .15s; }
+.quiz .opts button.opt::before { content: counter(opt, upper-alpha); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font: 700 13px var(--font-display); color: var(--muted); }
+.quiz .opts button.opt:hover:not(:disabled) { transform: translateX(3px); }
+.quiz .opts button.opt:hover:not(:disabled)::before { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.quiz .opts button.opt:disabled:not(.right):not(.wrong) { opacity: .55; }
+.quiz .opts button.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.quiz .opts button.opt.wrong { background: var(--hot-soft); border-color: var(--hot); }
+.quiz .opts button.opt.right::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.quiz .opts button.opt.wrong::before { content: "✕"; background: var(--hot); border-color: var(--hot); color: var(--surface); }
+.quiz:not(.ask) .why { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: var(--surface-2); border-left: 4px solid var(--ok); line-height: 1.55; }
+.quiz:not(.ask):has(.opt.wrong) .why { border-left-color: var(--hot); }
