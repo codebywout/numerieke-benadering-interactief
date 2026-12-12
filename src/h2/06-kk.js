@@ -400,7 +400,7 @@ $$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad x=\begin{bmatrix}a\\b\end{b
 <li><b>Orthonormale basis.</b> Gram-Schmidt op de kolommen geeft <br> \(q_1=\tfrac1{\sqrt3}\begin{bmatrix}1\\1\\1\end{bmatrix}\) en \(q_2=\tfrac1{\sqrt2}\begin{bmatrix}-1\\0\\1\end{bmatrix}\), met \(\hat R=\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\).</li>
 <li><b>Coördinaten van de benadering.</b> De coëfficiënten bij \(q_1\) en \(q_2\) zijn
 $$b_1=\hat Q^Tb=\begin{bmatrix}q_1^T\\q_2^T\end{bmatrix}b=\begin{bmatrix}\tfrac1{\sqrt3}&\tfrac1{\sqrt3}&\tfrac1{\sqrt3}\\-\tfrac1{\sqrt2}&0&\tfrac1{\sqrt2}\end{bmatrix}\begin{bmatrix}1\\2\\2\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}.$$</li>
-<li><b>Terug naar de basis \(a_1,a_2\).</b> Los \(\hat Rx=b_1\) op met terugsubstitutie <br> \(\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\). <br> Dit geeft \(b=\tfrac12\) en \(a=\tfrac76\).<p>De rechte is dus \(y=\tfrac76+\tfrac12t\).</p></li>
+<li><b>Terug naar de basis \(a_1,a_2\).</b> Los \(\hat Rx=b_1\) op met terugsubstitutie <br> \(\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\). <br> Dit geeft \(b=\tfrac12\) en \(a=\tfrac76\). De rechte is dus \(y=\tfrac76+\tfrac12t\).</li>
 </ol></div>`);
     kkRechteFig(root);
     add(root, tex`<div class="prose">
