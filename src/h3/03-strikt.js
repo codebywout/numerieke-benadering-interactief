@@ -64,6 +64,24 @@ const vierBollenFig = (root) => {
   add(root, '<figure style="margin:10px 0 18px;max-width:68ch"><svg viewBox="0 0 410 250" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="de eenheidsbollen in het vlak voor p = 1, 2, 4 en oneindig: een ruit binnen een cirkel binnen een afgerond vierkant binnen een vierkant">' + g + "</svg></figure>");
 };
 
+/* Figuur 3.5: de gesloten eenheidsbol in de ruimte voor de 2-norm (bol) en de ∞-norm (kubus), zonder achtergrond. */
+const ruimteBollenFig = () => {
+  const L = (a, b, c = "var(--accent)", w = 2.2, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const vlak = (pts, o) => '<polygon points="' + pts.map((q) => q.join(",")).join(" ") + '" style="fill:var(--accent);fill-opacity:' + o + ';stroke:none"/>';
+  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 170px;max-width:230px;text-align:center"><svg viewBox="0 0 180 180" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:13px;color:var(--muted)">' + onder + "</div></div>";
+  // bol met evenaar, de achterste helft gestippeld
+  const boog = (sweep, st) => '<path d="M 20 90 A 70 22 0 0 ' + sweep + ' 160 90" style="fill:none;stroke:var(--accent);' + st + '"/>';
+  const bol = '<circle cx="90" cy="90" r="70" style="fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2.2"/>' + boog(1, "stroke-width:1.4;stroke-dasharray:4 4;stroke-opacity:.7") + boog(0, "stroke-width:1.6");
+  // kubus in schuine projectie: voorvlak A B C D, achtervlak E F G H
+  const A = [22, 62], B = [122, 62], C = [122, 162], D = [22, 162], E = [60, 24], F = [160, 24], G = [160, 124], H = [60, 124];
+  const kubus = vlak([A, B, C, D], 0.18) + vlak([A, E, F, B], 0.3) + vlak([B, F, G, C], 0.1)
+    + [[E, H], [H, G], [H, D]].map(([a, b]) => L(a, b, "var(--accent)", 1.4, "4 4")).join("")
+    + [[A, B], [B, C], [C, D], [D, A], [A, E], [E, F], [F, B], [F, G], [G, C]].map(([a, b]) => L(a, b)).join("");
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:10px 0 18px">'
+    + paneel("2-norm: een bol", "‖x‖₂ ≤ 1", "de eenheidsbol voor de 2-norm in de ruimte is een ronde bol", bol)
+    + paneel("∞-norm: een kubus", "‖x‖∞ ≤ 1", "de eenheidsbol voor de oneindig-norm in de ruimte is een kubus", kubus) + "</div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -81,6 +99,7 @@ $$B(\mathbf 0,1)=\{\mathbf y:\|\mathbf y\|=1\}$$
 <p>Hoe de eenheidsbol eruitziet, hangt af van de norm. In het vlak bestaat ze uit alle punten \((x,y)\) met \(\|(x,y)\|_p=1\). Vier keuzes van \(p\) zie je hieronder.</p></div>`);
     vierBollenFig(root);
     add(root, tex`<div class="prose"><p>Voor \(p=1\) krijg je een ruit, voor \(p=2\) de gewone cirkel. Hoe groter \(p\), hoe voller de vorm, tot ze bij \(p=\infty\) een vierkant wordt. Alleen de ruit en het vierkant hebben <b>rechte zijden</b>. In de ruimte zie je hetzelfde (Figuur 3.5): met de 2-norm is de bol echt rond, met de \(\infty\)-norm is het een kubus.</p>
+${ruimteBollenFig()}
 <h3>Waarom de vorm belangrijk is</h3>
 <p>Stel dat je een punt \(\mathbf f\) wil benaderen door een punt van een rechte \(Y\) door de oorsprong. Blaas de bol met middelpunt \(\mathbf f\) op tot ze \(Y\) raakt. De straal is dan de kleinste afstand van \(\mathbf f\) tot \(Y\), en de raakpunten zijn de beste benaderingen (Figuur 3.6). Zo'n beste benadering bestaat in elk van deze normen. Of ze uniek is, hangt af van de vorm:</p>
 <ul><li>Een ronde bol (\(1\lt p\lt\infty\)) raakt een rechte in precies één punt. De beste benadering is uniek.</li>
