@@ -191,6 +191,24 @@ const convexFig = () => {
     + "</div>";
 };
 
+/* Figuur 3.7: vijf verzamelingen in het vlak. A en B zijn convex, C, D en E niet. */
+const voorbeeldVerzamelingenFig = () => {
+  const vol = "fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round";
+  const leeg = "fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round";
+  const vorm = (d, st) => '<path d="' + d + '" style="' + st + '"/>';
+  const L = (a, b, c) => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ';stroke-width:2.4"/>'
+    + [a, b].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" style="fill:' + c + '"/>').join("");
+  const paneel = (naam, convex, aria, g) => '<div style="flex:1 1 96px;max-width:140px;text-align:center"><svg viewBox="0 0 120 120" width="100%" style="display:block" role="img" aria-label="verzameling ' + naam + ", " + aria + '">' + g
+    + '</svg><div style="font-size:14px;font-weight:700"><i>' + naam + '</i></div><div style="font-size:12.5px;font-weight:700;color:' + (convex ? "var(--ok)" : "var(--hot)") + '">' + (convex ? "convex" : "niet convex") + "</div></div>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:10px 0 16px">'
+    + paneel("A", true, "een gearceerd ovaal", vorm("M 60 18 C 96 18 110 42 108 64 C 104 92 82 104 56 102 C 28 100 12 82 14 58 C 16 34 32 18 60 18 Z", vol) + L([34, 76], [88, 46], "var(--ok)"))
+    + paneel("B", true, "een lijnstuk", vorm("M 18 94 L 102 26", leeg) + L([38, 78], [80, 44], "var(--ok)"))
+    + paneel("C", false, "een gearceerde niervorm", vorm("M 30 18 C 80 8 112 24 104 44 C 96 62 66 44 62 62 C 58 80 106 76 104 96 C 98 114 44 112 26 92 C 8 68 8 26 30 18 Z", vol) + L([86, 34], [86, 96], "var(--hot)"))
+    + paneel("D", false, "een gebroken lijn", vorm("M 22 22 L 40 98 L 100 82", leeg) + L([29, 52], [76, 88], "var(--hot)"))
+    + paneel("E", false, "een cirkel zonder inwendige", '<circle cx="60" cy="60" r="44" style="' + leeg + '"/>' + L([28, 90], [96, 32], "var(--hot)"))
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -224,6 +242,7 @@ ${ruitVoorbeeldFig()}
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
     add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>${convexFig()}`));
     add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). Figuur 3.7 van de cursus geeft voorbeelden in \(\mathbb R^2\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
+${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
 $$\begin{aligned}\|\lambda\mathbf x_1+(1-\lambda)\mathbf x_2-\mathbf a\|&\le\lambda\|\mathbf x_1-\mathbf a\|+(1-\lambda)\|\mathbf x_2-\mathbf a\|\\&\le\lambda r+(1-\lambda)r=r.\end{aligned}$$</li>
