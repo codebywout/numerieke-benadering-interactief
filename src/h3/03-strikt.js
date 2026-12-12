@@ -334,7 +334,7 @@ const nietUniekMaxFig = () => {
     + L(X(0), Y(0), X(1) + 8, Y(0), as) + L(X(0), Y(0), X(0), 14, as)
     + T(X(0) - 11, Y(1) + 5, "1") + T(X(0) - 11, Y(2) + 5, "2") + T(X(0) - 11, Y(0) + 5, "0") + T(X(1), Y(0) + 17, "1")
     + lijnen
-    + L(X(0), Y(1), X(1), Y(1), "stroke:var(--accent);stroke-width:3.5") + T(X(0.8), Y(1) - 8, "f(x) = 1", "var(--accent)")
+    + L(X(0), Y(1), X(1), Y(1), "stroke:var(--accent);stroke-width:3.5") + T(X(0.22), Y(1) - 8, "f(x) = 1", "var(--accent)")
     + L(X(0), Y(0), X(0), Y(1), "stroke:var(--hot);stroke-width:4") + T(X(0) + 8, Y(0.78), "fout 1", "var(--hot)", "start")
     + "</svg>";
 };
