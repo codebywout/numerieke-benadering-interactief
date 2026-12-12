@@ -92,7 +92,7 @@ const AF = (() => {
       let g = assen();
       [[1, "var(--warm)", 0.12], [2, "var(--accent)", 0.3], [8, "var(--hot)", 0.48]].forEach(([p, c, x]) => { g += curve(P(p), "stroke:" + c + ";stroke-width:2.2") + L(FX(0.04), FY(1.08 - x), FX(0.1), FY(1.08 - x), "stroke:" + c + ";stroke-width:3") + T(FX(0.12), FY(1.08 - x) + 5, "p = " + p, c, "start", 13); });
       return wrap(360, 155, "Het verschil tot de macht p voor p gelijk aan 1, 2 en 8: bij grotere p blijft alleen de piek over", g)
-        + onder("|f − g|ᵖ, herschaald naar dezelfde hoogte. Bij grote p telt bijna alleen de piek.");
+        + onder("|f − g|ᵖ, herschaald naar dezelfde hoogte.");
     },
     // (3.11): het grootste verticale verschil
     chebyshev() {
