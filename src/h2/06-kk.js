@@ -462,16 +462,25 @@ $$y_1=\frac{\hat b_1}{\sigma_1},\ \ldots,\ y_r=\frac{\hat b_r}{\sigma_r},\qquad 
 <p>De oplossing met \(y_{r+1}=\cdots=y_n=0\) heeft de kleinste 2-norm. In de praktijk verschijnen door afrondingsfouten meestal toch kleine singuliere waarden die niet nul zijn. Interpreteer je die niet expliciet als verstoorde nullen, dan krijg je numerieke problemen, want \(1/\sigma_i\) is dan voor \(i\gt r\) zeer groot. Een drempelwaarde kiezen is niet evident. Ken je in een toepassing de rang van \(A\) vooraf, dan weet je wel welke singuliere waarden je als nul moet beschouwen.</p>
 
 <h2>Conditie van het benaderingsprobleem</h2>
-<p>Hoe sterk planten relatieve fouten op \(A\) en \(b\) zich voort naar de beste benadering \(\hat y\in\mathcal D\) en naar de kleinste-kwadratenoplossing \(\hat x\), gemeten in de 2-norm? Twee parameters zijn belangrijk.</p>
-$$\theta=\arccos\Bigl(\frac{\|\hat y\|_2}{\|b\|_2}\Bigr),\qquad\eta=\frac{\|A\|_2\|\hat x\|_2}{\|A\hat x\|_2}$$
-<p>In \(\mathbb{R}^n\) is \(\theta\) de hoek tussen \(b\) en zijn projectie \(\hat y\). Meer algemeen is het de hoek tussen \(b\) en de deelruimte \(\mathcal D\). De parameter \(\eta\in[1,\kappa(A)]\) zegt hoe klein \(\|A\hat x\|_2/\|\hat x\|_2\) is tegenover \(\|A\|_2=\max_x\|Ax\|_2/\|x\|_2\). Conditiegetallen noteren we met de letter \(K\). Het subscript is de invoer die je verstoort, het superscript de uitvoer die je bekijkt.</p>
-<p>Verstoor eerst \(b\). Volgens (2.45) en uitdrukking (B.1) voor het conditiegetal van een matrix-vectorproduct is</p>
-$$K_b^{\hat y}=\|P_{\mathcal D}\|_2\frac{\|b\|_2}{\|P_{\mathcal D}b\|_2}=\frac{\|b\|_2}{\|\hat y\|_2}=\frac1{\cos\theta}.$$
-<p>Hier gebruik je \(\|P_{\mathcal D}\|_2=1\). Op dezelfde manier vind je uit (2.47)</p>
+<p>Stel dat \(A\) of \(b\) een kleine relatieve fout bevat. Hoe groot wordt dan de relatieve fout op de beste benadering \(\hat y\in\mathcal D\) en op de kleinste-kwadratenoplossing \(\hat x\), gemeten in de 2-norm? Het antwoord hangt af van twee getallen,</p>
+$$\theta=\arccos\Bigl(\frac{\|\hat y\|_2}{\|b\|_2}\Bigr),\qquad\eta=\frac{\|A\|_2\|\hat x\|_2}{\|A\hat x\|_2}.$$
+<ul>
+<li>\(\theta\) is de hoek tussen \(b\) en de deelruimte \(\mathcal D\), want \(\cos\theta=\|\hat y\|_2/\|b\|_2\). In \(\mathbb{R}^n\) is het de hoek tussen \(b\) en zijn projectie \(\hat y\). Is \(\theta\) klein, dan ligt \(b\) bijna in \(\mathcal D\). Is \(\theta\) bijna \(90^\circ\), dan staat \(b\) bijna loodrecht op \(\mathcal D\) en is \(\hat y\) klein tegenover \(b\).</li>
+<li>\(\eta\in[1,\kappa(A)]\) vergelijkt hoe sterk \(A\) de vector \(\hat x\) uitrekt met de maximale uitrekking \(\|A\|_2=\max_x\|Ax\|_2/\|x\|_2\). Hoe groter \(\eta\), hoe kleiner \(\|A\hat x\|_2/\|\hat x\|_2\) is tegenover dat maximum.</li>
+</ul>
+<p>We noteren conditiegetallen met de letter \(K\). Het subscript is de invoer die je verstoort, het superscript de uitvoer die je bekijkt. Zo is \(K_b^{\hat x}\) de gevoeligheid van \(\hat x\) voor fouten op \(b\).</p>
+<p><b>Verstoring op \(b\).</b> Volgens (2.45) is \(\hat y=P_{\mathcal D}b\), en volgens (2.47) is \(\hat x=A^+b\). Beide zijn een matrix-vectorproduct in \(b\). Uitdrukking (B.1) voor het conditiegetal van zo'n product geeft eerst</p>
+$$K_b^{\hat y}=\|P_{\mathcal D}\|_2\frac{\|b\|_2}{\|P_{\mathcal D}b\|_2}=\frac{\|b\|_2}{\|\hat y\|_2}=\frac1{\cos\theta},$$
+<p>want een orthogonale projector heeft \(\|P_{\mathcal D}\|_2=1\). Op dezelfde manier vind je voor \(\hat x\)</p>
 $$K_b^{\hat x}=\|A^+\|_2\frac{\|b\|_2}{\|\hat x\|_2}=\kappa(A)\frac{\|b\|_2}{\|A\|_2\|\hat x\|_2}=\frac{\kappa(A)}{\eta\cos\theta}.$$
-<p>Voor een verstoring op \(A\) leidt Hoofdstuk 18 van [TB97] af dat</p>
+<p><b>Verstoring op \(A\).</b> Dat is moeilijker, omdat \(\hat y\) en \(\hat x\) niet lineair van \(A\) afhangen. Hoofdstuk 18 van [TB97] leidt af dat</p>
 $$K_A^{\hat y}\le\frac{\kappa(A)}{\cos\theta},\qquad K_A^{\hat x}\le\kappa(A)+\frac{\kappa(A)^2\tan\theta}{\eta}. \tag{2.52}$$
-<p>Net als bij lineaire stelsels, waar \(m=n\), speelt het conditiegetal van \(A\) een belangrijke rol in de voortplanting van fouten. Staat \(b\) bijna loodrecht op de kolomruimte \(\mathcal D\), dan is de projectie \(\hat y=P_{\mathcal D}b\) bijna de nulvector. Relatieve fouten op \(b\) en op \(A\) worden dan sterk opgeblazen. Dat zie je aan de factoren die van \(\theta\) afhangen.</p></div>`);
+<p><b>Wat je eruit leest.</b></p>
+<ul>
+<li>Net als bij lineaire stelsels, waar \(m=n\), speelt \(\kappa(A)\) een grote rol. Een slecht geconditioneerde \(A\) versterkt fouten.</li>
+<li>Voor \(\theta\to90^\circ\) gaat \(\cos\theta\to0\). Dan is \(\hat y=P_{\mathcal D}b\) bijna de nulvector, en een kleine absolute fout is groot tegenover \(\hat y\). Relatieve fouten op \(b\) en op \(A\) worden sterk opgeblazen. Dat zie je aan de factoren \(1/\cos\theta\) en \(\tan\theta\).</li>
+<li>Is \(\theta\) klein, dan is \(\tan\theta\) klein en blijft \(K_A^{\hat x}\) van de orde \(\kappa(A)\). Zodra \(\theta\) niet klein is, komt \(\kappa(A)^2\) in het spel. Een grote \(\eta\) werkt dat deels tegen.</li>
+</ul></div>`);
     kkHoekFig(add(root, '<figure class="fig-plot"></figure>'));
     add(root, tex`<div class="prose">
 
