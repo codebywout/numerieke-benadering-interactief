@@ -178,8 +178,7 @@ $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{3.41}$$
     add(root, tex`<div class="prose"><p>Een gevolg is de stelling van Pythagoras, nu in elke unitaire ruimte.</p></div>`);
     add(root, B('stelling', ' 3.3.7: Pythagoras', tex`<p>Als \(\mathbf x\perp\mathbf y\) in een unitaire ruimte \(V\), dan geldt voor de natuurlijke norm</p>
 $$\|\mathbf x+\mathbf y\|^2=\|\mathbf x\|^2+\|\mathbf y\|^2. \tag{3.42}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Werk het kwadraat uit. De kruistermen zijn de scalaire producten van \(\mathbf x\) en \(\mathbf y\), en die zijn nul.</p>
-$$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=(\mathbf x,\mathbf x)+(\mathbf x,\mathbf y)+(\mathbf y,\mathbf x)+(\mathbf y,\mathbf y)\\&=\|\mathbf x\|^2+0+0+\|\mathbf y\|^2.\end{aligned}$$`));
+    add(root, P(tex`$$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=(\mathbf x,\mathbf x)+(\mathbf x,\mathbf y)+(\mathbf y,\mathbf x)+(\mathbf y,\mathbf y)\\&=\|\mathbf x\|^2+0+0+\|\mathbf y\|^2.\end{aligned}$$`));
     add(root, tex`<div class="prose"><p>Een voorbeeld in \(L^2[-1,1]\) met \(w\equiv1\). Daar is \((1,x)=\int_{-1}^1x\,\mathrm dx=0\), dus \(1\perp x\). Pythagoras geeft</p>
 $$\|1+x\|^2=\int_{-1}^1(1+2x+x^2)\,\mathrm dx=\tfrac83=2+\tfrac23=\|1\|^2+\|x\|^2.$$
 <p>Op \([0,1]\) staan 1 en \(x\) niet loodrecht, want daar is \((1,x)=\tfrac12\). Of twee functies orthogonaal zijn, hangt dus af van het interval en van het gewicht.</p></div>`);
