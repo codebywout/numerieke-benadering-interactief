@@ -112,8 +112,7 @@ const AF = (() => {
       boog(1, 6, 52);
       boog(0, 6, 34, true);
       [[0, "x = 0"], [1, "y = 1"], [6, "z = 6"]].forEach(([v, t]) => { g += C(X(v), by, 6, dot) + T(X(v), by + 23, t, "var(--ink)", "middle", 13); });
-      return wrap(420, 208, "De getallen 0, 1 en 6 op een getallenlijn. Elk paar heeft triviale afstand 1, ook al liggen ze niet even ver uit elkaar", g)
-        + '<div style="text-align:center;font-size:13px;color:var(--muted);margin:-6px 0 12px">Dichtbij of ver weg maakt niet uit: twee verschillende punten hebben altijd afstand 1. Alleen ρ(x, x) = 0.</div>';
+      return wrap(420, 208, "De getallen 0, 1 en 6 op een getallenlijn. Elk paar heeft triviale afstand 1, ook al liggen ze niet even ver uit elkaar", g);
     },
     // Silverman: de elementen die in juist één van de twee verzamelingen zitten
     silverman() {
