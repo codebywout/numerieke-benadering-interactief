@@ -98,7 +98,7 @@ $$\begin{aligned}&\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2\\&\quad=(\
 <p><b>Voldoende.</b> Voor een reële vectorruimte toon je aan dat</p>
 $$(\mathbf x,\mathbf y)=\tfrac14\bigl\{\|\mathbf x+\mathbf y\|^2-\|\mathbf x-\mathbf y\|^2\bigr\} \tag{3.36}$$
 <p>een scalair product is, en dat de natuurlijke norm ervan de gegeven norm is. Dat bewijs is technisch en de cursus laat het weg.</p>`));
-    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het Euclidische vlak zegt ze dat de som van de kwadraten van de twee diagonalen van een parallellogram gelijk is aan de som van de kwadraten van de vier zijden (Figuur 3.8 van de cursus).</p></div>`);
+    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het Euclidische vlak zegt ze dat de som van de kwadraten van de twee diagonalen van een parallellogram gelijk is aan de som van de kwadraten van de vier zijden.</p></div>`);
     add(root, B('stelling', ' 3.3.6', tex`<p>De eenheidsbol in een unitaire ruimte is strikt convex.</p>`));
     add(root, P(tex`<p>Het volstaat (3.29) te bewijzen. Neem \(\mathbf x\ne\mathbf y\) met \(\|\mathbf x\|=1\) en \(\|\mathbf y\|=1\). Uit de parallellogramgelijkheid volgt</p>
 $$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=-\|\mathbf x-\mathbf y\|^2+2\bigl(\|\mathbf x\|^2+\|\mathbf y\|^2\bigr)\\&=-\|\mathbf x-\mathbf y\|^2+4\lt4.\end{aligned}$$
