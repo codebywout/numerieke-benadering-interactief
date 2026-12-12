@@ -108,7 +108,7 @@ const ruimteBollenTekening = (az, kantel) => {
   return g + sleutel(134, "var(--hot)", "‖x‖₁ ≤ 1: achtvlak") + sleutel(160, "var(--accent)", "‖x‖₂ ≤ 1: bol") + sleutel(186, "var(--warm)", "‖x‖∞ ≤ 1: kubus");
 };
 const ruimteBollenFig = () => '<div data-bollen3d style="margin:10px 0 18px;text-align:center"><svg viewBox="0 0 480 320" width="100%" tabindex="0" style="display:block;max-width:500px;margin:0 auto;cursor:grab;touch-action:pan-y;user-select:none" role="img" aria-label="de eenheidsbollen in de ruimte: een achtvlak van driehoeken voor de 1-norm, binnen een ronde bol voor de 2-norm, binnen een kubus voor de oneindig-norm. Draai met de pijltjestoetsen.">'
-  + ruimteBollenTekening(28, 20) + '</svg><div style="font-size:12px;color:var(--muted)">sleep om te draaien</div></div>';
+  + ruimteBollenTekening(28, 20) + '</svg></div>';
 /* slepen of pijltjestoetsen */
 const ruimteBollenDraai = (el) => {
   const svg = el.querySelector("svg");
