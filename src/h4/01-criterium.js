@@ -66,11 +66,9 @@ $$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
 <li>Het criterium is zeer eenvoudig toe te passen.</li></ul>
 <p>Een eerste voorbeeld. Zoek de constante \(c\) die \(f(x)=x\) op \([0,1]\) het best benadert, met \(w\equiv1\). De fout is</p>
 $$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2.$$
-<p>De fout is minimaal waar de afgeleide nul is: \(E'(c)=-1+2c=0\). Dus is \(c=\tfrac12\), met fout \(E(\tfrac12)=\tfrac1{12}\).</p>
-<p>Voor \(f(x)=x^2\) gaat het net zo: \(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13\).</p>
-<p><b>Sneller, zonder afleiden.</b> De beste constante is de orthogonale projectie van \(f\) op de functie \(1\):</p>
+<p>\(E'(c)=0\) geeft \(c=\tfrac12\), met fout \(\tfrac1{12}\). Zonder afleiden kan ook: projecteer \(f\) op de functie \(1\).</p>
 $$c=\frac{(1,f)}{(1,1)}=\int_0^1f(x)\,\mathrm dx.$$
-<p>Dat is het <b>gemiddelde</b> van \(f\) over \([0,1]\). Controleer: voor \(x\) is dat \(\tfrac12\), voor \(x^2\) is dat \(\tfrac13\).</p>
+<p>De beste constante is dus het <b>gemiddelde</b> van \(f\): \(\tfrac12\) voor \(x\) en \(\tfrac13\) voor \(x^2\).</p>
 ${besteConstanteFig()}
 
 <h2>Een unitaire ruimte</h2>
