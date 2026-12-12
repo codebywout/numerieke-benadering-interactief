@@ -5,11 +5,16 @@
 function basisVergelijkingFig() {
   const xs = linspace(0, 1, 401);
   const L = (n, t) => { let a = 1, b = t; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * t * b - (k - 1) * a) / k]; return b; };
-  const paneel = (kop, y, series) => '<div><p style="margin:2px 0 0;text-align:center;font-weight:600">' + kop + '</p>' + ui.plot({ x: [0, 1], y, height: 220, aria: kop, series }) + '</div>';
-  const reeks = (f, color) => ({ pts: xs.map(x => [x, f(x)]), color, width: 2.2 });
-  return '<div class="split">'
-    + paneel('x t.e.m. x⁷', [0, 1.05], [1, 2, 3, 4, 5, 6, 7].map(k => reeks(x => x ** k, `color-mix(in srgb, var(--hot) ${Math.round((k - 1) * 100 / 6)}%, var(--accent))`)))
-    + paneel('orthogonaal', [-1.1, 1.1], [reeks(x => L(10, 2 * x - 1), 'var(--accent)'), reeks(x => L(11, 2 * x - 1), 'var(--hot)')])
+  const paneel = (lo, hi, krommen, naam) => {
+    const X = x => 10 + 260 * x, Y = y => 10 + 180 * (hi - y) / (hi - lo);
+    return '<svg viewBox="0 0 280 200" style="flex:1 1 240px;max-width:330px" role="img" aria-label="' + naam + '">'
+      + '<path d="M10 8V' + Y(lo) + 'M10 ' + Y(0) + 'H272" fill="none" stroke="var(--line)" stroke-width="1.5"/>'
+      + krommen.map(([f, kleur]) => '<polyline fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linejoin="round" points="' + xs.map(x => X(x) + ',' + Y(f(x))).join(' ') + '"/>').join('') + '</svg>';
+  };
+  const kleur = k => 'hsl(' + (175 + 16 * (k - 1)) + ' 75% 60%)';
+  return '<div style="display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:center;margin:12px 0">'
+    + paneel(0, 1, Array.from({ length: 11 }, (_, i) => [x => x ** (i + 1), kleur(i + 1)]), 'x tot en met x tot de elfde')
+    + paneel(-1.05, 1.05, [[x => L(10, 2 * x - 1), 'hsl(175 75% 55%)'], [x => L(11, 2 * x - 1), 'hsl(335 80% 65%)']], 'orthogonale veeltermen van graad 10 en 11')
     + '</div>';
 }
 
