@@ -339,6 +339,32 @@ const nietUniekMaxFig = () => {
     + "</svg>";
 };
 
+/* Bij het bewijs van Stelling 3.2.3: de rij w_k (bestaan) en het midden van twee beste benaderingen (uniciteit). */
+const bewijsFig = (soort) => {
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const dot = (p, c) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="fill:' + c + '"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
+  const D = (y) => L([20, y], [340, y], "stroke:var(--muted);stroke-width:2") + T(352, y + 5, "D");
+  const stippel = "stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4";
+  const svg = (aria, g) => '<svg viewBox="0 0 370 176" width="100%" style="display:block;max-width:400px;margin:8px auto 14px" role="img" aria-label="' + aria + '">' + g + "</svg>";
+  if (soort === "bestaan") {
+    const v = [90, 30], z = [90, 130], w = [[300, 130], [220, 130], [155, 130]];
+    return svg("punten w1, w2, w3 op D naderen het punt zeta, en de afstand tot v daalt naar d",
+      D(130) + w.map((q) => L(v, q, stippel)).join("") + L(v, z, "stroke:var(--ok);stroke-width:3.5")
+      + w.map((q, i) => dot(q, "var(--accent)") + T(q[0], 152, "w" + "₁₂₃"[i], "var(--accent)")).join("")
+      + dot(z, "var(--ok)") + dot(v, "var(--hot)") + T(90, 18, "v", "var(--hot)") + T(78, 86, "d", "var(--ok)") + T(90, 152, "ζ", "var(--ok)")
+      // pijl: de rij schuift op naar zeta
+      + L([285, 165], [110, 165], "stroke:var(--accent);stroke-width:1.8") + '<path d="M110 165l10 -5v10z" style="fill:var(--accent)"/>');
+  }
+  const v = [180, 80], v1 = [120, 125], v2 = [240, 125], m = [180, 125];
+  return svg("v1 en v2 op D liggen op afstand d van v, hun midden ligt dichter bij v",
+    '<circle cx="180" cy="80" r="75" style="fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:2"/>'
+    + D(125) + L(v, v1, stippel) + L(v, v2, stippel) + L(v, m, "stroke:var(--hot);stroke-width:3.5")
+    + dot(v1, "var(--accent)") + dot(v2, "var(--accent)") + dot(m, "var(--hot)") + dot(v, "var(--ink)")
+    + T(180, 68, "v") + T(108, 144, "v₁", "var(--accent)") + T(252, 144, "v₂", "var(--accent)") + T(142, 96, "d") + T(218, 96, "d")
+    + T(196, 108, "&lt; d", "var(--hot)") + T(180, 146, "midden", "var(--hot)"));
+};
+
 lessons.push({
   id: 'h3-strikt', title: 'Eenheidsbollen en unieke beste benadering',
   lead: 'Wanneer is de beste benadering in een deelruimte uniek? Als de deelruimte eindigdimensionaal is en de eenheidsbol geen vlakke stukken heeft. Zo\'n norm heet strikt.',
@@ -404,12 +430,14 @@ $$\|\mathbf w_{k_j}-\boldsymbol\zeta\|\le\sum_{i=1}^n|c_{k_ji}-\hat c_i|\,\|\mat
 $$\|\mathbf v-\boldsymbol\zeta\|\le\underbrace{\|\mathbf v-\mathbf w_{k_j}\|}_{\to d}+\underbrace{\|\mathbf w_{k_j}-\boldsymbol\zeta\|}_{\to0}.$$
 Dus \(\|\mathbf v-\boldsymbol\zeta\|\le d\). Kleiner dan \(d\) kan niet, want \(\boldsymbol\zeta\in D\). Bijgevolg is \(\|\mathbf v-\boldsymbol\zeta\|=d\).</li></ol>
 <p>Voor het bestaan is de strikte norm niet nodig.</p>
+${bewijsFig("bestaan")}
 <p><b>Uniciteit.</b> Stel uit het ongerijmde dat \(\mathbf v_1\ne\mathbf v_2\) allebei beste benaderingen zijn, dus \(\|\mathbf v-\mathbf v_1\|=\|\mathbf v-\mathbf v_2\|=d\).</p>
 <ol><li>Dan is \(d\gt0\), want bij \(d=0\) zou \(\mathbf v_1=\mathbf v=\mathbf v_2\).</li>
 <li>De vectoren \(\mathbf e_1=\tfrac1d(\mathbf v-\mathbf v_1)\) en \(\mathbf e_2=\tfrac1d(\mathbf v-\mathbf v_2)\) zijn verschillend en hebben norm 1.</li>
 <li>De norm is strikt, dus volgens (3.29) is \(\|\mathbf e_1+\mathbf e_2\|\lt2\). Daarom is
 $$\Bigl\|\mathbf v-\frac{\mathbf v_1+\mathbf v_2}2\Bigr\|=\frac d2\,\|\mathbf e_1+\mathbf e_2\|\lt d.$$</li></ol>
-<p>Het midden \(\tfrac12(\mathbf v_1+\mathbf v_2)\) ligt in \(D\) en ligt dichter bij \(\mathbf v\) dan de kleinst mogelijke afstand \(d\). Dat is een tegenspraak. De beste benadering is dus uniek.</p>`));
+<p>Het midden \(\tfrac12(\mathbf v_1+\mathbf v_2)\) ligt in \(D\) en ligt dichter bij \(\mathbf v\) dan de kleinst mogelijke afstand \(d\). Dat is een tegenspraak. De beste benadering is dus uniek.</p>
+${bewijsFig("uniek")}`));
     add(root, tex`<div class="prose"><p><b>Waar gebruikt het bewijs de strikte norm?</b> Bij het midden van twee beste benaderingen \(\mathbf v_1\) en \(\mathbf v_2\).</p>
 <ul><li><b>Strikte norm (2-norm).</b> Het midden ligt dichter bij \(\mathbf f\) dan \(d\). Dat kan niet, want \(d\) is de kleinste afstand. Er kunnen dus geen twee beste benaderingen zijn.</li>
 <li><b>Niet strikt (1-norm).</b> In het voorbeeld met \(\mathbf f=(1,1)\) ligt het midden weer op afstand \(d=2\). Niets spreekt elkaar tegen, en er zijn veel beste benaderingen.</li></ul>
