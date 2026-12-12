@@ -1,6 +1,18 @@
 /* =====================================================================
    Hoofdstuk 4 · stap 1: Het kleinste-kwadratencriterium en de monomiale basis (§4.1.1–4.1.3)
    ===================================================================== */
+// x^10 en x^11 lijken op elkaar, de orthogonale veeltermen van graad 10 en 11 niet
+function basisVergelijkingFig() {
+  const xs = linspace(0, 1, 401);
+  const L = (n, t) => { let a = 1, b = t; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * t * b - (k - 1) * a) / k]; return b; };
+  const paneel = (kop, y, series) => '<div><p style="margin:2px 0 0;text-align:center;font-weight:600">' + kop + '</p>' + ui.plot({ x: [0, 1], y, height: 220, aria: kop, series }) + '</div>';
+  const reeks = (f, color, label) => ({ pts: xs.map(x => [x, f(x)]), color, width: 2.2, label });
+  return '<figure class="fig-plot"><div class="split">'
+    + paneel('machten: bijna gelijk', [0, 1.05], [reeks(x => x ** 10, 'var(--accent)', 'x¹⁰'), reeks(x => x ** 11, 'var(--hot)', 'x¹¹')])
+    + paneel('orthogonaal: duidelijk verschillend', [-1.1, 1.1], [reeks(x => L(10, 2 * x - 1), 'var(--accent)', 'graad 10'), reeks(x => L(11, 2 * x - 1), 'var(--hot)', 'graad 11')])
+    + '</div></figure>';
+}
+
 lessons.push({
   id: 'h4-criterium', title: 'Kleinste kwadraten met veeltermen',
   lead: 'Welke veelterm benadert een functie het best? Die met de kleinste gewogen kwadratische fout over het interval. In de gewone basis 1, x, x², … is het normaalstelsel daarvoor wel heel slecht geconditioneerd.',
@@ -8,6 +20,7 @@ lessons.push({
     add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
 <p>Je wil een ingewikkelde functie vervangen door een veelterm. Een veelterm is eenvoudig te evalueren, af te leiden en te integreren. Maar welke veelterm is de beste? Daarvoor heb je een maat voor de fout nodig. In dit hoofdstuk is dat de kwadratische fout, opgeteld over het hele interval. Dat is de afstand uit hoofdstuk 3, en die komt van een scalair product. Alles van projecteren werkt dus meteen.</p>
 <p>Blijft de vraag in welke basis je de veelterm schrijft. De gewone machten \(1,x,x^2,\dots\) lijken de natuurlijke keuze. Toch zijn ze een slechte keuze. Op \([0,1]\) lijken \(x^{10}\) en \(x^{11}\) bijna op elkaar. Het normaalstelsel wordt dan zo slecht geconditioneerd dat je bijna alle cijfers verliest.</p>
+${basisVergelijkingFig()}
 <h2>Het kleinste-kwadratencriterium</h2>
 <p>Een functie benaderen betekent een andere functie zoeken die beter geschikt is voor verdere bewerkingen en die goed genoeg met de gegeven functie overeenstemt. In dit hoofdstuk moet die benadering een veelterm zijn, omdat veeltermen eenvoudig te evalueren en te bewerken zijn. Meestal wil je zelfs de beste benadering uit een gegeven verzameling.</p>
 <p>"Goed genoeg" en "beste" hebben pas zin als je een criterium opgeeft. Dat criterium meet de afwijking tussen de te benaderen functie \(f(x)\) en een mogelijke benadering \(y(x)\). Het moet op vier manieren realistisch zijn.</p>
