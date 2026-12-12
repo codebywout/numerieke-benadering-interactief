@@ -40,6 +40,44 @@ const orthProjectorFig = () => {
     + "</svg>";
 };
 
+/* v = v₁ + v₂ met v₁ in D en v₂ loodrecht op D. */
+const deelruimteFig = () => {
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const pijl = (p, q, c) => {
+    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
+    return L(p, q, "stroke:" + c + ";stroke-width:3.2;stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c, anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
+  const O = [110, 160], v1 = [265, 148], v = [265, 36];
+  return '<svg viewBox="0 0 380 200" width="100%" style="display:block;max-width:400px;margin:10px auto 14px" role="img" aria-label="v is de som van v1 in het vlak D en v2 loodrecht op D">'
+    + '<path d="M20 188L270 188L365 116L115 116Z" style="fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:1.6"/>'
+    + pijl(O, v, "var(--ink)") + pijl(O, v1, "var(--ok)") + pijl(v1, v, "var(--hot)")
+    + '<path d="M250 149L250 134L265 133" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>'
+    + T(v[0] + 12, v[1] - 4, "v", "var(--ink)") + T(v1[0] - 36, v1[1] + 22, "v₁ = P<tspan dy=\"3\" font-size=\"11\">D</tspan><tspan dy=\"-3\">v</tspan>", "var(--ok)")
+    + T(v1[0] + 12, 92, "v₂ = v − v₁", "var(--hot)", "start") + T(335, 133, "D", "var(--accent)")
+    + "</svg>";
+};
+
+/* Drie functies met hun beste benadering op [−1, 1]. */
+const projectieVbFig = () => {
+  const paneel = (titel, f, g, lo, hi) => {
+    const X = (x) => 20 + 80 * (x + 1), Y = (y) => 150 - (130 * (y - lo)) / (hi - lo);
+    const pad = (h) => "M" + Array.from({ length: 81 }, (_, i) => -1 + i / 40).map((x) => X(x).toFixed(1) + " " + Y(h(x)).toFixed(1)).join("L");
+    const as = "stroke:var(--muted);stroke-width:1.2";
+    const L = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + as + '"/>';
+    const kromme = (h, c) => '<path d="' + pad(h) + '" style="fill:none;stroke:' + c + ';stroke-width:2.8"/>';
+    return '<div style="flex:1 1 170px;max-width:220px;text-align:center"><svg viewBox="0 0 200 165" width="100%" style="display:block" role="img" aria-label="' + titel + '">'
+      + L(14, Y(0), 188, Y(0)) + L(X(0), 12, X(0), 158) + kromme(f, "var(--accent)") + kromme(g, "var(--hot)")
+      + '</svg><div style="font-size:14px;font-weight:700">' + titel + "</div></div>";
+  };
+  const sleutel = (c, t) => '<span style="display:inline-flex;align-items:center;gap:6px;margin:0 10px"><span style="width:18px;height:3px;background:' + c + '"></span>' + t + "</span>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:12px 0 4px">'
+    + paneel("x² ≈ ⅓", (x) => x * x, () => 1 / 3, -0.25, 1.1)
+    + paneel("x³ ≈ ⅗x", (x) => x ** 3, (x) => 0.6 * x, -1.1, 1.1)
+    + paneel("eˣ ≈ 1.175 + 1.104x", Math.exp, (x) => Math.sinh(1) + (3 / Math.E) * x, -0.3, 2.9)
+    + '</div><div style="text-align:center;font-size:13px;margin-bottom:12px">' + sleutel("var(--accent)", "f") + sleutel("var(--hot)", "beste benadering") + "</div>";
+};
+
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
@@ -93,32 +131,42 @@ $$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u
 <p>Dus \(\mathbf x\perp\mathbf y\), en \(P\) is orthogonaal.</p>
 ${orthProjectorFig()}`));
     add(root, tex`<div class="prose"><h3>De projector op een deelruimte</h3>
-<p>Zij \(D\) een deelruimte van dimensie \(n\) van een (eventueel oneindigdimensionale) vectorruimte \(V\), met basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\). We construeren de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor tonen we aan dat je elke \(\mathbf v\in V\) uniek kan ontbinden als</p>
+<p>Zij \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) een \(n\)-dimensionale deelruimte van \(V\). We zoeken de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor splitsen we elke \(\mathbf v\in V\) in een stuk in \(D\) en een stuk loodrecht op \(D\):</p>
 $$\mathbf v=\mathbf v_1+\mathbf v_2\quad\text{met }\mathbf v_1\in D\text{ en }\mathbf v_2\perp D. \tag{3.45}$$
-<p>De afbeelding van \(\mathbf v\) naar \(\mathbf v_1\) blijkt lineair, zodat \(\mathbf v_1=P_D\mathbf v\). Omdat \(\mathbf v_1\in D\), kan je schrijven</p>
+${deelruimteFig()}
+<p>Die ontbinding is uniek, en \(\mathbf v\mapsto\mathbf v_1\) is lineair. Daarom schrijven we \(\mathbf v_1=P_D\mathbf v\).</p>
+<h3>Hoe bereken je \(\mathbf v_1\)?</h3>
+<p><b>Stap 1.</b> \(\mathbf v_1\) ligt in \(D\), dus is het een combinatie van de basisvectoren:</p>
 $$\mathbf v_1=c_1\mathbf a_1+c_2\mathbf a_2+\dots+c_n\mathbf a_n. \tag{3.46}$$
-<p>De eis \((\mathbf v-\mathbf v_1)\perp D\) geeft \(n\) vergelijkingen,</p>
+<p><b>Stap 2.</b> De rest \(\mathbf v-\mathbf v_1\) staat loodrecht op elke basisvector:</p>
 $$(\mathbf a_k,\mathbf v-\mathbf v_1)=0,\qquad k=1,\dots,n.$$
-<p>Vul (3.46) in en gebruik de lineariteit van het scalair product. Dan krijg je het <b>normaalstelsel</b></p>
+<p><b>Stap 3.</b> Vul (3.46) in. Door de lineariteit krijg je \(n\) vergelijkingen met \(n\) onbekenden, het <b>normaalstelsel</b>:</p>
 $$\begin{aligned}c_1(\mathbf a_1,\mathbf a_1)+\dots+c_n(\mathbf a_1,\mathbf a_n)&=(\mathbf a_1,\mathbf v),\\&\ \ \vdots\\c_1(\mathbf a_n,\mathbf a_1)+\dots+c_n(\mathbf a_n,\mathbf a_n)&=(\mathbf a_n,\mathbf v).\end{aligned} \tag{3.47}$$
-<p>De matrix van dit stelsel is de grammatrix \(G\). Omdat de \(\mathbf a_i\) een basis vormen, zijn ze lineair onafhankelijk. Volgens Stelling 3.4.8 is \(G\) dan inverteerbaar, en het stelsel heeft een unieke oplossing.</p>
+<p>De matrix is de grammatrix \(G\). De \(\mathbf a_i\) zijn lineair onafhankelijk, dus is \(G\) inverteerbaar (Stelling 3.4.8). De oplossing is uniek:</p>
 $$\begin{bmatrix}c_1\\\vdots\\c_n\end{bmatrix}=G^{-1}\begin{bmatrix}(\mathbf a_1,\mathbf v)\\\vdots\\(\mathbf a_n,\mathbf v)\end{bmatrix}. \tag{3.48}$$
-<p>De orthogonale projector op \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) is dus</p>
+<p>De orthogonale projector op \(D\) is dus</p>
 $$P_D\mathbf v=\sum_{i=1}^nc_i\mathbf a_i,\qquad\mathbf v\in V, \tag{3.49}$$
-<p>met de \(c_i\) uit (3.48). Dit veralgemeent uitdrukking (2.13), die</p>
-$$P_D\mathbf v=A(A^*A)^{-1}(A^*\mathbf v),\qquad\mathbf v\in\mathbb C^m, \tag{3.50}$$
-<p>geeft. Het product van \(A\) met wat volgt wordt de lineaire combinatie (3.49) van basisvectoren. De matrix \(A^*A\) wordt de grammatrix. En \(A^*\mathbf v\) wordt de scalaire producten van de basisvectoren met \(\mathbf v\).</p>
-<p>Is de basis orthogonaal, dan is de matrix van (3.47) diagonaal. De oplossing is dan</p>
+<p>met de \(c_i\) uit (3.48).</p>
+<h3>Vergelijking met hoofdstuk 2</h3>
+<p>Daar was de projectie (2.13):</p>
+$$P_D\mathbf v=A(A^*A)^{-1}(A^*\mathbf v),\qquad\mathbf v\in\mathbb C^m. \tag{3.50}$$
+<ul><li>\(A^*A\) wordt de grammatrix \(G\).</li>
+<li>\(A^*\mathbf v\) wordt de kolom met de scalaire producten \((\mathbf a_i,\mathbf v)\).</li>
+<li>Vermenigvuldigen met \(A\) wordt de lineaire combinatie (3.49).</li></ul>
+<h3>Met een orthogonale basis is het eenvoudig</h3>
+<p>Dan is \(G\) diagonaal en valt het stelsel uiteen in losse delingen:</p>
 $$c_i=\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2},\qquad i=1,\dots,n,$$
-<p>en de orthogonale projectie wordt</p>
 $$P_D\mathbf v=\sum_{i=1}^n\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2}\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.51}$$
-<p>Is de basis bovendien orthonormaal, dan krijg je</p>
+<p>Is de basis bovendien orthonormaal, dan vallen ook de noemers weg, zoals in (2.16):</p>
 $$P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.52}$$
-<p>Vergelijk met (2.16).</p>
-<p>Een voorbeeld in \(L^2[-1,1]\) met \(w\equiv1\) en \(D=\langle1,x\rangle\). Die basis is orthogonaal, want \((1,x)=0\). Verder is \((1,1)=2\) en \((x,x)=\tfrac23\). Voor \(f(x)=x^2\) is \((1,x^2)=\tfrac23\) en \((x,x^2)=0\). Formule (3.51) geeft \(P_Df=\tfrac{2/3}{2}\cdot1=\tfrac13\). Voor \(f(x)=x^3\) is \((1,x^3)=0\) en \((x,x^3)=\int_{-1}^1x^4\,\mathrm dx=\tfrac25\). Dan is \(P_Df=\tfrac{2/5}{2/3}\,x=\tfrac35x\). Controleer dat de fout \(x^3-\tfrac35x\) loodrecht staat op \(D\). De integraal tegen \(1\) is nul, want de functie is oneven. De integraal tegen \(x\) is \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
-<p>Nog een voorbeeld, met \(f(x)=e^x\). Dan is \((1,e^x)=e-e^{-1}\). Met partiële integratie is \((x,e^x)=\bigl[xe^x-e^x\bigr]_{-1}^1=0-(-2e^{-1})=2/e\). Het normaalstelsel is diagonaal.</p>
-$$\begin{bmatrix}2&0\\0&2/3\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}e-e^{-1}\\2/e\end{bmatrix}.$$
-<p>Dus \(c_0=\sinh1\approx1.1752\) en \(c_1=3/e\approx1.1036\). De beste rechte is \(g(x)\approx1.1752+1.1036x\). Bij een orthogonale basis valt het normaalstelsel uiteen in losse delingen.</p>
+<h3>Voorbeelden</h3>
+<p>Neem \(L^2[-1,1]\) met \(w\equiv1\) en \(D=\langle1,x\rangle\), de rechten. Die basis is orthogonaal, want \((1,x)=0\). Verder is \((1,1)=2\) en \((x,x)=\tfrac23\). Je past dus (3.51) toe.</p>
+${projectieVbFig()}
+<ul><li><b>\(f=x^2\).</b> \((1,x^2)=\tfrac23\) en \((x,x^2)=0\). Dus \(P_Df=\dfrac{2/3}{2}=\tfrac13\).</li>
+<li><b>\(f=x^3\).</b> \((1,x^3)=0\) en \((x,x^3)=\int_{-1}^1x^4\,\mathrm dx=\tfrac25\). Dus \(P_Df=\dfrac{2/5}{2/3}\,x=\tfrac35x\).</li>
+<li><b>\(f=e^x\).</b> \((1,e^x)=e-e^{-1}\), en met partiële integratie \((x,e^x)=\bigl[xe^x-e^x\bigr]_{-1}^1=2/e\). Dus
+$$c_0=\frac{e-e^{-1}}2=\sinh1\approx1.1752,\qquad c_1=\frac{2/e}{2/3}=\frac3e\approx1.1036.$$</li></ul>
+<p><b>Controle bij \(x^3\).</b> De fout \(x^3-\tfrac35x\) moet loodrecht staan op \(D\). Tegen \(1\) geeft ze nul, want ze is oneven. Tegen \(x\) is de integraal \(\tfrac25-\tfrac35\cdot\tfrac23=0\).</p>
 
 <h2>Orthogonalisatieprocedures</h2>
 <p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
