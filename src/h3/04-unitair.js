@@ -98,45 +98,7 @@ $$\begin{aligned}&\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2\\&\quad=(\
 <p><b>Voldoende.</b> Voor een reële vectorruimte toon je aan dat</p>
 $$(\mathbf x,\mathbf y)=\tfrac14\bigl\{\|\mathbf x+\mathbf y\|^2-\|\mathbf x-\mathbf y\|^2\bigr\} \tag{3.36}$$
 <p>een scalair product is, en dat de natuurlijke norm ervan de gegeven norm is. Dat bewijs is technisch en de cursus laat het weg.</p>`));
-    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het Euclidische vlak zegt ze dat de som van de kwadraten van de twee diagonalen van een parallellogram gelijk is aan de som van de kwadraten van de vier zijden (Figuur 3.8 van de cursus). De demo test ze voor verschillende \(p\)-normen.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, welke \(p\)-norm haalt de parallellogramgelijkheid?</h2>
-<p>De gelijkheid zegt dat de twee diagonalen samen, \(\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2\), evenveel zijn als de vier zijden. Hier hebben \(\mathbf x\) en \(\mathbf y\) norm 1, dus voor de zijden staat er altijd 4. Kies \(p\), draai \(\mathbf y\) en kijk of de twee balken even lang zijn.</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let p = 1, ph = 90;
-      const unitY = (q, deg) => { const t = deg * Math.PI / 180, ny = pnorm2(Math.cos(t), Math.sin(t), q); return [Math.cos(t) / ny, Math.sin(t) / ny]; };
-      const kwad = (q, y) => [pnorm2(1 + y[0], y[1], q) ** 2, pnorm2(1 - y[0], -y[1], q) ** 2];
-      // wijkt de linkerkant voor elke hoek af van 4?
-      const altijd = q => linspace(0, 180, 181).every(d => { const [u, v] = kwad(q, unitY(q, d)); return Math.abs(u + v - 4) < 1e-9; });
-      const draw = () => {
-        const y = unitY(p, ph), [plus, min] = kwad(p, y), som = plus + min;
-        const S = 62, cx = 110, cy = 120, X = u => cx + S * u, Y = v => cy - S * v;
-        const path = pts => pts.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join(' ') + 'Z';
-        const lijn = (a, b, col, w) => '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" style="stroke:' + col + ';stroke-width:' + w + ';stroke-linecap:round"/>';
-        const T = (x, yy, t, col) => '<text x="' + x + '" y="' + yy + '" text-anchor="middle" style="fill:' + col + ';font-size:13px;font-weight:700">' + t + '</text>';
-        const svg = '<svg viewBox="0 0 280 240" width="100%" style="display:block;max-width:320px;margin:0 auto" role="img" aria-label="parallellogram met zijden x en y in de eenheidsbol">'
-          + lijn([-1.7, 0], [2.5, 0], 'var(--line)', 1) + lijn([0, -1.7], [0, 1.8], 'var(--line)', 1)
-          + '<path d="' + path(ballPath(p, 1)) + '" style="fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:1.2;stroke-opacity:.6"/>'
-          + lijn([1, 0], [1 + y[0], y[1]], 'var(--muted)', 1.4) + lijn(y, [1 + y[0], y[1]], 'var(--muted)', 1.4)
-          + lijn([0, 0], [1 + y[0], y[1]], 'var(--warm)', 3) + lijn(y, [1, 0], 'var(--hot)', 3)
-          + lijn([0, 0], [1, 0], 'var(--ink)', 3) + lijn([0, 0], y, 'var(--ink)', 3)
-          + T(X(0.5), Y(0) + 16, 'x', 'var(--ink)') + T(X(y[0] / 2) - 11, Y(y[1] / 2), 'y', 'var(--ink)') + '</svg>';
-        // links de twee diagonalen op elkaar, rechts de zijden
-        const W = 32, blok = (x, w, col) => '<rect x="' + x + '" y="0" width="' + w + '" height="22" style="fill:' + col + '"/>';
-        const balk = (naam, g, waarde, w) => '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:92px;text-align:right;font-size:13px;font-weight:700">' + naam + '</span>'
-          + '<svg viewBox="0 0 ' + (8 * W) + ' 22" width="' + (8 * W) + '" height="22" style="max-width:55%">' + g + '</svg><span style="font-weight:700">' + nl(waarde, 2) + '</span></div>';
-        const balken = '<div style="margin-top:6px">'
-          + balk('diagonalen', blok(0, W * plus, 'var(--warm)') + blok(W * plus, W * min, 'var(--hot)'), som)
-          + balk('zijden', blok(0, W * 4, 'var(--muted)'), 4) + '</div>';
-        const gelijk = Math.abs(som - 4) < 1e-9, ok = altijd(p);
-        out.innerHTML = svg + balken + DEMO.note(ok ? 'Gelijk voor elke hoek.' : gelijk ? 'Bij deze hoek gelijk, maar niet bij elke hoek.' : 'Niet gelijk.', ok);
-      };
-      const selP = ui.select(c, 'p', [{ v: '1', t: '1' }, { v: '1.5', t: '1.5' }, { v: '2', t: '2' }, { v: '3', t: '3' }, { v: 'inf', t: '∞' }], v => { p = v === 'inf' ? Infinity : +v; draw(); }, '1');
-      ui.slider(c, { label: 'hoek van y', min: 0, max: 180, step: 5, value: 90, fmt: v => v + '°' }, v => { ph = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selP, '2'));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p>Enkel bij \(p=2\) zijn de balken bij elke hoek even lang. Neem \(\varphi=90^\circ\): bij \(p=1\) zijn de diagonalen samen 8, bij \(p=\infty\) maar 2. Volgens Stelling 3.3.5 komt van alle \(p\)-normen dus enkel de 2-norm van een scalair product.</p></div>`);
+    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het Euclidische vlak zegt ze dat de som van de kwadraten van de twee diagonalen van een parallellogram gelijk is aan de som van de kwadraten van de vier zijden (Figuur 3.8 van de cursus).</p></div>`);
     add(root, B('stelling', ' 3.3.6', tex`<p>De eenheidsbol in een unitaire ruimte is strikt convex.</p>`));
     add(root, P(tex`<p><b>Idee van het bewijs.</b> De parallellogramgelijkheid zegt dat de twee diagonalen samen vastliggen. Is de ene diagonaal \(\mathbf x-\mathbf y\) niet nul, dan is de andere \(\mathbf x+\mathbf y\) korter dan 2.</p>
 <p>Het volstaat (3.29) te bewijzen. Neem \(\mathbf x\ne\mathbf y\) met \(\|\mathbf x\|=1\) en \(\|\mathbf y\|=1\). Uit de parallellogramgelijkheid volgt</p>
