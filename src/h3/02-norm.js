@@ -28,39 +28,48 @@ const normAfstandFig = () => {
 
 /* Kleine figuur bij elk van de tien eisen van een vectorruimte (zelfde volgorde als de lijst). */
 const vectorEisFig = (() => {
-  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:12px;font-weight:600">' + t + "</text>";
-  // pijl van a naar b
-  const A = (a, b, c = "var(--ink)", dash = "") => {
-    const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 7 * Math.cos(h + d)).toFixed(1) + "," + (b[1] - 7 * Math.sin(h + d)).toFixed(1);
-    return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:2" + (dash ? ";stroke-dasharray:" + dash : "") + '"/><polygon points="' + b.join(",") + " " + q(0.45) + " " + q(-0.45) + '" style="fill:' + c + '"/>';
+  const U = "var(--accent)", V = "var(--warm)", W = "var(--muted)", R = "var(--hot)", I = "var(--ink)";
+  const T = (x, y, t, c = I, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:13px;font-weight:600">' + t + "</text>";
+  const L = (a, b, c, w = 2.4, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  // pijl van a naar b; de lijn stopt in de pijlpunt
+  const A = (a, b, c, dash = "") => {
+    const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)).toFixed(1) + "," + (b[1] - 9 * Math.sin(h + d)).toFixed(1);
+    return L(a, [b[0] - 6 * Math.cos(h), b[1] - 6 * Math.sin(h)], c, 2.4, dash) + '<polygon points="' + b.join(",") + " " + q(0.4) + " " + q(-0.4) + '" style="fill:' + c + '"/>';
   };
-  const dot = (a) => '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="3.5" style="fill:var(--ink)"/>';
-  const U = "var(--accent)", V = "var(--warm)", W = "var(--muted)", R = "var(--hot)";
+  const dot = (a) => '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" style="fill:var(--ink)"/>';
+  // streepjes op een rechte, per eenheid
+  const maat = (x0, y, n, e) => Array.from({ length: n + 1 }, (_, i) => L([x0 + i * e, y - 4], [x0 + i * e, y + 4], W, 1.2)).join("");
   const figs = [
-    // 1: de som is weer een vector
-    ["u plus v is weer een vector", A([12, 60], [70, 52], U) + A([70, 52], [112, 14], V) + A([12, 60], [112, 14], R) + T(46, 69, "u", U) + T(100, 45, "v", V) + T(50, 30, "u + v", R)],
-    // 2: haakjes maken niet uit
-    ["drie vectoren na elkaar, in elke volgorde van haakjes hetzelfde eindpunt", A([10, 60], [55, 56], U) + A([55, 56], [95, 34], V) + A([95, 34], [112, 8], W) + A([10, 60], [95, 34], U, "3 3") + A([55, 56], [112, 8], V, "3 3") + A([10, 60], [112, 8], R) + T(32, 70, "u", U) + T(82, 55, "v", V) + T(116, 27, "w", W)],
-    // 3: de nulvector
-    ["de nulvector verandert v niet", dot([20, 52]) + A([20, 52], [105, 20], V) + T(16, 68, "0", "var(--ink)") + T(58, 26, "0 + v = v", V)],
-    // 4: het tegengestelde
-    ["v gevolgd door min v komt weer in de oorsprong", A([18, 48], [102, 14], V) + A([108, 26], [24, 60], U) + dot([18, 48]) + T(52, 22, "v", V) + T(78, 55, "−v", U)],
-    // 5: volgorde maakt niet uit
-    ["een parallellogram: u plus v en v plus u geven dezelfde vector", A([12, 60], [78, 60], U) + A([78, 60], [112, 14], V) + A([12, 60], [46, 14], V) + A([46, 14], [112, 14], U) + A([12, 60], [112, 14], R) + T(46, 72, "u", U) + T(103, 46, "v", V) + T(20, 33, "v", V) + T(78, 10, "u", U)],
-    // 6: een veelvoud is weer een vector
-    ["f keer v ligt op dezelfde rechte als v", A([10, 62], [58, 42], V) + A([22, 68], [118, 28], R) + T(28, 44, "v", V) + T(92, 56, "f v", R)],
-    // 7: na elkaar schalen
-    ["eerst met g en dan met f vermenigvuldigen is vermenigvuldigen met f g", A([10, 14], [36, 14], V) + A([10, 38], [62, 38], U) + A([10, 62], [114, 62], R) + T(48, 18, "v", V) + T(80, 42, "g v", U) + T(62, 56, "f (g v) = (fg) v", R)],
-    // 8: keer een
-    ["een keer v is v", A([20, 52], [105, 20], V) + T(52, 26, "1 v = v", V)],
-    // 9: schalen van een som
-    ["de driehoek van u en v wordt in zijn geheel uitvergroot", A([8, 66], [42, 66], U) + A([42, 66], [58, 42], V) + A([8, 66], [58, 42], R) + A([62, 66], [130, 66], U) + A([130, 66], [162, 18], V) + A([62, 66], [162, 18], R) + T(25, 62, "u", U) + T(58, 60, "v", V) + T(96, 62, "f u", U) + T(160, 48, "f v", V) + T(84, 34, "f (u + v)", R), 170],
-    // 10: som van twee factoren
-    ["f v en g v na elkaar geven samen f plus g keer v", A([10, 34], [78, 34], U) + A([78, 34], [116, 34], V) + A([10, 54], [116, 54], R) + T(44, 27, "f v", U) + T(97, 27, "g v", V) + T(63, 70, "(f + g) v", R)],
+    // 1
+    ["u, v en hun som liggen alle drie in V", 190, 100, '<polygon points="8,92 150,92 184,8 42,8" style="fill:var(--accent);fill-opacity:.08;stroke:var(--muted);stroke-width:1"/>' + T(46, 23, "V", W)
+      + A([32, 78], [102, 72], U) + A([102, 72], [150, 24], V) + A([32, 78], [150, 24], R) + T(70, 89, "u", U) + T(140, 58, "v", V) + T(80, 44, "u + v", R)],
+    // 2: twee keer dezelfde drie pijlen, met een andere tussenstap
+    ["links eerst v plus w, rechts eerst u plus v: hetzelfde eindpunt", 270, 112,
+      [0, 140].map((dx, k) => { const O = [dx + 8, 78], P = [dx + 52, 84], Q = [dx + 96, 58], E = [dx + 114, 16];
+        return A(O, P, U) + A(P, Q, V) + A(Q, E, W) + (k ? A(O, Q, I, "4 3") : A(P, E, I, "4 3")) + A(O, E, R) + T(dx + 28, 94, "u", U) + T(dx + 80, 84, "v", V) + T(dx + 117, 44, "w", W)
+          + T(dx + 62, 108, k ? "(u + v) + w" : "u + (v + w)", I); }).join("") + T(132, 56, "=", I)],
+    // 3
+    ["de nulvector is een punt: erbij optellen verandert v niet", 230, 62, dot([16, 40]) + T(16, 58, "0") + T(36, 40, "+") + A([48, 48], [108, 18], V) + T(70, 24, "v", V) + T(128, 40, "=") + A([150, 48], [210, 18], V) + T(172, 24, "v", V)],
+    // 4
+    ["v heen en min v terug: je eindigt waar je begon", 190, 90, A([24, 66], [144, 18], V) + A([152, 30], [32, 78], U) + dot([24, 66]) + T(14, 62, "0") + T(72, 34, "v", V) + T(108, 68, "−v", U)],
+    // 5
+    ["parallellogram: eerst u dan v, of eerst v dan u, geeft dezelfde som", 190, 100, A([18, 78], [112, 78], U) + A([112, 78], [164, 20], V) + A([18, 78], [70, 20], V, "5 3") + A([70, 20], [164, 20], U, "5 3") + A([18, 78], [164, 20], R)
+      + T(64, 94, "u", U) + T(148, 58, "v", V) + T(32, 46, "v", V) + T(114, 13, "u", U) + T(108, 63, "u + v", R)],
+    // 6
+    ["2 v ligt op dezelfde rechte als v en blijft in V", 190, 90, L([6, 84], [184, 6], W, 1.2, "4 4") + A([24, 76], [160, 16], R) + A([24, 76], [92, 46], V) + dot([24, 76]) + T(56, 48, "v", V) + T(136, 46, "2v", R)],
+    // 7
+    ["eerst maal 2, dan maal 3, is samen maal 6", 170, 100, [[1, V, "v"], [2, U, "2v"], [6, R, "3(2v) = 6v"]].map(([n, c, t], i) => { const y = 16 + 30 * i; return maat(10, y, n, 24) + A([10, y], [10 + 24 * n, y], c) + (i < 2 ? T(18 + 24 * n, y + 4, t, c, "start") : T(10 + 12 * n, y + 18, t, c)); }).join("")],
+    // 8
+    ["1 keer v is v zelf", 210, 62, A([14, 48], [84, 18], V) + T(36, 24, "1v", V) + T(104, 40, "=") + A([126, 48], [196, 18], V) + T(148, 24, "v", V)],
+    // 9
+    ["de hele driehoek van u, v en u plus v wordt dubbel zo groot", 260, 112, A([8, 88], [48, 88], U) + A([48, 88], [68, 58], V) + A([8, 88], [68, 58], R) + T(28, 104, "u", U) + T(68, 80, "v", V) + T(26, 66, "u+v", R)
+      + T(90, 74, "×2 →", W) + A([118, 88], [198, 88], U) + A([198, 88], [238, 28], V) + A([118, 88], [238, 28], R) + T(158, 104, "2u", U) + T(236, 66, "2v", V) + T(160, 46, "2(u+v)", R)],
+    // 10
+    ["2 v en daarna 1 v is samen 3 v", 190, 86, maat(20, 30, 3, 46) + A([20, 30], [112, 30], U) + A([112, 30], [158, 30], V) + T(66, 18, "2v", U) + T(135, 18, "1v", V) + maat(20, 58, 3, 46) + A([20, 58], [158, 58], R) + T(89, 80, "(2 + 1)v = 3v", R)],
   ];
   return (i) => {
-    const [aria, g, w = 130] = figs[i];
-    return '<svg viewBox="0 0 ' + w + ' 76" style="flex:none;width:' + w + 'px;max-width:100%;margin-left:auto" role="img" aria-label="' + aria + '">' + g + "</svg>";
+    const [aria, w, h, g] = figs[i];
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="flex:none;box-sizing:content-box;width:' + w + "px;max-width:calc(100% - 16px);padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" + '" role="img" aria-label="' + aria + '">' + g + "</svg>";
   };
 })();
 
@@ -97,16 +106,16 @@ ${normAfstandFig()}
 <h2>Vectorruimten</h2>
 <p>In de rest van het hoofdstuk is de ruimte \(V\) een vectorruimte, ook lineaire ruimte genoemd. We herhalen de definitie over een veld \(F\). In deze cursus is altijd \(F=\mathbb C\) of \(F=\mathbb R\).</p></div>`);
     add(root, B('definitie', ' 3.2.3: vectorruimte', tex`<p>Een <b>vectorruimte</b> \(V\) over het veld \(F\) is een verzameling elementen (vectoren) met een optelling en een scalaire vermenigvuldiging met elementen uit \(F\), die voldoen aan</p>
-<ol><li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(\mathbf u+\mathbf v\in V\) voor alle \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(0)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(\mathbf u+(\mathbf v+\mathbf w)=(\mathbf u+\mathbf v)+\mathbf w\) voor alle \(\mathbf u,\mathbf v,\mathbf w\in V\);</span>${vectorEisFig(1)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>er is een \(\mathbf 0\in V\) met \(\mathbf 0+\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\);</span>${vectorEisFig(2)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>voor elke \(\mathbf v\in V\) is er een \(-\mathbf v\in V\) met \(\mathbf v+(-\mathbf v)=\mathbf 0\);</span>${vectorEisFig(3)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(\mathbf u+\mathbf v=\mathbf v+\mathbf u\) voor alle \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(4)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(f\mathbf v\in V\) voor alle \(f\in F\) en \(\mathbf v\in V\);</span>${vectorEisFig(5)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(f(g\mathbf v)=(fg)\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\);</span>${vectorEisFig(6)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(1\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\), met \(1\) het eenheidselement van \(F\);</span>${vectorEisFig(7)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\(f(\mathbf u+\mathbf v)=f\mathbf u+f\mathbf v\) voor alle \(f\in F\) en \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(8)}</div></li>
-<li><div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px"><span>\((f+g)\mathbf v=f\mathbf v+g\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\).</span>${vectorEisFig(9)}</div></li></ol>`));
+<ol><li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(\mathbf u+\mathbf v\in V\) voor alle \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(0)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(\mathbf u+(\mathbf v+\mathbf w)=(\mathbf u+\mathbf v)+\mathbf w\) voor alle \(\mathbf u,\mathbf v,\mathbf w\in V\);</span>${vectorEisFig(1)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>er is een \(\mathbf 0\in V\) met \(\mathbf 0+\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\);</span>${vectorEisFig(2)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>voor elke \(\mathbf v\in V\) is er een \(-\mathbf v\in V\) met \(\mathbf v+(-\mathbf v)=\mathbf 0\);</span>${vectorEisFig(3)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(\mathbf u+\mathbf v=\mathbf v+\mathbf u\) voor alle \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(4)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(f\mathbf v\in V\) voor alle \(f\in F\) en \(\mathbf v\in V\);</span>${vectorEisFig(5)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(f(g\mathbf v)=(fg)\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\);</span>${vectorEisFig(6)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(1\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\), met \(1\) het eenheidselement van \(F\);</span>${vectorEisFig(7)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(f(\mathbf u+\mathbf v)=f\mathbf u+f\mathbf v\) voor alle \(f\in F\) en \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(8)}</div></li>
+<li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\((f+g)\mathbf v=f\mathbf v+g\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\).</span>${vectorEisFig(9)}</div></li></ol>`));
     add(root, tex`<div class="prose"><p>In hoofdstuk 2 zag je al twee vectorruimten, \(\mathbb C^m\) over \(\mathbb C\) en \(\mathbb R^m\) over \(\mathbb R\). Ook \(C[a,b]\) is een vectorruimte. De som van twee continue functies is continu, en een veelvoud van een continue functie ook. De nulvector is de nulfunctie. Vanaf nu noteren we elementen van een vectorruimte als vectoren, zoals \(\mathbf x\). Wat \(\mathbf x\) concreet is, hangt af van de ruimte. In \(\mathbb R^n\) is het een klassieke vector, in een functieruimte een functie.</p>
 <h2>Het begrip norm</h2></div>`);
     add(root, B('definitie', ' 3.2.4: norm en genormeerde ruimte', tex`<p>Een <b>norm</b> over de vectorruimte \(V\) is een functionaal van \(V\) naar \(\mathbb R\) waarvan de beelden \(\|\mathbf x\|\) voldoen aan</p>
