@@ -1080,7 +1080,8 @@ const App = {
       let last;
       const spy = () => {
         let cur = null; h2s.forEach(x => { if (x.getBoundingClientRect().top < 140) cur = x; });
-        $$('a', toc).forEach(a => a.classList.toggle('on', a.dataset.target === (cur || h2s[0]).id));
+        const nu = h2s.indexOf(cur || h2s[0]);
+        $$('a', toc).forEach((a, i) => { a.classList.toggle('on', i === nu); a.classList.toggle('gelezen', i < nu); });
         if (cur === last) return; last = cur;
         const sec = cur ? cur.id.slice(lesson.id.length + 1) : '';
         if (location.hash.slice(1).split('/')[0] === lesson.id) history.replaceState(null, '', `#${lesson.id}${sec ? '/' + sec : ''}`);
