@@ -123,7 +123,7 @@ const AF = (() => {
       g += '<circle cx="175" cy="70" r="55" clip-path="url(#af-clipA)" style="fill:var(--surface);stroke:var(--accent);stroke-width:2"/>';
       g += T(70, 22, "A", "var(--accent)", "middle", 16, "font-style:italic") + T(210, 22, "B", "var(--accent)", "middle", 16, "font-style:italic");
       [[75, 58, 1, 1], [80, 88, 2, 1], [140, 52, 3, 0], [140, 88, 4, 0], [205, 70, 5, 1]].forEach(([x, y, n, on]) => { g += C(x, y, 11, on ? "fill:var(--hot);fill-opacity:.9" : "fill:none;stroke:var(--muted);stroke-width:1.4") + T(x, y + 5, n, on ? "var(--surface)" : "var(--muted)", "middle", 13); });
-      g += T(250, 60, "ρ(A, B) = 3", "var(--hot)", "start", 14) + T(250, 80, "de rode elementen", "var(--muted)", "start", 12);
+      g += T(250, 60, "ρ(A, B) = 3", "var(--hot)", "start", 14);
       return wrap(380, 140, "Twee verzamelingen A en B. De elementen in juist een van beide zijn gemarkeerd, het aantal is de Silverman-afstand 3", g);
     },
     // Hamming: de plaatsen waar twee koppels verschillen
