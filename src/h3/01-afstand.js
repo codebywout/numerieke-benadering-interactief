@@ -195,7 +195,7 @@ $$\rho(A,B)=\#\bigl((A\cup B)\setminus(A\cap B)\bigr) \tag{3.7}$$
 een afstand, de <b>Silverman-afstand</b>. Ze telt de elementen die in juist één van beide verzamelingen zitten.${AF.silverman()}</li>
 <li>In de codetheorie telt de <b>Hamming-afstand</b> tussen twee \(n\)-koppels het aantal plaatsen waar ze verschillen. Bijvoorbeeld
 $$\rho\bigl((1,0,0,1,1,0,1),(0,1,0,1,0,1,1)\bigr)=4.$$
-${AF.hamming()}Waarom geldt de driehoeksongelijkheid? Als \(x_i\ne y_i\), dan is \(x_i\ne z_i\) of \(z_i\ne y_i\). Elke plaats die meetelt in \(\rho(x,y)\), telt dus mee in \(\rho(z,x)\) of in \(\rho(z,y)\).</li>
+${AF.hamming()}</li>
 <li>Voor complexe \(n\times n\)-matrices bestaat de <b>Frobenius-afstand</b>
 $$\rho(A,B)=\Bigl(\sum_{i=1}^n\sum_{j=1}^n|A_{ij}-B_{ij}|^2\Bigr)^{1/2}.$$${AF.frobenius()}</li></ul>
 
