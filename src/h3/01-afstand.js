@@ -157,24 +157,30 @@ const AF = (() => {
       g += T(FX(0.25), Y(1) - 6, "f", "var(--ink)", "middle", 14, "font-style:italic") + T(FX(0.75), Y(0) - 8, "g = 0", "var(--accent)", "middle", 14, "font-style:italic");
       return wrap(360, 150, "De functie sinus van 2 pi x en de nulfunctie vallen samen in de roosterpunten 0, een half en 1, maar verschillen ertussen", g);
     },
-    // l^p en l^∞: een oneindige rij verschillen
+    // l^p en l^∞: de eerste verschillen van de oneindige rij 1, 1/2, 1/3, …
     rijen() {
-      const d = [0.55, 0.9, 0.68, 0.48, 0.34, 0.24, 0.17, 0.12];
       let g = basis();
-      d.forEach((v, i) => {
-        const x = 0.06 + 0.1 * i, c = i === 1 ? "var(--hot)" : "var(--accent)";
-        g += L(FX(x), FY(0), FX(x), FY(v), "stroke:" + c + ";stroke-width:4") + C(FX(x), FY(v), 4.5, "fill:" + c) + T(FX(x), FY(0) + 17, i + 1, "var(--muted)", "middle", 12);
-      });
-      g += T(FX(0.9), FY(0.05), "…", "var(--muted)", "middle", 18) + T(FX(0.19), FY(0.9) + 5, "sup", "var(--hot)", "start", 14);
-      return wrap(360, 155, "De verschillen tussen twee oneindige rijen als staafjes die naar rechts kleiner worden, het grootste in het rood", g) + onder('Staafjes |fᵢ − gᵢ|. In lᵖ moet de som van hun p-de machten eindig zijn, in l<sup>∞</sup> telt <span style="color:var(--hot)">de hoogste</span>.');
+      for (let i = 1; i <= 8; i++) {
+        const x = FX(0.06 + 0.1 * (i - 1)), y = FY(0.9 / i), c = i === 1 ? "var(--hot)" : "var(--accent)";
+        g += L(x, FY(0), x, y, "stroke:" + c + ";stroke-width:4") + C(x, y, 4.5, "fill:" + c) + T(x, FY(0) + 17, i, "var(--muted)", "middle", 12);
+        if (i <= 4) g += T(x, y - 10, ["1", "½", "⅓", "¼"][i - 1], c, "middle", 13);
+      }
+      g += T(FX(0.9), FY(0.05), "…", "var(--muted)", "middle", 18) + T(FX(0.06) + 16, FY(0.9) + 5, "de langste", "var(--hot)", "start", 13);
+      return wrap(360, 155, "De rij 1, een half, een derde, een vierde enzovoort als steeds kortere staafjes, de eerste is de langste", g);
     },
-    // de beste constante voor f(x) = x in de maximumafstand
+    // twee keuzes voor c naast elkaar: de grootste fout is het kleinst bij c = 1/2
     constante() {
-      let g = basis() + curve((x) => x, "stroke:var(--ink);stroke-width:2.2") + curve(() => 0.5, "stroke:var(--accent);stroke-width:2.2");
-      [0, 1].forEach((x) => { g += L(FX(x), FY(x), FX(x), FY(0.5), "stroke:var(--hot);stroke-width:4"); });
-      g += T(FX(0) + 10, FY(0.25) + 5, "c", "var(--hot)", "start", 14) + T(FX(1) - 10, FY(0.75) + 5, "1 − c", "var(--hot)", "end", 14);
-      g += T(FX(0), FY(0) + 17, "0", "var(--muted)", "middle", 12) + T(FX(1), FY(0) + 17, "1", "var(--muted)", "middle", 12) + naam(0.82, 0.93, "f", "var(--ink)") + naam(0.3, 0.57, "c = ½", "var(--accent)");
-      return wrap(360, 155, "De functie x en de constante een half: de fout is aan beide uiteinden even groot", g) + onder("Bij c = ½ is de fout aan beide uiteinden even groot.");
+      let g = "";
+      [[30, 0.25, "c = ¼", "grootste fout ¾"], [220, 0.5, "c = ½", "grootste fout ½"]].forEach(([x0, c, titel, fout], k) => {
+        const X = (x) => x0 + 140 * x, Y = (y) => 150 - 110 * y, kleur = k ? "var(--ok)" : "var(--hot)";
+        g += T(X(0.5), 18, titel, "var(--accent)", "middle", 14);
+        g += L(X(0), Y(0), X(1), Y(0), "stroke:var(--muted);stroke-width:1.4") + L(X(0), Y(0), X(0), Y(1.05), "stroke:var(--muted);stroke-width:1.4");
+        g += L(X(0), Y(0), X(1), Y(1), "stroke:var(--ink);stroke-width:2.2") + L(X(0), Y(c), X(1), Y(c), "stroke:var(--accent);stroke-width:2.2");
+        g += L(X(0), Y(0), X(0), Y(c), "stroke:" + kleur + ";stroke-width:" + (k ? 4 : 2)) + L(X(1), Y(c), X(1), Y(1), "stroke:" + kleur + ";stroke-width:4");
+        g += T(X(0) - 6, Y(c / 2) + 4, k ? "½" : "¼", "var(--ink)", "end", 13) + T(X(1) + 6, Y((1 + c) / 2) + 4, k ? "½" : "¾", kleur, "start", 13);
+        g += T(X(0.86), Y(1) + 4, "f", "var(--ink)", "middle", 14, "font-style:italic") + T(X(0.5), 172, fout, kleur, "middle", 13);
+      });
+      return wrap(400, 182, "Links c gelijk aan een kwart met grootste fout drie kwart, rechts c gelijk aan een half met grootste fout een half", g);
     },
     // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
@@ -353,15 +359,19 @@ ${AF.discreet()}</li>
 <p>Neem bijvoorbeeld \(f(x)=\sin(2\pi x)\) en \(g=0\) op het rooster \(\{0,\tfrac12,1\}\). In de drie roosterpunten zijn beide functies nul, dus de discrete kwadratische afstand is 0, hoewel \(f\ne g\). De continue kwadratische afstand op \([0,1]\) ziet het verschil wel:</p>
 $$\Bigl(\int_0^1\sin^2(2\pi x)\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt2}.$$
 ${AF.rooster()}</li>
-<li><b>Rijen.</b> Neem tot slot de oneindige rijen \(x=(x_1,x_2,\dots)\) van reële of complexe getallen die \(p\)-sommeerbaar zijn, dat wil zeggen</p>
-$$\sum_{i=1}^\infty|x_i|^p\lt\infty,\quad1\le p\lt\infty.$$
-<p>Die verzameling heet \(l^p\). De afstand is</p>
-$$\rho(f,g)=\Bigl(\sum_{i=1}^\infty|f_i-g_i|^p\Bigr)^{1/p}. \tag{3.17}$$
-<p>In de limiet \(p\to\infty\) krijg je de ruimte \(l^\infty\) van alle begrensde rijen, met de afstand</p>
+<li><b>Rijen.</b> Een oneindige rij \(x=(x_1,x_2,x_3,\dots)\) is als een vector met oneindig veel componenten. De afstand tussen twee rijen \(f\) en \(g\) bereken je zoals in (3.15), maar nu loopt de som eindeloos door:</p>
+$$\rho(f,g)=\Bigl(\sum_{i=1}^\infty|f_i-g_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{3.17}$$
+<p>Zo'n oneindige som kan ook oneindig groot worden, en een afstand moet eindig zijn. Daarom laat je alleen de rijen toe die <b>\(p\)-sommeerbaar</b> zijn:</p>
+$$\sum_{i=1}^\infty|x_i|^p\lt\infty.$$
+<p>Die verzameling rijen heet \(l^p\). In de limiet \(p\to\infty\) tel je niets meer op, je kijkt enkel naar het grootste verschil:</p>
 $$\rho(f,g)=\sup_i|f_i-g_i|. \tag{3.18}$$
-${AF.rijen()}</li></ul>
-<p>Welke afstand je kiest, bepaalt welke benadering de beste is. Dat zie je in de demo. In de maximumafstand is de beste constante voor \(f(x)=x\) op \([0,1]\) gelijk aan \(\tfrac12\). De fout \(\max(|c|,|1-c|)\) is immers het kleinst als \(c=1-c\). Voor \(x^2\) geeft de maximumafstand ook \(\tfrac12\), maar de kwadratische afstand geeft iets anders.</p>
-${AF.constante()}</div>`);
+<p>De bijhorende ruimte \(l^\infty\) bevat alle begrensde rijen.</p>
+<p>Een voorbeeld: neem \(f=(1,\tfrac12,\tfrac13,\tfrac14,\dots)\) en \(g=(0,0,0,\dots)\). De verschillen zijn de staafjes hieronder.</p>
+${AF.rijen()}
+<p>Met \(p=2\) is \(\rho(f,g)=\sqrt{1+\tfrac14+\tfrac19+\dots}=\pi/\sqrt6\approx1.28\). Met (3.18) is \(\rho(f,g)=1\), het langste staafje. Met \(p=1\) wordt de som \(1+\tfrac12+\tfrac13+\dots\) oneindig groot, dus deze rij zit niet in \(l^1\).</p></li></ul>
+<p><b>Welke afstand je kiest, bepaalt welke benadering de beste is.</b> Zoek bijvoorbeeld de constante \(c\) die het dichtst bij \(f(x)=x\) op \([0,1]\) ligt. In de maximumafstand telt alleen de grootste fout, en die zit aan een van de uiteinden: in \(x=0\) is de fout \(c\), in \(x=1\) is ze \(1-c\) (voor \(0\le c\le1\)). Maak je \(c\) groter, dan wordt de ene fout kleiner maar de andere groter. Het best is dus dat ze gelijk zijn: \(c=1-c\), of \(c=\tfrac12\).</p>
+${AF.constante()}
+<p>Voor \(f(x)=x^2\) geeft de maximumafstand ook \(c=\tfrac12\), maar de kwadratische afstand geeft \(c=\tfrac13\). Dat kan je zelf zien in de demo.</p></div>`);
     AF.draaiBol(root.querySelector('[data-bol]'));
 
     add(root, tex`<div class="prose"><h2>Demo, welke constante ligt het dichtst bij \(f\)?</h2>
