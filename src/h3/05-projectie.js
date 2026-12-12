@@ -79,12 +79,18 @@ ${projectorOntbindingFig()}</div>`);
     add(root, tex`<div class="prose"><p>Eigenschap 2.1 zei dat een projector \(P\in\mathbb C^{m\times m}\) orthogonaal is als en slechts als \(P=P^*\). Dat veralgemeent zo.</p></div>`);
     add(root, B('eigenschap', ' 3.1', tex`<p>Een projector \(P\) is orthogonaal als en slechts als</p>
 $$(P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v),\qquad\forall\mathbf v,\mathbf w\in V. \tag{3.44}$$`));
-    add(root, P(tex`<p><b>Nodig.</b> Als \(R(P)\) en \(N(P)\) orthogonaal zijn, dan is voor alle \(\mathbf v,\mathbf w\in V\)</p>
-$$(P\mathbf w,(I-P)\mathbf v)=0=((I-P)\mathbf w,P\mathbf v).$$
-<p>Daaruit volgt \((P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v)=(\mathbf w,P\mathbf v)\).</p>
-<p><b>Voldoende.</b> Neem willekeurige \(\mathbf x=P\mathbf u\in R(P)\) en \(\mathbf y\in N(P)\). Dan is</p>
-$$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$
-<p>Dat bewijst de orthogonaliteit.</p>
+    add(root, P(tex`<p>Er zijn twee richtingen te bewijzen. <b>Onthoud:</b> \(P\mathbf v\) ligt in \(R(P)\), en \((I-P)\mathbf v\) ligt in \(N(P)\).</p>
+<p><b>Nodig:</b> \(P\) is orthogonaal \(\Rightarrow\) (3.44). We weten dus dat alles uit \(R(P)\) loodrecht staat op alles uit \(N(P)\). Neem willekeurige \(\mathbf v,\mathbf w\in V\).</p>
+<ol><li>\(P\mathbf w\) staat loodrecht op \((I-P)\mathbf v\):
+$$0=(P\mathbf w,(I-P)\mathbf v)\ \Rightarrow\ (P\mathbf w,\mathbf v)=(P\mathbf w,P\mathbf v).$$</li>
+<li>\((I-P)\mathbf w\) staat loodrecht op \(P\mathbf v\):
+$$0=((I-P)\mathbf w,P\mathbf v)\ \Rightarrow\ (\mathbf w,P\mathbf v)=(P\mathbf w,P\mathbf v).$$</li>
+<li>Beide zijn gelijk aan \((P\mathbf w,P\mathbf v)\). Dus \((P\mathbf w,\mathbf v)=(\mathbf w,P\mathbf v)\).</li></ol>
+<p><b>Voldoende:</b> (3.44) \(\Rightarrow\) \(P\) is orthogonaal. Nu moeten we aantonen dat \(R(P)\perp N(P)\).</p>
+<ol><li>Neem \(\mathbf x\in R(P)\) en \(\mathbf y\in N(P)\). Dan is \(\mathbf x=P\mathbf u\) voor een zekere \(\mathbf u\), en \(P\mathbf y=\mathbf 0\).</li>
+<li>Met (3.44) mag je \(P\) naar de andere kant van het scalair product verplaatsen:
+$$(\mathbf x,\mathbf y)=(P\mathbf u,\mathbf y)=(\mathbf u,P\mathbf y)=(\mathbf u,\mathbf 0)=0.$$</li></ol>
+<p>Dus \(\mathbf x\perp\mathbf y\), en \(P\) is orthogonaal.</p>
 ${orthProjectorFig()}`));
     add(root, tex`<div class="prose"><h3>De projector op een deelruimte</h3>
 <p>Zij \(D\) een deelruimte van dimensie \(n\) van een (eventueel oneindigdimensionale) vectorruimte \(V\), met basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\). We construeren de projector \(P_D\) die orthogonaal op \(D\) projecteert. Daarvoor tonen we aan dat je elke \(\mathbf v\in V\) uniek kan ontbinden als</p>
