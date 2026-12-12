@@ -193,8 +193,6 @@ De driehoeksongelijkheid van de norm, toegepast op die twee termen, geeft meteen
 <ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);${normVoorwaardeFig(0)}</li>
 <li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).${normVoorwaardeFig(1)}</li></ol>`));
     add(root, tex`<div class="prose"><p>Een afstand met de eerste eigenschap heet <b>translatie-invariant</b> of supermetrisch. Een afstand met de tweede heet <b>homogeen</b>.</p></div>`);
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Als er een norm is, kan je die terugvinden als de afstand tot de nulvector.</p>
-<p>De cursus laat de technische details weg. Het bewijs heeft twee stappen. Eerst toon je aan dat \(\|\mathbf x-\mathbf y\|\) altijd homogeen en supermetrisch is. Dat is direct, want \((\mathbf x+\mathbf z)-(\mathbf y+\mathbf z)=\mathbf x-\mathbf y\) en \(\|a\mathbf x-a\mathbf y\|=a\|\mathbf x-\mathbf y\|\) voor \(a\gt0\). Omgekeerd toon je aan dat \(\rho(\mathbf x,\mathbf 0)\) een norm is als \(\rho\) beide eigenschappen heeft.</p>`));
     add(root, tex`<div class="prose"><p>Uit deze stellingen, en uit het feit dat de verzameling een vectorruimte moet zijn, volgt dat deze afstanden niet van een norm komen.</p>
 <ul><li>De chordale afstand.</li><li>De triviale afstand (3.6). Ze is niet homogeen, want \(\rho(2x,2y)=1\ne2\).</li><li>De Silverman-afstand (3.7). Verzamelingen vormen geen vectorruimte.</li>
 <li>De afstand
