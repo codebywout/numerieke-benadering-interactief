@@ -149,10 +149,13 @@ const AF = (() => {
     },
     // f(x) = x en g = 0: drie roosterpunten tegenover het hele interval
     rooster() {
-      let g = basis() + vlak((x) => x, nul, "var(--accent)") + curve((x) => x, "stroke:var(--ink);stroke-width:2.2") + L(FX(0), FY(0), FX(1), FY(0), "stroke:var(--accent);stroke-width:2.6");
-      [0, 0.5, 1].forEach((x, i) => { g += L(FX(x), FY(0), FX(x), FY(x), "stroke:var(--hot);stroke-width:4") + C(FX(x), FY(x), 5, "fill:var(--hot)") + T(FX(x), FY(0) + 17, ["0", "½", "1"][i], "var(--muted)", "middle", 13); });
-      g += naam(0.72, 0.85, "f", "var(--ink)") + naam(0.8, 0.09, "g = 0", "var(--accent)");
-      return wrap(360, 155, "De functies x en 0: de discrete afstand kijkt alleen naar drie roosterpunten, de continue naar de hele oppervlakte", g) + onder('<span style="color:var(--hot)">discreet: enkel de drie staven, √(5/4)</span> · <span style="color:var(--accent)">continu: het hele interval, 1/√3</span>');
+      const Y = (v) => 75 - 52 * v;
+      const pts = Array.from({ length: 101 }, (_, i) => FX(i / 100).toFixed(1) + "," + Y(Math.sin((2 * Math.PI * i) / 100)).toFixed(1)).join(" ");
+      let g = L(FX(0), Y(1.2), FX(0), Y(-1.2), "stroke:var(--muted);stroke-width:1.4") + L(FX(0), Y(0), FX(1), Y(0), "stroke:var(--accent);stroke-width:2.6");
+      g += '<polyline points="' + pts + '" style="fill:none;stroke:var(--ink);stroke-width:2.2"/>';
+      [0, 0.5, 1].forEach((x, i) => { g += C(FX(x), Y(0), 6, "fill:var(--hot)") + T(FX(x) + (i === 1 ? -12 : i ? 0 : 12), Y(0) + 22, ["0", "½", "1"][i], "var(--muted)", "middle", 13); });
+      g += T(FX(0.25), Y(1) - 6, "f", "var(--ink)", "middle", 14, "font-style:italic") + T(FX(0.75), Y(0) - 8, "g = 0", "var(--accent)", "middle", 14, "font-style:italic");
+      return wrap(360, 150, "De functie sinus van 2 pi x en de nulfunctie vallen samen in de roosterpunten 0, een half en 1, maar verschillen ertussen", g) + onder('In de <span style="color:var(--hot)">roosterpunten</span> vallen f en g samen, ertussen niet.');
     },
     // l^p en l^∞: een oneindige rij verschillen
     rijen() {
@@ -346,7 +349,9 @@ $$\rho(f,g)=\Bigl(\sum_{i=1}^n|f_i-g_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty, \tag
 <p>een afstand. Ook hier zijn \(p=1\), \(p=2\) en de limiet \(p\to\infty\) het belangrijkst. Die limiet geeft de <b>discrete Chebyshev-afstand</b></p>
 $$\rho(f,g)=\max_i|f_i-g_i|. \tag{3.16}$$
 ${AF.discreet()}</li>
-<li><b>Opgelet.</b> (3.15) en (3.16) zijn <b>geen</b> afstanden op de continue functies over \([x_1,x_n]\). Twee verschillende continue functies die in alle roosterpunten samenvallen, krijgen afstand nul. Neem bijvoorbeeld \(f(x)=x\) en \(g=0\) op het rooster \(\{0,\tfrac12,1\}\). De discrete kwadratische afstand is \(\sqrt{0+\tfrac14+1}=\sqrt{5/4}\). De continue afstand op \([0,1]\) is \(\bigl(\int_0^1x^2\,\mathrm dx\bigr)^{1/2}=1/\sqrt3\). Dat zijn twee verschillende ruimten met twee verschillende getallen.</p>
+<li><b>Opgelet.</b> De afstanden (3.15) en (3.16) kijken alleen naar de roosterpunten. Wat een functie tussen die punten doet, zien ze niet. Op de continue functies over \([x_1,x_n]\) zijn het daarom <b>geen</b> afstanden: twee verschillende functies die in alle roosterpunten samenvallen, krijgen afstand nul, en dat schendt de tweede eis.</p>
+<p>Neem bijvoorbeeld \(f(x)=\sin(2\pi x)\) en \(g=0\) op het rooster \(\{0,\tfrac12,1\}\). In de drie roosterpunten zijn beide functies nul, dus de discrete kwadratische afstand is 0, hoewel \(f\ne g\). De continue kwadratische afstand op \([0,1]\) ziet het verschil wel:</p>
+$$\Bigl(\int_0^1\sin^2(2\pi x)\,\mathrm dx\Bigr)^{1/2}=\frac1{\sqrt2}.$$
 ${AF.rooster()}</li>
 <li><b>Rijen.</b> Neem tot slot de oneindige rijen \(x=(x_1,x_2,\dots)\) van reële of complexe getallen die \(p\)-sommeerbaar zijn, dat wil zeggen</p>
 $$\sum_{i=1}^\infty|x_i|^p\lt\infty,\quad1\le p\lt\infty.$$
