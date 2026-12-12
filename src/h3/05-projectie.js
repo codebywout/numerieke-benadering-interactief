@@ -15,8 +15,6 @@ $$\int(e^x-y)\cdot1\,\mathrm dx=0\qquad\text{en}\qquad\int(e^x-y)\cdot x\,\mathr
 <li><b>Gram-Schmidt</b> werkt nog, met integralen als scalair product.</li>
 <li><b>Householder en Givens</b> werken niet meer.</li>
 <li>Een <b>orthonormale basis</b> blijft veel beter dan het normaalstelsel. Met de gewone machten \(1,x,x^2,\dots\) is de grammatrix slecht geconditioneerd.</li></ul>
-<h2>Benaderen in een eindigdimensionale deelruimte</h2>
-<p>We zoeken beste benaderingen in een eindigdimensionale deelruimte van een mogelijk oneindigdimensionale unitaire ruimte. Denk aan \(\mathcal P_n[a,b]\), de veeltermen op \([a,b]\) met graad hoogstens \(n\), als deelruimte van \(C[a,b]\). Stap voor stap zie je hoe begrippen, resultaten en algoritmen uit hoofdstuk 2 veralgemenen.</p>
 <h2>De grammatrix van een stel vectoren</h2></div>`);
     add(root, B('definitie', ' 3.4.10: grammatrix', tex`<p>De <b>grammatrix</b> van een stel vectoren \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) is de matrix</p>
 $$G=\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}. \tag{3.43}$$`));
