@@ -90,6 +90,32 @@ const omgekeerdeDriehoekFig = () => {
   return '<div style="max-width:440px;margin:8px auto 14px"><svg viewBox="0 0 440 145" width="100%" style="display:block" role="img" aria-label="Een driehoek met zijden x, y en x min y. Het verschil tussen de lengtes van x en y is korter dan de lengte van x min y">' + g + '</svg><div style="text-align:center;font-size:13px;color:var(--muted)">Het verschil in lengte is nooit groter dan de derde zijde.</div></div>';
 };
 
+/* Drie vectorruimten naast elkaar: telkens u, v en hun som. */
+const drieRuimtenFig = () => {
+  const T = (x, y, t, c, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:13px;font-weight:600">' + t + "</text>";
+  const L = (a, b, c, w = 2.4, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
+  const A = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)).toFixed(1) + "," + (b[1] - 9 * Math.sin(h + d)).toFixed(1); return L(a, [b[0] - 6 * Math.cos(h), b[1] - 6 * Math.sin(h)], c) + '<polygon points="' + b.join(",") + " " + q(0.4) + " " + q(-0.4) + '" style="fill:' + c + '"/>'; };
+  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;border:1px solid var(--line);border-radius:var(--radius);padding:8px;text-align:center"><div style="font-size:14px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 140" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:12px;color:var(--muted)">' + onder + "</div></div>";
+  const U = "var(--accent)", V = "var(--warm)", R = "var(--hot)", M = "var(--muted)";
+  // vlak: kop-staart
+  const vlak = (O, a, b) => A(O, a, U) + A(a, b, V) + A(O, b, R);
+  const g1 = L([20, 120], [190, 120], M, 1.2) + L([20, 120], [20, 8], M, 1.2) + vlak([20, 120], [105, 100], [160, 30]) + T(72, 124 - 22, "u", U) + T(148, 76, "v", V) + T(70, 62, "u + v", R);
+  // complex vlak: elke component is een complex getal
+  const g2 = L([10, 90], [192, 90], M, 1.2) + L([80, 8], [80, 134], M, 1.2) + T(190, 105, "Re", M, "end") + T(86, 17, "Im", M, "start") + vlak([80, 90], [160, 68], [128, 24]) + T(132, 90 - 6, "u", U) + T(156, 46, "v", V) + T(92, 50, "u + v", R);
+  // functies: de som tel je punt per punt op
+  const f = (x) => 0.35 + 0.2 * Math.sin(6 * x), h = (x) => 0.2 + 0.45 * x * x;
+  const X = (x) => 20 + 165 * x, Y = (y) => 120 - 90 * y;
+  const kromme = (fn, c) => '<polyline points="' + Array.from({ length: 61 }, (_, i) => X(i / 60).toFixed(1) + "," + Y(fn(i / 60)).toFixed(1)).join(" ") + '" style="fill:none;stroke:' + c + ';stroke-width:2.4"/>';
+  const x0 = 0.7;
+  const g3 = L([20, 120], [190, 120], M, 1.2) + L([20, 120], [20, 8], M, 1.2) + L([X(x0), 120], [X(x0), Y(f(x0) + h(x0))], M, 1.2, "4 3") + kromme(f, U) + kromme(h, V) + kromme((x) => f(x) + h(x), R)
+    + [[f, U], [h, V], [(x) => f(x) + h(x), R]].map(([fn, c]) => '<circle cx="' + X(x0) + '" cy="' + Y(fn(x0)) + '" r="3.5" style="fill:' + c + '"/>').join("")
+    + T(45, Y(f(0.15)) - 7, "f", U) + T(178, Y(h(1)) + 17, "g", V) + T(70, Y(f(0.3) + h(0.3)) - 8, "f + g", R) + T(20, 135, "a", M) + T(185, 135, "b", M);
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0 14px">'
+    + paneel("ℝⁿ", "vectoren: pijlen", "Twee reële vectoren en hun som", g1)
+    + paneel("ℂⁿ", "per component een complex getal", "Een component van u, v en hun som in het complexe vlak", g2)
+    + paneel("C[a, b]", "vectoren zijn functies: tel punt per punt op", "Twee continue functies f en g en hun som", g3) + "</div>";
+};
+
 lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
@@ -117,6 +143,7 @@ ${normAfstandFig()}
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(f(\mathbf u+\mathbf v)=f\mathbf u+f\mathbf v\) voor alle \(f\in F\) en \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(8)}</div></li>
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\((f+g)\mathbf v=f\mathbf v+g\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\).</span>${vectorEisFig(9)}</div></li></ol>`));
     add(root, tex`<div class="prose"><p>In hoofdstuk 2 zag je al twee vectorruimten, \(\mathbb C^m\) over \(\mathbb C\) en \(\mathbb R^m\) over \(\mathbb R\). Ook \(C[a,b]\) is een vectorruimte. De som van twee continue functies is continu, en een veelvoud van een continue functie ook. De nulvector is de nulfunctie. Vanaf nu noteren we elementen van een vectorruimte als vectoren, zoals \(\mathbf x\). Wat \(\mathbf x\) concreet is, hangt af van de ruimte. In \(\mathbb R^n\) is het een klassieke vector, in een functieruimte een functie.</p>
+${drieRuimtenFig()}
 <h2>Het begrip norm</h2></div>`);
     add(root, B('definitie', ' 3.2.4: norm en genormeerde ruimte', tex`<p>Een <b>norm</b> over de vectorruimte \(V\) is een functionaal van \(V\) naar \(\mathbb R\) waarvan de beelden \(\|\mathbf x\|\) voldoen aan</p>
 $$\begin{aligned}&1.\ \ \|\mathbf x\|\ge0,\\&2.\ \ \|\mathbf x\|=0\ \text{als en slechts als}\ \mathbf x=\mathbf 0,\\&3.\ \ \|a\mathbf x\|=|a|\,\|\mathbf x\|,\\&4.\ \ \|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|.\end{aligned} \tag{3.19}$$
