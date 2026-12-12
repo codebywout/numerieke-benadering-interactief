@@ -54,6 +54,19 @@ const AF = (() => {
       g += T(cx + R + 12, cy + 60, "koorde = ρ(z₁, z₂)", "var(--hot)", "start", 13);
       return wrap(340, 190, "Zijaanzicht van de bol van Riemann: twee complexe getallen, hun beelden op de bol en de koorde ertussen", g);
     },
+    // (x − y)² als oppervlakte: het grote vierkant tegenover de twee kleine van de omweg via z = ½
+    kwadraat() {
+      const S = 120, by = 148;
+      let g = "";
+      const vak = (x, zijde, c, t) => '<rect x="' + x + '" y="' + (by - zijde) + '" width="' + zijde + '" height="' + zijde + '" style="fill:' + c + ";fill-opacity:.22;stroke:" + c + ';stroke-width:2"/>' + T(x + zijde / 2, by - zijde / 2 + 5, t, c, "middle", 15);
+      const as = (x0, punten) => { g += L(x0, by, x0 + S, by, "stroke:var(--muted);stroke-width:1.6"); punten.forEach(([v, t]) => { g += C(x0 + S * v, by, 5, dot) + T(x0 + S * v, by + 21, t, "var(--ink)", "middle", 13); }); };
+      g += T(80, 18, "rechtstreeks", "var(--muted)", "middle", 13) + vak(20, S, "var(--hot)", "1");
+      as(20, [[0, "y = 0"], [1, "x = 1"]]);
+      g += T(290, 18, "omweg via z", "var(--muted)", "middle", 13) + vak(230, S / 2, "var(--accent)", "¼") + vak(290, S / 2, "var(--accent)", "¼");
+      as(230, [[0, "y = 0"], [0.5, "z = ½"], [1, "x = 1"]]);
+      g += T(185, 105, ">", "var(--ink)", "middle", 26);
+      return wrap(380, 176, "Het kwadraat van de afstand als oppervlakte: het vierkant op het hele interval heeft oppervlakte 1, de twee vierkanten op de halve intervallen samen maar een half", g);
+    },
     // de triviale afstand: drie punten, alle onderlinge afstanden 1
     triviaal() {
       const p = [[60, 100], [180, 100], [120, 22]];
@@ -118,6 +131,7 @@ $$\rho(p_1,p_2)=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}. \tag{3.2}$$
 $$\begin{aligned}&1.\ \ \rho(x,y)\ge0,\\&2.\ \ \rho(x,y)=0\ \text{als en slechts als}\ x=y,\\&3.\ \ \rho(x,y)=\rho(y,x),\\&4.\ \ \rho(x,y)\le\rho(z,x)+\rho(z,y).\end{aligned} \tag{3.3}$$`));
     add(root, tex`<div class="prose"><p>Een afstand is dus een functionaal van \(A\times A\) naar \(\mathbb R\). De afstand is altijd eindig, want "oneindig" is geen reëel getal. De eerste twee eisen zeggen dat de afstand positief definiet is. De derde zegt dat ze symmetrisch is in \(x\) en \(y\). De vierde heet de <b>driehoeksongelijkheid</b>. Een omweg langs een derde punt \(z\) is nooit korter dan de rechtstreekse weg (Figuur 3.1 van de cursus).</p>
 <p>Een klein voorbeeld toont waarom de vierde eis niet vanzelf geldt. Neem \(\rho(x,y)=(x-y)^2\) op \(\mathbb R\). De eerste drie eisen kloppen. Maar met \(x=1\), \(y=0\) en \(z=\tfrac12\) is \(\rho(1,0)=1\), terwijl \(\rho(\tfrac12,1)+\rho(\tfrac12,0)=\tfrac14+\tfrac14=\tfrac12\). De omweg is hier korter, dus \((x-y)^2\) is geen afstand. Daarom neem je straks bij de kwadratische afstand de wortel.</p>
+${AF.kwadraat()}
 <h2>Het begrip beste benadering</h2>
 <p>Eerst wat namen.</p>
 <ul><li>Een verzameling \(A\) met een afstand \(\rho\) heet een <b>metrische ruimte</b>. De afstand heet ook de <b>metriek</b> van de ruimte. Op dezelfde verzameling kan je verschillende afstanden definiëren. Dan schrijf je de ruimte als \((A,\rho)\), eventueel met een omschrijving van \(\rho\).</li>
