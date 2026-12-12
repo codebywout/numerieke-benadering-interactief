@@ -168,20 +168,6 @@ const AF = (() => {
       g += T(FX(0.9), FY(0.05), "…", "var(--muted)", "middle", 18) + T(FX(0.06) + 16, FY(0.9) + 5, "de langste", "var(--hot)", "start", 13);
       return wrap(360, 155, "De rij 1, een half, een derde, een vierde enzovoort als steeds kortere staafjes, de eerste is de langste", g);
     },
-    // twee keuzes voor c naast elkaar: de grootste fout is het kleinst bij c = 1/2
-    constante() {
-      let g = "";
-      [[30, 0.25, "c = ¼", "grootste fout ¾"], [220, 0.5, "c = ½", "grootste fout ½"]].forEach(([x0, c, titel, fout], k) => {
-        const X = (x) => x0 + 140 * x, Y = (y) => 150 - 110 * y, kleur = k ? "var(--ok)" : "var(--hot)";
-        g += T(X(0.5), 18, titel, "var(--accent)", "middle", 14);
-        g += L(X(0), Y(0), X(1), Y(0), "stroke:var(--muted);stroke-width:1.4") + L(X(0), Y(0), X(0), Y(1.05), "stroke:var(--muted);stroke-width:1.4");
-        g += L(X(0), Y(0), X(1), Y(1), "stroke:var(--ink);stroke-width:2.2") + L(X(0), Y(c), X(1), Y(c), "stroke:var(--accent);stroke-width:2.2");
-        g += L(X(0), Y(0), X(0), Y(c), "stroke:" + kleur + ";stroke-width:" + (k ? 4 : 2)) + L(X(1), Y(c), X(1), Y(1), "stroke:" + kleur + ";stroke-width:4");
-        g += T(X(0) - 6, Y(c / 2) + 4, k ? "½" : "¼", "var(--ink)", "end", 13) + T(X(1) + 6, Y((1 + c) / 2) + 4, k ? "½" : "¾", kleur, "start", 13);
-        g += T(X(0.86), Y(1) + 4, "f", "var(--ink)", "middle", 14, "font-style:italic") + T(X(0.5), 172, fout, kleur, "middle", 13);
-      });
-      return wrap(400, 182, "Links c gelijk aan een kwart met grootste fout drie kwart, rechts c gelijk aan een half met grootste fout een half", g);
-    },
     // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
       return '<div data-bol style="margin:8px auto 12px;max-width:400px;text-align:center">'
@@ -368,10 +354,7 @@ $$\rho(f,g)=\sup_i|f_i-g_i|. \tag{3.18}$$
 <p>De bijhorende ruimte \(l^\infty\) bevat alle begrensde rijen.</p>
 <p>Een voorbeeld: neem \(f=(1,\tfrac12,\tfrac13,\tfrac14,\dots)\) en \(g=(0,0,0,\dots)\). De verschillen zijn de staafjes hieronder.</p>
 ${AF.rijen()}
-<p>Met \(p=2\) is \(\rho(f,g)=\sqrt{1+\tfrac14+\tfrac19+\dots}=\pi/\sqrt6\approx1.28\). Met (3.18) is \(\rho(f,g)=1\), het langste staafje. Met \(p=1\) wordt de som \(1+\tfrac12+\tfrac13+\dots\) oneindig groot, dus deze rij zit niet in \(l^1\).</p></li></ul>
-<p><b>Welke afstand je kiest, bepaalt welke benadering de beste is.</b> Zoek bijvoorbeeld de constante \(c\) die het dichtst bij \(f(x)=x\) op \([0,1]\) ligt. In de maximumafstand telt alleen de grootste fout, en die zit aan een van de uiteinden: in \(x=0\) is de fout \(c\), in \(x=1\) is ze \(1-c\) (voor \(0\le c\le1\)). Maak je \(c\) groter, dan wordt de ene fout kleiner maar de andere groter. Het best is dus dat ze gelijk zijn: \(c=1-c\), of \(c=\tfrac12\).</p>
-${AF.constante()}
-<p>Voor \(f(x)=x^2\) geeft de maximumafstand ook \(c=\tfrac12\), maar de kwadratische afstand geeft \(c=\tfrac13\). Dat kan je zelf zien in de demo.</p></div>`);
+<p>Met \(p=2\) is \(\rho(f,g)=\sqrt{1+\tfrac14+\tfrac19+\dots}=\pi/\sqrt6\approx1.28\). Met (3.18) is \(\rho(f,g)=1\), het langste staafje. Met \(p=1\) wordt de som \(1+\tfrac12+\tfrac13+\dots\) oneindig groot, dus deze rij zit niet in \(l^1\).</p></li></ul></div>`);
     AF.draaiBol(root.querySelector('[data-bol]'));
 
     add(root, tex`<div class="prose"><h2>Demo, welke constante ligt het dichtst bij \(f\)?</h2></div>`);
