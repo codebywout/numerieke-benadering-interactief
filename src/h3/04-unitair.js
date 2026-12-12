@@ -16,6 +16,39 @@ const ideeParallellogramFig = () => {
     + "</svg>";
 };
 
+/* Een kleine figuur bij elk van de vier eisen voor een scalair product (getekend voor reële vectoren). */
+const scalairEisFig = () => {
+  const L = (x1, y1, x2, y2, c, b = 3, st = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ";stroke-width:" + b + ";" + st + '"/>';
+  // pijl van (x1, y1) naar (x2, y2)
+  const pijl = (x1, y1, x2, y2, c) => {
+    const h = Math.atan2(y2 - y1, x2 - x1), punt = (d) => (x2 - 9 * Math.cos(h + d)).toFixed(1) + " " + (y2 - 9 * Math.sin(h + d)).toFixed(1);
+    return L(x1, y1, x2, y2, c, 2.6) + '<path d="M' + x2 + " " + y2 + "L" + punt(0.45) + "L" + punt(-0.45) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  const hulp = "stroke-dasharray:4 3;opacity:.8";
+  const as = (x1, y1, x2, y2) => L(x1, y1, x2, y2, "var(--muted)", 1.3);
+  const paneel = (titel, aria, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 170 130" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;font-weight:700">' + titel + "</div></div>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
+    + paneel("1. (x, ay) = a(x, y)", "de projectie van 2y is dubbel zo lang als die van y",
+      as(15, 105, 160, 105) + L(60, 105, 60, 65, "var(--muted)", 1.3, hulp) + L(100, 105, 100, 25, "var(--muted)", 1.3, hulp)
+      + L(20, 105, 100, 105, "var(--ok)", 4, "opacity:.55") + L(20, 105, 60, 105, "var(--ok)", 6)
+      + pijl(20, 105, 100, 25, "var(--hot)") + pijl(20, 105, 60, 65, "var(--accent)")
+      + T(48, 68, "y", "var(--accent)") + T(90, 20, "2y", "var(--hot)") + T(154, 122, "x"))
+    + paneel("2. (x + y, z) = (x, z) + (y, z)", "de projecties van x en y op z tellen op",
+      as(15, 105, 160, 105) + L(70, 105, 70, 65, "var(--muted)", 1.3, hulp) + L(130, 105, 130, 30, "var(--muted)", 1.3, hulp)
+      + L(20, 105, 70, 105, "var(--accent)", 6) + L(70, 105, 130, 105, "var(--warm)", 6)
+      + pijl(20, 105, 70, 65, "var(--accent)") + pijl(70, 65, 130, 30, "var(--warm)") + pijl(20, 105, 130, 30, "var(--ok)")
+      + T(34, 82, "x", "var(--accent)") + T(108, 60, "y", "var(--warm)") + T(66, 45, "x + y", "var(--ok)") + T(154, 122, "z"))
+    + paneel('3. (x, y) is het toegevoegde van (y, x)', "in het complexe vlak zijn (x,y) en (y,x) elkaars spiegelbeeld in de reële as",
+      as(10, 65, 160, 65) + as(40, 8, 40, 122) + T(152, 80, "Re") + T(56, 16, "Im")
+      + L(105, 30, 105, 100, "var(--muted)", 1.3, hulp) + pijl(40, 65, 105, 30, "var(--accent)") + pijl(40, 65, 105, 100, "var(--hot)")
+      + T(132, 30, "(x, y)", "var(--accent)") + T(132, 108, "(y, x)", "var(--hot)"))
+    + paneel("4. (x, x) &gt; 0 als x ≠ 0", "het vierkant op x heeft een positieve oppervlakte",
+      '<path d="M55 118L115 88L85 28L25 58Z" style="fill:var(--ok);fill-opacity:.18;stroke:var(--ok);stroke-width:1.6"/>'
+      + pijl(55, 118, 115, 88, "var(--accent)") + T(94, 114, "x", "var(--accent)") + T(70, 78, "(x, x)", "var(--ok)"))
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -32,7 +65,7 @@ ${ideeParallellogramFig()}
 <p>Een <b>unitaire ruimte</b> is een vectorruimte met een scalair product. Voor een vectorruimte over \(\mathbb C\) is de definitie als volgt.</p></div>`);
     add(root, B('definitie', ' 3.3.7: scalair product en unitaire ruimte', tex`<p>Een vectorruimte \(V\) over de complexe getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een complex getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voor alle}\ a\in\mathbb C,\\&2.\ \ (\mathbf x+\mathbf y,\mathbf z)=(\mathbf x,\mathbf z)+(\mathbf y,\mathbf z),\\&3.\ \ (\mathbf x,\mathbf y)=\overline{(\mathbf y,\mathbf x)},\\&4.\ \ (\mathbf x,\mathbf x)\gt0\ \text{als}\ \mathbf x\ne\mathbf 0.\end{aligned} \tag{3.31}$$
-<p>Het getal \((\mathbf x,\mathbf y)\) heet het <b>scalair product</b> van \(\mathbf x\) en \(\mathbf y\).</p>`));
+<p>Het getal \((\mathbf x,\mathbf y)\) heet het <b>scalair product</b> van \(\mathbf x\) en \(\mathbf y\).</p>${scalairEisFig()}`));
     add(root, tex`<div class="prose"><p>Uit de derde eis volgt \((\mathbf x,\mathbf x)=\overline{(\mathbf x,\mathbf x)}\), dus \((\mathbf x,\mathbf x)\) is reëel. Daarom mag je in de vierde eis "\(\gt\)" schrijven. Uit de eerste en de derde eis volgt ook</p>
 $$(a\mathbf x,\mathbf y)=\overline{(\mathbf y,a\mathbf x)}=\overline{a\,(\mathbf y,\mathbf x)}=\bar a\,(\mathbf x,\mathbf y).$$
 <p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Voor een vectorruimte over \(\mathbb R\) is de definitie consistent.</p></div>`);
