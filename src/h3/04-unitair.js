@@ -54,6 +54,26 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
+/* (1, x) is de oppervlakte onder 1·x = x: op [−1, 1] heffen de delen elkaar op, op [0, 1] niet. */
+const intervalFig = () => {
+  const X = (x) => 110 + 80 * x, Y = (y) => 90 - 65 * y;
+  const L = (x1, y1, x2, y2, st) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + st + '"/>';
+  const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>";
+  const vlak = (a, c) => '<path d="M' + X(0) + " " + Y(0) + "L" + X(a) + " " + Y(0) + "L" + X(a) + " " + Y(a) + 'Z" style="fill:' + c + ";fill-opacity:.35;stroke:" + c + ';stroke-width:2"/>';
+  const as = "stroke:var(--muted);stroke-width:1.3";
+  const paneel = (titel, sub, kleur, a, g) => '<div style="flex:1 1 200px;max-width:250px;text-align:center"><svg viewBox="0 0 220 180" width="100%" style="display:block" role="img" aria-label="' + titel + ": " + sub + '">'
+    + L(14, Y(0), 208, Y(0), as) + L(X(0), 10, X(0), 170, as)
+    + g + L(X(a), Y(a), X(1), Y(1), "stroke:var(--accent);stroke-width:3") + T(X(1) - 4, Y(1) - 8, "x", "var(--accent)")
+    + T(X(1), Y(0) + 17, "1") + (a < 0 ? T(X(-1), Y(0) - 8, "−1") : "")
+    + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:14px;font-weight:700;color:' + kleur + '">' + sub + "</div></div>";
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;margin:10px 0 14px">'
+    + paneel("op [−1, 1]", "(1, x) = 0, dus loodrecht", "var(--ok)", -1,
+      vlak(-1, "var(--hot)") + vlak(1, "var(--ok)") + T(X(-0.67), Y(-0.25), "−", "var(--hot)") + T(X(0.67), Y(0.25) + 6, "+", "var(--ok)"))
+    + paneel("op [0, 1]", "(1, x) = ½, niet loodrecht", "var(--hot)", 0,
+      vlak(1, "var(--ok)") + T(X(0.67), Y(0.25) + 6, "+", "var(--ok)"))
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -159,6 +179,7 @@ $$(1,x)=\int_{-1}^1x\,\mathrm dx=0.$$
 <p>Ja, dus \(1\perp x\). Dan moet Pythagoras kloppen:</p>
 $$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/3}.$$
 <p><b>Op een ander interval niet.</b> Op \([0,1]\) is \((1,x)=\int_0^1x\,\mathrm dx=\tfrac12\ne0\). Dezelfde twee functies staan daar niet loodrecht.</p>
+${intervalFig()}
 <p>Loodrecht is dus geen eigenschap van de functies alleen. Het hangt ook af van het interval en het gewicht.</p></div>`);
     ui.quiz(root, { q: 'Welke norm komt van een scalair product?',
       opts: ['De maximumnorm op C[0, 1]', '‖f‖ = √(∫₀¹ eˣ f(x)² dx)', '‖x‖₄ op ℝ³'], correct: 1,
