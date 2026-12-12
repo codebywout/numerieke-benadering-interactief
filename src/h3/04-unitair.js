@@ -27,28 +27,29 @@ const scalairEisFig = (reeel = false) => {
   const T = (x, y, t, c = "var(--ink)") => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
   const hulp = "stroke-dasharray:4 3;opacity:.8";
   const as = (x1, y1, x2, y2) => L(x1, y1, x2, y2, "var(--muted)", 1.3);
-  const paneel = (titel, aria, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 170 130" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;font-weight:700">' + titel + "</div></div>";
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
-    + paneel("", "de projectie van 2y is dubbel zo lang als die van y",
+  const paneel = (titel, aria, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 170 130" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;line-height:1.45">' + titel + "</div></div>";
+  return '<p>Zo lees je de figuren: voor reële vectoren is (x, y) de lengte van x maal de lengte van de <b>schaduw</b> (projectie) van y op x.</p>'
+    + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
+    + paneel("<b>Eis 1.</b> Maak y twee keer zo lang, dan wordt ook zijn schaduw op x twee keer zo lang.", "de projectie van 2y is dubbel zo lang als die van y",
       as(15, 105, 160, 105) + L(60, 105, 60, 65, "var(--muted)", 1.3, hulp) + L(100, 105, 100, 25, "var(--muted)", 1.3, hulp)
       + L(20, 105, 100, 105, "var(--ok)", 4, "opacity:.55") + L(20, 105, 60, 105, "var(--ok)", 6)
       + pijl(20, 105, 100, 25, "var(--hot)") + pijl(20, 105, 60, 65, "var(--accent)")
       + T(48, 68, "y", "var(--accent)") + T(90, 20, "2y", "var(--hot)") + T(154, 122, "x"))
-    + paneel("", "de projecties van x en y op z tellen op",
+    + paneel("<b>Eis 2.</b> De schaduw van x + y op z is de blauwe plus de oranje schaduw.", "de projecties van x en y op z tellen op",
       as(15, 105, 160, 105) + L(70, 105, 70, 65, "var(--muted)", 1.3, hulp) + L(130, 105, 130, 30, "var(--muted)", 1.3, hulp)
       + L(20, 105, 70, 105, "var(--accent)", 6) + L(70, 105, 130, 105, "var(--warm)", 6)
       + pijl(20, 105, 70, 65, "var(--accent)") + pijl(70, 65, 130, 30, "var(--warm)") + pijl(20, 105, 130, 30, "var(--ok)")
       + T(34, 82, "x", "var(--accent)") + T(108, 60, "y", "var(--warm)") + T(66, 45, "x + y", "var(--ok)") + T(154, 122, "z"))
-    + (reeel ? paneel("", "x en y even lang: de projectie van y op x is even lang als die van x op y",
+    + (reeel ? paneel("<b>Eis 3.</b> x en y zijn even lang. De rode schaduw (y op x) is even lang als de blauwe (x op y).", "x en y even lang: de projectie van y op x is even lang als die van x op y",
       as(15, 105, 160, 105) + L(109, 34, 109, 105, "var(--muted)", 1.3, hulp) + L(135, 105, 89.6, 50.8, "var(--muted)", 1.3, hulp)
       + L(25, 105, 109, 105, "var(--hot)", 6) + L(25, 105, 89.6, 50.8, "var(--accent)", 6)
       + pijl(25, 105, 135, 105, "var(--accent)") + pijl(25, 105, 109.3, 34.3, "var(--hot)")
       + T(140, 122, "x", "var(--accent)") + T(116, 28, "y", "var(--hot)") + T(85, 18, "(x, y) = (y, x)"))
-    : paneel('', "voor x = 1 en y = 2 + i zijn (x,y) = 2 + i en (y,x) = 2 − i elkaars spiegelbeeld in de reële as",
+    : paneel('<b>Eis 3.</b> Wissel je x en y om, dan spiegelt het getal in de reële as.', "voor x = 1 en y = 2 + i zijn (x,y) = 2 + i en (y,x) = 2 − i elkaars spiegelbeeld in de reële as",
       as(10, 65, 160, 65) + as(40, 8, 40, 122) + T(152, 80, "Re") + T(56, 16, "Im")
       + L(105, 30, 105, 100, "var(--muted)", 1.3, hulp) + pijl(40, 65, 105, 30, "var(--accent)") + pijl(40, 65, 105, 100, "var(--hot)")
       + T(112, 22, "(x, y) = 2 + i", "var(--accent)") + T(112, 119, "(y, x) = 2 − i", "var(--hot)")))
-    + paneel("", "het vierkant op x heeft een positieve oppervlakte",
+    + paneel("<b>Eis 4.</b> (x, x) is de oppervlakte van het vierkant op x, dus positief.", "het vierkant op x heeft een positieve oppervlakte",
       '<path d="M55 118L115 88L85 28L25 58Z" style="fill:var(--ok);fill-opacity:.18;stroke:var(--ok);stroke-width:1.6"/>'
       + pijl(55, 118, 115, 88, "var(--accent)") + T(94, 114, "x", "var(--accent)") + T(70, 78, "(x, x)", "var(--ok)"))
     + "</div>";
