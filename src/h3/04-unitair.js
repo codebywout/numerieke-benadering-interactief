@@ -70,8 +70,9 @@ const ruimtenNestFig = () => {
     + '<div style="font-size:14px;font-weight:700">' + naam + '</div><div style="font-size:12.5px;color:var(--muted)">' + sub + "</div></div>";
   return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:12px 0 16px">'
     // triviale afstand: elk punt van de rechte ligt op afstand 1
-    + paneel("metrisch", "alles op afstand 1",
-      L(P, Q, "stroke:var(--ok);stroke-width:6;stroke-linecap:round") + [[34, 64], [60, 90], [90, 120]].map((q) => L(f, q, straal) + dot(q, "var(--ok)")).join(""))
+    + paneel("metrisch (triviale afstand)", "elk punt ligt op afstand 1",
+      L(P, Q, "stroke:var(--ok);stroke-width:6;stroke-linecap:round") + [[34, 64], [60, 90], [90, 120]].map((q) => L(f, q, straal) + dot(q, "var(--ok)")).join("")
+      + [[58, 54], [76, 78], [99, 100]].map(([x, y]) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">1</text>').join(""))
     + paneel("genormeerd (1-norm)", "een lijnstuk", bol(1, 60) + rechte + beste)
     + paneel("strikt (3-norm)", "één punt", bol(3, 60 / Math.pow(2, 2 / 3)) + rechte + punt)
     // scalair product: het beste punt ligt loodrecht onder f
