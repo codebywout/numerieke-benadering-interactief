@@ -233,7 +233,7 @@ const kkUitbreidFig = (root) => {
       g += txt((X(0) + X(t1[0])) / 2, Y(0) + 20, fmt(steps.c1) + name + "₁", col, "middle");
       if (i === 2) {
         g += arrow(X(t1[0]), Y(t1[1]), X(t2[0]), Y(t2[1]), col, 3.2);
-        g += steps.v2[0] === 0 ? txt((X(t1[0]) + X(t2[0])) / 2 - 8, (Y(t1[1]) + Y(t2[1])) / 2 + 5, fmt(steps.c2) + name + "₂", col, "end") : txt((X(t1[0]) + X(t2[0])) / 2 + 6, (Y(t1[1]) + Y(t2[1])) / 2 - 8, fmt(steps.c2) + name + "₂", col, "middle");
+        g += txt((X(t1[0]) + X(t2[0])) / 2 + 6, (Y(t1[1]) + Y(t2[1])) / 2 - 8, fmt(steps.c2) + name + "₂", col, "middle");
       }
     }
     return g;
@@ -360,7 +360,7 @@ $$\begin{aligned}P_{\langle a_1,\ldots,a_i\rangle}b&=c_1^{(i)}a_1+\cdots+c_i^{(i
 <tr><td style="text-align:left;font-family:inherit">\(i=1\)</td><td>\((1,\,0,\,0)\)</td><td>\(c_1=1\)</td><td>\(d_1=1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(i=2\)</td><td>\((1,\,1.5,\,1.5)\)</td><td>\(c_1=-14,\ c_2=15\)</td><td>\(d_1=1,\ d_2=3/\sqrt2\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(i=3\)</td><td>\((1,\,1,\,2)\)</td><td>\(c_1=-9,\ c_2=5,\ c_3=5\)</td><td>\(d_1=1,\ d_2=3/\sqrt2,\ d_3=-1/\sqrt2\)</td></tr></tbody></table></div>`);
-    add(root, tex`<div class="prose"><p>In de orthogonale basis komt er bij elke stap gewoon een coëfficiënt bij. De vorige blijven staan. In de scheve basis veranderen alle coëfficiënten bij elke uitbreiding, en ze worden groot met verschillende tekens. Reken \(i=2\) na. Met \(q_1\) en \(q_2\) is \(d_1=q_1^Tb=1\) en \(d_2=q_2^Tb=3/\sqrt2\), dus de projectie is \(q_1+\tfrac32(0,1,1)=(1,1.5,1.5)\). In de scheve basis moet \(c_1a_1+c_2a_2=(1,1.5,1.5)\). De tweede component geeft \(0.1\,c_2=1.5\), dus \(c_2=15\), en de eerste geeft \(c_1+15=1\), dus \(c_1=-14\).</p>
+    add(root, tex`<div class="prose"><p>In de orthogonale basis komt er bij elke stap gewoon een coëfficiënt bij. De vorige blijven staan. In de scheve basis veranderen alle coëfficiënten bij elke uitbreiding, en ze worden groot met verschillende tekens.</p>
 
 <h2>Oplossen via orthogonale transformaties</h2>
 <p>Het normaalstelsel rechtstreeks oplossen vermijd je best, omdat \(\kappa(A^*A)=\kappa(A)^2\). Zie ook Tabel 2.1. Verderop kom je daarop terug. Eerst zie je andere methodes, met een unitaire transformatie.</p>
