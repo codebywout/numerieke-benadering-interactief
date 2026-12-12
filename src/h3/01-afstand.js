@@ -246,18 +246,18 @@ $$\rho(A,B)=\Bigl(\sum_{i=1}^n\sum_{j=1}^n|A_{ij}-B_{ij}|^2\Bigr)^{1/2}.$$${AF.f
 
 <h3>Afstanden tussen continue functies</h3>
 <p>Als we \(1\le p\lt\infty\) schrijven, is \(p\) een reëel getal.</p>
-<p><b>De kwadratische afstand.</b> Zij \(w(x)\) een positieve gewichtsfunctie die begrensd is op \([a,b]\). Dan is</p>
+<ul><li><b>De kwadratische afstand.</b> Zij \(w(x)\) een positieve gewichtsfunctie die begrensd is op \([a,b]\). Dan is</p>
 $$\rho(f,g)=\Bigl(\int_a^bw(x)\,|f(x)-g(x)|^2\,\mathrm dx\Bigr)^{1/2} \tag{3.8}$$
 <p>een afstand in \(C[a,b]\), de verzameling van alle continue reële functies op \([a,b]\). De metrische ruimte die zo ontstaat, noteert men vaak als \(C([a,b],w(x))\).</p>
-${AF.kwadratisch()}
-<p><b>De \(L^p\)-afstand.</b> De kwadratische afstand is het geval \(p=2\) van</p>
+${AF.kwadratisch()}</li>
+<li><b>De \(L^p\)-afstand.</b> De kwadratische afstand is het geval \(p=2\) van</p>
 $$\rho(f,g)=\Bigl(\int_a^bw(x)\,|f(x)-g(x)|^p\,\mathrm dx\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{3.9}$$
-${AF.lp()}
-<p><b>De Chebyshev-afstand.</b> Ze heet ook gelijkmatige afstand of maximumafstand. In \(B[a,b]\), de begrensde reële functies op \([a,b]\), is ze</p>
+${AF.lp()}</li>
+<li><b>De Chebyshev-afstand.</b> Ze heet ook gelijkmatige afstand of maximumafstand. In \(B[a,b]\), de begrensde reële functies op \([a,b]\), is ze</p>
 $$\rho(f,g)=\sup_{x\in[a,b]}|f(x)-g(x)|. \tag{3.10}$$
 <p>In \(C[a,b]\) wordt het supremum een maximum.</p>
 $$\rho(f,g)=\max_{x\in[a,b]}|f(x)-g(x)|. \tag{3.11}$$
-${AF.chebyshev()}
+${AF.chebyshev()}</li></ul>
 <p>Een voorbeeld met \(f(x)=x\) en \(g(x)=x^2\) op \([0,1]\), met \(w\equiv1\). De kwadratische afstand is</p>
 $$\int_0^1(x-x^2)^2\,\mathrm dx=\tfrac13-\tfrac12+\tfrac15=\tfrac1{30},$$
 <p>dus \(\rho(f,g)=1/\sqrt{30}\approx0.183\). De maximumafstand is het maximum van \(x-x^2\), en dat is \(\tfrac14\) in \(x=\tfrac12\). Twee afstanden geven dus twee verschillende getallen voor hetzelfde paar functies.</p>
