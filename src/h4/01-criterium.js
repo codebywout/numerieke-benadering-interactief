@@ -66,7 +66,11 @@ $$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
 <li>Het criterium is zeer eenvoudig toe te passen.</li></ul>
 <p>Een eerste voorbeeld. Zoek de constante \(c\) die \(f(x)=x\) op \([0,1]\) het best benadert, met \(w\equiv1\). De fout is</p>
 $$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2.$$
-<p>Uit \(E'(c)=-1+2c=0\) volgt \(c=\tfrac12\), met fout \(E(\tfrac12)=\tfrac1{12}\). Voor \(f(x)=x^2\) is \(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13\). De beste constante is het gemiddelde van \(f\) over het interval. Met het scalair product vind je dat zonder af te leiden, want \(c=(1,f)/(1,1)\).</p>
+<p>De fout is minimaal waar de afgeleide nul is: \(E'(c)=-1+2c=0\). Dus is \(c=\tfrac12\), met fout \(E(\tfrac12)=\tfrac1{12}\).</p>
+<p>Voor \(f(x)=x^2\) gaat het net zo: \(E(c)=\tfrac15-\tfrac23c+c^2\), dus \(c=\tfrac13\).</p>
+<p><b>Sneller, zonder afleiden.</b> De beste constante is de orthogonale projectie van \(f\) op de functie \(1\):</p>
+$$c=\frac{(1,f)}{(1,1)}=\int_0^1f(x)\,\mathrm dx.$$
+<p>Dat is het <b>gemiddelde</b> van \(f\) over \([0,1]\). Controleer: voor \(x\) is dat \(\tfrac12\), voor \(x^2\) is dat \(\tfrac13\).</p>
 ${besteConstanteFig()}
 
 <h2>Een unitaire ruimte</h2>
