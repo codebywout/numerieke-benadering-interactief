@@ -77,6 +77,7 @@ const AF = (() => {
   const paar = () => curve(F, "stroke:var(--ink);stroke-width:2.2") + curve(G, "stroke:var(--accent);stroke-width:2.2") + naam(0.12, F(0.12) + 0.09, "f", "var(--ink)") + naam(0.12, G(0.12) - 0.13, "g", "var(--accent)");
   const onder = (t) => '<div style="text-align:center;font-size:13px;color:var(--muted);margin:-6px 0 12px">' + t + "</div>";
   const nul = () => 0;
+  const basis = () => L(FX(0), FY(0), FX(1), FY(0), "stroke:var(--muted);stroke-width:1.4") + L(FX(0), FY(0), FX(0), FY(1.05), "stroke:var(--muted);stroke-width:1.4");
   return {
     // (3.8): eerst het kwadraat van het verschil, dan de oppervlakte eronder
     kwadratisch() {
@@ -115,9 +116,9 @@ const AF = (() => {
     eenPunt() {
       const x0 = 0.55, y0 = F(x0);
       let g = assen() + curve(F, "stroke:var(--accent);stroke-width:2.6") + L(FX(x0), FY(y0), FX(x0), FY(0.12), "stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3");
-      g += C(FX(x0), FY(0.12), 5, "fill:var(--hot)") + C(FX(x0), FY(y0), 5, dot) + T(FX(x0), FY(0) + 17, "x₀", "var(--muted)", "middle", 13);
+      g += C(FX(x0), FY(0.12), 5, "fill:var(--hot)") + C(FX(x0), FY(y0), 5, "fill:var(--ink)") + T(FX(x0), FY(0) + 17, "x₀", "var(--muted)", "middle", 13);
       g += naam(0.14, F(0.14) + 0.1, "f = g", "var(--accent)") + T(FX(x0) + 10, FY(0.12) + 5, "g(x₀)", "var(--hot)", "start", 13) + T(FX(x0) + 6, FY(y0) - 10, "f(x₀)", "var(--ink)", "start", 13);
-      return wrap(360, 155, "Twee functies f en g die overal gelijk zijn behalve in het punt x nul", g) + onder("f ≠ g, maar er ligt geen oppervlakte tussen: de integraal geeft ρ(f, g) = 0.");
+      return wrap(360, 155, "Twee functies f en g die overal gelijk zijn behalve in het punt x nul", g);
     },
     // maat nul: eindig veel punten bedekken met intervallen van totale lengte kleiner dan ε
     maatNul() {
@@ -127,6 +128,45 @@ const AF = (() => {
         g += C(x, 40, 4, "fill:var(--ink)") + T(x, 66, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic") + T(x, 20, "ε/8", "var(--hot)", "middle", 12);
       });
       return wrap(360, 76, "Vier punten op de getallenlijn, elk bedekt door een klein open interval van lengte epsilon gedeeld door acht", g) + onder("N = 4: de totale lengte is 4 · ε/8 = ε/2 &lt; ε, hoe klein je ε ook kiest.");
+    },
+    // (3.15)/(3.16): waarden in een eindig stel punten, met het grootste verschil in het rood
+    discreet() {
+      const f = [0.55, 0.8, 0.72, 0.9, 0.6], h = [0.4, 0.62, 0.3, 0.74, 0.5];
+      const d = f.map((v, i) => Math.abs(v - h[i])), m = d.indexOf(Math.max(...d));
+      let g = basis();
+      f.forEach((v, i) => {
+        const x = 0.1 + 0.2 * i;
+        g += L(FX(x), FY(v), FX(x), FY(h[i]), "stroke:" + (i === m ? "var(--hot);stroke-width:4" : "var(--muted);stroke-width:2"));
+        g += C(FX(x), FY(v), 5, "fill:var(--ink)") + C(FX(x), FY(h[i]), 5, "fill:var(--accent)") + T(FX(x), FY(0) + 17, "x" + "₁₂₃₄₅"[i], "var(--muted)", "middle", 13, "font-style:italic");
+      });
+      g += naam(0.03, f[0] + 0.05, "f", "var(--ink)") + naam(0.03, h[0] - 0.1, "g", "var(--accent)");
+      return wrap(360, 155, "De waarden van f en g in vijf punten met het verschil per punt, het grootste verschil in het rood", g) + onder('(3.15) telt alle staafjes mee, (3.16) neemt <span style="color:var(--hot)">het langste</span>.');
+    },
+    // f(x) = x en g = 0: drie roosterpunten tegenover het hele interval
+    rooster() {
+      let g = basis() + vlak((x) => x, nul, "var(--accent)") + curve((x) => x, "stroke:var(--ink);stroke-width:2.2") + L(FX(0), FY(0), FX(1), FY(0), "stroke:var(--accent);stroke-width:2.6");
+      [0, 0.5, 1].forEach((x, i) => { g += L(FX(x), FY(0), FX(x), FY(x), "stroke:var(--hot);stroke-width:4") + C(FX(x), FY(x), 5, "fill:var(--hot)") + T(FX(x), FY(0) + 17, ["0", "½", "1"][i], "var(--muted)", "middle", 13); });
+      g += naam(0.72, 0.85, "f", "var(--ink)") + naam(0.8, 0.09, "g = 0", "var(--accent)");
+      return wrap(360, 155, "De functies x en 0: de discrete afstand kijkt alleen naar drie roosterpunten, de continue naar de hele oppervlakte", g) + onder('<span style="color:var(--hot)">discreet: enkel de drie staven, √(5/4)</span> · <span style="color:var(--accent)">continu: het hele interval, 1/√3</span>');
+    },
+    // l^p en l^∞: een oneindige rij verschillen
+    rijen() {
+      const d = [0.55, 0.9, 0.68, 0.48, 0.34, 0.24, 0.17, 0.12];
+      let g = basis();
+      d.forEach((v, i) => {
+        const x = 0.06 + 0.1 * i, c = i === 1 ? "var(--hot)" : "var(--accent)";
+        g += L(FX(x), FY(0), FX(x), FY(v), "stroke:" + c + ";stroke-width:4") + C(FX(x), FY(v), 4.5, "fill:" + c) + T(FX(x), FY(0) + 17, i + 1, "var(--muted)", "middle", 12);
+      });
+      g += T(FX(0.9), FY(0.05), "…", "var(--muted)", "middle", 18) + T(FX(0.19), FY(0.9) + 5, "sup", "var(--hot)", "start", 14);
+      return wrap(360, 155, "De verschillen tussen twee oneindige rijen als staafjes die naar rechts kleiner worden, het grootste in het rood", g) + onder('Staafjes |fᵢ − gᵢ|. In lᵖ moet de som van hun p-de machten eindig zijn, in l<sup>∞</sup> telt <span style="color:var(--hot)">de hoogste</span>.');
+    },
+    // de beste constante voor f(x) = x in de maximumafstand
+    constante() {
+      let g = basis() + curve((x) => x, "stroke:var(--ink);stroke-width:2.2") + curve(() => 0.5, "stroke:var(--accent);stroke-width:2.2");
+      [0, 1].forEach((x) => { g += L(FX(x), FY(x), FX(x), FY(0.5), "stroke:var(--hot);stroke-width:4"); });
+      g += T(FX(0) + 10, FY(0.25) + 5, "c", "var(--hot)", "start", 14) + T(FX(1) - 10, FY(0.75) + 5, "1 − c", "var(--hot)", "end", 14);
+      g += T(FX(0), FY(0) + 17, "0", "var(--muted)", "middle", 12) + T(FX(1), FY(0) + 17, "1", "var(--muted)", "middle", 12) + naam(0.82, 0.93, "f", "var(--ink)") + naam(0.3, 0.57, "c = ½", "var(--accent)");
+      return wrap(360, 155, "De functie x en de constante een half: de fout is aan beide uiteinden even groot", g) + onder("Bij c = ½ is de fout aan beide uiteinden even groot.");
     },
     // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
@@ -296,18 +336,22 @@ $$f=g\ \text{als en slechts als}\ f(x)=g(x)\ \text{b.o.} \tag{3.14}$$
 <p>Dat (3.8), (3.9) en (3.13) echt aan de definitie van afstand voldoen, is in dit stadium niet eenvoudig te bewijzen. De driehoeksongelijkheid vraagt werk. De cursus komt erop terug bij normen (ongelijkheid van Minkowski) en bij scalaire producten (Cauchy-Schwarz).</p>
 
 <h3>Afstanden tussen discrete functies</h3>
-<p>Neem alle reële functies die enkel gedefinieerd zijn in een eindig stel punten \(x_1,x_2,\dots,x_n\). Zo'n functie \(f\) ligt volledig vast door haar waarden \(f_1,f_2,\dots,f_n\). In die verzameling van discrete functies is</p>
+<ul><li><b>De discrete afstand.</b> Neem alle reële functies die enkel gedefinieerd zijn in een eindig stel punten \(x_1,x_2,\dots,x_n\). Zo'n functie \(f\) ligt volledig vast door haar waarden \(f_1,f_2,\dots,f_n\). In die verzameling van discrete functies is</p>
 $$\rho(f,g)=\Bigl(\sum_{i=1}^n|f_i-g_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty, \tag{3.15}$$
 <p>een afstand. Ook hier zijn \(p=1\), \(p=2\) en de limiet \(p\to\infty\) het belangrijkst. Die limiet geeft de <b>discrete Chebyshev-afstand</b></p>
 $$\rho(f,g)=\max_i|f_i-g_i|. \tag{3.16}$$
-<p>Opgelet. (3.15) en (3.16) zijn <b>geen</b> afstanden op de continue functies over \([x_1,x_n]\). Twee verschillende continue functies die in alle roosterpunten samenvallen, krijgen afstand nul. Neem bijvoorbeeld \(f(x)=x\) en \(g=0\) op het rooster \(\{0,\tfrac12,1\}\). De discrete kwadratische afstand is \(\sqrt{0+\tfrac14+1}=\sqrt{5/4}\). De continue afstand op \([0,1]\) is \(\bigl(\int_0^1x^2\,\mathrm dx\bigr)^{1/2}=1/\sqrt3\). Dat zijn twee verschillende ruimten met twee verschillende getallen.</p>
-<p>Neem tot slot de oneindige rijen \(x=(x_1,x_2,\dots)\) van reële of complexe getallen die \(p\)-sommeerbaar zijn, dat wil zeggen</p>
+${AF.discreet()}</li>
+<li><b>Opgelet.</b> (3.15) en (3.16) zijn <b>geen</b> afstanden op de continue functies over \([x_1,x_n]\). Twee verschillende continue functies die in alle roosterpunten samenvallen, krijgen afstand nul. Neem bijvoorbeeld \(f(x)=x\) en \(g=0\) op het rooster \(\{0,\tfrac12,1\}\). De discrete kwadratische afstand is \(\sqrt{0+\tfrac14+1}=\sqrt{5/4}\). De continue afstand op \([0,1]\) is \(\bigl(\int_0^1x^2\,\mathrm dx\bigr)^{1/2}=1/\sqrt3\). Dat zijn twee verschillende ruimten met twee verschillende getallen.</p>
+${AF.rooster()}</li>
+<li><b>Rijen.</b> Neem tot slot de oneindige rijen \(x=(x_1,x_2,\dots)\) van reële of complexe getallen die \(p\)-sommeerbaar zijn, dat wil zeggen</p>
 $$\sum_{i=1}^\infty|x_i|^p\lt\infty,\quad1\le p\lt\infty.$$
 <p>Die verzameling heet \(l^p\). De afstand is</p>
 $$\rho(f,g)=\Bigl(\sum_{i=1}^\infty|f_i-g_i|^p\Bigr)^{1/p}. \tag{3.17}$$
 <p>In de limiet \(p\to\infty\) krijg je de ruimte \(l^\infty\) van alle begrensde rijen, met de afstand</p>
 $$\rho(f,g)=\sup_i|f_i-g_i|. \tag{3.18}$$
-<p>Welke afstand je kiest, bepaalt welke benadering de beste is. Dat zie je in de demo. In de maximumafstand is de beste constante voor \(f(x)=x\) op \([0,1]\) gelijk aan \(\tfrac12\). De fout \(\max(|c|,|1-c|)\) is immers het kleinst als \(c=1-c\). Voor \(x^2\) geeft de maximumafstand ook \(\tfrac12\), maar de kwadratische afstand geeft iets anders.</p></div>`);
+${AF.rijen()}</li></ul>
+<p>Welke afstand je kiest, bepaalt welke benadering de beste is. Dat zie je in de demo. In de maximumafstand is de beste constante voor \(f(x)=x\) op \([0,1]\) gelijk aan \(\tfrac12\). De fout \(\max(|c|,|1-c|)\) is immers het kleinst als \(c=1-c\). Voor \(x^2\) geeft de maximumafstand ook \(\tfrac12\), maar de kwadratische afstand geeft iets anders.</p>
+${AF.constante()}</div>`);
     AF.draaiBol(root.querySelector('[data-bol]'));
 
     add(root, tex`<div class="prose"><h2>Demo, de beste constante hangt af van de afstand</h2>
