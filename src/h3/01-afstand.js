@@ -125,7 +125,7 @@ const AF = (() => {
       const x0 = 40, eps = 240, w = eps / 8;
       const stuk = (x, y) => '<rect x="' + x + '" y="' + (y - 7) + '" width="' + w + '" height="14" style="fill:var(--hot);fill-opacity:.35;stroke:var(--hot);stroke-width:1.5"/>';
       let g = T(10, 16, "1. Bedek elk punt met een interval van lengte ε/8", "var(--ink)", "start", 13) + L(20, 48, 340, 48, "stroke:var(--muted);stroke-width:1.6");
-      [50, 125, 225, 300].forEach((x, i) => { g += stuk(x - w / 2, 48) + C(x, 48, 3.5, "fill:var(--ink)") + T(x, 74, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic"); });
+      [50, 125, 225, 300].forEach((x, i) => { g += T(x - w / 2 - 2, 34, "a" + "₁₂₃₄"[i], "var(--hot)", "middle", 12, "font-style:italic") + T(x + w / 2 + 2, 34, "b" + "₁₂₃₄"[i], "var(--hot)", "middle", 12, "font-style:italic"); g += stuk(x - w / 2, 48) + C(x, 48, 3.5, "fill:var(--ink)") + T(x, 74, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic"); });
       g += T(10, 108, "2. Leg de vier intervallen naast elkaar", "var(--ink)", "start", 13);
       for (let i = 0; i < 4; i++) g += stuk(x0 + i * w, 136) + T(x0 + (i + 0.5) * w, 122 + 36, "ε/8", "var(--hot)", "middle", 11);
       // de maatlat van lengte ε eronder
