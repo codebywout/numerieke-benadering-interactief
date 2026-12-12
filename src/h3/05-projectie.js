@@ -217,9 +217,7 @@ $$g(x)=\sum_{i=1}^4d_iP_{i-1}(x),\qquad d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f
 $$g(x)=\sum_{i=1}^4c_ix^{i-1},$$
 <p>met \(c=\widehat R^{-1}d\) en \(\widehat R\) uit (3.54). De demo rekent de \(d_k\) uit voor enkele functies.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, beste \(L^2\)-benadering met Legendre-veeltermen</h2>
-<p><b>De vraag.</b> De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\), en volgens Pythagoras is \(\|f\|_2^2=\sum_{k=0}^nd_k^2+\|f-g\|_2^2\). Neem \(f(x)=|x|\). Wat is de kleinste graad waarbij de benadering 99% van \(\|f\|_2^2\) vat?</p>
-<p><b>Wat je ziet.</b> Boven \(f\) (zwart) en \(g\) (blauw). De balk splitst \(\|f\|_2^2\) in het deel dat \(g\) vat, \(\sum d_k^2\) (groen), en het deel dat verloren gaat, \(\|f-g\|_2^2\) (rood). De tabel geeft de coëfficiënten \(d_k\).</p>
-<p><b>Probeer dit.</b> Verhoog de graad stap voor stap. Kijk welke \(d_k\) nul zijn en wat er dan met de balk gebeurt. Kies daarna een andere \(f\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>De beste benadering van graad \(n\) is \(g=\sum_{k=0}^nd_kP_k\) met \(d_k=(P_k,f)\). Verhoog de graad tot er minder dan 1% verloren gaat, dus tot \(\|f-g\|_2^2\le0.01\,\|f\|_2^2\).</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const fs = { abs: [x => Math.abs(x), '|x|'], exp: [x => Math.exp(x), 'eˣ'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'], sign: [x => (x < 0 ? -1 : x > 0 ? 1 : 0), 'sign(x)'] };
@@ -236,23 +234,38 @@ $$g(x)=\sum_{i=1}^4c_ix^{i-1},$$
         const f = fs[fk][0], { dk, nf, kept, need } = info(fk), g = x => { let s = 0; for (let j = 0; j <= n; j++) s += dk[j] * legendreOrtho(j, x); return s; };
         const xs = linspace(-1, 1, 401), ys = xs.map(f), gs = xs.map(g);
         const lo = Math.min(...ys, ...gs), hi = Math.max(...ys, ...gs), pad = 0.1 * (hi - lo || 1);
-        const share = kept[n] / nf, ok = n === need;
+        const lost = k => Math.max(0, 1 - kept[k] / nf), pct = v => (v < 0.001 ? '< 0.1' : nl(100 * v, v < 0.1 ? 2 : 0)) + '%';
+        const W = 560, H = 150, L = 46, T = 10, B = 24, step = (W - L - 6) / 16;
+        const py = v => T + (H - T - B) * Math.min(3, -Math.log10(Math.max(v, 1e-3))) / 3;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin:4px auto 0" role="img" aria-label="verloren deel per graad" font-size="11" fill="var(--muted)">`;
+        [1, 0.1, 0.01, 0.001].forEach(v => {
+          svg += `<line x1="${L}" x2="${W - 6}" y1="${py(v)}" y2="${py(v)}" stroke="${v === 0.01 ? 'var(--ok)' : 'var(--line)'}" stroke-width="${v === 0.01 ? 1.5 : 1}" ${v === 0.01 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 6}" y="${py(v) + 4}" text-anchor="end">${100 * v}%</text>`;
+        });
+        for (let k = 0; k < 16; k++) {
+          const x = L + k * step;
+          if (k <= n) svg += `<rect x="${x + 4}" y="${py(lost(k))}" width="${step - 8}" height="${Math.max(1, H - B - py(lost(k)))}" rx="2" fill="${lost(k) <= 0.01 ? 'var(--ok)' : 'var(--hot)'}" opacity="${k === n ? 1 : 0.45}"/>`;
+          svg += `<text x="${x + step / 2}" y="${H - 8}" text-anchor="middle"${k === n ? ' font-weight="700" fill="var(--ink)"' : ''}>${k}</text>`;
+        }
+        svg += '</svg>';
+        const ok = n === need;
         out.innerHTML = ui.plot({ x: [-1, 1], y: [lo - pad, hi + pad], xlabel: 'x', ylabel: 'y', height: 220, aria: 'f en de beste benadering',
           series: [{ pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--ink)', width: 2, label: 'f(x) = ' + fs[fk][1] }, { pts: xs.map((x, i) => [x, gs[i]]), color: 'var(--accent)', width: 2, label: `g, graad ${n}` }] })
-          + `<p class="caption" style="margin:10px 0 0">‖f‖² = ${nl(nf, 4)}, waarvan gevat ${nl(100 * share, 2)}%, verloren ${nl(100 * (1 - share), 2)}%</p>`
-          + DEMO.bar([{ v: kept[n], color: 'var(--ok)', t: 'gevat' }, { v: nf - kept[n], color: 'var(--hot)', t: 'verloren' }], 'gevat en verloren deel van de norm in het kwadraat')
-          + `<div class="scroll-x"><table class="data" aria-label="coëfficiënten d_k"><thead><tr><th>k</th>${dk.slice(0, n + 1).map((_, j) => `<th>${j}</th>`).join('')}</tr></thead><tbody><tr><td>d<sub>k</sub></td>${dk.slice(0, n + 1).map(v => `<td>${Math.abs(v) < 5e-12 ? '0' : nl(v, 4)}</td>`).join('')}</tr></tbody></table></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij graad ${n} vat g ${nl(100 * share, 2)}% van ‖f‖², voor het eerst minstens 99%.`
-            : n > need && need >= 0 ? `Graad ${n} vat ${nl(100 * share, 2)}%. Dat is genoeg, maar het lukt al met een lagere graad.`
-            : `Graad ${n} vat ${nl(100 * share, 2)}% van ‖f‖². ${need < 0 ? 'Voor deze f haalt geen graad tot 15 de 99%.' : n > 0 && Math.abs(dk[n]) < 5e-12 ? `Want d${n} = 0, deze stap voegt niets toe.` : 'Verhoog de graad.'}`, ok);
+          + `<p class="caption" style="margin:12px 0 0">verloren deel ‖f − g‖² / ‖f‖² per graad</p>` + svg
+          + DEMO.note(`Graad ${n}: ${pct(lost(n))} verloren.` + (ok ? ' Dit is de kleinste graad onder 1%.'
+            : need >= 0 && n > need ? ` Graad ${need} was al genoeg.`
+            : n > 0 && Math.abs(dk[n]) < 5e-12 ? ` Niets gewonnen, want d${n} = 0.`
+            : need < 0 && n === 15 ? ' Zelfs graad 15 is niet genoeg.' : ''), ok);
       };
       ui.select(c, 'f', Object.entries(fs).map(([v, [, t]]) => ({ v, t })), v => { fk = v; draw(); }, 'abs');
       const sl = ui.slider(c, { label: 'graad n', min: 0, max: 15, step: 1, value: 0, fmt: v => String(v) }, v => { n = v; draw(); });
       DEMO.answer(c, 'toon het antwoord', () => { const k = info(fk).need; DEMO.setSlider(sl, k < 0 ? 15 : k); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(|x|\) volstaat graad 4. Dan zijn \(d_0^2+d_2^2+d_4^2\) samen meer dan 99% van \(\|f\|_2^2=\tfrac23\). De oneven \(d_k\) zijn nul, want \(|x|\) is even en \(P_k\) is oneven voor oneven \(k\). Een oneven graad voegt dus niets toe. Graad verhogen voegt telkens enkel een term toe. De vorige \(d_k\) blijven gelijk, want de basis is orthonormaal. Bij \(\operatorname{sign}(x)\) duurt het lang, want de sprong in \(x=0\) laat zich slecht door veeltermen vatten. De fout in de maximumnorm blijft daar rond 1, ook al daalt de \(L^2\)-fout.</p></div>`);
+    add(root, tex`<div class="prose"><ul>
+<li><b>\(|x|\):</b> graad 4 volstaat. \(|x|\) is even, dus alle oneven \(d_k\) zijn nul.</li>
+<li><b>Graad verhogen</b> voegt enkel een term \(d_{n+1}P_{n+1}\) toe. De vorige \(d_k\) veranderen niet, want de basis is orthonormaal. Het verlies kan dus nooit stijgen.</li>
+<li><b>\(\operatorname{sign}(x)\):</b> de sprong maakt de convergentie traag. De \(L^2\)-fout daalt, maar de maximumfout blijft ongeveer 1.</li>
+</ul></div>`);
     add(root, tex`<div class="prose"><p>Onthoud ook dat de beste benadering van de norm afhangt. De \(L^2\)-beste constante voor \(x^2\) op \([0,1]\) is \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Kies dus één criterium en hou het vast.</p></div>`);
     ui.quiz(root, { q: String.raw`Je benadert \(f(x)=x^4\) in \(L^2[-1,1]\) met Legendre-veeltermen tot graad 5. Welke coëfficiënten \(d_k\) zijn nul?`,
       opts: [String.raw`\(d_0\), \(d_2\) en \(d_4\)`, String.raw`\(d_1\), \(d_3\) en \(d_5\)`, 'Geen enkele'], correct: 1,
