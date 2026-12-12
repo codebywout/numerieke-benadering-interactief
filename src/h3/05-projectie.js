@@ -180,8 +180,8 @@ $$g(x)=\sum_{i=1}^4c_ix^{i-1},$$
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(|x|\) volstaat graad 4. Dan zijn \(d_0^2+d_2^2+d_4^2\) samen meer dan 99% van \(\|f\|_2^2=\tfrac23\). De oneven \(d_k\) zijn nul, want \(|x|\) is even en \(P_k\) is oneven voor oneven \(k\). Een oneven graad voegt dus niets toe. Graad verhogen voegt telkens enkel een term toe. De vorige \(d_k\) blijven gelijk, want de basis is orthonormaal. Bij \(\operatorname{sign}(x)\) duurt het lang, want de sprong in \(x=0\) laat zich slecht door veeltermen vatten. De fout in de maximumnorm blijft daar rond 1, ook al daalt de \(L^2\)-fout.</p></div>`);
     add(root, tex`<div class="prose"><p>Onthoud ook dat de beste benadering van de norm afhangt. De \(L^2\)-beste constante voor \(x^2\) op \([0,1]\) is \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Kies dus één criterium en hou het vast.</p></div>`);
-    ui.quiz(root, { q: 'Je benadert f(x) = x⁴ in L²[−1, 1] met Legendre-veeltermen tot graad 5. Welke coëfficiënten d_k zijn nul?',
-      opts: ['d₀, d₂ en d₄', 'd₁, d₃ en d₅', 'Geen enkele'], correct: 1,
-      why: 'x⁴ is even en P₁, P₃ en P₅ zijn oneven. Dus is (P_k, x⁴) = ∫ P_k(x) x⁴ dx = 0 voor oneven k. Bovendien ligt x⁴ in 𝒫₄, dus g = x⁴ exact.' });
+    ui.quiz(root, { q: String.raw`Je benadert \(f(x)=x^4\) in \(L^2[-1,1]\) met Legendre-veeltermen tot graad 5. Welke coëfficiënten \(d_k\) zijn nul?`,
+      opts: [String.raw`\(d_0\), \(d_2\) en \(d_4\)`, String.raw`\(d_1\), \(d_3\) en \(d_5\)`, 'Geen enkele'], correct: 1,
+      why: String.raw`\(x^4\) is even en \(P_1\), \(P_3\) en \(P_5\) zijn oneven. Dus is \((P_k,x^4)=\int_{-1}^1P_k(x)\,x^4\,\mathrm dx=0\) voor oneven \(k\). Bovendien ligt \(x^4\) in \(\mathcal P_4\), dus \(g=x^4\) exact.` });
   },
 });

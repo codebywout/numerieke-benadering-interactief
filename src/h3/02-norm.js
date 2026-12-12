@@ -354,8 +354,8 @@ ${normVb("machten")}</div>`);
       draw();
     }
     add(root, tex`<div class="prose"><p>Maak de piek smal: het hoogste punt blijft 1, maar \(\|f\|_1\) en \(\|f\|_2\) gaan naar 0. Klein in de ene norm is in \(C[0,1]\) dus niet klein in de andere.</p></div>`);
-    ui.quiz(root, { q: 'Waarom komt ρ(x, y) = |x − y| / (1 + |x − y|) niet van een norm?',
-      opts: ['Ze is niet translatie-invariant', 'Ze is niet homogeen: ρ(2x, 2y) ≠ 2ρ(x, y)', 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
-      why: 'Ze hangt enkel af van x − y, dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus ρ(ax, ay) = aρ(x, y) kan niet voor grote a. Volgens Stelling 3.2.2 komt ze dan niet van een norm.' });
+    ui.quiz(root, { q: String.raw`Waarom komt \(\rho(x,y)=\dfrac{|x-y|}{1+|x-y|}\) niet van een norm?`,
+      opts: ['Ze is niet translatie-invariant', String.raw`Ze is niet homogeen: \(\rho(2x,2y)\ne2\rho(x,y)\)`, 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
+      why: String.raw`Ze hangt enkel af van \(x-y\), dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus \(\rho(ax,ay)=a\,\rho(x,y)\) kan niet voor grote \(a\). Volgens Stelling 3.2.2 komt ze dan niet van een norm.` });
   },
 });

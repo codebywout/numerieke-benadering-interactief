@@ -182,7 +182,7 @@ $$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/
 ${intervalFig()}
 <p>Loodrecht is dus geen eigenschap van de functies alleen. Het hangt ook af van het interval en het gewicht.</p></div>`);
     ui.quiz(root, { q: 'Welke norm komt van een scalair product?',
-      opts: ['De maximumnorm op C[0, 1]', '‖f‖ = √(∫₀¹ eˣ f(x)² dx)', '‖x‖₄ op ℝ³'], correct: 1,
-      why: 'Het tweede is de natuurlijke norm van het gewogen scalair product (f, g) = ∫ eˣ f g dx, met een positief gewicht. De andere twee schenden de parallellogramgelijkheid.' });
+      opts: [String.raw`De maximumnorm op \(C[0,1]\)`, String.raw`\(\displaystyle\|f\|=\sqrt{\int_0^1e^x f(x)^2\,\mathrm dx}\)`, String.raw`\(\|\mathbf x\|_4\) op \(\mathbb R^3\)`], correct: 1,
+      why: String.raw`Het tweede is de natuurlijke norm van het gewogen scalair product \((f,g)=\int_0^1e^xfg\,\mathrm dx\), met een positief gewicht. De andere twee schenden de parallellogramgelijkheid.` });
   },
 });

@@ -448,7 +448,7 @@ ${middenFig()}
 <p>Het infimum \(d=0\) wordt dus niet bereikt: er is geen beste benadering.</p>
 ${weierstrassFig()}</div>`);
     ui.quiz(root, { q: 'In welke ruimte is de beste benadering in een eindigdimensionale deelruimte altijd uniek?',
-      opts: ['ℝⁿ met de ∞-norm', 'C[a, b] met de maximumnorm', 'ℝⁿ met de p-norm, 1 < p < ∞'], correct: 2,
-      why: 'Voor 1 < p < ∞ is de eenheidsbol strikt convex, dus Stelling 3.2.3 geeft bestaan en uniciteit. De ∞-norm en de maximumnorm zijn niet strikt. Daar bestaat de beste benadering wel, maar ze hoeft niet uniek te zijn.' });
+      opts: [String.raw`\(\mathbb R^n\) met de \(\infty\)-norm`, String.raw`\(C[a,b]\) met de maximumnorm`, String.raw`\(\mathbb R^n\) met de \(p\)-norm, \(1\lt p\lt\infty\)`], correct: 2,
+      why: String.raw`Voor \(1\lt p\lt\infty\) is de eenheidsbol strikt convex, dus Stelling 3.2.3 geeft bestaan en uniciteit. De \(\infty\)-norm en de maximumnorm zijn niet strikt. Daar bestaat de beste benadering wel, maar ze hoeft niet uniek te zijn.` });
   },
 });

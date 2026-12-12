@@ -1361,3 +1361,8 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .quiz .opts button.opt.wrong::before { content: "✕"; background: var(--hot); border-color: var(--hot); color: var(--surface); }
 .quiz:not(.ask) .why { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: var(--surface-2); border-left: 4px solid var(--ok); line-height: 1.55; }
 .quiz:not(.ask):has(.opt.wrong) .why { border-left-color: var(--hot); }
+.quiz mjx-container { font-size: 108% !important; }
+.quiz .opts button.opt mjx-container[display="true"] { margin: 0; }
+/* tekst en formule blijven één lopende regel; de letter staat links */
+.quiz .opts button.opt { display: block; position: relative; padding: 13px 14px 13px 50px; line-height: 1.5; }
+.quiz .opts button.opt::before { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }

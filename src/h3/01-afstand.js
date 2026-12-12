@@ -400,8 +400,8 @@ ${AF.rijen()}
       kaarten.forEach((k, i) => k.querySelector('button').addEventListener('click', () => DEMO.setSlider(sl, Math.round(info(fk).best[i] * 100) / 100)));
       draw();
     }
-    ui.quiz(root, { q: 'Welke van deze functies is een afstand op ℝ?',
-      opts: ['ρ(x, y) = (x − y)²', 'ρ(x, y) = |x − y| / (1 + |x − y|)', 'ρ(x, y) = x − y'], correct: 1,
-      why: 'De eerste schendt de driehoeksongelijkheid, de derde is niet positief en niet symmetrisch. De tweede voldoet aan alle vier de eisen (t/(1+t) is stijgend en subadditief), maar komt, zoals je in de volgende les ziet, niet van een norm.' });
+    ui.quiz(root, { q: String.raw`Welke van deze functies is een afstand op \(\mathbb R\)?`,
+      opts: [String.raw`\(\rho(x,y)=(x-y)^2\)`, String.raw`\(\rho(x,y)=\dfrac{|x-y|}{1+|x-y|}\)`, String.raw`\(\rho(x,y)=x-y\)`], correct: 1,
+      why: String.raw`De eerste schendt de driehoeksongelijkheid, de derde is niet positief en niet symmetrisch. De tweede voldoet aan alle vier de eisen, want \(t/(1+t)\) is stijgend en subadditief. Ze komt niet van een norm, zoals je in de volgende les ziet.` });
   },
 });
