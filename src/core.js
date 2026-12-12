@@ -960,7 +960,7 @@ const App = {
     const found = currentId ? this.findLesson(currentId) : null;
     if (found) {
       const ch = found.ch, ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div></div>
+      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div><div class="sb-prog" role="progressbar" aria-label="voortgang in dit hoofdstuk" aria-valuemin="0" aria-valuemax="${ls.length}" aria-valuenow="${nd}"><div style="width:${(100 * nd) / ls.length}%"></div></div><div class="sb-meta">${nd} van ${ls.length} klaar</div></div>
         <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.status(l.id)}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${l.id !== currentId && this.status(l.id) === 'done' ? '✓' : l.id !== currentId && this.status(l.id) === 'redo' ? '↻' : i + 1}</span><span class="steptitle">${l.title}${this.status(l.id) === 'redo' ? '<span class="sb-redo"> · opnieuw</span>' : ''}</span></a></li>`).join('')}</ol>`;
     }
     let all = '';

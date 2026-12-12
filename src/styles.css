@@ -352,15 +352,18 @@ a.card:hover { border-color: var(--accent); }
 .sb-prog { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
 .sb-prog > div { height: 100%; background: var(--ok); border-radius: 99px; transition: width .3s; }
 .sb-meta { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-ol.steps { list-style: none; margin: 0; padding: 0; position: relative; }
-ol.steps::before { content: ""; position: absolute; left: 19px; top: 14px; bottom: 14px; width: 2px; background: var(--line); }
-ol.steps a { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 14.5px; line-height: 1.35; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+ol.steps li { position: relative; }
+/* verbindingslijn per stap, groen onder een afgewerkte stap */
+ol.steps li:not(:last-child)::after { content: ""; position: absolute; left: 23px; top: 37px; bottom: -11px; width: 2px; border-radius: 2px; background: var(--line); }
+ol.steps li:has(> a.done):not(:last-child)::after { background: var(--ok); opacity: .55; }
+ol.steps a { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: 14.5px; line-height: 1.4; transition: background .15s, border-color .15s, color .15s; }
 ol.steps a:hover { background: var(--surface-2); color: var(--ink); }
-ol.steps .stepnum { flex: none; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; font: 600 11.5px var(--font-mono); background: var(--surface); border: 1.5px solid var(--line); color: var(--muted); position: relative; z-index: 1; }
-ol.steps .steptitle { padding-top: 2px; }
+ol.steps .stepnum { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--font-mono); background: var(--surface); border: 1.5px solid var(--line); color: var(--muted); position: relative; z-index: 1; }
+ol.steps .steptitle { padding-top: 4px; min-width: 0; }
 ol.steps a.done .stepnum { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
-ol.steps a.current { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-ol.steps a.current .stepnum { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+ol.steps a.current { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--ink); font-weight: 600; }
+ol.steps a.current .stepnum { background: var(--accent); border-color: var(--accent); color: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
 details.sb-all { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
 details.sb-all > summary { cursor: pointer; font: 600 12px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; list-style: none; display: flex; justify-content: space-between; }
 details.sb-all > summary::after { content: "+"; font-size: 15px; }
