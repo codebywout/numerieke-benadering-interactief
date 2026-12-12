@@ -209,7 +209,7 @@ ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", c
 const kkUitbreidFig = (root) => {
   const fig = add(root, '<figure class="fig-plot"></figure>');
   const out = add(fig, "<div></div>");
-  const S = 34, X = (x) => 40 + S * (x + 15), W = 660, H = 340, h2 = 3 * Math.SQRT1_2, a2y = 0.1;
+  const S = 34, X = (x) => 40 + S * (x + 15), W = 660, H = 340, h2 = 3 * Math.SQRT1_2, a2y = 0.1 * Math.SQRT2;
   const fmt = (z) => String(z).replace("-", "−").replace(".", ",");
   const arrow = (x1, y1, x2, y2, col, w) => {
     const g = Math.atan2(y2 - y1, x2 - x1), L = 10, hh = 5, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
