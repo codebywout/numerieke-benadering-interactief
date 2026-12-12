@@ -265,6 +265,50 @@ const kkRechteFig = (root) => {
   fig.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="display:block;width:340px;max-width:100%" role="img" aria-label="De punten (0,1), (1,2), (2,2) en de kleinste-kwadratenrechte y = 7/6 + t/2 met de verticale residuen">' + g + "</svg>";
 };
 
+/* Conditie en de hoek θ: D = <[1 1 0]ᵀ>. Voor b = [1 0 0]ᵀ is θ = 45°; voor b' = [0 0 1]ᵀ loodrecht op D is θ = 90° en ŷ = 0. Vaste figuur die je kan draaien door te slepen. */
+const kkHoekFig = (fig) => {
+  const col = { b: "var(--accent)", c: "var(--warm)", yh: "var(--ok)", r: "var(--hot)" };
+  const row = (lbl, c, txt, note) => '<div style="display:flex;align-items:baseline;gap:8px;margin:7px 0;font-size:15px"><span style="min-width:2.4em;text-align:right;font-style:italic;font-weight:600;color:' + c + '">' + lbl + '</span><span style="font-variant-numeric:tabular-nums">' + txt + "</span>" + (note ? '<span style="color:var(--muted);font-size:13px">' + note + "</span>" : "") + "</div>";
+  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px"><div style="flex:1 1 320px;max-width:440px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="De lijn D, de vector b met hoek 45 graden met D en de vector b accent loodrecht op D"></svg><div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div><div>' +
+    row("b", col.b, "[1 0 0]ᵀ", "θ = 45°") + row("ŷ", col.yh, "½[1 1 0]ᵀ", "cos θ = 1/√2, K = √2") +
+    row("b′", col.c, "[0 0 1]ᵀ", "loodrecht op D") + row("ŷ′", col.yh, "0", "θ = 90°, cos θ = 0") + "</div></div>";
+  const svg = fig.querySelector("svg");
+  const S = 100, OX = 190, OY = 185, EXT = 1.8, d = [1, 1, 0];
+  let yaw = 0.3, pit = 0.7, drag = null;
+  const P = (p) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy; return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)]; };
+  const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
+  const ln = (a, b, st) => { const A = P(a), B = P(b); return '<line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '" style="' + st + '"/>'; };
+  const arrow = (to, c, w) => { const [px, py] = P(to), [ox, oy] = P([0, 0, 0]), g = Math.atan2(py - oy, px - ox), L = 11, h = 5, bx = px - L * Math.cos(g), by = py - L * Math.sin(g); return '<line x1="' + ox + '" y1="' + oy + '" x2="' + bx + '" y2="' + by + '" style="stroke:' + c + ";stroke-width:" + w + ';stroke-linecap:round"/><polygon points="' + px + "," + py + " " + (bx - h * Math.sin(g)) + "," + (by + h * Math.cos(g)) + " " + (bx + h * Math.sin(g)) + "," + (by - h * Math.cos(g)) + '" style="fill:' + c + '"/>'; };
+  const lbl = (p, t, c, dx = 10, dy = -8) => { const q = P(p); return '<text x="' + (q[0] + dx) + '" y="' + (q[1] + dy) + '" style="fill:' + c + ';font-size:15px;font-weight:600;font-style:italic">' + t + "</text>"; };
+  const draw = () => {
+    let g = "";
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e]) => {
+      const a = P(e.map((z) => -EXT * z)), b = P(e.map((z) => EXT * z)), t = P(e.map((z) => (EXT + 0.35) * z));
+      g += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:var(--muted);stroke-width:1.2;opacity:.7"/><text x="' + t[0] + '" y="' + (t[1] + 5) + '" text-anchor="middle" style="fill:var(--muted);font-size:14px;font-weight:600;font-style:italic">' + nm + "</text>";
+    });
+    // de deelruimte D
+    g += ln(d.map((z) => -1.6 * z), d.map((z) => 1.6 * z), "stroke:var(--accent);stroke-width:3.4;stroke-linecap:round") + lbl(d.map((z) => 1.6 * z), "D", "var(--accent)", 8, -4);
+    // b, ŷ, residu en de hoek θ
+    const yh = [0.5, 0.5, 0], b = [1, 0, 0], c = [0, 0, 1];
+    g += ln(yh, b, "stroke:" + col.r + ";stroke-width:2;stroke-dasharray:5 4");
+    const arc = []; for (let k = 0; k <= 12; k++) { const a = (Math.PI / 4) * (k / 12); arc.push(pt([0.55 * Math.cos(a), 0.55 * Math.sin(a), 0])); }
+    g += '<polyline points="' + arc.join(" ") + '" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>' + lbl([0.62 * Math.cos(Math.PI / 8), 0.62 * Math.sin(Math.PI / 8), 0], "θ", "var(--ink)", 4, 14);
+    g += arrow(b, col.b, 3) + lbl(b, "b", col.b);
+    const q = P(yh); g += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5.5" style="fill:' + col.yh + '"/>' + lbl(yh, "ŷ", col.yh, 8, 18);
+    // b' loodrecht op D, met rechte hoek
+    const dn = d.map((z) => z / Math.SQRT2), u = dn.map((z) => 0.3 * z);
+    g += arrow(c, col.c, 3) + lbl(c, "b′", col.c);
+    g += '<polyline points="' + [u, [u[0], u[1], 0.3], [0, 0, 0.3]].map(pt).join(" ") + '" style="fill:none;stroke:' + col.c + ';stroke-width:1.4"/>';
+    const O = P([0, 0, 0]); g += '<circle cx="' + O[0] + '" cy="' + O[1] + '" r="3.5" style="fill:var(--ink)"/>';
+    svg.innerHTML = g;
+  };
+  svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.012; pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); });
+  const end = () => { drag = null; svg.style.cursor = "grab"; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -427,7 +471,9 @@ $$K_b^{\hat y}=\|P_{\mathcal D}\|_2\frac{\|b\|_2}{\|P_{\mathcal D}b\|_2}=\frac{\
 $$K_b^{\hat x}=\|A^+\|_2\frac{\|b\|_2}{\|\hat x\|_2}=\kappa(A)\frac{\|b\|_2}{\|A\|_2\|\hat x\|_2}=\frac{\kappa(A)}{\eta\cos\theta}.$$
 <p>Voor een verstoring op \(A\) leidt Hoofdstuk 18 van [TB97] af dat</p>
 $$K_A^{\hat y}\le\frac{\kappa(A)}{\cos\theta},\qquad K_A^{\hat x}\le\kappa(A)+\frac{\kappa(A)^2\tan\theta}{\eta}. \tag{2.52}$$
-<p>Net als bij lineaire stelsels, waar \(m=n\), speelt het conditiegetal van \(A\) een belangrijke rol in de voortplanting van fouten. Staat \(b\) bijna loodrecht op de kolomruimte \(\mathcal D\), dan is de projectie \(\hat y=P_{\mathcal D}b\) bijna de nulvector. Relatieve fouten op \(b\) en op \(A\) worden dan sterk opgeblazen. Dat zie je aan de factoren die van \(\theta\) afhangen. Een voorbeeld. Neem \(b=[1\ 0\ 0]^T\) en \(\mathcal D=\langle[1\ 1\ 0]^T\rangle\). Dan is \(\hat y=\tfrac12[1\ 1\ 0]^T\), \(\cos\theta=1/\sqrt2\) en \(K_b^{\hat y}=\sqrt2\). Was \(b=[0\ 0\ 1]^T\), loodrecht op \(\mathcal D\), dan was \(\hat y=0\) en \(\cos\theta=0\). Tot slot, is \(\eta\) groot, dan is \(\hat x\) in zekere zin groot tegenover \(\hat y\). Dat heeft een gunstig effect op de relatieve fout.</p>
+<p>Net als bij lineaire stelsels, waar \(m=n\), speelt het conditiegetal van \(A\) een belangrijke rol in de voortplanting van fouten. Staat \(b\) bijna loodrecht op de kolomruimte \(\mathcal D\), dan is de projectie \(\hat y=P_{\mathcal D}b\) bijna de nulvector. Relatieve fouten op \(b\) en op \(A\) worden dan sterk opgeblazen. Dat zie je aan de factoren die van \(\theta\) afhangen.</p></div>`);
+    kkHoekFig(add(root, '<figure class="fig-plot"></figure>'));
+    add(root, tex`<div class="prose">
 
 <h2>Stabiliteit, QR tegenover het normaalstelsel</h2>
 <p>De algoritmes via QR en via de singuliere-waardenontbinding zijn achterwaarts stabiel, op voorwaarde dat je de factorisaties met een achterwaarts stabiel algoritme berekent. Dan geven de conditiegetallen hierboven, vermenigvuldigd met de machineprecisie \(\epsilon_{\text{mach}}\), een zeer goede indicatie van de fout die je mag verwachten op \(\hat x\) en \(\hat y\).</p>
