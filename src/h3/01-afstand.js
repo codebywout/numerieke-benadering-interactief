@@ -360,10 +360,8 @@ ${AF.rijen()}</li></ul>
 ${AF.constante()}</div>`);
     AF.draaiBol(root.querySelector('[data-bol]'));
 
-    add(root, tex`<div class="prose"><h2>Demo, de beste constante hangt af van de afstand</h2>
-<p><b>De vraag.</b> Benader \(f(x)=x^2\) op \([0,1]\) door een constante \(c\). Zoek de \(c\) waarbij de kwadratische afstand \(\rho_2(f,c)\) zo klein mogelijk is. Is dat ook de beste constante voor de maximumafstand en voor de \(L^1\)-afstand?</p>
-<p><b>Wat je ziet.</b> Links \(f\) (zwart) en de constante \(c\). De gearceerde strook is de fout \(|f-c|\), de rode streep is de grootste fout. Rechts de drie afstanden als functie van \(c\), met een stippellijn bij de gekozen \(c\). Onder de grafieken staat per afstand hoe ver je nog van het minimum zit.</p>
-<p><b>Probeer dit.</b> Schuif \(c\) tot het kaartje van \(L^2\) groen wordt. Kijk dan of de andere twee ook op hun minimum zitten. Met de knop op een kaartje spring je naar de beste \(c\) voor die afstand. Herhaal dit voor een andere \(f\).</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, welke constante ligt het dichtst bij \(f\)?</h2>
+<p>Schuif \(c\) en kies een functie \(f\). De gearceerde strook is de fout \(|f-c|\), de rode streep de grootste fout. Voor welke \(c\) is de afstand het kleinst? Is dat voor \(L^1\), \(L^2\) en de maximumafstand dezelfde \(c\)? Het kaartje van een afstand wordt groen zodra ze minimaal is, en de knop eronder springt naar die \(c\).</p></div>`);
     {
       const { box, c, out } = DEMO.fig(root);
       const fs = { x2: [x => x * x, 'x²'], x: [x => x, 'x'], sq: [x => Math.sqrt(x), '√x'], stap: [x => (x < 0.7 ? 0 : 1), 'stap'] };
@@ -409,7 +407,6 @@ ${AF.constante()}</div>`);
       kaarten.forEach((k, i) => k.querySelector('button').addEventListener('click', () => DEMO.setSlider(sl, Math.round(info(fk).best[i] * 100) / 100)));
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(x^2\) is de beste constante in \(L^2\) het gemiddelde \(\int_0^1x^2\,\mathrm dx=\tfrac13\). In de maximumafstand is ze \(\tfrac12\), het midden tussen het minimum 0 en het maximum 1. In \(L^1\) is ze \(\tfrac14\), de mediaan van de functiewaarden. De helft van \([0,1]\) heeft immers \(x^2\lt\tfrac14\). Een andere afstand geeft dus een ander antwoord op dezelfde vraag. Bij de stapfunctie is het verschil het grootst. Daar is \(f=0\) op 70% van het interval, dus de \(L^1\)-beste constante is 0, terwijl het gemiddelde 0.3 is.</p></div>`);
     ui.quiz(root, { q: 'Welke van deze functies is een afstand op ℝ?',
       opts: ['ρ(x, y) = (x − y)²', 'ρ(x, y) = |x − y| / (1 + |x − y|)', 'ρ(x, y) = x − y'], correct: 1,
       why: 'De eerste schendt de driehoeksongelijkheid, de derde is niet positief en niet symmetrisch. De tweede voldoet aan alle vier de eisen (t/(1+t) is stijgend en subadditief), maar komt, zoals je in de volgende les ziet, niet van een norm.' });
