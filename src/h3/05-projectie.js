@@ -1,6 +1,26 @@
 /* =====================================================================
    Hoofdstuk 3 · stap 5: Benaderen in een unitaire ruimte (§3.4)
    ===================================================================== */
+/* v = Pv + (I − P)v: P projecteert op R(P) volgens de richting van N(P). */
+const projectorOntbindingFig = () => {
+  const O = [90, 170], Pv = [290, 170], Q = [150, 50], v = [350, 50];
+  const L = (p, q, st) => '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" style="' + st + '"/>';
+  const pijl = (p, q, c) => {
+    const h = Math.atan2(q[1] - p[1], q[0] - p[0]), punt = (d) => (q[0] - 12 * Math.cos(h + d)).toFixed(1) + " " + (q[1] - 12 * Math.sin(h + d)).toFixed(1);
+    return L(p, q, "stroke:" + c + ";stroke-width:3.2;stroke-linecap:round") + '<path d="M' + q.join(" ") + "L" + punt(0.42) + "L" + punt(-0.42) + 'Z" style="fill:' + c + '"/>';
+  };
+  const T = (x, y, t, c, anker = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + c + ';font-size:15px;font-weight:700">' + t + "</text>";
+  const as = "stroke:var(--muted);stroke-width:1.5", hulp = "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4";
+  return '<svg viewBox="0 0 430 210" width="100%" style="display:block;max-width:440px;margin:10px auto 16px" role="img" aria-label="de vector v is de som van Pv in R(P) en (I min P)v in N(P)">'
+    // de twee deelruimten door de oorsprong
+    + L([20, 170], [405, 170], as) + L([72, 206], [170, 10], as) + T(405, 190, "R(P)", "var(--muted)", "end") + T(182, 18, "N(P)", "var(--muted)", "start")
+    + L(Pv, v, hulp) + L(Q, v, hulp)
+    + pijl(O, v, "var(--ink)") + pijl(O, Pv, "var(--ok)") + pijl(O, Q, "var(--hot)")
+    + T(v[0] + 12, v[1] - 6, "v", "var(--ink)") + T(Pv[0], Pv[1] + 20, "Pv", "var(--ok)") + T(Q[0] - 14, Q[1] + 4, "(I − P)v", "var(--hot)", "end")
+    + '<circle cx="' + O[0] + '" cy="' + O[1] + '" r="4" style="fill:var(--ink)"/>' + T(O[0] - 14, O[1] - 7, "0", "var(--ink)")
+    + "</svg>";
+};
+
 lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
@@ -34,7 +54,8 @@ $$\hat v_1\mathbf a_1+\hat v_2\mathbf a_2+\dots+\hat v_n\mathbf a_n=\mathbf 0.$$
     add(root, B('definitie', ' 3.4.11: projector', tex`<p>Een <b>projector</b> is een lineaire operator \(P:V\to V\) die idempotent is, dat wil zeggen \(P(P\mathbf v)=P\mathbf v\).</p>`));
     add(root, tex`<div class="prose"><p>Een operator beeldt een element van een ruimte af op een element van een (eventueel andere) ruimte. Een lineaire operator veralgemeent een matrix. Het beeld van \(\mathbf v\) noteren we \(P\mathbf v\). Elke vector \(\mathbf v\in V\) kan je ontbinden als</p>
 $$\mathbf v=P\mathbf v+(I-P)\mathbf v,$$
-<p>met \(I\) de identiteitsoperator. Zoals in hoofdstuk 2 ga je eenvoudig na dat \(P\mathbf v\in R(P)\) en \((I-P)\mathbf v\in N(P)\). Hier is \(R(P)=\{P\mathbf x:\mathbf x\in V\}\) en \(N(P)=\{\mathbf x\in V:P\mathbf x=\mathbf 0\}\). Bovendien is \(R(P)\cap N(P)=\{\mathbf 0\}\), is de ontbinding uniek en is \(N(P)=R(I-P)\). De operator \(P\) projecteert dus op \(R(P)\) volgens de richting van \(N(P)\).</p></div>`);
+<p>met \(I\) de identiteitsoperator. Zoals in hoofdstuk 2 ga je eenvoudig na dat \(P\mathbf v\in R(P)\) en \((I-P)\mathbf v\in N(P)\). Hier is \(R(P)=\{P\mathbf x:\mathbf x\in V\}\) en \(N(P)=\{\mathbf x\in V:P\mathbf x=\mathbf 0\}\). Bovendien is \(R(P)\cap N(P)=\{\mathbf 0\}\), is de ontbinding uniek en is \(N(P)=R(I-P)\). De operator \(P\) projecteert dus op \(R(P)\) volgens de richting van \(N(P)\).</p>
+${projectorOntbindingFig()}</div>`);
     add(root, B('definitie', ' 3.4.12: orthogonale projector', tex`<p>Een projector \(P\) is <b>orthogonaal</b> als \(R(P)\) en \(N(P)\) onderling orthogonale ruimten zijn.</p>`));
     add(root, tex`<div class="prose"><p>Eigenschap 2.1 zei dat een projector \(P\in\mathbb C^{m\times m}\) orthogonaal is als en slechts als \(P=P^*\). Dat veralgemeent zo.</p></div>`);
     add(root, B('eigenschap', ' 3.1', tex`<p>Een projector \(P\) is orthogonaal als en slechts als</p>
