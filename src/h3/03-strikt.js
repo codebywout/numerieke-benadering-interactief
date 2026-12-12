@@ -173,39 +173,6 @@ const ruitVoorbeeldFig = () => {
   return '<div style="margin:10px 0 18px"><svg viewBox="0 0 460 225" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="links de ruit rond f met een zijde op de rechte Y, rechts de afstand als functie van t: constant 2 tussen t gelijk aan min 1 en 1">' + g + '</svg></div>';
 };
 
-/* Bij Definitie 3.2.5: het lijnstuk van x₁ naar x₂. Beweeg erover om λ en μ van een punt λx₁+μx₂ te zien. */
-const convexFig = () => {
-  const dot = (x) => '<circle cx="' + x + '" cy="60" r="6" style="fill:var(--accent)"/>';
-  const T = (x, y, t, g = 16) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--ink);font-size:' + g + 'px;font-weight:700">' + t + "</text>";
-  return '<svg data-lijnstuk viewBox="0 0 520 104" width="100%" tabindex="0" style="display:block;max-width:520px;margin:10px auto 0;cursor:crosshair;touch-action:none" role="img" aria-label="lijnstuk van x₁ naar x₂; beweeg erover of gebruik de pijltjestoetsen om λ en μ te zien">'
-    + '<line x1="60" y1="60" x2="460" y2="60" style="stroke:var(--accent);stroke-width:4"/>' + dot(60) + dot(460) + T(34, 66, "x₁") + T(486, 66, "x₂")
-    + '<g data-punt transform="translate(260 0)"><circle cx="0" cy="60" r="7" style="fill:var(--surface);stroke:var(--hot);stroke-width:3"/>'
-    + '<g data-waarde>' + T(0, 34, "λ = 0.50, μ = 0.50", 15) + "</g>" + T(0, 90, "λx₁+μx₂", 14) + "</g></svg>";
-};
-const convexBedien = (root) => {
-  const svg = root.querySelector('[data-lijnstuk]');
-  const punt = svg.querySelector('[data-punt]'), tekst = svg.querySelector('[data-waarde] text');
-  let mu = 0.5;
-  // λ > 0 en μ > 0, dus de eindpunten zelf horen er niet bij
-  const zet = (m) => {
-    mu = Math.round(Math.min(0.99, Math.max(0.01, m)) * 100) / 100;
-    punt.setAttribute('transform', 'translate(' + (60 + 400 * mu) + ' 0)');
-    tekst.textContent = 'λ = ' + nl(1 - mu, 2) + ', μ = ' + nl(mu, 2);
-  };
-  const volg = (e) => {
-    const k = svg.getBoundingClientRect();
-    zet(((e.clientX - k.left) / k.width * 520 - 60) / 400);
-  };
-  svg.addEventListener('pointermove', volg);
-  svg.addEventListener('pointerdown', volg);
-  svg.addEventListener('keydown', (e) => {
-    const stap = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key];
-    if (!stap) return;
-    e.preventDefault();
-    zet(mu + stap);
-  });
-};
-
 /* Figuur 3.7: vijf verzamelingen in het vlak. A en B zijn convex, C, D en E niet. */
 const voorbeeldVerzamelingenFig = () => {
   const vol = "fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round";
@@ -289,9 +256,7 @@ ${ruitVoorbeeldFig()}
     ruimteBollenDraai(root.querySelector('[data-bollen3d]'));
     add(root, tex`<div class="prose"><h2>Convexiteit</h2>
 <p>Voorbeeld 3.1 toont dat de vorm van de eenheidsbol beslist of een beste benadering uniek is. Daarom definiëren we convexiteit in het algemeen.</p></div>`);
-    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>${convexFig()}`));
-    convexBedien(root);
-    add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
+    add(root, B('definitie', ' 3.2.5: convexe en strikt convexe verzameling', tex`<p>Een deelverzameling \(C\) van een vectorruimte \(V\) is <b>convex</b> als voor alle \(\lambda\gt0\) en \(\mu\gt0\) met \(\lambda+\mu=1\) en voor alle \(\mathbf x_1,\mathbf x_2\in C\) alle punten \(\lambda\mathbf x_1+\mu\mathbf x_2\) tot \(C\) behoren. Behoren al die punten tot het inwendige van \(C\), dan is \(C\) <b>strikt convex</b>.</p>`));    add(root, tex`<div class="prose"><p>Meetkundig betekent dit het volgende. Het open lijnstuk \(L(\mathbf x_1,\mathbf x_2)\) tussen twee punten van \(C\) ligt volledig in \(C\). Bij strikte convexiteit ligt het zelfs in het inwendige van \(C\). De verzamelingen \(A\) en \(B\) zijn convex, \(C\), \(D\) en \(E\) niet. Bij de gearceerde gebieden \(A\) en \(C\) horen de rand en het inwendige erbij. Bij \(E\) hoort het inwendige er niet bij.</p>
 ${voorbeeldVerzamelingenFig()}
 <p>Twee eigenschappen volgen.</p>
 <ul><li><b>In een genormeerde ruimte is elke gesloten bol convex.</b> Neem twee punten \(\mathbf x_1\) en \(\mathbf x_2\) van de bol met middelpunt \(\mathbf a\) en straal \(r\), dus \(\|\mathbf x_i-\mathbf a\|\le r\). Je moet aantonen dat \(\lambda\mathbf x_1+(1-\lambda)\mathbf x_2\) ook in de bol ligt. Schrijf \(\mathbf a=\lambda\mathbf a+(1-\lambda)\mathbf a\) en gebruik de driehoeksongelijkheid en de homogeniteit.
