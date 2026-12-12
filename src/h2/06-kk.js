@@ -252,7 +252,7 @@ const kkUitbreidFig = (root) => {
 
 /* Klein voorbeeld bij QR: de rechte a + b·t door (0,1), (1,2), (2,2). Rechte y = 7/6 + t/2, residuen verticaal. */
 const kkRechteFig = (root) => {
-  const fig = add(root, '<figure class="fig-plot"></figure>');
+  const fig = add(root, '<figure style="margin:10px auto;max-width:340px"></figure>');
   const pts = [[0, 1], [1, 2], [2, 2]], a = 7 / 6, bb = 1 / 2;
   const S = 84, X = (t) => 44 + S * t, Y = (y) => 225 - S * y, W = 300, H = 250;
   let g = '<line x1="' + X(-0.2) + '" y1="' + Y(0) + '" x2="' + X(2.7) + '" y2="' + Y(0) + '" style="stroke:var(--muted);stroke-width:1.3"/><line x1="' + X(0) + '" y1="' + Y(-0.1) + '" x2="' + X(0) + '" y2="' + Y(2.5) + '" style="stroke:var(--muted);stroke-width:1.3"/>';
@@ -262,13 +262,7 @@ const kkRechteFig = (root) => {
   g += '<line x1="' + X(-0.2) + '" y1="' + Y(a - 0.2 * bb) + '" x2="' + X(2.6) + '" y2="' + Y(a + 2.6 * bb) + '" style="stroke:var(--accent);stroke-width:2.6"/>';
   g += '<text x="' + (X(2.6) - 4) + '" y="' + (Y(a + 2.6 * bb) - 8) + '" text-anchor="end" style="fill:var(--accent);font-size:14px;font-weight:700">y = 7/6 + t/2</text>';
   pts.forEach(([t, y]) => { const f = a + bb * t; g += '<line x1="' + X(t) + '" y1="' + Y(y) + '" x2="' + X(t) + '" y2="' + Y(f) + '" style="stroke:var(--hot);stroke-width:2.4"/><circle cx="' + X(t) + '" cy="' + Y(f) + '" r="3.5" style="fill:var(--accent)"/><circle cx="' + X(t) + '" cy="' + Y(y) + '" r="6" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>'; });
-  const step = (n, t) => '<div style="display:flex;gap:8px;align-items:baseline;margin:7px 0;font-size:15px"><span style="flex:none;width:1.5em;height:1.5em;border-radius:50%;background:color-mix(in srgb, var(--accent) 20%, transparent);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + n + "</span><span>" + t + "</span></div>";
-  fig.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px"><div style="flex:1 1 280px;max-width:340px"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="De punten (0,1), (1,2), (2,2) en de kleinste-kwadratenrechte y = 7/6 + t/2 met de verticale residuen">' + g + '</svg></div><div style="flex:0 1 330px">' +
-    step(1, "A = [1 0; 1 1; 1 2], b = [1 2 2]ᵀ") +
-    step(2, "Gram-Schmidt: Q̂ = [q₁ q₂], R̂ = [√3 √3; 0 √2]") +
-    step(3, "b₁ = Q̂ᵀb = (5/√3, 1/√2)") +
-    step(4, "R̂x = b₁ geeft eerst b = 1/2 en dan a = 7/6") +
-    '</div></div>';
+  fig.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="De punten (0,1), (1,2), (2,2) en de kleinste-kwadratenrechte y = 7/6 + t/2 met de verticale residuen">' + g + "</svg>";
 };
 
 lessons.push({
