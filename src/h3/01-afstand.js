@@ -111,6 +111,23 @@ const AF = (() => {
       return wrap(360, 155, "De functies x en x kwadraat op het interval van 0 tot 1, met het grootste verschil een kwart in het midden", g)
         + onder('<span style="color:var(--hot)">maximumafstand 0.25</span> · kwadratische afstand ≈ 0.183');
     },
+    // (3.13): twee functies die in één punt verschillen
+    eenPunt() {
+      const x0 = 0.55, y0 = F(x0);
+      let g = assen() + curve(F, "stroke:var(--accent);stroke-width:2.6") + L(FX(x0), FY(y0), FX(x0), FY(0.12), "stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3");
+      g += C(FX(x0), FY(0.12), 5, "fill:var(--hot)") + C(FX(x0), FY(y0), 5, dot) + T(FX(x0), FY(0) + 17, "x₀", "var(--muted)", "middle", 13);
+      g += naam(0.14, F(0.14) + 0.1, "f = g", "var(--accent)") + T(FX(x0) + 10, FY(0.12) + 5, "g(x₀)", "var(--hot)", "start", 13) + T(FX(x0) + 6, FY(y0) - 10, "f(x₀)", "var(--ink)", "start", 13);
+      return wrap(360, 155, "Twee functies f en g die overal gelijk zijn behalve in het punt x nul", g) + onder("f ≠ g, maar er ligt geen oppervlakte tussen: de integraal geeft ρ(f, g) = 0.");
+    },
+    // maat nul: eindig veel punten bedekken met intervallen van totale lengte kleiner dan ε
+    maatNul() {
+      let g = L(20, 40, 340, 40, "stroke:var(--muted);stroke-width:1.6");
+      [60, 130, 225, 300].forEach((x, i) => {
+        g += L(x - 14, 40, x + 14, 40, "stroke:var(--hot);stroke-width:5;stroke-opacity:.35") + T(x - 14, 46, "(", "var(--hot)", "middle", 18) + T(x + 14, 46, ")", "var(--hot)", "middle", 18);
+        g += C(x, 40, 4, "fill:var(--ink)") + T(x, 66, "x" + "₁₂₃₄"[i], "var(--ink)", "middle", 13, "font-style:italic") + T(x, 20, "ε/8", "var(--hot)", "middle", 12);
+      });
+      return wrap(360, 76, "Vier punten op de getallenlijn, elk bedekt door een klein open interval van lengte epsilon gedeeld door acht", g) + onder("N = 4: de totale lengte is 4 · ε/8 = ε/2 &lt; ε, hoe klein je ε ook kiest.");
+    },
     // de bol van Riemann, draaibaar (zie draaiBol): het vlak ℂ door de evenaar, de noordpool N en de koorde tussen de beelden P₁ en P₂
     chordaal() {
       return '<div data-bol style="margin:8px auto 12px;max-width:400px;text-align:center">'
@@ -264,16 +281,18 @@ $$\int_0^1(x-x^2)^2\,\mathrm dx=\tfrac13-\tfrac12+\tfrac15=\tfrac1{30},$$
 ${AF.voorbeeld()}
 
 <h3>Functies die niet continu zijn</h3>
-<p>Neem nu alle reële functies \(f\) waarvoor de integraal</p>
+<ul><li><b>Het probleem.</b> Neem nu alle reële functies \(f\) waarvoor de integraal</p>
 $$\int_a^b|f(x)|^p\,\mathrm dx,\quad1\le p\lt\infty, \tag{3.12}$$
 <p>bestaat, dat wil zeggen een eindige waarde heeft. In die verzameling is</p>
 $$\rho(f,g)=\Bigl(\int_a^b|f(x)-g(x)|^p\,\mathrm dx\Bigr)^{1/p} \tag{3.13}$$
 <p><b>geen</b> afstand. Verschillen \(f\) en \(g\) in één punt, dan is \(\rho(f,g)=0\), terwijl toch \(f\ne g\). De tweede eis faalt dus.</p>
-<p>De oplossing is het begrip functie aan te passen. Je maakt geen onderscheid meer tussen functies die maar in een "klein" aantal punten verschillen. Ze worden vertegenwoordigers van dezelfde functieklasse. Wiskundig identificeer je functies die enkel verschillen op een verzameling met <b>maat nul</b>. Ruwweg is dat een verzameling punten met totale "lengte" nul.</p>
-<p>De precieze definitie staat in een voetnoot van de cursus. Zij \(I_k=(a_k,b_k)\), \(k=1,2,\dots\), een rij open intervallen in \(\mathbb R\). De totale lengte van de rij is \(\sum_{k=1}^\infty(b_k-a_k)\). Een verzameling \(E\subset\mathbb R\) heeft maat nul als je voor elke \(\varepsilon\gt0\) een rij intervallen met totale lengte kleiner dan \(\varepsilon\) kan vinden die \(E\) bedekt, dus \(E\subset\bigcup_kI_k\). Een eindig aantal punten heeft zeker maat nul. Bedek elk van de \(N\) punten met een interval van lengte \(\varepsilon/(2N)\).</p>
-<p>Gelijkheid van twee functies betekent nu</p>
+${AF.eenPunt()}</li>
+<li><b>Functieklassen.</b> De oplossing is het begrip functie aan te passen. Je maakt geen onderscheid meer tussen functies die maar in een "klein" aantal punten verschillen. Ze worden vertegenwoordigers van dezelfde functieklasse. Wiskundig identificeer je functies die enkel verschillen op een verzameling met <b>maat nul</b>. Ruwweg is dat een verzameling punten met totale "lengte" nul.</p></li>
+<li><b>Maat nul.</b> De precieze definitie staat in een voetnoot van de cursus. Zij \(I_k=(a_k,b_k)\), \(k=1,2,\dots\), een rij open intervallen in \(\mathbb R\). De totale lengte van de rij is \(\sum_{k=1}^\infty(b_k-a_k)\). Een verzameling \(E\subset\mathbb R\) heeft maat nul als je voor elke \(\varepsilon\gt0\) een rij intervallen met totale lengte kleiner dan \(\varepsilon\) kan vinden die \(E\) bedekt, dus \(E\subset\bigcup_kI_k\). Een eindig aantal punten heeft zeker maat nul. Bedek elk van de \(N\) punten met een interval van lengte \(\varepsilon/(2N)\).</p>
+${AF.maatNul()}</li>
+<li><b>De ruimte \(L^p\).</b> Gelijkheid van twee functies betekent nu</p>
 $$f=g\ \text{als en slechts als}\ f(x)=g(x)\ \text{b.o.} \tag{3.14}$$
-<p>Hier staat b.o. voor "bijna overal", in het Engels a.e. (almost everywhere). Om zulke functies te integreren volstaat de Riemann-integraal niet. Je hebt een algemenere integraal nodig, de Lebesgue-integraal (zie bijvoorbeeld [NS82, App. D]). Voor deze cursus volstaat het te weten dat je het integraalbegrip kan uitbreiden. Dan kan je ook functies met oneindig veel discontinuïteiten integreren. De verzameling functieklassen die zo ontstaat, noteert men \(L^p[a,b]\). Het is de verzameling van alle "functies" waarvan de \(p\)-de macht Lebesgue-integreerbaar is. Met (3.13) is het een metrische ruimte. Ook hier kan je een gewichtsfunctie \(w(x)\) invoeren.</p>
+<p>Hier staat b.o. voor "bijna overal", in het Engels a.e. (almost everywhere). Om zulke functies te integreren volstaat de Riemann-integraal niet. Je hebt een algemenere integraal nodig, de Lebesgue-integraal (zie bijvoorbeeld [NS82, App. D]). Voor deze cursus volstaat het te weten dat je het integraalbegrip kan uitbreiden. Dan kan je ook functies met oneindig veel discontinuïteiten integreren. De verzameling functieklassen die zo ontstaat, noteert men \(L^p[a,b]\). Het is de verzameling van alle "functies" waarvan de \(p\)-de macht Lebesgue-integreerbaar is. Met (3.13) is het een metrische ruimte. Ook hier kan je een gewichtsfunctie \(w(x)\) invoeren.</p></li></ul>
 <p>Dat (3.8), (3.9) en (3.13) echt aan de definitie van afstand voldoen, is in dit stadium niet eenvoudig te bewijzen. De driehoeksongelijkheid vraagt werk. De cursus komt erop terug bij normen (ongelijkheid van Minkowski) en bij scalaire producten (Cauchy-Schwarz).</p>
 
 <h3>Afstanden tussen discrete functies</h3>
