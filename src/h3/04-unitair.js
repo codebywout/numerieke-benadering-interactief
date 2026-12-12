@@ -28,8 +28,7 @@ const scalairEisFig = (reeel = false) => {
   const hulp = "stroke-dasharray:4 3;opacity:.8";
   const as = (x1, y1, x2, y2) => L(x1, y1, x2, y2, "var(--muted)", 1.3);
   const paneel = (titel, aria, g) => '<div style="flex:1 1 150px;max-width:200px;text-align:center"><svg viewBox="0 0 170 130" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;line-height:1.45">' + titel + "</div></div>";
-  return '<p>Zo lees je de figuren: voor reële vectoren is (x, y) de lengte van x maal de lengte van de <b>schaduw</b> (projectie) van y op x.</p>'
-    + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;margin:12px 0 4px">'
     + paneel("<b>Eis 1.</b> Maak y twee keer zo lang, dan wordt ook zijn schaduw op x twee keer zo lang.", "de projectie van 2y is dubbel zo lang als die van y",
       as(15, 105, 160, 105) + L(60, 105, 60, 65, "var(--muted)", 1.3, hulp) + L(100, 105, 100, 25, "var(--muted)", 1.3, hulp)
       + L(20, 105, 100, 105, "var(--ok)", 4, "opacity:.55") + L(20, 105, 60, 105, "var(--ok)", 6)
