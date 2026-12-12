@@ -123,8 +123,6 @@ $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voo
 ${productOppervlakFig()}</div>`);
     add(root, tex`<div class="prose"><p>Over \(\mathbb R\) is het scalair product dus symmetrisch, over \(\mathbb C\) niet. In elke unitaire ruimte geldt de <b>ongelijkheid van Cauchy-Schwarz</b>. Je kan ze afleiden uit de axioma's.</p>
 $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
-<p>De cursus bewijst ze niet. Voor het reële geval gaat het zo. Voor elke reële \(t\) is \(0\le(\mathbf x+t\mathbf y,\mathbf x+t\mathbf y)=(\mathbf x,\mathbf x)+2t(\mathbf x,\mathbf y)+t^2(\mathbf y,\mathbf y)\). Een tweedegraadsveelterm in \(t\) die nooit negatief is, heeft een discriminant \(\le0\). Dus \(4(\mathbf x,\mathbf y)^2-4(\mathbf x,\mathbf x)(\mathbf y,\mathbf y)\le0\), en dat is (3.33).</p>
-
 <h2>Verband met genormeerde ruimten</h2>
 <p>Unitaire en genormeerde ruimten verhouden zich zoals genormeerde en metrische ruimten. Elke unitaire ruimte is genormeerd, maar niet omgekeerd. Een genormeerde ruimte is enkel unitair als de norm aan een bepaalde voorwaarde voldoet. Tot slot is de norm van een unitaire ruimte altijd strikt. Volgens Stelling 3.2.3 bestaat de beste benadering in een deelruimte dan altijd en is ze uniek.</p></div>`);
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
