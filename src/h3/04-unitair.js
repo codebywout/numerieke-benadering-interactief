@@ -54,6 +54,18 @@ const scalairEisFig = (reeel = false) => {
     + "</div>";
 };
 
+/* Elke unitaire ruimte is strikt genormeerd, elke genormeerde ruimte is metrisch. */
+const ruimtenNestFig = () => {
+  const doos = (titel, voorbeeld, kleur, binnen = "") => '<div style="border:2px solid ' + kleur + ';border-radius:var(--radius,10px);padding:8px 10px 10px;text-align:center">'
+    + '<div style="font-weight:700;color:' + kleur + '">' + titel + '</div><div style="font-size:13px;color:var(--muted);margin-bottom:' + (binnen ? "8px" : "0") + '">' + voorbeeld + "</div>" + binnen + "</div>";
+  return '<div style="max-width:440px;margin:10px auto 16px" role="img" aria-label="unitaire ruimten zijn strikt genormeerd, strikt genormeerde ruimten zijn genormeerd, genormeerde ruimten zijn metrisch">'
+    + doos("metrisch", "bv. de triviale afstand", "var(--muted)",
+      doos("genormeerd", "bv. de 1-norm en de maximumnorm", "var(--accent)",
+        doos("strikt genormeerd: beste benadering uniek", "bv. de 3-norm", "var(--warm)",
+          doos("unitair", "bv. de 2-norm en L²", "var(--ok)"))))
+    + "</div>";
+};
+
 lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
@@ -80,7 +92,9 @@ $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voo
 <p>In algemene unitaire ruimten geldt de zogenaamde <b>ongelijkheid van Cauchy-Schwarz</b>, die afgeleid kan worden uit de axioma's van het scalair product:</p>
 $$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
 <h2>Verband met genormeerde ruimten</h2>
-<p>Unitaire en genormeerde ruimten verhouden zich zoals genormeerde en metrische ruimten. Elke unitaire ruimte is genormeerd, maar niet omgekeerd. Een genormeerde ruimte is enkel unitair als de norm aan een bepaalde voorwaarde voldoet. Tot slot is de norm van een unitaire ruimte altijd strikt. Volgens Stelling 3.2.3 bestaat de beste benadering in een deelruimte dan altijd en is ze uniek.</p></div>`);
+<p>Elke unitaire ruimte is genormeerd, en elke genormeerde ruimte is metrisch. Omgekeerd niet. Een norm komt enkel van een scalair product als ze aan de parallellogramgelijkheid voldoet.</p>
+${ruimtenNestFig()}
+<p>De norm van een unitaire ruimte is bovendien altijd strikt. In een eindigdimensionale deelruimte bestaat de beste benadering dan en is ze uniek (Stelling 3.2.3).</p></div>`);
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
 $$\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)} \tag{3.34}$$
 <p>voldoet aan de definitie van norm.</p>`));
