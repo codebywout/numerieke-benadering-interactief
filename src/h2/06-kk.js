@@ -132,6 +132,79 @@ ${step(4, "b − ŷ", `<span>⅓</span>${v([2, "−2", 2])}`, col.r)}
   draw();
 };
 
+/* Orthogonale basis: a₁ = [2 0 0]ᵀ, a₂ = [0 1 0]ᵀ, b = [3 2 2]ᵀ. Elke coëfficiënt los van de andere. Vaste figuur die je kan draaien door te slepen. */
+const kkOrthoFig = (fig) => {
+  const a1 = [2, 0, 0], a2 = [0, 1, 0], b = [3, 2, 2], yh = [3, 2, 0], r = [0, 0, 2], p1 = [3, 0, 0], p2 = [0, 2, 0];
+  const col = { b: "var(--accent)", yh: "var(--ok)", r: "var(--hot)", a: "var(--warm)" };
+  const mat = (M, c = "var(--ink)") => `<span style="display:inline-grid;grid-template-columns:repeat(${M[0].length},auto);gap:1px 8px;padding:2px 7px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;font-variant-numeric:tabular-nums;text-align:right;color:${c}">${M.map((r) => r.map((z) => `<span>${z}</span>`).join("")).join("")}</span>`;
+  const step = (n, lbl, body, c = "var(--ink)") => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px"><span style="flex:none;width:1.5em;height:1.5em;border-radius:50%;${n === "" ? "visibility:hidden;" : ""}background:color-mix(in srgb, ${c} 18%, transparent);color:${c};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><span style="min-width:3.4em;text-align:right;font-style:italic;font-weight:600;color:${c}">${lbl}</span><span>=</span>${body}</div>`;
+  const v = (a) => `<span style="font-variant-numeric:tabular-nums">[${a.join(" ")}]ᵀ</span>`;
+  fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
+<div style="flex:1 1 300px;max-width:380px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="Het punt b, het vlak D opgespannen door de kolommen van A, de beste benadering ŷ en het residu loodrecht op D"></svg>
+<div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
+<div style="flex:0 1 270px">
+${step("", "a₁", v([2, 0, 0]), col.a)}
+${step("", "a₂", v([0, 1, 0]), col.a)}
+${step("", "b", v([3, 2, 2]), col.b)}
+${step(1, "x̂₁", "<span>a₁ᵀb / a₁ᵀa₁ = 6/4 = 3/2</span>", col.a)}
+${step(2, "x̂₂", "<span>a₂ᵀb / a₂ᵀa₂ = 2/1 = 2</span>", col.a)}
+${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", col.yh)}
+<div style="margin:8px 0 0 2em;font-size:13px;color:var(--muted)">Elke coëfficiënt hangt enkel van zijn eigen aⱼ af. Het residu b − ŷ = [0 0 2]ᵀ staat loodrecht op beide.</div>
+</div></div>`;
+  const svg = fig.querySelector("svg");
+  const S = 44, OX = 235, OY = 150, EXT = 3.2;
+  let yaw = 0.95, pit = 0.5, drag = null;
+  const P = (p) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const q1 = p[0] * cy + p[1] * sy, q2 = -p[0] * sy + p[1] * cy;
+    return [OX + S * q2, OY - S * (p[2] * cp - q1 * sp)];
+  };
+  const pt = (p) => P(p).map((c) => c.toFixed(1)).join(",");
+  const add = (...vs) => vs.reduce((x, y) => x.map((z, i) => z + y[i]));
+  const sc = (k, a) => a.map((z) => k * z);
+  const ln = (p, q, st) => { const A = P(p), B = P(q); return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="${st}"/>`; };
+  const dotp = (p, c, fill) => { const q = P(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="6" style="${fill ? `fill:${c}` : `fill:var(--surface);stroke:${c};stroke-width:2.5`}"/>`; };
+  const lbl = (p, t, c, dx = 11, dy = -8) => { const q = P(p); return `<text x="${q[0] + dx}" y="${q[1] + dy}" style="fill:${c};font-size:15px;font-weight:600;font-style:italic">${t}</text>`; };
+  const arrow = (from, to, c, w) => {
+    const [fx, fy] = P(from), [px, py] = P(to), g = Math.atan2(py - fy, px - fx), L = 11, h = 5;
+    if (Math.hypot(px - fx, py - fy) < L + 2) return "";
+    const bx = px - L * Math.cos(g), by = py - L * Math.sin(g);
+    return `<line x1="${fx}" y1="${fy}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/><polygon points="${px},${py} ${bx - h * Math.sin(g)},${by + h * Math.cos(g)} ${bx + h * Math.sin(g)},${by - h * Math.cos(g)}" style="fill:${c}"/>`;
+  };
+  const draw = () => {
+    let g = "";
+    const Z = [0, 0, 0], corner = (s, t) => add(sc(s, a1), sc(t, a2));
+    g += `<polygon points="${[[-0.5, -0.8], [2.2, -0.8], [2.2, 3.2], [-0.5, 3.2]].map(([s, t]) => pt(corner(s, t))).join(" ")}" style="fill:var(--accent);fill-opacity:.17;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>`;
+    const T = P(corner(-0.5, 3.2)); g += `<text x="${T[0] - 4}" y="${T[1] - 8}" style="fill:var(--accent);font-size:15px;font-weight:600;font-style:italic">D</text>`;
+    [["x₁", [1, 0, 0]], ["x₂", [0, 1, 0]], ["x₃", [0, 0, 1]]].forEach(([nm, e]) => {
+      const a = P(sc(-EXT, e)), z = P(sc(EXT, e)), tip = P(sc(EXT + 0.4, e));
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" style="stroke:var(--muted);stroke-width:1.3"/><text x="${tip[0]}" y="${tip[1] + 5}" text-anchor="middle" style="fill:var(--muted);font-size:14px;font-weight:600;font-style:italic">${nm}</text>`;
+    });
+    // ŷ = ŷ₁ + ŷ₂: de twee componenten langs a₁ en a₂
+    g += ln(p1, yh, "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3") + ln(p2, yh, "stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3");
+    g += arrow(Z, p1, col.yh, 3) + arrow(Z, p2, col.yh, 3) + lbl(p1, "x̂₁a₁", col.yh, 8, 18) + lbl(p2, "x̂₂a₂", col.yh, -6, -10);
+    
+    g += arrow(Z, yh, col.yh, 3.4) + ln(yh, b, `stroke:${col.r};stroke-width:3`);
+    // rechte hoek tussen residu en D
+    const ru = sc(0.4 / Math.hypot(...r), r), av = sc(-0.4 / Math.hypot(...a1), a1);
+    g += `<polyline points="${[add(yh, ru), add(yh, ru, av), add(yh, av)].map(pt).join(" ")}" style="fill:none;stroke:${col.r};stroke-width:1.4"/>`;
+    const O = P(Z); g += `<circle cx="${O[0]}" cy="${O[1]}" r="3.5" style="fill:var(--ink)"/>`;
+    g += dotp(yh, col.yh, true) + lbl(yh, "ŷ", col.yh, 10, 18) + dotp(b, col.b, false) + lbl(b, "b", col.b);
+    svg.innerHTML = g;
+  };
+  svg.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; e.preventDefault(); });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    yaw -= (e.clientX - drag[0]) * 0.012;
+    pit = Math.max(-1.3, Math.min(1.3, pit + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    draw();
+  });
+  const end = () => { drag = null; svg.style.cursor = "grab"; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  draw();
+};
+
 lessons.push({
   id: 'h2-kk', title: 'Beste benadering en kleinste kwadraten',
   lead: 'Wat is de beste benadering van een vector in een deelruimte? De orthogonale projectie. Je vindt ze met het normaalstelsel, maar beter met een QR-factorisatie, want het normaalstelsel kwadrateert het conditiegetal.',
@@ -222,6 +295,9 @@ $$\hat y=A\hat x=A(A^*A)^{-1}A^*b.$$
 $$\hat x_j=\frac{a_j^*b}{a_j^*a_j},\qquad j=1,\ldots,n,$$
 <p>en</p>
 $$\hat y=\sum_{j=1}^{n}\frac{a_j^*b}{a_j^*a_j}\,a_j. \tag{2.48}$$
+</div>`);
+    kkOrthoFig(add(root, '<figure class="fig-plot"></figure>'));
+    add(root, tex`<div class="prose">
 <p>Die formules zag je al in les 1. Daar lag \(v\) in \(\mathcal D\), en gaven ze een exacte ontbinding van \(v\). Nu eis je niet dat \(b\) in \(\mathcal D\) ligt. Dezelfde formules, toegepast op \(b\), geven dan de beste benadering van \(b\) in de 2-norm.</p>
 <p>Orthogonale basissen hebben nog een belangrijk voordeel. Breid je de ruimte uit met een extra basisvector, dan moet je in (2.48) enkel een term toevoegen. De andere coëfficiënten blijven dezelfde. Bij een scheve basis is dat niet zo, zoals het volgende voorbeeld toont.</p>
 
