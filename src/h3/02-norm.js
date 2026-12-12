@@ -179,7 +179,7 @@ ${omgekeerdeDriehoekFig()}
     add(root, B('stelling', ' 3.2.1', tex`<p>Als een vectorruimte genormeerd is, dan is ze ook metrisch. De functie</p>
 $$\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\| \tag{3.21}$$
 <p>voldoet aan de definitie van afstand.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Je moet nagaan dat \(\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\|\) aan de vier eisen van een afstand voldoet. Telkens gebruik je een eis van de norm op het verschil van twee vectoren.</p>
+    add(root, P(tex`
 <ol><li><b>Niet negatief.</b> Een norm is nooit negatief, dus \(\|\mathbf x-\mathbf y\|\ge0\).</li>
 <li><b>Nul enkel bij gelijke punten.</b> \(\|\mathbf x-\mathbf y\|=0\) precies als \(\mathbf x-\mathbf y=\mathbf 0\), dus als \(\mathbf x=\mathbf y\).</li>
 <li><b>Symmetrie.</b> \(\mathbf y-\mathbf x\) is het tegengestelde van \(\mathbf x-\mathbf y\). Met de homogeniteit is \(\|\mathbf y-\mathbf x\|=|-1|\,\|\mathbf x-\mathbf y\|=\|\mathbf x-\mathbf y\|\).</li>
