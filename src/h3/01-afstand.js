@@ -14,7 +14,7 @@ const afstandKlassiekFig = (root) => {
   g += L(X(1), ly, X(4), ly, "stroke:var(--accent);stroke-width:4;stroke-linecap:round");
   g += '<circle cx="' + X(1) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/><circle cx="' + X(4) + '" cy="' + ly + '" r="6.5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2.4"/>';
   g += T(X(1), ly - 14, "x", "var(--ink)", "middle", 15, "font-style:italic") + T(X(4), ly - 14, "y", "var(--ink)", "middle", 15, "font-style:italic");
-  g += T(20, 44, "ρ(x, y) = |x − y| = 3", "var(--accent)", "start", 14);
+  g += T(20, 44, "ρ(x, y) = 3", "var(--accent)", "start", 14);
   // rechts: het vlak, p₁ = (1,1) en p₂ = (5,4)
   const S = 34, PX = (v) => 350 + S * v, PY = (v) => 205 - S * v;
   g += T(340, 18, "in het vlak", "var(--ink)", "start", 15);
