@@ -64,22 +64,36 @@ const vierBollenFig = (root) => {
   add(root, '<figure style="margin:10px 0 18px;max-width:68ch"><svg viewBox="0 0 410 250" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="de eenheidsbollen in het vlak voor p = 1, 2, 4 en oneindig: een ruit binnen een cirkel binnen een afgerond vierkant binnen een vierkant">' + g + "</svg></figure>");
 };
 
-/* Figuur 3.5: de gesloten eenheidsbol in de ruimte voor de 2-norm (bol) en de ∞-norm (kubus), zonder achtergrond. */
+/* Figuur 3.5 in één tekening met assen: de bol van de 2-norm past in de kubus van de ∞-norm (zonder achtergrond). */
 const ruimteBollenFig = () => {
-  const L = (a, b, c = "var(--accent)", w = 2.2, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
-  const vlak = (pts, o) => '<polygon points="' + pts.map((q) => q.join(",")).join(" ") + '" style="fill:var(--accent);fill-opacity:' + o + ';stroke:none"/>';
-  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 170px;max-width:230px;text-align:center"><svg viewBox="0 0 180 180" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:14px;font-weight:700">' + titel + '</div><div style="font-size:13px;color:var(--muted)">' + onder + "</div></div>";
-  // bol met evenaar, de achterste helft gestippeld
-  const boog = (sweep, st) => '<path d="M 20 90 A 70 22 0 0 ' + sweep + ' 160 90" style="fill:none;stroke:var(--accent);' + st + '"/>';
-  const bol = '<circle cx="90" cy="90" r="70" style="fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2.2"/>' + boog(1, "stroke-width:1.4;stroke-dasharray:4 4;stroke-opacity:.7") + boog(0, "stroke-width:1.6");
-  // kubus in schuine projectie: voorvlak A B C D, achtervlak E F G H
-  const A = [22, 62], B = [122, 62], C = [122, 162], D = [22, 162], E = [60, 24], F = [160, 24], G = [160, 124], H = [60, 124];
-  const kubus = vlak([A, B, C, D], 0.18) + vlak([A, E, F, B], 0.3) + vlak([B, F, G, C], 0.1)
-    + [[E, H], [H, G], [H, D]].map(([a, b]) => L(a, b, "var(--accent)", 1.4, "4 4")).join("")
-    + [[A, B], [B, C], [C, D], [D, A], [A, E], [E, F], [F, B], [F, G], [G, C]].map(([a, b]) => L(a, b)).join("");
-  return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:10px 0 18px">'
-    + paneel("2-norm: een bol", "‖x‖₂ ≤ 1", "de eenheidsbol voor de 2-norm in de ruimte is een ronde bol", bol)
-    + paneel("∞-norm: een kubus", "‖x‖∞ ≤ 1", "de eenheidsbol voor de oneindig-norm in de ruimte is een kubus", kubus) + "</div>";
+  const R = 74, cx = 160, cy = 160, a = (28 * Math.PI) / 180, e = (20 * Math.PI) / 180;
+  // draaien om de verticale as, dan orthogonaal projecteren; diepte > 0 ligt achteraan
+  const pr = ([x, y, z]) => [cx + R * (x * Math.cos(a) - y * Math.sin(a)), cy - R * (z * Math.cos(e) + (x * Math.sin(a) + y * Math.cos(a)) * Math.sin(e))];
+  const diepte = ([x, y, z]) => (x * Math.sin(a) + y * Math.cos(a)) * Math.cos(e) - z * Math.sin(e);
+  const L = (p, q, c, w, dash = "") => { const [u, v] = [pr(p), pr(q)]; return '<line x1="' + u[0] + '" y1="' + u[1] + '" x2="' + v[0] + '" y2="' + v[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>'; };
+  const T = (p, t, c, dx = 0, dy = 0) => { const [u, v] = pr(p); return '<text x="' + (u + dx) + '" y="' + (v + dy) + '" text-anchor="middle" style="fill:' + c + ';font-size:14px;font-weight:700">' + t + "</text>"; };
+  const hoeken = [];
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) hoeken.push([x, y, z]);
+  // de achterste hoek is onzichtbaar: haar drie ribben gestippeld
+  const achter = hoeken.reduce((m, h) => (diepte(h) > diepte(m) ? h : m));
+  const ribben = [];
+  hoeken.forEach((p, i) => hoeken.slice(i + 1).forEach((q) => { if (p.filter((v, k) => v !== q[k]).length === 1) ribben.push([p, q]); }));
+  const verborgen = ([p, q]) => p === achter || q === achter;
+  let g = ribben.filter(verborgen).map(([p, q]) => L(p, q, "var(--warm)", 1.4, "4 4")).join("");
+  // assen
+  const assen = [[[1.9, 0, 0], "x₁", 12, 4], [[0, 3, 0], "x₂", -10, -2], [[0, 0, 1.7], "x₃", 0, -7]];
+  assen.forEach(([p, t, dx, dy]) => { g += L(p.map((v) => (v ? -1.25 : 0)), p, "var(--muted)", 1.3) + T(p, t, "var(--muted)", dx, dy); });
+  // de bol met haar evenaar
+  g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:2.2"/>';
+  for (let i = 0; i < 72; i++) {
+    const [t0, t1] = [(i * Math.PI) / 36, ((i + 1) * Math.PI) / 36], p = [Math.cos(t0), Math.sin(t0), 0], q = [Math.cos(t1), Math.sin(t1), 0];
+    const ver = diepte(p) > 0;
+    if (!ver || i % 3 < 2) g += L(p, q, "var(--accent)", ver ? 1.2 : 1.7);
+  }
+  g += ribben.filter((r) => !verborgen(r)).map(([p, q]) => L(p, q, "var(--warm)", 2.2)).join("");
+  const sleutel = (y, c, t) => '<line x1="330" y1="' + y + '" x2="350" y2="' + y + '" style="stroke:' + c + ';stroke-width:4"/><text x="358" y="' + (y + 4) + '" style="fill:' + c + ';font-size:13px;font-weight:700">' + t + "</text>";
+  g += sleutel(145, "var(--accent)", "‖x‖₂ ≤ 1: bol") + sleutel(171, "var(--warm)", "‖x‖∞ ≤ 1: kubus");
+  return '<div style="margin:10px 0 18px"><svg viewBox="0 0 480 320" width="100%" style="display:block;max-width:500px;margin:0 auto" role="img" aria-label="de eenheidsbol van de 2-norm, een ronde bol, binnen de eenheidsbol van de oneindig-norm, een kubus, met de drie assen">' + g + "</svg></div>";
 };
 
 lessons.push({
