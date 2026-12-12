@@ -311,45 +311,49 @@ ${normVb("bollen")}
 <p><b>In oneindige dimensie geldt dit niet.</b> Neem de functies \(f_n(x)=x^n\) op \([0,1]\) en laat \(n\) groeien.</p>
 <ul><li>De <b>hoogste waarde</b> blijft 1, want \(f_n(1)=1\). Dus \(\|f_n\|_\infty=1\).</li>
 <li>De <b>oppervlakte</b> onder de grafiek wordt steeds kleiner. In de kwadratische norm is \(\|f_n\|_2=1/\sqrt{2n+1}\), en dat gaat naar 0.</li></ul>
-<p>In de kwadratische norm gaat de rij dus naar de nulfunctie, in de maximumnorm niet. Geen enkele vaste factor kan die twee normen aan elkaar koppelen. De demo laat dit zien.</p>
+<p>In de kwadratische norm gaat de rij dus naar de nulfunctie, in de maximumnorm niet. Geen enkele vaste factor kan die twee normen aan elkaar koppelen. De demo toont hetzelfde met een smalle piek.</p>
 ${normVb("machten")}</div>`);
-    add(root, tex`<div class="prose"><h2>Demo, wanneer ligt \(x^n\) dicht bij nul?</h2>
-<p>Verhoog \(n\). De piek van \(x^n\) bij \(x=1\) wordt smaller, maar niet lager. Vanaf welke \(n\) is de norm kleiner dan \(0.1\)? Is dat voor \(\|\cdot\|_1\), \(\|\cdot\|_2\) en \(\|\cdot\|_\infty\) dezelfde \(n\)? Het kaartje van een norm wordt groen zodra ze onder \(0.1\) zit, en de knop eronder springt naar de eerste \(n\) waarvoor dat zo is.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, hoog maar toch klein?</h2>
+<p>Sleep in de grafiek. Kan je een functie maken die hoogte 1 heeft, maar toch bijna lengte nul?</p></div>`);
     {
       const { box, c, out } = DEMO.fig(root);
-      const xs = linspace(0, 1, 301), arcering = linspace(0.005, 0.995, 80), ns = Array.from({ length: 60 }, (_, k) => k + 1);
-      /* per norm: kleur, naam, waarde in functie van n, formule en de eerste n onder 0.1 */
-      const normen = [['var(--warm)', '‖·‖₁', n => 1 / (n + 1), 'oppervlakte onder |xⁿ|', 10],
-        ['var(--accent)', '‖·‖₂', n => 1 / Math.sqrt(2 * n + 1), 'wortel van de oppervlakte onder x²ⁿ', 50],
-        ['var(--hot)', '‖·‖∞', () => 1, 'hoogste waarde', null]];
-      box.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">' + normen.map(([col, lab, , uitleg]) =>
-        `<div data-kaart style="flex:1 1 170px;min-width:0;border:2px solid var(--line);border-top:5px solid ${col};border-radius:var(--radius);padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div style="color:var(--muted);font-size:12px">${uitleg}</div><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-status style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
-      const kaarten = [...box.lastElementChild.children];
-      const draw = n => {
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [0, 1], y: [0, 1.1], xlabel: 'x', ylabel: 'xⁿ', height: 240, aria: 'grafiek van x tot de n met de oppervlakte eronder',
-          series: [...arcering.map(x => ({ pts: [[x, 0], [x, Math.pow(x, n)]], color: 'color-mix(in srgb, var(--accent) 30%, transparent)', width: 2.5 })),
-            { pts: xs.map(x => [x, Math.pow(x, n)]), color: 'var(--accent)', width: 2.4, label: `n = ${n}` },
-            { pts: [[1, 1]], noLine: true, marker: true, r: 6, color: 'var(--hot)', label: 'maximum = 1' }] })}</div><div>${ui.plot({ x: [1, 60], y: [0, 1.1], xticks: [1, 10, 20, 30, 40, 50, 60], xlabel: 'n', ylabel: 'norm', height: 240, aria: 'drie normen in functie van n',
-          series: [{ pts: [[1, 0.1], [60, 0.1]], color: 'var(--muted)', dash: '4 3', width: 1.4, label: 'grens 0.1' }, { pts: [[n, 0], [n, 1.1]], color: 'var(--muted)', dash: '5 4', width: 1.2 },
-            ...normen.map(([col, lab, f]) => ({ pts: ns.map(k => [k, f(k)]), color: col, width: 2.2, label: lab })),
-            ...normen.map(([col, , f]) => ({ pts: [[n, f(n)]], noLine: true, marker: true, r: 5, color: col }))] })}</div></div>`;
-        kaarten.forEach((k, i) => {
-          const [col, , f, , eerste] = normen[i], v = f(n), ok = v < 0.1;
-          k.style.borderColor = ok ? 'var(--ok)' : 'var(--line)';
-          k.style.borderTopColor = col;
-          k.querySelector('[data-waarde]').textContent = nl(v, 4);
-          k.querySelector('[data-balk]').style.width = 100 * v + '%';
-          k.querySelector('[data-status]').textContent = ok ? '✓ kleiner dan 0.1' : 'nog niet kleiner dan 0.1';
-          const knop = k.querySelector('button');
-          knop.textContent = eerste ? 'eerste n: ' + eerste : 'bij geen enkele n';
-          knop.disabled = !eerste;
+      const W = 420, H = 210, X = (x) => 34 + 370 * x, Y = (y) => 180 - 160 * y;
+      let h = 0.8, b = 0.6;
+      out.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" tabindex="-1" style="display:block;max-width:620px;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none" role="img" aria-label="een driehoekige piek waarvan je de hoogte en de breedte kan verslepen"></svg>`;
+      const svg = out.firstElementChild;
+      /* per norm: naam, wat ze meet, kleur en waarde voor hoogte h en basis b */
+      const normen = [['‖f‖∞', 'hoogste punt', 'var(--hot)', () => h], ['‖f‖₂', 'kwadratisch gemiddelde', 'var(--accent)', () => h * Math.sqrt(b / 3)], ['‖f‖₁', 'oppervlakte', 'var(--warm)', () => (h * b) / 2]];
+      box.insertAdjacentHTML('beforeend', normen.map(([naam, wat, col]) =>
+        `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:130px;flex:none;line-height:1.25"><b style="color:${col}">${naam}</b><div style="font-size:12px;color:var(--muted)">${wat}</div></div><div style="flex:1;min-width:0;height:16px;border-radius:8px;background:var(--line);overflow:hidden"><div data-balk style="height:100%;background:${col}"></div></div><b data-waarde style="width:44px;flex:none;text-align:right;font-variant-numeric:tabular-nums"></b></div>`).join(''));
+      const rijen = [...box.children].slice(-3);
+      const draw = () => {
+        const l = X(0.5 - b / 2), r = X(0.5 + b / 2), top = Y(h);
+        const lijn = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+        const txt = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--muted);font-size:12px">${t}</text>`;
+        svg.innerHTML = lijn(X(0), Y(0), X(1), Y(0)) + lijn(X(0), Y(0), X(0), Y(1.08)) + txt(X(0), 196, '0') + txt(X(1), 196, '1') + txt(X(0) - 12, Y(1) + 4, '1')
+          + `<polygon points="${l},${Y(0)} ${X(0.5)},${top} ${r},${Y(0)}" style="fill:var(--accent);fill-opacity:.25"/>`
+          + `<polyline points="${X(0)},${Y(0)} ${l},${Y(0)} ${X(0.5)},${top} ${r},${Y(0)} ${X(1)},${Y(0)}" style="fill:none;stroke:var(--ink);stroke-width:2.4"/>`
+          + `<circle cx="${X(0.5)}" cy="${top}" r="6" style="fill:var(--hot)"/><circle cx="${r}" cy="${Y(0)}" r="6" style="fill:var(--accent)"/>`;
+        rijen.forEach((rij, i) => {
+          const v = normen[i][3]();
+          rij.querySelector('[data-balk]').style.width = 100 * v + '%';
+          rij.querySelector('[data-waarde]').textContent = nl(v, 2);
         });
       };
-      const sl = ui.slider(c, { label: 'n', min: 1, max: 60, step: 1, value: 4, fmt: v => String(v) }, draw);
-      kaarten.forEach((k, i) => k.querySelector('button').addEventListener('click', () => DEMO.setSlider(sl, normen[i][4])));
-      draw(4);
+      const sh = ui.slider(c, { label: 'hoogte', min: 0, max: 1, step: 0.01, value: h, fmt: (v) => v.toFixed(2) }, (v) => { h = v; draw(); });
+      const sb = ui.slider(c, { label: 'breedte', min: 0.01, max: 1, step: 0.01, value: b, fmt: (v) => v.toFixed(2) }, (v) => { b = v; draw(); });
+      // slepen: de muishoogte bepaalt de hoogte, de afstand tot het midden de breedte
+      const sleep = (ev) => {
+        const k = svg.getBoundingClientRect(), x = (((ev.clientX - k.left) / k.width) * W - 34) / 370, y = (180 - ((ev.clientY - k.top) / k.height) * H) / 160;
+        const klem = (v, a) => Math.min(1, Math.max(a, Math.round(v * 100) / 100));
+        DEMO.setSlider(sh, klem(y, 0));
+        DEMO.setSlider(sb, klem(2 * Math.abs(x - 0.5), 0.01));
+      };
+      svg.addEventListener('pointerdown', (ev) => { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); sleep(ev); });
+      svg.addEventListener('pointermove', (ev) => { if (svg.hasPointerCapture(ev.pointerId)) sleep(ev); });
+      draw();
     }
-    add(root, tex`<div class="prose"><p>In de kwadratische norm gaat \(x^n\) naar nul, in de maximumnorm niet: die blijft \(1\). In \(C[0,1]\) volgt uit convergentie in de ene norm dus geen convergentie in de andere. In eindige dimensie kan dat niet, want daar zijn alle normen equivalent.</p></div>`);
+    add(root, tex`<div class="prose"><p>Maak de piek smal: het hoogste punt blijft 1, maar \(\|f\|_1\) en \(\|f\|_2\) gaan naar 0. Klein in de ene norm is in \(C[0,1]\) dus niet klein in de andere.</p></div>`);
     ui.quiz(root, { q: 'Waarom komt ρ(x, y) = |x − y| / (1 + |x − y|) niet van een norm?',
       opts: ['Ze is niet translatie-invariant', 'Ze is niet homogeen: ρ(2x, 2y) ≠ 2ρ(x, y)', 'Ze voldoet niet aan de driehoeksongelijkheid'], correct: 1,
       why: 'Ze hangt enkel af van x − y, dus translatie-invariant is ze wel. Maar ze blijft altijd onder 1, dus ρ(ax, ay) = aρ(x, y) kan niet voor grote a. Volgens Stelling 3.2.2 komt ze dan niet van een norm.' });
