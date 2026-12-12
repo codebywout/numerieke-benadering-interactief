@@ -155,7 +155,7 @@ const AF = (() => {
       g += '<polyline points="' + pts + '" style="fill:none;stroke:var(--ink);stroke-width:2.2"/>';
       [0, 0.5, 1].forEach((x, i) => { g += C(FX(x), Y(0), 6, "fill:var(--hot)") + T(FX(x) + (i === 1 ? -12 : i ? 0 : 12), Y(0) + 22, ["0", "½", "1"][i], "var(--muted)", "middle", 13); });
       g += T(FX(0.25), Y(1) - 6, "f", "var(--ink)", "middle", 14, "font-style:italic") + T(FX(0.75), Y(0) - 8, "g = 0", "var(--accent)", "middle", 14, "font-style:italic");
-      return wrap(360, 150, "De functie sinus van 2 pi x en de nulfunctie vallen samen in de roosterpunten 0, een half en 1, maar verschillen ertussen", g) + onder('In de <span style="color:var(--hot)">roosterpunten</span> vallen f en g samen, ertussen niet.');
+      return wrap(360, 150, "De functie sinus van 2 pi x en de nulfunctie vallen samen in de roosterpunten 0, een half en 1, maar verschillen ertussen", g);
     },
     // l^p en l^∞: een oneindige rij verschillen
     rijen() {
