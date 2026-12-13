@@ -146,13 +146,11 @@ $$\begin{array}{c|cccc}i&c_i^{[0]}&c_i^{[1]}&c_i^{[2]}&c_i^{[3]}\\\hline 0&1\\1&
       const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorTabel(vb, i) + '</div>'; };
       // bij meer dan één stap loopt de figuur vanzelf rond, zolang ze in beeld is
       if (vb.meng.length === 1) teken(1); else {
-        let i = 0, tel = 0, klok = null, zichtbaar = false, pauze = false;
+        let i = 0, tel = 0, klok = null, zichtbaar = false;
         teken(0);
-        const knop = el('<button class="pbtn" type="button" style="display:block;margin:4px auto">Pauze</button>');
-        c.appendChild(knop);
         const loop = () => {
           clearInterval(klok);
-          if (!zichtbaar || pauze) return;
+          if (!zichtbaar) return;
           klok = setInterval(() => {
             if (!c.isConnected) return clearInterval(klok);
             tel = (tel + 1) % (vb.meng.length + 2); // de laatste stap blijft één tel langer staan
@@ -160,10 +158,9 @@ $$\begin{array}{c|cccc}i&c_i^{[0]}&c_i^{[1]}&c_i^{[2]}&c_i^{[3]}\\\hline 0&1\\1&
             if (nu !== i) teken(i = nu);
           }, 2500);
         };
-        knop.onclick = () => { pauze = !pauze; knop.textContent = pauze ? 'Afspelen' : 'Pauze'; loop(); };
         new IntersectionObserver(es => {
           const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
-          if (zichtbaar && !was && !pauze) { tel = 0; if (i) teken(i = 0); } // opnieuw in beeld: van voren
+          if (zichtbaar && !was) { tel = 0; if (i) teken(i = 0); } // opnieuw in beeld: van voren
           if (zichtbaar !== was) loop();
         }).observe(out);
       }
