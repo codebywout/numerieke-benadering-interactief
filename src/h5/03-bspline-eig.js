@@ -1,6 +1,18 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 3: Eigenschappen van B-splines (§5.3.3)
    ===================================================================== */
+/* de B-splinebasis van Voorbeeld 5.1 (Figuren 5.4 en 5.5 van de cursus): k extra knooppunten aan elke kant, stap 0.1 */
+function basisFiguur(k, titel) {
+  const t = [0, 0.1, 0.3, 0.5, 0.8, 1], T = extend(t, k, 0.1), m = T.length - k - 1;
+  const x0 = T[0], x1 = T[T.length - 1], xs = linspace(x0, x1, 601).concat(T).sort((u, v) => u - v);
+  const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)'];
+  const series = [0, 1].map(z => ({ pts: [[z, 0], [z, 1]], color: 'var(--muted)', width: 1.4, dash: '4 4' }));
+  for (let j = 0; j < m; j++) series.push({ pts: xs.map(z => [z, Nrec(T, j, k + 1, z)]), color: cols[j % cols.length], width: 2.2 });
+  series.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, noLine: true, r: 3.5 });
+  return '<figure class="fig-plot"><p style="margin:2px 0 0;text-align:center;font-weight:600">' + titel + '</p>'
+    + ui.plot({ x: [x0, x1], y: [-0.06, 1.05], xlabel: 'x', height: 230, yticks: [0, 0.5, 1], aria: titel, series }) + '</figure>';
+}
+
 lessons.push({
   id: 'h5-bspline-eig', title: 'Eigenschappen van B-splines',
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
@@ -85,7 +97,9 @@ $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_
 <h2>Voorbeeld 5.1, een niet-uniforme rij</h2>
 <p>Neem de knooppunten \(0\), \(0.1\), \(0.3\), \(0.5\), \(0.8\) en \(1\), dus \(n=5\). De ruimte van de kwadratische splines op deze knooppunten heeft dimensie \(n+k=7\). De ruimte van de kubische splines heeft dimensie 8.</p>
 <p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Figuur 5.4 van de cursus toont ze. Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
+${basisFiguur(2, 'kwadratisch: 7 B-splines')}
 <p>Voor een basis van kubische splines vul je aan met \(-0.3\), \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\), \(1.3\). Dat zijn 12 punten, die de 8 kubische B-splines \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\) vastleggen (Figuur 5.5 van de cursus).</p>
+${basisFiguur(3, 'kubisch: 8 B-splines')}
 <p>Op de figuren zie je een aantal eigenschappen. Elke B-spline is maar op \(k+1\) intervallen verschillend van nul, en wordt bepaald door \(k+2\) knooppunten. In een punt van \([t_0,t_n]\) zijn hoogstens \(k+1\) B-splines niet nul. Het zijn er precies \(k+1\) als het punt geen knooppunt is. In een knooppunt zijn er maar \(k\) niet nul.</p></div>`);
     ui.quiz(root, { q: 'Op hoeveel deelintervallen is de kubische B-spline N₂,₄ niet nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'De drager is [t₂, t₆]. Dat zijn k + 1 = 4 intervallen, bepaald door k + 2 = 5 knooppunten.' });
