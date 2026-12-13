@@ -31,7 +31,6 @@ $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
 <p>Figuur 4.3 van de cursus toont de foutenkromme bij dat gewicht. De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
 <p><b>Opmerking 4.2.</b> Werk je in Voorbeeld 4.4 op een ander interval \([a,b]\), transformeer dan eerst de variabele \(x\) zodat het interval op \([-1,1]\) valt. Dat kan met \(t=\frac{2x-a-b}{b-a}\). Dan kan je de bekende veeltermen hergebruiken.</p></div>`);
-    const qs = { leg: makeQuad('leg'), cheb: makeQuad('cheb') };
     add(root, tex`<div class="prose"><h2>Het evalueren van kleinste-kwadratenbenaderingen</h2>
 <p>De meest voor de hand liggende manier om een benadering van de vorm (4.22) te evalueren, is ze herschrijven naar machten van \(x\). Je bepaalt dan de \(c_k\) met</p>
 $$y_n(x)=\sum_{k=0}^nc_kx^k, \tag{4.28}$$
@@ -53,39 +52,7 @@ $$\varphi_k(x)-\lambda_k(x-\alpha_k)\varphi_{k-1}(x)+\lambda_k\beta_k\varphi_{k-
 <p>De nulpunten van de Legendre-veelterm van graad vijf vond je in Voorbeeld 4.3. De veelterm van graad vier die \(e^x\) in die nulpunten interpoleert, is</p>
 $$\begin{aligned}y_4(x)={}&1.000000+0.997963\,x+0.499663\,x^2\\&+0.176126\,x^3+0.043235\,x^4.\end{aligned} \tag{4.30}$$
 <p>Dat is een goede benadering van de echte kleinste-kwadratenbenadering (4.26). De coëfficiënten verschillen pas in de vierde decimaal.</p>
-<p>De cursus stelt ook interpolerende veeltermen op van verschillende graden \(n\), voor \(e^x\) en voor de moeilijkere functie \(1/(1+6x^2)\). Telkens met twee stellen interpolatiepunten, een equidistant stel en de nulpunten van de Legendre-veelterm van graad \(n+1\). Figuren 4.4 en 4.5 van de cursus zetten de norm van het residu uit tegen de graad. De stippellijn hoort bij equidistante interpolatie, de volle lijn bij de Legendre-punten. Voor beide problemen is de niet-equidistante interpolatie duidelijk beter. De functie \(1/(1+6x^2)\) is een klassiek voorbeeld van een functie die je zeer moeilijk met een interpolerende veelterm door equidistante punten benadert. Volgens Figuur 4.5 neemt de fout daar zelfs toe bij stijgende graad. De demo toont hetzelfde.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, equidistant of in de Legendre-nulpunten interpoleren?</h2>
-<p><b>De vraag.</b> Interpoleer \(f(x)=1/(1+6x^2)\) met graad \(n\) op \([-1,1]\), zoals in Figuren 4.4 en 4.5. Vanaf welke graad is de grootste fout bij interpolatie in de nulpunten van \(P_{n+1}\) kleiner dan \(10^{-3}\)? Wat doen equidistante punten dan?</p>
-<p><b>Wat je ziet.</b> Boven de grootste fout voor elke graad, bij equidistante punten (rood), in de Legendre-nulpunten (blauw) en voor de kleinste-kwadratenbenadering (groen). De stippen horen bij de gekozen graad, de stippellijn staat op \(10^{-3}\). Onder de functie en de twee interpolanten.</p>
-<p><b>Probeer dit.</b> Verhoog de graad en vergelijk de rode en de blauwe stip. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const runge6 = x => 1 / (1 + 6 * x * x), ql = qs.leg, stl = stieltjes(ql, 26);
-      const eq = [], lg = [], lsq = [];
-      for (let n = 1; n <= 24; n++) {
-        eq.push([n, Math.max(maxErr(runge6, interp(linspace(-1, 1, n + 1), runge6)), 1e-17)]);
-        lg.push([n, Math.max(maxErr(runge6, interp(legendreZeros(n + 1), runge6)), 1e-17)]);
-        lsq.push([n, Math.max(maxErr(runge6, lsOrtho(runge6, ql, n, stl).y), 1e-17)]);
-      }
-      const xs = linspace(-1, 1, 301);
-      const draw2 = n => {
-        const pe = interp(linspace(-1, 1, n + 1), runge6), pl = interp(legendreZeros(n + 1), runge6);
-        const el = lg[n - 1][1], ee = eq[n - 1][1], ok = el < 1e-3 && lg[n - 2][1] >= 1e-3;
-        out.innerHTML = ui.plot({ x: [1, 24], y: [1e-5, 10], ylog: true, xticks: [1, 4, 8, 12, 16, 20, 24], xlabel: 'graad n', ylabel: 'max |f − p|', height: 220, aria: 'grootste fout per graad',
-          series: [{ pts: eq, color: 'var(--hot)', marker: true, r: 2, label: 'equidistant' }, { pts: lg, color: 'var(--accent)', marker: true, r: 2, label: 'Legendre-nulpunten' },
-            { pts: lsq, color: 'var(--ok)', dash: '3 3', width: 1.6, label: 'kleinste kwadraten' }, { pts: [[1, 1e-3], [24, 1e-3]], color: 'var(--muted)', dash: '2 3', width: 1 },
-            { pts: [[n, ee]], noLine: true, marker: true, r: 6, color: 'var(--hot)' }, { pts: [[n, el]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })
-          + ui.plot({ x: [-1, 1], y: [-1, 1.6], xlabel: 'x', height: 190, aria: 'functie en twee interpolanten',
-            series: [{ pts: xs.map(x => [x, runge6(x)]), color: 'var(--ink)', width: 2, label: 'f' }, { pts: xs.map(x => [x, Math.max(-5, Math.min(5, pe(x)))]), color: 'var(--hot)', width: 1.8, label: 'equidistant' }, { pts: xs.map(x => [x, pl(x)]), color: 'var(--accent)', width: 1.8, label: 'Legendre' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Bij graad ${n} is de fout in de Legendre-nulpunten ${fmt(el, 1, 'exp')}. Met equidistante punten is ze ${fmt(ee, 1, 'exp')}, en die daalt nooit onder 0.09.`
-            : `Bij graad ${n} is de grootste fout ${fmt(ee, 1, 'exp')} met equidistante punten en ${fmt(el, 1, 'exp')} in de Legendre-nulpunten.${el < 1e-3 ? ' De grens ligt lager.' : ''}`, ok);
-      };
-      const sl = ui.slider(c, { label: 'n', min: 2, max: 24, step: 1, value: 6, fmt: v => String(v) }, draw2);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 19));
-      draw2(6);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 19. In de Legendre-nulpunten daalt de fout gestaag en volgt ze de kleinste-kwadratenbenadering op de voet, zoals Voorbeeld 4.5 voorspelt. Met equidistante punten daalt de fout eerst wat, en vanaf ongeveer graad 8 groeit ze weer. Bij graad 24 is ze 0.75. Dat is het verschijnsel van Runge, de interpolant slingert wild aan de randen. De Legendre-nulpunten liggen naar de randen toe dichter bij elkaar, en houden de interpolant daar vast.</p></div>`);
+<p>De cursus stelt ook interpolerende veeltermen op van verschillende graden \(n\), voor \(e^x\) en voor de moeilijkere functie \(1/(1+6x^2)\). Telkens met twee stellen interpolatiepunten, een equidistant stel en de nulpunten van de Legendre-veelterm van graad \(n+1\). Figuren 4.4 en 4.5 van de cursus zetten de norm van het residu uit tegen de graad. De stippellijn hoort bij equidistante interpolatie, de volle lijn bij de Legendre-punten. Voor beide problemen is de niet-equidistante interpolatie duidelijk beter. De functie \(1/(1+6x^2)\) is een klassiek voorbeeld van een functie die je zeer moeilijk met een interpolerende veelterm door equidistante punten benadert. Volgens Figuur 4.5 neemt de fout daar zelfs toe bij stijgende graad.</p></div>`);
     ui.quiz(root, { q: 'In hoeveel punten van (a, b) is de fout van de beste benadering van graad 3 van een continue f minstens nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'Volgens Stelling 4.3.6 zijn dat minstens n + 1 = 4 punten, omdat het residu loodrecht staat op alle veeltermen van graad ≤ 3.' });
   },
