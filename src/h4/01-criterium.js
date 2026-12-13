@@ -132,43 +132,42 @@ $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12
 <p>De formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt <b>enkel bij een orthogonale basis</b>. Neem \(f=1+x\) in de basis \(\{1,x\}\). Het juiste antwoord is \(a_0=a_1=1\).</p>
 <ul><li><b>Normaalstelsel:</b> \(a_0=1\), \(a_1=1\). Juist.</li>
 <li><b>Gewoon delen:</b> \(a_0=\tfrac32\), \(a_1=\tfrac52\). Fout, want \((1,x)=\tfrac12\ne0\).</li></ul></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je?</h2>
-<p>Benader \(f=1+x+\dots+x^n\) op \([0,1]\). Het juiste antwoord is bekend: elke coëfficiënt is \(1\). Verhoog de graad en kijk wat de computer ervan maakt.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, schuine basis tegenover rechte basis</h2>
+<p>Schrijf \(v\) als som van twee basisvectoren. Links zijn dat \(x^k\) en \(x^{k+1}\), met hun echte hoek in \(L^2[0,1]\). Rechts staan ze loodrecht. Verschuif \(v\) een klein beetje en kijk naar de coëfficiënten.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      let n = 4, delta = 0;
-      // normaalstelsel met de Hilbert-matrix, eventueel met een kleine fout in het rechterlid
-      const los = () => {
-        const G = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => 1 / (i + j + 1)));
-        return LA.solve(G, G.map((r, i) => r.reduce((s, v) => s + v, 0) * (1 + (i % 2 ? -delta : delta))));
+      let k = 0, t = 0;
+      const v = s => [0.8, 0.3 + s];
+      const coef = (th, p) => { const c2 = p[1] / Math.sin(th); return [p[0] - c2 * Math.cos(th), c2]; };
+      const paneel = (th, kop) => {
+        const e = [[1, 0], [Math.cos(th), Math.sin(th)]], maal = (s, u) => [s * u[0], s * u[1]];
+        // vaste schaal over het hele bereik van de schuif, zodat enkel de vectoren bewegen
+        const pts = [[0, 0], e[0], e[1]];
+        [-0.2, 0, 0.2].forEach(s => { const co = coef(th, v(s)); pts.push(v(s), maal(co[0], e[0]), maal(co[1], e[1])); });
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const m = Math.min(270 / (x1 - x0), 190 / (y1 - y0));
+        const P = p => [150 + m * (p[0] - (x0 + x1) / 2), 110 - m * (p[1] - (y0 + y1) / 2)];
+        const pijl = (van, naar, kleur, w) => {
+          const [ax, ay] = P(van), [bx, by] = P(naar), h = Math.atan2(by - ay, bx - ax), L = Math.min(11, Math.hypot(bx - ax, by - ay) * 0.6);
+          const punt = d => (bx - L * Math.cos(h + d)) + ',' + (by - L * Math.sin(h + d));
+          return '<line x1="' + ax + '" y1="' + ay + '" x2="' + (bx - L * 0.7 * Math.cos(h)) + '" y2="' + (by - L * 0.7 * Math.sin(h)) + '" stroke="' + kleur + '" stroke-width="' + w + '"/><polygon points="' + bx + ',' + by + ' ' + punt(0.45) + ' ' + punt(-0.45) + '" fill="' + kleur + '"/>';
+        };
+        const p = v(t), co = coef(th, p), u = maal(co[0], e[0]), w = maal(co[1], e[1]), [px, py] = P(p), [gx, gy] = P(v(0)), [ux, uy] = P(u), [wx, wy] = P(w);
+        return '<div style="flex:1 1 280px;min-width:0"><p style="margin:0;text-align:center;font-weight:600">' + kop + '</p><svg viewBox="0 0 300 220" width="100%" style="display:block" role="img" aria-label="' + kop + '">'
+          + '<path d="M' + ux + ' ' + uy + 'L' + px + ' ' + py + 'L' + wx + ' ' + wy + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>'
+          + pijl([0, 0], u, 'var(--warm)', 3) + pijl([0, 0], w, 'var(--hot)', 3) + pijl([0, 0], e[0], 'var(--ink)', 2) + pijl([0, 0], e[1], 'var(--ink)', 2)
+          + '<circle cx="' + gx + '" cy="' + gy + '" r="5" fill="none" stroke="var(--muted)"/><circle cx="' + px + '" cy="' + py + '" r="5" fill="var(--accent)"/></svg>'
+          + '<p style="margin:0;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"><span style="color:var(--warm)">' + nl(co[0], 2) + '</span> &nbsp;en&nbsp; <span style="color:var(--hot)">' + nl(co[1], 2) + '</span></p></div>';
       };
-      const strook = (naam, goed) => '<div style="display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:5px 0"><span>' + naam + '</span>'
-        + '<span style="display:grid;grid-template-columns:repeat(16,1fr);gap:3px">' + Array.from({ length: 16 }, (_, i) => '<i style="height:18px;border-radius:3px;background:' + (i < goed ? 'var(--ok)' : 'var(--hot)') + ';opacity:' + (i < goed ? 1 : 0.35) + '"></i>').join('') + '</span>'
-        + '<b style="text-align:right">' + goed + (goed === 1 ? ' cijfer' : ' cijfers') + '</b></div>';
       const draw = () => {
-        const co = los(), err = Math.max(...co.map(v => Math.abs(v - 1)), 1e-16);
-        const goed = Math.max(0, Math.min(16, Math.floor(-Math.log10(err))));
-        const orth = delta ? Math.round(-Math.log10(delta)) : 15;
-        const X = k => 40 + (k + 0.5) * 580 / (n + 1), Y = v => 90 - 35 * (v - 1);
-        let u = '<line x1="40" x2="620" y1="90" y2="90" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="30" y="95" text-anchor="end" fill="var(--ok)" font-size="14" font-weight="600">1</text>';
-        co.forEach((v, k) => {
-          const buiten = Math.abs(v - 1) > 2, kleur = Math.abs(v - 1) < 0.05 ? 'var(--accent)' : 'var(--hot)';
-          u += buiten
-            ? '<path d="M' + X(k) + ' 90V' + (v > 1 ? 20 : 160) + '" stroke="var(--hot)" stroke-width="2"/><path d="M' + (X(k) - 7) + ' ' + (v > 1 ? 22 : 158) + 'h14l-7 ' + (v > 1 ? -12 : 12) + 'z" fill="var(--hot)"/>'
-            : '<path d="M' + X(k) + ' 90V' + Y(v) + '" stroke="' + kleur + '" stroke-width="2"/><circle cx="' + X(k) + '" cy="' + Y(v) + '" r="6" fill="' + kleur + '"/>';
-          u += '<text x="' + X(k) + '" y="182" text-anchor="middle" fill="var(--muted)" font-size="13">a' + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) + '</text>';
-        });
-        out.innerHTML = '<svg viewBox="0 0 640 190" width="100%" style="display:block" role="img" aria-label="berekende coëfficiënten tegenover de juiste waarde 1">' + u + '</svg>'
-          + strook('monomen', goed) + strook('orthogonale basis', orth);
+        const th = Math.acos(Math.sqrt((2 * k + 1) * (2 * k + 3)) / (2 * k + 2));
+        out.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:12px 24px">' + paneel(th, 'hoek ' + nl(th * 180 / Math.PI, 1) + '°') + paneel(Math.PI / 2, 'hoek 90°') + '</div>';
       };
-      ui.slider(c, { label: 'graad n', min: 1, max: 14, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
-      ui.select(c, 'fout in de gegevens', [{ v: '0', t: 'enkel afronding' }, { v: '1e-8', t: '10⁻⁸' }, { v: '1e-4', t: '10⁻⁴' }], v => { delta = +v; draw(); }, '0');
+      ui.slider(c, { label: 'k', min: 0, max: 10, step: 1, value: 0, fmt: x => String(x) }, x => { k = x; draw(); });
+      ui.slider(c, { label: 'verschuif v', min: -0.2, max: 0.2, step: 0.01, value: 0, fmt: x => nl(x, 2) }, x => { t = x; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><ul>
-<li><b>Monomen:</b> per graad verlies je ongeveer anderhalf cijfer. Rond graad 11 is er niets meer over, en een kleine fout in de gegevens wordt enorm uitvergroot.</li>
-<li><b>Orthogonale basis:</b> \(G\) is diagonaal, dus de fout wordt niet uitvergroot. Het probleem zit in de basis, niet in \(f\).</li>
-</ul></div>`);
+    add(root, tex`<div class="prose"><p>Hoe groter \(k\), hoe kleiner de hoek. Twee reusachtige vectoren moeten elkaar dan bijna opheffen, en een kleine verschuiving van \(v\) verandert de coëfficiënten enorm. Met een loodrechte basis verandert er bijna niets.</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
