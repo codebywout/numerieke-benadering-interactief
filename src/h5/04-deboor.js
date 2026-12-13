@@ -1,6 +1,17 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 4: Operaties in B-splinevoorstelling (§5.3.4)
    ===================================================================== */
+/* een kubische spline als som van de stukken c_i N_i (gestreept), knooppunten 0, 1, …, 5 */
+function lineaireCombinatie() {
+  const T = Array.from({ length: 12 }, (_, i) => i - 3), c = [0.6, 1.1, 2.0, 0.7, 1.6, 2.3, 1.2, 0.8];
+  const delen = c.map((v, j) => [0, 5, x => v * Nrec(T, j, 4, Math.min(x, 5 - 1e-9)), true]);
+  delen.push([0, 5, x => splineVal(T, c, 3, x)]);
+  return splineSchets(delen, [0, 1, 2, 3, 4, 5].map(x => [x, 0]), 'een spline als som van B-splines, elk met een eigen coëfficiënt', [], [0, 5, -0.05, 1.85])
+    .replace('width="200"', 'width="420"')
+    /* de schets is vergroot, dus stippen en lijnen dunner */
+    .replace(/r="4"/g, 'r="2.4"').replace(/stroke-width:2\.4/g, 'stroke-width:1.5').replace(/stroke-width:1\.6/g, 'stroke-width:.9');
+}
+
 lessons.push({
   id: 'h5-deboor', title: 'Evalueren en afleiden met de Boor',
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
@@ -9,6 +20,7 @@ lessons.push({
 <p>Je kan een spline \(s(x)\) schrijven als een lineaire combinatie van \(n+k\) B-splines.</p>
 $$s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x). \tag{5.32}$$
 <p>Die voorstelling leent zich goed tot een snelle evaluatie en differentiatie van de spline.</p>
+${lineaireCombinatie()}
 <h3>Het evalueren van een splinefunctie</h3>
 <p>Carl de Boor stelde in 1972 een zeer efficiënt en stabiel algoritme voor om \(s(x)\) te evalueren zonder eerst de B-splines apart uit te rekenen [dB78]. Het algoritme steunt op de recursie voor genormaliseerde B-splines.</p></div>`);
     add(root, B('stelling', ' 5.3.3: de Boor', tex`<p>Zij \(x\in[t_j,t_{j+1})\). Dan is \(s(x)=c_j^{[k]}\). Hier is \(c_i^{[0]}=c_i\), en \(c_i^{[r]}\) volgt uit</p>
