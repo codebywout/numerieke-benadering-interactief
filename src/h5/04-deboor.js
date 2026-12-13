@@ -29,6 +29,15 @@ function deboorSchets() {
     + punt([2.5, 3.375], 'var(--hot)', '3.375', 0, 24) + '</svg>';
 }
 
+/* k = 1: de spline is het lijnstuk tussen c_0 (in x = 1) en c_1 (in x = 2) */
+function lineairSchets() {
+  const punt = (x, y, kleur, t, dx, dy) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + kleur + '"/>'
+    + '<text x="' + (x + dx) + '" y="' + (y + dy) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
+  return '<svg viewBox="0 0 400 150" width="400" role="img" aria-label="het punt halverwege het lijnstuk tussen de twee coëfficiënten" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+    + '<path d="M60,120L340,30" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
+    + punt(60, 120, 'var(--warm)', '1', -15, 5) + punt(340, 30, 'var(--warm)', '3', 15, 5) + punt(200, 75, 'var(--hot)', '2', 0, -12) + '</svg>';
+}
+
 lessons.push({
   id: 'h5-deboor', title: 'Evalueren en afleiden met de Boor',
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
@@ -53,7 +62,9 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
 <p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
-<p>Voor \(k=1\) is de Boor gewoon lineaire interpolatie. Neem \(t_0=0\), \(t_1=1\), \(t_2=2\), \(c_0=1\) en \(c_1=3\), en \(x=1.5\), dus \(j=1\). Dan is \(\alpha_{1,1}=\frac{1.5-1}{2-1}=0.5\) en \(s(1.5)=0.5\cdot3+0.5\cdot1=2\).</p>
+<p><b>Lineair voorbeeld.</b> Voor \(k=1\) is de Boor gewoon lineaire interpolatie. Neem \(t_i=i\), \(c_0=1\), \(c_1=3\) en \(x=1.5\). Er is maar één ronde.</p>
+$$s(1.5)=0.5\cdot3+0.5\cdot1=2.$$
+${lineairSchets()}
 <p><b>Kwadratisch voorbeeld.</b> Neem \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Elke ronde neemt gewogen gemiddelden van twee buren.</p>
 <p><b>Ronde 1.</b></p>
 $$c_1^{[1]}=0.75\cdot4+0.25\cdot1=3.25,\qquad c_2^{[1]}=0.25\cdot2+0.75\cdot4=3.5.$$
