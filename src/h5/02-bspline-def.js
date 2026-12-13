@@ -1,6 +1,40 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 2: Gedeelde differenties en B-splines (§5.3.1–5.3.2)
    ===================================================================== */
+/* figuurtjes bij de eigenschappen van gedeelde differenties */
+function ddFiguren(soort) {
+  const geval = (titel, svg) => '<div style="text-align:center;width:168px"><div style="font-weight:600;font-size:.92em">' + titel + '</div>' + svg + '</div>';
+  const rij = gevallen => '<div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 6px">' + gevallen.join('') + '</div>';
+  if (soort === 'lineair') {
+    const f = x => 0.4 + x + 1.4 * x * (1 - x), g = x => 0.6 + 0.5 * x - 0.5 * x * (1 - x);
+    return rij([[f, 'f: f[0,1] = 1'], [g, 'g: g[0,1] = 0.5'], [x => f(x) + g(x), 'f + g: 1 + 0.5 = 1.5']].map(([h, t]) =>
+      geval(t, splineSchets([[0, 1, h], [0, 1, x => h(0) + (h(1) - h(0)) * x, true]], [[0, h(0)], [1, h(1)]], t, [], [0, 1, 0, 2.8]))));
+  }
+  if (soort === 'newton') {
+    const p = [x => 1, x => 1 + x, x => 1 + x - 0.5 * x * (x - 1)], punten = [[0, 1], [1, 2], [2, 2]];
+    return rij(['graad 0: 1', 'graad 1: + x', 'graad 2: − ½x(x − 1)'].map((t, i) =>
+      geval(t, splineSchets([[0, 2, p[i]]], punten.slice(0, i + 1), t, punten.slice(i + 1), [0, 2, 0.5, 3.1]))));
+  }
+  if (soort === 'continu') {
+    const f = x => 0.4 + 0.3 * x + 0.35 * x * x;
+    return rij([[2.6, 'x_j ver van x_i'], [1.8, 'x_j dichterbij'], [1, 'x_j = x_i: raaklijn']].map(([xj, t]) => {
+      const m = xj === 1 ? 1 : (f(xj) - f(1)) / (xj - 1);
+      return geval(t.replace(/_(.)/g, '<sub>$1</sub>'), splineSchets([[0, 3, f], [0, 3, x => f(1) + m * (x - 1), true]],
+        xj === 1 ? [[1, f(1)]] : [[1, f(1)], [xj, f(xj)]], 'een koorde nadert de raaklijn', [], [0, 3, -0.6, 4.5]));
+    }));
+  }
+  if (soort === 'nul') {
+    return rij([geval('p[0,1] = p[1,2] = 3, dus p[0,1,2] = 0',
+      splineSchets([[0, 2, x => 3 * x + 1]], [[0, 1], [1, 4], [2, 7]], 'drie punten op een rechte'))]);
+  }
+  const staaf = (x, l, t) => '<path d="M' + x + ',50L' + x + ',' + (50 - 34 * l) + '" style="stroke:var(--accent);stroke-width:2.4"/>'
+    + '<circle cx="' + x + '" cy="' + (50 - 34 * l) + '" r="4" style="fill:var(--hot)"/>'
+    + '<text x="' + (x + 9) + '" y="' + (54 - 34 * l) + '" style="fill:currentColor;font-size:13px">' + t + '</text>';
+  return rij([geval('f[0,1,2] = ½f<sub>0</sub> − f<sub>1</sub> + ½f<sub>2</sub>',
+    '<svg viewBox="0 0 200 100" width="200" role="img" aria-label="de gewichten een half, min een en een half" style="display:block;max-width:100%;height:auto;margin:8px auto 14px">'
+    + '<path d="M10,50L190,50" style="stroke:var(--muted);stroke-width:1"/>' + staaf(30, 0.5, '½') + staaf(100, -1, '−1') + staaf(160, 0.5, '½') + '</svg>')]);
+}
+
 lessons.push({
   id: 'h5-bspline-def', title: 'Gedeelde differenties en B-splines',
   lead: 'Wat is een B-spline? Een gedeelde differentie van een afgeknotte macht. Die korte definitie geeft een basis van splines die elk maar op enkele intervallen leven.',
@@ -24,19 +58,24 @@ $$\begin{array}{llllll}x_1&f(x_1)\\x_2&f(x_2)&f[x_1,x_2]\\x_3&f(x_3)&f[x_2,x_3]&
   { pts: [[0, 1], [1, 2], [2, 2]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div>
 <p>Gedeelde differenties hebben de volgende eigenschappen.</p>
 <ol><li>Ze zijn lineair in \(f\).
-$$(af+bg)[x_i,\dots,x_j]=a\,f[x_i,\dots,x_j]+b\,g[x_i,\dots,x_j]. \tag{5.13}$$</li>
+$$(af+bg)[x_i,\dots,x_j]=a\,f[x_i,\dots,x_j]+b\,g[x_i,\dots,x_j]. \tag{5.13}$$
+${ddFiguren('lineair')}</li>
 <li>De interpolerende veelterm van graad \(j-i\) door \((x_i,f_i),\dots,(x_j,f_j)\) is
 $$\begin{aligned}p_{j-i}(x)={}&a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\dots\\&+a_{j-i}(x-x_i)(x-x_{i+1})\cdots(x-x_{j-1}),\end{aligned} \tag{5.14}$$
 met
 $$a_k=f[x_i,x_{i+1},\dots,x_{i+k}]. \tag{5.15}$$
-Die schrijfwijze heet de <b>Newton-vorm</b>. In het voorbeeld hierboven is \(p(x)=1+(x-0)-\tfrac12(x-0)(x-1)\), en inderdaad is \(p(2)=1+2-1=2\).</li>
-<li>De gedeelde differentie \(f[x_i,\dots,x_j]\) is continu in de argumenten \(x_i,\dots,x_j\) als \(f(x)\) \((j-i)\) keer afleidbaar is met een continue \((j-i)\)-de afgeleide.</li>
+Die schrijfwijze heet de <b>Newton-vorm</b>. In het voorbeeld hierboven is \(p(x)=1+(x-0)-\tfrac12(x-0)(x-1)\), en inderdaad is \(p(2)=1+2-1=2\).
+${ddFiguren('newton')}</li>
+<li>De gedeelde differentie \(f[x_i,\dots,x_j]\) is continu in de argumenten \(x_i,\dots,x_j\) als \(f(x)\) \((j-i)\) keer afleidbaar is met een continue \((j-i)\)-de afgeleide.
+${ddFiguren('continu')}</li>
 <li>De gedeelde differentie van orde \(j-i\) van een veelterm \(p_m(x)\) van graad \(m\lt j-i\) is nul.
 $$p_m[x_i,x_{i+1},\dots,x_j]=0\quad\text{voor}\quad j-i\gt m. \tag{5.16}$$
-Dat volgt uit de Newton-vorm. De interpolerende veelterm door \(j-i+1\) punten van \(p_m\) is \(p_m\) zelf, en die heeft geen term van graad \(j-i\). Voor \(p(x)=3x+1\) in \(0,1,2\) is bijvoorbeeld \(p[0,1]=p[1,2]=3\), dus \(p[0,1,2]=0\).</li>
+Dat volgt uit de Newton-vorm. De interpolerende veelterm door \(j-i+1\) punten van \(p_m\) is \(p_m\) zelf, en die heeft geen term van graad \(j-i\). Voor \(p(x)=3x+1\) in \(0,1,2\) is bijvoorbeeld \(p[0,1]=p[1,2]=3\), dus \(p[0,1,2]=0\).
+${ddFiguren('nul')}</li>
 <li>De gedeelde differentie is een lineaire combinatie van de functiewaarden.
 $$f[x_i,x_{i+1},\dots,x_j]=\sum_{k=i}^j\lambda_kf_k. \tag{5.17}$$
-De \(\lambda_k\) hangen enkel van de punten af. Dat volgt met inductie uit (5.11).</li>
+De \(\lambda_k\) hangen enkel van de punten af. Dat volgt met inductie uit (5.11).
+${ddFiguren('gewichten')}</li>
 <li>Voor een product \(f(x)=g(x)\cdot h(x)\) geldt de <b>formule van Leibniz</b>.
 $$f[x_i,\dots,x_j]=\sum_{r=i}^jg[x_i,\dots,x_r]\cdot h[x_r,\dots,x_j]. \tag{5.18}$$</li></ol>
 

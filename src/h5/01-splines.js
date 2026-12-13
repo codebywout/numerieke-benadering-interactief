@@ -36,10 +36,10 @@ function tekenlatFiguur() {
 }
 
 /* kleine schetsjes bij de opmerkingen over splines: delen = [[van, tot, functie, gestreept?]], knopen = rode punten */
-function splineSchets(delen, knopen, tekst, open = []) {
+function splineSchets(delen, knopen, tekst, open = [], vak) {
   const W = 200, H = 90, punten = delen.map(([a, b, f]) => linspace(a, b - 1e-9, 80).map(x => [x, f(x)])), alle = punten.flat();
-  const x0 = Math.min(...alle.map(p => p[0])), x1 = Math.max(...alle.map(p => p[0]));
-  const y0 = Math.min(...alle.map(p => p[1])), y1 = Math.max(...alle.map(p => p[1]));
+  /* vak = [x0, x1, y0, y1] geeft figuren naast elkaar dezelfde schaal */
+  const [x0, x1, y0, y1] = vak || [0, 1].flatMap(d => [Math.min(...alle.map(p => p[d])), Math.max(...alle.map(p => p[d]))]);
   const X = x => (8 + (x - x0) / (x1 - x0) * (W - 16)).toFixed(1), Y = y => (H - 8 - (y - y0) / (y1 - y0 || 1) * (H - 16)).toFixed(1);
   const lijn = (p, i) => '<path d="' + p.map((q, j) => (j ? 'L' : 'M') + X(q[0]) + ',' + Y(q[1])).join('') + '" style="fill:none;stroke:' + (delen[i][3] ? 'var(--muted);stroke-dasharray:5 4;stroke-width:1.6' : 'var(--accent);stroke-width:2.4') + '"/>';
   const stip = (q, leeg) => '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="4" style="' + (leeg ? 'fill:var(--surface);stroke:var(--hot);stroke-width:1.8' : 'fill:var(--hot)') + '"/>';
