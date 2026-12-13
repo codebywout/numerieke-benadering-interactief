@@ -65,9 +65,7 @@ $$T_k(x)=\frac k2\sum_{j=0}^{\lfloor k/2\rfloor}(-1)^j\frac{(k-j-1)!}{j!\,(k-2j)
 <p>Uit (4.34) volgen nog drie eigenschappen. Voor \(k\ge1\) is de leidende coëfficiënt \(2^{k-1}\). Op \([-1,1]\) is \(|T_k(x)|\le1\). De nulpunten zijn \(\cos\frac{(2j+1)\pi}{2k}\), en de extrema \(\pm1\) liggen in \(\cos\frac{j\pi}k\), \(j=0,\dots,k\).</p>
 <p>De figuur toont dat. Kies een graad en vergelijk met de Legendre-veelterm van dezelfde graad (grijs gestippeld).</p></div>`);
     polyFamilyFig(root, { start: 5, f: chebT, zeros: chebZeros, extrema: n => Array.from({ length: n + 1 }, (_, j) => Math.cos(j * Math.PI / n)),
-      cmp: { f: legP, name: n => `P${SUB(n)}(x)` }, name: n => `T${SUB(n)}(x)`, aria: 'Chebyshev-veeltermen',
-      note: n => `T${SUB(n)} heeft ${n} ${n === 1 ? 'nulpunt' : 'nulpunten'} en raakt ±1 in ${n + 1} punten. Alle uitslagen zijn even groot, en de nulpunten liggen dichter bij de randen dan in het midden.`,
-      caption: tex`Chebyshev-veeltermen \(T_1,\dots,T_8\) op \([-1,1]\), zoals Figuur 4.7 van de cursus. Nulpunten rood, extrema \(\pm1\) groen.` });
+      cmp: { f: legP, name: n => `P${SUB(n)}(x)` }, name: n => `T${SUB(n)}(x)`, aria: 'Chebyshev-veeltermen', geenLegende: true });
     add(root, tex`<div class="prose"><h3>Het opstellen van Chebyshev-benaderingen (niet te kennen)</h3>
 <p>De Chebyshev-kleinste-kwadratenveelterm van graad \(n\) voor een functie \(f(x)\) is</p>
 $$y_n(x)=\sum_{k=0}^na_kT_k(x)\quad\text{met}\quad a_k=\frac1{\|T_k\|^2}\int_{-1}^1\frac{f(x)\,T_k(x)}{\sqrt{1-x^2}}\,\mathrm dx. \tag{4.41}$$
