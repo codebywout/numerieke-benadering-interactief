@@ -25,17 +25,23 @@ $$\varphi_k(x)=x^k+c_{k-1}x^{k-1}+\dots+c_1x+c_0. \tag{4.9}$$
 <li><b>lijn 4</b>, omdat \(\|q_i\|\) niet meer \(1\) is: \(r_{ij}=(q_i,a_j)/(q_i,q_i)\).</li></ul>
 <p>Met de veeltermen in de hand geeft (4.7) de beste benadering van \(f\). Is \(f\) zelf een veelterm van graad hoogstens \(n\), dan krijg je \(f\) exact terug.</p>
 <h2>Gram-Schmidt tot graad 3</h2>
-<p>Neem \(w\equiv1\) op \([-1,1]\) en maak de monomen \(1,x,x^2,x^3\) monisch orthogonaal. Handig is dat de integraal van een oneven functie over \([-1,1]\) nul is.</p>
-<ul><li>\(\varphi_0(x)=1\).</li>
-<li>\((x,1)=\int_{-1}^1x\,\mathrm dx=0\), dus \(\varphi_1(x)=x\).</li>
-<li>\((x^2,1)=\tfrac23\), \((1,1)=2\) en \((x^2,x)=0\). Enkel de projectie op \(\varphi_0\) blijft over, dus \(\varphi_2(x)=x^2-\frac{2/3}2=x^2-\tfrac13\).</li>
-<li>\((x^3,1)=0\) en \((x^3,\varphi_2)=0\), want beide integranden zijn oneven. Verder is \((x^3,x)=\tfrac25\) en \((x,x)=\tfrac23\). Dus \(\varphi_3(x)=x^3-\frac{2/5}{2/3}x=x^3-\tfrac35x\).</li></ul>
-<p>De normen zijn \(\|\varphi_0\|^2=2\), \(\|\varphi_1\|^2=\tfrac23\), \(\|\varphi_2\|^2=\tfrac8{45}\) en \(\|\varphi_3\|^2=\tfrac8{175}\). Monisch is dus niet hetzelfde als orthonormaal. Een veelterm van even graad is hier even, een van oneven graad oneven. Daarom vallen zoveel integralen weg.</p>
-<p>Gebruik die basis om \(f(x)=e^x\) te benaderen door een veelterm van graad 2. Met partiële integratie is \((e^x,1)=e-e^{-1}\approx2.3504\), \((e^x,x)=2e^{-1}\approx0.7358\) en \((e^x,x^2)=e-5e^{-1}\approx0.8789\). Dan is \((e^x,\varphi_2)\approx0.8789-\tfrac13\cdot2.3504\approx0.0954\). Formule (4.7) geeft</p>
-$$\begin{aligned}a_0&=\frac{2.3504}2=1.1752,\qquad a_1=\frac{0.7358}{2/3}=1.1036,\\a_2&=\frac{0.0954}{8/45}=0.5367.\end{aligned}$$
-<p>In de monomiale basis is dat</p>
+<p>Neem \(w\equiv1\) op \([-1,1]\). Maak van \(1,x,x^2,x^3\) een <b>monische</b> orthogonale basis: trek van elke macht haar projectie op de vorige veeltermen af.</p>
+<p>Eén regel spaart veel werk: de integraal van een oneven functie over \([-1,1]\) is nul.</p>
+<p><b>Graad 0.</b> \(\varphi_0=1\).</p>
+<p><b>Graad 1.</b> \((x,\varphi_0)=0\), dus er valt niets af te trekken: \(\varphi_1=x\).</p>
+<p><b>Graad 2.</b> \((x^2,\varphi_1)=0\). Enkel de projectie op \(\varphi_0\) blijft over:</p>
+$$\varphi_2=x^2-\frac{(x^2,\varphi_0)}{(\varphi_0,\varphi_0)}\,\varphi_0=x^2-\frac{2/3}{2}=x^2-\tfrac13.$$
+<p><b>Graad 3.</b> \((x^3,\varphi_0)=(x^3,\varphi_2)=0\). Enkel de projectie op \(\varphi_1\) blijft over:</p>
+$$\varphi_3=x^3-\frac{(x^3,\varphi_1)}{(\varphi_1,\varphi_1)}\,\varphi_1=x^3-\frac{2/5}{2/3}\,x=x^3-\tfrac35x.$$
+<p>De normen in het kwadraat zijn \(2,\ \tfrac23,\ \tfrac8{45},\ \tfrac8{175}\). Ze zijn niet \(1\): monisch is niet hetzelfde als orthonormaal.</p>
+<h3>Voorbeeld: benader \(e^x\) met graad 2</h3>
+<p><b>Stap 1.</b> Bereken de scalaire producten (partiële integratie):</p>
+$$(e^x,\varphi_0)\approx2.3504,\qquad(e^x,\varphi_1)\approx0.7358,\qquad(e^x,\varphi_2)\approx0.0954.$$
+<p><b>Stap 2.</b> Deel elk door de norm in het kwadraat, zoals in (4.7):</p>
+$$a_0=\frac{2.3504}{2}=1.1752,\quad a_1=\frac{0.7358}{2/3}=1.1036,\quad a_2=\frac{0.0954}{8/45}=0.5367.$$
+<p><b>Resultaat.</b></p>
 $$\begin{aligned}y_2(x)&=1.1752+1.1036x+0.5367\bigl(x^2-\tfrac13\bigr)\\&=0.9963+1.1036x+0.5367x^2.\end{aligned}$$
-<p>Drie delingen, geen stelsel. Vergelijk met de Taylorveelterm \(1+x+\tfrac12x^2\). De kleinste-kwadratenbenadering verdeelt de fout over het hele interval.</p>
+<p>Drie delingen, geen stelsel. De Taylorveelterm \(1+x+\tfrac12x^2\) is enkel goed rond \(0\). De kleinste-kwadratenbenadering verdeelt de fout over het hele interval.</p>
 
 <h2>Orthogonale veeltermen als basis</h2>
 <p>We bewijzen nu enkele eigenschappen van orthogonale veeltermen. Tenzij anders vermeld, hangen ze niet af van de gewichtsfunctie en van het interval. We bekijken altijd rijen orthogonale veeltermen waarin opeenvolgende veeltermen opeenvolgende graad hebben. De eerste veelterm heeft graad nul. We schrijven \(\varphi_0(x),\varphi_1(x),\varphi_2(x),\dots\), en de index is de graad. Algoritme 5, toegepast op de geordende monomiale basis, levert altijd zo'n rij.</p></div>`);
