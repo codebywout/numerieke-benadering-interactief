@@ -207,7 +207,8 @@ ${afgeleideVoorbeeld()}
     {
       const { c, out } = DEMO.fig(root);
       const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1);
-      let x = 0.42, stap = 1;
+      const x = 0.42;
+      let stap = 0;
       const cc = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5];
       const COL = ['var(--warm)', 'var(--ok)', 'var(--ink)', 'var(--hot)'];
       const X = z => 20 + (z + 0.15) * 500, Y = v => 300 - (v + 0.75) * 120;
@@ -229,9 +230,19 @@ ${afgeleideVoorbeeld()}
         h += '<text x="' + X(x) + '" y="316" text-anchor="middle" style="fill:currentColor;font-size:14px">x</text></svg>';
         out.innerHTML = h;
       };
-      ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: x, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
-      ui.slider(c, { label: 'stap', min: 0, max: k, step: 1, value: stap, fmt: v => String(v) }, v => { stap = v; draw(); });
+      // zonder bediening: zolang de figuur in beeld is, komt er telkens een stap bij; daarna begint ze opnieuw
+      let klok = null, tel = 0;
       draw();
+      new IntersectionObserver(es => {
+        clearInterval(klok);
+        if (!es[es.length - 1].isIntersecting) return;
+        tel = 0; stap = 0; draw();
+        klok = setInterval(() => {
+          if (!c.isConnected) return clearInterval(klok);
+          tel = (tel + 1) % (k + 2); // de laatste stap blijft één tel langer staan
+          stap = Math.min(tel, k); draw();
+        }, 2000);
+      }).observe(out);
     }
     ui.quiz(root, { q: 'Hoeveel coëfficiënten heb je nodig om een kubische spline in één punt te evalueren met de Boor?',
       opts: ['3', '4', 'alle n + 3'], correct: 1, why: 'In een punt zijn hoogstens k + 1 = 4 B-splines niet nul, dus enkel c_{j−3}, …, c_j doen mee.' });
