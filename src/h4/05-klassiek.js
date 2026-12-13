@@ -26,7 +26,7 @@ $$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
 <h2>Legendre-veeltermen</h2></div>`);
     add(root, B('definitie', ' 4.4.1: Legendre-veeltermen (te kennen)', tex`<p>De veeltermen \(P_0(x),P_1(x),P_2(x),\dots\) met \(P_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)\equiv1\) op \([-1,1]\), heten de veeltermen van <b>Legendre</b>.</p>`));
     add(root, tex`<div class="prose"><p>De figuur toont de Legendre-veeltermen van graad 1 tot 8, zoals Figuur 4.6 van de cursus. Kies een graad om één veelterm te volgen.</p></div>`);
-    polyFamilyFig(root, { start: 5, f: legP, zeros: legendreZeros, name: n => `P${SUB(n)}(x)`, aria: 'Legendre-veeltermen' });
+    polyFamilyFig(root, { start: 5, f: legP, zeros: legendreZeros, name: n => `P${SUB(n)}(x)`, aria: 'Legendre-veeltermen', geenLegende: true });
     add(root, tex`<div class="prose"><p><b>Recursie.</b> Uit Stelling 4.2.3 volgt, met \(P_0=1\) en \(P_1=x\),</p>
 $$P_k(x)=\frac{2k-1}k\,x\,P_{k-1}(x)-\frac{k-1}k\,P_{k-2}(x). \tag{4.32}$$
 <p>Zo krijg je</p>
