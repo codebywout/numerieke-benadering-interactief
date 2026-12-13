@@ -40,6 +40,26 @@ function partitieSchets() {
     + tekst(X(1.5), Y(1) - 10, '1') + [0, 1, 2, 3].map(v => tekst(X(v), 158, v)).join('') + '</svg>';
 }
 
+/* boven N₀,₃, onder haar afgeleide als som van +N₀,₂ en −N₁,₂ (knooppunten 0, 1, 2, 3) */
+function afgeleideSchets() {
+  const X = x => 20 + x * 130, boven = y => 105 - y * 115, onder = y => 215 - y * 55;
+  const lijn = (f, Y, stijl) => '<path d="' + linspace(0, 3, 301).map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(f(x)).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
+  const recht = (x1, y1, x2, y2, stijl) => '<path d="M' + x1 + ',' + y1 + 'L' + x2 + ',' + y2 + '" style="' + stijl + '"/>';
+  const tekst = (x, y, t, anker = 'middle') => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:currentColor;font-size:13px">' + t + '</text>';
+  const eerste = x => Math.max(0, 1 - Math.abs(x - 1)), tweede = x => -Math.max(0, 1 - Math.abs(x - 2));
+  const as = 'stroke:var(--muted);stroke-width:1';
+  return '<svg viewBox="0 0 430 295" width="430" role="img" aria-label="de kwadratische B-spline met daaronder haar afgeleide" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+    + recht(X(1.5), boven(0.75), X(1.5), onder(0), 'stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4')
+    + recht(X(0), boven(0), X(3), boven(0), as) + recht(X(0), onder(0), X(3), onder(0), as)
+    + lijn(x => (x >= 3 ? 0 : Nrec([0, 1, 2, 3], 0, 3, x)), boven, 'stroke:var(--accent);stroke-width:2.8')
+    + lijn(x => eerste(x) + tweede(x), onder, 'stroke:var(--accent);stroke-width:3')
+    + lijn(eerste, onder, 'stroke:var(--warm);stroke-width:2;stroke-dasharray:6 4')
+    + lijn(tweede, onder, 'stroke:var(--ok);stroke-width:2;stroke-dasharray:6 4')
+    + '<circle cx="' + X(1.5) + '" cy="' + boven(0.75) + '" r="4.5" style="fill:var(--hot)"/><circle cx="' + X(1.5) + '" cy="' + onder(0) + '" r="4.5" style="fill:var(--hot)"/>'
+    + tekst(X(0), 30, 'N₀,₃', 'start') + tekst(X(0), 155, 'afgeleide', 'start')
+    + [0, 1, 2, 3].map(v => tekst(X(v), 290, v)).join('') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-bspline-eig', title: 'Eigenschappen van B-splines',
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
@@ -121,16 +141,11 @@ $$\frac{\mathrm d}{\mathrm dx}(t-x)_+^k=-k(t-x)_+^{k-1}.$$
 <p>Die formule geldt altijd, behalve voor de afgeleide in \(x=t\) als \(k=1\). Dan geeft ze de rechterafgeleide. Nu is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^k\Bigr\}\\&=(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})\frac{\mathrm d}{\mathrm dx}(t-x)_+^k\\&=-k(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\\&=-k\Bigl(\Delta_t^k(t_{i+1},\dots,t_{i+k+1})(t-x)_+^{k-1}\\&\qquad-\Delta_t^k(t_i,\dots,t_{i+k})(t-x)_+^{k-1}\Bigr)\\&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr).\end{aligned}$$
 <p>In de vierde stap gebruik je (5.11), waarbij de factor \(t_{i+k+1}-t_i\) wegvalt. In de laatste stap gebruik je \(M_{i,k}=N_{i,k}/(t_{i+k}-t_i)\).</p>`));
-    {
-      const vak = [0, 3, -1.15, 1.15], nul = [0, 3, () => 0, true];
-      const links = x => zieSchets(1)(x), rechts = x => -zieSchets(1)(x - 1);
-      add(root, zieRij('Zie het zo: de afgeleide is het eerste lagere bultje min het tweede. Eerst stijgt de kromme, daarna daalt ze.',
-        [['N₀,₃', splineSchets([nul, [0, 3, zieSchets(2)]], [], 'de kwadratische B-spline', [], vak)],
-          ['N₀,₂', splineSchets([nul, [0, 3, links]], [], 'het eerste hoedje', [], vak)],
-          ['− N₁,₂', splineSchets([nul, [0, 3, rechts]], [], 'min het tweede hoedje', [], vak)],
-          ['afgeleide van N₀,₃', splineSchets([nul, [0, 3, x => links(x) + rechts(x)]], [], 'de som van de twee vorige', [], vak)]]));
-    }
-    add(root, tex`<div class="prose"><p>Voor de lineaire B-spline \(N_{1,2}\) met \(t_i=i\) geeft (5.31) op \([1,2)\) de waarde \(1\cdot(N_{1,1}-N_{2,1})=1\), en op \([2,3)\) de waarde \(0-1=-1\). Dat zijn de hellingen van het hoedje.</p>
+    add(root, tex`<div class="prose"><p>Zie het zo: de afgeleide van een B-spline is een positief en een negatief bultje van een graad lager. Met \(t_i=i\) geeft (5.31)</p>
+$$N_{0,3}'(x)=N_{0,2}(x)-N_{1,2}(x).$$
+<p>Boven staat de B-spline, onder haar helling. Oranje is \(N_{0,2}\), groen is \(-N_{1,2}\) en blauw is hun som. Zolang de som positief is, stijgt de kromme. In \(x=1.5\) is ze nul en ligt de top. Daarna daalt de kromme.</p></div>`);
+    add(root, afgeleideSchets());
+    add(root, tex`<div class="prose"><p><b>Graad 1 gaat net zo.</b> Voor het hoedje \(N_{1,2}\) zijn de twee bultjes blokjes, \(N_{1,2}'=N_{1,1}-N_{2,1}\). Op \([1,2)\) is dat \(1\), op \([2,3)\) is dat \(-1\). Dat zijn de twee hellingen van het hoedje.</p>
 <h2>Voorbeeld 5.1, een niet-uniforme rij</h2>
 <p>Neem de knooppunten \(0\), \(0.1\), \(0.3\), \(0.5\), \(0.8\) en \(1\), dus \(n=5\). De ruimte van de kwadratische splines op deze knooppunten heeft dimensie \(n+k=7\). De ruimte van de kubische splines heeft dimensie 8.</p>
 <p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
