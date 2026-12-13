@@ -153,49 +153,7 @@ $$\begin{aligned}&q_k(x)=c_1(x-t_1)_+^k\quad\text{met}\\&(x-t_1)_+^k=\begin{case
     }
     add(root, tex`<div class="prose"><p>Kijk naar wat er in het knooppunt gebeurt. Bij \(k=0\) springt de functie zelf van 0 naar 1. Bij \(k=1\) loopt de functie door, maar de helling springt van 0 naar 1. Dat zie je als een knik. Bij \(k=2\) loopt ook de helling door, en zie je geen knik meer. Toch springt de tweede afgeleide nog. In het algemeen is de \(j\)-de afgeleide</p>
 $$\frac{\mathrm d^j}{\mathrm dx^j}(x-t_1)_+^k=\frac{k!}{(k-j)!}\,(x-t_1)_+^{k-j},\qquad j=0,\dots,k.$$
-<p>Voor \(j\lt k\) is dat weer een afgeknotte macht met een positieve exponent, dus continu in \(t_1\). Voor \(j=k\) blijft \(k!\,(x-t_1)_+^0\) over, een sprong van 0 naar \(k!\). Dat is precies wat \(q_k\) moest doen. De demo toont alle afgeleiden naast elkaar.</p>
-<h2>Demo, hoe glad is een afgeknotte macht?</h2>
-<p><b>De vraag.</b> Neem \(f(x)=(x-t)_+^k\). Hoeveel afgeleiden van \(f\) lopen in het knooppunt \(t\) nog door? Welke afgeleide springt, en hoe groot is de sprong voor \(k=3\)?</p>
-<p><b>Wat je ziet.</b> De functie \(f\) en al haar afgeleiden tot orde \(k\), elk in een eigen grafiek. Een groene rand betekent dat die afgeleide in \(t\) doorloopt. Een rode rand betekent dat ze springt.</p>
-<p><b>Probeer dit.</b> Verander de graad \(k\) en kijk welke grafiek rood wordt. Schuif ook het knooppunt \(t\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let k = 2, t = 1;
-      const X0 = 0, X1 = 3, NAME = ['f', 'f′', 'f″', 'f‴'];
-      const draw = () => {
-        let h = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 12px;margin-top:4px">';
-        for (let j = 0; j <= k; j++) {
-          const fac = FACT(k) / FACT(k - j), top = Math.max(fac * Math.pow(X1 - t, k - j), 0.5) * 1.08, jump = j === k;
-          const col = jump ? 'var(--hot)' : 'var(--ok)';
-          h += `<div style="min-width:0;border:2px solid ${col};border-radius:10px;padding:2px 6px 0"><p style="margin:4px 0 0;text-align:center;line-height:1.3"><span style="font-weight:600">${NAME[j]}(x) = ${fac === 1 ? '' : fac + ' · '}(x − t)₊${k - j === 1 ? '' : sup(k - j)}</span><br><span style="font-size:13px;font-weight:600;color:${col}">${jump ? `springt in t van 0 naar ${fac}` : 'loopt door in t'}</span></p>${ui.plot({
-            x: [X0, X1], y: [-0.06 * top, top], width: 340, height: 140, aria: `afgeleide van orde ${j}`,
-            series: [{ pts: [[t, -99], [t, 999]], color: 'var(--muted)', dash: '3 4', width: 1 }, ...tpSeries(t, k - j, X0, X1, { c: fac, color: col })] })}</div>`;
-        }
-        h += '</div>';
-        const ok = k === 3, door = NAME.slice(0, k).join(', ').replace(/, ([^,]*)$/, ' en $1');
-        out.innerHTML = h + DEMO.note(k === 0
-          ? 'Voor k = 0 springt de functie zelf al van 0 naar 1. Ze is niet eens continu.'
-          : `Voor k = ${k} ${k === 1 ? 'loopt f' : `lopen ${door}`} door in t = ${nl(t, 1)}. De ${k === 1 ? 'eerste' : k === 2 ? 'tweede' : 'derde'} afgeleide springt van 0 naar ${k}! = ${FACT(k)}.${ok ? ' Een afgeknotte macht van graad 3 is dus twee keer continu afleidbaar.' : ''}`, ok);
-      };
-      ui.slider(c, { label: 'graad k', min: 0, max: 3, step: 1, value: 2, fmt: v => String(v) }, v => { k = v; draw(); });
-      const sk = c.lastElementChild;
-      ui.slider(c, { label: 'knooppunt t', min: 0.5, max: 2.5, step: 0.1, value: 1, fmt: v => nl(v, 1) }, v => { t = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sk, 3));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(k=3\) lopen \(f\), \(f'\) en \(f''\) door in \(t\). De derde afgeleide springt van 0 naar \(3!=6\). Een afgeknotte macht van graad \(k\) heeft dus continue afgeleiden tot en met orde \(k-1\), en dat is precies de gladheid die een spline van graad \(k\) in een knooppunt nodig heeft. Waar het knooppunt ligt, verandert daar niets aan. De hele grafiek schuift gewoon mee.</p>
-<p>Herhaal de redenering voor drie intervallen, dan vier, enzovoort. Uiteindelijk krijg je een zeer compacte voorstelling.</p>
-$$s(x)=\sum_{i=0}^ka_ix^i+\sum_{i=1}^{n-1}c_i(x-t_i)_+^k. \tag{5.7}$$
-<p>Formule (5.7) bevat maar \(n+k\) coëfficiënten, en dat is het kleinst mogelijke aantal. Het stel lineair onafhankelijke functies</p>
-$$1,\ x,\ x^2,\ \dots,\ x^k,\ (x-t_1)_+^k,\ \dots,\ (x-t_{n-1})_+^k \tag{5.8}$$
-<p>is dus een basis van de splineruimte. Met een gelijkaardige redenering toon je aan dat ook</p>
-$$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
-<p>een basis is.</p>
-<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p>
-<h2>Demo, een spline als som van afgeknotte machten</h2>
-<p><b>De vraag.</b> Neem het voorbeeld hierboven, met \(a_0=0\) en \(a_1=1\) al ingevuld. Dan is \(s(x)=x+c_1(x-1)_+\). Zoek \(c_1\) zodat ook \(s(2)=0\).</p>
-<p><b>Wat je ziet.</b> De rechte \(x\) (grijs gestippeld), de correctieterm \(c_1(x-1)_+\) (oranje gestippeld) en hun som \(s(x)\) (blauw). De rode punten zijn de drie voorwaarden.</p>
-<p><b>Probeer dit.</b> Schuif \(c_1\). Links van 1 verandert er niets, want daar is de correctieterm nul. Rechts van 1 kantelt de spline. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Voor \(j\lt k\) is dat weer een afgeknotte macht met een positieve exponent, dus continu in \(t_1\). Voor \(j=k\) blijft \(k!\,(x-t_1)_+^0\) over, een sprong van 0 naar \(k!\). Dat is precies wat \(q_k\) moest doen.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let c1 = -0.5;
