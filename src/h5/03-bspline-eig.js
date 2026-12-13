@@ -5,10 +5,7 @@ lessons.push({
   id: 'h5-bspline-eig', title: 'Eigenschappen van B-splines',
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>De definitie met gedeelde differenties is kort, maar niet handig om mee te rekenen. Uit die definitie volgen eenvoudige eigenschappen. Een B-spline van graad 0 is een blokje op één interval. Een B-spline van graad \(k\) is een gewogen gemiddelde van twee naburige B-splines van graad \(k-1\). Zo bouw je ze laag per laag op, met de recursie van Cox en de Boor.</p>
-<p>Daaruit volgt de rest. Een B-spline is enkel niet nul op \(k+1\) naburige intervallen, en daar is ze positief. Alle B-splines samen tellen op tot 1. En de afgeleide van een B-spline is een verschil van twee B-splines van lagere graad.</p>
-<h2>Eigenschappen van B-splines</h2>
+    add(root, tex`<div class="prose"><h2>Eigenschappen van B-splines</h2>
 <p>Met de differentietabel kan je \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) evalueren voor verschillende \(x\). De cursus deed dat voor de knooppunten \(t_i=i\) en verschillende graden \(k\). De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\) met de knooppunten \(0,1,2,\dots\), zoals Figuur 5.3 van de cursus.</p></div>`);
     {
       const xs = linspace(0, 5, 401), cell = k => {
