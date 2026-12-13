@@ -8,9 +8,10 @@ function basisFiguur(k, titel) {
   const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)'];
   const series = [0, 1].map(z => ({ pts: [[z, 0], [z, 1]], color: 'var(--muted)', width: 1.4, dash: '4 4' }));
   for (let j = 0; j < m; j++) series.push({ pts: xs.map(z => [z, Nrec(T, j, k + 1, z)]), color: cols[j % cols.length], width: 2.2 });
-  series.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, noLine: true, r: 3.5 });
+  series.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, noLine: true, r: 4 });
+  series.push({ pts: T.filter(z => z < 0 || z > 1).map(z => [z, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4 }); /* de extra knooppunten */
   return '<figure class="fig-plot"><p style="margin:2px 0 0;text-align:center;font-weight:600">' + titel + '</p>'
-    + ui.plot({ x: [x0, x1], y: [-0.06, 1.05], xlabel: 'x', height: 230, yticks: [0, 0.5, 1], aria: titel, series }) + '</figure>';
+    + ui.plot({ x: [x0 - 0.03, x1 + 0.03], y: [-0.07, 1.05], xlabel: 'x', height: 230, yticks: [0, 0.5, 1], aria: titel, series }) + '</figure>';
 }
 
 lessons.push({
