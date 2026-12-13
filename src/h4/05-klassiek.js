@@ -92,21 +92,12 @@ $$\max_{x\in[a,b]}|f(x)-y_n(x)|\le\max_{x\in[a,b]}|f(x)-p_n(x)| \tag{4.47}$$`));
 <p>De punten van \([a,b]\) waar het maximum \(E_n\) bereikt wordt, heten <b>extremaalpunten</b>. Een punt waar \(f(x)-y_n(x)=E_n\) heet een \(+\)-punt, een punt waar \(f(x)-y_n(x)=-E_n\) een \(-\)-punt. De volgende stelling karakteriseert de beste benadering.</p></div>`);
     add(root, B('stelling', ' 4.4.8: equioscillatiestelling', tex`<p>Zij \(f(x)\) een continue functie op een compact interval \([a,b]\) en \(y_n(x)\) een veelterm van graad \(n\). Dan is \(y_n\) een beste benadering van graad \(n\) volgens het minimaxcriterium als en slechts als er in \([a,b]\) een rij van \(n+2\) extremaalpunten bestaat die afwisselen tussen \(+\)-punten en \(-\)-punten.</p>`));
     add(root, tex`<div class="prose"><p>De cursus geeft geen bewijs. Het idee achter de voorwaarde is dit. Stel dat er maar \(n+1\) afwisselende extremaalpunten zijn. Tussen opeenvolgende extremaalpunten wisselt de fout van teken, dus er zijn \(n\) tekenwissels. Een veelterm \(q\) van graad \(n\) met precies die nulpunten heeft in elk extremaalpunt hetzelfde teken als de fout. Dan is \(y_n+\varepsilon q\), voor een kleine \(\varepsilon\gt0\), overal beter waar de fout maximaal was. Met \(n+2\) afwisselende extrema zou \(q\) daarvoor \(n+1\) nulpunten nodig hebben, en dat kan niet met graad \(n\).</p>
-<p>Een voorbeeld met graad 0 op \([0,1]\). Voor \(f(x)=x^2\) geeft kleinste kwadraten \(c=\tfrac13\). De minimaxconstante is \(c=\tfrac12\), met fout \(\tfrac12\) in de twee punten \(x=0\) (een \(-\)-punt) en \(x=1\) (een \(+\)-punt). Dat zijn \(n+2=2\) afwisselende extremaalpunten. Voor \(f(x)=e^x\) geeft kleinste kwadraten \(c=e-1\approx1.718\), met maximale fout 1. De minimaxconstante is \(\tfrac{1+e}2\approx1.859\), met fout \(\tfrac{e-1}2\approx0.859\).</p>
-<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^2\)</p>${ui.plot({ x: [0, 1], y: [-0.1, 1.1], xlabel: 'x', height: 250, xticks: [0, 0.25, 0.5, 0.75, 1], aria: 'x kwadraat met de twee beste constanten', series: [
-  { pts: linspace(0, 1, 201).map(x => [x, x * x]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
-  { pts: [[0, 1 / 3], [1, 1 / 3]], color: 'var(--muted)', width: 2, dash: '6 4', label: 'kleinste kwadraten: c = 1/3' },
-  { pts: [[0, 0.5], [1, 0.5]], color: 'var(--ok)', width: 2.4, label: 'minimax: c = 1/2' },
-  { pts: [[0.004, 0.5], [0.004, 0]], color: 'var(--hot)', width: 3 },
-  { pts: [[0.996, 0.5], [0.996, 1]], color: 'var(--hot)', width: 3 },
-  { pts: [[0, 0], [1, 1]], color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'extremaalpunten' }] })}</figure>
-<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=e^x\)</p>${ui.plot({ x: [0, 1], y: [0.8, 2.9], xlabel: 'x', height: 250, xticks: [0, 0.25, 0.5, 0.75, 1], aria: 'e tot de x met de twee beste constanten', series: [
-  { pts: linspace(0, 1, 201).map(x => [x, Math.exp(x)]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
-  { pts: [[0, Math.E - 1], [1, Math.E - 1]], color: 'var(--muted)', width: 2, dash: '6 4', label: 'kleinste kwadraten: c = e − 1' },
-  { pts: [[0, (1 + Math.E) / 2], [1, (1 + Math.E) / 2]], color: 'var(--ok)', width: 2.4, label: 'minimax: c = (1 + e)/2' },
-  { pts: [[0.004, (1 + Math.E) / 2], [0.004, 1]], color: 'var(--hot)', width: 3 },
-  { pts: [[0.996, (1 + Math.E) / 2], [0.996, Math.E]], color: 'var(--hot)', width: 3 },
-  { pts: [[0, 1], [1, Math.E]], color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'extremaalpunten' }] })}</figure>
+<p>Een voorbeeld met graad 0 op \([0,1]\). Voor \(f(x)=x^2\) geeft kleinste kwadraten \(c=\tfrac13\). De minimaxconstante is \(c=\tfrac12\), met fout \(\tfrac12\) in de twee punten \(x=0\) (een \(-\)-punt) en \(x=1\) (een \(+\)-punt). Dat zijn \(n+2=2\) afwisselende extremaalpunten.</p>
+<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">de fout \(x^2-\tfrac12\)</p>${ui.plot({ x: [0, 1], y: [-0.65, 0.65], xlabel: 'x', height: 250, xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [-0.5, 0, 0.5], aria: 'de fout x kwadraat min een half met twee extremaalpunten', series: [
+  { pts: [[0, 0.5], [1, 0.5]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
+  { pts: [[0, -0.5], [1, -0.5]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
+  { pts: linspace(0, 1, 201).map(x => [x, x * x - 0.5]), color: 'var(--accent)', width: 2.8, label: 'fout' },
+  { pts: [[0, -0.5], [1, 0.5]], color: 'var(--hot)', marker: true, noLine: true, r: 5.5, label: 'extremaalpunten' }] })}</figure>
 <p>Een voorbeeld met \(T_3\). Het residu van \(y_2(x)=\tfrac34x\) bij \(f(x)=x^3\) op \([-1,1]\) is \(x^3-\tfrac34x=\tfrac14T_3(x)\). Dat bereikt \(\pm\tfrac14\) in \(x=1,\tfrac12,-\tfrac12,-1\), met wisselend teken. Dat zijn \(n+2=4\) punten, dus \(\tfrac34x\) is de minimaxbenadering van graad 2 van \(x^3\).</p>
 <figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^3\) en \(y_2(x)=\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 230, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'x tot de derde en de minimaxbenadering', series: [
   { pts: linspace(-1, 1, 201).map(x => [x, x * x * x]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
