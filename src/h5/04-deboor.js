@@ -137,9 +137,6 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
 <p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
-<p><b>Voorbeeld.</b> Neem \(k=3\), \(t_i=i\), \(c_0,\ldots,c_3=1,7,1,7\) en \(x=3.5\). Dan is \(j=3\). Elke waarde komt uit haar linkerbuur en de buur linksboven.</p>
-$$\begin{array}{c|cccc}i&c_i^{[0]}&c_i^{[1]}&c_i^{[2]}&c_i^{[3]}\\\hline 0&1\\1&7&6\\2&1&4&4.5\\3&7&2&3.5&4=s(3.5)\end{array}$$
-<p>Zo is bijvoorbeeld \(c_1^{[1]}=\tfrac56\cdot7+\tfrac16\cdot1=6\) en \(c_2^{[2]}=\tfrac34\cdot4+\tfrac14\cdot6=4.5\).</p>
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) {
       const { c, out } = DEMO.fig(root);
