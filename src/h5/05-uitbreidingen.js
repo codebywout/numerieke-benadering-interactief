@@ -41,35 +41,60 @@ $$N_{0,3}(x)=\frac{x-0}{1-0}N_{0,2}(x)+\frac{2-x}{2-1}N_{1,2}(x)=\begin{cases}x^
 <h2>Evalueren</h2>
 <p>Je evalueert zulke splines met de methodes van vroeger. Hun afleiding blijft geldig met de veralgemeende gedeelde differenties. Voor een punt \(x\) zoek je eerst een knooppuntinterval met \(x\in[t_j,t_{j+1})\). Daarna pas je bijvoorbeeld het schema van de Boor toe. Figuur 5.8 van de cursus toont enkele kubische splines met samenvallende knooppunten, telkens met de knooppuntenrij \(t\) en de coëfficiënten \(c\). Zulke splines laten toe functies en krommen te modelleren met sprongen in de functiewaarde of in de afgeleiden.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoe meervoudigheid de gladheid verlaagt</h2>
-<p><b>De vraag.</b> Neem de knooppunten \(0,1,2,3,4\), waarvan \(2\) met meervoudigheid \(m\). Hoe vaak moet je het knooppunt \(2\) herhalen opdat een kubische spline daar mag springen?</p>
-<p><b>Wat je ziet.</b> Alle B-splines van graad \(k\) over die rij (dun) en een spline met afwisselende coëfficiënten (dik), zoals in Figuren 5.6 en 5.7. De zin eronder zegt hoe glad de spline in \(x=2\) is.</p>
-<p><b>Probeer dit.</b> Verhoog \(m\) en kijk wat er in \(x=2\) gebeurt. Probeer ook \(k=1\) en \(k=2\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>De knooppunten (stippen) schuiven één voor één naar \(x=2\). Elke extra kopie kost de kubische spline (dik) één orde gladheid. De dunne lijnen zijn de B-splines.</p></div>`);
     const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)', 'var(--ink)'];
     {
       const { c, out } = DEMO.fig(root);
-      let k1 = 3, m1 = 1;
-      const draw1 = () => {
-        const T = [-3, -2, -1, 0, 1, ...Array(m1).fill(2), 3, 4, 5, 6, 7], nb = T.length - k1 - 1, xs = linspace(0, 3.999, 500);
+      // t loopt van 0 tot 3: in elke stap schuift één knooppunt naar 2
+      const draw1 = t => {
+        const schuif = (van, i) => { const q = Math.max(0, Math.min(1, t - i)); return q >= 1 ? 2 : van + (2 - van) * q; };
+        const inw = [schuif(0.7, 2), schuif(1.35, 0), 2, schuif(3, 1)].sort((p, q) => p - q);
+        const T = [-3, -2, -1, 0, ...inw, 4, 5, 6, 7], k = 3, nb = T.length - k - 1;
+        const xs = [...linspace(0, 3.999, 300), 2 - 1e-9, 2].sort((p, q) => p - q);
         const ser = [];
-        for (let j = 0; j < nb; j++) if (T[j + k1 + 1] > 0 && T[j] < 4) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k1 + 1, z)]), color: cols[j % cols.length], width: 1.3 });
-        const cf = Array.from({ length: nb }, (_, j) => (j % 2 ? 0.25 : 1));
-        const sv = xs.map(z => [z, cf.reduce((s, cj, j) => s + cj * Nrec(T, j, k1 + 1, z), 0)]);
-        ser.push({ pts: sv.filter(p => p[0] < 2), color: 'var(--ink)', width: 3, label: 'spline' }, { pts: sv.filter(p => p[0] >= 2), color: 'var(--ink)', width: 3 });
-        ser.push({ pts: [0, 1, 2, 3, 4].map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3, noLine: true });
-        const cont = k1 - m1, ok = m1 === k1 + 1;
-        const word = cont < 0 ? 'mag discontinu zijn' : cont === 0 ? 'enkel continu, met een knik' : `C${'⁰¹²³'[cont]}, continu tot en met de ${cont}e afgeleide`;
-        out.innerHTML = ui.plot({ x: [0, 4], y: [-0.03, 1.05], xlabel: 'x', height: 240, aria: 'B-splines met een meervoudig knooppunt', series: ser })
-          + DEMO.note(ok
-            ? `Gevonden. Met graad ${k1} en meervoudigheid ${m1} = k + 1 mag de spline in x = 2 springen.`
-            : m1 > k1 + 1 ? `Met meervoudigheid ${m1} > k + 1 wordt een B-spline identiek nul. Dat is zinloos.`
-            : `Graad ${k1}, meervoudigheid ${m1}. In x = 2 is de spline ${word}.`, ok);
+        // bij een sprong tekenen we links en rechts van 2 apart
+        const lijn = (pts, color, width) => (t >= 3 ? [pts.filter(p => p[0] < 2), pts.filter(p => p[0] >= 2)] : [pts])
+          .forEach(deel => ser.push({ pts: deel, color, width }));
+        const N = Array.from({ length: nb }, (_, j) => xs.map(z => Nrec(T, j, k + 1, z)));
+        N.forEach((v, j) => lijn(xs.map((z, i) => [z, v[i]]), cols[j % cols.length], 1.3));
+        lijn(xs.map((z, i) => [z, N.reduce((som, v, j) => som + (j % 2 ? 0.25 : 1) * v[i], 0)]), 'var(--ink)', 3.2);
+        // samenvallende knooppunten stapelen we, zodat je de meervoudigheid ziet
+        const stip = [0, ...inw, 4].map((z, i, all) => [z, 0.05 * all.slice(0, i).filter(p => Math.abs(p - z) < 0.04).length]);
+        ser.push({ pts: stip, color: 'var(--hot)', marker: true, r: 4, noLine: true });
+        const m = inw.filter(p => p === 2).length;
+        const word = ['C²: vloeiend', 'C¹: enkel de eerste afgeleide blijft continu', 'C⁰: een knik', 'discontinu: een sprong'][m - 1];
+        out.innerHTML = ui.plot({ x: [0, 4], y: [-0.03, 1.05], xlabel: 'x', height: 250, aria: 'knooppunten die samenvallen in x = 2', series: ser })
+          + '<div style="text-align:center;font-weight:600;margin:0 0 4px">meervoud ' + m + ' in x = 2 → ' + word + '</div>';
       };
-      const slk = ui.slider(c, { label: 'graad k', min: 1, max: 3, step: 1, value: 3, fmt: v => String(v) }, v => { k1 = v; draw1(); });
-      const slm = ui.slider(c, { label: 'meervoud m', min: 1, max: 4, step: 1, value: 1, fmt: v => String(v) }, v => { m1 = v; draw1(); });
-      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSlider(slk, 3); DEMO.setSlider(slm, 4); });
-      draw1();
+      const sl = ui.slider(c, { label: 'verloop', min: 0, max: 3, step: 0.01, value: 0, fmt: () => '' }, draw1);
+      const inp = sl.querySelector('input');
+      const knop = el('<button class="pbtn" type="button">Pauze</button>');
+      c.appendChild(knop);
+      let speelt = !matchMedia('(prefers-reduced-motion: reduce)').matches, zichtbaar = false, klok = 0, vorige = 0;
+      const SCHUIF = 2.5, STIL = 1.5, CYCLUS = 3 * (STIL + SCHUIF) + 2.5;
+      const naarT = u => { const i = Math.floor(u / (STIL + SCHUIF)); return i >= 3 ? 3 : i + Math.max(0, u - i * (STIL + SCHUIF) - STIL) / SCHUIF; };
+      const vanT = v => (v >= 3 ? 3 * (STIL + SCHUIF) : Math.floor(v) * (STIL + SCHUIF) + (v % 1 ? STIL + (v % 1) * SCHUIF : 0));
+      const zet = v => { speelt = v; knop.textContent = v ? 'Pauze' : 'Afspelen'; if (v) klok = vanT(+inp.value); };
+      knop.onclick = () => zet(!speelt);
+      inp.addEventListener('input', () => zet(false));
+      const tik = nu => {
+        if (!c.isConnected) return;
+        const dt = Math.min(0.1, (nu - vorige) / 1000);
+        if (dt >= 0.03) {
+          vorige = nu;
+          if (speelt && zichtbaar) {
+            klok = (klok + dt) % CYCLUS;
+            const t = Math.round(naarT(klok) * 100) / 100;
+            if (t !== +inp.value) { inp.value = t; draw1(t); }
+          }
+        }
+        requestAnimationFrame(tik);
+      };
+      new IntersectionObserver(es => { zichtbaar = es[es.length - 1].isIntersecting; }).observe(out);
+      zet(speelt);
+      draw1(0);
+      requestAnimationFrame(tik);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vier keer, dus \(k+1\). Met \(m=1\) is een kubische spline \(C^2\). Elke extra kopie van het knooppunt haalt er één orde gladheid af. Bij \(m=2\) is ze \(C^1\), bij \(m=3\) enkel continu, met een knik, en bij \(m=4\) mag ze springen. In het algemeen is een spline van graad \(k\) in een \(l\)-voudig knooppunt \(C^{k-l}\). Bij \(m=k+2\) zou een B-spline identiek nul worden. De rij loopt links en rechts verder, zodat je enkel het effect in \(x=2\) ziet.</p></div>`);
     add(root, tex`<div class="prose"><h2>Periodieke splinefuncties</h2>
 <p>Periodieke splines gebruik je om gesloten krommen en gesloten oppervlakken te benaderen en te modelleren. In §5.2.1 (Definitie 5.2.3) zag je ze als splines op \([a,b]\) die aan de randen voldoen aan</p>
 $$s^{(j)}(a)=s^{(j)}(b)\quad\text{voor}\quad j=0,\ldots,k-1.$$
