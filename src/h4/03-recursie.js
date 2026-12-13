@@ -60,8 +60,7 @@ $$\begin{aligned}P_5(x)&=x\,P_4(x)-\tfrac{16}{63}P_3(x)\\&=x^5-\tfrac67x^3+\tfra
 
 <h2>De nulpunten van orthogonale veeltermen</h2></div>`);
     add(root, B('stelling', ' 4.2.4', tex`<p>De veelterm \(\varphi_k(x)\) uit een stel veeltermen dat orthogonaal is over een interval \([a,b]\), heeft \(k\) enkelvoudige reële nulpunten, gelegen in het open interval \((a,b)\).</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Wisselt \(\varphi_k\) minder dan \(k\) keer van teken, dan maak je met die tekenwissels een veelterm van lagere graad met hetzelfde tekenverloop. Het product van beide heeft dan een vast teken, dus hun scalair product is niet nul. Dat botst met Stelling 4.2.2.</p>
-<p>Voor \(k=0\) is de stelling triviaal. Neem \(k\gt0\). Een veelterm van graad \(k\) heeft hoogstens \(k\) reële nulpunten. Hij kan dus hoogstens \(k\) keer van teken veranderen in \((a,b)\), en enkel als alle nulpunten reëel en enkelvoudig zijn. Het volstaat dus te bewijzen dat \(\varphi_k(x)\) \(k\) keer van teken verandert in \((a,b)\).</p>
+    add(root, P(tex`<p>Voor \(k=0\) is de stelling triviaal. Neem \(k\gt0\). Een veelterm van graad \(k\) heeft hoogstens \(k\) reële nulpunten. Hij kan dus hoogstens \(k\) keer van teken veranderen in \((a,b)\), en enkel als alle nulpunten reëel en enkelvoudig zijn. Het volstaat dus te bewijzen dat \(\varphi_k(x)\) \(k\) keer van teken verandert in \((a,b)\).</p>
 <p>Stel dat \(\varphi_k(x)\) maar \(m\) keer van teken verandert, met \(m\lt k\), in de punten \(x_1,x_2,\dots,x_m\). Bekijk de veelterm</p>
 $$\psi(x)=\varphi_k(x)(x-x_1)(x-x_2)\cdots(x-x_m).$$
 <p>Telkens \(\varphi_k(x)\) van teken wisselt, bijvoorbeeld in \(x_i\), wisselt ook de factor \((x-x_i)\) van teken. Die twee wissels heffen elkaar op. De functie \(\psi(x)\) verandert dus nergens van teken in \((a,b)\). Door de continuïteit is ze overal positief of overal negatief, op de nulpunten na. De integraal</p>
