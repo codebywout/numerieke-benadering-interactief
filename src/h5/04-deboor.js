@@ -58,38 +58,25 @@ function deboorSchets(vb, stap) {
     // het nieuwe punt schuift van ouder A naar zijn plaats
     const schuif = nieuw ? '<animateTransform attributeName="transform" type="translate" from="' + (X(P[meng[0]][0]) - x) + ' ' + (Y(P[meng[0]][1]) - y) + '" to="0 0" dur="0.9s" fill="freeze"/>' : '';
     g += '<g>' + schuif + '<circle cx="' + x + '" cy="' + y + '" r="' + (nieuw ? 7 : 5) + '" style="fill:' + kl + '"/>'
-      + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1]) + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + naam[i] + '</text>'
-      + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1] + (i === 1 && vb.knp[i].length > 1 ? -16 : 15)) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">'
-      + vb.knp[i].map(t => '<tspan' + (t === vb.x ? ' style="fill:' + N + '"' : '') + (meng && (i === meng[0] || i === meng[1]) && t === boorGedeeld(vb, meng) ? ' text-decoration="line-through" opacity="0.5"' : '') + '>' + t + '</tspan>').join(', ') + '</text></g>';
+      + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1]) + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + naam[i] + '</text></g>';
   });
-  return '<svg viewBox="0 -20 440 262" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
+  return '<svg viewBox="0 0 440 242" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
 }
-/* rechts naast de tekening: α voor deze stap, met het interval waarop x ligt */
-function deboorAlfa(vb, stap) {
+/* rechts naast de tekening: de berekening van stap i, van boven naar onder */
+function deboorKaart(vb, stap) {
   const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
-  const vak = inhoud => '<div style="flex:1 1 220px;text-align:center;font-weight:700;font-size:17px">' + inhoud + '</div>';
-  if (!stap) return vak('α = ' + breuk('x − links', 'rechts − links'));
-  const [p, q, , al, l, r] = vb.meng[stap - 1];
-  const weg = boorGedeeld(vb, vb.meng[stap - 1]);
-  const paar = (i, kl) => '<span style="border:2px solid ' + kl + ';border-radius:8px;padding:2px 10px">'
-    + vb.knp[i].map(t => (t === weg ? '<s style="opacity:.45">' + t + '</s>' : '<span style="color:' + kl + '">' + t + '</span>')).join(', ') + '</span>';
-  const paren = '<div style="display:flex;justify-content:center;gap:10px;margin-bottom:10px">' + paar(p, 'var(--warm)') + paar(q, 'var(--ok)') + '</div>';
-  const px = 20 + al * 200;
-  const lijn = (a, b, kl) => '<line x1="' + a + '" y1="30" x2="' + b + '" y2="30" style="stroke:' + kl + ';stroke-width:5"/>';
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  return vak(paren + '<svg viewBox="0 0 240 70" style="display:block;width:100%;max-width:260px;margin:0 auto 8px" role="img" aria-label="x = ' + vb.x + ' in het interval van ' + l + ' tot ' + r + '">'
-    + lijn(20, px, 'var(--hot)') + lijn(px, 220, 'var(--line)')
-    + [20, 220].map((x, i) => '<circle cx="' + x + '" cy="30" r="5" style="fill:var(--muted)"/>' + tekst(x, 56, [l, r][i], 'var(--muted)')).join('')
-    + '<circle cx="' + px + '" cy="30" r="7" style="fill:var(--hot)"/>' + tekst(px, 14, 'x = ' + vb.x, 'var(--hot)') + '</svg>'
-    + 'α = ' + breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = <span style="color:var(--hot)">' + al + '</span>');
-}
-/* de gewichten als balk: hoe breder een stuk, hoe zwaarder dat punt weegt */
-function deboorBalk(vb, stap) {
-  const vak = (w, tekst, kl) => '<span style="flex:' + w + ';border:2px solid ' + kl + ';color:' + kl + ';border-radius:6px;padding:3px 0;text-align:center;white-space:nowrap">' + tekst + '</span>';
-  const rij = (kop, inhoud) => '<div style="display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 6px;font-weight:700;min-height:34px"><span style="width:78px;color:var(--muted);font-size:13px">' + kop + '</span>' + inhoud + '</div>';
-  if (!stap) return rij(vb === BOOR_VB.lineair ? 'lineair' : 'kwadratisch', '<span style="flex:1;text-align:center">' + vb.begin + '</span>');
-  const [p, q, , w, , , uit] = vb.meng[stap - 1], a = vb.P[p][1], b = vb.P[q][1], kop = vb.ronde[stap - 1];
-  return rij(kop, '<span style="flex:1;display:flex;gap:4px">' + vak(1 - w, (1 - w) + ' · ' + a, 'var(--warm)') + vak(w, w + ' · ' + b, 'var(--ok)') + '</span><span style="color:var(--hot);white-space:nowrap">= ' + uit + '</span>');
+  const kleur = (t, kl) => '<span style="color:' + kl + '">' + t + '</span>';
+  const rij = (kop, inhoud) => '<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="color:var(--muted);font-size:12px;font-weight:600;margin-bottom:6px">' + kop + '</div>' + inhoud + '</div>';
+  const kaart = (titel, inhoud) => '<div style="flex:1 1 230px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><div style="padding-bottom:8px">' + titel + '</div>' + inhoud + '</div>';
+  const m = stap ? vb.meng[stap - 1] : null, weg = boorGedeeld(vb, m);
+  const paar = (i, kl) => '<span style="display:inline-block;border:2px solid ' + kl + ';border-radius:8px;padding:2px 10px;margin:0 4px">'
+    + vb.knp[i].map(t => (t === weg ? '<s style="opacity:.4">' + t + '</s>' : t)).join(', ') + '</span>';
+  if (!m) return kaart(vb.begin, rij('knooppunten per punt', vb.knp.slice(0, vb.start).map((k, i) => '<div style="margin:4px 0">punt ' + vb.naam[i] + ' &nbsp;→&nbsp; ' + k.join(', ') + '</div>').join('')));
+  const [p, q, , al, l, r, uit] = m;
+  return kaart(vb.ronde[stap - 1],
+    rij('knooppunten', paar(p, 'var(--warm)') + paar(q, 'var(--ok)'))
+    + rij('α', breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = ' + al)
+    + rij('nieuw punt', kleur((1 - al) + ' · ' + vb.P[p][1], 'var(--warm)') + ' + ' + kleur(al + ' · ' + vb.P[q][1], 'var(--ok)') + '<div style="margin-top:4px">' + kleur('= ' + uit, 'var(--hot)') + '</div>'));
 }
 
 /* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
@@ -139,7 +126,7 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch]) {
       const { c, out } = DEMO.fig(root);
-      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorAlfa(vb, i) + '</div>' + deboorBalk(vb, i); };
+      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorKaart(vb, i) + '</div>'; };
       // bij maar één stap is er niets te bedienen
       if (vb.meng.length === 1) teken(1); else ui.stepper(c, vb.meng.length + 1, teken, { label: 'Stap', speed: 2200 });
     }
