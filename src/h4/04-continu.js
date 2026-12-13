@@ -37,7 +37,11 @@ $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0
   { pts: legendreZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten van P₅' }] })}</figure>
 <p>Volgens Stelling 4.3.6 is de fout nul in vijf punten. Daar interpoleert \(y_4\) de functie \(f\). De fout is het grootst aan de uiteinden van het interval, ongeveer \(10^{-3}\) bij \(x=\pm1\). Wil je meer gewicht aan de uiteinden geven, neem dan de gewichtsfunctie</p>
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
-<p>Figuur 4.3 van de cursus toont de foutenkromme bij dat gewicht. De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
+<p>De figuur toont de foutenkromme bij dat gewicht, zoals Figuur 4.3 van de cursus.</p>
+<figure class="fig-plot">${ui.plot({ x: [-1, 1], y: [-1.4, 1.4], xlabel: 'x', ylabel: 'fout × 1000', height: 250, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'foutenkromme bij het Chebyshev-gewicht, met toppen van bijna gelijke hoogte', series: [
+  { pts: (ls => linspace(-1, 1, 401).map(x => [x, 1000 * (Math.exp(x) - ls.y(x))]))(lsOrtho(Math.exp, makeQuad('cheb'), 4)), color: 'var(--accent)', width: 2.6, label: 'eˣ − y₄(x)' },
+  { pts: chebZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten van T₅' }] })}</figure>
+<p>De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
 <p><b>Opmerking 4.2.</b> Werk je in Voorbeeld 4.4 op een ander interval \([a,b]\), transformeer dan eerst de variabele \(x\) zodat het interval op \([-1,1]\) valt. Dat kan met \(t=\frac{2x-a-b}{b-a}\). Dan kan je de bekende veeltermen hergebruiken.</p></div>`);
     add(root, tex`<div class="prose"><h2>Het evalueren van kleinste-kwadratenbenaderingen</h2>
 <p>De meest voor de hand liggende manier om een benadering van de vorm (4.22) te evalueren, is ze herschrijven naar machten van \(x\). Je bepaalt dan de \(c_k\) met</p>
