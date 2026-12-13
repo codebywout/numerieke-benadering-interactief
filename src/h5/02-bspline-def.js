@@ -48,46 +48,6 @@ $$N_{i,k+1}(x)=(t_{i+k+1}-t_i)\,M_{i,k+1}(x). \tag{5.20}$$`));
 <p>Pas (5.17) toe.</p>
 $$\begin{aligned}M_{i,k+1}(x)&=f[t_i,t_{i+1},\dots,t_{i+k+1}]\\&=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.\end{aligned}$$
 <p>De functie \(M_{i,k+1}(x)\) is dus een lineaire combinatie van afgeknotte machtsfuncties van graad \(k\), van de vorm (5.9). Het is dus een splinefunctie. Voor \(N_{i,k+1}(x)\) geldt hetzelfde.</p>`));
-    add(root, tex`<div class="prose"><h2>Demo, een B-spline uit afgeknotte machten</h2>
-<p>Met de knooppunten \(0,1,\dots,k+1\) is de B-spline een som van \(k+2\) afgeknotte machten,</p>
-$$N_{0,k+1}(x)=\sum_{s=0}^{k+1}c_s\,(t_s-x)_+^k.$$
-<p>Tel de termen een voor een op, van rechts naar links. Boven zie je de termen apart, onder hun som. Hoeveel termen heb je nodig om links van 0 op nul uit te komen?</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let k = 2, j = 1;
-      const frac = v => {
-        for (let d = 1; d <= 48; d++) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) return d === 1 ? String(n) : `${n}/${d}`; }
-        return nl(v, 3);
-      };
-      const COL = ['var(--warm)', 'var(--hot)', 'var(--ok)', 'color-mix(in srgb, var(--warm) 50%, var(--accent))', 'var(--muted)'];
-      const draw = () => {
-        const T = Array.from({ length: k + 2 }, (_, i) => i);
-        const coef = T.map(ts => (k + 1) / T.reduce((p, tr) => (tr === ts ? p : p * (ts - tr)), 1));
-        const X0 = -1, X1 = k + 2, xs = linspace(X0, X1, 361).concat(T).sort((u, v) => u - v);
-        const term = (s, x) => coef[s] * tpow(T[s], x, k);
-        const first = k + 2 - j, all = j === k + 2;
-        const sum = x => { let v = 0; for (let s = first; s <= k + 1; s++) v += term(s, x); return v; };
-        const naam = s => {
-          const a = Math.abs(coef[s]);
-          return `${coef[s] < 0 ? '−' : '+'} ${Math.abs(a - 1) < 1e-12 ? '' : frac(a) + ' · '}(${T[s]} − x)₊${k === 1 ? '' : sup(k)}`;
-        };
-        const knopen = T.map(ts => ({ pts: [[ts, -99], [ts, 99]], color: 'var(--line)', width: 1 }));
-        const termen = [];
-        for (let s = k + 1; s >= first; s--) termen.push({ pts: xs.map(x => [x, term(s, x)]), color: COL[s], width: 2, label: naam(s) });
-        out.innerHTML = ui.plot({ x: [X0, X1], y: [-3, 3], height: 210, ylabel: 'termen', aria: 'de afzonderlijke afgeknotte machten', series: [...knopen, ...termen] })
-          + ui.plot({ x: [X0, X1], y: [-1.2, 1.2], xlabel: 'x', height: 210, ylabel: 'som', aria: 'de som van de termen en de B-spline', series: [...knopen,
-            { pts: xs.map(x => [x, x < 0 || x >= k + 1 ? 0 : Nrec(T, 0, k + 1, x)]), color: 'color-mix(in srgb, var(--accent) 28%, transparent)', width: 10, label: 'B-spline N₀,' + SUB(k + 1) },
-            { pts: xs.map(x => [x, sum(x)]), color: all ? 'var(--ok)' : 'var(--hot)', width: 2.6, label: 'som van ' + j + (j === 1 ? ' term' : ' termen') }] })
-          + DEMO.note(all
-            ? 'Met alle ' + (k + 2) + ' termen is de som precies de B-spline. Ze is enkel op [0, ' + (k + 1) + '] verschillend van nul.'
-            : 'De som klopt al rechts van x = ' + (first - 1) + ', maar links daarvan nog niet.', all);
-      };
-      ui.slider(c, { label: 'graad k', min: 1, max: 3, step: 1, value: k, fmt: v => String(v) }, v => {
-        k = v; const inp = sj.querySelector('input'); inp.max = k + 2; if (+inp.value > k + 2) inp.value = k + 2; if (inp._fx) inp._fx(); sj.init();
-      });
-      const sj = ui.slider(c, { label: 'aantal termen', min: 1, max: 4, step: 1, value: j, fmt: v => String(v) }, v => { j = v; draw(); });
-      draw();
-    }
     add(root, tex`<div class="prose"><h3>Genoeg B-splines voor een basis</h3>
 <p>De afgeknotte machten \((t_s-x)_+^k\) zijn maar een deel van de splinebasis. Zijn er dan genoeg B-splines voor een basis, bij gegeven \(k\) en \(n\)? De dimensie van de splineruimte is \(n+k\). Met de knooppunten \(t_0,t_1,\dots,t_n\) kan je al \(n-k\) B-splines maken, namelijk \(M_{i,k+1}(x)\) met \(i=0,\dots,n-k-1\). De laatste gebruikt de abscis \(t_{(n-k-1)+k+1}=t_n\). Er ontbreken dus nog \((n+k)-(n-k)=2k\) onafhankelijke basisfuncties.</p>
 <p>In plaats van machten van \(x\) of andere functies toe te voegen, neem je \(2k\) extra knooppunten, \(k\) links van \(t_0\) en \(k\) rechts van \(t_n\). Zo krijg je \(n+2k+1\) knooppunten.</p>
