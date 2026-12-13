@@ -161,32 +161,8 @@ $$1,\ x,\ x^2,\ \dots,\ x^k,\ (x-t_1)_+^k,\ \dots,\ (x-t_{n-1})_+^k \tag{5.8}$$
 <p>is dus een basis van de splineruimte. Met een gelijkaardige redenering toon je aan dat ook</p>
 $$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
 <p>een basis is.</p>
-<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p>
-<h2>Demo, een spline als som van afgeknotte machten</h2>
-<p><b>De vraag.</b> Neem het voorbeeld hierboven, met \(a_0=0\) en \(a_1=1\) al ingevuld. Dan is \(s(x)=x+c_1(x-1)_+\). Zoek \(c_1\) zodat ook \(s(2)=0\).</p>
-<p><b>Wat je ziet.</b> De rechte \(x\) (grijs gestippeld), de correctieterm \(c_1(x-1)_+\) (oranje gestippeld) en hun som \(s(x)\) (blauw). De rode punten zijn de drie voorwaarden.</p>
-<p><b>Probeer dit.</b> Schuif \(c_1\). Links van 1 verandert er niets, want daar is de correctieterm nul. Rechts van 1 kantelt de spline. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let c1 = -0.5;
-      const draw = () => {
-        const s2 = 2 + c1, ok = Math.abs(c1 + 2) < 1e-9;
-        out.innerHTML = ui.plot({ x: [0, 2], y: [-1.2, 2.2], xticks: [0, 0.5, 1, 1.5, 2], xlabel: 'x', height: 230, aria: 'spline als som van x en een afgeknotte macht',
-          series: [{ pts: [[1, -9], [1, 9]], color: 'var(--muted)', dash: '3 4', width: 1 },
-            { pts: [[0, 0], [2, 2]], color: 'var(--muted)', dash: '5 4', width: 1.6, label: 'x' },
-            ...tpSeries(1, 1, 0, 2, { c: c1, color: 'var(--warm)', dash: '5 4', label: 'c₁(x − 1)₊' }).map(se => ({ ...se, width: 1.8 })),
-            { pts: [[0, 0], [1, 1], [2, s2]], color: ok ? 'var(--ok)' : 'var(--accent)', width: 2.6, label: 's(x)' },
-            { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'voorwaarden' }] })
-          + DEMO.note(ok
-            ? 'Gevonden. Met c₁ = −2 is s(2) = 0. De helling springt in x = 1 van 1 naar −1, een sprong van −2 = c₁ · 1!.'
-            : `Met c₁ = ${nl(c1, 1)} is s(2) = ${nl(s2, 1)}. De helling springt in x = 1 van 1 naar ${nl(1 + c1, 1)}.`, ok);
-      };
-      const sl = ui.slider(c, { label: 'c₁', min: -3, max: 1, step: 0.1, value: c1, fmt: v => nl(v, 1) }, v => { c1 = Math.round(v * 10) / 10; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, -2));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Elke afgeknotte macht in (5.7) werkt als een scharnier in haar knooppunt. Ze laat alles links ervan ongemoeid en verandert alleen de \(k\)-de afgeleide rechts ervan. De coëfficiënt \(c_i\) zegt hoeveel. Bij \(k=1\) is dat de sprong van de helling.</p>
-<p>Met de ervaring uit hoofdstuk 4 vermoed je dat de basissen (5.8) en (5.9) verre van orthogonaal zijn. Dat klopt. Rechts van \(t_{i+1}\) lijken \((x-t_i)_+^k\) en \((x-t_{i+1})_+^k\) sterk op elkaar, en elke functie leeft op het hele stuk rechts van haar knooppunt. Bij berekeningen geeft dat numerieke instabiliteit. De voorstelling (5.7) wordt in de praktijk dan ook weinig gebruikt.</p></div>`);
+<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p></div>`);
+    add(root, tex`<div class="prose"><p>Met de ervaring uit hoofdstuk 4 vermoed je dat de basissen (5.8) en (5.9) verre van orthogonaal zijn. Dat klopt. Rechts van \(t_{i+1}\) lijken \((x-t_i)_+^k\) en \((x-t_{i+1})_+^k\) sterk op elkaar, en elke functie leeft op het hele stuk rechts van haar knooppunt. Bij berekeningen geeft dat numerieke instabiliteit. De voorstelling (5.7) wordt in de praktijk dan ook weinig gebruikt.</p></div>`);
     {
       const ts = [1, 2, 3, 4, 5], xs = linspace(0, 6, 241);
       const tint = i => `color-mix(in srgb, var(--accent) ${100 - i * 15}%, var(--warm))`;
