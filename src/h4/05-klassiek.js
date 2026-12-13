@@ -108,6 +108,13 @@ $$\max_{x\in[a,b]}|f(x)-y_n(x)|\le\max_{x\in[a,b]}|f(x)-p_n(x)| \tag{4.47}$$`));
   { pts: [[0.996, (1 + Math.E) / 2], [0.996, Math.E]], color: 'var(--hot)', width: 3 },
   { pts: [[0, 1], [1, Math.E]], color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'extremaalpunten' }] })}</figure>
 <p>Een voorbeeld met \(T_3\). Het residu van \(y_2(x)=\tfrac34x\) bij \(f(x)=x^3\) op \([-1,1]\) is \(x^3-\tfrac34x=\tfrac14T_3(x)\). Dat bereikt \(\pm\tfrac14\) in \(x=1,\tfrac12,-\tfrac12,-1\), met wisselend teken. Dat zijn \(n+2=4\) punten, dus \(\tfrac34x\) is de minimaxbenadering van graad 2 van \(x^3\).</p>
+<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^3\) en \(y_2(x)=\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 230, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'x tot de derde en de minimaxbenadering', series: [
+  { pts: linspace(-1, 1, 201).map(x => [x, x * x * x]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
+  { pts: [[-1, -0.75], [1, 0.75]], color: 'var(--ok)', width: 2.4, label: 'y₂(x)' }] })}<p style="margin:12px 0 8px;text-align:center;font-weight:600">de fout \(x^3-\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-0.35, 0.35], xlabel: 'x', height: 230, xticks: [-1, -0.5, 0, 0.5, 1], yticks: [-0.25, 0, 0.25], aria: 'de fout met vier extremaalpunten die van teken wisselen', series: [
+  { pts: [[-1, 0.25], [1, 0.25]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
+  { pts: [[-1, -0.25], [1, -0.25]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
+  { pts: linspace(-1, 1, 301).map(x => [x, x * x * x - 0.75 * x]), color: 'var(--accent)', width: 2.8, label: 'fout' },
+  { pts: [[-1, -0.25], [-0.5, 0.25], [0.5, -0.25], [1, 0.25]], color: 'var(--hot)', marker: true, noLine: true, r: 5.5, label: 'extremaalpunten' }] })}</figure>
 <p>Er bestaan algoritmen voor minimaxbenaderingen, gebaseerd op Stelling 4.4.8. In de praktijk gebruikt men ze weinig. De reden is de volgende. In §4.3.1 zag je dat je het residu \(r_n(x)=f(x)-y_n(x)\) van een kleinste-kwadratenbenadering kan schatten met de volgende term van de reeks. Voor de Chebyshev-benadering is dat</p>
 $$r_n(x)\simeq a_{n+1}T_{n+1}(x).$$
 <p>De cursus schrijft hier opnieuw een minteken, zoals in (4.24). Voor wat volgt maakt het teken niet uit. De veelterm \(T_{n+1}\), beperkt tot \([-1,1]\), heeft precies \(n+2\) extrema die afwisselen tussen \(1\) en \(-1\). Vaak is de schatting van \(r_n(x)\) door \(a_{n+1}T_{n+1}(x)\) zeer nauwkeurig. Daaruit volgt het volgende.</p>
