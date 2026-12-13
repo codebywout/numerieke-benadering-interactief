@@ -17,7 +17,7 @@ const BOOR_VB = {
   lineair: {
     x: 1.5, X: x => 30 + x * 127, Y: y => 170 - (y - 1) * 60, knopen: [1, 2], as: [0, 1, 2, 3],
     P: [[1, 1], [2, 3], [1.5, 2]], knp: [[1], [2], [1.5]], naam: ['1', '3', '2'], plek: [[-22, 5], [23, 5], [-18, -12]],
-    spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2, ronde: ['ronde 1'], begin: '2 punten → 1',
+    spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2, ronde: ['ronde 1'],
     meng: [[0, 1, 2, 0.5, 1, 2, '2 = s(1.5)']],
   },
   kwadratisch: {
@@ -25,7 +25,7 @@ const BOOR_VB = {
     P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], knp: [[1, 2], [2, 3], [3, 4], [2, 2.5], [2.5, 3], [2.5, 2.5]], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
     plek: [[-22, 5], [0, -17], [23, 5], [-34, -7], [34, -9], [30, 18]],
     spline: x => { const v = x - 2; return (1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2; },
-    lijnen: [[0, 1, 0], [1, 2, 0], [3, 4, 2]], start: 3, ronde: ['ronde 1', 'ronde 1', 'ronde 2'], begin: '3 punten → 2 → 1',
+    lijnen: [[0, 1, 0], [1, 2, 0], [3, 4, 2]], start: 3, ronde: ['ronde 1', 'ronde 1', 'ronde 2'],
     meng: [[0, 1, 3, 0.75, 1, 3, '3.25'], [1, 2, 4, 0.25, 2, 4, '3.5'], [3, 4, 5, 0.5, 2, 3, '3.375 = s(2.5)']],
   },
 };
@@ -66,17 +66,17 @@ function deboorSchets(vb, stap) {
 function deboorKaart(vb, stap) {
   const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
   const kleur = (t, kl) => '<span style="color:' + kl + '">' + t + '</span>';
-  const rij = (kop, inhoud) => '<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="color:var(--muted);font-size:12px;font-weight:600;margin-bottom:6px">' + kop + '</div>' + inhoud + '</div>';
+  const rij = inhoud => '<div style="padding:12px 0;border-top:1px solid var(--line)">' + inhoud + '</div>';
   const kaart = (titel, inhoud) => '<div style="flex:1 1 230px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><div style="padding-bottom:8px">' + titel + '</div>' + inhoud + '</div>';
   const m = stap ? vb.meng[stap - 1] : null, weg = boorGedeeld(vb, m);
   const paar = (i, kl) => '<span style="display:inline-block;border:2px solid ' + kl + ';border-radius:8px;padding:2px 10px;margin:0 4px">'
     + vb.knp[i].map(t => (t === weg ? '<s style="opacity:.4">' + t + '</s>' : t)).join(', ') + '</span>';
-  if (!m) return kaart(vb.begin, rij('knooppunten per punt', vb.knp.slice(0, vb.start).map((k, i) => '<div style="margin:4px 0">punt ' + vb.naam[i] + ' &nbsp;→&nbsp; ' + k.join(', ') + '</div>').join('')));
+  if (!m) return '<div style="flex:1 1 230px"></div>'; // bij de start valt er nog niets te rekenen
   const [p, q, , al, l, r, uit] = m;
   return kaart(vb.ronde[stap - 1],
-    rij('knooppunten', paar(p, 'var(--warm)') + paar(q, 'var(--ok)'))
-    + rij('α', breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = ' + al)
-    + rij('nieuw punt', kleur((1 - al) + ' · ' + vb.P[p][1], 'var(--warm)') + ' + ' + kleur(al + ' · ' + vb.P[q][1], 'var(--ok)') + '<div style="margin-top:4px">' + kleur('= ' + uit, 'var(--hot)') + '</div>'));
+    rij(paar(p, 'var(--warm)') + paar(q, 'var(--ok)'))
+    + rij('α = ' + breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = ' + al)
+    + rij(kleur((1 - al) + ' · ' + vb.P[p][1], 'var(--warm)') + ' + ' + kleur(al + ' · ' + vb.P[q][1], 'var(--ok)') + '<div style="margin-top:4px">' + kleur('= ' + uit, 'var(--hot)') + '</div>'));
 }
 
 /* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
