@@ -117,6 +117,40 @@ function gladheidFiguur() {
     + paneel(3, 0, 190, 'drievoudig (= k + 1)', 'een sprong') + paneel(4, 240, 190, 'viervoudig (= k + 2)', 'een B-spline is overal 0') + '</svg>';
 }
 
+/* k = 2, knooppunten 0, 1, 1, 2: links de twee B-splines van graad 1, rechts N_{0,3} met haar knik */
+function knikFiguur() {
+  const paneel = (x0, titel, inhoud) => {
+    const X = x => x0 + 20 + x * 100, Y = v => 150 - v * 105;
+    const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+    const pad = (pts, stijl) => '<polyline points="' + pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" style="fill:none;' + stijl + '"/>';
+    return tekst(X(1), 14, titel, 'currentColor') + pad([[0, 0], [2, 0]], 'stroke:var(--line);stroke-width:2')
+      + [0, 1, 2].map(t => tekst(X(t), 188, t, 'var(--muted)')).join('')
+      + [[0, 0], [1, 0], [1, 1], [2, 0]].map(([t, q]) => '<circle cx="' + X(t) + '" cy="' + (158 + q * 9) + '" r="3.5" style="fill:var(--hot)"/>').join('')
+      + inhoud(X, Y, pad, tekst);
+  };
+  const links = paneel(0, 'graad 1', (X, Y, pad, tekst) => pad([[0, 0], [1, 1]], 'stroke:var(--warm);stroke-width:3') + pad([[1, 1], [2, 0]], 'stroke:var(--ok);stroke-width:3')
+    + tekst(X(0.35), Y(0.65), 'x', 'var(--warm)') + tekst(X(1.7), Y(0.65), '2 − x', 'var(--ok)'));
+  const rechts = paneel(240, 'graad 2', (X, Y, pad, tekst) => pad(linspace(0, 2, 81).map(x => [x, x < 1 ? x * x : (2 - x) * (2 - x)]), 'stroke:var(--accent);stroke-width:3.5')
+    + pad([[0.75, 0.5], [1.07, 1.14]], 'stroke:var(--hot);stroke-width:1.8') + pad([[0.93, 1.14], [1.25, 0.5]], 'stroke:var(--hot);stroke-width:1.8')
+    + tekst(X(0.55), Y(0.95), 'helling 2', 'var(--hot)') + tekst(X(1.48), Y(0.95), 'helling −2', 'var(--hot)'));
+  return '<svg viewBox="0 0 480 194" role="img" aria-label="de twee B-splines van graad 1 en de B-spline van graad 2 met een knik in 1" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto 18px">' + links + rechts + '</svg>';
+}
+
+/* k = 1, knooppunten 0, 0, 1: N_{0,2} springt in 0 van 0 naar 1 */
+function sprongFiguur() {
+  const X = x => 190 + x * 170, Y = v => 125 - v * 95;
+  const lijn = (a, b, stijl) => '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" style="' + stijl + '"/>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const kromme = 'stroke:var(--accent);stroke-width:3.5';
+  return '<svg viewBox="0 0 480 166" role="img" aria-label="N0,2 springt in 0 van 0 naar 1 en daalt dan tot 0 in 1" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto">'
+    + lijn([-0.9, 0], [1.5, 0], 'stroke:var(--line);stroke-width:2') + lijn([0, 0], [0, 1], 'stroke:var(--hot);stroke-width:1.5;stroke-dasharray:4 4')
+    + lijn([-0.9, 0], [0, 0], kromme) + lijn([0, 1], [1, 0], kromme) + lijn([1, 0], [1.5, 0], kromme)
+    + '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="5" style="fill:var(--surface);stroke:var(--accent);stroke-width:2.5"/><circle cx="' + X(0) + '" cy="' + Y(1) + '" r="5.5" style="fill:var(--accent)"/>'
+    + tekst(X(0) - 34, Y(0.5), 'sprong', 'var(--hot)') + tekst(X(0.55) + 22, Y(0.55), '1 − x', 'var(--accent)')
+    + tekst(X(0), 160, '0', 'var(--muted)') + tekst(X(1), 160, '1', 'var(--muted)')
+    + [[0, 0], [0, 1], [1, 0]].map(([t, q]) => '<circle cx="' + X(t) + '" cy="' + (133 + q * 9) + '" r="3.5" style="fill:var(--hot)"/>').join('') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
@@ -162,11 +196,20 @@ ${meervoudReeks(2, reeks('1111 2111 1211 1121 2211 3111 1311'), 4)}
 <p><b>Figuur 5.7</b> (\(k=3\)), knooppunten \(0,1,2,3,4\).</p>
 ${meervoudReeks(3, reeks('11111 21111 12111 11211 11121 22111 21211 12211 31111 13111 11311 32111 23111 41111 14111'), 5)}
 <h2>Een dubbel knooppunt geeft een knik</h2>
-<p>Neem \(k=2\) en de knooppunten \(0,1,1,2\). Het knooppunt \(1\) is dubbel. Bereken \(N_{0,3}\) met de recursie. Een term met noemer \(0\) laat je weg, want de bijbehorende B-spline is dan toch nul. Over \(0,1,1\) is \(N_{0,2}(x)=x\) op \([0,1)\). Over \(1,1,2\) is \(N_{1,2}(x)=2-x\) op \([1,2)\). Dan is</p>
-$$N_{0,3}(x)=\frac{x-0}{1-0}N_{0,2}(x)+\frac{2-x}{2-1}N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt 1,\\(2-x)^2, & 1\le x\lt 2.\end{cases}$$
-<p>In \(x=1\) is de waarde aan beide kanten \(1\). De afgeleide is links \(2\) en rechts \(-2\). De spline is daar dus enkel \(C^{k-2}=C^0\). Je ziet een knik.</p>
+<p>Neem \(k=2\) en de knooppunten \(0,1,1,2\).</p>
+<p><b>1. Graad 1.</b></p>
+$$N_{0,2}(x)=x\ \text{ op }[0,1),\qquad N_{1,2}(x)=2-x\ \text{ op }[1,2).$$
+<p><b>2. Recursie.</b></p>
+$$N_{0,3}(x)=x\,N_{0,2}(x)+(2-x)\,N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt1,\\(2-x)^2, & 1\le x\lt2.\end{cases}$$
+<p><b>3. In \(x=1\).</b> De waarde is links en rechts \(1\). De helling is links \(2\) en rechts \(-2\). Dus enkel \(C^0\), een knik.</p>
+${knikFiguur()}
 <h2>Een (k+1)-voudig knooppunt geeft een sprong</h2>
-<p>Neem \(k=1\) en de knooppunten \(0,0,1\). De eerste term van de recursie valt weg, want \(N_{0,1}\) leeft op het lege interval \([0,0)\). Dus \(N_{0,2}(x)=1-x\) op \([0,1)\) en \(0\) links van \(0\). In \(x=0\) springt \(N_{0,2}\) van \(0\) naar \(1\). In een \((k+1)\)-voudig knooppunt mag de spline dus springen. Daarom neemt men in de praktijk vaak \((k+1)\)-voudige randknooppunten. Dan begint de spline aan de rand met een willekeurige waarde.</p>
+<p>Neem \(k=1\) en de knooppunten \(0,0,1\).</p>
+<p><b>1. Recursie.</b> De eerste term leeft op het lege interval \([0,0)\) en valt weg.</p>
+$$N_{0,2}(x)=(1-x)\,N_{1,1}(x)=1-x\ \text{ op }[0,1).$$
+<p><b>2. In \(x=0\).</b> Links is \(N_{0,2}=0\), rechts \(1\). Een sprong.</p>
+${sprongFiguur()}
+<p>In de praktijk neemt men de randknooppunten vaak \((k+1)\)-voudig. Dan mag de spline aan de rand elke waarde aannemen.</p>
 <h2>Evalueren</h2>
 <p>Je evalueert zulke splines met de methodes van vroeger. Hun afleiding blijft geldig met de veralgemeende gedeelde differenties. Voor een punt \(x\) zoek je eerst een knooppuntinterval met \(x\in[t_j,t_{j+1})\). Daarna pas je bijvoorbeeld het schema van de Boor toe. Figuur 5.8 van de cursus toont enkele kubische splines met samenvallende knooppunten, telkens met de knooppuntenrij \(t\) en de coëfficiënten \(c\). Zulke splines laten toe functies en krommen te modelleren met sprongen in de functiewaarde of in de afgeleiden.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoe meervoudigheid de gladheid verlaagt</h2>
