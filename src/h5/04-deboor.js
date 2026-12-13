@@ -81,7 +81,7 @@ function deboorTabel(vb, stap) {
   const kolommen = Math.max(...vb.niveau) + 1;
   const vak = (inhoud, stijl) => '<span style="display:inline-block;box-sizing:border-box;width:52px;height:34px;line-height:30px;border:2px solid transparent;border-radius:8px;text-align:center;' + (stijl || '') + '">' + inhoud + '</span>';
   const lijn = (inhoud, extra) => '<div style="display:flex;justify-content:center;gap:4px;' + (extra || '') + '">' + inhoud + '</div>';
-  let h = lijn(Array.from({ length: kolommen }, (_, r) => vak('c<sup>[' + r + ']</sup>', 'color:var(--muted);font-size:14px')).join(''), 'border-bottom:1px solid var(--line);margin-bottom:6px');
+  let h = lijn(Array.from({ length: kolommen }, (_, r) => vak(vb.koppen ? vb.koppen[r] : 'c<sup>[' + r + ']</sup>', 'color:var(--muted);font-size:14px;white-space:nowrap')).join(''), 'border-bottom:1px solid var(--line);margin-bottom:6px');
   for (let y = 0; y < vb.start; y++) {
     h += lijn(Array.from({ length: kolommen }, (_, r) => {
       const i = vb.P.findIndex((_, i) => rij[i] === y && vb.niveau[i] === r);
@@ -113,24 +113,65 @@ function convexFiguur() {
     + tekst(320, 100, c('i−1', 'r−1'), A) + tekst(500, 100, c('i', 'r−1'), B) + tekst(445, 46, c('i', 'r'), N) + '</svg>';
 }
 
-/* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
-function afgeleideVoorbeeld() {
-  const X = x => 60 + (x - 2) * 280, boven = y => 120 - (y - 2.5) * 90, onder = y => 210 - y * 22;
-  const lijn = (pts, Y, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
-  const punt = (x, y, kleur) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + kleur + '"/>';
-  const tekst = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
-  const spline = linspace(2, 3, 41).map(x => { const u = x - 2; return [x, (1 - u) * (1 - u) / 2 * 1 + (0.5 + u - u * u) * 4 + u * u / 2 * 2]; });
-  return '<svg viewBox="0 0 400 275" width="400" role="img" aria-label="de spline met haar raaklijn in 2.5 en daaronder de afgeleide" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
-    + '<path d="M' + X(2.5) + ',' + boven(3.375) + 'L' + X(2.5) + ',' + onder(0) + '" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4"/>'
-    + lijn(spline, boven, 'stroke:var(--accent);stroke-width:3')
-    + lijn([[2.2, 3.225], [2.8, 3.525]], boven, 'stroke:var(--hot);stroke-width:2')
-    + lijn([[2, 0], [3, 0]], onder, 'stroke:var(--muted);stroke-width:1')
-    + lijn([[2, 3], [3, -2]], onder, 'stroke:var(--ok);stroke-width:2.6')
-    + punt(X(2.5), boven(3.375), 'var(--hot)') + tekst(X(2.5), boven(3.375) - 13, 'helling 0.5')
-    + punt(X(2), onder(3), 'var(--warm)') + tekst(X(2) - 18, onder(3) + 5, '3')
-    + punt(X(3), onder(-2), 'var(--warm)') + tekst(X(3) + 20, onder(-2) + 5, '−2')
-    + punt(X(2.5), onder(0.5), 'var(--hot)') + tekst(X(2.5) + 20, onder(0.5) - 6, '0.5')
-    + tekst(20, boven(3) + 5, 's') + tekst(20, onder(0) + 5, 's′') + '</svg>';
+/* de afgeleide van het kwadratische voorbeeld, in dezelfde vorm als de tabel van de Boor */
+const BOOR_AFG = {
+  P: [0, 0, 0, 0, 0, 0], niveau: [0, 0, 0, 1, 1, 2], start: 3, meng: [[0, 1, 3], [1, 2, 4], [3, 4, 5]],
+  naam: ['1', '4', '2', '3', '−2', '0.5'], koppen: ['c<sup>(0)</sup>', 'c<sup>(1)</sup>', 's′(2.5)'],
+};
+/* boven de spline s, onder haar afgeleide s′: de coëfficiënten van s′ zijn de hellingen van de stippellijnen */
+function deboorAfgSchets(vb, stap) {
+  const X = x => 30 + (x - 1) * 127, Y = y => 180 - (y - 0.6) * 42, Z = v => 262 - v * 19;
+  const A = 'var(--warm)', B = 'var(--ok)', N = 'var(--hot)', ink = 'var(--ink)';
+  const lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+  const tekst = (x, y, t, kl, maat) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:' + (maat || 14) + 'px;font-weight:700">' + t + '</text>';
+  const ring = (x, y, kl) => '<circle cx="' + x + '" cy="' + y + '" r="10" style="fill:none;stroke:' + kl + ';stroke-width:3"/>';
+  const punt = (x, y, t, dx, dy, nieuw, van) => '<g>' + (nieuw && van ? '<animateTransform attributeName="transform" type="translate" from="' + (van[0] - x) + ' ' + (van[1] - y) + '" to="0 0" dur="0.9s" fill="freeze"/>' : '')
+    + '<circle cx="' + x + '" cy="' + y + '" r="' + (nieuw ? 7 : 5) + '" style="fill:' + (nieuw ? N : ink) + '"/>' + tekst(x + dx, y + dy, t, nieuw ? N : ink) + '</g>';
+  const C = [[1.5, 1], [2.5, 4], [3.5, 2]].map(([x, y]) => [X(x), Y(y)]), D = [[X(2), Z(3)], [X(3), Z(-2)]], E = [X(2.5), Z(0.5)];
+  const midden = i => [(C[i][0] + C[i + 1][0]) / 2, (C[i][1] + C[i + 1][1]) / 2];
+  const dun = 'stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4';
+  let g = lijn(X(2.5), Y(3.375), X(2.5), 330, 'stroke:' + N + ';stroke-width:1.5;stroke-dasharray:3 4')
+    + lijn(20, Z(0), 420, Z(0), 'stroke:var(--line);stroke-width:2') + lijn(20, 330, 420, 330, 'stroke:var(--line);stroke-width:2')
+    + [1, 2, 3, 4].map(t => lijn(X(t), 325, X(t), 335, 'stroke:var(--muted);stroke-width:2') + tekst(X(t), 349, t, 'var(--muted)', 12)).join('')
+    + tekst(X(2.5), 349, 'x = 2.5', N, 13) + tekst(12, 50, 's', 'var(--muted)') + tekst(12, Z(0) - 8, 's′', 'var(--muted)')
+    + lijn(...C[0], ...C[1], dun) + lijn(...C[1], ...C[2], dun)
+    + '<polyline points="' + linspace(0, 1, 41).map(v => X(2 + v) + ',' + Y((1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2)).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3.5"/>';
+  if (stap === 1 || stap === 2) {
+    const i = stap - 1, m = midden(i);
+    g += lijn(...C[i], ...C[i + 1], 'stroke:' + ink + ';stroke-width:2.5') + ring(...C[i], A) + ring(...C[i + 1], B)
+      + tekst(m[0] + (i ? 40 : -40), m[1], 'helling ' + vb.naam[3 + i], N, 13);
+  }
+  if (stap >= 2) g += lijn(...D[0], ...D[1], 'stroke:var(--accent);stroke-width:3');
+  if (stap === 3) g += lijn(X(2.1), Y(3.175), X(2.9), Y(3.575), 'stroke:' + N + ';stroke-width:2.5') + tekst(X(2.5) + 62, Y(3.375) - 14, 'helling 0.5', N, 13)
+    + ring(...D[0], A) + ring(...D[1], B);
+  g += punt(...C[0], '1', -22, 5) + punt(...C[1], '4', 0, -17) + punt(...C[2], '2', 23, 5);
+  if (stap >= 1) g += punt(...D[0], '3', -22, 5, stap === 1, midden(0));
+  if (stap >= 2) g += punt(...D[1], '−2', 25, 5, stap === 2, midden(1));
+  if (stap === 3) g += punt(...E, '0.5', 20, -8, true, D[0]);
+  return '<svg viewBox="0 0 440 356" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="De afgeleide van de spline, stap ' + stap + '">' + g + '</svg>';
+}
+
+/* de figuur met de tabel ernaast; bij meer dan één stap loopt ze vanzelf rond zolang ze in beeld is */
+function boorAnimatie(root, vb, schets) {
+  const { c, out } = DEMO.fig(root);
+  const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + schets(vb, i) + '</div>' + deboorTabel(vb, i) + '</div>'; };
+  if (vb.meng.length === 1) return teken(1);
+  let i = 0, tel = 0, klok = null, zichtbaar = false;
+  teken(0);
+  new IntersectionObserver(es => {
+    const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
+    if (zichtbaar === was) return;
+    clearInterval(klok);
+    if (!zichtbaar) return;
+    if (i) { teken(i = 0); } // opnieuw in beeld: van voren
+    tel = 0;
+    klok = setInterval(() => {
+      if (!c.isConnected) return clearInterval(klok);
+      tel = (tel + 1) % (vb.meng.length + 2); // de laatste stap blijft één tel langer staan
+      const nu = Math.min(tel, vb.meng.length);
+      if (nu !== i) teken(i = nu);
+    }, 2500);
+  }).observe(out);
 }
 
 lessons.push({
@@ -160,30 +201,7 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
 ${convexFiguur()}
 <p>Hieronder enkele voorbeelden.</p>
 </div>`);
-    for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) {
-      const { c, out } = DEMO.fig(root);
-      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorTabel(vb, i) + '</div>'; };
-      // bij meer dan één stap loopt de figuur vanzelf rond, zolang ze in beeld is
-      if (vb.meng.length === 1) teken(1); else {
-        let i = 0, tel = 0, klok = null, zichtbaar = false;
-        teken(0);
-        const loop = () => {
-          clearInterval(klok);
-          if (!zichtbaar) return;
-          klok = setInterval(() => {
-            if (!c.isConnected) return clearInterval(klok);
-            tel = (tel + 1) % (vb.meng.length + 2); // de laatste stap blijft één tel langer staan
-            const nu = Math.min(tel, vb.meng.length);
-            if (nu !== i) teken(i = nu);
-          }, 2500);
-        };
-        new IntersectionObserver(es => {
-          const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
-          if (zichtbaar && !was) { tel = 0; if (i) teken(i = 0); } // opnieuw in beeld: van voren
-          if (zichtbaar !== was) loop();
-        }).observe(out);
-      }
-    }
+    for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) boorAnimatie(root, vb, deboorSchets);
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
 <p>Met de afgeleide van een genormaliseerde B-spline (5.31) vind je ook een formule voor de afgeleiden van een spline in B-splinevoorstelling.</p></div>`);
@@ -199,16 +217,9 @@ $$c_i^{(1)}=k\,\frac{c_i^{(0)}-c_{i-1}^{(0)}}{t_{i+k}-t_i}. \tag{5.37}$$`));
     add(root, tex`<div class="prose"><p>De \(r\)-de afgeleide van een spline van graad \(k\) is dus een spline van graad \(k-r\). Haar coëfficiënten volgen recursief uit (5.36). Wil je de afgeleide in een punt \(x\in[t_j,t_{j+1})\), dan zet je de coëfficiënten van de B-splines die in \(x\) niet nul zijn onder elkaar in een kolom. De berekeningen vormen dan een trapeziumvormige tabel. De laatste kolom geeft de coëfficiënten van de afgeleide.</p>
 $$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
 <p>Om de afgeleide te evalueren, vertrek je van de laatste kolom van die tabel en pas je er het schema van de Boor op toe, nu voor graad \(k-r\).</p>
-<p><b>Voorbeeld.</b> Neem \(k=2\), \(t_i=i\), \(c_0,c_1,c_2=1,4,2\) en bereken \(s'(2.5)\).</p>
-$$\begin{array}{c|cc|c}i&c_i^{(0)}&c_i^{(1)}&\text{de Boor}\\\hline 0&1\\1&4&3\\2&2&-2&0.5=s'(2.5)\end{array}$$
-<p><b>1. Verschillen</b> (5.36). Hier is \(c_i^{(1)}=2\,\dfrac{c_i-c_{i-1}}{t_{i+2}-t_i}=c_i-c_{i-1}\).</p>
-$$c_1^{(1)}=4-1=3,\qquad c_2^{(1)}=2-4=-2.$$
-<p><b>2. De Boor</b> voor graad 1, met \(\alpha=\dfrac{2.5-2}{3-2}=0.5\).</p>
-$$s'(2.5)=0.5\cdot3+0.5\cdot(-2)=0.5.$$
-${afgeleideVoorbeeld()}
 </div>`);
-    add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
-<p>Elke stap legt nieuwe punten op de lijnstukken tussen de vorige, telkens één punt minder. Terwijl \(x\) van links naar rechts loopt, volgt het punt van stap 3 de spline.</p></div>`);
+    boorAnimatie(root, BOOR_AFG, deboorAfgSchets);
+    add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1);
