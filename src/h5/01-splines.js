@@ -65,6 +65,21 @@ function schetsSamenvallend() {
   return splineSchets([[0, 1, l], [1, 2, r]], [[1, 1.3]], 'een drievoudig knooppunt geeft een knik');
 }
 
+/* vier gevallen van de dimensie n + k, telkens met de knooppunten als rode punten */
+function dimensieFiguren() {
+  const geval = (titel, svg) => '<div style="text-align:center"><div style="font-weight:600;font-size:.92em">' + titel + '</div>' + svg + '</div>';
+  const spline = (ys, f, tekst) => splineSchets([[0, ys.length - 1, f]], ys.map((y, i) => [i, f(Math.min(i, ys.length - 1 - 1e-9))]), tekst);
+  const lin = [1, 2.2, 0.7, 1.7], recht = x => { const i = Math.min(2, Math.floor(x)); return lin[i] + (lin[i + 1] - lin[i]) * (x - i); };
+  const kub = [1.6, 0.5, 2, 0.9, 1.8], nat = [0.6, 1.9, 1.3, 2.2, 0.9];
+  const een = x => 0.5 + 2.6 * x - 2.4 * x * x + 0.6 * x * x * x;
+  return '<div style="display:flex;flex-wrap:wrap;gap:6px 36px;margin:10px 0 6px">'
+    + geval('n = 3, k = 1: dimensie 4', spline(lin, recht, 'een lineaire spline met drie stukken'))
+    + geval('n = 4, k = 3: dimensie 7', spline(kub, naturalCubic([0, 1, 2, 3, 4], kub), 'een kubische spline met vier stukken'))
+    + geval('n = 1, k = 3: dimensie 4', splineSchets([[0, 2.6, een]], [[0, een(0)], [2.6, een(2.6)]], 'één veelterm van graad drie'))
+    + geval('natuurlijk, n = 4: 5 vrij', spline(nat, naturalCubic([0, 1, 2, 3, 4], nat), 'een natuurlijke kubische spline door vijf punten'))
+    + '</div>';
+}
+
 lessons.push({
   id: 'h5-splines', title: 'Splinefuncties',
   lead: 'Wat doe je als één veelterm gaat slingeren? Knip het interval in stukken, neem op elk stuk een veelterm van lage graad en plak die glad aan elkaar. Dat is een spline, en de splines van graad k vormen een ruimte van dimensie n + k.',
@@ -116,6 +131,7 @@ $$n(k+1)-(n-1)k=n+k$$
 <p>vrijheidsgraden over.</p></div>`);
     add(root, B('stelling', ' 5.2.1', tex`<p>De vectorruimte van de splinefuncties van graad \(k\) met knooppunten \(t_0,t_1,\dots,t_n\) heeft dimensie \(n+k\).</p>`));
     add(root, tex`<div class="prose"><p>Een paar gevallen. Met \(n=3\) en \(k=1\) is de dimensie 4. Dat klopt met het voorbeeld hierboven, waar vier punten de lineaire spline vastlegden. Met \(n=4\) en \(k=3\) is de dimensie 7. Met \(n=1\) heb je één veelterm, en de dimensie is \(k+1\). Een natuurlijke kubische spline met \(n=4\) heeft twee voorwaarden extra, dus nog 5 vrijheidsgraden. Dat zijn precies de 5 interpolatievoorwaarden in \(t_0,\dots,t_4\).</p>
+${dimensieFiguren()}
 <h2>Een basis met afgeknotte machten</h2>
 <p>Om een basis voor de splineruimte te vinden, start je met de klassieke veeltermvoorstelling in het eerste interval.</p>
 $$s(x)=a_0+a_1x+a_2x^2+\dots+a_kx^k,\qquad x\in[t_0,t_1). \tag{5.4}$$
