@@ -8,7 +8,7 @@ function verloopFiguurtjes() {
   const lijn = f => '<path d="' + Array.from({ length: 301 }, (_, i) => (i ? 'L' : 'M') + X(i / 300).toFixed(1) + ',' + Y(f(i / 300)).toFixed(1)).join('') + '" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>';
   const golf = x => 0.5 + 0.48 * Math.exp(-4.5 * x) * Math.sin(55 * x);
   const stukken = x => x < 0.3 ? 0.1 + 2.6 * x : x < 0.65 ? 0.88 - 5 * (x - 0.3) * (0.65 - x) - 1.2 * (x - 0.3) : 0.46 - 1.1 * (x - 0.65);
-  const fig = (inhoud, tekst) => '<figure style="margin:0;text-align:center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + tekst + '" style="max-width:100%;height:auto">' + inhoud + '</svg><figcaption style="font-size:.85em;color:var(--muted)">' + tekst + '</figcaption></figure>';
+  const fig = (inhoud, tekst) => '<figure style="margin:0;text-align:center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + tekst + '" style="max-width:100%;height:auto">' + inhoud + '</svg></figure>';
   return '<div style="display:flex;flex-wrap:wrap;gap:14px 16px;margin:14px 0 18px">'
     + fig(lijn(golf), 'eerst oscillerend, dan vlak')
     + fig(lijn(stukken) + punt(0.3, stukken(0.3), 'var(--hot)', 4) + punt(0.65, stukken(0.65), 'var(--hot)', 4), 'gladde stukken met knikken')
