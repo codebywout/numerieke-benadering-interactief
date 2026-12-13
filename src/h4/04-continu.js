@@ -14,8 +14,7 @@ $$r_n(x)=f(x)-y_n(x). \tag{4.23}$$
 $$r_n(x)\simeq-a_{n+1}\varphi_{n+1}(x). \tag{4.24}$$
 <p>Het juiste teken is hier een plus. Er geldt immers \(f=y_n+a_{n+1}\varphi_{n+1}+\dots\), dus \(r_n=f-y_n\simeq a_{n+1}\varphi_{n+1}\). Voor de nulpunten maakt het teken niet uit. Formule (4.24) laat verwachten dat de fout van de benadering van graad \(n\), net als \(\varphi_{n+1}(x)\), nul wordt in \(n+1\) punten van het open interval \((a,b)\). Voor continue functies klopt dat altijd.</p></div>`);
     add(root, B('stelling', ' 4.3.6: interpolerende eigenschap van de kleinste-kwadratenbenadering', tex`<p>Zij \(f\) een continue functie op het interval \([a,b]\). Dan wordt de fout van de benadering van graad \(n\) nul in minstens \(n+1\) punten van het open interval \((a,b)\).</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Hetzelfde argument als bij Stelling 4.2.4. Wisselt het residu te weinig van teken, dan bouw je een veelterm van lage graad met hetzelfde tekenverloop. Maar het residu staat loodrecht op alle veeltermen van graad hoogstens \(n\).</p>
-<p>We tonen aan dat het residu minstens \(n+1\) keer van teken wisselt in \((a,b)\). Uit de continuïteit van \(f(x)\) volgt dan dat het residu minstens \(n+1\) nulpunten heeft. Is \(r_n\equiv0\), dan is er niets te bewijzen.</p>
+    add(root, P(tex`<p>We tonen aan dat het residu minstens \(n+1\) keer van teken wisselt in \((a,b)\). Uit de continuïteit van \(f(x)\) volgt dan dat het residu minstens \(n+1\) nulpunten heeft. Is \(r_n\equiv0\), dan is er niets te bewijzen.</p>
 <p>Stel dat \(r_n(x)\) maar \(m\) keer van teken wisselt, met \(m\le n\), in de punten \(x_1\lt x_2\lt\dots\lt x_m\) van \((a,b)\). Dan wisselt de functie</p>
 $$r_n(x)\,(x-x_1)(x-x_2)\cdots(x-x_m)$$
 <p>nergens van teken in \([a,b]\). Dus is</p>
