@@ -107,43 +107,36 @@ $$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1
 <p>Om de afgeleide te evalueren, vertrek je van de laatste kolom van die tabel en pas je er het schema van de Boor op toe, nu voor graad \(k-r\).</p>
 <p>Neem opnieuw de kwadratische spline met \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Met (5.37) is \(c_i^{(1)}=2\,\frac{c_i-c_{i-1}}{t_{i+2}-t_i}=c_i-c_{i-1}\), dus \(c_1^{(1)}=3\) en \(c_2^{(1)}=-2\). De Boor voor graad 1 geeft \(\alpha=\frac{2.5-2}{t_3-t_2}=0.5\), en \(s'(2.5)=0.5\cdot(-2)+0.5\cdot3=0.5\).</p>
 ${afgeleideVoorbeeld()}
-<p>De demo voert de Boor stap voor stap uit voor een kubische spline.</p></div>`);
+</div>`);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
-<p>Kies \(x\) en zet de stappen een voor een. Elk nieuw punt ligt op het lijnstuk tussen twee vorige, en na drie stappen blijft \(s(x)\) over.</p></div>`);
+<p>Elke stap legt nieuwe punten op de lijnstukken tussen de vorige, telkens één punt minder. Het laatste punt is \(s(x)\).</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1), m = T.length - k - 1;
+      const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1);
       let x = 0.42, stap = 1;
-      const cc = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5, 1.2].slice(0, m);
-      const xs = linspace(0, 1, 301);
+      const cc = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5];
       const COL = ['var(--warm)', 'var(--ok)', 'var(--ink)', 'var(--hot)'];
+      const X = z => 20 + (z + 0.15) * 500, Y = v => 300 - (v + 0.75) * 120;
+      const lijn = (pts, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
+      const stip = (p, r, kleur) => '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + r + '" style="fill:' + kleur + '"/>';
       /* het de Boor-punt met index i na r stappen ligt boven (r·x + t_{i+1} + … + t_{i+k−r}) / k */
       const abscis = (i, r) => { let v = r * x; for (let q = 1; q <= k - r; q++) v += T[i + q]; return v / k; };
+      const spline = linspace(0, 1, 301).map(z => [z, splineVal(T, cc, k, z)]);
       const draw = () => {
-        const sv = xs.map(z => splineVal(T, cc, k, z)), db = deBoor(T, cc, k, x), J = db.J;
-        const lo = Math.min(...cc) - 0.25, hi = Math.max(...cc) + 0.25;
-        const series = [
-          { pts: [[x, lo], [x, db.val]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
-          { pts: cc.map((v, j) => [abscis(j, 0), v]), color: 'var(--muted)', dash: '4 3', marker: true, r: 3, width: 1.2, label: 'controlepolygoon' },
-          { pts: xs.map((z, i) => [z, sv[i]]), color: 'var(--accent)', width: 2.8, label: 's(x)' }];
+        const db = deBoor(T, cc, k, x), J = db.J, start = cc.map((v, j) => [abscis(j, 0), v]);
+        let h = '<svg viewBox="0 0 660 320" width="660" role="img" aria-label="de stappen van de Boor op de spline" style="display:block;max-width:100%;height:auto;margin:6px auto">'
+          + lijn([[x, -0.72], [x, db.val]], 'stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4')
+          + lijn(start, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.6') + start.map(p => stip(p, 3, 'var(--muted)')).join('')
+          + lijn(spline, 'stroke:var(--accent);stroke-width:3.5');
         for (let r = 0; r <= stap; r++) {
-          const pts = db.tab[r].map((v, n) => [abscis(J - k + r + n, r), v]);
-          series.push({ pts, color: COL[r], width: r === stap ? 2.4 : 1.4, marker: true, noLine: pts.length < 2, r: r === stap ? 5.5 : 3.5, label: r === 0 ? 'start' : 'stap ' + r });
+          const pts = db.tab[r].map((v, n) => [abscis(J - k + r + n, r), v]), nu = r === stap;
+          h += '<g style="opacity:' + (nu ? 1 : 0.4) + '">' + lijn(pts, 'stroke:' + COL[r] + ';stroke-width:' + (nu ? 2.5 : 1.5)) + pts.map(p => stip(p, nu ? 7 : 4, COL[r])).join('') + '</g>';
         }
-        let tbl = '<div class="scroll-x"><table class="data" aria-label="driehoekstabel van de Boor"><tr><th></th>';
-        for (let r = 0; r <= stap; r++) tbl += `<th style="color:${COL[r]}">${r === 0 ? 'start' : 'stap ' + r}</th>`;
-        tbl += '</tr>';
-        for (let q = 0; q <= k; q++) {
-          tbl += `<tr><th>c${SUB(J - k + q - k)}</th>`;
-          for (let r = 0; r <= stap; r++) tbl += r <= q ? `<td${r === k ? ' style="font-weight:700"' : ''}>${nl(db.tab[r][q - r], 3)}</td>` : '<td></td>';
-          tbl += '</tr>';
-        }
-        tbl += '</table></div>';
-        out.innerHTML = ui.plot({ x: [-0.15, 1.15], y: [lo, hi], xlabel: 'x', height: 300, aria: 'de spline, haar controlepolygoon en de punten van de Boor', series }) + tbl;
+        h += '<text x="' + X(x) + '" y="316" text-anchor="middle" style="fill:currentColor;font-size:14px">x</text></svg>';
+        out.innerHTML = h;
       };
       ui.slider(c, { label: 'x', min: 0, max: 1, step: 0.01, value: x, fmt: v => nl(v, 2) }, v => { x = v; draw(); });
       ui.slider(c, { label: 'stap', min: 0, max: k, step: 1, value: stap, fmt: v => String(v) }, v => { stap = v; draw(); });
-      ui.slider(c, { label: 'waarde c₀', min: -1.5, max: 2, step: 0.05, value: cc[k], fmt: v => nl(v, 2) }, v => { cc[k] = v; draw(); });
       draw();
     }
     ui.quiz(root, { q: 'Hoeveel coëfficiënten heb je nodig om een kubische spline in één punt te evalueren met de Boor?',
