@@ -13,20 +13,20 @@ function lineaireCombinatie() {
 }
 
 /* het kwadratische voorbeeld in beeld: elk nieuw punt ligt op het lijnstuk tussen twee vorige */
-function deboorSchets() {
+function deboorSchets(stap = 3) {
   const X = x => 30 + (x - 1.5) * 170, Y = y => 190 - (y - 0.6) * 46;
   const lijn = (pts, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
   const punt = (p, kleur, t, dx, dy) => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5" style="fill:' + kleur + '"/>'
     + '<text x="' + (X(p[0]) + dx) + '" y="' + (Y(p[1]) + dy) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
   /* de spline op [2, 3] */
   const spline = linspace(2, 3, 41).map(x => { const u = x - 2; return [x, (1 - u) * (1 - u) / 2 * 1 + (0.5 + u - u * u) * 4 + u * u / 2 * 2]; });
-  return '<svg viewBox="0 0 400 215" width="400" role="img" aria-label="de drie coëfficiënten, de twee punten na ronde 1 en de waarde na ronde 2 op de spline" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+  return '<svg viewBox="0 0 400 215" width="400" role="img" aria-label="de drie coëfficiënten, de twee punten na ronde 1 en de waarde na ronde 2 op de spline" style="display:block;max-width:100%;height:auto;margin:6px auto">'
     + lijn([[1.5, 1], [2.5, 4], [3.5, 2]], 'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4')
     + lijn(spline, 'stroke:var(--accent);stroke-width:3')
-    + lijn([[2.25, 3.25], [2.75, 3.5]], 'stroke:var(--ok);stroke-width:2')
+    + (stap >= 2 ? lijn([[2.25, 3.25], [2.75, 3.5]], 'stroke:var(--ok);stroke-width:2') : '')
     + punt([1.5, 1], 'var(--warm)', '1', -13, 5) + punt([2.5, 4], 'var(--warm)', '4', 0, -11) + punt([3.5, 2], 'var(--warm)', '2', 13, 5)
-    + punt([2.25, 3.25], 'var(--ok)', '3.25', -23, 0) + punt([2.75, 3.5], 'var(--ok)', '3.5', 18, -5)
-    + punt([2.5, 3.375], 'var(--hot)', '3.375', 0, 24) + '</svg>';
+    + (stap >= 1 ? punt([2.25, 3.25], 'var(--ok)', '3.25', -23, 0) : '') + (stap >= 2 ? punt([2.75, 3.5], 'var(--ok)', '3.5', 18, -5) : '')
+    + (stap >= 3 ? punt([2.5, 3.375], 'var(--hot)', '3.375', 0, 24) : '') + '</svg>';
 }
 
 /* k = 1: de spline is het lijnstuk tussen c_0 (in x = 1) en c_1 (in x = 2) */
@@ -86,11 +86,20 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
 $$s(1.5)=0.5\cdot3+0.5\cdot1=2.$$
 ${lineairSchets()}
 <p><b>Kwadratisch voorbeeld.</b> Neem \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Elke ronde neemt gewogen gemiddelden van twee buren.</p>
-<p><b>Ronde 1.</b></p>
-$$c_1^{[1]}=0.75\cdot4+0.25\cdot1=3.25,\qquad c_2^{[1]}=0.25\cdot2+0.75\cdot4=3.5.$$
-<p><b>Ronde 2.</b></p>
-$$s(2.5)=0.5\cdot3.5+0.5\cdot3.25=3.375.$$
-${deboorSchets()}
+</div>`);
+    {
+      const { c, out } = DEMO.fig(root);
+      const regel = [
+        'start: c₀ = 1, c₁ = 4, c₂ = 2',
+        'ronde 1: 0.75 · 4 + 0.25 · 1 = 3.25',
+        'ronde 1: 0.25 · 2 + 0.75 · 4 = 3.5',
+        'ronde 2: s(2.5) = 0.5 · 3.5 + 0.5 · 3.25 = 3.375',
+      ];
+      ui.stepper(c, regel.length, i => {
+        out.innerHTML = deboorSchets(i) + '<div style="text-align:center;margin:0 0 4px;font-weight:600">' + regel[i] + '</div>';
+      }, { label: 'Stap', speed: 1500 });
+    }
+    add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
 <p>Met de afgeleide van een genormaliseerde B-spline (5.31) vind je ook een formule voor de afgeleiden van een spline in B-splinevoorstelling.</p></div>`);
     add(root, B('stelling', ' 5.3.4', tex`<p>De afgeleide van orde \(r\) van een spline \(s(x)\) is</p>
