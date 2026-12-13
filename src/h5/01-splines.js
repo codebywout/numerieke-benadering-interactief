@@ -1,12 +1,28 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 1: Inleiding en basisbegrippen (§5.1, §5.2)
    ===================================================================== */
+/* kleine voorbeeldfiguurtjes zonder achtergrond: een kromme of losse punten, met enkele gemarkeerde overgangen */
+function verloopFiguurtjes() {
+  const W = 172, H = 96, X = x => 4 + x * (W - 8), Y = y => H - 8 - y * (H - 16);
+  const punt = (x, y, kleur, r) => '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="' + r + '" style="fill:' + kleur + '"/>';
+  const lijn = f => '<path d="' + Array.from({ length: 301 }, (_, i) => (i ? 'L' : 'M') + X(i / 300).toFixed(1) + ',' + Y(f(i / 300)).toFixed(1)).join('') + '" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>';
+  const golf = x => 0.5 + 0.48 * Math.exp(-4.5 * x) * Math.sin(55 * x);
+  const stukken = x => x < 0.3 ? 0.1 + 2.6 * x : x < 0.65 ? 0.88 - 5 * (x - 0.3) * (0.65 - x) - 1.2 * (x - 0.3) : 0.46 - 1.1 * (x - 0.65);
+  const fig = (inhoud, tekst) => '<figure style="margin:0;text-align:center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + tekst + '" style="max-width:100%;height:auto">' + inhoud + '</svg><figcaption style="font-size:.85em;color:var(--muted)">' + tekst + '</figcaption></figure>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:14px 16px;margin:14px 0 18px">'
+    + fig(lijn(golf), 'eerst oscillerend, dan vlak')
+    + fig(lijn(stukken) + punt(0.3, stukken(0.3), 'var(--hot)', 4) + punt(0.65, stukken(0.65), 'var(--hot)', 4), 'gladde stukken met knikken')
+    + fig(Array.from({ length: 34 }, (_, i) => { const x = i / 33; return punt(x, golf(x), 'var(--accent)', 2.6); }).join(''), 'een discrete functie')
+    + '</div>';
+}
+
 lessons.push({
   id: 'h5-splines', title: 'Splinefuncties',
   lead: 'Wat doe je als één veelterm gaat slingeren? Knip het interval in stukken, neem op elk stuk een veelterm van lage graad en plak die glad aan elkaar. Dat is een spline, en de splines van graad k vormen een ruimte van dimensie n + k.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Inleiding</h2>
 <p>Soms heeft een continue of discrete functie die je wil benaderen een heel verschillend karakter in verschillende delen van het interval. Op sommige plaatsen is ze sterk veranderlijk of oscillerend, elders eerder vlak en zacht verlopend. Of ze bestaat uit gladde stukken die aan elkaar gekoppeld zijn. Dan is de functie wel continu, maar kunnen haar afgeleiden sterke discontinuïteiten vertonen.</p>
+${verloopFiguurtjes()}
 <p>Veeltermen of goniometrische functies zijn dan geen goede benaderingsfuncties (Figuur 5.1 van de cursus toont zulke functies). Voor een goede nauwkeurigheid zou je een zeer hoge graad nodig hebben, of zeer veel goniometrische functies, ook hoogfrequente. Dat kost veel rekentijd en geeft een sterke voortplanting van afrondingsfouten. Bovendien schommelen veeltermen van hoge graad die discrete functies interpoleren of benaderen vaak sterk tussen de meetwaarden. Ook dat is een reden om naar andere benaderingsfuncties te zoeken.</p>
 <p>Daarom splits je het benaderingsinterval in deelintervallen. Op elk deelinterval zoek je een veeltermbenadering van lagere graad. En je koppelt de benaderingen op de gepaste manier aan elkaar, met de gepaste graad van continuïteit. Wil je bijvoorbeeld een benadering zonder zichtbare knikken, dan moeten de afgeleiden tot en met orde twee continu zijn in de grenspunten. Het oog ziet immers discontinuïteiten in de kromming, dus in de tweede afgeleide. Heeft de functie ergens een duidelijke knik, dan eis je in dat punt enkel continuïteit, zodat ook de benadering daar een knik heeft.</p>
 <p>Zo'n aaneenkoppeling van veeltermen heet een <b>splinefunctie</b>. Het Engelse "spline" betekent lat, strooklat of elastische tekenlat. Tekenaars gebruikten zo'n lat vroeger om vloeiende lijnen door een stel punten te tekenen. De demo vergelijkt een veelterm en een spline door dezelfde punten.</p></div>`);
