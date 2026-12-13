@@ -203,12 +203,11 @@ $$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1
 ${afgeleideVoorbeeld()}
 </div>`);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
-<p>Elke stap legt nieuwe punten op de lijnstukken tussen de vorige, telkens één punt minder. Het laatste punt is \(s(x)\).</p></div>`);
+<p>Elke stap legt nieuwe punten op de lijnstukken tussen de vorige, telkens één punt minder. Terwijl \(x\) van links naar rechts loopt, volgt het punt van stap 3 de spline.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const t = [0, 0.1, 0.3, 0.5, 0.8, 1], k = 3, T = extend(t, k, 0.1);
-      const x = 0.42;
-      let stap = 0;
+      let x = 0, stap = 1;
       const cc = [0.2, 1.0, -0.4, 0.8, 1.4, 0.3, -0.6, 0.5];
       const COL = ['var(--warm)', 'var(--ok)', 'var(--ink)', 'var(--hot)'];
       const X = z => 20 + (z + 0.15) * 500, Y = v => 300 - (v + 0.75) * 120;
@@ -227,21 +226,26 @@ ${afgeleideVoorbeeld()}
           const pts = db.tab[r].map((v, n) => [abscis(J - k + r + n, r), v]), nu = r === stap;
           h += '<g style="opacity:' + (nu ? 1 : 0.4) + '">' + lijn(pts, 'stroke:' + COL[r] + ';stroke-width:' + (nu ? 2.5 : 1.5)) + pts.map(p => stip(p, nu ? 7 : 4, COL[r])).join('') + '</g>';
         }
+        h += '<text x="16" y="24" style="fill:var(--muted);font-size:15px;font-weight:700">stap ' + stap + '</text>';
         h += '<text x="' + X(x) + '" y="316" text-anchor="middle" style="fill:currentColor;font-size:14px">x</text></svg>';
         out.innerHTML = h;
       };
-      // zonder bediening: zolang de figuur in beeld is, komt er telkens een stap bij; daarna begint ze opnieuw
-      let klok = null, tel = 0;
+      // zonder bediening: x loopt van links naar rechts, daarna hetzelfde met een stap meer (1, 2, 3 en opnieuw)
+      const DUUR = 5, RUST = 1; // seconden per doorgang, en even stilstaan rechts
+      let klok = 0, vorige = null, zichtbaar = false;
+      const tik = nu => {
+        if (!zichtbaar || !c.isConnected) return;
+        if (vorige !== null) klok = (klok + Math.min(0.1, (nu - vorige) / 1000)) % (k * (DUUR + RUST));
+        vorige = nu;
+        stap = 1 + Math.floor(klok / (DUUR + RUST));
+        x = Math.min(1, (klok % (DUUR + RUST)) / DUUR);
+        draw();
+        requestAnimationFrame(tik);
+      };
       draw();
       new IntersectionObserver(es => {
-        clearInterval(klok);
-        if (!es[es.length - 1].isIntersecting) return;
-        tel = 0; stap = 0; draw();
-        klok = setInterval(() => {
-          if (!c.isConnected) return clearInterval(klok);
-          tel = (tel + 1) % (k + 2); // de laatste stap blijft één tel langer staan
-          stap = Math.min(tel, k); draw();
-        }, 2000);
+        const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
+        if (zichtbaar && !was) { klok = 0; vorige = null; requestAnimationFrame(tik); }
       }).observe(out);
     }
     ui.quiz(root, { q: 'Hoeveel coëfficiënten heb je nodig om een kubische spline in één punt te evalueren met de Boor?',
