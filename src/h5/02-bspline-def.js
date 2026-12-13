@@ -91,8 +91,18 @@ $$f[x_i,\dots,x_j]=\sum_{r=i}^jg[x_i,\dots,x_r]\cdot h[x_r,\dots,x_j]. \tag{5.18
 $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})\,(t-x)_+^k. \tag{5.19}$$
 <p>De <b>genormaliseerde B-spline</b> van graad \(k\) (of orde \(k+1\)) is</p>
 $$N_{i,k+1}(x)=(t_{i+k+1}-t_i)\,M_{i,k+1}(x). \tag{5.20}$$`));
-    add(root, tex`<div class="prose"><p>De gewone B-spline is dus de gedeelde differentie van orde \(k+1\), naar de veranderlijke \(t\), van de afgeknotte machtsfunctie \((t-x)_+^k\) over de punten \(t_i,\dots,t_{i+k+1}\). Voorlopig is de rij \(t_i,t_{i+1},\dots\) strikt stijgend. Bij het berekenen van de gedeelde differentie is \(x\) een constante parameter. Een gedeelde differentie is een getal, en dat getal hangt af van \(x\). Zo is \(M_{i,k+1}(x)\) een functie van \(x\).</p>
-<p>Een voorbeeld met \(k=1\) en de knooppunten \(0,1,2\). Neem \(x\in[0,1)\) en \(g(t)=(t-x)_+\). Dan is \(g(0)=0\), \(g(1)=1-x\) en \(g(2)=2-x\). De tabel geeft \(g[0,1]=1-x\), \(g[1,2]=1\) en \(g[0,1,2]=\frac{1-(1-x)}2=\frac x2\). Dus \(N_{0,2}(x)=2\cdot\frac x2=x\). Voor \(x\in[1,2)\) is \(g(0)=g(1)=0\) en \(g(2)=2-x\), en je vindt \(N_{0,2}(x)=2-x\). De lineaire B-spline is dus een hoedje, dat stijgt van 0 naar 1 op \([0,1]\) en daalt naar 0 op \([1,2]\).</p>
+    add(root, tex`<div class="prose"><p>Zo lees je (5.19).</p>
+<ol><li>Neem de afgeknotte macht \((t-x)_+^k\). Zie ze als een functie van \(t\), en hou \(x\) vast.</li>
+<li>Bereken haar gedeelde differentie van orde \(k+1\) in de punten \(t_i,\dots,t_{i+k+1}\). Voorlopig zijn die strikt stijgend.</li>
+<li>Het resultaat is een getal. Kies je een andere \(x\), dan krijg je een ander getal. Zo is \(M_{i,k+1}(x)\) een functie van \(x\).</li></ol>
+<p><b>Voorbeeld.</b> Neem \(k=1\) en de knooppunten \(0,1,2\). Dan is \(g(t)=(t-x)_+\), dus \(g(t)=t-x\) als \(t\gt x\), en anders \(0\).</p>
+<p><b>Geval \(0\le x\lt1\).</b> De differentietabel is</p>
+$$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&1-x&1-x&\\2&2-x&1&x/2\end{array}$$
+<p>Vermenigvuldig met \(t_2-t_0=2\), zoals in (5.20). Dan is \(N_{0,2}(x)=2\cdot\dfrac x2=x\).</p>
+<p><b>Geval \(1\le x\lt2\).</b> De differentietabel is</p>
+$$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&0&0&\\2&2-x&2-x&(2-x)/2\end{array}$$
+<p>Nu is \(N_{0,2}(x)=2-x\).</p>
+<p><b>Besluit.</b> \(N_{0,2}\) stijgt van 0 naar 1 op \([0,1]\) en daalt terug naar 0 op \([1,2]\). Buiten \([0,2]\) is ze nul. De lineaire B-spline heeft dus de vorm van een hoedje.</p>
 <div style="max-width:420px">${ui.plot({ x: [-0.5, 2.5], y: [0, 1.2], xlabel: 'x', height: 200, xticks: [0, 1, 2], yticks: [0, 0.5, 1], aria: 'de lineaire B-spline: een hoedje dat stijgt van 0 naar 1 en weer daalt tot 0', series: [
   { pts: [[-0.5, 0], [0, 0], [1, 1], [2, 0], [2.5, 0]], color: 'var(--accent)', width: 2.8 },
   { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
