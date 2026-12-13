@@ -9,7 +9,6 @@ lessons.push({
 <ul><li>de definitie van de Legendre-veeltermen (Definitie 4.4.1);</li>
 <li>de definitie van de Chebyshev-veeltermen (Definitie 4.4.2);</li>
 <li>de equi-oscillatorische eigenschap: op \([-1,1]\) bereikt \(T_k\) afwisselend \(+1\) en \(-1\) in \(k+1\) punten (zie ook Stelling 4.4.8).</li></ul>
-<p>De rest van hoofdstuk 4 is volledig te kennen.</p>
 <h2>Het idee in gewone woorden</h2>
 <p>Voor elk gewicht en elk interval hoort een eigen rij orthogonale veeltermen. Voor een paar keuzes zijn die zo belangrijk dat ze een naam hebben. Legendre hoort bij gewicht 1 op \([-1,1]\). Chebyshev hoort bij een gewicht dat naar de randen toe oneindig groot wordt. Chebyshev-veeltermen hebben een eenvoudige formule, \(T_k(x)=\cos(k\arccos x)\). Ze schommelen netjes tussen \(-1\) en \(1\).</p>
 <p>Vaak wil je niet de kleinste kwadratische fout, maar de kleinste maximale fout. Die minimaxbenadering is moeilijk te berekenen. Ze is wel te herkennen. De fout moet \(n+2\) keer afwisselend haar maximum bereiken, met wisselend teken. De fout van een Chebyshev-benadering lijkt op \(T_{n+1}\), en die heeft precies dat gedrag. Daarom ligt de Chebyshev-benadering bijna altijd vlak bij de minimaxbenadering.</p>
