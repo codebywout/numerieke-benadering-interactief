@@ -151,6 +151,23 @@ function sprongFiguur() {
     + [[0, 0], [0, 1], [1, 0]].map(([t, q]) => '<circle cx="' + X(t) + '" cy="' + (133 + q * 9) + '" r="3.5" style="fill:var(--hot)"/>').join('') + '</svg>';
 }
 
+/* Figuur 5.8: kubische splines met samenvallende knooppunten, met de knooppunten t en coëfficiënten c van de cursus */
+function figuur58(t, c) {
+  const X = x => 50 + x * 115, Y = v => 190 - v * 68, uniek = [...new Set(t)];
+  const lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+  const tekst = (x, y, txt, anker, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anker + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + txt + '</text>';
+  const s = x => c.reduce((som, ci, i) => som + ci * Nrec(t, i, 4, x), 0);
+  let h = [0, 1, 2].map(v => lijn(X(0), Y(v), X(4), Y(v), 'stroke:var(--line);stroke-width:1') + tekst(X(0) - 12, Y(v) + 4, v, 'end', 'var(--muted)')).join('')
+    + uniek.map(u => tekst(X(u), 236, u, 'middle', 'var(--muted)')).join('');
+  /* elk knooppuntinterval apart, zodat een sprong een sprong blijft */
+  uniek.slice(1).forEach((r, i) => {
+    h += '<polyline points="' + linspace(uniek[i], r - 1e-9, 60).map(x => X(x) + ',' + Y(s(x))).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>';
+  });
+  t.forEach((u, q) => { h += '<circle cx="' + X(u) + '" cy="' + (Y(0) + 8 + 7 * t.slice(0, q).filter(v => v === u).length) + '" r="2.8" style="fill:var(--hot)"/>'; });
+  h += tekst(X(2), 14, 't = [ ' + t.join(', ') + ' ]', 'middle', 'currentColor') + tekst(X(2), 34, 'c = [ ' + c.join(', ') + ' ]', 'middle', 'currentColor');
+  return '<svg viewBox="0 0 530 242" role="img" aria-label="een kubische spline met samenvallende knooppunten" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto 18px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
@@ -211,7 +228,10 @@ $$N_{0,2}(x)=(1-x)\,N_{1,1}(x)=1-x\ \text{ op }[0,1).$$
 ${sprongFiguur()}
 <p>In de praktijk neemt men de randknooppunten vaak \((k+1)\)-voudig. Dan mag de spline aan de rand elke waarde aannemen.</p>
 <h2>Evalueren</h2>
-<p>Je evalueert zulke splines met de methodes van vroeger. Hun afleiding blijft geldig met de veralgemeende gedeelde differenties. Voor een punt \(x\) zoek je eerst een knooppuntinterval met \(x\in[t_j,t_{j+1})\). Daarna pas je bijvoorbeeld het schema van de Boor toe. Figuur 5.8 van de cursus toont enkele kubische splines met samenvallende knooppunten, telkens met de knooppuntenrij \(t\) en de coëfficiënten \(c\). Zulke splines laten toe functies en krommen te modelleren met sprongen in de functiewaarde of in de afgeleiden.</p></div>`);
+<p>Je evalueert zulke splines met de methodes van vroeger. Hun afleiding blijft geldig met de veralgemeende gedeelde differenties. Voor een punt \(x\) zoek je eerst een knooppuntinterval met \(x\in[t_j,t_{j+1})\). Daarna pas je bijvoorbeeld het schema van de Boor toe. Figuur 5.8 van de cursus toont enkele kubische splines met samenvallende knooppunten, telkens met de knooppuntenrij \(t\) en de coëfficiënten \(c\). Zulke splines laten toe functies en krommen te modelleren met sprongen in de functiewaarde of in de afgeleiden.</p>
+${figuur58([0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 4, 4, 4, 4], [1, 1, 3, 0, 2.2, 2.2, 0, 2.75, 0, 0, 0])}
+<p>Hierboven zijn \(1\) en \(2\) drievoudig: twee knikken. Hieronder is \(2\) viervoudig: een sprong.</p>
+${figuur58([0, 0, 0, 0, 1, 2, 2, 2, 2, 3, 4, 4, 4, 4], [1, 0, 3, 0, 1, 0, 1, 1, 0, 2])}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoe meervoudigheid de gladheid verlaagt</h2>
 <p>De knooppunten (stippen) schuiven één voor één naar \(x=2\). Elke extra kopie kost de kubische spline (dik) één orde gladheid. De dunne lijnen zijn de B-splines.</p></div>`);
     const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)', 'var(--ink)'];
