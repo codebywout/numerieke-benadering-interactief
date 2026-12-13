@@ -114,10 +114,8 @@ $$x\approx\pm\sqrt{0.8212}\approx\pm0.9062,\qquad x\approx\pm\sqrt{0.2899}\appro
   { pts: linspace(-1, 1, 401).map(x => [x, x ** 5 - 10 / 9 * x ** 3 + 5 / 21 * x]), color: 'var(--accent)', width: 2.8, label: 'P₅(x)' },
   { pts: legendreZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'nulpunten' }] })}</figure>
 <p>De nulpunten liggen dichter bij elkaar naar de randen toe. De randen zelf zijn geen nulpunten: \(P_5(\pm1)=\pm\tfrac8{63}\).</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, recursiecoëfficiënten en nulpunten voor elk gewicht</h2>
-<p><b>De vraag.</b> Elk gewicht geeft andere orthogonale veeltermen. Bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul? En wat doen de nulpunten dan?</p>
-<p><b>Wat je ziet.</b> Boven het gewicht \(w(x)\). Daaronder de veelterm \(\varphi_n\) (blauw, herschaald). De rode stippen zijn haar nulpunten, berekend als eigenwaarden van een matrix (Stelling 4.2.5). De tabel geeft \(\alpha_k\) en \(\beta_k\).</p>
-<p><b>Probeer dit.</b> Kies een ander gewicht. Kijk naar de rij \(\alpha_k\) en naar de plaats van de stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, waar vallen de nulpunten?</h2>
+<p>Kies een gewicht en een graad \(n\). Je ziet het gewicht, de veelterm \(\varphi_n\) met haar nulpunten en de coëfficiënten \(\alpha_k\) en \(\beta_k\). Bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul, en wat doen de nulpunten dan?</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let key = 'leg', n = 5;
@@ -152,7 +150,6 @@ $$x\approx\pm\sqrt{0.8212}\approx\pm0.9062,\qquad x\approx\pm\sqrt{0.2899}\appro
       DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(sel, 'rechts'));
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Is het gewicht even, zoals bij Legendre en Chebyshev, dan zijn alle \(\alpha_k\) nul en liggen de nulpunten symmetrisch rond \(0\). Bij \((1+x)^2\) weegt de rechterkant zwaarder. Dan zijn de \(\alpha_k\) niet nul en schuiven de nulpunten naar rechts.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel nieuwe scalaire producten kost φₖ met de drietermsrecursie?',
       opts: ['Eén', 'Twee (voor αₖ en βₖ), plus de norm', 'k, één per vorige veelterm'], correct: 1,
       why: 'Je hebt αₖ en βₖ uit (4.11) nodig, en de norm (φₖ₋₁, φₖ₋₁). Dat is een vast aantal per stap, dus O(n) in totaal. Gram-Schmidt heeft er k nodig, dus O(n²) in totaal.' });
