@@ -148,19 +148,25 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
       const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorKaart(vb, i) + '</div>'; };
       // bij meer dan één stap loopt de figuur vanzelf rond, zolang ze in beeld is
       if (vb.meng.length === 1) teken(1); else {
-        let i = 0, klok = null;
+        let i = 0, tel = 0, klok = null, zichtbaar = false, pauze = false;
         teken(0);
-        new IntersectionObserver(es => {
+        const knop = el('<button class="pbtn" type="button" style="display:block;margin:4px auto">Pauze</button>');
+        c.appendChild(knop);
+        const loop = () => {
           clearInterval(klok);
-          if (!es[es.length - 1].isIntersecting) return;
-          teken(i = 0);
-          let tel = 0; // de laatste stap blijft één tel langer staan
+          if (!zichtbaar || pauze) return;
           klok = setInterval(() => {
             if (!c.isConnected) return clearInterval(klok);
-            tel = (tel + 1) % (vb.meng.length + 2);
+            tel = (tel + 1) % (vb.meng.length + 2); // de laatste stap blijft één tel langer staan
             const nu = Math.min(tel, vb.meng.length);
             if (nu !== i) teken(i = nu);
           }, 2500);
+        };
+        knop.onclick = () => { pauze = !pauze; knop.textContent = pauze ? 'Afspelen' : 'Pauze'; loop(); };
+        new IntersectionObserver(es => {
+          const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
+          if (zichtbaar && !was && !pauze) { tel = 0; if (i) teken(i = 0); } // opnieuw in beeld: van voren
+          if (zichtbaar !== was) loop();
         }).observe(out);
       }
     }
