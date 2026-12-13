@@ -29,40 +29,9 @@ $$V(x)=(x-x_1)(x-x_2)\cdots(x-x_m),$$
 $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0.043597\,x^4.\end{aligned} \tag{4.26}$$
 <p>Figuur 4.2 van de cursus toont de foutenkromme. Volgens Stelling 4.3.6 is de fout nul in vijf punten. Daar interpoleert \(y_4\) de functie \(f\). De fout is het grootst aan de uiteinden van het interval, ongeveer \(10^{-3}\) bij \(x=\pm1\). Wil je meer gewicht aan de uiteinden geven, neem dan de gewichtsfunctie</p>
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
-<p>Figuur 4.3 van de cursus toont de foutenkromme bij dat gewicht. De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen. De demo laat beide gewichten zien.</p>
+<p>Figuur 4.3 van de cursus toont de foutenkromme bij dat gewicht. De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
 <p><b>Opmerking 4.2.</b> Werk je in Voorbeeld 4.4 op een ander interval \([a,b]\), transformeer dan eerst de variabele \(x\) zodat het interval op \([-1,1]\) valt. Dat kan met \(t=\frac{2x-a-b}{b-a}\). Dan kan je de bekende veeltermen hergebruiken.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, waar is de kleinste-kwadratenfout nul?</h2>
-<p><b>De vraag.</b> Benader \(e^x\) met graad 4 op \([-1,1]\). Met \(w\equiv1\) is de fout aan de randen ongeveer 2.4 keer groter dan binnenin. Zoek het gewicht waarbij alle toppen van de fout ongeveer even hoog zijn.</p>
-<p><b>Wat je ziet.</b> Het residu \(r_n=f-y_n\) (blauw) en de schatting \(a_{n+1}\varphi_{n+1}\) uit (4.24) (oranje streepjes). De rode punten zijn de nulpunten van \(\varphi_{n+1}\). Het residu snijdt de as telkens vlak in de buurt. De zin eronder vergelijkt de grootste fout aan de randen met die binnenin.</p>
-<p><b>Probeer dit.</b> Wissel van gewicht. Verander daarna de graad of de functie. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    const FS = { exp: ['eˣ', Math.exp], sin: ['sin(3x)', x => Math.sin(3 * x)] };
     const qs = { leg: makeQuad('leg'), cheb: makeQuad('cheb') };
-    {
-      const { c, out } = DEMO.fig(root);
-      let f1 = 'exp', w1 = 'leg', n1 = 4;
-      const draw1 = () => {
-        const q = qs[w1], st = stieltjes(q, n1 + 1), ls = lsOrtho(FS[f1][1], q, n1 + 1, st);
-        const xs = linspace(-1, 1, 401), r = xs.map(x => { const v = evalOrtho(st, n1 + 1, x); let y = 0; for (let k = 0; k <= n1; k++) y += ls.a[k] * v[k]; return FS[f1][1](x) - y; });
-        const est = xs.map(x => ls.a[n1 + 1] * evalOrtho(st, n1 + 1, x)[n1 + 1]);
-        const J = LA.zeros(n1 + 1, n1 + 1);
-        for (let k = 0; k <= n1; k++) { J[k][k] = st.alpha[k + 1]; if (k < n1) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
-        const z = LA.eigSym(J), Mr = Math.max(...r.map(Math.abs)), M = Mr * 1.15 || 1;
-        const ends = Math.max(Math.abs(r[0]), Math.abs(r[400])), inner = Math.max(...r.slice(40, 361).map(Math.abs)), ratio = ends / inner, ok = w1 === 'cheb' && ratio < 1.15;
-        out.innerHTML = ui.plot({ x: [-1, 1], y: [-M, M], xlabel: 'x', height: 240, aria: 'residu en schatting',
-          series: [{ pts: xs.map((x, i) => [x, r[i]]), color: 'var(--accent)', width: 2, label: 'rₙ(x)' },
-            { pts: xs.map((x, i) => [x, est[i]]), color: 'var(--warm)', dash: '5 4', width: 1.8, label: 'aₙ₊₁ φₙ₊₁(x)' },
-            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 3.5, noLine: true, label: 'nulpunten φₙ₊₁' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Met het Chebyshev-gewicht is de fout aan de randen ${nl(ratio, 2)} keer die binnenin. De toppen zijn bijna even hoog, de grootste fout is ${fmt(Mr, 2, 'exp')}.`
-            : `De fout aan de randen is ${nl(ratio, 2)} keer de grootste fout binnenin. De grootste fout is ${fmt(Mr, 2, 'exp')}.`, ok);
-      };
-      ui.select(c, 'f', Object.keys(FS).map(k => ({ v: k, t: FS[k][0] })), v => { f1 = v; draw1(); }, 'exp');
-      const selW = ui.select(c, 'gewicht', [{ v: 'leg', t: 'w = 1' }, { v: 'cheb', t: 'Chebyshev' }], v => { w1 = v; draw1(); }, 'leg');
-      ui.slider(c, { label: 'n', min: 1, max: 10, step: 1, value: 4, fmt: v => String(v) }, v => { n1 = v; draw1(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selW, 'cheb'));
-      draw1();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Het Chebyshev-gewicht \(1/\sqrt{1-x^2}\) laat de randen zwaar doorwegen. Daardoor krimpt de fout daar, en worden alle toppen ongeveer even hoog. In elk geval is het residu nul in minstens \(n+1\) punten, zoals Stelling 4.3.6 zegt. Die punten liggen vlak bij de nulpunten van \(\varphi_{n+1}\), want het residu lijkt sterk op \(a_{n+1}\varphi_{n+1}\). Bij \(e^x\) valt de schatting (4.24) bijna samen met het echte residu. Bij \(\sin(3x)\) zijn de even coëfficiënten nul. Voor even \(n\) is \(a_{n+1}\varphi_{n+1}\) dan een goede schatting, voor oneven \(n\) is \(a_{n+1}=0\) en zegt (4.24) niets.</p></div>`);
     add(root, tex`<div class="prose"><h2>Het evalueren van kleinste-kwadratenbenaderingen</h2>
 <p>De meest voor de hand liggende manier om een benadering van de vorm (4.22) te evalueren, is ze herschrijven naar machten van \(x\). Je bepaalt dan de \(c_k\) met</p>
 $$y_n(x)=\sum_{k=0}^nc_kx^k, \tag{4.28}$$
