@@ -31,24 +31,31 @@ $$\beta_k=\frac{\|\varphi_{k-1}\|^2}{\|\varphi_{k-2}\|^2}\gt0.$$
 <p>Wat doet de term met \(\beta_k\)? Laat je hem weg op \([-1,1]\) met \(w\equiv1\), dan krijg je \(xP_1=x^2\), en \((x^2,1)=\tfrac23\ne0\). De term \(\beta_kP_{k-2}\) zorgt dus voor de orthogonaliteit op \(P_{k-2}\), de term met \(\alpha_k\) voor die op \(P_{k-1}\).</p>
 
 <h2>Voorbeeld 4.2, Legendre tot graad 5</h2>
-<p>Neem opnieuw \(w(x)\equiv1\) op \([-1,1]\). In plaats van \(\varphi_k\) gebruiken we de klassieke notatie \(P_k\) voor deze veeltermen. Als normalisatie eisen we dat ze monisch zijn. De recursie is</p>
-$$P_k(x)=\lambda_k\bigl((x-\alpha_k)P_{k-1}(x)-\beta_kP_{k-2}(x)\bigr),$$
-<p>met \(\alpha_k\) en \(\beta_k\) zoals in (4.15). Het gewicht is even en het interval ligt symmetrisch rond 0. De teller van \(\alpha_k\) is dus de integraal van een oneven functie, en \(\alpha_k=0\).</p>
-<p>Start met \(P_0(x)=1\) en \(P_1(x)=x\). Dan is \(P_2(x)=\lambda_2\bigl((x-\alpha_2)P_1(x)-\beta_2\bigr)\), met \(\alpha_2=0\) en</p>
-$$\beta_2=\frac{\int_{-1}^1x^2\,\mathrm dx}{\int_{-1}^11\,\mathrm dx}=\frac{2/3}2=\frac13.$$
-<p>Monisch geeft \(\lambda_2=1\), dus \(P_2(x)=x^2-\tfrac13\). Daarna is \(P_3(x)=\lambda_3\bigl((x-\alpha_3)P_2(x)-\beta_3P_1(x)\bigr)\), met \(\alpha_3=0\) en</p>
-$$\beta_3=\frac{\int_{-1}^1x\bigl(x^2-\tfrac13\bigr)x\,\mathrm dx}{\int_{-1}^1x^2\,\mathrm dx}=\frac{8/45}{2/3}=\frac4{15}.$$
-<p>De teller is \(\tfrac25-\tfrac13\cdot\tfrac23=\tfrac8{45}\). Dus \(P_3(x)=\lambda_3\bigl(xP_2(x)-\tfrac4{15}x\bigr)=\lambda_3\bigl(x^3-\tfrac35x\bigr)\), en de normalisatie geeft \(\lambda_3=1\).</p>
-$$P_3(x)=x^3-\tfrac35x.$$
-<p><b>Graad vier en vijf.</b> Vanaf hier rekent het sneller. De veeltermen zijn monisch, dus je mag \(\beta_k=\|P_{k-1}\|^2/\|P_{k-2}\|^2\) gebruiken. Met \(\alpha_k=0\) en \(\lambda_k=1\) wordt de recursie</p>
-$$P_k(x)=x\,P_{k-1}(x)-\beta_kP_{k-2}(x).$$
-<p>Voor graad vier heb je de normen van \(P_2\) en \(P_3\) nodig. Die zijn \(\|P_2\|^2=\tfrac8{45}\) en \(\|P_3\|^2=\tfrac8{175}\). Dus</p>
-$$\beta_4=\frac{\|P_3\|^2}{\|P_2\|^2}=\frac{8/175}{8/45}=\frac9{35}.$$
-<p>Vul dit in de recursie in en neem de gelijke machten samen.</p>
-$$\begin{aligned}P_4(x)&=x\,P_3(x)-\tfrac9{35}P_2(x)\\&=x\bigl(x^3-\tfrac35x\bigr)-\tfrac9{35}\bigl(x^2-\tfrac13\bigr)\\&=x^4-\bigl(\tfrac35+\tfrac9{35}\bigr)x^2+\tfrac3{35}\\&=x^4-\tfrac67x^2+\tfrac3{35}.\end{aligned} \tag{4.16}$$
-<p>Graad vijf gaat op dezelfde manier. Nu is \(\|P_4\|^2=\tfrac{128}{11025}\), dus</p>
-$$\beta_5=\frac{\|P_4\|^2}{\|P_3\|^2}=\frac{128/11025}{8/175}=\frac{16}{63}.$$
-$$\begin{aligned}P_5(x)&=x\,P_4(x)-\tfrac{16}{63}P_3(x)\\&=x\bigl(x^4-\tfrac67x^2+\tfrac3{35}\bigr)-\tfrac{16}{63}\bigl(x^3-\tfrac35x\bigr)\\&=x^5-\bigl(\tfrac67+\tfrac{16}{63}\bigr)x^3+\bigl(\tfrac3{35}+\tfrac{16}{105}\bigr)x\\&=x^5-\tfrac{10}9x^3+\tfrac5{21}x.\end{aligned} \tag{4.17}$$
+<p>Neem opnieuw het gewicht \(w(x)\equiv1\) op \([-1,1]\). Het scalair product is dan \((f,g)=\int_{-1}^1f(x)\,g(x)\,\mathrm dx\). De veeltermen noemen we nu \(P_k\) in plaats van \(\varphi_k\), zoals gebruikelijk. We kiezen ze monisch.</p>
+<p><b>De recursie vereenvoudigen.</b> Twee dingen maken het rekenwerk hier kort.</p>
+<ul><li>Monisch betekent dat \(\lambda_k=1\).</li>
+<li>\(\alpha_k=0\) voor elke \(k\). In de teller van \(\alpha_k\) staat \(\int_{-1}^1x\,P_{k-1}(x)^2\,\mathrm dx\). Elke \(P_{k-1}\) is hier even of oneven, dus \(P_{k-1}^2\) is even en \(x\,P_{k-1}^2\) is oneven. De integraal van een oneven functie over \([-1,1]\) is nul.</li></ul>
+<p>Er blijft over</p>
+$$P_k(x)=x\,P_{k-1}(x)-\beta_kP_{k-2}(x),\qquad\beta_k=\frac{\|P_{k-1}\|^2}{\|P_{k-2}\|^2}.$$
+<p>Elke stap is dus: bereken de norm van de vorige veelterm, deel door de norm daarvoor, en vul \(\beta_k\) in.</p>
+<p><b>Handig voor de normen.</b> \(P_k-x^k\) heeft een graad lager dan \(k\) en staat dus loodrecht op \(P_k\). Daarom is \(\|P_k\|^2=(P_k,x^k)\), en dat rekent sneller dan het kwadraat uitwerken.</p>
+<p><b>Start.</b> \(P_0(x)=1\) en \(P_1(x)=x\), met</p>
+$$\|P_0\|^2=\int_{-1}^11\,\mathrm dx=2,\qquad\|P_1\|^2=\int_{-1}^1x^2\,\mathrm dx=\tfrac23.$$
+<p><b>Graad twee.</b></p>
+$$\beta_2=\frac{\|P_1\|^2}{\|P_0\|^2}=\frac{2/3}{2}=\frac13,$$
+$$P_2(x)=x\,P_1(x)-\tfrac13P_0(x)=x^2-\tfrac13.$$
+<p><b>Graad drie.</b> Eerst de norm van \(P_2\).</p>
+$$\|P_2\|^2=\int_{-1}^1\bigl(x^2-\tfrac13\bigr)x^2\,\mathrm dx=\tfrac25-\tfrac29=\tfrac8{45},$$
+$$\beta_3=\frac{\|P_2\|^2}{\|P_1\|^2}=\frac{8/45}{2/3}=\frac4{15},$$
+$$\begin{aligned}P_3(x)&=x\,P_2(x)-\tfrac4{15}P_1(x)\\&=x^3-\tfrac13x-\tfrac4{15}x\\&=x^3-\tfrac35x.\end{aligned}$$
+<p><b>Graad vier.</b></p>
+$$\|P_3\|^2=\int_{-1}^1\bigl(x^3-\tfrac35x\bigr)x^3\,\mathrm dx=\tfrac27-\tfrac6{25}=\tfrac8{175},$$
+$$\beta_4=\frac{\|P_3\|^2}{\|P_2\|^2}=\frac{8/175}{8/45}=\frac9{35},$$
+$$\begin{aligned}P_4(x)&=x\,P_3(x)-\tfrac9{35}P_2(x)\\&=x^4-\tfrac35x^2-\tfrac9{35}x^2+\tfrac3{35}\\&=x^4-\tfrac67x^2+\tfrac3{35}.\end{aligned} \tag{4.16}$$
+<p><b>Graad vijf.</b></p>
+$$\begin{aligned}\|P_4\|^2&=\int_{-1}^1\bigl(x^4-\tfrac67x^2+\tfrac3{35}\bigr)x^4\,\mathrm dx\\&=\tfrac29-\tfrac{12}{49}+\tfrac6{175}=\tfrac{128}{11025},\end{aligned}$$
+$$\beta_5=\frac{\|P_4\|^2}{\|P_3\|^2}=\frac{128/11025}{8/175}=\frac{16}{63},$$
+$$\begin{aligned}P_5(x)&=x\,P_4(x)-\tfrac{16}{63}P_3(x)\\&=x^5-\tfrac67x^3+\tfrac3{35}x-\tfrac{16}{63}x^3+\tfrac{16}{105}x\\&=x^5-\tfrac{10}9x^3+\tfrac5{21}x.\end{aligned} \tag{4.17}$$
 <p><b>Vergelijk met wat je al kende.</b> In Voorbeeld 3.2 vond je met Gram-Schmidt de veeltermen tot graad drie. Dat zijn dezelfde als \(P_0,\dots,P_3\) hier, op een constante factor na. Alleen de normalisatie verschilt: daar was de norm \(1\), hier is de leidende coëfficiënt \(1\). De veeltermen \(P_0,\dots,P_5\) zijn op een constante factor na ook de <b>Legendre-veeltermen</b>.</p>
 
 <h2>De nulpunten van orthogonale veeltermen</h2></div>`);
