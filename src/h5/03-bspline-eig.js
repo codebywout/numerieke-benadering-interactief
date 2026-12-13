@@ -55,7 +55,7 @@ $$M_{i,k+1}(x)=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^
 $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})(t-x)^k.$$
 <p>Dat is identiek nul, want het is een differentie van orde \(k+1\) van een veelterm van graad \(k\) in \(t\), zie (5.16).</p>`));
     add(root, zieRij('Zie het zo: elke graad erbij maakt het bultje één interval breder. Buiten die \\(k+1\\) intervallen is het nul.',
-      [0, 1, 2].map(k => [`graad ${k}: ${k + 1} ${k ? 'intervallen' : 'interval'}`, k ? zieBult(k, 3.5, 'de drager van graad ' + k) : splineSchets([[-0.5, 0, () => 0], [0, 1, () => 1], [1, 3.5, () => 0]], [[0, 0], [1, 0]], 'de drager van graad 0', [], [-0.5, 3.5, -0.08, 1.05])])));
+      [0, 1, 2].map(k => ['', k ? zieBult(k, 3.5, 'de drager van graad ' + k) : splineSchets([[-0.5, 0, () => 0], [0, 1, () => 1], [1, 3.5, () => 0]], [[0, 0], [1, 0]], 'de drager van graad 0', [], [-0.5, 3.5, -0.08, 1.05])])));
     add(root, B('eigenschap', ' 5.3: recursie', tex`<p>Voor de gewone en de genormaliseerde B-splines gelden de recursiebetrekkingen</p>
 $$\begin{aligned}M_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k+1}-t_i}M_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}M_{i+1,k}(x),\end{aligned} \tag{5.26}$$
 $$\begin{aligned}N_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x).\end{aligned} \tag{5.27}$$`));
