@@ -131,7 +131,9 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch]) {
       const { c, out } = DEMO.fig(root);
-      ui.stepper(c, vb.meng.length + 1, i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorAlfa(vb, i) + '</div>' + deboorBalk(vb, i); }, { label: 'Stap', speed: 2200 });
+      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorAlfa(vb, i) + '</div>' + deboorBalk(vb, i); };
+      // bij maar één stap is er niets te bedienen
+      if (vb.meng.length === 1) teken(1); else ui.stepper(c, vb.meng.length + 1, teken, { label: 'Stap', speed: 2200 });
     }
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
