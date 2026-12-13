@@ -18,6 +18,10 @@ $$\Delta_t^k(x_i,x_{i+1},\dots,x_{i+k})f(t). \tag{5.12}$$
 $$\begin{array}{llllll}x_1&f(x_1)\\x_2&f(x_2)&f[x_1,x_2]\\x_3&f(x_3)&f[x_2,x_3]&f[x_1,x_2,x_3]\\x_4&f(x_4)&f[x_3,x_4]&f[x_2,x_3,x_4]&f[x_1,\dots,x_4]\\x_5&f(x_5)&f[x_4,x_5]&f[x_3,x_4,x_5]&f[x_2,\dots,x_5]&f[x_1,\dots,x_5]\end{array}$$
 <p>Elke waarde in de tabel vraagt twee waarden uit de vorige kolom, die in dezelfde rij en die erboven.</p>
 <p>Een klein voorbeeld met \(f(0)=1\), \(f(1)=2\) en \(f(2)=2\). Dan is \(f[0,1]=\frac{2-1}1=1\), \(f[1,2]=\frac{2-2}1=0\) en \(f[0,1,2]=\frac{0-1}{2-0}=-\tfrac12\).</p>
+<div style="max-width:420px">${ui.plot({ x: [0, 2], y: [0, 2.5], xlabel: 'x', height: 220, xticks: [0, 1, 2], yticks: [0, 1, 2], aria: 'drie punten, de twee koorden met helling 1 en 0, en de parabool erdoor', series: [
+  { pts: linspace(0, 2, 101).map(x => [x, 1 + x - 0.5 * x * (x - 1)]), color: 'var(--accent)', width: 2.8 },
+  { pts: [[0, 1], [1, 2], [2, 2]], color: 'var(--muted)', width: 1.6, dash: '5 4' },
+  { pts: [[0, 1], [1, 2], [2, 2]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div>
 <p>Gedeelde differenties hebben de volgende eigenschappen.</p>
 <ol><li>Ze zijn lineair in \(f\).
 $$(af+bg)[x_i,\dots,x_j]=a\,f[x_i,\dots,x_j]+b\,g[x_i,\dots,x_j]. \tag{5.13}$$</li>
