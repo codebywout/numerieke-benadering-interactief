@@ -45,7 +45,22 @@ function deboorSchets(stap) {
     g += '<g>' + schuif + '<circle cx="' + x + '" cy="' + y + '" r="' + (nieuw ? 7 : 5) + '" style="fill:' + kl + '"/>'
       + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1]) + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + naam[i] + '</text></g>';
   });
-  return '<svg viewBox="0 0 440 242" style="display:block;width:100%;max-width:520px;height:auto;margin:6px auto" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
+  return '<svg viewBox="0 0 440 242" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
+}
+/* rechts naast de tekening: α voor deze stap, met het interval waarop x = 2.5 ligt */
+function deboorAlfa(stap) {
+  const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
+  const vak = inhoud => '<div style="flex:1 1 220px;text-align:center;font-weight:700;font-size:17px">' + inhoud + '</div>';
+  if (!stap) return vak('α = ' + breuk('x − links', 'rechts − links'));
+  const [l, r, al] = [[1, 3, 0.75], [2, 4, 0.25], [2, 3, 0.5]][stap - 1];
+  const px = 20 + al * 200;
+  const lijn = (a, b, kl) => '<line x1="' + a + '" y1="30" x2="' + b + '" y2="30" style="stroke:' + kl + ';stroke-width:5"/>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  return vak('<svg viewBox="0 0 240 70" style="display:block;width:100%;max-width:260px;margin:0 auto 8px" role="img" aria-label="x = 2.5 in het interval van ' + l + ' tot ' + r + '">'
+    + lijn(20, px, 'var(--hot)') + lijn(px, 220, 'var(--line)')
+    + [20, 220].map((x, i) => '<circle cx="' + x + '" cy="30" r="5" style="fill:var(--muted)"/>' + tekst(x, 56, [l, r][i], 'var(--muted)')).join('')
+    + '<circle cx="' + px + '" cy="30" r="7" style="fill:var(--hot)"/>' + tekst(px, 14, 'x = 2.5', 'var(--hot)') + '</svg>'
+    + 'α = ' + breuk('2.5 − ' + l, r + ' − ' + l) + ' = <span style="color:var(--hot)">' + al + '</span>');
 }
 /* de gewichten als balk: hoe breder een stuk, hoe zwaarder dat punt weegt */
 function deboorBalk(stap) {
@@ -116,7 +131,7 @@ ${lineairSchets()}
 </div>`);
     {
       const { c, out } = DEMO.fig(root);
-      ui.stepper(c, 4, i => { out.innerHTML = deboorSchets(i) + deboorBalk(i); }, { label: 'Stap', speed: 2200 });
+      ui.stepper(c, 4, i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(i) + '</div>' + deboorAlfa(i) + '</div>' + deboorBalk(i); }, { label: 'Stap', speed: 2200 });
     }
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
