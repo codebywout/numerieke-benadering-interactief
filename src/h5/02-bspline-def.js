@@ -92,18 +92,12 @@ $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})\,(t-x)_+^k. \tag{5.19
 <p>De <b>genormaliseerde B-spline</b> van graad \(k\) (of orde \(k+1\)) is</p>
 $$N_{i,k+1}(x)=(t_{i+k+1}-t_i)\,M_{i,k+1}(x). \tag{5.20}$$`));
     add(root, tex`<div class="prose"><p><b>Voorbeeld.</b> Neem \(k=1\) en de knooppunten \(0,1,2\). Dan is \(g(t)=(t-x)_+\), dus \(g(t)=t-x\) als \(t\gt x\), en anders \(0\).</p>
-<p><b>Geval \(0\le x\lt1\).</b> Je vult de tabel kolom per kolom in, van links naar rechts.</p>
-<p><b>Kolom \(g(t)\).</b> Vul elk knooppunt in \(g(t)=(t-x)_+\) in. Voor \(t=0\) is \(t\le x\), dus \(g(0)=0\). Voor \(t=1\) en \(t=2\) is \(t\gt x\), dus \(g(1)=1-x\) en \(g(2)=2-x\).</p>
-<p><b>Orde 1.</b> Trek twee opeenvolgende waarden van \(g\) van elkaar af en deel door het verschil van hun \(t\)'s.</p>
-$$g[0,1]=\frac{(1-x)-0}{1-0}=1-x,\qquad g[1,2]=\frac{(2-x)-(1-x)}{2-1}=1.$$
-<p><b>Orde 2.</b> Doe hetzelfde met de kolom orde 1, en deel door het verschil van de buitenste \(t\)'s.</p>
-$$g[0,1,2]=\frac{1-(1-x)}{2-0}=\frac x2.$$
+<p><b>Geval \(0\le x\lt1\).</b> De differentietabel is</p>
 $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&1-x&1-x&\\2&2-x&1&x/2\end{array}$$
 <p>Vermenigvuldig met \(t_2-t_0=2\), zoals in (5.20). Dan is \(N_{0,2}(x)=2\cdot\dfrac x2=x\).</p>
-<p><b>Geval \(1\le x\lt2\).</b> Nu is ook \(t=1\le x\), dus \(g(1)=0\). De rest vul je op dezelfde manier in.</p>
+<p><b>Geval \(1\le x\lt2\).</b> De differentietabel is</p>
 $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&0&0&\\2&2-x&2-x&(2-x)/2\end{array}$$
 <p>Nu is \(N_{0,2}(x)=2-x\).</p>
-<p><b>Besluit.</b> \(N_{0,2}\) stijgt van 0 naar 1 op \([0,1]\) en daalt terug naar 0 op \([1,2]\). Buiten \([0,2]\) is ze nul. De lineaire B-spline heeft dus de vorm van een hoedje.</p>
 <div style="max-width:420px">${ui.plot({ x: [-0.5, 2.5], y: [0, 1.2], xlabel: 'x', height: 200, xticks: [0, 1, 2], yticks: [0, 0.5, 1], aria: 'de lineaire B-spline: een hoedje dat stijgt van 0 naar 1 en weer daalt tot 0', series: [
   { pts: [[-0.5, 0], [0, 0], [1, 1], [2, 0], [2.5, 0]], color: 'var(--accent)', width: 2.8 },
   { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
