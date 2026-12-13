@@ -113,25 +113,18 @@ ${gewichtFig()}
 $$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
 <p>Deze functies zijn lineair onafhankelijk en spannen een eindigdimensionale ruimte op. We werken in een unitaire ruimte, dus de theorie van hoofdstuk 3 geldt zonder meer. De coëfficiënten van de benadering in de basis (4.5) zijn de oplossing van het normaalstelsel (3.47). Voorbeeld 3.3 toonde al dat je de monomiale basis best vermijdt. Hier volgt een tweede illustratie, op een ander interval.</p>
 <h2>Voorbeeld 4.1, de Hilbert-matrix</h2>
-<p>Benader \(f\) door een veelterm van graad \(n\) op \([0,1]\), met \(w\equiv1\). De elementen van de grammatrix zijn</p>
-$$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
-<p>Dat geeft een <b>Hilbert-matrix</b> van orde \(n+1\):</p>
+<p>Benader \(f\) door een veelterm van graad \(n\) op \([0,1]\), met \(w\equiv1\). Omdat \((x^j,x^k)=\frac1{j+k+1}\), is de grammatrix een <b>Hilbert-matrix</b>:</p>
 $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
 <h3>Waarom is dat erg?</h3>
-<p>Je lost \(Ga=d\) op, dus \(a=G^{-1}d\). Staan er grote getallen in \(G^{-1}\), dan wordt elke fout in \(d\) evenveel keer uitvergroot.</p>
-<p><b>Graad 1.</b></p>
-$$G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix},\qquad G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}.$$
-<p>Een fout \(10^{-4}\) in de eerste component van \(d\) geeft fouten \(4\cdot10^{-4}\) en \(-6\cdot10^{-4}\) in de coëfficiënten.</p>
-<p><b>Graad 4.</b></p>
-$$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
-<p>Nu wordt een fout \(\varepsilon\) in de eerste component al \(-1400\,\varepsilon\) in de coëfficiënt van \(x^3\).</p>
-<h3>Hoe erg wordt het?</h3>
-<p>Het conditiegetal is \(\kappa_2(G)\approx4.8\cdot10^5\) voor \(n=4\) en \(5.2\cdot10^{14}\) voor \(n=10\). Bij graad 10 kan je dus 13 of meer van je 16 cijfers verliezen.</p>
-<p><i>De cursus geeft \(47661\) en \(10^{13}\). In het eerste getal valt een cijfer weg, en \(10^{13}\) hoort bij orde 10, dus graad 9.</i></p>
+<p>De oplossing van \(Ga=d\) is \(a=G^{-1}d\). Grote getallen in \(G^{-1}\) vergroten dus elke fout in \(d\) uit.</p>
+<p><b>Graad 1:</b> een fout \(10^{-4}\) wordt tot \(6\cdot10^{-4}\).</p>
+$$G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}$$
+<p><b>Graad 4:</b> een fout kan al \(179\,200\) keer groter worden.</p>
+$$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}$$
+<p><b>Graad 10:</b> \(\kappa_2(G)\approx5\cdot10^{14}\). Je kan 13 of meer van je 16 cijfers verliezen.</p>
+<p><i>De cursus geeft \(\kappa=47661\) voor graad 4 (juist is \(\approx4.8\cdot10^5\)) en \(10^{13}\) voor \(n=10\) (dat hoort bij graad 9).</i></p>
 <h3>Let op: niet zomaar delen</h3>
-<p>De formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt <b>enkel bij een orthogonale basis</b>. Neem \(f=1+x\) in de basis \(\{1,x\}\). Het juiste antwoord is \(a_0=a_1=1\).</p>
-<ul><li><b>Normaalstelsel:</b> \(a_0=1\), \(a_1=1\). Juist.</li>
-<li><b>Gewoon delen:</b> \(a_0=\tfrac32\), \(a_1=\tfrac52\). Fout, want \((1,x)=\tfrac12\ne0\).</li></ul></div>`);
+<p>\(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) mag <b>enkel bij een orthogonale basis</b>. Voor \(f=1+x\) in de basis \(\{1,x\}\) geeft delen \(a_0=\tfrac32\) en \(a_1=\tfrac52\), in plaats van \(1\) en \(1\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, schuine basis tegenover rechte basis</h2>
 <p>Schrijf \(v\) als som van twee basisvectoren. Links zijn dat \(x^k\) en \(x^{k+1}\), met hun echte hoek in \(L^2[0,1]\). Rechts staan ze loodrecht. Verschuif \(v\) een klein beetje en kijk naar de coëfficiënten.</p></div>`);
     {
