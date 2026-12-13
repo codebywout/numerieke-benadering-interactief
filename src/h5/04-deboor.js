@@ -15,13 +15,13 @@ function lineaireCombinatie() {
 /* de twee voorbeelden van de speler. meng[r] = [ouder A, ouder B, nieuw punt, α, linkerknoop, rechterknoop, uitkomst] */
 const BOOR_VB = {
   lineair: {
-    x: 1.5, X: x => 60 + (x - 1) * 320, Y: y => 170 - (y - 1) * 60, knopen: [1, 2],
+    x: 1.5, X: x => 30 + x * 127, Y: y => 170 - (y - 1) * 60, knopen: [1, 2], as: [0, 1, 2, 3],
     P: [[1, 1], [2, 3], [1.5, 2]], naam: ['1', '3', '2'], plek: [[-22, 5], [23, 5], [-18, -12]],
     spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2, ronde: ['ronde 1'], begin: '2 punten → 1',
     meng: [[0, 1, 2, 0.5, 1, 2, '2 = s(1.5)']],
   },
   kwadratisch: {
-    x: 2.5, X: x => 40 + (x - 1.5) * 180, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3],
+    x: 2.5, X: x => 30 + (x - 1) * 127, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3], as: [1, 2, 3, 4],
     P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
     plek: [[-22, 5], [0, -17], [23, 5], [-24, -4], [24, -6], [30, 18]],
     spline: x => { const v = x - 2; return (1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2; },
@@ -31,14 +31,14 @@ const BOOR_VB = {
 };
 /* de tekening in stap i: welke twee punten worden gemengd */
 function deboorSchets(vb, stap) {
-  const { X, Y, P, naam, plek, x: xs, knopen } = vb, as = 218;
+  const { X, Y, P, naam, plek, x: xs, knopen } = vb, as = 218; // knopen: het interval van de spline; vb.as: de knooppunten op de as
   const A = 'var(--warm)', B = 'var(--ok)', N = 'var(--hot)';
   const meng = stap ? vb.meng[stap - 1] : null;
   const lijn = (p, q, stijl) => '<line x1="' + X(P[p][0]) + '" y1="' + Y(P[p][1]) + '" x2="' + X(P[q][0]) + '" y2="' + Y(P[q][1]) + '" style="' + stijl + '"/>';
   const dun = 'stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4';
   const kromme = linspace(knopen[0], knopen[1], 41).map(v => X(v) + ',' + Y(vb.spline(v))).join(' ');
   let g = '<line x1="20" y1="' + as + '" x2="420" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
-    + knopen.map(t => '<line x1="' + X(t) + '" y1="' + (as - 5) + '" x2="' + X(t) + '" y2="' + (as + 5) + '" style="stroke:var(--muted);stroke-width:2"/><text x="' + X(t) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + '</text>').join('')
+    + vb.as.map(t => '<line x1="' + X(t) + '" y1="' + (as - 5) + '" x2="' + X(t) + '" y2="' + (as + 5) + '" style="stroke:var(--muted);stroke-width:2"/><text x="' + X(t) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + '</text>').join('')
     + '<line x1="' + X(xs) + '" y1="' + as + '" x2="' + X(xs) + '" y2="' + Y(vb.spline(xs)) + '" style="stroke:' + N + ';stroke-width:1.5;stroke-dasharray:3 4"/>'
     + '<text x="' + X(xs) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:' + N + ';font-size:13px;font-weight:700">x = ' + xs + '</text>'
     + vb.lijnen.map(([p, q, vanaf]) => (stap >= vanaf ? lijn(p, q, dun) : '')).join('')
