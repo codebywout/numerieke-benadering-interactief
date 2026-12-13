@@ -8,15 +8,14 @@ lessons.push({
     add(root, tex`<div class="prose"><h2>Eigenschappen van B-splines</h2>
 <p>Met de differentietabel kan je \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) evalueren voor verschillende \(x\). De cursus deed dat voor de knooppunten \(t_i=i\) en verschillende graden \(k\). De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\) met de knooppunten \(0,1,2,\dots\), zoals Figuur 5.3 van de cursus.</p></div>`);
     {
-      const xs = linspace(0, 5, 401), cell = k => {
-        const T = Array.from({ length: k + 2 }, (_, i) => i), top = Nrec(T, 0, k + 1, (k + 1) / 2);
-        return `<div style="min-width:0"><p style="margin:2px 0 0;text-align:center;font-weight:600">k = ${k}, drager [0, ${k + 1}], top ${nl(top, 3)}</p>${ui.plot({
-          x: [0, 5], y: [-0.04, 1.06], width: 340, height: 150, xticks: [0, 1, 2, 3, 4, 5], aria: `genormaliseerde B-spline van graad ${k}`,
-          series: [...T.map(t => ({ pts: [[t, -1], [t, 2]], color: 'var(--line)', width: 1, dash: '3 4' })),
-            { pts: xs.map(x => [x, x >= k + 1 ? 0 : Nrec(T, 0, k + 1, x)]), color: 'var(--accent)', width: 2.2 },
-            { pts: T.map(t => [t, 0]), color: 'var(--warm)', marker: true, noLine: true, r: 3.5 }] })}</div>`;
+      const xs = linspace(0, 5, 501), cell = k => {
+        const T = Array.from({ length: k + 2 }, (_, i) => i);
+        return `<div style="min-width:0"><p style="margin:6px 0 0;text-align:center;font-weight:600">graad ${k}</p>${ui.plot({
+          x: [-0.1, 5.1], y: [-0.07, 1.08], width: 360, height: 180, xticks: [0, 1, 2, 3, 4, 5], yticks: [0, 0.5, 1], aria: `genormaliseerde B-spline van graad ${k}`,
+          series: [{ pts: xs.map(x => [x, x >= k + 1 ? 0 : Nrec(T, 0, k + 1, x)]), color: 'var(--accent)', width: 3 },
+            { pts: T.map(t => [t, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4 }] })}</div>`;
       };
-      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px">${[1, 2, 3, 4].map(cell).join('')}</div><figcaption>De genormaliseerde B-splines \(N_{0,k+1}(x)\) met knooppunten \(t_i=i\) (oranje). Hoe hoger de graad, hoe breder en gladder het bultje en hoe lager de top. De drager telt altijd \(k+1\) intervallen.</figcaption></figure>`);
+      add(root, `<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px">${[1, 2, 3, 4].map(cell).join('')}</div></figure>`);
     }
     add(root, tex`<div class="prose"><p>We leiden nu hun eigenschappen af.</p></div>`);
     add(root, B('eigenschap', ' 5.1', tex`$$M_{i,1}(x)=\begin{cases}\dfrac1{t_{i+1}-t_i}&\text{voor }t_i\le x\lt t_{i+1},\\0&\text{elders,}\end{cases} \tag{5.23}$$
