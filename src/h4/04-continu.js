@@ -42,14 +42,9 @@ $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
   { pts: (ls => linspace(-1, 1, 401).map(x => [x, 1000 * (Math.exp(x) - ls.y(x))]))(lsOrtho(Math.exp, makeQuad('cheb'), 4)), color: 'var(--accent)', width: 2.6, label: 'eˣ − y₄(x)' },
   { pts: chebZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten van T₅' }] })}</figure>
 <p>De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
-<p><b>Opmerking 4.2, een ander interval.</b> De veeltermen van Legendre en Chebyshev zijn orthogonaal op \([-1,1]\), niet op een willekeurig interval \([a,b]\). Je hoeft daarvoor geen nieuwe veeltermen te maken. Je verschuift en herschaalt de variabele:</p>
-$$t=\frac{2x-a-b}{b-a},\qquad\text{omgekeerd}\quad x=\frac{a+b}2+\frac{b-a}2\,t.$$
-<p>Dan gaat \(x=a\) naar \(t=-1\), het midden van \([a,b]\) naar \(t=0\) en \(x=b\) naar \(t=1\). Je werkt in drie stappen.</p>
-<ol><li>Vul \(x\) uit de tweede formule in \(f\) in. Zo krijg je een functie \(g(t)=f(x)\) op \([-1,1]\).</li>
-<li>Benader \(g\) op \([-1,1]\) zoals in Voorbeeld 4.4.</li>
-<li>Vervang in het resultaat \(t\) weer door de eerste formule. Dan heb je de benadering van \(f\) op \([a,b]\).</li></ol>
-<p><b>Waarom mag dat?</b> Er geldt \(\mathrm dx=\frac{b-a}2\,\mathrm dt\). Elke integraal krijgt dus dezelfde constante factor. In (4.22) valt die weg tussen teller en noemer, en veeltermen die orthogonaal waren, blijven orthogonaal. De graad verandert ook niet, omdat \(t\) lineair is in \(x\). Het gewicht verschuift mee: je neemt \(w(t)\).</p>
-<p><b>Voorbeeld.</b> Benader \(e^x\) op \([0,2]\). Dan is \(t=x-1\), dus \(g(t)=e^{t+1}=e\cdot e^t\). De benadering van \(e^t\) op \([-1,1]\) heb je al in (4.26). Het antwoord is dus \(e\cdot y_4(x-1)\).</p></div>`);
+<p><b>Opmerking 4.2.</b> Op een ander interval \([a,b]\) hergebruik je dezelfde veeltermen met</p>
+$$t=\frac{2x-a-b}{b-a}.$$
+<p>Dan gaat \(a\) naar \(-1\) en \(b\) naar \(1\). Benader op \([-1,1]\) in \(t\) en vervang daarna \(t\) weer door deze uitdrukking. Voor \(e^x\) op \([0,2]\) is \(t=x-1\), en de benadering is \(e\cdot y_4(x-1)\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Het evalueren van kleinste-kwadratenbenaderingen</h2>
 <p>De meest voor de hand liggende manier om een benadering van de vorm (4.22) te evalueren, is ze herschrijven naar machten van \(x\). Je bepaalt dan de \(c_k\) met</p>
 $$y_n(x)=\sum_{k=0}^nc_kx^k, \tag{4.28}$$
