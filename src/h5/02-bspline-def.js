@@ -5,10 +5,7 @@ lessons.push({
   id: 'h5-bspline-def', title: 'Gedeelde differenties en B-splines',
   lead: 'Wat is een B-spline? Een gedeelde differentie van een afgeknotte macht. Die korte definitie geeft een basis van splines die elk maar op enkele intervallen leven.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>De afgeknotte machten uit de vorige les vormen een slechte basis, omdat elke functie op het hele stuk rechts van haar knooppunt leeft. Een gedeelde differentie neemt een slimme combinatie van enkele naburige functiewaarden. Pas je die toe op afgeknotte machten, dan heffen ze elkaar overal op, behalve op een paar intervallen. Wat overblijft is een klein bultje, de B-spline. Het is zelf een spline, want het is een combinatie van afgeknotte machten.</p>
-<p>Met de knooppunten in het interval maak je te weinig B-splines voor een basis. Daarom voeg je links en rechts \(k\) extra knooppunten toe. Dan heb je er precies \(n+k\), zoveel als de dimensie van de splineruimte.</p>
-<h2>Gedeelde differenties</h2>
+    add(root, tex`<div class="prose"><h2>Gedeelde differenties</h2>
 <p>We definiëren de B-splines met gedeelde differenties. Die zag je al in een vorige cursus numerieke wiskunde. We herhalen de definitie en de belangrijkste eigenschappen.</p></div>`);
     add(root, B('definitie', ' 5.3.4: gedeelde differentie', tex`<p>De gedeelde differentie van orde nul van een functie \(f\) in een punt \(x_i\) is</p>
 $$f[x_i]=f(x_i)=f_i. \tag{5.10}$$
