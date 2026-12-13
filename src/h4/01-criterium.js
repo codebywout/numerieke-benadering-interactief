@@ -121,39 +121,6 @@ $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&
 $$\small\begin{bmatrix}1&1/2&1/3&1/4&1/5\\1/2&1/3&1/4&1/5&1/6\\1/3&1/4&1/5&1/6&1/7\\1/4&1/5&1/6&1/7&1/8\\1/5&1/6&1/7&1/8&1/9\end{bmatrix}^{-1}=\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
 <p>Deze inverse bevat zeer grote waarden, wisselend van teken. Afrondingsfouten in het rechterlid van het normaalstelsel planten zich dus zeer sterk voort.</p>
 <p>Het conditiegetal is \(\kappa(G)=47661\). Voor \(n=10\) vindt men \(\kappa(G)=10^{13}\). Bij het oplossen van het stelsel kan je dus tot 13 decimale cijfers aan nauwkeurigheid verliezen.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, zelfde kromme, andere coëfficiënten</h2>
-<p>Twee veeltermen die op \([0,1]\) nergens meer dan \(0{,}01\) verschillen. Vergelijk hun coëfficiënten en verhoog de graad.</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let n = 4;
-      const binom = (m, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (m - k + i) / i; return Math.round(r); };
-      const draw = () => {
-        // p heeft alle coëfficiënten 1, q = p + 0,01 keer de verschoven Legendre-veelterm van graad n
-        const p = Array(n + 1).fill(1), q = p.map((v, k) => v + 0.01 * ((n + k) % 2 ? -1 : 1) * binom(n, k) * binom(n + k, k));
-        const waarde = (co, x) => co.reduceRight((s, v) => s * x + v, 0);
-        const xs = linspace(0, 1, 301), top = (n + 1) * 1.08;
-        const X = x => 20 + 600 * x, Y = y => 180 - 165 * y / top;
-        const lijn = (co, kleur, w, streep) => '<polyline fill="none" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '" points="' + xs.map(x => X(x) + ',' + Y(waarde(co, x))).join(' ') + '"/>';
-        const krommen = '<svg viewBox="0 0 640 190" width="100%" style="display:block" role="img" aria-label="de twee veeltermen vallen samen">'
-          + '<path d="M20 10V180H625" fill="none" stroke="var(--line)"/>' + lijn(p, 'var(--accent)', 7, '') + lijn(q, 'var(--hot)', 2.5, '9 7') + '</svg>';
-        const M = Math.max(...q.map(Math.abs), 1), Yc = v => 120 - 95 * v / M, stap = 600 / (n + 1), br = Math.min(22, stap / 2 - 4);
-        const getal = v => (Math.abs(v) >= 100 ? String(Math.round(v)) : nl(v, Math.abs(v - 1) < 1e-9 ? 0 : 2)).replace('-', '−');
-        let u = '<line x1="20" x2="620" y1="120" y2="120" stroke="var(--line)"/>';
-        for (let k = 0; k <= n; k++) {
-          const x = 20 + (k + 0.5) * stap;
-          const staaf = (x0, v, kleur) => '<rect x="' + x0 + '" y="' + Math.min(120, Yc(v)) + '" width="' + br + '" height="' + Math.max(1.5, Math.abs(Yc(v) - 120)) + '" fill="' + kleur + '"/>';
-          u += staaf(x - br - 1, 1, 'var(--accent)') + staaf(x + 1, q[k], 'var(--hot)')
-            + '<text x="' + x + '" y="' + (q[k] >= 0 ? Yc(q[k]) - 6 : Yc(q[k]) + 15) + '" text-anchor="middle" fill="var(--hot)" font-size="' + (n > 7 ? 11 : 13) + '" font-weight="600">' + getal(q[k]) + '</text>'
-            + '<text x="' + x + '" y="238" text-anchor="middle" fill="var(--muted)" font-size="13">a' + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) + '</text>';
-        }
-        const grootste = Math.max(...q.map(v => Math.abs(v - 1)));
-        out.innerHTML = krommen + '<svg viewBox="0 0 640 245" width="100%" style="display:block;margin-top:14px" role="img" aria-label="coëfficiënten van de twee veeltermen">' + u + '</svg>'
-          + DEMO.note('Verschil tussen de krommen: 0,01. Verschil tussen de coëfficiënten: tot ' + getal(grootste) + '.', false);
-      };
-      ui.slider(c, { label: 'graad n', min: 1, max: 10, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p>De kromme legt de coëfficiënten bij de monomen dus amper vast: een kleine fout in de gegevens geeft totaal andere getallen. Bij een orthogonale basis kan dat niet, want daar geven kleine verschillen tussen de krommen ook kleine verschillen tussen de coëfficiënten.</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
