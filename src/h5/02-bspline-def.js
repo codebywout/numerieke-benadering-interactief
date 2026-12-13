@@ -91,11 +91,7 @@ $$f[x_i,\dots,x_j]=\sum_{r=i}^jg[x_i,\dots,x_r]\cdot h[x_r,\dots,x_j]. \tag{5.18
 $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})\,(t-x)_+^k. \tag{5.19}$$
 <p>De <b>genormaliseerde B-spline</b> van graad \(k\) (of orde \(k+1\)) is</p>
 $$N_{i,k+1}(x)=(t_{i+k+1}-t_i)\,M_{i,k+1}(x). \tag{5.20}$$`));
-    add(root, tex`<div class="prose"><p>Zo lees je (5.19).</p>
-<ol><li>Neem de afgeknotte macht \((t-x)_+^k\). Zie ze als een functie van \(t\), en hou \(x\) vast.</li>
-<li>Bereken haar gedeelde differentie van orde \(k+1\) in de punten \(t_i,\dots,t_{i+k+1}\). Voorlopig zijn die strikt stijgend.</li>
-<li>Het resultaat is een getal. Kies je een andere \(x\), dan krijg je een ander getal. Zo is \(M_{i,k+1}(x)\) een functie van \(x\).</li></ol>
-<p><b>Voorbeeld.</b> Neem \(k=1\) en de knooppunten \(0,1,2\). Dan is \(g(t)=(t-x)_+\), dus \(g(t)=t-x\) als \(t\gt x\), en anders \(0\).</p>
+    add(root, tex`<div class="prose"><p><b>Voorbeeld.</b> Neem \(k=1\) en de knooppunten \(0,1,2\). Dan is \(g(t)=(t-x)_+\), dus \(g(t)=t-x\) als \(t\gt x\), en anders \(0\).</p>
 <p><b>Geval \(0\le x\lt1\).</b> De differentietabel is</p>
 $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&1-x&1-x&\\2&2-x&1&x/2\end{array}$$
 <p>Vermenigvuldig met \(t_2-t_0=2\), zoals in (5.20). Dan is \(N_{0,2}(x)=2\cdot\dfrac x2=x\).</p>
