@@ -5,11 +5,7 @@ lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Tot nu toe lagen alle knooppunten apart. Je mag ze ook laten samenvallen. Dan verliest de spline daar gladheid. Een dubbel knooppunt in een kubische spline laat een sprong in de tweede afgeleide toe. Een viervoudig knooppunt laat zelfs een sprong in de functie toe. Zo modelleer je hoeken en breuken.</p>
-<p>Om dat netjes te definiëren heb je gedeelde differenties nodig in gelijke punten. Daar neem je gewoon de limiet. Twee punten die naar elkaar schuiven, geven een afgeleide.</p>
-<p>Periodieke splines dienen voor gesloten krommen. Het begin en het einde moeten dan naadloos aansluiten. Dat lukt door de extra knooppunten links een verschoven kopie te maken van die rechts.</p>
-<h2>Splinefuncties met samenvallende knooppunten</h2>
+    add(root, tex`<div class="prose"><h2>Splinefuncties met samenvallende knooppunten</h2>
 <p>Splinefuncties kan je ook definiëren als meerdere knooppunten samenvallen. Daarvoor pas je eerst de definitie van gedeelde differenties (5.11) aan. Neem de \(x_i\) gerangschikt volgens toenemende grootte. De nieuwe definitie luidt als volgt.</p>
 $$\begin{aligned}&f[x_i,x_{i+1},\ldots,x_j]=\\&\begin{cases}\dfrac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}, & x_i\lt x_j,\\[1em]\dfrac{f^{(j-i)}(x_i)}{(j-i)!}, & x_i=\cdots=x_j.\end{cases}\end{aligned} \tag{5.38}$$
 <p>Waarom die tweede regel? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
