@@ -50,7 +50,10 @@ $$t=\frac{2x-a-b}{b-a}.$$
 <h3>1. Omzetten naar machten van \(x\)</h3>
 <p>Je herschrijft de benadering als</p>
 $$y_n(x)=\sum_{k=0}^nc_kx^k \tag{4.28}$$
-<p>en gebruikt het schema van Horner. Dit is <b>niet aan te raden</b>. Je keert terug naar de monomiale basis, die je net wilde vermijden. Bij hoge graad worden de \(c_k\) groot met wisselend teken, en dan vallen er cijfers weg.</p>
+<p>en gebruikt het <b>schema van Horner</b>. Dat zet \(x\) telkens buiten haakjes, bijvoorbeeld</p>
+$$c_0+c_1x+c_2x^2+c_3x^3=c_0+x\bigl(c_1+x(c_2+x\,c_3)\bigr).$$
+<p>Je rekent van binnen naar buiten: start met \(c_n\), vermenigvuldig met \(x\), tel de volgende coëfficiënt op, en herhaal. Dat kost maar \(n\) vermenigvuldigingen en \(n\) optellingen.</p>
+<p>Toch is omzetten <b>niet aan te raden</b>. Je keert terug naar de monomiale basis, die je net wilde vermijden. Bij hoge graad worden de \(c_k\) groot met wisselend teken, en dan vallen er cijfers weg.</p>
 <h3>2. Het rekenschema van Smith</h3>
 <p>Je rekent rechtstreeks met de \(a_k\) en met \(\lambda_k\), \(\alpha_k\) en \(\beta_k\) uit de recursie (4.10). Start met \(b_{n+2}=b_{n+1}=0\) en reken achteruit, van \(k=n\) tot \(k=0\).</p>
 $$\begin{aligned}b_k={}&a_k+\lambda_{k+1}(x-\alpha_{k+1})\,b_{k+1}\\&-\lambda_{k+2}\beta_{k+2}\,b_{k+2},\\y_n(x)={}&b_0\lambda_0.\end{aligned} \tag{4.29}$$
