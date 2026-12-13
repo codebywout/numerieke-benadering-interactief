@@ -18,6 +18,23 @@ function verloopFiguurtjes() {
     + '</div>';
 }
 
+/* de elastische tekenlat: een natuurlijke kubische spline door enkele opgegeven punten */
+function tekenlatFiguur() {
+  const P = [[20, 92], [105, 38], [195, 58], [285, 28], [370, 80], [440, 62]], n = P.length - 1;
+  const h = P.slice(1).map((q, i) => q[0] - P[i][0]), d = P.slice(1).map((q, i) => (q[1] - P[i][1]) / h[i]);
+  const M = new Array(n + 1).fill(0);
+  for (let it = 0; it < 60; it++) for (let i = 1; i < n; i++) M[i] = (6 * (d[i] - d[i - 1]) - h[i - 1] * M[i - 1] - h[i] * M[i + 1]) / (2 * (h[i - 1] + h[i]));
+  let pad = 'M' + P[0];
+  for (let i = 0; i < n; i++) for (let j = 1; j <= 40; j++) {
+    const b = j / 40, a = 1 - b;
+    const y = a * P[i][1] + b * P[i + 1][1] + ((a * a * a - a) * M[i] + (b * b * b - b) * M[i + 1]) * h[i] * h[i] / 6;
+    pad += 'L' + (P[i][0] + b * h[i]).toFixed(1) + ',' + y.toFixed(1);
+  }
+  return '<svg viewBox="0 0 460 120" width="460" role="img" aria-label="een elastische tekenlat door zes punten" style="display:block;max-width:100%;height:auto;margin:14px 0 18px">'
+    + '<path d="' + pad + '" style="fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round"/>'
+    + P.map(q => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="6" style="fill:var(--hot)"/>').join('') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-splines', title: 'Splinefuncties',
   lead: 'Wat doe je als één veelterm gaat slingeren? Knip het interval in stukken, neem op elk stuk een veelterm van lage graad en plak die glad aan elkaar. Dat is een spline, en de splines van graad k vormen een ruimte van dimensie n + k.',
@@ -27,7 +44,8 @@ lessons.push({
 ${verloopFiguurtjes()}
 <p>Veeltermen of goniometrische functies zijn dan geen goede benaderingsfuncties. Voor een goede nauwkeurigheid zou je een zeer hoge graad nodig hebben, of zeer veel goniometrische functies, ook hoogfrequente. Dat kost veel rekentijd en geeft een sterke voortplanting van afrondingsfouten. Bovendien schommelen veeltermen van hoge graad die discrete functies interpoleren of benaderen vaak sterk tussen de meetwaarden. Ook dat is een reden om naar andere benaderingsfuncties te zoeken.</p>
 <p>Daarom splits je het benaderingsinterval in deelintervallen. Op elk deelinterval zoek je een veeltermbenadering van lagere graad. En je koppelt de benaderingen op de gepaste manier aan elkaar, met de gepaste graad van continuïteit. Wil je bijvoorbeeld een benadering zonder zichtbare knikken, dan moeten de afgeleiden tot en met orde twee continu zijn in de grenspunten. Het oog ziet immers discontinuïteiten in de kromming, dus in de tweede afgeleide. Heeft de functie ergens een duidelijke knik, dan eis je in dat punt enkel continuïteit, zodat ook de benadering daar een knik heeft.</p>
-<p>Zo'n aaneenkoppeling van veeltermen heet een <b>splinefunctie</b>. Het Engelse "spline" betekent lat, strooklat of elastische tekenlat. Tekenaars gebruikten zo'n lat vroeger om vloeiende lijnen door een stel punten te tekenen. De demo vergelijkt een veelterm en een spline door dezelfde punten.</p></div>`);
+<p>Zo'n aaneenkoppeling van veeltermen heet een <b>splinefunctie</b>. Het Engelse "spline" betekent lat, strooklat of elastische tekenlat. Tekenaars gebruikten zo'n lat vroeger om vloeiende lijnen door een stel punten te tekenen. De demo vergelijkt een veelterm en een spline door dezelfde punten.</p>
+${tekenlatFiguur()}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, één veelterm of een spline door dezelfde punten?</h2>
 <p><b>De vraag.</b> Interpoleer \(m\) equidistante meetpunten van \(f(x)=1/(1+25x^2)\) op \([-1,1]\). Hoeveel punten heeft een natuurlijke kubische spline nodig om overal binnen \(0.01\) van \(f\) te blijven? Hoe groot is de fout van de interpolerende veelterm van graad \(m-1\) dan?</p>
 <p><b>Wat je ziet.</b> Links \(f\) (zwart), de veelterm (rood), de lineaire spline (oranje) en de kubische spline (blauw), door dezelfde punten. Rechts de grootste fout van elk voor elke \(m\), op een logaritmische schaal. De stippen horen bij de gekozen \(m\), de stippellijn staat op \(0.01\).</p>
