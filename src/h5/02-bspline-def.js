@@ -110,6 +110,10 @@ $$\begin{aligned}M_{i,k+1}(x)&=f[t_i,t_{i+1},\dots,t_{i+k+1}]\\&=\sum_{s=i}^{i+k
 <p><b>Het probleem.</b> Eén B-spline van graad \(k\) gebruikt \(k+2\) opeenvolgende knooppunten, van \(t_i\) tot \(t_{i+k+1}\). Met enkel \(t_0,\dots,t_n\) kan \(i\) lopen van \(0\) tot \(n-k-1\). Dat zijn maar \(n-k\) B-splines. Je komt er</p>
 $$(n+k)-(n-k)=2k$$
 <p>te kort.</p>
+<p>Met \(k=2\) en \(n=4\) passen er bijvoorbeeld maar 2, terwijl je er 6 nodig hebt.</p>
+<div style="max-width:520px">${ui.plot({ x: [0, 4], y: [0, 1], xlabel: 'x', height: 180, xticks: [0, 1, 2, 3, 4], yticks: [0, 0.5, 1], aria: 'op de knooppunten 0 tot 4 passen maar twee kwadratische B-splines', series: [
+  { pts: linspace(0, 4, 201).map(x => [x, Nrec([0, 1, 2, 3, 4], 0, 3, x)]), color: 'var(--accent)', width: 2.6 },
+  { pts: linspace(0, 4, 201).map(x => [x, Nrec([0, 1, 2, 3, 4], 1, 3, x)]), color: 'var(--accent)', width: 2.6 }] })}</div>
 <p><b>De oplossing.</b> Voeg \(k\) knooppunten toe links van \(t_0\) en \(k\) rechts van \(t_n\). Dat geeft \(n+2k+1\) knooppunten,</p>
 $$t_{-k},\ t_{-k+1},\ \dots,\ t_{-1},\ t_0,\ t_1,\ \dots,\ t_{n-1},\ t_n,\ t_{n+1},\ \dots,\ t_{n+k}. \tag{5.21}$$
 <p>Nu kan \(i\) lopen van \(-k\) tot \(n-1\), en heb je precies \(n+k\) B-splines,</p>
