@@ -38,6 +38,26 @@ function lineairSchets() {
     + punt(60, 120, 'var(--warm)', '1', -15, 5) + punt(340, 30, 'var(--warm)', '3', 15, 5) + punt(200, 75, 'var(--hot)', '2', 0, -12) + '</svg>';
 }
 
+/* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
+function afgeleideVoorbeeld() {
+  const X = x => 60 + (x - 2) * 280, boven = y => 120 - (y - 2.5) * 90, onder = y => 210 - y * 22;
+  const lijn = (pts, Y, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
+  const punt = (x, y, kleur) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + kleur + '"/>';
+  const tekst = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
+  const spline = linspace(2, 3, 41).map(x => { const u = x - 2; return [x, (1 - u) * (1 - u) / 2 * 1 + (0.5 + u - u * u) * 4 + u * u / 2 * 2]; });
+  return '<svg viewBox="0 0 400 275" width="400" role="img" aria-label="de spline met haar raaklijn in 2.5 en daaronder de afgeleide" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+    + '<path d="M' + X(2.5) + ',' + boven(3.375) + 'L' + X(2.5) + ',' + onder(0) + '" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4"/>'
+    + lijn(spline, boven, 'stroke:var(--accent);stroke-width:3')
+    + lijn([[2.2, 3.225], [2.8, 3.525]], boven, 'stroke:var(--hot);stroke-width:2')
+    + lijn([[2, 0], [3, 0]], onder, 'stroke:var(--muted);stroke-width:1')
+    + lijn([[2, 3], [3, -2]], onder, 'stroke:var(--ok);stroke-width:2.6')
+    + punt(X(2.5), boven(3.375), 'var(--hot)') + tekst(X(2.5), boven(3.375) - 13, 'helling 0.5')
+    + punt(X(2), onder(3), 'var(--warm)') + tekst(X(2) - 18, onder(3) + 5, '3')
+    + punt(X(3), onder(-2), 'var(--warm)') + tekst(X(3) + 20, onder(-2) + 5, '−2')
+    + punt(X(2.5), onder(0.5), 'var(--hot)') + tekst(X(2.5) + 20, onder(0.5) - 6, '0.5')
+    + tekst(20, boven(3) + 5, 's') + tekst(20, onder(0) + 5, 's′') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-deboor', title: 'Evalueren en afleiden met de Boor',
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
@@ -86,6 +106,7 @@ $$c_i^{(1)}=k\,\frac{c_i^{(0)}-c_{i-1}^{(0)}}{t_{i+k}-t_i}. \tag{5.37}$$`));
 $$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
 <p>Om de afgeleide te evalueren, vertrek je van de laatste kolom van die tabel en pas je er het schema van de Boor op toe, nu voor graad \(k-r\).</p>
 <p>Neem opnieuw de kwadratische spline met \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Met (5.37) is \(c_i^{(1)}=2\,\frac{c_i-c_{i-1}}{t_{i+2}-t_i}=c_i-c_{i-1}\), dus \(c_1^{(1)}=3\) en \(c_2^{(1)}=-2\). De Boor voor graad 1 geeft \(\alpha=\frac{2.5-2}{t_3-t_2}=0.5\), en \(s'(2.5)=0.5\cdot(-2)+0.5\cdot3=0.5\).</p>
+${afgeleideVoorbeeld()}
 <p>De demo voert de Boor stap voor stap uit voor een kubische spline.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
 <p>Kies \(x\) en zet de stappen een voor een. Elk nieuw punt ligt op het lijnstuk tussen twee vorige, en na drie stappen blijft \(s(x)\) over.</p></div>`);
