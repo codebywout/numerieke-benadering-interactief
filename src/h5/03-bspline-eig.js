@@ -133,9 +133,9 @@ $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_
     add(root, tex`<div class="prose"><p>Voor de lineaire B-spline \(N_{1,2}\) met \(t_i=i\) geeft (5.31) op \([1,2)\) de waarde \(1\cdot(N_{1,1}-N_{2,1})=1\), en op \([2,3)\) de waarde \(0-1=-1\). Dat zijn de hellingen van het hoedje.</p>
 <h2>Voorbeeld 5.1, een niet-uniforme rij</h2>
 <p>Neem de knooppunten \(0\), \(0.1\), \(0.3\), \(0.5\), \(0.8\) en \(1\), dus \(n=5\). De ruimte van de kwadratische splines op deze knooppunten heeft dimensie \(n+k=7\). De ruimte van de kubische splines heeft dimensie 8.</p>
-<p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Figuur 5.4 van de cursus toont ze. Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
+<p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
 ${basisFiguur(2, 'kwadratisch: 7 B-splines')}
-<p>Voor een basis van kubische splines vul je aan met \(-0.3\), \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\), \(1.3\). Dat zijn 12 punten, die de 8 kubische B-splines \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\) vastleggen (Figuur 5.5 van de cursus).</p>
+<p>Voor een basis van kubische splines vul je aan met \(-0.3\), \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\), \(1.3\). Dat zijn 12 punten, die de 8 kubische B-splines \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\) vastleggen.</p>
 ${basisFiguur(3, 'kubisch: 8 B-splines')}
 <p>Op de figuren zie je een aantal eigenschappen. Elke B-spline is maar op \(k+1\) intervallen verschillend van nul, en wordt bepaald door \(k+2\) knooppunten. In een punt van \([t_0,t_n]\) zijn hoogstens \(k+1\) B-splines niet nul. Het zijn er precies \(k+1\) als het punt geen knooppunt is. In een knooppunt zijn er maar \(k\) niet nul.</p></div>`);
     ui.quiz(root, { q: 'Op hoeveel deelintervallen is de kubische B-spline N₂,₄ niet nul?',
