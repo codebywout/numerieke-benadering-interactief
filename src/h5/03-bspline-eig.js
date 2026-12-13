@@ -22,7 +22,10 @@ lessons.push({
 $$N_{i,1}(x)=\begin{cases}1&\text{voor }t_i\le x\lt t_{i+1},\\0&\text{elders.}\end{cases} \tag{5.24}$$`));
     add(root, P(tex`<p>Per definitie is</p>
 $$M_{i,1}(x)=\Delta_t^1(t_i,t_{i+1})(t-x)_+^0=\frac{(t_{i+1}-x)_+^0-(t_i-x)_+^0}{t_{i+1}-t_i}.$$
-<p>Hier is \((t-x)_+^0=0\) voor \(t\le x\) en \(1\) voor \(t\gt x\). Voor \(t_i\le x\lt t_{i+1}\) is de teller \(1-0=1\). Voor \(x\lt t_i\) is hij \(1-1=0\), en voor \(x\ge t_{i+1}\) is hij \(0-0=0\). Dat is (5.23). Met de definitie van \(N_{i,k+1}\) volgt (5.24) meteen.</p>`));
+<p>De functie \((t-x)_+^0\) is een trap: ze is \(1\) als \(t\gt x\), en \(0\) als \(t\le x\). Waar \(x\) ligt, bepaalt dus de twee waarden in de teller.</p>
+$$\begin{array}{c|c|c|c}\text{ligging van }x&(t_{i+1}-x)_+^0&(t_i-x)_+^0&\text{teller}\\\hline x\lt t_i&1&1&0\\t_i\le x\lt t_{i+1}&1&0&1\\x\ge t_{i+1}&0&0&0\end{array}$$
+<p>De teller is enkel \(1\) op \([t_i,t_{i+1})\). Daar is \(M_{i,1}(x)=\dfrac{1}{t_{i+1}-t_i}\) en elders is \(M_{i,1}(x)=0\). Dat is (5.23).</p>
+<p>Volgens (5.20) is \(N_{i,1}(x)=(t_{i+1}-t_i)\,M_{i,1}(x)\). De noemer valt weg, en je krijgt (5.24).</p>`));
     add(root, B('eigenschap', ' 5.2: lokale drager', tex`$$\begin{aligned}&M_{i,k+1}(x)=0\quad\text{voor}\\&x\le t_i\ \text{en}\ x\ge t_{i+k+1}\qquad(k\ge1).\end{aligned} \tag{5.25}$$`));
     add(root, P(tex`<p>We zagen dat</p>
 $$M_{i,k+1}(x)=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.$$
