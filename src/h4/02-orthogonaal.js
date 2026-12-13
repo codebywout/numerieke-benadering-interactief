@@ -10,16 +10,20 @@ lessons.push({
 $$y_n(x)=\sum_{k=0}^na_k\varphi_k(x)\quad\text{met}\quad a_k=\frac{(\varphi_k,f)}{(\varphi_k,\varphi_k)}. \tag{4.7}$$
 <p>Om (4.7) te gebruiken, moet je eerst een orthogonale veeltermbasis opstellen voor het scalair product (4.2). Dat kan bijvoorbeeld met Gram-Schmidt, vertrekkend van de monomiale basis (4.5). Zie Algoritme 5 voor de pseudocode en Voorbeeld 3.2 voor een illustratie.</p>
 <h2>De normalisatie is een vrije keuze</h2>
-<p>Bij het opstellen van een rij orthogonale veeltermen heb je nog wat keuzevrijheid. Is \(\psi_0(x),\psi_1(x),\psi_2(x),\dots\) een orthogonale rij, dan is ook de rij \(\varphi_k(x)=\lambda_k\psi_k(x)\) met \(\lambda_k\in\mathbb R_0\) orthogonaal. Inderdaad, \((\lambda_k\psi_k,\lambda_j\psi_j)=\lambda_k\lambda_j(\psi_k,\psi_j)=0\) voor \(k\ne j\).</p>
-<p>Algoritme 5 geeft een orthonormale basis in strikte zin, met \(\|\varphi_k\|=1\) voor \(k=0,\dots,n\). Hier is \(\|\cdot\|\) de natuurlijke norm van het scalair product. Twee andere normalisaties worden ook veel gebruikt.</p>
-<ul><li><b>Een vaste waarde in een punt.</b> Je kiest \(\lambda_k\) zo dat \(\varphi_k(x)\) in een bepaald punt een bepaalde waarde heeft. Voor orthogonale veeltermen op \([a,b]\) eist men vaak
+<p>Je mag elke veelterm van een orthogonale rij herschalen. Is \(\psi_0,\psi_1,\psi_2,\dots\) orthogonaal en \(\varphi_k=\lambda_k\psi_k\) met \(\lambda_k\ne0\), dan is voor \(k\ne j\)</p>
+$$(\varphi_k,\varphi_j)=\lambda_k\lambda_j(\psi_k,\psi_j)=0.$$
+<p>De richting telt dus, de lengte kies je zelf. Er zijn drie gebruikelijke keuzes.</p>
+<p><b>1. Norm één</b> (orthonormaal): \(\|\varphi_k\|=1\). Dat is wat Algoritme 5 oplevert.</p>
+<p><b>2. Vaste waarde in een punt</b>, vaak in het eindpunt:</p>
 $$\varphi_k(b)=1. \tag{4.8}$$
-Dat kan als \(b\) geen nulpunt is van \(\varphi_k(x)\). Later blijkt dat dit altijd zo is (Stelling 4.2.4).</li>
-<li><b>Een vaste leidende coëfficiënt.</b> Je kiest \(\lambda_k\) zo dat de coëfficiënt van de hoogste macht van \(x\) een gegeven waarde heeft. Meestal is dat 1, dus
+<p>Dat kan omdat \(b\) nooit een nulpunt is van \(\varphi_k\) (Stelling 4.2.4).</p>
+<p><b>3. Monisch</b>: de leidende coëfficiënt is \(1\).</p>
 $$\varphi_k(x)=x^k+c_{k-1}x^{k-1}+\dots+c_1x+c_0. \tag{4.9}$$
-Dan heten de veeltermen <b>monisch</b>. Dat kan enkel als elke \(\varphi_k(x)\) exact graad \(k\) heeft. Ook dat is altijd zo.</li></ul>
-<p><b>Opmerking 4.1.</b> Je kan (4.8) of (4.9) meteen opleggen in Algoritme 5, door lijn 7 aan te passen, waar de normalisatie gebeurt. Dan moet je ook lijn 4 aanpassen tot \(r_{ij}=(\vec q_i,\vec q_j)/(\vec q_i,\vec q_i)\). De basisvectoren hebben dan immers geen norm 1 meer, dus moet je bij het projecteren door hun norm in het kwadraat delen, zoals in (3.51).</p>
-<p>Heb je de orthogonale veeltermen, dan bereken je de beste benadering van \(f\) met (4.7). Is \(f\) zelf een veelterm van graad hoogstens \(n\), dan is het rechterlid van (4.7) geen benadering maar een exacte ontwikkeling van \(f\).</p>
+<p>Dat kan omdat \(\varphi_k\) altijd exact graad \(k\) heeft.</p>
+<p><b>Opmerking 4.1.</b> Je kan keuze 2 of 3 meteen in Algoritme 5 inbouwen. Pas dan twee lijnen aan:</p>
+<ul><li><b>lijn 7</b>, waar je normaliseert: schaal volgens (4.8) of (4.9);</li>
+<li><b>lijn 4</b>, omdat \(\|q_i\|\) niet meer \(1\) is: \(r_{ij}=(q_i,a_j)/(q_i,q_i)\).</li></ul>
+<p>Met de veeltermen in de hand geeft (4.7) de beste benadering van \(f\). Is \(f\) zelf een veelterm van graad hoogstens \(n\), dan krijg je \(f\) exact terug.</p>
 <h2>Gram-Schmidt tot graad 3</h2>
 <p>Neem \(w\equiv1\) op \([-1,1]\) en maak de monomen \(1,x,x^2,x^3\) monisch orthogonaal. Handig is dat de integraal van een oneven functie over \([-1,1]\) nul is.</p>
 <ul><li>\(\varphi_0(x)=1\).</li>
