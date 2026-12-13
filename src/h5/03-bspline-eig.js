@@ -86,7 +86,7 @@ $$M_{i,2}(x)=\frac{x-t_i}{t_{i+2}-t_i}M_{i,1}(x)+\frac{t_{i+2}-x}{t_{i+2}-t_i}M_
     add(root, B('eigenschap', ' 5.5', tex`$$\begin{aligned}&M_{i,k+1}^{(j)}(t_i)=M_{i,k+1}^{(j)}(t_{i+k+1})=0\\&\text{voor}\quad j=0,\dots,k-1\qquad(k\ge1).\end{aligned} \tag{5.29}$$`));
     add(root, P(tex`<p>We toonden al aan dat \(M_{i,k+1}(x)\) een spline is. Het gevraagde volgt meteen uit de tweede voorwaarde in de definitie van splinefuncties en uit (5.25).</p>`));
     add(root, zieRij('Zie het zo: aan de randen van de drager sluit het bultje aan op nul. Hoe hoger de graad, hoe vlakker die aansluiting.',
-      [['graad 1: een knik', zieBult(1, 4.5, 'lineaire B-spline met knikken aan de randen')], ['graad 3: vlak', zieBult(3, 4.5, 'kubische B-spline die vlak aansluit')]]));
+      [['', zieBult(1, 4.5, 'lineaire B-spline met knikken aan de randen')], ['', zieBult(3, 4.5, 'kubische B-spline die vlak aansluit')]]));
     add(root, B('eigenschap', ' 5.6: partitie van de eenheid', tex`$$\sum_{i=-k}^{n-1}N_{i,k+1}(x)=1\quad\text{voor}\quad x\in[t_0,t_n]\qquad(k\ge1). \tag{5.30}$$`));
     add(root, P(tex`<p>Neem \(x\in[t_j,t_{j+1})\). Door (5.25) zijn enkel de B-splines met \(i=j-k,\dots,j\) daar niet nul. Met de recursie is</p>
 $$\begin{aligned}\sum_{i=-k}^{n-1}N_{i,k+1}(x)&=\sum_{i=j-k}^jN_{i,k+1}(x)\\&=\sum_{i=j-k}^j\Bigl(\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)\\&\qquad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x)\Bigr)\\&=\frac{x-t_{j-k}}{t_j-t_{j-k}}N_{j-k,k}(x)\\&\quad+\sum_{i=j-(k-1)}^j\Bigl(\frac{x-t_i}{t_{i+k}-t_i}+\frac{t_{i+k}-x}{t_{i+k}-t_i}\Bigr)N_{i,k}(x)\\&\quad+\frac{t_{j+k+1}-x}{t_{j+k+1}-t_{j+1}}N_{j+1,k}(x).\end{aligned}$$
