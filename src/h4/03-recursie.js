@@ -5,10 +5,7 @@ lessons.push({
   id: 'h4-recursie', title: 'Drietermsrecursie en nulpunten',
   lead: 'Moet je voor elke orthogonale veelterm opnieuw tegen alle vorige projecteren? Nee. Elke nieuwe veelterm volgt uit de twee vorige. En de nulpunten zijn de eigenwaarden van een kleine tridiagonale matrix.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Gram-Schmidt projecteert elke nieuwe veelterm op alle vorige. Bij veeltermen is dat verspilling. Vermenigvuldig je \(\varphi_{k-1}\) met \(x\), dan krijg je een veelterm van graad \(k\). Die staat al loodrecht op bijna alle vorige orthogonale veeltermen. Enkel de projecties op \(\varphi_{k-1}\) en \(\varphi_{k-2}\) moet je nog aftrekken. Zo volgt elke nieuwe veelterm uit de twee vorige, met twee getallen \(\alpha_k\) en \(\beta_k\).</p>
-<p>Die recursie zegt ook iets over de nulpunten. Een orthogonale veelterm van graad \(k\) heeft \(k\) verschillende nulpunten, allemaal binnen het interval. En je vindt ze als eigenwaarden van een tridiagonale matrix met de \(\alpha_k\) en \(\beta_k\) erin.</p>
-<h2>Een fundamentele recursiebetrekking</h2>
+    add(root, tex`<div class="prose"><h2>Een fundamentele recursiebetrekking</h2>
 <p>Je kan de rij orthogonale veeltermen van opeenvolgende graad opstellen met de orthogonalisatieprocedures die je al kent. Je vertrekt van de niet-orthogonale veeltermen \(x^k\) en past klassiek Gram-Schmidt (Algoritme 5) of gewijzigd Gram-Schmidt toe. Beide kosten ongeveer evenveel werk. Het aantal scalaire producten is van orde \(O(n^2)\), met \(n\) het aantal veeltermen.</p>
 <p>Orthogonale veeltermen van opeenvolgende graad voldoen echter aan een zeer eenvoudige recursiebetrekking. Daarmee stel je de orthogonale basis veel efficiënter op, met een rekenwerk van orde \(O(n)\) scalaire producten.</p></div>`);
     add(root, B('stelling', ' 4.2.3', tex`<p>De orthogonale veeltermen voldoen aan een drietermsrecursiebetrekking</p>
