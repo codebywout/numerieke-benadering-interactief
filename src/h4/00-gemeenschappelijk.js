@@ -87,7 +87,7 @@ function polyFamilyFig(root, o) {
     if (ext.length) series.push({ pts: ext.map(x => [x, o.f(n, x)]), color: 'var(--ok)', marker: true, noLine: true, r: 4.5, label: 'extrema ±1' });
     series.push({ pts: o.zeros(n).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten' });
     out.innerHTML = ui.plot({ x: [-1, 1], y: [-1.08, 1.08], xlabel: 'x', height: 250, xticks: [-1, -0.5, 0, 0.5, 1], aria: o.aria, series })
-      + `<p class="demo-note" style="margin:8px 0 6px;font-weight:600">${o.note(n)}</p>`;
+      + (o.note ? `<p class="demo-note" style="margin:8px 0 6px;font-weight:600">${o.note(n)}</p>` : '');
   };
   ui.slider(c, { label: 'graad n', min: 1, max: 8, step: 1, value: n, fmt: v => String(v) }, v => { n = v; draw(); });
   draw();
