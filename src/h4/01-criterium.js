@@ -117,7 +117,7 @@ $$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
 $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
 <h3>Waarom is dat erg?</h3>
 <p>De oplossing van \(Ga=d\) is \(a=G^{-1}d\). Grote getallen in \(G^{-1}\) vergroten dus elke fout in \(d\) uit.</p>
-<p><b>Graad 1:</b> een fout \(10^{-4}\) wordt tot \(6\cdot10^{-4}\).</p>
+<p><b>Graad 1:</b> een fout \(10^{-4}\) in de eerste component van \(d\) wordt tot \(6\cdot10^{-4}\).</p>
 $$G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}$$
 <p><b>Graad 4:</b> een fout kan al \(179\,200\) keer groter worden.</p>
 $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}$$
