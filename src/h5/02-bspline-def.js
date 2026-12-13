@@ -107,8 +107,7 @@ $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&0&0&
   { pts: [[-0.5, 0], [0, 0], [1, 1], [2, 0], [2.5, 0]], color: 'var(--accent)', width: 2.8 },
   { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
     add(root, B('stelling', ' 5.3.2', tex`<p>De functies \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) zijn splinefuncties.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Een gedeelde differentie is een lineaire combinatie van functiewaarden. Hier zijn die functiewaarden afgeknotte machten, en een combinatie van afgeknotte machten is een spline.</p>
-<p>Pas (5.17) toe.</p>
+    add(root, P(tex`<p>Pas (5.17) toe.</p>
 $$\begin{aligned}M_{i,k+1}(x)&=f[t_i,t_{i+1},\dots,t_{i+k+1}]\\&=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.\end{aligned}$$
 <p>De functie \(M_{i,k+1}(x)\) is dus een lineaire combinatie van afgeknotte machtsfuncties van graad \(k\), van de vorm (5.9). Het is dus een splinefunctie. Voor \(N_{i,k+1}(x)\) geldt hetzelfde.</p>`));
     add(root, tex`<div class="prose"><h3>Genoeg B-splines voor een basis</h3>
