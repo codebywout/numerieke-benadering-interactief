@@ -125,42 +125,39 @@ $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12
 <p><i>De cursus geeft \(\kappa=47661\) voor graad 4 (juist is \(\approx4.8\cdot10^5\)) en \(10^{13}\) voor \(n=10\) (dat hoort bij graad 9).</i></p>
 <h3>Let op: niet zomaar delen</h3>
 <p>\(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) mag <b>enkel bij een orthogonale basis</b>. Voor \(f=1+x\) in de basis \(\{1,x\}\) geeft delen \(a_0=\tfrac32\) en \(a_1=\tfrac52\), in plaats van \(1\) en \(1\).</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, schuine basis tegenover rechte basis</h2>
-<p>Schrijf \(v\) als som van twee basisvectoren. Links zijn dat \(x^k\) en \(x^{k+1}\), met hun echte hoek in \(L^2[0,1]\). Rechts staan ze loodrecht. Verschuif \(v\) een klein beetje en kijk naar de coëfficiënten.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, zelfde kromme, andere coëfficiënten</h2>
+<p>Twee veeltermen die op \([0,1]\) nergens meer dan \(0{,}01\) verschillen. Vergelijk hun coëfficiënten en verhoog de graad.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      let k = 0, t = 0;
-      const v = s => [0.8, 0.3 + s];
-      const coef = (th, p) => { const c2 = p[1] / Math.sin(th); return [p[0] - c2 * Math.cos(th), c2]; };
-      const paneel = (th, kop) => {
-        const e = [[1, 0], [Math.cos(th), Math.sin(th)]], maal = (s, u) => [s * u[0], s * u[1]];
-        // vaste schaal over het hele bereik van de schuif, zodat enkel de vectoren bewegen
-        const pts = [[0, 0], e[0], e[1]];
-        [-0.2, 0, 0.2].forEach(s => { const co = coef(th, v(s)); pts.push(v(s), maal(co[0], e[0]), maal(co[1], e[1])); });
-        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-        const m = Math.min(270 / (x1 - x0), 190 / (y1 - y0));
-        const P = p => [150 + m * (p[0] - (x0 + x1) / 2), 110 - m * (p[1] - (y0 + y1) / 2)];
-        const pijl = (van, naar, kleur, w) => {
-          const [ax, ay] = P(van), [bx, by] = P(naar), h = Math.atan2(by - ay, bx - ax), L = Math.min(11, Math.hypot(bx - ax, by - ay) * 0.6);
-          const punt = d => (bx - L * Math.cos(h + d)) + ',' + (by - L * Math.sin(h + d));
-          return '<line x1="' + ax + '" y1="' + ay + '" x2="' + (bx - L * 0.7 * Math.cos(h)) + '" y2="' + (by - L * 0.7 * Math.sin(h)) + '" stroke="' + kleur + '" stroke-width="' + w + '"/><polygon points="' + bx + ',' + by + ' ' + punt(0.45) + ' ' + punt(-0.45) + '" fill="' + kleur + '"/>';
-        };
-        const p = v(t), co = coef(th, p), u = maal(co[0], e[0]), w = maal(co[1], e[1]), [px, py] = P(p), [gx, gy] = P(v(0)), [ux, uy] = P(u), [wx, wy] = P(w);
-        return '<div style="flex:1 1 280px;min-width:0"><p style="margin:0;text-align:center;font-weight:600">' + kop + '</p><svg viewBox="0 0 300 220" width="100%" style="display:block" role="img" aria-label="' + kop + '">'
-          + '<path d="M' + ux + ' ' + uy + 'L' + px + ' ' + py + 'L' + wx + ' ' + wy + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>'
-          + pijl([0, 0], u, 'var(--warm)', 3) + pijl([0, 0], w, 'var(--hot)', 3) + pijl([0, 0], e[0], 'var(--ink)', 2) + pijl([0, 0], e[1], 'var(--ink)', 2)
-          + '<circle cx="' + gx + '" cy="' + gy + '" r="5" fill="none" stroke="var(--muted)"/><circle cx="' + px + '" cy="' + py + '" r="5" fill="var(--accent)"/></svg>'
-          + '<p style="margin:0;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"><span style="color:var(--warm)">' + nl(co[0], 2) + '</span> &nbsp;en&nbsp; <span style="color:var(--hot)">' + nl(co[1], 2) + '</span></p></div>';
-      };
+      let n = 4;
+      const binom = (m, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (m - k + i) / i; return Math.round(r); };
       const draw = () => {
-        const th = Math.acos(Math.sqrt((2 * k + 1) * (2 * k + 3)) / (2 * k + 2));
-        out.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:12px 24px">' + paneel(th, 'hoek ' + nl(th * 180 / Math.PI, 1) + '°') + paneel(Math.PI / 2, 'hoek 90°') + '</div>';
+        // p heeft alle coëfficiënten 1, q = p + 0,01 keer de verschoven Legendre-veelterm van graad n
+        const p = Array(n + 1).fill(1), q = p.map((v, k) => v + 0.01 * ((n + k) % 2 ? -1 : 1) * binom(n, k) * binom(n + k, k));
+        const waarde = (co, x) => co.reduceRight((s, v) => s * x + v, 0);
+        const xs = linspace(0, 1, 301), top = (n + 1) * 1.08;
+        const X = x => 20 + 600 * x, Y = y => 180 - 165 * y / top;
+        const lijn = (co, kleur, w, streep) => '<polyline fill="none" stroke="' + kleur + '" stroke-width="' + w + '" stroke-dasharray="' + streep + '" points="' + xs.map(x => X(x) + ',' + Y(waarde(co, x))).join(' ') + '"/>';
+        const krommen = '<svg viewBox="0 0 640 190" width="100%" style="display:block" role="img" aria-label="de twee veeltermen vallen samen">'
+          + '<path d="M20 10V180H625" fill="none" stroke="var(--line)"/>' + lijn(p, 'var(--accent)', 7, '') + lijn(q, 'var(--hot)', 2.5, '9 7') + '</svg>';
+        const M = Math.max(...q.map(Math.abs), 1), Yc = v => 120 - 95 * v / M, stap = 600 / (n + 1), br = Math.min(22, stap / 2 - 4);
+        const getal = v => (Math.abs(v) >= 100 ? String(Math.round(v)) : nl(v, Math.abs(v - 1) < 1e-9 ? 0 : 2)).replace('-', '−');
+        let u = '<line x1="20" x2="620" y1="120" y2="120" stroke="var(--line)"/>';
+        for (let k = 0; k <= n; k++) {
+          const x = 20 + (k + 0.5) * stap;
+          const staaf = (x0, v, kleur) => '<rect x="' + x0 + '" y="' + Math.min(120, Yc(v)) + '" width="' + br + '" height="' + Math.max(1.5, Math.abs(Yc(v) - 120)) + '" fill="' + kleur + '"/>';
+          u += staaf(x - br - 1, 1, 'var(--accent)') + staaf(x + 1, q[k], 'var(--hot)')
+            + '<text x="' + x + '" y="' + (q[k] >= 0 ? Yc(q[k]) - 6 : Yc(q[k]) + 15) + '" text-anchor="middle" fill="var(--hot)" font-size="' + (n > 7 ? 11 : 13) + '" font-weight="600">' + getal(q[k]) + '</text>'
+            + '<text x="' + x + '" y="238" text-anchor="middle" fill="var(--muted)" font-size="13">a' + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) + '</text>';
+        }
+        const grootste = Math.max(...q.map(v => Math.abs(v - 1)));
+        out.innerHTML = krommen + '<svg viewBox="0 0 640 245" width="100%" style="display:block;margin-top:14px" role="img" aria-label="coëfficiënten van de twee veeltermen">' + u + '</svg>'
+          + DEMO.note('Verschil tussen de krommen: 0,01. Verschil tussen de coëfficiënten: tot ' + getal(grootste) + '.', false);
       };
-      ui.slider(c, { label: 'k', min: 0, max: 10, step: 1, value: 0, fmt: x => String(x) }, x => { k = x; draw(); });
-      ui.slider(c, { label: 'verschuif v', min: -0.2, max: 0.2, step: 0.01, value: 0, fmt: x => nl(x, 2) }, x => { t = x; draw(); });
+      ui.slider(c, { label: 'graad n', min: 1, max: 10, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p>Hoe groter \(k\), hoe kleiner de hoek. Twee reusachtige vectoren moeten elkaar dan bijna opheffen, en een kleine verschuiving van \(v\) verandert de coëfficiënten enorm. Met een loodrechte basis verandert er bijna niets.</p></div>`);
+    add(root, tex`<div class="prose"><p>De kromme legt de coëfficiënten bij de monomen dus amper vast: een kleine fout in de gegevens geeft totaal andere getallen. Bij een orthogonale basis kan dat niet, want daar geven kleine verschillen tussen de krommen ook kleine verschillen tussen de coëfficiënten.</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
