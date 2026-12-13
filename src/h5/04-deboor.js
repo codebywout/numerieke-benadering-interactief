@@ -12,21 +12,48 @@ function lineaireCombinatie() {
     .replace(/r="4"/g, 'r="2.4"').replace(/stroke-width:2\.4/g, 'stroke-width:1.5').replace(/stroke-width:1\.6/g, 'stroke-width:.9');
 }
 
-/* het kwadratische voorbeeld in beeld: elk nieuw punt ligt op het lijnstuk tussen twee vorige */
-function deboorSchets(stap = 3) {
-  const X = x => 30 + (x - 1.5) * 170, Y = y => 190 - (y - 0.6) * 46;
-  const lijn = (pts, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
-  const punt = (p, kleur, t, dx, dy) => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5" style="fill:' + kleur + '"/>'
-    + '<text x="' + (X(p[0]) + dx) + '" y="' + (Y(p[1]) + dy) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
-  /* de spline op [2, 3] */
-  const spline = linspace(2, 3, 41).map(x => { const u = x - 2; return [x, (1 - u) * (1 - u) / 2 * 1 + (0.5 + u - u * u) * 4 + u * u / 2 * 2]; });
-  return '<svg viewBox="0 0 400 215" width="400" role="img" aria-label="de drie coëfficiënten, de twee punten na ronde 1 en de waarde na ronde 2 op de spline" style="display:block;max-width:100%;height:auto;margin:6px auto">'
-    + lijn([[1.5, 1], [2.5, 4], [3.5, 2]], 'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4')
-    + lijn(spline, 'stroke:var(--accent);stroke-width:3')
-    + (stap >= 2 ? lijn([[2.25, 3.25], [2.75, 3.5]], 'stroke:var(--ok);stroke-width:2') : '')
-    + punt([1.5, 1], 'var(--warm)', '1', -13, 5) + punt([2.5, 4], 'var(--warm)', '4', 0, -11) + punt([3.5, 2], 'var(--warm)', '2', 13, 5)
-    + (stap >= 1 ? punt([2.25, 3.25], 'var(--ok)', '3.25', -23, 0) : '') + (stap >= 2 ? punt([2.75, 3.5], 'var(--ok)', '3.5', 18, -5) : '')
-    + (stap >= 3 ? punt([2.5, 3.375], 'var(--hot)', '3.375', 0, 24) : '') + '</svg>';
+/* kwadratisch voorbeeld, stap 0..3: welke twee punten worden gemengd, en met welke gewichten */
+function deboorSchets(stap) {
+  const X = x => 40 + (x - 1.5) * 180, Y = y => 190 - (y - 0.6) * 46, as = 218;
+  const A = 'var(--warm)', B = 'var(--ok)', N = 'var(--hot)';
+  const P = [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]];
+  const naam = ['1', '4', '2', '3.25', '3.5', '3.375'];
+  const plek = [[-22, 5], [0, -17], [23, 5], [-24, -4], [24, -6], [30, 18]];
+  const meng = [null, [0, 1, 3, 0.75], [1, 2, 4, 0.25], [3, 4, 5, 0.5]][stap]; // [ouder A, ouder B, nieuw, gewicht van B]
+  const lijn = (p, q, stijl) => '<line x1="' + X(P[p][0]) + '" y1="' + Y(P[p][1]) + '" x2="' + X(P[q][0]) + '" y2="' + Y(P[q][1]) + '" style="' + stijl + '"/>';
+  const dun = 'stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4';
+  const u = linspace(0, 1, 41);
+  const kromme = u.map(v => X(2 + v) + ',' + Y((1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2)).join(' ');
+  let g = '<line x1="20" y1="' + as + '" x2="420" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
+    + [2, 3].map(t => '<line x1="' + X(t) + '" y1="' + (as - 5) + '" x2="' + X(t) + '" y2="' + (as + 5) + '" style="stroke:var(--muted);stroke-width:2"/><text x="' + X(t) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + '</text>').join('')
+    + '<line x1="' + X(2.5) + '" y1="' + as + '" x2="' + X(2.5) + '" y2="' + Y(3.375) + '" style="stroke:' + N + ';stroke-width:1.5;stroke-dasharray:3 4"/>'
+    + '<text x="' + X(2.5) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:' + N + ';font-size:13px;font-weight:700">x = 2.5</text>'
+    + lijn(0, 1, dun) + lijn(1, 2, dun) + (stap >= 2 ? lijn(3, 4, dun) : '')
+    + '<polyline points="' + kromme + '" style="fill:none;stroke:var(--accent);stroke-width:3.5"/>';
+  if (meng) {
+    const [p, q] = meng;
+    // het lijnstuk waarop gemengd wordt, met een gekleurde ring om zijn twee uiteinden
+    g += lijn(p, q, 'stroke:var(--ink);stroke-width:2.5')
+      + [[p, A], [q, B]].map(([i, kl]) => '<circle cx="' + X(P[i][0]) + '" cy="' + Y(P[i][1]) + '" r="10" style="fill:none;stroke:' + kl + ';stroke-width:3"/>').join('');
+  }
+  const zichtbaar = [0, 1, 2, 3, 4, 5].slice(0, [3, 4, 5, 6][stap]);
+  zichtbaar.forEach(i => {
+    const x = X(P[i][0]), y = Y(P[i][1]), nieuw = meng && i === meng[2], eind = i === 5;
+    const kl = nieuw || eind ? N : 'var(--ink)';
+    // het nieuwe punt schuift van ouder A naar zijn plaats
+    const schuif = nieuw ? '<animateTransform attributeName="transform" type="translate" from="' + (X(P[meng[0]][0]) - x) + ' ' + (Y(P[meng[0]][1]) - y) + '" to="0 0" dur="0.9s" fill="freeze"/>' : '';
+    g += '<g>' + schuif + '<circle cx="' + x + '" cy="' + y + '" r="' + (nieuw ? 7 : 5) + '" style="fill:' + kl + '"/>'
+      + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1]) + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + naam[i] + '</text></g>';
+  });
+  return '<svg viewBox="0 0 440 242" style="display:block;width:100%;max-width:520px;height:auto;margin:6px auto" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
+}
+/* de gewichten als balk: hoe breder een stuk, hoe zwaarder dat punt weegt */
+function deboorBalk(stap) {
+  const vak = (w, tekst, kl) => '<span style="flex:' + w + ';border:2px solid ' + kl + ';color:' + kl + ';border-radius:6px;padding:3px 0;text-align:center;white-space:nowrap">' + tekst + '</span>';
+  const rij = (kop, inhoud) => '<div style="display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 6px;font-weight:700;min-height:34px"><span style="width:64px;color:var(--muted);font-size:13px">' + kop + '</span>' + inhoud + '</div>';
+  if (!stap) return rij('start', '<span style="flex:1;text-align:center">3 punten → 2 → 1</span>');
+  const [kop, w, a, b, uit] = [['ronde 1', 0.75, 1, 4, '3.25'], ['ronde 1', 0.25, 4, 2, '3.5'], ['ronde 2', 0.5, 3.25, 3.5, '3.375 = s(2.5)']][stap - 1];
+  return rij(kop, '<span style="flex:1;display:flex;gap:4px">' + vak(1 - w, (1 - w) + ' · ' + a, 'var(--warm)') + vak(w, w + ' · ' + b, 'var(--ok)') + '</span><span style="color:var(--hot);white-space:nowrap">= ' + uit + '</span>');
 }
 
 /* k = 1: de spline is het lijnstuk tussen c_0 (in x = 1) en c_1 (in x = 2) */
@@ -89,15 +116,7 @@ ${lineairSchets()}
 </div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const regel = [
-        'start: c₀ = 1, c₁ = 4, c₂ = 2',
-        'ronde 1: 0.75 · 4 + 0.25 · 1 = 3.25',
-        'ronde 1: 0.25 · 2 + 0.75 · 4 = 3.5',
-        'ronde 2: s(2.5) = 0.5 · 3.5 + 0.5 · 3.25 = 3.375',
-      ];
-      ui.stepper(c, regel.length, i => {
-        out.innerHTML = deboorSchets(i) + '<div style="text-align:center;margin:0 0 4px;font-weight:600">' + regel[i] + '</div>';
-      }, { label: 'Stap', speed: 1500 });
+      ui.stepper(c, 4, i => { out.innerHTML = deboorSchets(i) + deboorBalk(i); }, { label: 'Stap', speed: 2200 });
     }
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
