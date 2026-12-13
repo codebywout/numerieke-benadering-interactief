@@ -5,10 +5,7 @@ lessons.push({
   id: 'h4-continu', title: 'De foutenkromme, Smith en interpolatie',
   lead: 'Hoe ziet de fout van de beste benadering eruit? Ze lijkt op de volgende orthogonale veelterm en wordt nul in minstens n + 1 punten. Dat suggereert een goedkope vervanger, interpoleren in de nulpunten van die veelterm.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>De beste benadering van graad \(n\) is een stuk van een reeks in orthogonale veeltermen. De fout is wat je weglaat, en meestal domineert de eerste weggelaten term. De fout lijkt dus op \(\varphi_{n+1}\), en wordt ongeveer nul waar \(\varphi_{n+1}\) nul is. Er geldt zelfs meer. De beste benadering valt altijd samen met \(f\) in minstens \(n+1\) punten. Ze interpoleert \(f\) dus.</p>
-<p>Daaruit volgt een handige truc. Interpoleer \(f\) gewoon in de nulpunten van \(\varphi_{n+1}\). Dan hoef je geen integralen te berekenen, en je krijgt bijna de beste benadering. Daarnaast leer je hoe je een reeks in orthogonale veeltermen evalueert zonder terug te rekenen naar de machten van \(x\), met het rekenschema van Smith.</p>
-<h2>De foutenkromme</h2>
+    add(root, tex`<div class="prose"><h2>De foutenkromme</h2>
 <p>We gaan dieper in op enkele aspecten van kleinste-kwadratenbenaderingen. Zij \(\varphi_0(x),\dots,\varphi_n(x)\) een orthogonaal stel veeltermen en \(f(x)\) een continue functie. De kleinste-kwadratenbenadering van graad \(n\) is dan (4.7), met</p>
 $$a_k=\frac{\int_a^bw(x)\,f(x)\,\varphi_k(x)\,\mathrm dx}{\int_a^bw(x)\,\varphi_k(x)^2\,\mathrm dx}. \tag{4.22}$$
 <p>De fout of het residu ten opzichte van de gegeven functie is</p>
