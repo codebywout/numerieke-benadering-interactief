@@ -79,7 +79,13 @@ $$\sum_{i=j-k}^jN_{i,k+1}(x)=\sum_{i=j-(k-1)}^jN_{i,k}(x).$$
 <p>Ga zo verder.</p>
 $$\sum_{i=j-k}^jN_{i,k+1}(x)=\dots=\sum_{i=j-1}^jN_{i,2}(x)=N_{j,1}(x).$$
 <p>Voor \(x\in[t_j,t_{j+1})\) is het rechterlid 1. Dat bewijst de eigenschap voor alle \(x\in[t_0,t_n)\). Het geval \(x=t_n\) volgt uit de continuïteit van de som voor \(k\ge1\).</p>`));
-    add(root, tex`<div class="prose"><p>Een voorbeeld met \(t_i=i\), graad 1 en \(x\in[1,2)\). Daar zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul, en hun som is 1.</p></div>`);
+    add(root, tex`<div class="prose"><p>Een voorbeeld met \(t_i=i\), graad 1 en \(x\in[1,2)\). Daar zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul, en hun som is 1.</p>
+<div style="max-width:520px">${ui.plot({ x: [0, 3], y: [0, 1.15], xlabel: 'x', height: 200, xticks: [0, 1, 2, 3], yticks: [0, 0.5, 1], aria: 'op het interval van 1 tot 2 tellen de twee hoedjes op tot 1', series: [
+  { pts: [[1, 0], [1, 1.15]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
+  { pts: [[2, 0], [2, 1.15]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
+  { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--warm)', width: 2.4, label: 'N₀,₂' },
+  { pts: [[1, 0], [2, 1], [3, 0]], color: 'var(--ok)', width: 2.4, label: 'N₁,₂' },
+  { pts: [[1, 1], [2, 1]], color: 'var(--accent)', width: 3.2, label: 'som' }] })}</div></div>`);
     add(root, B('eigenschap', ' 5.7: afgeleide', tex`<p>De (rechter)afgeleide van \(N_{i,k+1}(x)\) is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr)\\&\qquad(k\ge1).\end{aligned} \tag{5.31}$$`));
     add(root, P(tex`<p>In het bewijs gebruik je</p>
