@@ -113,16 +113,25 @@ ${gewichtFig()}
 $$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
 <p>Deze functies zijn lineair onafhankelijk en spannen een eindigdimensionale ruimte op. We werken in een unitaire ruimte, dus de theorie van hoofdstuk 3 geldt zonder meer. De coëfficiënten van de benadering in de basis (4.5) zijn de oplossing van het normaalstelsel (3.47). Voorbeeld 3.3 toonde al dat je de monomiale basis best vermijdt. Hier volgt een tweede illustratie, op een ander interval.</p>
 <h2>Voorbeeld 4.1, de Hilbert-matrix</h2>
-<p>Benader een functie \(f(x)\) door een veelterm van graad \(n\) op \([0,1]\), met \(w(x)\equiv1\). Dan is</p>
+<p>Benader \(f\) door een veelterm van graad \(n\) op \([0,1]\), met \(w\equiv1\). De elementen van de grammatrix zijn</p>
 $$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
-<p>De coëfficiëntenmatrix van het normaalstelsel, de grammatrix, is dan</p>
+<p>Dat geeft een <b>Hilbert-matrix</b> van orde \(n+1\):</p>
 $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
-<p>Dat is een <b>Hilbert-matrix</b> van orde \(n+1\). Hilbert-matrices zijn uiterst slecht geconditioneerd. Voor \(n=4\) is de inverse</p>
+<h3>Waarom is dat erg?</h3>
+<p>Je lost \(Ga=d\) op, dus \(a=G^{-1}d\). Staan er grote getallen in \(G^{-1}\), dan wordt elke fout in \(d\) evenveel keer uitvergroot.</p>
+<p><b>Graad 1.</b></p>
+$$G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix},\qquad G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}.$$
+<p>Een fout \(10^{-4}\) in de eerste component van \(d\) geeft fouten \(4\cdot10^{-4}\) en \(-6\cdot10^{-4}\) in de coëfficiënten.</p>
+<p><b>Graad 4.</b></p>
 $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
-<p>Die inverse bevat zeer grote getallen, met wisselend teken. Afrondingsfouten in het rechterlid van het normaalstelsel planten zich dus zeer sterk voort. Een fout \(\varepsilon\) in de eerste component van het rechterlid verschuift de coëfficiënt van \(x^3\) bijvoorbeeld met \(-1400\,\varepsilon\).</p>
-<p>De cursus geeft \(\kappa(G)=47661\) voor \(n=4\). Reken je het na, dan vind je \(\kappa_2(G)\approx4.766\cdot10^5\). Er valt in de cursus dus een cijfer weg. Voor \(n=10\) vermeldt de cursus \(\kappa(G)=10^{13}\). Voor de Hilbert-matrix van orde 11 is \(\kappa_2(G)\approx5.2\cdot10^{14}\), en \(10^{13}\) hoort bij orde 10. De boodschap blijft dezelfde. Bij het oplossen van het stelsel kan je 13 of meer van de ongeveer 16 decimale cijfers verliezen.</p>
-<p>Al bij graad 1 zie je het effect. Dan is \(G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\) en \(G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}\). Een fout \(10^{-4}\) in de eerste component van het rechterlid geeft fouten \(4\cdot10^{-4}\) en \(-6\cdot10^{-4}\) in de coëfficiënten. Bij hogere graad worden die factoren enorm.</p>
-<p>Let ook op met de formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\). Ze geldt enkel als de basis orthogonaal is. Neem \(f(x)=1+x\) op \([0,1]\) in de basis \(\{1,x\}\). Het normaalstelsel geeft correct \(a_0=a_1=1\). Blind delen geeft \(a_0=\tfrac{3/2}1=\tfrac32\) en \(a_1=\tfrac{5/6}{1/3}=\tfrac52\), en dat is fout, want \((1,x)=\tfrac12\ne0\).</p></div>`);
+<p>Nu wordt een fout \(\varepsilon\) in de eerste component al \(-1400\,\varepsilon\) in de coëfficiënt van \(x^3\).</p>
+<h3>Hoe erg wordt het?</h3>
+<p>Het conditiegetal is \(\kappa_2(G)\approx4.8\cdot10^5\) voor \(n=4\) en \(5.2\cdot10^{14}\) voor \(n=10\). Bij graad 10 kan je dus 13 of meer van je 16 cijfers verliezen.</p>
+<p><i>De cursus geeft \(47661\) en \(10^{13}\). In het eerste getal valt een cijfer weg, en \(10^{13}\) hoort bij orde 10, dus graad 9.</i></p>
+<h3>Let op: niet zomaar delen</h3>
+<p>De formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) geldt <b>enkel bij een orthogonale basis</b>. Neem \(f=1+x\) in de basis \(\{1,x\}\). Het juiste antwoord is \(a_0=a_1=1\).</p>
+<ul><li><b>Normaalstelsel:</b> \(a_0=1\), \(a_1=1\). Juist.</li>
+<li><b>Gewoon delen:</b> \(a_0=\tfrac32\), \(a_1=\tfrac52\). Fout, want \((1,x)=\tfrac12\ne0\).</li></ul></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je?</h2>
 <p>Benader \(f=1+x+\dots+x^n\) op \([0,1]\). Het juiste antwoord is bekend: elke coëfficiënt is \(1\). Verhoog de graad en kijk wat de computer ervan maakt.</p></div>`);
     {
