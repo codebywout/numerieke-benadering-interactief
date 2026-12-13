@@ -123,37 +123,43 @@ $$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12
 <p>De cursus geeft \(\kappa(G)=47661\) voor \(n=4\). Reken je het na, dan vind je \(\kappa_2(G)\approx4.766\cdot10^5\). Er valt in de cursus dus een cijfer weg. Voor \(n=10\) vermeldt de cursus \(\kappa(G)=10^{13}\). Voor de Hilbert-matrix van orde 11 is \(\kappa_2(G)\approx5.2\cdot10^{14}\), en \(10^{13}\) hoort bij orde 10. De boodschap blijft dezelfde. Bij het oplossen van het stelsel kan je 13 of meer van de ongeveer 16 decimale cijfers verliezen.</p>
 <p>Al bij graad 1 zie je het effect. Dan is \(G=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\) en \(G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}\). Een fout \(10^{-4}\) in de eerste component van het rechterlid geeft fouten \(4\cdot10^{-4}\) en \(-6\cdot10^{-4}\) in de coëfficiënten. Bij hogere graad worden die factoren enorm.</p>
 <p>Let ook op met de formule \(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\). Ze geldt enkel als de basis orthogonaal is. Neem \(f(x)=1+x\) op \([0,1]\) in de basis \(\{1,x\}\). Het normaalstelsel geeft correct \(a_0=a_1=1\). Blind delen geeft \(a_0=\tfrac{3/2}1=\tfrac32\) en \(a_1=\tfrac{5/6}{1/3}=\tfrac52\), en dat is fout, want \((1,x)=\tfrac12\ne0\).</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je met de monomiale basis?</h2>
-<p><b>De vraag.</b> Benader \(f(x)=1+x+\dots+x^n\) op \([0,1]\) in de monomiale basis, zoals in Voorbeeld 4.1. De grammatrix is de Hilbert-matrix. Het rechterlid \(d_j=(x^j,f)\) is exact bekend, en de exacte oplossing is \(a=(1,\dots,1)\). Vanaf welke graad is geen enkel cijfer van de berekende coëfficiënten nog juist, met een fout van minstens 1?</p>
-<p><b>Wat je ziet.</b> Voor elke graad het conditiegetal \(\kappa_2(G)\) (rood), de grootste fout op de coëfficiënten (blauw) en de voorspelling \(\kappa_2(G)\cdot\epsilon\) (grijze streepjes), op een logaritmische schaal. De stippen horen bij de gekozen graad. De stippellijn staat op 1.</p>
-<p><b>Probeer dit.</b> Verhoog de graad en volg de blauwe stip. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, hoeveel cijfers verlies je?</h2>
+<p>Benader \(f=1+x+\dots+x^n\) op \([0,1]\). Het juiste antwoord is bekend: elke coëfficiënt is \(1\). Verhoog de graad en kijk wat de computer ervan maakt.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
-      const rows = [];
-      for (let n = 1; n <= 14; n++) {
-        const N = n + 1, G = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => 1 / (i + j + 1)));
-        const dd = G.map(r => r.reduce((s, v) => s + v, 0)), a = LA.solve(G, dd);
-        const ev = LA.eigSym(G), kap = ev[N - 1] / ev[0];
-        rows.push({ n, kap: n <= 11 ? kap : NaN, err: Math.max(Math.max(...a.map(v => Math.abs(v - 1))), 1e-17) });
-      }
-      const draw = n => {
-        const r = rows[n - 1], ok = r.err >= 1 && rows[n - 2].err < 1, dig = Math.max(0, Math.floor(-Math.log10(r.err)));
-        out.innerHTML = ui.plot({ x: [1, 14], y: [1e-17, 1e18], ylog: true, xticks: [1, 2, 4, 6, 8, 10, 12, 14], xlabel: 'graad n', ylabel: '', height: 240, aria: 'conditiegetal en fout per graad',
-          series: [{ pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap]), color: 'var(--hot)', marker: true, r: 2.5, label: 'κ₂(G)' },
-            { pts: rows.map(q => [q.n, q.err]), color: 'var(--accent)', marker: true, r: 2.5, label: 'max |aₖ − 1|' },
-            { pts: rows.filter(q => q.kap === q.kap).map(q => [q.n, q.kap * 1.1e-16]), color: 'var(--muted)', dash: '4 4', width: 1.4, label: 'κ₂(G)·ε' },
-            { pts: [[1, 1], [14, 1]], color: 'var(--muted)', dash: '2 3', width: 1 },
-            { pts: [[n, r.err]], noLine: true, marker: true, r: 6, color: ok ? 'var(--ok)' : 'var(--accent)' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Bij graad ${n} is de fout op de coëfficiënten ${fmt(r.err, 1, 'exp')}. Geen enkel cijfer is nog juist. κ₂(G) is hier groter dan 1/ε ≈ 10¹⁶.`
-            : r.err >= 1 ? `Bij graad ${n} is er al geen juist cijfer meer. De grens ligt lager.`
-            : `Bij graad ${n} is κ₂(G) ≈ ${fmt(r.kap, 1, 'exp')} en is de fout ${fmt(r.err, 1, 'exp')}. Je houdt ongeveer ${dig} juiste cijfers over.`, ok);
+      let n = 4, delta = 0;
+      // normaalstelsel met de Hilbert-matrix, eventueel met een kleine fout in het rechterlid
+      const los = () => {
+        const G = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => 1 / (i + j + 1)));
+        return LA.solve(G, G.map((r, i) => r.reduce((s, v) => s + v, 0) * (1 + (i % 2 ? -delta : delta))));
       };
-      const sl = ui.slider(c, { label: 'n', min: 1, max: 14, step: 1, value: 4, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 12));
-      draw(4);
+      const strook = (naam, goed) => '<div style="display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:5px 0"><span>' + naam + '</span>'
+        + '<span style="display:grid;grid-template-columns:repeat(16,1fr);gap:3px">' + Array.from({ length: 16 }, (_, i) => '<i style="height:18px;border-radius:3px;background:' + (i < goed ? 'var(--ok)' : 'var(--hot)') + ';opacity:' + (i < goed ? 1 : 0.35) + '"></i>').join('') + '</span>'
+        + '<b style="text-align:right">' + goed + (goed === 1 ? ' cijfer' : ' cijfers') + '</b></div>';
+      const draw = () => {
+        const co = los(), err = Math.max(...co.map(v => Math.abs(v - 1)), 1e-16);
+        const goed = Math.max(0, Math.min(16, Math.floor(-Math.log10(err))));
+        const orth = delta ? Math.round(-Math.log10(delta)) : 15;
+        const X = k => 40 + (k + 0.5) * 580 / (n + 1), Y = v => 90 - 35 * (v - 1);
+        let u = '<line x1="40" x2="620" y1="90" y2="90" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="30" y="95" text-anchor="end" fill="var(--ok)" font-size="14" font-weight="600">1</text>';
+        co.forEach((v, k) => {
+          const buiten = Math.abs(v - 1) > 2, kleur = Math.abs(v - 1) < 0.05 ? 'var(--accent)' : 'var(--hot)';
+          u += buiten
+            ? '<path d="M' + X(k) + ' 90V' + (v > 1 ? 20 : 160) + '" stroke="var(--hot)" stroke-width="2"/><path d="M' + (X(k) - 7) + ' ' + (v > 1 ? 22 : 158) + 'h14l-7 ' + (v > 1 ? -12 : 12) + 'z" fill="var(--hot)"/>'
+            : '<path d="M' + X(k) + ' 90V' + Y(v) + '" stroke="' + kleur + '" stroke-width="2"/><circle cx="' + X(k) + '" cy="' + Y(v) + '" r="6" fill="' + kleur + '"/>';
+          u += '<text x="' + X(k) + '" y="182" text-anchor="middle" fill="var(--muted)" font-size="13">a' + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) + '</text>';
+        });
+        out.innerHTML = '<svg viewBox="0 0 640 190" width="100%" style="display:block" role="img" aria-label="berekende coëfficiënten tegenover de juiste waarde 1">' + u + '</svg>'
+          + strook('monomen', goed) + strook('orthogonale basis', orth);
+      };
+      ui.slider(c, { label: 'graad n', min: 1, max: 14, step: 1, value: 4, fmt: v => String(v) }, v => { n = v; draw(); });
+      ui.select(c, 'fout in de gegevens', [{ v: '0', t: 'enkel afronding' }, { v: '1e-8', t: '10⁻⁸' }, { v: '1e-4', t: '10⁻⁴' }], v => { delta = +v; draw(); }, '0');
+      draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 12. De fout groeit mee met \(\kappa_2(G)\cdot\epsilon\), met \(\epsilon\approx1.1\cdot10^{-16}\). Per graad wordt \(\kappa_2(G)\) ongeveer dertig keer groter, dus verlies je anderhalf cijfer extra. Bij graad 11 is \(\kappa_2(G)\) al bijna \(10^{16}\). Daarna kan de computer zelfs het conditiegetal niet meer uitrekenen. Het probleem zit niet in \(f\), want \(f\) is een eenvoudige veelterm. Het zit in de basis. Met een orthogonale basis is \(G\) diagonaal, en dan is er geen stelsel meer op te lossen.</p></div>`);
+    add(root, tex`<div class="prose"><ul>
+<li><b>Monomen:</b> per graad verlies je ongeveer anderhalf cijfer. Rond graad 11 is er niets meer over, en een kleine fout in de gegevens wordt enorm uitvergroot.</li>
+<li><b>Orthogonale basis:</b> \(G\) is diagonaal, dus de fout wordt niet uitvergroot. Het probleem zit in de basis, niet in \(f\).</li>
+</ul></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
