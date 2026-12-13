@@ -93,6 +93,26 @@ function deboorTabel(vb, stap) {
   return '<div style="flex:1 1 230px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums">' + h + '</div>';
 }
 
+/* links: waaruit een vakje van de tabel wordt berekend; rechts: de nieuwe waarde ligt altijd tussen de twee oude */
+function convexFiguur() {
+  const A = 'var(--warm)', B = 'var(--ok)', N = 'var(--hot)';
+  const c = (i, r) => 'c<tspan dy="5" font-size="11">' + i + '</tspan><tspan dy="-12" font-size="11">[' + r + ']</tspan>';
+  const vak = (x, y, i, r, kl) => '<rect x="' + x + '" y="' + y + '" width="80" height="36" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:2"/>'
+    + '<text x="' + (x + 40) + '" y="' + (y + 23) + '" text-anchor="middle" style="fill:' + kl + ';font-size:15px;font-weight:700">' + c(i, r) + '</text>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + t + '</text>';
+  const pijl = (x1, y1, x2, y2, kl) => {
+    const h = Math.atan2(y2 - y1, x2 - x1), punt = d => (x2 - 9 * Math.cos(h + d)) + ',' + (y2 - 9 * Math.sin(h + d));
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + kl + ';stroke-width:2.5"/><polygon points="' + x2 + ',' + y2 + ' ' + punt(0.45) + ' ' + punt(-0.45) + '" style="fill:' + kl + '"/>';
+  };
+  return '<svg viewBox="0 0 520 130" role="img" aria-label="een nieuwe waarde is een gewogen gemiddelde van de waarde links en linksboven, en ligt er dus tussen" style="display:block;width:100%;max-width:520px;height:auto;margin:10px 0 16px">'
+    + vak(10, 10, 'i−1', 'r−1', A) + vak(10, 80, 'i', 'r−1', B) + vak(180, 80, 'i', 'r', N)
+    + pijl(92, 34, 178, 86, A) + pijl(92, 100, 178, 100, B)
+    + tekst(152, 52, '1 − α', A) + tekst(135, 118, 'α', B)
+    + '<line x1="320" y1="70" x2="500" y2="70" style="stroke:var(--muted);stroke-width:4;stroke-linecap:round"/>'
+    + '<circle cx="320" cy="70" r="7" style="fill:' + A + '"/><circle cx="500" cy="70" r="7" style="fill:' + B + '"/><circle cx="445" cy="70" r="8" style="fill:' + N + '"/>'
+    + tekst(320, 100, c('i−1', 'r−1'), A) + tekst(500, 100, c('i', 'r−1'), B) + tekst(445, 46, c('i', 'r'), N) + '</svg>';
+}
+
 /* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
 function afgeleideVoorbeeld() {
   const X = x => 60 + (x - 2) * 280, boven = y => 120 - (y - 2.5) * 90, onder = y => 210 - y * 22;
@@ -137,6 +157,7 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
 <p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
+${convexFiguur()}
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) {
       const { c, out } = DEMO.fig(root);
