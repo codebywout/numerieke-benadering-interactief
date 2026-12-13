@@ -67,11 +67,11 @@ function deboorKaart(vb, stap) {
   const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
   const kleur = (t, kl) => '<span style="color:' + kl + '">' + t + '</span>';
   const rij = inhoud => '<div style="padding:12px 0;border-top:1px solid var(--line)">' + inhoud + '</div>';
-  const kaart = (titel, inhoud) => '<div style="flex:1 1 230px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><div style="padding-bottom:8px">' + titel + '</div>' + inhoud + '</div>';
+  const kaart = (titel, inhoud) => '<div style="flex:1 1 230px;min-height:330px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><div style="padding-bottom:8px">' + titel + '</div>' + inhoud + '</div>';
   const m = stap ? vb.meng[stap - 1] : null, weg = boorGedeeld(vb, m);
   const paar = (i, kl) => '<span style="display:inline-block;border:2px solid ' + kl + ';border-radius:8px;padding:2px 10px;margin:0 4px">'
     + vb.knp[i].map(t => (t === weg ? '<s style="opacity:.4">' + t + '</s>' : t)).join(', ') + '</span>';
-  if (!m) return '<div style="flex:1 1 230px"></div>'; // bij de start valt er nog niets te rekenen
+  if (!m) return '<div style="flex:1 1 230px;min-height:330px"></div>'; // bij de start valt er nog niets te rekenen
   const [p, q, , al, l, r, uit] = m;
   return kaart(vb.ronde[stap - 1],
     rij(paar(p, 'var(--warm)') + paar(q, 'var(--ok)'))
@@ -127,8 +127,23 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch]) {
       const { c, out } = DEMO.fig(root);
       const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorKaart(vb, i) + '</div>'; };
-      // bij maar één stap is er niets te bedienen
-      if (vb.meng.length === 1) teken(1); else ui.stepper(c, vb.meng.length + 1, teken, { label: 'Stap', speed: 2200 });
+      // bij meer dan één stap loopt de figuur vanzelf rond, zolang ze in beeld is
+      if (vb.meng.length === 1) teken(1); else {
+        let i = 0, klok = null;
+        teken(0);
+        new IntersectionObserver(es => {
+          clearInterval(klok);
+          if (!es[es.length - 1].isIntersecting) return;
+          teken(i = 0);
+          let tel = 0; // de laatste stap blijft één tel langer staan
+          klok = setInterval(() => {
+            if (!c.isConnected) return clearInterval(klok);
+            tel = (tel + 1) % (vb.meng.length + 2);
+            const nu = Math.min(tel, vb.meng.length);
+            if (nu !== i) teken(i = nu);
+          }, 2500);
+        }).observe(out);
+      }
     }
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
