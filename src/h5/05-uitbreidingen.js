@@ -1,30 +1,23 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 5: Samenvallende knooppunten en periodieke splines (§5.4)
    ===================================================================== */
-/* schuift x_{i+1} naar x_i, dan gaat de snijlijn over in de raaklijn */
-function limietFiguur() {
-  const g = x => 3 * x - 0.7 * x * x, X = x => 30 + x * 120, Y = y => 220 - y * 52, as = 232;
-  const lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + X(x1) + '" y1="' + Y(y1) + '" x2="' + X(x2) + '" y2="' + Y(y2) + '" style="' + stijl + '"/>';
-  const stip = (x, kl) => '<circle cx="' + X(x) + '" cy="' + Y(g(x)) + '" r="5.5" style="fill:' + kl + '"/>';
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + t + '</text>';
-  const xn = n => 'x<tspan dy="4" font-size="10">' + n + '</tspan>';
-  /* de snijlijn door x = 1 en x = b, een eindje voorbij beide punten */
-  const snij = (b, dek) => { const m = (g(b) - g(1)) / (b - 1); return lijn(0.55, g(1) - 0.45 * m, b + 0.25, g(b) + 0.25 * m, 'stroke:var(--ok);stroke-width:2;opacity:' + dek); };
-  let h = '<line x1="30" y1="' + as + '" x2="460" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
-    + '<polyline points="' + linspace(0.15, 3.4, 80).map(x => X(x) + ',' + Y(g(x))).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3.5"/>'
-    + snij(3.1, 0.45) + snij(2.4, 0.7) + snij(1.7, 1)
-    + lijn(0.4, g(1) - 0.6 * 1.6, 2.05, g(1) + 1.05 * 1.6, 'stroke:var(--hot);stroke-width:2.8')
-    + stip(3.1, 'var(--ok)') + stip(2.4, 'var(--ok)') + stip(1.7, 'var(--ok)') + stip(1, 'var(--hot)');
-  [1, 3.1].forEach((x, i) => {
-    h += lijn(x, g(x), x, (220 - as) / 52, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4')
-      + tekst(X(x), as + 18, xn(i ? 'i+1' : 'i'), i ? 'var(--ok)' : 'var(--hot)');
+/* de tabel voor f[a,a,a,b,b]: rood is een afgeleide (alle punten gelijk), groen de gewone breuk uit links en linksboven */
+function abTabel() {
+  const rijen = [['f(a)'], ['f(a)', 'f′(a)'], ['f(a)', 'f′(a)', 'f″(a)/2'], ['f(b)', 'f[a,b]', 'f[a,a,b]', 'f[a,a,a,b]'], ['f(b)', 'f′(b)', 'f[a,b,b]', 'f[a,a,b,b]', 'f[a,a,a,b,b]']];
+  const punten = ['a', 'a', 'a', 'b', 'b'], X = k => 36 + k * 106, Y = r => 6 + r * 56, B = 90, H = 34;
+  let pijlen = '', vakken = '';
+  rijen.forEach((rij, r) => {
+    vakken += '<text x="10" y="' + (Y(r) + 23) + '" text-anchor="middle" style="fill:var(--muted);font-size:16px;font-weight:700">' + punten[r] + '</text>';
+    rij.forEach((t, k) => {
+      const gelijk = punten[r - k] === punten[r], kl = !k ? 'var(--muted)' : gelijk ? 'var(--hot)' : 'var(--ok)';
+      vakken += '<rect x="' + X(k) + '" y="' + Y(r) + '" width="' + B + '" height="' + H + '" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:2"/>'
+        + '<text x="' + (X(k) + B / 2) + '" y="' + (Y(r) + 22) + '" text-anchor="middle" style="fill:' + (k ? kl : 'currentColor') + ';font-size:14px;font-weight:700">' + t + '</text>';
+      if (k && !gelijk) [r, r - 1].forEach(q => {
+        pijlen += '<line x1="' + (X(k - 1) + B) + '" y1="' + (Y(q) + H / 2) + '" x2="' + X(k) + '" y2="' + (Y(r) + H / 2) + '" style="stroke:var(--ok);stroke-width:1.6"/>';
+      });
+    });
   });
-  /* de pijl: x_{i+1} schuift naar x_i */
-  h += '<line x1="' + X(2.85) + '" y1="' + (as + 14) + '" x2="' + X(1.35) + '" y2="' + (as + 14) + '" style="stroke:var(--ok);stroke-width:2"/>'
-    + '<polygon points="' + X(1.25) + ',' + (as + 14) + ' ' + (X(1.25) + 10) + ',' + (as + 9) + ' ' + (X(1.25) + 10) + ',' + (as + 19) + '" style="fill:var(--ok)"/>'
-    + tekst(X(2.05) + 78, 20, 'raaklijn: helling f′(' + xn('i') + '<tspan dy="-4">)</tspan>', 'var(--hot)')
-    + tekst(262, 196, 'snijlijnen: f[' + xn('i') + '<tspan dy="-4">, x</tspan><tspan dy="4" font-size="10">i+1</tspan><tspan dy="-4">]</tspan>', 'var(--ok)');
-  return '<svg viewBox="0 0 480 256" role="img" aria-label="de snijlijnen door x_i en x_{i+1} gaan over in de raaklijn in x_i" style="display:block;width:100%;max-width:480px;height:auto;margin:10px 0 16px">' + h + '</svg>';
+  return '<svg viewBox="0 0 552 270" role="img" aria-label="de tabel van gedeelde differenties voor a, a, a, b, b" style="display:block;width:100%;max-width:552px;height:auto;margin:10px 0 16px">' + pijlen + vakken + '</svg>';
 }
 
 lessons.push({
@@ -38,9 +31,8 @@ $$f[x_i,\ldots,x_j]=\frac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}.
 <p>Is \(x_i=\cdots=x_j\), dan gebruik je een afgeleide.</p>
 $$f[x_i,\ldots,x_j]=\frac{f^{(j-i)}(x_i)}{(j-i)!}.$$
 <p>Waarom die afgeleide? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
-${limietFiguur()}
-<p>Als voorbeeld de tabel voor \(f[a,a,a,b,b]\). In de eerste drie rijen staan enkel gelijke punten. Daar gebruik je afgeleiden. In de andere vakjes gebruik je de gewone breuk.</p>
-$$\begin{array}{llllll}a&f(a)\\a&f(a)&f'(a)\\a&f(a)&f'(a)&f''(a)/2\\b&f(b)&f[a,b]&f[a,a,b]&f[a,a,a,b]\\b&f(b)&f'(b)&f[a,b,b]&f[a,a,b,b]&f[a,a,a,b,b]\end{array}$$
+<p>Als voorbeeld de tabel voor \(f[a,a,a,b,b]\). In de eerste drie rijen staan enkel gelijke punten. De rode vakjes zijn dus afgeleiden. De groene zijn de gewone breuk, uit de vakjes links en linksboven.</p>
+${abTabel()}
 <p>Twee eigenschappen uit §5.3.1 gelden nu ook in dit algemenere geval. De cursus geeft ze zonder bewijs. De eerste verklaart waarom de aangepaste definitie (5.38) de juiste keuze is. De tweede heb je nodig voor de gladheid van splines met samenvallende knooppunten.</p></div>`);
     add(root, B('eigenschap', ' 1: interpolatie-eigenschap', tex`<p>Zij \(a_k=f[x_i,x_{i+1},\ldots,x_{i+k}]\). Bekijk de veelterm</p>
 $$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qquad\cdots+a_{j-i}(x-x_i)(x-x_{i+1})\cdots(x-x_{j-1}).\end{aligned}$$
