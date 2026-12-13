@@ -5,10 +5,7 @@ lessons.push({
   id: 'h5-deboor', title: 'Evalueren en afleiden met de Boor',
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In B-splinevorm is een spline een lijst coëfficiënten. In een punt \(x\) doen er maar \(k+1\) mee, want de andere B-splines zijn daar nul. De Boor neemt die \(k+1\) getallen en vervangt telkens twee buren door een gewogen gemiddelde. Na \(k\) rondes blijft één getal over, en dat is \(s(x)\). Elk tussenresultaat ligt tussen zijn twee buren, dus fouten groeien niet.</p>
-<p>Afleiden gaat net zo eenvoudig. De afgeleide van een spline van graad \(k\) is een spline van graad \(k-1\). Haar coëfficiënten zijn geschaalde verschillen van opeenvolgende coëfficiënten.</p>
-<h2>Operaties op splinefuncties in B-splinevoorstelling</h2>
+    add(root, tex`<div class="prose"><h2>Operaties op splinefuncties in B-splinevoorstelling</h2>
 <p>Je kan een spline \(s(x)\) schrijven als een lineaire combinatie van \(n+k\) B-splines.</p>
 $$s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x). \tag{5.32}$$
 <p>Die voorstelling leent zich goed tot een snelle evaluatie en differentiatie van de spline.</p>
