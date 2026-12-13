@@ -7,8 +7,11 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose"><h2>Splinefuncties met samenvallende knooppunten</h2>
 <p>Splinefuncties kan je ook definiëren als meerdere knooppunten samenvallen. Daarvoor pas je eerst de definitie van gedeelde differenties (5.11) aan. Neem de \(x_i\) gerangschikt volgens toenemende grootte. De nieuwe definitie luidt als volgt.</p>
-$$\begin{aligned}&f[x_i,x_{i+1},\ldots,x_j]=\\&\begin{cases}\dfrac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}, & x_i\lt x_j,\\[1em]\dfrac{f^{(j-i)}(x_i)}{(j-i)!}, & x_i=\cdots=x_j.\end{cases}\end{aligned} \tag{5.38}$$
-<p>Waarom die tweede regel? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
+<p>Is \(x_i\lt x_j\), dan blijft het de gewone breuk.</p>
+$$f[x_i,\ldots,x_j]=\frac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}. \tag{5.38}$$
+<p>Is \(x_i=\cdots=x_j\), dan gebruik je een afgeleide.</p>
+$$f[x_i,\ldots,x_j]=\frac{f^{(j-i)}(x_i)}{(j-i)!}.$$
+<p>Waarom die afgeleide? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
 <p>Als voorbeeld de tabel voor \(f[a,a,a,b,b]\). In de eerste drie rijen staan enkel gelijke punten. Daar gebruik je afgeleiden. In de andere vakjes gebruik je de gewone breuk.</p>
 $$\begin{array}{llllll}a&f(a)\\a&f(a)&f'(a)\\a&f(a)&f'(a)&f''(a)/2\\b&f(b)&f[a,b]&f[a,a,b]&f[a,a,a,b]\\b&f(b)&f'(b)&f[a,b,b]&f[a,a,b,b]&f[a,a,a,b,b]\end{array}$$
 <p>Twee eigenschappen uit §5.3.1 gelden nu ook in dit algemenere geval. De cursus geeft ze zonder bewijs. De eerste verklaart waarom de aangepaste definitie (5.38) de juiste keuze is. De tweede heb je nodig voor de gladheid van splines met samenvallende knooppunten.</p></div>`);
