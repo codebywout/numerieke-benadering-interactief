@@ -32,11 +32,21 @@ $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})(t-x)^k.$$
     add(root, B('eigenschap', ' 5.3: recursie', tex`<p>Voor de gewone en de genormaliseerde B-splines gelden de recursiebetrekkingen</p>
 $$\begin{aligned}M_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k+1}-t_i}M_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}M_{i+1,k}(x),\end{aligned} \tag{5.26}$$
 $$\begin{aligned}N_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x).\end{aligned} \tag{5.27}$$`));
-    add(root, P(tex`<p>Voor \(k\ge1\) is \((t-x)_+^k=(t-x)_+^{k-1}\cdot(t-x)\). Vul dat in in (5.19) en pas Leibniz (5.18) toe, met \(g=(t-x)_+^{k-1}\) en \(h=t-x\). De factor \(h\) is een veelterm van graad 1 in \(t\). Al zijn differenties van orde 2 of hoger zijn nul, dus enkel de laatste twee termen van de som blijven over.</p>
-$$\begin{aligned}M_{i,k+1}(x)&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})\bigl\{(t-x)_+^{k-1}\cdot(t-x)\bigr\}\\&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\\&\qquad\cdot\Delta_t^0(t_{i+k+1})(t-x)\\&\quad+\Delta_t^k(t_i,\dots,t_{i+k})(t-x)_+^{k-1}\\&\qquad\cdot\Delta_t^1(t_{i+k},t_{i+k+1})(t-x)\\&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\cdot(t_{i+k+1}-x)\\&\quad+M_{i,k}(x)\cdot1.\end{aligned}$$
-<p>Schrijf de differentie van orde \(k+1\) met (5.11) als een combinatie van twee differenties van orde \(k\). Met de definitie van B-spline wordt dat</p>
-$$M_{i,k+1}(x)=\frac{M_{i+1,k}(x)-M_{i,k}(x)}{t_{i+k+1}-t_i}\cdot(t_{i+k+1}-x)+M_{i,k}(x).$$
-<p>Breng de termen met \(M_{i,k}\) samen. Hun coëfficiënt is \(1-\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}=\frac{x-t_i}{t_{i+k+1}-t_i}\). Dat geeft (5.26). Vervang tot slot \(M_{i,k}=N_{i,k}/(t_{i+k}-t_i)\) en \(M_{i+1,k}=N_{i+1,k}/(t_{i+k+1}-t_{i+1}\)) en vermenigvuldig met \(t_{i+k+1}-t_i\). Dan krijg je (5.27).</p>`));
+    add(root, P(tex`<p><b>Stap 1: splits de macht.</b> Voor \(k\ge1\) is</p>
+$$(t-x)_+^k=\underbrace{(t-x)_+^{k-1}}_{g(t)}\cdot\underbrace{(t-x)}_{h(t)}.$$
+<p><b>Stap 2: pas Leibniz (5.18) toe.</b> De functie \(h\) is een veelterm van graad 1 in \(t\). Haar differenties van orde 2 en hoger zijn dus nul. Van de som blijven maar twee termen over: die met \(h\) zelf in \(t_{i+k+1}\), en die met de eerste differentie van \(h\).</p>
+$$\begin{aligned}M_{i,k+1}(x)={}&g[t_i,\dots,t_{i+k+1}]\cdot h[t_{i+k+1}]\\&+g[t_i,\dots,t_{i+k}]\cdot h[t_{i+k},t_{i+k+1}].\end{aligned}$$
+<p>Hier is \(h[t_{i+k+1}]=t_{i+k+1}-x\) en \(h[t_{i+k},t_{i+k+1}]=1\). Verder is \(g[t_i,\dots,t_{i+k}]=M_{i,k}(x)\).</p>
+<p><b>Stap 3: werk de eerste differentie uit.</b> Met (5.11) is</p>
+$$g[t_i,\dots,t_{i+k+1}]=\frac{M_{i+1,k}(x)-M_{i,k}(x)}{t_{i+k+1}-t_i}.$$
+<p>Alles samen geeft dat</p>
+$$M_{i,k+1}(x)=\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}\bigl(M_{i+1,k}(x)-M_{i,k}(x)\bigr)+M_{i,k}(x).$$
+<p>Neem de termen met \(M_{i,k}\) samen. Hun coëfficiënt is</p>
+$$1-\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}=\frac{x-t_i}{t_{i+k+1}-t_i}.$$
+<p>Dat is (5.26).</p>
+<p><b>Stap 4: normaliseer.</b> Vermenigvuldig (5.26) met \(t_{i+k+1}-t_i\). Vervang daarna</p>
+$$M_{i,k}=\frac{N_{i,k}}{t_{i+k}-t_i},\qquad M_{i+1,k}=\frac{N_{i+1,k}}{t_{i+k+1}-t_{i+1}}.$$
+<p>Zo krijg je (5.27).</p>`));
     add(root, tex`<div class="prose"><p>De recursie mengt twee B-splines van lagere graad. De gewichten \(\frac{x-t_i}{t_{i+k}-t_i}\) en \(\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}\) lopen lineair van 0 naar 1 en omgekeerd. Reken ze eens met de hand na, met \(t_i=i\) voor \(i=0,1,2,3\). In \(x=1.5\) is \(N_{1,1}=1\) en \(N_{2,1}=0\), dus</p>
 $$N_{1,2}(1.5)=\frac{1.5-1}{2-1}\cdot1+\frac{3-1.5}{3-2}\cdot0=0.5.$$
 <p>Op dezelfde manier is \(N_{0,2}(1.5)=0.5\). Dan is</p>
