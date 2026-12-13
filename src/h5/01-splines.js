@@ -112,6 +112,17 @@ $$s(x)=\begin{cases}1-x,&0\le x\le1,\\2x-2,&1\le x\le2,\\4-x,&2\le x\le3.\end{ca
 <p>Aan de randen kan je nog voorwaarden opleggen. Twee bijzondere klassen verdienen een naam.</p></div>`);
     add(root, B('definitie', ' 5.2.2: natuurlijke splinefunctie', tex`<p>Een <b>natuurlijke splinefunctie</b> is een spline van oneven graad \(k=2m+1\), met \(m\ge1\), waarvoor</p>
 $$s^{(j)}(a)=s^{(j)}(b)=0\quad\text{voor}\quad j=m+1,\dots,2m. \tag{5.1}$$`));
+    add(root, tex`<div class="prose"><div style="max-width:560px">${(() => {
+  const xs = [1, 2, 3, 4, 5], ys = [0.8, 2.2, 1.1, 2.0, 1.4], s = naturalCubic(xs, ys), h = 1e-4;
+  const d2 = x => (x - h < 1 || x + h > 5) ? 0 : (s(x + h) - 2 * s(x) + s(x - h)) / (h * h);
+  const punten = linspace(1, 5, 241);
+  return ui.plot({ x: [1, 5], y: [0.3, 2.8], height: 200, xticks: [1, 2, 3, 4, 5], aria: 'een natuurlijke kubische spline', series: [
+    { pts: punten.map(x => [x, s(x)]), color: 'var(--accent)', width: 2.8, label: 's(x)' },
+    { pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5 }] })
+    + ui.plot({ x: [1, 5], y: [-9, 9], xlabel: 'x', height: 170, xticks: [1, 2, 3, 4, 5], aria: 'de tweede afgeleide is nul in de randpunten', series: [
+    { pts: punten.map(x => [x, d2(x)]), color: 'var(--warm)', width: 2.4, label: 's″(x)' },
+    { pts: [[1, 0], [5, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5.5, label: 's″ = 0 in a en b' }] });
+})()}</div></div>`);
     add(root, B('definitie', ' 5.2.3: periodieke splinefunctie', tex`<p>Een <b>periodieke splinefunctie</b> is een spline waarvoor</p>
 $$s^{(j)}(a)=s^{(j)}(b)\quad\text{voor}\quad j=0,\dots,k-1. \tag{5.2}$$`));
     add(root, tex`<div class="prose"><p>Voor een kubische natuurlijke spline is \(m=1\), dus \(s''(a)=s''(b)=0\). Periodieke splines gebruikt men bijvoorbeeld om gesloten krommen te modelleren.</p>
