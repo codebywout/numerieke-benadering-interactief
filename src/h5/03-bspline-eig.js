@@ -51,7 +51,13 @@ $$M_{i,k}=\frac{N_{i,k}}{t_{i+k}-t_i},\qquad M_{i+1,k}=\frac{N_{i+1,k}}{t_{i+k+1
 $$N_{1,2}(1.5)=\frac{1.5-1}{2-1}\cdot1+\frac{3-1.5}{3-2}\cdot0=0.5.$$
 <p>Op dezelfde manier is \(N_{0,2}(1.5)=0.5\). Dan is</p>
 $$N_{0,3}(1.5)=\frac{1.5-0}{2-0}\cdot0.5+\frac{3-1.5}{3-1}\cdot0.5=0.75.$$
-<p>In het midden van haar drager \([0,3]\) bereikt de uniforme kwadratische B-spline haar maximum \(\tfrac34\).</p></div>`);
+<p>In het midden van haar drager \([0,3]\) bereikt de uniforme kwadratische B-spline haar maximum \(\tfrac34\).</p>
+<div style="max-width:520px">${ui.plot({ x: [0, 3], y: [0, 1.08], xlabel: 'x', height: 220, xticks: [0, 1, 1.5, 2, 3], yticks: [0, 0.5, 0.75, 1], aria: 'de twee lineaire B-splines en de kwadratische B-spline die eruit volgt, met hun waarden in 1.5', series: [
+  { pts: [[1.5, 0], [1.5, 0.75]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
+  { pts: [[0, 0], [1, 1], [2, 0], [3, 0]], color: 'var(--warm)', width: 2, dash: '6 4', label: 'N₀,₂' },
+  { pts: [[0, 0], [1, 0], [2, 1], [3, 0]], color: 'var(--ok)', width: 2, dash: '6 4', label: 'N₁,₂' },
+  { pts: linspace(0, 3, 301).map(x => [x, x >= 3 ? 0 : Nrec([0, 1, 2, 3], 0, 3, x)]), color: 'var(--accent)', width: 3, label: 'N₀,₃' },
+  { pts: [[1.5, 0.5], [1.5, 0.75]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
     add(root, B('eigenschap', ' 5.4: positiviteit', tex`$$M_{i,k+1}(x)\gt0\quad\text{voor}\quad t_i\lt x\lt t_{i+k+1}\qquad(k\ge1). \tag{5.28}$$`));
     add(root, P(tex`<p>Voor \(k=1\) is de recursie</p>
 $$M_{i,2}(x)=\frac{x-t_i}{t_{i+2}-t_i}M_{i,1}(x)+\frac{t_{i+2}-x}{t_{i+2}-t_i}M_{i+1,1}(x).$$
