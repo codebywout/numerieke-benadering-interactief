@@ -5,10 +5,7 @@ lessons.push({
   id: 'h4-orthogonaal', title: 'Een orthogonale veeltermbasis',
   lead: 'Hoe vermijd je het slecht geconditioneerde normaalstelsel? Met een orthogonale veeltermbasis. Dan is elke coëfficiënt één deling, en Gram-Schmidt op 1, x, x², … levert zo\'n basis.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Bij een orthogonale basis valt het normaalstelsel uiteen in losse vergelijkingen. Elke coëfficiënt is dan het scalair product van \(f\) met één basisveelterm, gedeeld door de norm in het kwadraat. Er is geen stelsel meer op te lossen, dus ook geen slechte conditie.</p>
-<p>Zo'n basis maak je met Gram-Schmidt, vertrekkend van \(1,x,x^2,\dots\) Je mag elke basisveelterm daarna nog met een getal vermenigvuldigen. Dat verandert niets aan de orthogonaliteit. Daarom kiest men vaak een handige schaal, bijvoorbeeld leidende coëfficiënt 1. Twee eenvoudige eigenschappen volgen. De orthogonale veeltermen vormen een basis. En elke orthogonale veelterm staat loodrecht op alle veeltermen van lagere graad.</p>
-<h2>Een orthogonale veeltermbasis</h2>
+    add(root, tex`<div class="prose"><h2>Een orthogonale veeltermbasis</h2>
 <p>Bij een orthogonale basis is er, volgens Stelling 3.4.9, een expliciete uitdrukking voor de beste benadering, namelijk (3.51). In de notaties van dit hoofdstuk is dat</p>
 $$y_n(x)=\sum_{k=0}^na_k\varphi_k(x)\quad\text{met}\quad a_k=\frac{(\varphi_k,f)}{(\varphi_k,\varphi_k)}. \tag{4.7}$$
 <p>Om (4.7) te gebruiken, moet je eerst een orthogonale veeltermbasis opstellen voor het scalair product (4.2). Dat kan bijvoorbeeld met Gram-Schmidt, vertrekkend van de monomiale basis (4.5). Zie Algoritme 5 voor de pseudocode en Voorbeeld 3.2 voor een illustratie.</p>
