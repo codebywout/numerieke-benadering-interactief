@@ -93,17 +93,27 @@ $$A\Phi(x_k)=x_k\Phi(x_k). \tag{4.21}$$
     add(root, tex`<div class="prose"><p>Voor monische veeltermen is \(\mu_k=1\) en \(\nu_k=\beta_{k+1}\gt0\). Met een diagonale gelijkvormigheidstransformatie maak je \(A\) dan symmetrisch, met \(\alpha_k\) op de diagonaal en \(\sqrt{\beta_{k+1}}\) ernaast. Dat is de Jacobi-matrix. Voor een symmetrische matrix bestaan zeer nauwkeurige eigenwaardealgoritmen (hoofdstuk 9).</p>
 <p>Een klein voorbeeld. Voor \(n=2\) op \([-1,1]\) is \(A=\begin{bmatrix}0&1\\1/3&0\end{bmatrix}\). De karakteristieke vergelijking \(\lambda^2-\tfrac13=0\) geeft \(\pm1/\sqrt3\), de nulpunten van \(x^2-\tfrac13\). Voor \(n=3\) is \(\det(A-\lambda I)=-\lambda\bigl(\lambda^2-\tfrac13-\tfrac4{15}\bigr)=-\lambda\bigl(\lambda^2-\tfrac35\bigr)\), met de nulpunten van \(P_3\).</p>
 <h2>Voorbeeld 4.3, de nulpunten van \(P_5\)</h2>
-<p>We berekenen de nulpunten van de veelterm van graad 5 uit Voorbeeld 4.2. De parameters staan in de tabel.</p></div>`);
+<p>We zoeken de nulpunten van \(P_5\) met Stelling 4.2.5.</p>
+<p><b>Stap 1: de parameters.</b> Uit Voorbeeld 4.2 volgt de tabel. De veeltermen zijn monisch, dus \(\lambda_k=1\).</p></div>`);
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="Parameters van de recursie voor Legendre"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(\lambda_k\)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(\alpha_k\)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\(\beta_k\)</td><td>0</td><td>1/3</td><td>4/15</td><td>9/35</td><td>16/63</td></tr></tbody></table></div>`);
-    add(root, tex`<div class="prose"><p>De matrix \(A\) uit Stelling 4.2.5 is</p>
+<tr><td style="text-align:left;font-family:inherit">\(\beta_k\)</td><td>–</td><td>1/3</td><td>4/15</td><td>9/35</td><td>16/63</td></tr></tbody></table></div>`);
+    add(root, tex`<div class="prose"><p><b>Stap 2: de matrix.</b> Op de diagonaal staan de \(\alpha_k\), erboven de \(\mu_k=1/\lambda_k=1\) en eronder de \(\nu_k=\beta_{k+1}\).</p>
 $$A=\begin{bmatrix}0&1&0&0&0\\1/3&0&1&0&0\\0&4/15&0&1&0\\0&0&9/35&0&1\\0&0&0&16/63&0\end{bmatrix}.$$
-<p>Haar eigenwaarden zijn</p>
-$$\pm0.90617984593866,\qquad\pm0.53846931010568,\qquad0.$$
-<p>Dat zijn de nulpunten van \(P_5\). Je kan dat met de hand nagaan. Schrijf \(P_5=x\bigl(x^4-\tfrac{10}9x^2+\tfrac5{21}\bigr)\) en stel \(u=x^2\). Dan is \(u=\tfrac59\pm\sqrt{\tfrac{25}{81}-\tfrac5{21}}\approx0.5556\pm0.2655\). Dat geeft \(x=\pm\sqrt{0.8211}\approx\pm0.9062\) en \(x=\pm\sqrt{0.2901}\approx\pm0.5385\).</p>
-<p>Figuur 4.1 van de cursus toont de veelterm met zijn nulpunten. De nulpunten liggen dichter opeen naar de randen toe. In de rechterrand is \(P_5(1)=8/63\ne0\).</p></div>`);
+<p><b>Stap 3: de eigenwaarden.</b> De computer vindt</p>
+$$0,\qquad\pm0.53846931010568,\qquad\pm0.90617984593866.$$
+<p>Dat zijn de vijf nulpunten van \(P_5\).</p>
+<p><b>Controle met de hand.</b> Breng \(x\) buiten.</p>
+$$P_5(x)=x\bigl(x^4-\tfrac{10}9x^2+\tfrac5{21}\bigr).$$
+<p>Eén nulpunt is dus \(x=0\). Voor de andere vier stel je \(u=x^2\). Dan krijg je de vierkantsvergelijking \(u^2-\tfrac{10}9u+\tfrac5{21}=0\), met oplossingen</p>
+$$u=\tfrac59\pm\sqrt{\tfrac{25}{81}-\tfrac5{21}}\approx0.5556\pm0.2656.$$
+<p>Uit \(x=\pm\sqrt u\) volgt dan</p>
+$$x\approx\pm\sqrt{0.8212}\approx\pm0.9062,\qquad x\approx\pm\sqrt{0.2899}\approx\pm0.5385.$$
+<figure class="fig-plot">${ui.plot({ x: [-1, 1], y: [-0.15, 0.15], xlabel: 'x', height: 250, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'De veelterm P₅ met haar vijf nulpunten', series: [
+  { pts: linspace(-1, 1, 401).map(x => [x, x ** 5 - 10 / 9 * x ** 3 + 5 / 21 * x]), color: 'var(--accent)', width: 2.8, label: 'P₅(x)' },
+  { pts: legendreZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'nulpunten' }] })}</figure>
+<p>De nulpunten liggen dichter bij elkaar naar de randen toe. De randen zelf zijn geen nulpunten: \(P_5(\pm1)=\pm\tfrac8{63}\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, recursiecoëfficiënten en nulpunten voor elk gewicht</h2>
 <p><b>De vraag.</b> Elk gewicht geeft andere orthogonale veeltermen. Bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul? En wat doen de nulpunten dan?</p>
 <p><b>Wat je ziet.</b> Boven het gewicht \(w(x)\). Daaronder de veelterm \(\varphi_n\) (blauw, herschaald). De rode stippen zijn haar nulpunten, berekend als eigenwaarden van een matrix (Stelling 4.2.5). De tabel geeft \(\alpha_k\) en \(\beta_k\).</p>
