@@ -167,7 +167,7 @@ $$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
       const ts = [1, 2, 3, 4, 5], xs = linspace(0, 6, 241);
       const tint = i => `color-mix(in srgb, var(--accent) ${100 - i * 15}%, var(--warm))`;
       add(root, tex`<figure class="fig-plot">${ui.plot({ x: [0, 6], y: [-0.04, 1.06], xlabel: 'x', height: 220, aria: 'vijf afgeknotte machten van graad 3, geschaald',
-        series: ts.map((t, i) => ({ pts: xs.map(x => [x, tpow(x, t, 3) / Math.pow(6 - t, 3)]), color: tint(i), width: 2.2, label: `(x − ${t})₊³` })) })}<figcaption>De afgeknotte machten \((x-t_i)_+^3\) met \(t_i=1,\dots,5\) op \([0,6]\), elk geschaald zodat ze in \(x=6\) gelijk is aan 1. Twee buren hebben bijna dezelfde vorm. Met het inproduct \(\int_0^6f(x)g(x)\,\mathrm dx\) is de hoek tussen \((x-1)_+^3\) en \((x-2)_+^3\) maar \(7.5^\circ\).</figcaption></figure>`);
+        series: ts.map((t, i) => ({ pts: xs.map(x => [x, tpow(x, t, 3) / Math.pow(6 - t, 3)]), color: tint(i), width: 2.2, label: `(x − ${t})₊³` })) })}</figure>`);
     }
     ui.quiz(root, { q: 'Hoeveel vrijheidsgraden heeft een natuurlijke kubische spline met knooppunten 0, 1, …, 6?',
       opts: ['7', '9', '10'], correct: 0, why: 'Met n = 6 intervallen en k = 3 is de dimensie n + k = 9. Natuurlijk legt s″(a) = s″(b) = 0 op, dus blijven er 9 − 2 = 7. Dat zijn precies de 7 interpolatievoorwaarden in de knooppunten.' });
