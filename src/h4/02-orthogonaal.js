@@ -44,7 +44,8 @@ $$\begin{aligned}y_2(x)&=1.1752+1.1036x+0.5367\bigl(x^2-\tfrac13\bigr)\\&=0.9963
 <p>Drie delingen, geen stelsel. De Taylorveelterm \(1+x+\tfrac12x^2\) is enkel goed rond \(0\). De kleinste-kwadratenbenadering verdeelt de fout over het hele interval.</p>
 
 <h2>Orthogonale veeltermen als basis</h2>
-<p>We bewijzen nu enkele eigenschappen van orthogonale veeltermen. Tenzij anders vermeld, hangen ze niet af van de gewichtsfunctie en van het interval. We bekijken altijd rijen orthogonale veeltermen waarin opeenvolgende veeltermen opeenvolgende graad hebben. De eerste veelterm heeft graad nul. We schrijven \(\varphi_0(x),\varphi_1(x),\varphi_2(x),\dots\), en de index is de graad. Algoritme 5, toegepast op de geordende monomiale basis, levert altijd zo'n rij.</p></div>`);
+<p>Nu volgen enkele eigenschappen die voor elk interval en elk gewicht gelden, tenzij anders vermeld.</p>
+<p><b>Afspraak.</b> We werken met een rij \(\varphi_0,\varphi_1,\varphi_2,\dots\) waarin de index de graad is: \(\varphi_k\) heeft exact graad \(k\). Zo'n rij krijg je altijd als je Algoritme 5 toepast op \(1,x,x^2,\dots\), in die volgorde.</p></div>`);
     add(root, B('stelling', ' 4.2.1', tex`<p>Het stel orthogonale veeltermen \(\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\) vormt een basis van de ruimte \(\mathcal P_n[a,b]\).</p>`));
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Orthogonale vectoren die niet nul zijn, zijn altijd lineair onafhankelijk. Er zijn er \(n+1\), en de ruimte heeft dimensie \(n+1\).</p>
 <p>De grammatrix (3.43) van \(\varphi_0,\dots,\varphi_n\) is diagonaal, met de positieve getallen \((\varphi_k,\varphi_k)\) op de diagonaal. Ze is dus inverteerbaar, en volgens het gevolg van Stelling 3.4.8 zijn de \(n+1\) veeltermen lineair onafhankelijk. In een ruimte met dimensie \(n+1\) vormen ze dan een basis. Elke veelterm \(y_n\) van graad hoogstens \(n\) kan je dus schrijven in de vorm (4.7).</p>`));
