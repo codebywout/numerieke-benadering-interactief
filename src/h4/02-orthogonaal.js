@@ -52,28 +52,34 @@ $$(\varphi_2,x^2)=\int_{-1}^1\bigl(x^4-\tfrac13x^2\bigr)\mathrm dx=\tfrac25-\tfr
 <p>Uit Stelling 4.2.2 volgt ook iets over het residu. Benader je \(x^3\) door een rechte, dan geeft (4.7) \(a_0=0\) en \(a_1=\frac{2/5}{2/3}=\tfrac35\). Het residu \(x^3-\tfrac35x\) is precies \(\varphi_3\). Het staat dus loodrecht op alle veeltermen van graad hoogstens 2, niet enkel op die van graad 1.</p>
 <p>De demo vergelijkt de grammatrix van de monomen met die van de orthogonale veeltermen.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, monomen of orthogonale veeltermen?</h2>
-<p><b>De vraag.</b> Neem op \([-1,1]\) met \(w\equiv1\) de basis \(1,x,\dots,x^n\) of de Legendre-veeltermen \(P_0,\dots,P_n\). Vanaf welke \(n\) is het conditiegetal van de grammatrix van de monomen groter dan \(10^6\), zodat je zes cijfers verliest?</p>
-<p><b>Wat je ziet.</b> Links de eerste \(n+1\) monomen, rechts de eerste \(n+1\) Legendre-veeltermen met \(P_k(1)=1\). De zin eronder geeft \(\kappa_2(G)\) voor beide bases.</p>
-<p><b>Probeer dit.</b> Verhoog \(n\). Kijk hoe de monomen voor grote \(k\) op elkaar gaan lijken, terwijl de Legendre-veeltermen duidelijk verschillend blijven. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Elk vakje toont hoe sterk twee basisfuncties op elkaar lijken: \(|\cos|\) van de hoek ertussen. Fel betekent bijna evenwijdig. Verhoog \(n\).</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const leg = (k, x) => { let p0 = 1, p1 = x; if (k === 0) return 1; for (let j = 2; j <= k; j++) { const p2 = ((2 * j - 1) * x * p1 - (j - 1) * p0) / j; p0 = p1; p1 = p2; } return p1; };
       const kapMono = m => { const N = m + 1, G = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => ((i + j) % 2 ? 0 : 2 / (i + j + 1)))); const ev = LA.eigSym(G); return ev[N - 1] / ev[0]; };
-      const cols = ['var(--ink)', 'var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)'];
+      const VIR = ['#8b7fe0', '#5474d0', '#3f86cb', '#2f98c1', '#24aab2', '#27ba9d', '#40c983', '#69d466', '#98dc4c', '#c9e03c', '#f4e04a'];
       const xs = linspace(-1, 1, 201);
-      const draw = n => {
-        const ser = mono => Array.from({ length: n + 1 }, (_, k) => ({ pts: xs.map(x => [x, mono ? Math.pow(x, k) : leg(k, x)]), color: cols[k % cols.length], width: 1.8 }));
-        const km = kapMono(n), ok = km > 1e6 && kapMono(n - 1) <= 1e6;
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], xlabel: 'x', height: 210, aria: 'monomen', series: ser(true) })}<p class="caption" style="text-align:center">monomen xᵏ</p></div><div>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], xlabel: 'x', height: 210, aria: 'Legendre-veeltermen', series: ser(false) })}<p class="caption" style="text-align:center">Legendre Pₖ</p></div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij n = ${n} is κ₂(G) ≈ ${fmt(km, 2, 'exp')} voor de monomen, tegen ${2 * n + 1} voor Legendre.`
-            : `Bij n = ${n} is κ₂(G) ≈ ${fmt(km, 2, 'exp')} voor de monomen en ${2 * n + 1} voor Legendre.${km > 1e6 ? ' De grens ligt al lager.' : ''}`, ok);
+      const paneel = (naam, n, f, cos, kap) => {
+        const X = x => 10 + 260 * x / 2 + 130, Y = y => 75 - 68 * y, m = 260 / (n + 1);
+        const krommen = Array.from({ length: n + 1 }, (_, k) => '<polyline fill="none" stroke="' + VIR[Math.round(k * 10 / Math.max(n, 1))] + '" stroke-width="2" points="' + xs.map(x => X(x) + ',' + Y(f(k, x))).join(' ') + '"/>').join('');
+        let vakjes = '';
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) vakjes += '<rect x="' + (10 + j * m + 1) + '" y="' + (i * m + 1) + '" width="' + (m - 2) + '" height="' + (m - 2) + '" rx="2" fill="#f4e04a" opacity="' + (0.07 + 0.93 * cos(i, j) ** 3) + '"/>';
+        return '<div style="flex:1 1 240px;max-width:300px;text-align:center"><b>' + naam + '</b>'
+          + '<svg viewBox="0 0 280 150" width="100%" style="display:block" role="img" aria-label="' + naam + '">' + krommen + '</svg>'
+          + '<svg viewBox="0 0 280 262" width="100%" style="display:block;margin-top:8px" role="img" aria-label="gelijkenis tussen de basisfuncties">' + vakjes + '</svg>'
+          + '<div style="font-size:26px;font-weight:700;margin-top:4px">κ ≈ ' + (kap < 1000 ? Math.round(kap) : fmt(kap, 1, 'exp')) + '</div></div>';
       };
-      const sl = ui.slider(c, { label: 'n', min: 1, max: 12, step: 1, value: 3, fmt: v => String(v) }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 9));
-      draw(3);
+      const draw = n => {
+        out.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:18px 36px;justify-content:center">'
+          + paneel('monomen', n, (k, x) => x ** k, (i, j) => ((i + j) % 2 ? 0 : Math.sqrt((2 * i + 1) * (2 * j + 1)) / (i + j + 1)), kapMono(n))
+          + paneel('Legendre', n, leg, (i, j) => (i === j ? 1 : 0), 2 * n + 1) + '</div>';
+      };
+      ui.slider(c, { label: 'n', min: 1, max: 10, step: 1, value: 6, fmt: v => String(v) }, draw);
+      draw(6);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf \(n=9\), met \(\kappa_2(G)\approx1.7\cdot10^6\). Dat zijn de getallen van Tabel 3.1. Bij de monomen wordt \(\kappa_2(G)\) per graad ongeveer vijf keer groter. De grafieken tonen waarom. Voor grote \(k\) zijn alle \(x^k\) plat in het midden en steil aan de rand, dus ze zijn bijna lineair afhankelijk. Voor Legendre is \(G\) diagonaal met \((P_k,P_k)=2/(2k+1)\). Dan is \(\kappa_2(G)=2n+1\), dat groeit maar lineair. Na normeren is het zelfs 1.</p></div>`);
+    add(root, tex`<div class="prose"><ul>
+<li><b>Monomen:</b> veel felle vakjes naast de diagonaal. De basis is bijna lineair afhankelijk, en \(\kappa\) groeit per graad met ongeveer een factor vijf. Vanaf \(n=9\) is \(\kappa>10^6\).</li>
+<li><b>Legendre:</b> enkel de diagonaal. \(\kappa=2n+1\), en na normeren zelfs \(1\).</li></ul></div>`);
     ui.quiz(root, { q: 'φ₃ is een monische orthogonale veelterm. Welk scalair product is zeker nul?',
       opts: ['(φ₃, x³)', '(φ₃, 2 − 5x + x²)', '(φ₃, φ₃)'], correct: 1,
       why: 'Stelling 4.2.2 zegt dat φ₃ loodrecht staat op elke veelterm van graad lager dan 3. (φ₃, x³) = (φ₃, φ₃) > 0, want x³ = φ₃ + (lagere graad).' });
