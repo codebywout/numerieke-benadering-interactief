@@ -35,6 +35,36 @@ function tekenlatFiguur() {
     + P.map(q => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="6" style="fill:var(--hot)"/>').join('') + '</svg>';
 }
 
+/* kleine schetsjes bij de opmerkingen over splines: delen = [[van, tot, functie, gestreept?]], knopen = rode punten */
+function splineSchets(delen, knopen, tekst, open = []) {
+  const W = 200, H = 90, punten = delen.map(([a, b, f]) => linspace(a, b - 1e-9, 80).map(x => [x, f(x)])), alle = punten.flat();
+  const x0 = Math.min(...alle.map(p => p[0])), x1 = Math.max(...alle.map(p => p[0]));
+  const y0 = Math.min(...alle.map(p => p[1])), y1 = Math.max(...alle.map(p => p[1]));
+  const X = x => (8 + (x - x0) / (x1 - x0) * (W - 16)).toFixed(1), Y = y => (H - 8 - (y - y0) / (y1 - y0 || 1) * (H - 16)).toFixed(1);
+  const lijn = (p, i) => '<path d="' + p.map((q, j) => (j ? 'L' : 'M') + X(q[0]) + ',' + Y(q[1])).join('') + '" style="fill:none;stroke:' + (delen[i][3] ? 'var(--muted);stroke-dasharray:5 4;stroke-width:1.6' : 'var(--accent);stroke-width:2.4') + '"/>';
+  const stip = (q, leeg) => '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="4" style="' + (leeg ? 'fill:var(--surface);stroke:var(--hot);stroke-width:1.8' : 'fill:var(--hot)') + '"/>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + tekst + '" style="display:block;max-width:100%;height:auto;margin:8px 0 14px">'
+    + punten.map(lijn).join('') + knopen.map(q => stip(q)).join('') + open.map(q => stip(q, true)).join('') + '</svg>';
+}
+function schetsGraad(k) {
+  if (k === 0) { const v = [1, 2.2, 0.6, 1.6]; return splineSchets(v.map((c, i) => [i, i + 1, () => c]), v.map((c, i) => [i, c]), 'een trapfunctie', v.map((c, i) => [i + 1, c])); }
+  if (k === 1) { const v = [0.5, 2, 1, 2.4, 0.8], f = x => { const i = Math.min(3, Math.floor(x)); return v[i] + (v[i + 1] - v[i]) * (x - i); };
+    return splineSchets(v.slice(1).map((c, i) => [i, i + 1, f]), v.slice(1, 4).map((c, i) => [i + 1, c]), 'een gebroken lijn'); }
+  if (k === 2) { let w = 0.2, m = 1.6; const delen = [], knopen = [];
+    [-1.1, 1.2, -1.3, 1.1].forEach((c, i) => { const a = w, b = m; delen.push([i, i + 1, x => a + b * (x - i) + c * (x - i) * (x - i)]); w = a + b + c; m = b + 2 * c; if (i < 3) knopen.push([i + 1, w]); });
+    return splineSchets(delen, knopen, 'aan elkaar gekoppelde parabolen'); }
+  const xs = [0, 1, 2, 3, 4], ys = [0.3, 1.8, 0.7, 2.1, 1], s = naturalCubic(xs, ys);
+  return splineSchets([[0, 4, s]], [1, 2, 3].map(i => [i, ys[i]]), 'een kubische spline');
+}
+function schetsActief() {
+  const p = x => 0.3 + 1.6 * x - 0.8 * x * x, s = x => p(x) + 1.4 * Math.max(0, x - 1) ** 3;
+  return splineSchets([[0, 2, s], [1, 2, p, true]], [[1, p(1)]], 'een actief knooppunt: rechts ervan geldt een andere veelterm');
+}
+function schetsSamenvallend() {
+  const l = x => 0.2 + 0.6 * x + 0.5 * x ** 3, r = x => 1.3 - 1.6 * (x - 1) + 0.8 * (x - 1) ** 2;
+  return splineSchets([[0, 1, l], [1, 2, r]], [[1, 1.3]], 'een drievoudig knooppunt geeft een knik');
+}
+
 lessons.push({
   id: 'h5-splines', title: 'Splinefuncties',
   lead: 'Wat doe je als één veelterm gaat slingeren? Knip het interval in stukken, neem op elk stuk een veelterm van lage graad en plak die glad aan elkaar. Dat is een spline, en de splines van graad k vormen een ruimte van dimensie n + k.',
@@ -54,12 +84,12 @@ $$a=t_0\lt t_1\lt t_2\lt\dots\lt t_{n-1}\lt t_n=b.$$
 <ol><li>In elk interval \([t_{i-1},t_i]\) is \(s(x)\) een veelterm van graad \(k\) of lager.</li>
 <li>De functie \(s(x)\) en haar afgeleiden tot en met orde \(k-1\) zijn continu in \([a,b]\).</li></ol>`));
     add(root, tex`<div class="prose"><p>Enkele opmerkingen.</p>
-<ul><li>Je kan ook splinefuncties van graad nul definiëren. Dan laat je de tweede voorwaarde vallen. In de eerste voorwaarde vervang je het gesloten interval \([t_{i-1},t_i]\) door het halfopen interval \([t_{i-1},t_i)\). De waarde \(s(b)\) is dan onbepaald, of moet je apart definiëren. Een spline van graad nul is dus een trapfunctie.</li>
-<li>Een spline van graad één is een continue gebroken lijn, met breekpunten in de knooppunten \(t_1,\dots,t_{n-1}\).</li>
-<li>Een spline van graad twee heet een kwadratische spline. Ze bestaat uit parabolen, aan elkaar gekoppeld in de knooppunten \(t_1,\dots,t_{n-1}\), zodat de afgeleiden van twee naburige parabolen daar gelijk zijn.</li>
-<li>Voor visueel vloeiende krommen moeten ook de krommingen van twee naburige veeltermen gelijk zijn in hun gemeenschappelijk knooppunt. Daarvoor heb je splines van graad drie of hoger nodig. Splines van graad drie heten kubische splines.</li>
-<li>Elke veelterm van graad \(k\) op \([a,b]\) is ook een spline van graad \(k\). In het algemeen wordt een spline van graad \(k\) wel door een andere veelterm gegeven in elk deelinterval. Heeft \(s^{(k)}(x)\) een discontinuïteit in het inwendig knooppunt \(t_i\), dan heet \(t_i\) een <b>actief knooppunt</b>. Een veelterm is een spline zonder actieve knooppunten.</li>
-<li>De definitie vraagt een strikt stijgende rij knooppunten. Later zwakken we dat af en laten we samenvallende knooppunten toe, met \(t_{i-1}\lt t_i=\dots=t_{i+l}\lt t_{i+l+1}\) voor \(l\le k\). In zo'n \((l+1)\)-voudig knooppunt eist men enkel continue afgeleiden tot en met orde \(k-l-1\). Door knooppunten te laten samenvallen krijg je splines die minder glad zijn.</li></ul>
+<ul><li>Je kan ook splinefuncties van graad nul definiëren. Dan laat je de tweede voorwaarde vallen. In de eerste voorwaarde vervang je het gesloten interval \([t_{i-1},t_i]\) door het halfopen interval \([t_{i-1},t_i)\). De waarde \(s(b)\) is dan onbepaald, of moet je apart definiëren. Een spline van graad nul is dus een trapfunctie.${schetsGraad(0)}</li>
+<li>Een spline van graad één is een continue gebroken lijn, met breekpunten in de knooppunten \(t_1,\dots,t_{n-1}\).${schetsGraad(1)}</li>
+<li>Een spline van graad twee heet een kwadratische spline. Ze bestaat uit parabolen, aan elkaar gekoppeld in de knooppunten \(t_1,\dots,t_{n-1}\), zodat de afgeleiden van twee naburige parabolen daar gelijk zijn.${schetsGraad(2)}</li>
+<li>Voor visueel vloeiende krommen moeten ook de krommingen van twee naburige veeltermen gelijk zijn in hun gemeenschappelijk knooppunt. Daarvoor heb je splines van graad drie of hoger nodig. Splines van graad drie heten kubische splines.${schetsGraad(3)}</li>
+<li>Elke veelterm van graad \(k\) op \([a,b]\) is ook een spline van graad \(k\). In het algemeen wordt een spline van graad \(k\) wel door een andere veelterm gegeven in elk deelinterval. Heeft \(s^{(k)}(x)\) een discontinuïteit in het inwendig knooppunt \(t_i\), dan heet \(t_i\) een <b>actief knooppunt</b>. Een veelterm is een spline zonder actieve knooppunten.${schetsActief()}</li>
+<li>De definitie vraagt een strikt stijgende rij knooppunten. Later zwakken we dat af en laten we samenvallende knooppunten toe, met \(t_{i-1}\lt t_i=\dots=t_{i+l}\lt t_{i+l+1}\) voor \(l\le k\). In zo'n \((l+1)\)-voudig knooppunt eist men enkel continue afgeleiden tot en met orde \(k-l-1\). Door knooppunten te laten samenvallen krijg je splines die minder glad zijn.${schetsSamenvallend()}</li></ul>
 <p>Een voorbeeld van graad 1. Neem de knooppunten \(0,1,2,3\) en de punten \((0,1)\), \((1,0)\), \((2,2)\) en \((3,1)\). Op elk deelinterval is \(s\) de rechte door de twee eindpunten.</p>
 $$s(x)=\begin{cases}1-x,&0\le x\le1,\\2x-2,&1\le x\le2,\\4-x,&2\le x\le3.\end{cases}$$
 <p>In \(x=1\) geven beide stukken 0, maar de hellingen zijn \(-1\) en \(2\). De spline is continu, maar niet continu afleidbaar. Op het laatste stuk staat in de cursus \(5-x\). Dat gaat niet door \((2,2)\), dus het moet \(4-x\) zijn.</p>
