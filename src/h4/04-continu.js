@@ -46,20 +46,26 @@ $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
 $$t=\frac{2x-a-b}{b-a}.$$
 <p>Dan gaat \(a\) naar \(-1\) en \(b\) naar \(1\). Benader op \([-1,1]\) in \(t\) en vervang daarna \(t\) weer door deze uitdrukking. Voor \(e^x\) op \([0,2]\) is \(t=x-1\), en de benadering is \(e\cdot y_4(x-1)\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Het evalueren van kleinste-kwadratenbenaderingen</h2>
-<p>De meest voor de hand liggende manier om een benadering van de vorm (4.22) te evalueren, is ze herschrijven naar machten van \(x\). Je bepaalt dan de \(c_k\) met</p>
-$$y_n(x)=\sum_{k=0}^nc_kx^k, \tag{4.28}$$
-<p>en past daarna het rekenschema van Horner toe. Een alternatief is de uitdrukking rechtstreeks te evalueren, zonder omzetting naar (4.28). Daarvoor volstaan de coëfficiënten \(a_k\) en de parameters \(\lambda_k\), \(\alpha_k\) en \(\beta_k\) van de recursie (4.10). Je berekent \(y_n(x)\) dan met het volgende schema.</p>
-$$\begin{aligned}b_{n+2}&=b_{n+1}=0,\\b_k&=a_k+\lambda_{k+1}(x-\alpha_{k+1})\,b_{k+1}-\lambda_{k+2}\beta_{k+2}\,b_{k+2},\\&\qquad k=n,n-1,\dots,0,\\y_n(x)&=b_0\lambda_0.\end{aligned} \tag{4.29}$$
-<p>Dit heet het <b>rekenschema van Smith</b>. Het loopt achterwaarts, zoals Horner, en heeft telkens maar twee hulpgrootheden nodig.</p></div>`);
+<p>Je kent de coëfficiënten \(a_k\) van (4.22). Hoe bereken je nu \(y_n(x)\) in een punt \(x\)? Er zijn drie manieren.</p>
+<h3>1. Omzetten naar machten van \(x\)</h3>
+<p>Je herschrijft de benadering als</p>
+$$y_n(x)=\sum_{k=0}^nc_kx^k \tag{4.28}$$
+<p>en gebruikt het schema van Horner. Dit is <b>niet aan te raden</b>. Je keert terug naar de monomiale basis, die je net wilde vermijden. Bij hoge graad worden de \(c_k\) groot met wisselend teken, en dan vallen er cijfers weg.</p>
+<h3>2. Het rekenschema van Smith</h3>
+<p>Je rekent rechtstreeks met de \(a_k\) en met \(\lambda_k\), \(\alpha_k\) en \(\beta_k\) uit de recursie (4.10). Start met \(b_{n+2}=b_{n+1}=0\) en reken achteruit, van \(k=n\) tot \(k=0\).</p>
+$$\begin{aligned}b_k={}&a_k+\lambda_{k+1}(x-\alpha_{k+1})\,b_{k+1}\\&-\lambda_{k+2}\beta_{k+2}\,b_{k+2},\\y_n(x)={}&b_0\lambda_0.\end{aligned} \tag{4.29}$$
+<p>Net als bij Horner heb je telkens maar twee vorige waarden nodig.</p>
+<p><b>Voorbeeld.</b> Neem \(y_2(x)=x^2\) in de monische Legendre-basis. Daar is \(\lambda_k=1\), \(\alpha_k=0\) en \(\beta_2=\tfrac13\). Omdat \(x^2=P_2+\tfrac13P_0\), is \(a_2=1\), \(a_1=0\) en \(a_0=\tfrac13\). Dan is</p>
+$$\begin{aligned}b_2&=a_2=1,\\b_1&=a_1+x\,b_2=x,\\b_0&=a_0+x\,b_1-\tfrac13\,b_2=x^2.\end{aligned}$$
+<p>Dus \(y_2(x)=b_0=x^2\), zoals het hoort.</p></div>`);
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Lees het schema omgekeerd, als formule voor de \(a_k\). Vul dat in in \(\sum a_k\varphi_k\). Door de recursie valt alles weg, behalve de term met \(b_0\).</p>
 <p>De recursie (4.29) kan je ook schrijven als</p>
 $$\begin{aligned}a_n&=b_n,\\a_{n-1}&=b_{n-1}-\lambda_n(x-\alpha_n)b_n,\\a_k&=b_k-\lambda_{k+1}(x-\alpha_{k+1})b_{k+1}+\lambda_{k+2}\beta_{k+2}b_{k+2},\quad k\le n-2.\end{aligned}$$
 <p>Vermenigvuldig links en rechts met \(\varphi_k(x)\) en tel op over \(k=0,\dots,n\). Links staat dan \(y_n(x)\). Rechts is de coëfficiënt van \(b_0\) gelijk aan \(\varphi_0(x)=\lambda_0\). Voor \(k\ge1\) is de coëfficiënt van \(b_k\)</p>
 $$\varphi_k(x)-\lambda_k(x-\alpha_k)\varphi_{k-1}(x)+\lambda_k\beta_k\varphi_{k-2}(x),$$
 <p>met \(\varphi_{-1}=0\). Die is nul, omdat \(\varphi_k\) aan (4.10) voldoet. Er blijft dus \(y_n(x)=b_0\varphi_0(x)=b_0\lambda_0\).</p>`));
-    add(root, tex`<div class="prose"><p>Een laatste manier hangt samen met Smith. Bereken eerst \(\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\) in de gevraagde \(x\) met de recursie (4.10). Tel daarna de som \(\sum a_k\varphi_k(x)\) rechtstreeks op. Dat kost ongeveer evenveel werk.</p>
-<p>Waarom niet gewoon omzetten naar (4.28)? Die omzetting brengt je terug naar de monomiale basis, en die wilde je net vermijden. Bij hoge graad kunnen de \(c_k\) groot worden met wisselend teken, zodat er bij Horner cijfers wegvallen.</p>
-<p>Een voorbeeld met \(x^2\) in de monische Legendre-basis. Daar is \(\lambda_k=1\), \(\alpha_k=0\) en \(\beta_2=\tfrac13\). Omdat \(x^2=P_2+\tfrac13P_0\), is \(a_0=\tfrac13\), \(a_1=0\) en \(a_2=1\). Smith geeft \(b_2=1\), \(b_1=a_1+x\,b_2=x\) en \(b_0=a_0+x\,b_1-\beta_2b_2=\tfrac13+x^2-\tfrac13=x^2\). Dus \(y_2(x)=x^2\), zoals het hoort.</p>
+    add(root, tex`<div class="prose"><h3>3. Vooruit optellen</h3>
+<p>Bereken \(\varphi_0(x),\dots,\varphi_n(x)\) met de recursie (4.10) en tel de termen \(a_k\varphi_k(x)\) op. Dat kost ongeveer evenveel werk als Smith.</p>
 <h2>Een benadering van de kleinste-kwadratenbenadering</h2>
 <p>Stelling 4.3.6 toonde dat de benadering van graad \(n\) de functie \(f(x)\) interpoleert in minstens \(n+1\) punten. Intuïtief liggen die punten in de buurt van de nulpunten van \(\varphi_{n+1}(x)\), want voor het residu vonden we (4.24). Wat gebeurt er als je exact interpoleert in de nulpunten van \(\varphi_{n+1}(x)\)? Dan krijg je wellicht een benadering die niet sterk afwijkt van de echte kleinste-kwadratenbenadering. En je hoeft geen integralen te berekenen.</p>
 <h2>Voorbeeld 4.5, \(e^x\) interpoleren in de nulpunten van \(P_5\)</h2>
