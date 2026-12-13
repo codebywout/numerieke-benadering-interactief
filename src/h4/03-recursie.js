@@ -16,8 +16,7 @@ $$\begin{aligned}\varphi_0(x)&=\lambda_0,\\\varphi_1(x)&=\lambda_1\Bigl(x-\frac{
 <p>met</p>
 $$\alpha_k=\frac{(x\varphi_{k-1},\varphi_{k-1})}{(\varphi_{k-1},\varphi_{k-1})},\qquad\beta_k=\frac{(x\varphi_{k-1},\varphi_{k-2})}{(\varphi_{k-2},\varphi_{k-2})}, \tag{4.11}$$
 <p>en \(\lambda_k\) volgend uit de gekozen normalisatievoorwaarde.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Schrijf \(x\varphi_{k-1}\) in de orthogonale basis. Omdat \((x\varphi_{k-1},\varphi_l)=(\varphi_{k-1},x\varphi_l)\) en \(x\varphi_l\) graad \(l+1\) heeft, zijn bijna alle coëfficiënten nul. Er blijven er drie over.</p>
-<p>Je krijgt \(\varphi_0(x)\) en \(\varphi_1(x)\) door \(1\) en \(x\) met Gram-Schmidt te orthogonaliseren. De waarden van \(\lambda_0\) en \(\lambda_1\) volgen uit de normalisatie. Neem nu \(k\ge2\). De veelterm \(x\varphi_{k-1}(x)\) heeft graad \(k\). Volgens Stelling 4.2.1 is het een lineaire combinatie van \(\varphi_0(x),\dots,\varphi_k(x)\). Formule (4.7) geeft de coëfficiënten.</p>
+    add(root, P(tex`<p>Je krijgt \(\varphi_0(x)\) en \(\varphi_1(x)\) door \(1\) en \(x\) met Gram-Schmidt te orthogonaliseren. De waarden van \(\lambda_0\) en \(\lambda_1\) volgen uit de normalisatie. Neem nu \(k\ge2\). De veelterm \(x\varphi_{k-1}(x)\) heeft graad \(k\). Volgens Stelling 4.2.1 is het een lineaire combinatie van \(\varphi_0(x),\dots,\varphi_k(x)\). Formule (4.7) geeft de coëfficiënten.</p>
 $$x\varphi_{k-1}(x)=b_0\varphi_0(x)+b_1\varphi_1(x)+\dots+b_k\varphi_k(x), \tag{4.12}$$
 $$b_l=\frac{(x\varphi_{k-1},\varphi_l)}{(\varphi_l,\varphi_l)}=\frac{(\varphi_{k-1},x\varphi_l)}{(\varphi_l,\varphi_l)}\quad\text{voor }l\le k.$$
 <p>De tweede vorm volgt uit (4.2), want \(\int w\,(x\varphi_{k-1})\,\varphi_l\,\mathrm dx=\int w\,\varphi_{k-1}\,(x\varphi_l)\,\mathrm dx\). De veelterm \(x\varphi_l(x)\) heeft graad \(l+1\). Volgens Stelling 4.2.2 is \(b_l=0\) als \(k-1\gt l+1\), dus als \(l\lt k-2\). In (4.12) blijven slechts drie termen over.</p>
