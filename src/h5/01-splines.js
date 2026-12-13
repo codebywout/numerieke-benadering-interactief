@@ -93,7 +93,15 @@ $$a=t_0\lt t_1\lt t_2\lt\dots\lt t_{n-1}\lt t_n=b.$$
 <p>Een voorbeeld van graad 1. Neem de knooppunten \(0,1,2,3\) en de punten \((0,1)\), \((1,0)\), \((2,2)\) en \((3,1)\). Op elk deelinterval is \(s\) de rechte door de twee eindpunten.</p>
 $$s(x)=\begin{cases}1-x,&0\le x\le1,\\2x-2,&1\le x\le2,\\4-x,&2\le x\le3.\end{cases}$$
 <p>In \(x=1\) geven beide stukken 0, maar de hellingen zijn \(-1\) en \(2\). De spline is continu, maar niet continu afleidbaar. Op het laatste stuk staat in de cursus \(5-x\). Dat gaat niet door \((2,2)\), dus het moet \(4-x\) zijn.</p>
+<div style="max-width:420px">${ui.plot({ x: [0, 3], y: [-0.2, 2.3], xlabel: 'x', height: 200, xticks: [0, 1, 2, 3], aria: 'de lineaire spline door vier punten', series: [
+  { pts: [[0, 1], [1, 0], [2, 2], [3, 1]], color: 'var(--accent)', width: 2.6, label: 's(x)' },
+  { pts: [[0, 1], [1, 0], [2, 2], [3, 1]], color: 'var(--hot)', marker: true, noLine: true, r: 4.5 }] })}</div>
 <p>Een voorbeeld van graad 2. Neem op \([0,2]\) het knooppunt 1 en \(p_1(x)=x^2\) op \([0,1]\). Dan moet \(p_2(1)=1\) en \(p_2'(1)=2\), dus \(p_2(x)=1+2(x-1)+c(x-1)^2\) met \(c\) vrij. Voor \(c=1\) is \(p_2=x^2\), en het knooppunt is niet actief. Voor \(c\ne1\) springt \(s''\) in \(x=1\) van 2 naar \(2c\).</p>
+<div style="max-width:420px">${ui.plot({ x: [0, 2], y: [-0.2, 4.2], xlabel: 'x', height: 220, xticks: [0, 0.5, 1, 1.5, 2], aria: 'kwadratische splines met c gelijk aan 1 en c gelijk aan min 1', series: [
+  { pts: linspace(0, 1, 60).map(x => [x, x * x]), color: 'var(--accent)', width: 2.8, label: 'p₁(x) = x²' },
+  { pts: linspace(1, 2, 60).map(x => [x, x * x]), color: 'var(--ok)', width: 2.4, label: 'c = 1: niet actief' },
+  { pts: linspace(1, 2, 60).map(x => [x, 1 + 2 * (x - 1) - (x - 1) ** 2]), color: 'var(--warm)', width: 2.4, dash: '6 4', label: 'c = −1: actief' },
+  { pts: [[1, 1]], color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'knooppunt' }] })}</div>
 <p>Aan de randen kan je nog voorwaarden opleggen. Twee bijzondere klassen verdienen een naam.</p></div>`);
     add(root, B('definitie', ' 5.2.2: natuurlijke splinefunctie', tex`<p>Een <b>natuurlijke splinefunctie</b> is een spline van oneven graad \(k=2m+1\), met \(m\ge1\), waarvoor</p>
 $$s^{(j)}(a)=s^{(j)}(b)=0\quad\text{voor}\quad j=m+1,\dots,2m. \tag{5.1}$$`));
