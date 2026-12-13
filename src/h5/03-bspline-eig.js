@@ -24,6 +24,22 @@ const zieRij = (zin, figuren) => '<div class="prose"><p>' + zin + '</p></div><di
 /* schets van één bultje over [-0.5, x1], met de randen van de drager als rode punten */
 const zieBult = (k, x1, tekst, vak) => splineSchets([[-0.5, x1, zieSchets(k)]], [[0, 0], [k + 1, 0]], tekst, [], vak || [-0.5, x1, -0.08, 1.05]);
 
+/* twee hoedjes die samen 1 zijn: in x = 1.3 liggen de twee waarden op elkaar gestapeld */
+function partitieSchets() {
+  const X = x => 20 + x * 130, Y = y => 140 - y * 110;
+  const lijn = (pts, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1])).join('') + '" style="fill:none;' + stijl + '"/>';
+  const tekst = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:currentColor;font-size:14px">' + t + '</text>';
+  return '<svg viewBox="0 0 430 165" width="430" role="img" aria-label="op het interval van 1 tot 2 tellen de twee hoedjes op tot 1" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+    + '<rect x="' + X(1) + '" y="' + Y(1) + '" width="130" height="110" style="fill:var(--accent);opacity:.1"/>'
+    + lijn([[0, 0], [3, 0]], 'stroke:var(--muted);stroke-width:1')
+    + lijn([[0, 0], [1, 1], [2, 0]], 'stroke:var(--warm);stroke-width:2.6')
+    + lijn([[1, 0], [2, 1], [3, 0]], 'stroke:var(--ok);stroke-width:2.6')
+    + lijn([[1.3, 0], [1.3, 0.7]], 'stroke:var(--warm);stroke-width:9')
+    + lijn([[1.3, 0.7], [1.3, 1]], 'stroke:var(--ok);stroke-width:9')
+    + lijn([[1, 1], [2, 1]], 'stroke:var(--accent);stroke-width:5;stroke-linecap:round')
+    + tekst(X(1.5), Y(1) - 10, '1') + [0, 1, 2, 3].map(v => tekst(X(v), 158, v)).join('') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-bspline-eig', title: 'Eigenschappen van B-splines',
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
@@ -97,12 +113,7 @@ $$\sum_{i=j-k}^jN_{i,k+1}(x)=\dots=\sum_{i=j-1}^jN_{i,2}(x)=N_{j,1}(x).$$
 <p>Voor \(x\in[t_j,t_{j+1})\) is het rechterlid 1. Dat bewijst de eigenschap voor alle \(x\in[t_0,t_n)\). Het geval \(x=t_n\) volgt uit de continuïteit van de som voor \(k\ge1\).</p>`));
     add(root, tex`<div class="prose"><p>Zie het zo: waar het ene bultje daalt, stijgt de buur precies evenveel.</p>
 <p>Een voorbeeld met \(t_i=i\), graad 1 en \(x\in[1,2)\). Daar zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul, en hun som is 1.</p>
-<div style="max-width:520px">${ui.plot({ x: [0, 3], y: [0, 1.15], xlabel: 'x', height: 200, xticks: [0, 1, 2, 3], yticks: [0, 0.5, 1], aria: 'op het interval van 1 tot 2 tellen de twee hoedjes op tot 1', series: [
-  { pts: [[1, 0], [1, 1.15]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
-  { pts: [[2, 0], [2, 1.15]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
-  { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--warm)', width: 2.4, label: 'N₀,₂' },
-  { pts: [[1, 0], [2, 1], [3, 0]], color: 'var(--ok)', width: 2.4, label: 'N₁,₂' },
-  { pts: [[1, 1], [2, 1]], color: 'var(--accent)', width: 3.2, label: 'som' }] })}</div></div>`);
+${partitieSchets()}</div>`);
     add(root, B('eigenschap', ' 5.7: afgeleide', tex`<p>De (rechter)afgeleide van \(N_{i,k+1}(x)\) is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr)\\&\qquad(k\ge1).\end{aligned} \tag{5.31}$$`));
     add(root, P(tex`<p>In het bewijs gebruik je</p>
