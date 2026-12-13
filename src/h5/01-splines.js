@@ -149,7 +149,7 @@ $$\begin{aligned}&q_k(x)=c_1(x-t_1)_+^k\quad\text{met}\\&(x-t_1)_+^k=\begin{case
           x: [X0, X1], y: [-0.06 * top, top], width: 340, height: 160, xticks: [0, 0.5, 1, 1.5, 2], aria: `afgeknotte macht (x − 1)₊ tot de macht ${k}`,
           series: [{ pts: [[T1, -1], [T1, 99]], color: 'var(--muted)', dash: '3 4', width: 1 }, ...tpSeries(T1, k, X0, X1, { color: 'var(--accent)' })] })}</div>`;
       };
-      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px">${[0, 1, 2, 3].map(cell).join('')}</div><figcaption>De afgeknotte machten \((x-1)_+^k\) voor \(k=0,1,2,3\). De stippellijn is het knooppunt \(t_1=1\). Bij \(k=0\) hoort \(x=1\) nog bij het stuk waar de functie nul is (het volle bolletje). Boven elke grafiek staat welke afgeleide in het knooppunt springt.</figcaption></figure>`);
+      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px">${[0, 1, 2, 3].map(cell).join('')}</div></figure>`);
     }
     add(root, tex`<div class="prose"><p>Kijk naar wat er in het knooppunt gebeurt. Bij \(k=0\) springt de functie zelf van 0 naar 1. Bij \(k=1\) loopt de functie door, maar de helling springt van 0 naar 1. Dat zie je als een knik. Bij \(k=2\) loopt ook de helling door, en zie je geen knik meer. Toch springt de tweede afgeleide nog. In het algemeen is de \(j\)-de afgeleide</p>
 $$\frac{\mathrm d^j}{\mathrm dx^j}(x-t_1)_+^k=\frac{k!}{(k-j)!}\,(x-t_1)_+^{k-j},\qquad j=0,\dots,k.$$
