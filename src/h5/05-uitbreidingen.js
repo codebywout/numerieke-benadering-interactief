@@ -1,24 +1,47 @@
 /* =====================================================================
    Hoofdstuk 5 · stap 5: Samenvallende knooppunten en periodieke splines (§5.4)
    ===================================================================== */
-/* de tabel voor f[a,a,a,b,b]: rood is een afgeleide (alle punten gelijk), groen de gewone breuk uit links en linksboven */
-function abTabel() {
-  const rijen = [['f(a)'], ['f(a)', 'f′(a)'], ['f(a)', 'f′(a)', 'f″(a)/2'], ['f(b)', 'f[a,b]', 'f[a,a,b]', 'f[a,a,a,b]'], ['f(b)', 'f′(b)', 'f[a,b,b]', 'f[a,a,b,b]', 'f[a,a,a,b,b]']];
-  const punten = ['a', 'a', 'a', 'b', 'b'], X = k => 36 + k * 106, Y = r => 6 + r * 56, B = 90, H = 34;
-  let pijlen = '', vakken = '';
-  rijen.forEach((rij, r) => {
-    vakken += '<text x="10" y="' + (Y(r) + 23) + '" text-anchor="middle" style="fill:var(--muted);font-size:16px;font-weight:700">' + punten[r] + '</text>';
-    rij.forEach((t, k) => {
-      const gelijk = punten[r - k] === punten[r], kl = !k ? 'var(--muted)' : gelijk ? 'var(--hot)' : 'var(--ok)';
-      vakken += '<rect x="' + X(k) + '" y="' + Y(r) + '" width="' + B + '" height="' + H + '" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:2"/>'
-        + '<text x="' + (X(k) + B / 2) + '" y="' + (Y(r) + 22) + '" text-anchor="middle" style="fill:' + (k ? kl : 'currentColor') + ';font-size:14px;font-weight:700">' + t + '</text>';
-      if (k && !gelijk) [r, r - 1].forEach(q => {
-        pijlen += '<line x1="' + (X(k - 1) + B) + '" y1="' + (Y(q) + H / 2) + '" x2="' + X(k) + '" y2="' + (Y(r) + H / 2) + '" style="stroke:var(--ok);stroke-width:1.6"/>';
-      });
-    });
+/* f[a,a,a,b,b] in beeld: de veelterm p neemt in a drie gegevens van f over en in b twee */
+function hermiteFiguur() {
+  const f = x => 1.5 + Math.sin(2.3 * x), d1 = x => 2.3 * Math.cos(2.3 * x), d2 = x => -5.29 * Math.sin(2.3 * x);
+  const a = 0.7, b = 2.6, z = [a, a, a, b, b];
+  /* de tabel van gedeelde differenties, met afgeleiden waar de punten samenvallen */
+  const t = z.map(x => [f(x)]);
+  for (let k = 1; k < 5; k++) for (let i = k; i < 5; i++) t[i][k] = z[i] === z[i - k] ? (k === 1 ? d1(z[i]) : d2(z[i]) / 2) : (t[i][k - 1] - t[i - 1][k - 1]) / (z[i] - z[i - k]);
+  const p = x => { let s = 0, w = 1; for (let k = 0; k < 5; k++) { s += t[k][k] * w; w *= x - z[k]; } return s; };
+  const X = x => 20 + x * 148, Y = y => 205 - y * 66, as = 222;
+  const kromme = (g, stijl) => '<polyline points="' + linspace(0.1, 3.1, 160).filter(x => g(x) > -0.1 && g(x) < 2.95).map(x => X(x) + ',' + Y(g(x))).join(' ') + '" style="fill:none;' + stijl + '"/>';
+  const tekst = (x, y, txt, kl, maat) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:' + (maat || 13) + 'px;font-weight:700">' + txt + '</text>';
+  let h = '<line x1="20" y1="' + as + '" x2="480" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
+    + kromme(f, 'stroke:var(--accent);stroke-width:3.5') + kromme(p, 'stroke:var(--ok);stroke-width:2.8;stroke-dasharray:8 5')
+    + tekst(490, Y(f(3.1)) + 5, 'f', 'var(--accent)', 15) + tekst(450, 16, 'p', 'var(--ok)', 15);
+  [[a, 'a', 3, 'waarde, helling, kromming'], [b, 'b', 2, 'waarde, helling']].forEach(([x, naam, n, wat]) => {
+    h += '<line x1="' + X(x) + '" y1="' + as + '" x2="' + X(x) + '" y2="' + Y(f(x)) + '" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>'
+      + '<circle cx="' + X(x) + '" cy="' + Y(f(x)) + '" r="6.5" style="fill:var(--hot)"/>'
+      + tekst(X(x), as + 18, naam + ' (' + n + '×)', 'var(--hot)', 14) + tekst(X(x), as + 36, 'zelfde ' + wat, 'var(--muted)');
   });
-  return '<svg viewBox="0 0 552 270" role="img" aria-label="de tabel van gedeelde differenties voor a, a, a, b, b" style="display:block;width:100%;max-width:552px;height:auto;margin:10px 0 16px">' + pijlen + vakken + '</svg>';
+  return '<svg viewBox="0 0 500 266" role="img" aria-label="de veelterm p raakt f in a met waarde, helling en kromming, en in b met waarde en helling" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
+
+/* Figuren 5.6 en 5.7: de eerste B-spline van graad k over de knooppunten 0, 1, … met de gegeven meervoudigheden */
+function meervoudReeks(k, mults, kolommen) {
+  const B = 116, Hg = 138, n = k + 1;
+  const h = mults.map((mult, i) => {
+    const x0 = (i % kolommen) * B, y0 = Math.floor(i / kolommen) * Hg;
+    const T = mult.flatMap((m, t) => Array(m).fill(t)).slice(0, k + 2);
+    const X = x => x0 + 10 + x * 96 / n, Y = v => y0 + 100 - v * 72;
+    /* stukken tussen de knooppunten apart, zodat een sprong een sprong blijft */
+    const grenzen = [...new Set([0, ...T, n])].sort((a, b) => a - b);
+    const delen = grenzen.slice(1).map((r, q) => linspace(grenzen[q], r - 1e-9, 30).map(x => X(x) + ',' + Y(Nrec(T, 0, k + 1, x))).join(' '));
+    const sprong = T.filter(t => t === T[1]).length === k + 1 && T[0] < T[1] ? '<line x1="' + X(T[1]) + '" y1="' + Y(0) + '" x2="' + X(T[1]) + '" y2="' + Y(1) + '" style="stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3"/>' : '';
+    return '<text x="' + (x0 + 58) + '" y="' + (y0 + 16) + '" text-anchor="middle" style="fill:currentColor;font-size:12px;font-weight:700">' + mult.join('-') + '</text>'
+      + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(n) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:1.5"/>' + sprong
+      + delen.map(d => '<polyline points="' + d + '" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>').join('')
+      + T.map((t, q) => '<circle cx="' + X(t) + '" cy="' + (Y(0) + 7 + 7 * T.slice(0, q).filter(u => u === t).length) + '" r="2.8" style="fill:var(--hot)"/>').join('');
+  }).join('');
+  return '<svg viewBox="0 0 ' + kolommen * B + ' ' + Math.ceil(mults.length / kolommen) * Hg + '" role="img" aria-label="B-splines van graad ' + k + ' met samenvallende knooppunten" style="display:block;width:100%;max-width:' + kolommen * 140 + 'px;height:auto;margin:10px auto 18px">' + h + '</svg>';
+}
+const reeks = t => t.split(' ').map(m => m.split('').map(Number));
 
 /* eigenschap 1 voor f = x³ in de punten 0, 0, 1: p = x² raakt f in het dubbele punt en snijdt f in het enkele */
 function interpolatieFiguur() {
@@ -33,19 +56,6 @@ function interpolatieFiguur() {
     + tekst(X(1.12) + 22, Y(1.4) + 8, 'f', 'var(--accent)') + tekst(X(1.12) + 22, Y(1.25) + 16, 'p', 'var(--ok)')
     + tekst(X(0), Y(0) + 26, 'dubbel punt 0', 'var(--hot)') + tekst(X(0), Y(0) + 45, 'zelfde waarde en helling', 'var(--muted)')
     + tekst(X(1) - 62, Y(1) - 30, 'enkel punt 1', 'var(--hot)') + tekst(X(1) - 62, Y(1) - 11, 'zelfde waarde', 'var(--muted)') + '</svg>';
-}
-
-/* eigenschap 2 voor de punten 0, 0, 1: f[0,0,1] = −f(0) − f′(0) + f(1) */
-function samenstellingFiguur() {
-  const vak = (x, y, b, t, kl) => '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="36" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:2"/>'
-    + '<text x="' + (x + b / 2) + '" y="' + (y + 23) + '" text-anchor="middle" style="fill:' + kl + ';font-size:15px;font-weight:700">' + t + '</text>';
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  const bron = [[20, 'f(0)', '−1', 'var(--hot)'], [130, 'f′(0)', '−1', 'var(--hot)'], [340, 'f(1)', '+1', 'var(--ok)']];
-  return '<svg viewBox="0 0 450 175" role="img" aria-label="de gedeelde differentie in 0, 0, 1 is een som van f(0), f accent (0) en f(1) met gewichten" style="display:block;width:100%;max-width:450px;height:auto;margin:10px auto">'
-    + tekst(120, 14, 'dubbel punt 0', 'var(--muted)') + tekst(385, 14, 'enkel punt 1', 'var(--muted)')
-    + bron.map(([x, t, w, kl]) => '<line x1="' + (x + 45) + '" y1="60" x2="235" y2="130" style="stroke:' + kl + ';stroke-width:2"/>'
-      + vak(x, 24, 90, t, kl) + tekst(x + 45 + (190 - x) * 0.4 + (x < 190 ? -18 : 18), 92, w, kl)).join('')
-    + vak(175, 130, 120, 'f[0,0,1]', 'var(--accent)') + '</svg>';
 }
 
 /* het voorbeeld f = x³ in 0, 0, 1: de tabel, en de diagonaal levert de termen van p */
@@ -84,6 +94,29 @@ function meervoudFiguur() {
     + paneel(325, 'drievoudig', '+ zelfde kromming', u => 0.5 * u - 0.35 * u * u) + '</svg>';
 }
 
+/* kwadratische spline (k = 2) met een knooppunt in 1 van meervoud 1 tot 4 */
+function gladheidFiguur() {
+  const paneel = (l, x0, y0, titel, onder) => {
+    const T = [-2, -1, 0, ...Array(l).fill(1), 2, 3, 4], nb = T.length - 3;
+    const X = x => x0 + 15 + x * 105, Y = v => y0 + 128 - v * 68;
+    const xs = linspace(0, 1.999, 121).concat([1 - 1e-9, 1]).sort((a, b) => a - b);
+    const N = Array.from({ length: nb }, (_, j) => xs.map(x => Nrec(T, j, 3, x)));
+    const som = xs.map((_, i) => N.reduce((t, v, j) => t + (j % 2 ? 0.3 : 1.3) * v[i], 0));
+    const lijn = (v, stijl) => (l >= 3 ? [p => p < 1, p => p >= 1] : [() => true])
+      .map(deel => '<polyline points="' + xs.map((x, i) => (deel(x) ? X(x) + ',' + Y(v[i]) : '')).join(' ') + '" style="fill:none;' + stijl + '"/>').join('');
+    const tekst = (y, t, kl) => '<text x="' + X(1) + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+    let h = tekst(y0 + 18, titel, 'var(--hot)')
+      + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(2) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>'
+      + N.map(v => lijn(v, 'stroke:var(--muted);stroke-width:1;opacity:.6')).join('')
+      + (l < 4 ? lijn(som, 'stroke:var(--accent);stroke-width:3.5') : '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(2) + '" y2="' + Y(0) + '" style="stroke:var(--hot);stroke-width:3.5"/>');
+    for (let q = 0; q < l; q++) h += '<circle cx="' + X(1) + '" cy="' + (Y(0) + 9 + q * 9) + '" r="3.8" style="fill:var(--hot)"/>';
+    return h + tekst(y0 + 180, onder, 'var(--muted)');
+  };
+  return '<svg viewBox="0 0 480 376" role="img" aria-label="bij meervoud 1 is de spline glad, bij 2 heeft ze een knik, bij 3 een sprong, bij 4 is een B-spline overal nul" style="display:block;width:100%;max-width:560px;height:auto;margin:12px auto">'
+    + paneel(1, 0, 0, 'enkelvoudig', 'glad') + paneel(2, 240, 0, 'dubbel (= k)', 'continu, met een knik')
+    + paneel(3, 0, 190, 'drievoudig (= k + 1)', 'een sprong') + paneel(4, 240, 190, 'viervoudig (= k + 2)', 'een B-spline is overal 0') + '</svg>';
+}
+
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
@@ -95,8 +128,8 @@ $$f[x_i,\ldots,x_j]=\frac{f[x_{i+1},\ldots,x_j]-f[x_i,\ldots,x_{j-1}]}{x_j-x_i}.
 <p>Is \(x_i=\cdots=x_j\), dan gebruik je een afgeleide.</p>
 $$f[x_i,\ldots,x_j]=\frac{f^{(j-i)}(x_i)}{(j-i)!}.$$
 <p>Waarom die afgeleide? Schuif twee punten naar elkaar toe. Dan gaat \(f[x_i,x_{i+1}]\) naar \(f'(x_i)\). Zo gaat in het algemeen \(f[x_i,\ldots,x_j]\) naar \(f^{(j-i)}(x_i)/(j-i)!\). De nieuwe definitie is dus de natuurlijke limiet.</p>
-<p>Als voorbeeld de tabel voor \(f[a,a,a,b,b]\). In de eerste drie rijen staan enkel gelijke punten. De rode vakjes zijn dus afgeleiden. De groene zijn de gewone breuk, uit de vakjes links en linksboven.</p>
-${abTabel()}
+<p>Als voorbeeld \(f[a,a,a,b,b]\). Het punt \(a\) telt drie keer en \(b\) twee keer. De bijhorende veelterm \(p\) neemt dus in \(a\) ook \(f'\) en \(f''\) over, en in \(b\) ook \(f'\).</p>
+${hermiteFiguur()}
 <p>Twee eigenschappen uit §5.3.1 gelden nu ook in dit algemenere geval. De cursus geeft ze zonder bewijs. De eerste verklaart waarom de aangepaste definitie (5.38) de juiste keuze is. De tweede heb je nodig voor de gladheid van splines met samenvallende knooppunten.</p></div>`);
     add(root, B('eigenschap', ' 1: interpolatie-eigenschap', tex`<p>Zij \(a_k=f[x_i,x_{i+1},\ldots,x_{i+k}]\). Bekijk de veelterm</p>
 $$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qquad\cdots+a_{j-i}(x-x_i)(x-x_{i+1})\cdots(x-x_{j-1}).\end{aligned}$$
@@ -104,8 +137,7 @@ $$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qqua
 $$p_{j-i}^{(r)}(x_s)=f^{(r)}(x_s)\quad\text{voor}\quad r=0,\ldots,l.$$
 ${meervoudFiguur()}`));
     add(root, B('eigenschap', ' 2: lineaire-samenstellingseigenschap', tex`<p>De gedeelde differentie \(f[x_i,\ldots,x_j]\) is een lineaire combinatie van de functiewaarden \(f(x_s)\) in de enkelvoudige knooppunten. In een \((l+1)\)-voudig knooppunt \(x_s\) doen ook de afgeleiden mee. Daar gaat het om \(f^{(r)}(x_s)\) met \(r=0,\ldots,l\).</p>
-<p>Voor de punten \(0,0,1\) is \(f[0,0,1]=f(1)-f(0)-f'(0)\).</p>
-${samenstellingFiguur()}`));
+<p>Voor de punten \(0,0,1\) is \(f[0,0,1]=f(1)-f(0)-f'(0)\).</p>`));
     add(root, tex`<div class="prose"><h2>Een klein voorbeeld van de interpolatie-eigenschap</h2>
 <p>Neem \(f(x)=x^3\) in de punten \(0,0,1\). Het punt \(0\) is dubbel. De tabel geeft \(f[0]=0\) en \(f[0,0]=f'(0)=0\). Verder is \(f[0,1]=1\). Dan volgt</p>
 $$f[0,0,1]=\frac{f[0,1]-f[0,0]}{1-0}=1.$$
@@ -121,8 +153,14 @@ $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\ldots,t_{i+k+1})(t-x)_+^k.$$
 <li>In een \(l\)-voudig knooppunt met \(l\le k\) zijn de afgeleiden continu tot en met orde \(k-l\).</li>
 <li>In een \((k+1)\)-voudig knooppunt is de spline mogelijk discontinu.</li>
 <li>Heeft een knooppunt meervoudigheid \(k+2\) of meer, dan hoort er een B-spline bij die overal nul is. Dat geval sluiten we verder uit.</li></ul>
+<p>Hieronder de vier gevallen voor \(k=2\). De stippen tellen de meervoudigheid.</p>
+${gladheidFiguur()}
 <p>Waarom \(k-l\)? Een \(l\)-voudig knooppunt geeft termen tot \((t_s-x)_+^{k-l+1}\). Die macht heeft continue afgeleiden tot en met orde \(k-l\). Bij \(l=k+1\) krijg je \((t_s-x)_+^0\). Dat is een sprongfunctie.</p>
 <p>Figuur 5.6 van de cursus toont kwadratische B-splines \(N_{-2,3}(x)\) met knooppunten \(0,1,2,3\), telkens met een andere meervoudigheid. Figuur 5.7 doet hetzelfde voor kubische B-splines \(N_{-3,4}(x)\) met knooppunten \(0,1,2,3,4\). De demo hieronder toont zulke B-splines.</p>
+<p><b>Figuur 5.6</b> (\(k=2\)). Boven elke grafiek staat de meervoudigheid van de knooppunten \(0,1,2,3\).</p>
+${meervoudReeks(2, reeks('1111 2111 1211 1121 2211 3111 1311'), 4)}
+<p><b>Figuur 5.7</b> (\(k=3\)), knooppunten \(0,1,2,3,4\).</p>
+${meervoudReeks(3, reeks('11111 21111 12111 11211 11121 22111 21211 12211 31111 13111 11311 32111 23111 41111 14111'), 5)}
 <h2>Een dubbel knooppunt geeft een knik</h2>
 <p>Neem \(k=2\) en de knooppunten \(0,1,1,2\). Het knooppunt \(1\) is dubbel. Bereken \(N_{0,3}\) met de recursie. Een term met noemer \(0\) laat je weg, want de bijbehorende B-spline is dan toch nul. Over \(0,1,1\) is \(N_{0,2}(x)=x\) op \([0,1)\). Over \(1,1,2\) is \(N_{1,2}(x)=2-x\) op \([1,2)\). Dan is</p>
 $$N_{0,3}(x)=\frac{x-0}{1-0}N_{0,2}(x)+\frac{2-x}{2-1}N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt 1,\\(2-x)^2, & 1\le x\lt 2.\end{cases}$$
