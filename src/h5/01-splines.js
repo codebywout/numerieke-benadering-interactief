@@ -154,6 +154,18 @@ $$\begin{aligned}&q_k(x)=c_1(x-t_1)_+^k\quad\text{met}\\&(x-t_1)_+^k=\begin{case
     add(root, tex`<div class="prose"><p>Kijk naar wat er in het knooppunt gebeurt. Bij \(k=0\) springt de functie zelf van 0 naar 1. Bij \(k=1\) loopt de functie door, maar de helling springt van 0 naar 1. Dat zie je als een knik. Bij \(k=2\) loopt ook de helling door, en zie je geen knik meer. Toch springt de tweede afgeleide nog. In het algemeen is de \(j\)-de afgeleide</p>
 $$\frac{\mathrm d^j}{\mathrm dx^j}(x-t_1)_+^k=\frac{k!}{(k-j)!}\,(x-t_1)_+^{k-j},\qquad j=0,\dots,k.$$
 <p>Voor \(j\lt k\) is dat weer een afgeknotte macht met een positieve exponent, dus continu in \(t_1\). Voor \(j=k\) blijft \(k!\,(x-t_1)_+^0\) over, een sprong van 0 naar \(k!\). Dat is precies wat \(q_k\) moest doen.</p></div>`);
+    add(root, tex`<div class="prose"><p>Herhaal de redenering voor drie intervallen, dan vier, enzovoort. Uiteindelijk krijg je een zeer compacte voorstelling.</p>
+$$s(x)=\sum_{i=0}^ka_ix^i+\sum_{i=1}^{n-1}c_i(x-t_i)_+^k. \tag{5.7}$$
+<p>Formule (5.7) bevat maar \(n+k\) coëfficiënten, en dat is het kleinst mogelijke aantal. Het stel lineair onafhankelijke functies</p>
+$$1,\ x,\ x^2,\ \dots,\ x^k,\ (x-t_1)_+^k,\ \dots,\ (x-t_{n-1})_+^k \tag{5.8}$$
+<p>is dus een basis van de splineruimte. Met een gelijkaardige redenering toon je aan dat ook</p>
+$$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
+<p>een basis is.</p>
+<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p>
+<h2>Demo, een spline als som van afgeknotte machten</h2>
+<p><b>De vraag.</b> Neem het voorbeeld hierboven, met \(a_0=0\) en \(a_1=1\) al ingevuld. Dan is \(s(x)=x+c_1(x-1)_+\). Zoek \(c_1\) zodat ook \(s(2)=0\).</p>
+<p><b>Wat je ziet.</b> De rechte \(x\) (grijs gestippeld), de correctieterm \(c_1(x-1)_+\) (oranje gestippeld) en hun som \(s(x)\) (blauw). De rode punten zijn de drie voorwaarden.</p>
+<p><b>Probeer dit.</b> Schuif \(c_1\). Links van 1 verandert er niets, want daar is de correctieterm nul. Rechts van 1 kantelt de spline. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let c1 = -0.5;
