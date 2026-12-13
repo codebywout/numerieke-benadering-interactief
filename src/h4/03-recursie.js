@@ -82,8 +82,7 @@ $$x_1=-\sqrt{\tfrac35}\approx-0.775,\quad x_2=0,\quad x_3=\sqrt{\tfrac35}\approx
   { pts: [[-1, -0.4], [1, 0.4]], color: 'var(--ok)', marker: true, noLine: true, r: 5, label: 'waarde in de randpunten' }] })}<figcaption>De veelterm \(P_3\) gaat drie keer door nul tussen de randpunten (stippellijnen). Buiten \([-1,1]\) wisselt ze niet meer van richting.</figcaption></figure>
 <p>In veel numerieke toepassingen moet je de nulpunten van een orthogonale veelterm nauwkeurig kennen. Denk aan het oplossen van partiële differentiaalvergelijkingen met de Gauss-collocatiemethode, aan het berekenen van integralen met Gauss-kwadratuurformules, en aan optimale interpolatiemethoden. De orthogonale veelterm ligt volledig vast door de waarden van \(\alpha_k\), \(\beta_k\) en \(\lambda_k\). Dus ook de nulpunten liggen daarmee vast. Om ze te berekenen gebruik je de volgende eigenschap.</p></div>`);
     add(root, B('stelling', ' 4.2.5', tex`<p>De nulpunten van de veelterm \(\varphi_n(x)\) zijn de eigenwaarden van de \(n\times n\) tridiagonale matrix \(\operatorname{tridiag}(\nu_{k-1};\alpha_k;\mu_k)\), met \(\nu_k=\beta_{k+1}\) en \(\mu_k=1/\lambda_k\). Hier volgen \(\alpha_k\), \(\beta_k\) en \(\lambda_k\) uit (4.11) en de normalisatievoorwaarde.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> De recursie zegt dat vermenigvuldigen met \(x\) op de vector \((\varphi_0,\dots,\varphi_{n-1})\) werkt als een tridiagonale matrix. Op één term met \(\varphi_n\) na. In een nulpunt van \(\varphi_n\) valt die term weg, en dan heb je een eigenvector.</p>
-<p>Herschrijf de fundamentele recursie als</p>
+    add(root, P(tex`<p>Herschrijf de fundamentele recursie als</p>
 $$\beta_k\varphi_{k-2}(x)+\alpha_k\varphi_{k-1}(x)+\frac1{\lambda_k}\varphi_k(x)=x\varphi_{k-1}(x).$$
 <p>Met \(\nu_k=\beta_{k+1}\) en \(\mu_k=1/\lambda_k\) wordt dat</p>
 $$\nu_{k-1}\varphi_{k-2}(x)+\alpha_k\varphi_{k-1}(x)+\mu_k\varphi_k(x)=x\varphi_{k-1}(x). \tag{4.18}$$
