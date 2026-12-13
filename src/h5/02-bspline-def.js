@@ -106,12 +106,22 @@ $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&0&0&
 $$\begin{aligned}M_{i,k+1}(x)&=f[t_i,t_{i+1},\dots,t_{i+k+1}]\\&=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.\end{aligned}$$
 <p>De functie \(M_{i,k+1}(x)\) is dus een lineaire combinatie van afgeknotte machtsfuncties van graad \(k\), van de vorm (5.9). Het is dus een splinefunctie. Voor \(N_{i,k+1}(x)\) geldt hetzelfde.</p>`));
     add(root, tex`<div class="prose"><h3>Genoeg B-splines voor een basis</h3>
-<p>De afgeknotte machten \((t_s-x)_+^k\) zijn maar een deel van de splinebasis. Zijn er dan genoeg B-splines voor een basis, bij gegeven \(k\) en \(n\)? De dimensie van de splineruimte is \(n+k\). Met de knooppunten \(t_0,t_1,\dots,t_n\) kan je al \(n-k\) B-splines maken, namelijk \(M_{i,k+1}(x)\) met \(i=0,\dots,n-k-1\). De laatste gebruikt de abscis \(t_{(n-k-1)+k+1}=t_n\). Er ontbreken dus nog \((n+k)-(n-k)=2k\) onafhankelijke basisfuncties.</p>
-<p>In plaats van machten van \(x\) of andere functies toe te voegen, neem je \(2k\) extra knooppunten, \(k\) links van \(t_0\) en \(k\) rechts van \(t_n\). Zo krijg je \(n+2k+1\) knooppunten.</p>
+<p>Een basis van de splineruimte op \([t_0,t_n]\) telt \(n+k\) functies. Zoveel B-splines heb je dus nodig.</p>
+<p><b>Het probleem.</b> Eén B-spline van graad \(k\) gebruikt \(k+2\) opeenvolgende knooppunten, van \(t_i\) tot \(t_{i+k+1}\). Met enkel \(t_0,\dots,t_n\) kan \(i\) lopen van \(0\) tot \(n-k-1\). Dat zijn maar \(n-k\) B-splines. Je komt er</p>
+$$(n+k)-(n-k)=2k$$
+<p>te kort.</p>
+<p><b>De oplossing.</b> Voeg \(k\) knooppunten toe links van \(t_0\) en \(k\) rechts van \(t_n\). Dat geeft \(n+2k+1\) knooppunten,</p>
 $$t_{-k},\ t_{-k+1},\ \dots,\ t_{-1},\ t_0,\ t_1,\ \dots,\ t_{n-1},\ t_n,\ t_{n+1},\ \dots,\ t_{n+k}. \tag{5.21}$$
-<p>Daarbij horen de \(n+k\) B-splines</p>
+<p>Nu kan \(i\) lopen van \(-k\) tot \(n-1\), en heb je precies \(n+k\) B-splines,</p>
 $$M_{i,k+1}(x)\quad\text{met}\quad i=-k,\dots,n-1. \tag{5.22}$$
-<p>Dat ze op \([t_0,t_n]\) een basis vormen, volgt uit de eigenschappen in de volgende les.</p></div>`);
+<p><b>Voorbeeld.</b> Neem \(k=1\), \(n=3\) en de knooppunten \(0,1,2,3\). Je hebt \(n+k=4\) hoedjes nodig, maar er passen er maar \(n-k=2\) (vol getekend). Met de extra knooppunten \(-1\) en \(4\) komen er twee bij (gestreept). De grijze lijnen begrenzen \([0,3]\).</p>
+<div style="max-width:520px">${ui.plot({ x: [-1, 4], y: [0, 1.15], xlabel: 'x', height: 190, xticks: [-1, 0, 1, 2, 3, 4], yticks: [0, 1], aria: 'vier hoedjes op de knooppunten 0 tot 3 met de extra knooppunten min 1 en 4', series: [
+  { pts: [[0, 0], [0, 1.15]], color: 'var(--muted)', width: 1.4 }, { pts: [[3, 0], [3, 1.15]], color: 'var(--muted)', width: 1.4 },
+  { pts: [[-1, 0], [0, 1], [1, 0]], color: 'var(--hot)', width: 2.6, dash: '6 4' },
+  { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--accent)', width: 2.6 },
+  { pts: [[1, 0], [2, 1], [3, 0]], color: 'var(--accent)', width: 2.6 },
+  { pts: [[2, 0], [3, 1], [4, 0]], color: 'var(--hot)', width: 2.6, dash: '6 4' }] })}</div>
+<p>Dat de B-splines (5.22) op \([t_0,t_n]\) ook echt een basis vormen, volgt uit de eigenschappen in de volgende les.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel knooppunten heb je in totaal nodig voor een B-splinebasis van kubische splines op t₀, …, t₈?',
       opts: ['9', '12', '15'], correct: 2, why: 'Met n = 8 en k = 3 heb je n + 2k + 1 = 15 knooppunten, 3 extra links en 3 extra rechts. Die bepalen n + k = 11 B-splines.' });
   },
