@@ -27,13 +27,15 @@ $$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
     add(root, B('definitie', ' 4.4.1: Legendre-veeltermen (te kennen)', tex`<p>De veeltermen \(P_0(x),P_1(x),P_2(x),\dots\) met \(P_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)\equiv1\) op \([-1,1]\), heten de veeltermen van <b>Legendre</b>.</p>`));
     add(root, tex`<div class="prose"><p>De figuur toont de Legendre-veeltermen van graad 1 tot 8, zoals Figuur 4.6 van de cursus. Kies een graad om één veelterm te volgen.</p></div>`);
     polyFamilyFig(root, { start: 5, f: legP, zeros: legendreZeros, name: n => `P${SUB(n)}(x)`, aria: 'Legendre-veeltermen' });
-    add(root, tex`<div class="prose"><p>De klassieke recursie voor de Legendre-veeltermen volgt uit Stelling 4.2.3.</p>
+    add(root, tex`<div class="prose"><p><b>Recursie.</b> Uit Stelling 4.2.3 volgt, met \(P_0=1\) en \(P_1=x\),</p>
 $$P_k(x)=\frac{2k-1}k\,x\,P_{k-1}(x)-\frac{k-1}k\,P_{k-2}(x). \tag{4.32}$$
-<p>Met \(P_0=1\) en \(P_1=x\) geeft \(k=2\) de veelterm \(P_2(x)=\tfrac32x^2-\tfrac12=\tfrac12(3x^2-1)\), en inderdaad is \(P_2(1)=1\). De monische veelterm uit Voorbeeld 4.2 is deze \(P_2\), gedeeld door de leidende coëfficiënt \(\tfrac32\). Verder is \(P_3=\tfrac12(5x^3-3x)\) en \(P_4=\tfrac18(35x^4-30x^2+3)\). De normen zijn \(\int_{-1}^1P_k^2\,\mathrm dx=\frac2{2k+1}\).</p>
-<p>In de vorm \(\lambda_k\bigl(xP_{k-1}-\beta_kP_{k-2}\bigr)\) van (4.10) lees je uit (4.32) af dat \(\lambda_k=\frac{2k-1}k\) en \(\lambda_k\beta_k=\frac{k-1}k\). Voor \(k=3\) is dus \(\beta_3=\tfrac25\), en niet de monische waarde \(\tfrac4{15}\). De parameters \(\alpha_k\), \(\beta_k\) en \(\lambda_k\) hangen af van de normalisatie. Meng ze dus niet.</p>
-<p>Een voorbeeld. Benader \(|x|\) op \([-1,1]\) door een veelterm van graad 4. De oneven coëfficiënten zijn nul, want \(|x|\) is even. Verder is \(\int_{-1}^1|x|\,\mathrm dx=1\), dus \(a_0=\tfrac12\). Ook \(\int_{-1}^1|x|P_2\,\mathrm dx=\int_0^1(3x^3-x)\,\mathrm dx=\tfrac14\), dus \(a_2=\frac{1/4}{2/5}=\tfrac58\). Tot slot is</p>
-$$\begin{aligned}\int_{-1}^1|x|P_4\,\mathrm dx&=\tfrac14\int_0^1(35x^5-30x^3+3x)\,\mathrm dx\\&=\tfrac14\bigl(\tfrac{35}6-\tfrac{15}2+\tfrac32\bigr)=-\tfrac1{24},\end{aligned}$$
-<p>en met \(\|P_4\|^2=\tfrac29\) is \(a_4=-\tfrac3{16}\). Dus \(|x|\approx\tfrac12+\tfrac58P_2(x)-\tfrac3{16}P_4(x)\).</p>
+<p>Zo krijg je</p>
+$$\begin{aligned}P_2&=\tfrac12(3x^2-1),\\P_3&=\tfrac12(5x^3-3x),\\P_4&=\tfrac18(35x^4-30x^2+3),\end{aligned}$$
+<p>met \(\|P_k\|^2=\frac2{2k+1}\).</p>
+<p><b>Let op de normalisatie.</b> Hier is \(P_k(1)=1\), in Voorbeeld 4.2 waren de veeltermen monisch. Ze verschillen een constante factor, maar \(\beta_k\) en \(\lambda_k\) zijn anders. Zo is hier \(\beta_3=\tfrac25\), en monisch \(\tfrac4{15}\).</p>
+<p><b>Voorbeeld.</b> Benader \(|x|\) op \([-1,1]\) met graad 4. De functie is even, dus enkel \(a_0\), \(a_2\) en \(a_4\) zijn niet nul. Met \(a_k=(|x|,P_k)/\|P_k\|^2\) vind je</p>
+$$a_0=\tfrac12,\qquad a_2=\tfrac58,\qquad a_4=-\tfrac3{16}.$$
+<p>Dus \(|x|\approx\tfrac12+\tfrac58P_2(x)-\tfrac3{16}P_4(x)\).</p>
 
 <h2>Chebyshev-veeltermen</h2>
 <h3>Definitie en constructie van de orthogonale rij</h3></div>`);
