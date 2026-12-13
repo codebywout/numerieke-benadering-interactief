@@ -12,43 +12,34 @@ function lineaireCombinatie() {
     .replace(/r="4"/g, 'r="2.4"').replace(/stroke-width:2\.4/g, 'stroke-width:1.5').replace(/stroke-width:1\.6/g, 'stroke-width:.9');
 }
 
-/* de voorbeelden van de Boor. meng[r] = [ouder A, ouder B, nieuw punt, α (of [α, 1 − α] als tekst), linkerknoop, rechterknoop, uitkomst];
+/* de voorbeelden van de Boor. meng[stap] = [ouder A, ouder B, nieuw punt];
    niveau = de ronde waarin een punt ontstaat */
 const BOOR_VB = {
   lineair: {
     x: 1.5, X: x => 30 + x * 127, Y: y => 170 - (y - 1) * 60, knopen: [1, 2], as: [0, 1, 2, 3],
-    P: [[1, 1], [2, 3], [1.5, 2]], knp: [[1], [2], [1.5]], niveau: [0, 0, 1], naam: ['1', '3', '2'], plek: [[-22, 5], [23, 5], [-18, -12]],
-    spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2, ronde: ['ronde 1'],
-    meng: [[0, 1, 2, 0.5, 1, 2, '2 = s(1.5)']],
+    P: [[1, 1], [2, 3], [1.5, 2]], niveau: [0, 0, 1], naam: ['1', '3', '2'], plek: [[-22, 5], [23, 5], [-18, -12]],
+    spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2,
+    meng: [[0, 1, 2]],
   },
   kwadratisch: {
     x: 2.5, X: x => 30 + (x - 1) * 127, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3], as: [1, 2, 3, 4],
-    P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], knp: [[1, 2], [2, 3], [3, 4], [2, 2.5], [2.5, 3], [2.5, 2.5]], niveau: [0, 0, 0, 1, 1, 2], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
+    P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], niveau: [0, 0, 0, 1, 1, 2], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
     plek: [[-22, 5], [0, -17], [23, 5], [-34, -7], [34, -9], [30, 18]],
     spline: x => { const v = x - 2; return (1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2; },
-    lijnen: [[0, 1, 0], [1, 2, 0], [3, 4, 2]], start: 3, ronde: ['ronde 1', 'ronde 1', 'ronde 2'],
-    meng: [[0, 1, 3, 0.75, 1, 3, '3.25'], [1, 2, 4, 0.25, 2, 4, '3.5'], [3, 4, 5, 0.5, 2, 3, '3.375 = s(2.5)']],
+    lijnen: [[0, 1, 0], [1, 2, 0], [3, 4, 2]], start: 3,
+    meng: [[0, 1, 3], [1, 2, 4], [3, 4, 5]],
   },
   kubisch: {
     x: 3.5, X: x => 20 + (x - 1) * 80, Y: y => 250 - y * 32, h: 248, knopen: [3, 4], as: [1, 2, 3, 4, 5, 6],
     P: [[2, 1], [3, 7], [4, 1], [5, 7], [17 / 6, 6], [3.5, 4], [25 / 6, 2], [10 / 3, 4.5], [11 / 3, 3.5], [3.5, 4]],
-    knp: [[1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [2, 3, 3.5], [3, 3.5, 4], [3.5, 4, 5], [3, 3.5, 3.5], [3.5, 3.5, 4], [3.5, 3.5, 3.5]],
     niveau: [0, 0, 0, 0, 1, 1, 1, 2, 2, 3],
     naam: ['1', '7', '1', '7', '6', '4', '2', '4.5', '3.5', '4'],
     plek: [[-20, 5], [0, -16], [0, 24], [22, 5], [-20, -4], [22, -4], [22, -2], [-25, 0], [25, 6], [20, -8]],
     spline: x => { const v = x - 3, w = 1 - v; return (w * w * w * 1 + (3 * v * v * v - 6 * v * v + 4) * 7 + (-3 * v * v * v + 3 * v * v + 3 * v + 1) * 1 + v * v * v * 7) / 6; },
     lijnen: [[0, 1, 0], [1, 2, 0], [2, 3, 0], [4, 5, 2], [5, 6, 3], [7, 8, 5]], start: 4,
-    ronde: ['ronde 1', 'ronde 1', 'ronde 1', 'ronde 2', 'ronde 2', 'ronde 3'],
-    meng: [[0, 1, 4, ['5/6', '1/6'], 1, 4, '6'], [1, 2, 5, 0.5, 2, 5, '4'], [2, 3, 6, ['1/6', '5/6'], 3, 6, '2'],
-      [4, 5, 7, 0.75, 2, 4, '4.5'], [5, 6, 8, 0.25, 3, 5, '3.5'], [7, 8, 9, 0.5, 3, 4, '4 = s(3.5)']],
+    meng: [[0, 1, 4], [1, 2, 5], [2, 3, 6], [4, 5, 7], [5, 6, 8], [7, 8, 9]],
   },
 };
-/* de knooppunten die twee buren delen (bij k = 1 delen ze er geen) */
-function boorGedeeld(vb, m) {
-  if (!m) return [];
-  const rest = [...vb.knp[m[1]]];
-  return vb.knp[m[0]].filter(t => { const i = rest.indexOf(t); if (i < 0) return false; rest.splice(i, 1); return true; });
-}
 /* de tekening in stap i: welke twee punten worden gemengd */
 function deboorSchets(vb, stap) {
   const { X, Y, P, naam, plek, x: xs, knopen } = vb, as = vb.h || 218; // knopen: het interval van de spline; vb.as: de knooppunten op de as
@@ -81,21 +72,25 @@ function deboorSchets(vb, stap) {
   });
   return '<svg viewBox="0 0 440 ' + (as + 24) + '" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
 }
-/* rechts naast de tekening: de berekening van stap i, van boven naar onder */
-function deboorKaart(vb, stap) {
-  const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
-  const kleur = (t, kl) => '<span style="color:' + kl + '">' + t + '</span>';
-  const rij = inhoud => '<div style="padding:12px 0;border-top:1px solid var(--line)">' + inhoud + '</div>';
-  const kaart = (titel, inhoud) => '<div style="flex:1 1 230px;min-height:330px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums"><div style="padding-bottom:8px">' + titel + '</div>' + inhoud + '</div>';
-  const m = stap ? vb.meng[stap - 1] : null, weg = boorGedeeld(vb, m);
-  const paar = (i, kl) => { const over = [...weg]; return '<span style="display:inline-block;border:2px solid ' + kl + ';border-radius:8px;padding:2px 10px;margin:0 4px">'
-    + vb.knp[i].map(t => { const j = over.indexOf(t); if (j < 0) return t; over.splice(j, 1); return '<s style="opacity:.4">' + t + '</s>'; }).join(', ') + '</span>'; };
-  if (!m) return '<div style="flex:1 1 230px;min-height:330px"></div>'; // bij de start valt er nog niets te rekenen
-  const [p, q, , gew, l, r, uit] = m, [al, rest] = Array.isArray(gew) ? gew : [gew, 1 - gew];
-  return kaart(vb.ronde[stap - 1],
-    rij(paar(p, 'var(--warm)') + paar(q, 'var(--ok)'))
-    + rij('α = ' + breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = ' + al)
-    + rij(kleur(rest + ' · ' + vb.P[p][1], 'var(--warm)') + ' + ' + kleur(al + ' · ' + vb.P[q][1], 'var(--ok)') + '<div style="margin-top:4px">' + kleur('= ' + uit, 'var(--hot)') + '</div>'));
+/* rechts naast de tekening: de tabel van de Boor, die per stap een vakje verder is ingevuld.
+   Elk nieuw punt komt in de rij van zijn rechterouder, in de kolom van zijn ronde. */
+function deboorTabel(vb, stap) {
+  const rij = vb.P.map((_, i) => i);
+  vb.meng.forEach(([, q, nieuw]) => { rij[nieuw] = rij[q]; });
+  const m = stap ? vb.meng[stap - 1] : [], kleur = i => (i === m[0] ? 'var(--warm)' : i === m[1] ? 'var(--ok)' : i === m[2] ? 'var(--hot)' : '');
+  const kolommen = Math.max(...vb.niveau) + 1;
+  const vak = (inhoud, stijl) => '<span style="display:inline-block;box-sizing:border-box;width:52px;height:34px;line-height:30px;border:2px solid transparent;border-radius:8px;text-align:center;' + (stijl || '') + '">' + inhoud + '</span>';
+  const lijn = (inhoud, extra) => '<div style="display:flex;justify-content:center;gap:4px;' + (extra || '') + '">' + inhoud + '</div>';
+  let h = lijn(Array.from({ length: kolommen }, (_, r) => vak('c<sup>[' + r + ']</sup>', 'color:var(--muted);font-size:14px')).join(''), 'border-bottom:1px solid var(--line);margin-bottom:6px');
+  for (let y = 0; y < vb.start; y++) {
+    h += lijn(Array.from({ length: kolommen }, (_, r) => {
+      const i = vb.P.findIndex((_, i) => rij[i] === y && vb.niveau[i] === r);
+      if (i < 0 || i >= vb.start + stap) return vak('');
+      const kl = kleur(i);
+      return vak(vb.naam[i], kl ? 'border-color:' + kl + ';color:' + kl : '');
+    }).join(''), 'margin:2px 0');
+  }
+  return '<div style="flex:1 1 230px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums">' + h + '</div>';
 }
 
 /* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
@@ -148,7 +143,7 @@ $$\begin{array}{c|cccc}i&c_i^{[0]}&c_i^{[1]}&c_i^{[2]}&c_i^{[3]}\\\hline 0&1\\1&
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) {
       const { c, out } = DEMO.fig(root);
-      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorKaart(vb, i) + '</div>'; };
+      const teken = i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorTabel(vb, i) + '</div>'; };
       // bij meer dan één stap loopt de figuur vanzelf rond, zolang ze in beeld is
       if (vb.meng.length === 1) teken(1); else {
         let i = 0, tel = 0, klok = null, zichtbaar = false, pauze = false;
