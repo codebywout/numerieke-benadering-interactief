@@ -380,8 +380,7 @@ ${tx(0.85, 1.05, "v", "var(--ink)", "end", true)}${tx(0, -0.3, "Pv", "var(--acce
     add(
       root,
       P(
-        tex`<p><b>Idee van het bewijs.</b> Een vierkante matrix is inverteerbaar als enkel de nulvector op nul wordt afgebeeld. Een vector die \(B^*A\) op nul afbeeldt, geeft een vector die in beide ruimten tegelijk ligt.</p>
-<p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`,
+        tex`<p>Stel \(B^*Ay=0\). Noem \(x=Ay\). Dan ligt \(x\) in \(\mathcal S_1\), want het is een combinatie van de kolommen van \(A\). En \(B^*x=0\) zegt dat \(x\) loodrecht staat op alle \(b_j\), dus op \(\mathcal S_2^\perp\). Dan ligt \(x\) in \((\mathcal S_2^\perp)^\perp=\mathcal S_2\). Volgens (2.11) is \(\mathcal S_1\cap\mathcal S_2=\{0\}\), dus \(x=Ay=0\). Omdat de kolommen van \(A\) een basis zijn, zijn ze lineair onafhankelijk, en dus is \(y=0\). De matrix \(B^*A\) is inverteerbaar.</p>`,
         "Bewijs dat \\(B^*A\\) inverteerbaar is",
       ),
     );
@@ -412,8 +411,7 @@ $$A=\begin{bmatrix}1&0\\0&1\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}1&1\\0&1\\
     );
     add(
       root,
-      P(tex`<p><b>Idee van het bewijs.</b> Kies een orthonormale basis die eerst \(R(P)\) en dan \(N(P)\) opspant. In die basis is \(P\) een diagonaalmatrix met enen en nullen. Die is reëel en symmetrisch, dus \(P=P^*\). Omgekeerd maakt \(P=P^*\) het inwendig product van een vector uit \(R(P)\) en een uit \(N(P)\) nul.</p>
-<p><b>De voorwaarde is nodig.</b> Neem een orthonormale basis \(q_1,\ldots,q_n\) van \(R(P)\) en een orthonormale basis \(q_{n+1},\ldots,q_m\) van \(N(P)\). Omdat beide ruimten volgens de definitie loodrecht op elkaar staan, is \(Q=[q_1\ \cdots\ q_n\ q_{n+1}\ \cdots\ q_m]\) een unitaire matrix. Dan is</p>
+      P(tex`<p><b>De voorwaarde is nodig.</b> Neem een orthonormale basis \(q_1,\ldots,q_n\) van \(R(P)\) en een orthonormale basis \(q_{n+1},\ldots,q_m\) van \(N(P)\). Omdat beide ruimten volgens de definitie loodrecht op elkaar staan, is \(Q=[q_1\ \cdots\ q_n\ q_{n+1}\ \cdots\ q_m]\) een unitaire matrix. Dan is</p>
 $$\begin{aligned}PQ&=[q_1\ \cdots\ q_n\ 0\ \cdots\ 0]\\\implies Q^*PQ&=\operatorname{diag}(1,\ldots,1,0,\ldots,0).\end{aligned}$$
 <p>Omdat \(Q^*PQ\) reëel en diagonaal is, is \(Q^*PQ=(Q^*PQ)^*=Q^*P^*Q\). Vermenigvuldig links met \(Q\) en rechts met \(Q^*\). Dan volgt \(P=P^*\).</p>
 <p><b>De voorwaarde is voldoende.</b> Neem een willekeurige \(x=Pu\in R(P)\) en \(y\in N(P)\). Dan is</p>

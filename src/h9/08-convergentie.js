@@ -58,8 +58,7 @@ lessons.push({
     );
     add(
       root,
-      P(tex`<p><b>Idee van het bewijs.</b> De Arnoldi-betrekking (9.8) blijft geldig als je links \(A\) en rechts \(H_k\) met dezelfde \(\sigma\) verschuift. Arnoldi op \(A-\sigma I\) maakt dus dezelfde basis en de verschoven matrix \(H_k-\sigma I\).</p>
-<p>Trek \(\sigma Q_k\) af van beide leden van (9.8).</p>
+      P(tex`<p>Trek \(\sigma Q_k\) af van beide leden van (9.8).</p>
 $$(A-\sigma I)Q_k=Q_k(H_k-\sigma I)+q_{k+1}e_k^Th_{k+1,k}$$
 <p>Dat is een recursiebetrekking voor het paar \((A-\sigma I,b)\), met de Hessenberg-matrix \(H_k-\sigma I\).</p>`),
     );
@@ -89,7 +88,6 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
     add(
       root,
       P(tex`
-<p><b>Idee van het bewijs.</b> Elke monische veelterm van graad \(k\) geeft een vector \(p(A)b=A^kb-Q_ky\). Zo wordt (9.10) een kleinste-kwadratenprobleem in \(y\). Met Cayley-Hamilton toon je dat het residu bij de karakteristieke veelterm van \(H_k\) orthogonaal staat op het bereik van \(Q_k\). Dat is precies de voorwaarde voor de kleinste-kwadratenoplossing.</p>
 <p>Voer je \(m\) iteraties van het algoritme uit, dan wordt (9.8) gelijk aan \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Neem verder \(k\lt m\). Een monische veelterm \(p\in\mathcal M_k\) heeft de vorm \(z^k\) plus een veelterm van graad hoogstens \(k-1\). Dus is \(p(A)b=A^kb\) plus een combinatie van \(b,Ab,\ldots,A^{k-1}b\). Omdat \(\mathcal R(Q_k)=\langle b,Ab,\ldots,A^{k-1}b\rangle\), kan je dat schrijven als \(A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Je kan (9.10) dus herformuleren als</p>
 $$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
 <p>Omdat \(Q_k\) volle kolomrang heeft, heeft dit kleinste-kwadratenprobleem een unieke oplossing.</p>

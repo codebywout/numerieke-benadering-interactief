@@ -13,8 +13,7 @@ examLes({
       delen: [
         {
           q: tex`Wat kan je zeggen over het aantal nulpunten van \(\phi_n\) en hun ligging? Een bewijs is niet nodig.`,
-          a: tex`<p>\(\phi_n\) heeft \(n\) enkelvoudige reële nulpunten, en ze liggen allemaal in het open interval \((a,b)\) (Stelling 4.2.4). Orthogonale veeltermen schommelen dus sterk binnen \([a,b]\) en stijgen of dalen monotoon daarbuiten. De randpunten zijn nooit een nulpunt. Daarom is een normalisatie zoals \(\phi_n(b)=1\) altijd mogelijk.</p>
-<p>Het idee van het bewijs, voor wie het wil. Stel dat \(\phi_n\) maar \(m<n\) keer van teken wisselt in \((a,b)\), in \(x_1,\ldots,x_m\). Dan wisselt \(\phi_n(x)(x-x_1)\cdots(x-x_m)\) nergens van teken, dus de integraal met \(w\) is niet nul. Maar \((x-x_1)\cdots(x-x_m)\) heeft graad \(m<n\) en staat dus loodrecht op \(\phi_n\). Die integraal moet nul zijn, een tegenspraak.</p>`,
+          a: tex`<p>\(\phi_n\) heeft \(n\) enkelvoudige reële nulpunten, en ze liggen allemaal in het open interval \((a,b)\) (Stelling 4.2.4). Orthogonale veeltermen schommelen dus sterk binnen \([a,b]\) en stijgen of dalen monotoon daarbuiten. De randpunten zijn nooit een nulpunt. Daarom is een normalisatie zoals \(\phi_n(b)=1\) altijd mogelijk.</p>`,
         },
         {
           q: tex`Bewijs dat de nulpunten van \(\phi_n\) de eigenwaarden zijn van de tridiagonale matrix

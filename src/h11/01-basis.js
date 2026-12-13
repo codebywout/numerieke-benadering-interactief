@@ -140,8 +140,7 @@ $$\frac{\mathrm d^2F(\alpha)}{\mathrm d\alpha^2}=\frac{\mathrm d}{\mathrm d\alph
     add(
       root,
       P(
-        tex`<p><b>Idee van het bewijs.</b> Kijk langs elke rechte door \(x^*\) apart. Langs elke rechte is de eerste afgeleide nul en de tweede positief. Dan heb je langs elke rechte een minimum van één veranderlijke.</p>
-<p>Uit \(\nabla f(x^*)=0\) volgt met (11.1) dat de richtingsafgeleide in \(x^*\) nul is in elke richting \(s\). De voorwaarde \(\nabla^2f(x^*)\gt0\) betekent dat \(s^T\nabla^2f(x^*)\,s\gt0\) voor alle \(s\ne0\). In elke richting is de kromming dus strikt positief.</p>`,
+        tex`<p>Uit \(\nabla f(x^*)=0\) volgt met (11.1) dat de richtingsafgeleide in \(x^*\) nul is in elke richting \(s\). De voorwaarde \(\nabla^2f(x^*)\gt0\) betekent dat \(s^T\nabla^2f(x^*)\,s\gt0\) voor alle \(s\ne0\). In elke richting is de kromming dus strikt positief.</p>`,
       ),
     );
     add(

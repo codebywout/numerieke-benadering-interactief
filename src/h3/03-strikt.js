@@ -417,8 +417,7 @@ ${nietUniekMaxFig()}
 <h2>Bestaan en uniciteit</h2>
 <p>De volgende stelling toont waarom een strikte norm zo belangrijk is bij het benaderen in een deelruimte.</p></div>`);
     add(root, B('stelling', ' 3.2.3: beste benadering in een deelruimte', tex`<p>Zij \(D\) een eindigdimensionale deelruimte van een strikt genormeerde ruimte \(V\) en zij \(\mathbf v\in V\). Dan bestaat de beste benadering van \(\mathbf v\) in \(D\) en is ze uniek.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> <i>Bestaan:</i> neem benaderingen die steeds beter worden. In eindige dimensie kun je daaruit een convergente deelrij halen, en haar limiet is een beste benadering. <i>Uniciteit:</i> waren er twee beste benaderingen, dan was hun midden nog beter, omdat de bol geen rechte stukken heeft.</p>
-<p>Noem \(d=\inf\{\|\mathbf v-\mathbf w\|:\mathbf w\in D\}\) de kleinst mogelijke afstand.</p>
+    add(root, P(tex`<p>Noem \(d=\inf\{\|\mathbf v-\mathbf w\|:\mathbf w\in D\}\) de kleinst mogelijke afstand.</p>
 <p><b>Bestaan.</b> We zoeken een \(\boldsymbol\zeta\in D\) met \(\|\mathbf v-\boldsymbol\zeta\|=d\).</p>
 <ol><li><b>Kies een rij.</b> Omdat \(d\) het infimum is, bestaat er voor elke \(k\ge1\) een \(\mathbf w_k\in D\) met \(\|\mathbf v-\mathbf w_k\|\le d+\tfrac1k\).</li>
 <li><b>De rij is begrensd.</b> Voor elke \(k\) is

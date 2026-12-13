@@ -74,8 +74,7 @@ $$\begin{aligned}b_k={}&a_k+\lambda_{k+1}(x-\alpha_{k+1})\,b_{k+1}\\&-\lambda_{k
 <p><b>Voorbeeld.</b> Neem \(y_2(x)=x^2=P_2+\tfrac13P_0\) in de monische Legendre-basis. Dus \(a_2=1\), \(a_1=0\), \(a_0=\tfrac13\), en verder \(\lambda_k=1\), \(\alpha_k=0\), \(\beta_2=\tfrac13\). Smith geeft</p>
 $$\begin{aligned}b_2&=a_2=1,\\b_1&=a_1+x\,b_2=x,\\b_0&=a_0+x\,b_1-\tfrac13\,b_2=x^2.\end{aligned}$$
 <p>Dus \(y_2(x)=b_0=x^2\). Dat klopt.</p></div>`);
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Lees het schema omgekeerd, als formule voor de \(a_k\). Vul dat in in \(\sum a_k\varphi_k\). Door de recursie valt alles weg, behalve de term met \(b_0\).</p>
-<p>De recursie (4.29) kan je ook schrijven als</p>
+    add(root, P(tex`<p>De recursie (4.29) kan je ook schrijven als</p>
 $$\begin{aligned}a_n&=b_n,\\a_{n-1}&=b_{n-1}-\lambda_n(x-\alpha_n)b_n,\\a_k&=b_k-\lambda_{k+1}(x-\alpha_{k+1})b_{k+1}+\lambda_{k+2}\beta_{k+2}b_{k+2},\quad k\le n-2.\end{aligned}$$
 <p>Vermenigvuldig links en rechts met \(\varphi_k(x)\) en tel op over \(k=0,\dots,n\). Links staat dan \(y_n(x)\). Rechts is de coëfficiënt van \(b_0\) gelijk aan \(\varphi_0(x)=\lambda_0\). Voor \(k\ge1\) is de coëfficiënt van \(b_k\)</p>
 $$\varphi_k(x)-\lambda_k(x-\alpha_k)\varphi_{k-1}(x)+\lambda_k\beta_k\varphi_{k-2}(x),$$

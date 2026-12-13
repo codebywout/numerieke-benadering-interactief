@@ -80,8 +80,7 @@ $$\begin{aligned}(A^2)_{55}&=\sum_{j=1}^8A_{5j}A_{j5}\\&=A_{53}A_{35}+A_{56}A_{6
     add(
       root,
       P(
-        tex`<p><b>Idee van het bewijs.</b> Schrijf het matrixproduct uit. Elke term is een rij bogen achter elkaar.</p>
-$$(A^n)_{ii}=\sum_{k_1=1}^N\cdots\sum_{k_{n-1}=1}^NA_{ik_1}A_{k_1k_2}\cdots A_{k_{n-1}i}.$$
+        tex`$$(A^n)_{ii}=\sum_{k_1=1}^N\cdots\sum_{k_{n-1}=1}^NA_{ik_1}A_{k_1k_2}\cdots A_{k_{n-1}i}.$$
 <p>Een term is 1 als alle opeenvolgende knopen \(i,k_1,\ldots,k_{n-1},i\) door een boog verbonden zijn, en anders 0. De som telt dus precies de lussen van lengte \(n\) die in \(i\) starten. Voor \(n=2\) is dat (8.5).</p>`,
       ),
     );

@@ -20,13 +20,11 @@ lessons.push({
     add(root, tex`<div class="prose"><p>We leiden nu hun eigenschappen af.</p></div>`);
     add(root, B('eigenschap', ' 5.1', tex`$$M_{i,1}(x)=\begin{cases}\dfrac1{t_{i+1}-t_i}&\text{voor }t_i\le x\lt t_{i+1},\\0&\text{elders,}\end{cases} \tag{5.23}$$
 $$N_{i,1}(x)=\begin{cases}1&\text{voor }t_i\le x\lt t_{i+1},\\0&\text{elders.}\end{cases} \tag{5.24}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Schrijf de differentie van orde 1 uit en kijk naar de trapfunctie \((t-x)_+^0\).</p>
-<p>Per definitie is</p>
+    add(root, P(tex`<p>Per definitie is</p>
 $$M_{i,1}(x)=\Delta_t^1(t_i,t_{i+1})(t-x)_+^0=\frac{(t_{i+1}-x)_+^0-(t_i-x)_+^0}{t_{i+1}-t_i}.$$
 <p>Hier is \((t-x)_+^0=0\) voor \(t\le x\) en \(1\) voor \(t\gt x\). Voor \(t_i\le x\lt t_{i+1}\) is de teller \(1-0=1\). Voor \(x\lt t_i\) is hij \(1-1=0\), en voor \(x\ge t_{i+1}\) is hij \(0-0=0\). Dat is (5.23). Met de definitie van \(N_{i,k+1}\) volgt (5.24) meteen.</p>`));
     add(root, B('eigenschap', ' 5.2: lokale drager', tex`$$\begin{aligned}&M_{i,k+1}(x)=0\quad\text{voor}\\&x\le t_i\ \text{en}\ x\ge t_{i+k+1}\qquad(k\ge1).\end{aligned} \tag{5.25}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Rechts van alle knooppunten zijn alle functiewaarden nul. Links van alle knooppunten is \((t-x)_+^k\) een gewone veelterm van graad \(k\) in \(t\), en een differentie van orde \(k+1\) daarvan is nul.</p>
-<p>We zagen dat</p>
+    add(root, P(tex`<p>We zagen dat</p>
 $$M_{i,k+1}(x)=\sum_{s=i}^{i+k+1}\lambda_sf_s\quad\text{met}\quad f_s=(t_s-x)_+^k.$$
 <p>Als \(x\ge t_{i+k+1}\), dan zijn alle \(f_s\) nul. Als \(x\le t_i\), dan mag je het plusteken weglaten in elke \(f_s\). De B-spline wordt dan</p>
 $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})(t-x)^k.$$
@@ -34,8 +32,7 @@ $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\dots,t_{i+k+1})(t-x)^k.$$
     add(root, B('eigenschap', ' 5.3: recursie', tex`<p>Voor de gewone en de genormaliseerde B-splines gelden de recursiebetrekkingen</p>
 $$\begin{aligned}M_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k+1}-t_i}M_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}M_{i+1,k}(x),\end{aligned} \tag{5.26}$$
 $$\begin{aligned}N_{i,k+1}(x)&=\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)\\&\quad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x).\end{aligned} \tag{5.27}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Splits \((t-x)_+^k\) in \((t-x)_+^{k-1}\) maal \((t-x)\) en pas de formule van Leibniz toe. Omdat \(t-x\) van graad 1 is in \(t\), blijven er maar twee termen over.</p>
-<p>Voor \(k\ge1\) is \((t-x)_+^k=(t-x)_+^{k-1}\cdot(t-x)\). Vul dat in in (5.19) en pas Leibniz (5.18) toe, met \(g=(t-x)_+^{k-1}\) en \(h=t-x\). De factor \(h\) is een veelterm van graad 1 in \(t\). Al zijn differenties van orde 2 of hoger zijn nul, dus enkel de laatste twee termen van de som blijven over.</p>
+    add(root, P(tex`<p>Voor \(k\ge1\) is \((t-x)_+^k=(t-x)_+^{k-1}\cdot(t-x)\). Vul dat in in (5.19) en pas Leibniz (5.18) toe, met \(g=(t-x)_+^{k-1}\) en \(h=t-x\). De factor \(h\) is een veelterm van graad 1 in \(t\). Al zijn differenties van orde 2 of hoger zijn nul, dus enkel de laatste twee termen van de som blijven over.</p>
 $$\begin{aligned}M_{i,k+1}(x)&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})\bigl\{(t-x)_+^{k-1}\cdot(t-x)\bigr\}\\&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\\&\qquad\cdot\Delta_t^0(t_{i+k+1})(t-x)\\&\quad+\Delta_t^k(t_i,\dots,t_{i+k})(t-x)_+^{k-1}\\&\qquad\cdot\Delta_t^1(t_{i+k},t_{i+k+1})(t-x)\\&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\cdot(t_{i+k+1}-x)\\&\quad+M_{i,k}(x)\cdot1.\end{aligned}$$
 <p>Schrijf de differentie van orde \(k+1\) met (5.11) als een combinatie van twee differenties van orde \(k\). Met de definitie van B-spline wordt dat</p>
 $$M_{i,k+1}(x)=\frac{M_{i+1,k}(x)-M_{i,k}(x)}{t_{i+k+1}-t_i}\cdot(t_{i+k+1}-x)+M_{i,k}(x).$$
@@ -46,17 +43,14 @@ $$N_{1,2}(1.5)=\frac{1.5-1}{2-1}\cdot1+\frac{3-1.5}{3-2}\cdot0=0.5.$$
 $$N_{0,3}(1.5)=\frac{1.5-0}{2-0}\cdot0.5+\frac{3-1.5}{3-1}\cdot0.5=0.75.$$
 <p>In het midden van haar drager \([0,3]\) bereikt de uniforme kwadratische B-spline haar maximum \(\tfrac34\).</p></div>`);
     add(root, B('eigenschap', ' 5.4: positiviteit', tex`$$M_{i,k+1}(x)\gt0\quad\text{voor}\quad t_i\lt x\lt t_{i+k+1}\qquad(k\ge1). \tag{5.28}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Volledige inductie op de recursie. Beide termen zijn een positief gewicht maal een B-spline die positief is op een deel van het interval. Samen dekken ze het hele open interval.</p>
-<p>Voor \(k=1\) is de recursie</p>
+    add(root, P(tex`<p>Voor \(k=1\) is de recursie</p>
 $$M_{i,2}(x)=\frac{x-t_i}{t_{i+2}-t_i}M_{i,1}(x)+\frac{t_{i+2}-x}{t_{i+2}-t_i}M_{i+1,1}(x).$$
 <p>Schrijf het rechterlid als \(A\cdot B+C\cdot D\). Dan is \(A\gt0\) voor \(x\in(t_i,\infty)\). \(B\gt0\) voor \(x\in[t_i,t_{i+1})\) en nul daarbuiten. \(C\gt0\) voor \(x\in(-\infty,t_{i+2})\). En \(D\gt0\) voor \(x\in[t_{i+1},t_{i+2})\) en nul daarbuiten. Dus is \(M_{i,2}(x)\gt0\) voor \(x\in(t_i,t_{i+2})\).</p>
 <p>Voor de inductiestap schrijf je de recursie (5.26) opnieuw als \(A\cdot B+C\cdot D\). Nu is \(A\gt0\) voor \(x\in(t_i,\infty)\). Volgens de inductiehypothese is \(B\gt0\) voor \(x\in(t_i,t_{i+k})\) en nul daarbuiten. \(C\gt0\) voor \(x\in(-\infty,t_{i+k+1})\). En \(D\gt0\) voor \(x\in(t_{i+1},t_{i+k+1})\) en nul daarbuiten. Dus is \(M_{i,k+1}(x)\gt0\) voor \(x\in(t_i,t_{i+k+1})\).</p>`));
     add(root, B('eigenschap', ' 5.5', tex`$$\begin{aligned}&M_{i,k+1}^{(j)}(t_i)=M_{i,k+1}^{(j)}(t_{i+k+1})=0\\&\text{voor}\quad j=0,\dots,k-1\qquad(k\ge1).\end{aligned} \tag{5.29}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> \(M_{i,k+1}\) is een spline, dus de afgeleiden tot orde \(k-1\) zijn continu. Buiten de drager is de functie nul, dus ook haar afgeleiden.</p>
-<p>We toonden al aan dat \(M_{i,k+1}(x)\) een spline is. Het gevraagde volgt meteen uit de tweede voorwaarde in de definitie van splinefuncties en uit (5.25).</p>`));
+    add(root, P(tex`<p>We toonden al aan dat \(M_{i,k+1}(x)\) een spline is. Het gevraagde volgt meteen uit de tweede voorwaarde in de definitie van splinefuncties en uit (5.25).</p>`));
     add(root, B('eigenschap', ' 5.6: partitie van de eenheid', tex`$$\sum_{i=-k}^{n-1}N_{i,k+1}(x)=1\quad\text{voor}\quad x\in[t_0,t_n]\qquad(k\ge1). \tag{5.30}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Pas de recursie toe op elke term van de som. Telkens twee termen met dezelfde \(N_{i,k}\) tellen samen op tot gewicht 1. Zo daalt de graad met één, en de som blijft gelijk. Op het einde blijft één blokje van graad 0 over, en dat is 1.</p>
-<p>Neem \(x\in[t_j,t_{j+1})\). Door (5.25) zijn enkel de B-splines met \(i=j-k,\dots,j\) daar niet nul. Met de recursie is</p>
+    add(root, P(tex`<p>Neem \(x\in[t_j,t_{j+1})\). Door (5.25) zijn enkel de B-splines met \(i=j-k,\dots,j\) daar niet nul. Met de recursie is</p>
 $$\begin{aligned}\sum_{i=-k}^{n-1}N_{i,k+1}(x)&=\sum_{i=j-k}^jN_{i,k+1}(x)\\&=\sum_{i=j-k}^j\Bigl(\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)\\&\qquad+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x)\Bigr)\\&=\frac{x-t_{j-k}}{t_j-t_{j-k}}N_{j-k,k}(x)\\&\quad+\sum_{i=j-(k-1)}^j\Bigl(\frac{x-t_i}{t_{i+k}-t_i}+\frac{t_{i+k}-x}{t_{i+k}-t_i}\Bigr)N_{i,k}(x)\\&\quad+\frac{t_{j+k+1}-x}{t_{j+k+1}-t_{j+1}}N_{j+1,k}(x).\end{aligned}$$
 <p>Door (5.25) zijn \(N_{j-k,k}(x)\) en \(N_{j+1,k}(x)\) identiek nul voor \(t_j\le x\lt t_{j+1}\). De som tussen haakjes is telkens 1. Dus</p>
 $$\sum_{i=j-k}^jN_{i,k+1}(x)=\sum_{i=j-(k-1)}^jN_{i,k}(x).$$
@@ -66,8 +60,7 @@ $$\sum_{i=j-k}^jN_{i,k+1}(x)=\dots=\sum_{i=j-1}^jN_{i,2}(x)=N_{j,1}(x).$$
     add(root, tex`<div class="prose"><p>Een voorbeeld met \(t_i=i\), graad 1 en \(x\in[1,2)\). Daar zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul, en hun som is 1.</p></div>`);
     add(root, B('eigenschap', ' 5.7: afgeleide', tex`<p>De (rechter)afgeleide van \(N_{i,k+1}(x)\) is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr)\\&\qquad(k\ge1).\end{aligned} \tag{5.31}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Leid af onder de gedeelde differentie, want die werkt op \(t\) en niet op \(x\). De afgeleide van \((t-x)_+^k\) naar \(x\) is \(-k(t-x)_+^{k-1}\). Splits de differentie van orde \(k+1\) daarna in twee differenties van orde \(k\).</p>
-<p>In het bewijs gebruik je</p>
+    add(root, P(tex`<p>In het bewijs gebruik je</p>
 $$\frac{\mathrm d}{\mathrm dx}(t-x)_+^k=-k(t-x)_+^{k-1}.$$
 <p>Die formule geldt altijd, behalve voor de afgeleide in \(x=t\) als \(k=1\). Dan geeft ze de rechterafgeleide. Nu is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^k\Bigr\}\\&=(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})\frac{\mathrm d}{\mathrm dx}(t-x)_+^k\\&=-k(t_{i+k+1}-t_i)\\&\qquad\cdot\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})(t-x)_+^{k-1}\\&=-k\Bigl(\Delta_t^k(t_{i+1},\dots,t_{i+k+1})(t-x)_+^{k-1}\\&\qquad-\Delta_t^k(t_i,\dots,t_{i+k})(t-x)_+^{k-1}\Bigr)\\&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr).\end{aligned}$$

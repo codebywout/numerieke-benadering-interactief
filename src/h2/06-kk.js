@@ -370,8 +370,7 @@ $$b=\underbrace{P_{\mathcal D}b}_{\in R(P_{\mathcal D})}+\underbrace{(I-P_{\math
     add(root, tex`<div class="prose"><p>In wat volgt bepalen we \(\hat x\). Die vector is de oplossing van een stelsel met als matrix de grammatrix \(G=A^*A\) van de basis \(a_1,\ldots,a_n\).</p></div>`);
     add(root, B('stelling', ' 2.4.3: normaalstelsel', tex`<p>De vector \(\hat x\) is een oplossing van (2.42) als en slechts als \(x=\hat x\) voldoet aan het <b>normaalstelsel</b></p>
 $$A^*A\,x=A^*b. \tag{2.46}$$`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> "Het residu staat loodrecht op \(\mathcal D\)" is hetzelfde als "het residu staat loodrecht op elke basisvector \(a_i\)". Die \(n\) voorwaarden onder elkaar vormen het normaalstelsel.</p>
-<figure style="margin:10px auto;max-width:360px"><svg viewBox="0 76 360 160" width="100%" role="img" aria-label="Het residu b − Ax̂ staat loodrecht op de basisvectoren a₁ en a₂ van het vlak D" style="display:block">
+    add(root, P(tex`<figure style="margin:10px auto;max-width:360px"><svg viewBox="0 76 360 160" width="100%" role="img" aria-label="Het residu b − Ax̂ staat loodrecht op de basisvectoren a₁ en a₂ van het vlak D" style="display:block">
 <polygon points="24.5,213.8 184.1,213.8 249.2,133.1 89.6,133.1" style="fill:var(--accent);fill-opacity:.15;stroke:var(--accent);stroke-width:2;stroke-linejoin:round"/>
 <text x="93.6" y="127.1"  style="fill:var(--accent);font-size:14px;font-weight:600;font-style:italic">D</text>
 <line x1="56.0" y1="206.0" x2="106.4" y2="206.0" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/><line x1="106.4" y1="206.0" x2="127.4" y2="180.0" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3"/>

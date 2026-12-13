@@ -44,8 +44,7 @@ $$a_0=\tfrac12,\qquad a_2=\tfrac58,\qquad a_4=-\tfrac3{16}.$$
 $$\int_{-1}^1\frac1{\sqrt{1-x^2}}\bigl(f(x)-y_n(x)\bigr)^2\,\mathrm dx \tag{4.33}$$
 <p>zo klein mogelijk maken. De gewichtsfunctie is 1 in het midden van het interval en stijgt naar \(\infty\) aan de twee uiteinden. We tonen aan dat de gezochte veeltermen gegeven worden door</p>
 $$T_k(x)=\cos(k\arccos x),\qquad x\in[-1,1]. \tag{4.34}$$</div>`);
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Met de substitutie \(x=\cos\theta\) wordt het Chebyshev-gewicht weggewerkt, en wordt \(T_k\) gewoon \(\cos k\theta\). Orthogonaliteit van cosinussen is een klassieke integraal. Een goniometrische formule toont dat het veeltermen zijn.</p>
-<p><b>Orthogonaliteit.</b> Met \(x=\cos\theta\) is \(\mathrm dx=-\sin\theta\,\mathrm d\theta\) en \(\sqrt{1-x^2}=\sin\theta\). De grenzen \(x=-1\) en \(x=1\) worden \(\theta=\pi\) en \(\theta=0\). Dus</p>
+    add(root, P(tex`<p><b>Orthogonaliteit.</b> Met \(x=\cos\theta\) is \(\mathrm dx=-\sin\theta\,\mathrm d\theta\) en \(\sqrt{1-x^2}=\sin\theta\). De grenzen \(x=-1\) en \(x=1\) worden \(\theta=\pi\) en \(\theta=0\). Dus</p>
 $$(T_k,T_j)=\int_0^\pi\cos(k\theta)\cos(j\theta)\,\mathrm d\theta.$$
 <p>Met \(\cos A\cos B=\tfrac12\bigl(\cos(A+B)+\cos(A-B)\bigr)\) volgt</p>
 $$(T_k,T_j)=\begin{cases}0&\text{als }j\ne k,\\\pi/2&\text{als }j=k\ne0,\\\pi&\text{als }j=k=0.\end{cases} \tag{4.35}$$

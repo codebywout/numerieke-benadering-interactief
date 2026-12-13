@@ -215,8 +215,7 @@ $$p^{(k)T}Ap^{(j)}=0,\qquad j=0,\dots,k-1. \tag{11.8}$$`,
     );
     add(
       root,
-      P(tex`<p><b>Idee van het bewijs.</b> Je toont beide relaties tegelijk aan met inductie op \(k\). Neem het inwendig product van de nieuwe vector met een oude. Voor de oudere vectoren is het nul door de inductiehypothese. Voor de vorige vector is het nul precies omdat \(\alpha^{(k)}\) en \(\beta^{(k)}\) zo gekozen zijn.</p>
-<p>Het bewijs gaat met inductie op \(k\). Neem eerst \(k=1\). Er is \(r^{(1)}=b-\alpha^{(1)}Ab\) met \(\alpha^{(1)}=b^Tb/b^TAb\). Dan is</p>
+      P(tex`<p>Het bewijs gaat met inductie op \(k\). Neem eerst \(k=1\). Er is \(r^{(1)}=b-\alpha^{(1)}Ab\) met \(\alpha^{(1)}=b^Tb/b^TAb\). Dan is</p>
 $$r^{(1)T}r^{(0)}=b^Tb-\alpha^{(1)}b^TAb=b^Tb-b^Tb=0.$$
 <p>Verder is \(p^{(1)}=r^{(1)}+\beta^{(1)}b\). Uit \(r^{(1)}=b-\alpha^{(1)}Ab\) volgt \(Ab=(b-r^{(1)})/\alpha^{(1)}\). Dus</p>
 $$p^{(1)T}Ap^{(0)}=\frac{(r^{(1)}+\beta^{(1)}b)^T(b-r^{(1)})}{\alpha^{(1)}}=\frac{-r^{(1)T}r^{(1)}+\beta^{(1)}b^Tb}{\alpha^{(1)}}=0,$$

@@ -27,8 +27,7 @@ $$\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=p^{(k)}(A^{(k-1)})\,\langle e_1,\dots
     );
     add(
       root,
-      P(tex`<p><b>Idee van het bewijs.</b> Lees de stap als een Arnoldi-iteratie met de matrix \(A^{(k-1)}\) en startvector \(q_1^{(k)}=p^{(k)}(A^{(k-1)})e_1\). De eerste \(j\) kolommen van \(Q^{(k)}\) spannen dan een Krylov-ruimte op. Omdat \(p^{(k)}(A^{(k-1)})\) commuteert met \(A^{(k-1)}\), is die ruimte het beeld onder \(p^{(k)}(A^{(k-1)})\) van de Krylov-ruimte bij \(e_1\). Door de Hessenberg-vorm is die laatste gewoon \(\langle e_1,\ldots,e_j\rangle\).</p>
-<p>Schrijf (9.18) als \(A^{(k-1)}Q^{(k)}=Q^{(k)}A^{(k)}\). Omdat \(A^{(k)}\) een Hessenberg-matrix is, is dat de recursiebetrekking van een Arnoldi-iteratie met de matrix \(A^{(k-1)}\). Dus is voor elke \(j\)</p>
+      P(tex`<p>Schrijf (9.18) als \(A^{(k-1)}Q^{(k)}=Q^{(k)}A^{(k)}\). Omdat \(A^{(k)}\) een Hessenberg-matrix is, is dat de recursiebetrekking van een Arnoldi-iteratie met de matrix \(A^{(k-1)}\). Dus is voor elke \(j\)</p>
 $$\langle q_1^{(k)},\dots,q_j^{(k)}\rangle=\mathcal K_j\big(A^{(k-1)},q_1^{(k)}\big).$$
 <p>Verder is \(q_1^{(k)}=p^{(k)}(A^{(k-1)})e_1\), en \(A^{(k-1)}\) commuteert met \(p^{(k)}(A^{(k-1)})\). Daardoor is</p>
 $$\mathcal K_j\big(A^{(k-1)},p^{(k)}(A^{(k-1)})e_1\big)=p^{(k)}(A^{(k-1)})\,\mathcal K_j\big(A^{(k-1)},e_1\big).$$

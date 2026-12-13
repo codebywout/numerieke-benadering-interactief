@@ -163,8 +163,7 @@ $$\tfrac14x^TLx=\tfrac14\left(\lambda_1c_1^2+\dots+\lambda_Nc_N^2\right),\qquad\
     );
     add(
       root,
-      P(tex`<p><b>Idee van het bewijs.</b> Schrijf \(x\) in de orthonormale basis van eigenvectoren. De doelfunctie wordt dan een gewogen som van kwadraten, met de eigenwaarden als gewichten. De beperking \(\mathbf 1^Tx=0\) verbiedt de goedkoopste eigenvector \(v_N\). Leg dus al het gewicht op de volgende, \(v_{N-1}\).</p>
-<p>Omdat \(L\) symmetrisch is, heeft ze een eigenwaardenontbinding \(L=V\operatorname{diag}(\lambda_1,\dots,\lambda_N)V^T\), met \(V=[v_1\ \cdots\ v_N]\) orthogonaal. Omdat \(\lambda_N=0\) en wegens Stelling 8.3.3 is \(v_N\) evenredig met \(\mathbf 1\), zodat \(\mathbf 1^Tx=0\) hetzelfde zegt als \(v_N^Tx=0\).</p>
+      P(tex`<p>Omdat \(L\) symmetrisch is, heeft ze een eigenwaardenontbinding \(L=V\operatorname{diag}(\lambda_1,\dots,\lambda_N)V^T\), met \(V=[v_1\ \cdots\ v_N]\) orthogonaal. Omdat \(\lambda_N=0\) en wegens Stelling 8.3.3 is \(v_N\) evenredig met \(\mathbf 1\), zodat \(\mathbf 1^Tx=0\) hetzelfde zegt als \(v_N^Tx=0\).</p>
 <p>Substitueer \(x=Vy\). Een orthogonale transformatie bewaart de 2-norm, en \(v_N^Tx=v_N^TVy=y_N\). Zo wordt (8.8)</p>
 $$\min_{y\in\mathbb R^N}\tfrac14\sum_{i=1}^N\lambda_iy_i^2,\qquad\|y\|_2^2=N,\quad y_N=0.$$
 <p>Het minimum bereik je door al het gewicht aan \(y_{N-1}\) te geven, want \(\lambda_{N-1}\) is de kleinste toegelaten eigenwaarde. Dus is \(y=[0\ \cdots\ 0\ \sqrt N\ 0]^T\), het minimum is \(\tfrac14\lambda_{N-1}N\), en \(x=\sqrt N\,v_{N-1}\).</p>`),
