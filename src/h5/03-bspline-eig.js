@@ -86,29 +86,7 @@ $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_
 <p>Neem de knooppunten \(0\), \(0.1\), \(0.3\), \(0.5\), \(0.8\) en \(1\), dus \(n=5\). De ruimte van de kwadratische splines op deze knooppunten heeft dimensie \(n+k=7\). De ruimte van de kubische splines heeft dimensie 8.</p>
 <p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Figuur 5.4 van de cursus toont ze. Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
 <p>Voor een basis van kubische splines vul je aan met \(-0.3\), \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\), \(1.3\). Dat zijn 12 punten, die de 8 kubische B-splines \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\) vastleggen (Figuur 5.5 van de cursus).</p>
-<p>Op de figuren zie je een aantal eigenschappen. Elke B-spline is maar op \(k+1\) intervallen verschillend van nul, en wordt bepaald door \(k+2\) knooppunten. In een punt van \([t_0,t_n]\) zijn hoogstens \(k+1\) B-splines niet nul. Het zijn er precies \(k+1\) als het punt geen knooppunt is. In een knooppunt zijn er maar \(k\) niet nul. De demo tekent deze basis.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, een B-splinebasis opbouwen</h2>
-<p>Voeg de B-splines een voor een toe en volg hun som op \([0,1]\).</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const t = [0, 0.1, 0.3, 0.5, 0.8, 1];
-      let k = 2, aantal = 1;
-      const cols = ['var(--accent)', 'var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--muted)'];
-      const draw = () => {
-        const T = extend(t, k, 0.1), m = T.length - k - 1, xs = linspace(T[0], T[T.length - 1], 401).concat(t).sort((u, v) => u - v);
-        const alle = aantal === m;
-        const ser = [0, 1].map(z => ({ pts: [[z, 0], [z, 1.08]], color: 'var(--line)', width: 1.4 }));
-        for (let j = 0; j < aantal; j++) ser.push({ pts: xs.map(z => [z, Nrec(T, j, k + 1, z)]), color: cols[j % cols.length], width: 2.2 });
-        ser.push({ pts: xs.filter(z => z >= 0 && z <= 1).map(z => [z, Nall(T, k, z).slice(0, aantal).reduce((p, v) => p + v, 0)]), color: 'var(--ink)', dash: alle ? undefined : '6 4', width: 2.6, label: 'som' });
-        ser.push({ pts: t.map(z => [z, 0]), color: 'var(--ink)', marker: true, r: 3.5, noLine: true, label: 'knooppunten' });
-        out.innerHTML = ui.plot({ x: [T[0], T[T.length - 1]], y: [0, 1.08], xlabel: 'x', height: 260, aria: 'de B-splines die al toegevoegd zijn en hun som', series: ser });
-      };
-      ui.slider(c, { label: 'graad k', min: 1, max: 4, step: 1, value: k, fmt: v => String(v) }, v => {
-        k = v; const inp = sa.querySelector('input'); inp.max = t.length - 1 + k; if (+inp.value > +inp.max) inp.value = inp.max; if (inp._fx) inp._fx(); sa.init();
-      });
-      const sa = ui.slider(c, { label: 'aantal B-splines', min: 1, max: t.length - 1 + k, step: 1, value: aantal, fmt: v => String(v) }, v => { aantal = v; draw(); });
-      draw();
-    }
+<p>Op de figuren zie je een aantal eigenschappen. Elke B-spline is maar op \(k+1\) intervallen verschillend van nul, en wordt bepaald door \(k+2\) knooppunten. In een punt van \([t_0,t_n]\) zijn hoogstens \(k+1\) B-splines niet nul. Het zijn er precies \(k+1\) als het punt geen knooppunt is. In een knooppunt zijn er maar \(k\) niet nul.</p></div>`);
     ui.quiz(root, { q: 'Op hoeveel deelintervallen is de kubische B-spline N₂,₄ niet nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'De drager is [t₂, t₆]. Dat zijn k + 1 = 4 intervallen, bepaald door k + 2 = 5 knooppunten.' });
   },
