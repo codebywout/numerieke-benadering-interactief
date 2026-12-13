@@ -59,11 +59,12 @@ $$1-\frac{t_{i+k+1}-x}{t_{i+k+1}-t_i}=\frac{x-t_i}{t_{i+k+1}-t_i}.$$
 <p><b>Stap 4: normaliseer.</b> Vermenigvuldig (5.26) met \(t_{i+k+1}-t_i\). Vervang daarna</p>
 $$M_{i,k}=\frac{N_{i,k}}{t_{i+k}-t_i},\qquad M_{i+1,k}=\frac{N_{i+1,k}}{t_{i+k+1}-t_{i+1}}.$$
 <p>Zo krijg je (5.27).</p>`));
-    add(root, tex`<div class="prose"><p>De recursie mengt twee B-splines van lagere graad. De gewichten \(\frac{x-t_i}{t_{i+k}-t_i}\) en \(\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}\) lopen lineair van 0 naar 1 en omgekeerd. Reken ze eens met de hand na, met \(t_i=i\) voor \(i=0,1,2,3\). In \(x=1.5\) is \(N_{1,1}=1\) en \(N_{2,1}=0\), dus</p>
-$$N_{1,2}(1.5)=\frac{1.5-1}{2-1}\cdot1+\frac{3-1.5}{3-2}\cdot0=0.5.$$
-<p>Op dezelfde manier is \(N_{0,2}(1.5)=0.5\). Dan is</p>
+    add(root, tex`<div class="prose"><p>Elke B-spline is een gewogen som van twee B-splines van een graad lager. Een voorbeeld met \(t_i=i\) in \(x=1.5\).</p>
+<p><b>Graad 1.</b> Beide hoedjes zijn daar de helft.</p>
+$$N_{0,2}(1.5)=N_{1,2}(1.5)=0.5.$$
+<p><b>Graad 2.</b> Met (5.27) is</p>
 $$N_{0,3}(1.5)=\frac{1.5-0}{2-0}\cdot0.5+\frac{3-1.5}{3-1}\cdot0.5=0.75.$$
-<p>In het midden van haar drager \([0,3]\) bereikt de uniforme kwadratische B-spline haar maximum \(\tfrac34\).</p>
+<p>Dat is het maximum van \(N_{0,3}\), in het midden van \([0,3]\).</p>
 <div style="max-width:520px">${ui.plot({ x: [0, 3], y: [0, 1.08], xlabel: 'x', height: 220, xticks: [0, 1, 1.5, 2, 3], yticks: [0, 0.5, 0.75, 1], aria: 'de twee lineaire B-splines en de kwadratische B-spline die eruit volgt, met hun waarden in 1.5', series: [
   { pts: [[1.5, 0], [1.5, 0.75]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
   { pts: [[0, 0], [1, 1], [2, 0], [3, 0]], color: 'var(--warm)', width: 2, dash: '6 4', label: 'N₀,₂' },
