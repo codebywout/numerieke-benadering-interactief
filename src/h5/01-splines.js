@@ -161,7 +161,11 @@ $$1,\ x,\ x^2,\ \dots,\ x^k,\ (x-t_1)_+^k,\ \dots,\ (x-t_{n-1})_+^k \tag{5.8}$$
 <p>is dus een basis van de splineruimte. Met een gelijkaardige redenering toon je aan dat ook</p>
 $$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
 <p>een basis is.</p>
-<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p></div>`);
+<p>De coëfficiënt \(c_i\) heeft een eenvoudige betekenis. Hij is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\). Neem bijvoorbeeld de knooppunten \(0,1,2\) met \(k=1\), en eis \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\). Met \(s(x)=a_0+a_1x+c_1(x-1)_+\) volgt \(a_0=0\), \(a_1=1\) en \(2+c_1=0\). Dus \(c_1=-2\), en dat is precies de sprong van de helling van \(+1\) naar \(-1\).</p>
+<div style="max-width:420px">${ui.plot({ x: [0, 2], y: [-0.2, 2.2], xlabel: 'x', height: 220, xticks: [0, 0.5, 1, 1.5, 2], aria: 'de spline x min 2 keer de afgeknotte macht in 1: de helling springt van plus 1 naar min 1', series: [
+  { pts: [[1, 1], [2, 2]], color: 'var(--muted)', width: 1.6, dash: '5 4' },
+  { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--accent)', width: 2.8 },
+  { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
     add(root, tex`<div class="prose"><p>Met de ervaring uit hoofdstuk 4 vermoed je dat de basissen (5.8) en (5.9) verre van orthogonaal zijn. Dat klopt. Rechts van \(t_{i+1}\) lijken \((x-t_i)_+^k\) en \((x-t_{i+1})_+^k\) sterk op elkaar, en elke functie leeft op het hele stuk rechts van haar knooppunt. Bij berekeningen geeft dat numerieke instabiliteit. De voorstelling (5.7) wordt in de praktijk dan ook weinig gebruikt.</p></div>`);
     {
       const ts = [1, 2, 3, 4, 5], xs = linspace(0, 6, 241);
