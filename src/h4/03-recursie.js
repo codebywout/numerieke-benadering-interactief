@@ -69,17 +69,14 @@ $$\int_a^bw(x)\,\varphi_k(x)\,(x-x_1)\cdots(x-x_m)\,\mathrm dx$$
     add(root, tex`<div class="prose"><p>Twee opmerkingen volgen.</p>
 <ul><li>Orthogonale veeltermen hebben een sterk oscillerend verloop in \([a,b]\). Daarbuiten stijgen of dalen ze monotoon.</li>
 <li>De randpunten van \([a,b]\) zijn nooit nulpunten. De normalisatie \(\varphi_k(a)=1\) of \(\varphi_k(b)=1\) is dus zinvol. Door de veelterm te schalen kan je er altijd aan voldoen.</li></ul>
-<p><b>Voorbeeld.</b> Kijk naar de Legendre-veelterm van graad drie uit Voorbeeld 4.2. Door \(x\) buiten te brengen, lees je de nulpunten meteen af.</p>
-$$P_3(x)=x^3-\tfrac35x=x\bigl(x^2-\tfrac35\bigr).$$
-<p>Het product is nul als \(x=0\) of als \(x^2=\tfrac35\). De drie nulpunten zijn dus</p>
-$$x_1=-\sqrt{\tfrac35}\approx-0.775,\quad x_2=0,\quad x_3=\sqrt{\tfrac35}\approx0.775.$$
-<p>Dat is wat Stelling 4.2.4 voorspelt: graad drie geeft drie verschillende reële nulpunten, allemaal in \((-1,1)\). De randpunten zelf zijn geen nulpunten, want \(P_3(-1)=-\tfrac25\) en \(P_3(1)=\tfrac25\). Daarom kan je \(P_3\) herschalen tot ze in \(x=1\) de waarde \(1\) heeft: vermenigvuldig met \(\tfrac52\). De nulpunten veranderen daarbij niet.</p>
+<p><b>Voorbeeld.</b> De Legendre-veelterm van graad drie heeft drie nulpunten in \((-1,1)\).</p>
+$$P_3(x)=x\bigl(x^2-\tfrac35\bigr)=0\iff x=0\ \text{of}\ x=\pm\sqrt{\tfrac35}\approx\pm0.775.$$
 <figure class="fig-plot">${ui.plot({ x: [-1.15, 1.15], y: [-0.8, 0.8], xlabel: 'x', height: 260, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'De veelterm P₃ met haar drie nulpunten tussen −1 en 1', series: [
   { pts: [[-1, -0.8], [-1, 0.8]], color: 'var(--muted)', width: 1, dash: '4 4' },
   { pts: [[1, -0.8], [1, 0.8]], color: 'var(--muted)', width: 1, dash: '4 4' },
   { pts: linspace(-1.12, 1.12, 301).map(x => [x, x * x * x - 0.6 * x]), color: 'var(--accent)', width: 2.8, label: 'P₃(x)' },
   { pts: [-Math.sqrt(0.6), 0, Math.sqrt(0.6)].map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'nulpunten' },
-  { pts: [[-1, -0.4], [1, 0.4]], color: 'var(--ok)', marker: true, noLine: true, r: 5, label: 'waarde in de randpunten' }] })}<figcaption>De veelterm \(P_3\) gaat drie keer door nul tussen de randpunten (stippellijnen). Buiten \([-1,1]\) wisselt ze niet meer van richting.</figcaption></figure>
+  { pts: [[-1, -0.4], [1, 0.4]], color: 'var(--ok)', marker: true, noLine: true, r: 5, label: 'waarde in de randpunten' }] })}</figure>
 <p>In veel numerieke toepassingen moet je de nulpunten van een orthogonale veelterm nauwkeurig kennen. Denk aan het oplossen van partiële differentiaalvergelijkingen met de Gauss-collocatiemethode, aan het berekenen van integralen met Gauss-kwadratuurformules, en aan optimale interpolatiemethoden. De orthogonale veelterm ligt volledig vast door de waarden van \(\alpha_k\), \(\beta_k\) en \(\lambda_k\). Dus ook de nulpunten liggen daarmee vast. Om ze te berekenen gebruik je de volgende eigenschap.</p></div>`);
     add(root, B('stelling', ' 4.2.5', tex`<p>De nulpunten van de veelterm \(\varphi_n(x)\) zijn de eigenwaarden van de \(n\times n\) tridiagonale matrix \(\operatorname{tridiag}(\nu_{k-1};\alpha_k;\mu_k)\), met \(\nu_k=\beta_{k+1}\) en \(\mu_k=1/\lambda_k\). Hier volgen \(\alpha_k\), \(\beta_k\) en \(\lambda_k\) uit (4.11) en de normalisatievoorwaarde.</p>`));
     add(root, P(tex`<p>Herschrijf de fundamentele recursie als</p>
