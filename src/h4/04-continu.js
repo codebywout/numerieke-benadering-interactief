@@ -58,16 +58,9 @@ $$c_0+c_1x+c_2x^2+c_3x^3=c_0+x\bigl(c_1+x(c_2+x\,c_3)\bigr).$$
 <p>Je rekent rechtstreeks met de \(a_k\) en met \(\lambda_k\), \(\alpha_k\) en \(\beta_k\) uit de recursie (4.10). Start met \(b_{n+2}=b_{n+1}=0\) en reken achteruit, van \(k=n\) tot \(k=0\).</p>
 $$\begin{aligned}b_k={}&a_k+\lambda_{k+1}(x-\alpha_{k+1})\,b_{k+1}\\&-\lambda_{k+2}\beta_{k+2}\,b_{k+2},\\y_n(x)={}&b_0\lambda_0.\end{aligned} \tag{4.29}$$
 <p>Net als bij Horner heb je telkens maar twee vorige waarden nodig.</p>
-<p><b>Voorbeeld.</b> We berekenen \(y_2(x)=x^2\) met Smith, in de monische Legendre-basis. Zo kan je de uitkomst meteen controleren.</p>
-<p><b>Stap 1: de parameters.</b> Voor deze basis is \(\lambda_k=1\), \(\alpha_k=0\) en \(\beta_2=\tfrac13\). De basisveeltermen zijn \(P_0=1\), \(P_1=x\) en \(P_2=x^2-\tfrac13\).</p>
-<p><b>Stap 2: de coëfficiënten \(a_k\).</b> Schrijf \(x^2\) in die basis.</p>
-$$x^2=\bigl(x^2-\tfrac13\bigr)+\tfrac13=1\cdot P_2+0\cdot P_1+\tfrac13\cdot P_0.$$
-<p>Dus \(a_2=1\), \(a_1=0\) en \(a_0=\tfrac13\).</p>
-<p><b>Stap 3: achteruit rekenen.</b> Met deze parameters wordt (4.29)</p>
-$$b_k=a_k+x\,b_{k+1}-\beta_{k+2}\,b_{k+2}.$$
-<p>Start met \(b_4=b_3=0\) en neem na elkaar \(k=2,1,0\).</p>
-$$\begin{aligned}b_2&=a_2+x\cdot0-\beta_4\cdot0=1,\\b_1&=a_1+x\cdot b_2-\beta_3\cdot0\\&=0+x\cdot1=x,\\b_0&=a_0+x\cdot b_1-\beta_2\cdot b_2\\&=\tfrac13+x\cdot x-\tfrac13\cdot1=x^2.\end{aligned}$$
-<p><b>Stap 4: het resultaat.</b> \(y_2(x)=b_0\lambda_0=x^2\). Dat klopt.</p></div>`);
+<p><b>Voorbeeld.</b> Neem \(y_2(x)=x^2=P_2+\tfrac13P_0\) in de monische Legendre-basis. Dus \(a_2=1\), \(a_1=0\), \(a_0=\tfrac13\), en verder \(\lambda_k=1\), \(\alpha_k=0\), \(\beta_2=\tfrac13\). Smith geeft</p>
+$$\begin{aligned}b_2&=a_2=1,\\b_1&=a_1+x\,b_2=x,\\b_0&=a_0+x\,b_1-\tfrac13\,b_2=x^2.\end{aligned}$$
+<p>Dus \(y_2(x)=b_0=x^2\). Dat klopt.</p></div>`);
     add(root, P(tex`<p><b>Idee van het bewijs.</b> Lees het schema omgekeerd, als formule voor de \(a_k\). Vul dat in in \(\sum a_k\varphi_k\). Door de recursie valt alles weg, behalve de term met \(b_0\).</p>
 <p>De recursie (4.29) kan je ook schrijven als</p>
 $$\begin{aligned}a_n&=b_n,\\a_{n-1}&=b_{n-1}-\lambda_n(x-\alpha_n)b_n,\\a_k&=b_k-\lambda_{k+1}(x-\alpha_{k+1})b_{k+1}+\lambda_{k+2}\beta_{k+2}b_{k+2},\quad k\le n-2.\end{aligned}$$
