@@ -12,6 +12,23 @@ function lineaireCombinatie() {
     .replace(/r="4"/g, 'r="2.4"').replace(/stroke-width:2\.4/g, 'stroke-width:1.5').replace(/stroke-width:1\.6/g, 'stroke-width:.9');
 }
 
+/* het kwadratische voorbeeld in beeld: elk nieuw punt ligt op het lijnstuk tussen twee vorige */
+function deboorSchets() {
+  const X = x => 30 + (x - 1.5) * 170, Y = y => 190 - (y - 0.6) * 46;
+  const lijn = (pts, stijl) => '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('') + '" style="fill:none;' + stijl + '"/>';
+  const punt = (p, kleur, t, dx, dy) => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5" style="fill:' + kleur + '"/>'
+    + '<text x="' + (X(p[0]) + dx) + '" y="' + (Y(p[1]) + dy) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
+  /* de spline op [2, 3] */
+  const spline = linspace(2, 3, 41).map(x => { const u = x - 2; return [x, (1 - u) * (1 - u) / 2 * 1 + (0.5 + u - u * u) * 4 + u * u / 2 * 2]; });
+  return '<svg viewBox="0 0 400 215" width="400" role="img" aria-label="de drie coëfficiënten, de twee punten na ronde 1 en de waarde na ronde 2 op de spline" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
+    + lijn([[1.5, 1], [2.5, 4], [3.5, 2]], 'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4')
+    + lijn(spline, 'stroke:var(--accent);stroke-width:3')
+    + lijn([[2.25, 3.25], [2.75, 3.5]], 'stroke:var(--ok);stroke-width:2')
+    + punt([1.5, 1], 'var(--warm)', '1', -13, 5) + punt([2.5, 4], 'var(--warm)', '4', 0, -11) + punt([3.5, 2], 'var(--warm)', '2', 13, 5)
+    + punt([2.25, 3.25], 'var(--ok)', '3.25', -23, 0) + punt([2.75, 3.5], 'var(--ok)', '3.5', 18, -5)
+    + punt([2.5, 3.375], 'var(--hot)', '3.375', 0, 24) + '</svg>';
+}
+
 lessons.push({
   id: 'h5-deboor', title: 'Evalueren en afleiden met de Boor',
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
@@ -37,9 +54,12 @@ $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1
 <p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
 <p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
 <p>Voor \(k=1\) is de Boor gewoon lineaire interpolatie. Neem \(t_0=0\), \(t_1=1\), \(t_2=2\), \(c_0=1\) en \(c_1=3\), en \(x=1.5\), dus \(j=1\). Dan is \(\alpha_{1,1}=\frac{1.5-1}{2-1}=0.5\) en \(s(1.5)=0.5\cdot3+0.5\cdot1=2\).</p>
-<p>Een kwadratisch voorbeeld. Neem \(t_i=i\), \(k=2\) en \(x=2.5\in[t_2,t_3)\), dus \(j=2\). De betrokken coëfficiënten zijn \(c_0=1\), \(c_1=4\) en \(c_2=2\). In de eerste ronde is \(\alpha_{1,1}=\frac{2.5-1}{t_3-t_1}=0.75\) en \(\alpha_{2,1}=\frac{2.5-2}{t_4-t_2}=0.25\). Dat geeft</p>
+<p><b>Kwadratisch voorbeeld.</b> Neem \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Elke ronde neemt gewogen gemiddelden van twee buren.</p>
+<p><b>Ronde 1.</b></p>
 $$c_1^{[1]}=0.75\cdot4+0.25\cdot1=3.25,\qquad c_2^{[1]}=0.25\cdot2+0.75\cdot4=3.5.$$
-<p>In de tweede ronde is \(\alpha_{2,2}=\frac{2.5-2}{t_3-t_2}=0.5\), dus \(s(2.5)=0.5\cdot3.5+0.5\cdot3.25=3.375\). Ter controle, in \(x=2.5\) is \(N_{0,3}=0.125\), \(N_{1,3}=0.75\) en \(N_{2,3}=0.125\), en \(0.125\cdot1+0.75\cdot4+0.125\cdot2=3.375\).</p>
+<p><b>Ronde 2.</b></p>
+$$s(2.5)=0.5\cdot3.5+0.5\cdot3.25=3.375.$$
+${deboorSchets()}
 <h3>Het differentiëren van een splinefunctie</h3>
 <p>Met de afgeleide van een genormaliseerde B-spline (5.31) vind je ook een formule voor de afgeleiden van een spline in B-splinevoorstelling.</p></div>`);
     add(root, B('stelling', ' 5.3.4', tex`<p>De afgeleide van orde \(r\) van een spline \(s(x)\) is</p>
