@@ -44,6 +44,21 @@ function besteConstanteFig() {
     + '</div>';
 }
 
+// het gewicht w(x) = x trekt de beste constante voor x van 1/2 naar 2/3
+function gewichtFig() {
+  const X = x => 30 + 260 * x, Y = y => 180 - 160 * y;
+  const lijn = (y, kleur, extra = '') => '<line x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="' + kleur + '" stroke-width="2.4" ' + extra + '/>';
+  const t = (x, y, tekst, kleur) => '<text x="' + x + '" y="' + y + '" fill="' + kleur + '" font-size="14" font-weight="600">' + tekst + '</text>';
+  // de balkjes tonen het gewicht: hoe hoger, hoe zwaarder de fout daar telt
+  const balken = Array.from({ length: 13 }, (_, i) => { const x = (i + 0.5) / 13; return '<rect x="' + (X(x) - 7) + '" y="' + (218 - 24 * x) + '" width="14" height="' + 24 * x + '" fill="var(--warm)" opacity=".6"/>'; }).join('');
+  return '<svg viewBox="0 0 360 228" style="display:block;width:100%;max-width:430px;margin:10px auto" role="img" aria-label="beste constante voor x: een half zonder gewicht, twee derde met gewicht x">'
+    + '<path d="M30 12V180H295" fill="none" stroke="var(--line)"/>'
+    + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(1) + '" stroke="var(--ink)" stroke-width="2.4"/>'
+    + lijn(0.5, 'var(--muted)', 'stroke-dasharray="6 5"') + lijn(2 / 3, 'var(--accent)')
+    + t(298, Y(2 / 3) + 5, 'c = ⅔', 'var(--accent)') + t(298, Y(0.5) + 5, 'c = ½', 'var(--muted)')
+    + balken + t(298, 214, 'w(x) = x', 'var(--warm)') + '</svg>';
+}
+
 lessons.push({
   id: 'h4-criterium', title: 'Kleinste kwadraten met veeltermen',
   lead: 'Welke veelterm benadert een functie het best? Die met de kleinste gewogen kwadratische fout over het interval. In de gewone basis 1, x, x², … is het normaalstelsel daarvoor wel heel slecht geconditioneerd.',
@@ -91,6 +106,7 @@ $$y_n(x)=\sum_{k=0}^na_k\varphi_k(x),$$
 <p>Het gewicht bepaalt waar de fout zwaar doorweegt. Neem opnieuw \(f(x)=x\) op \([0,1]\), maar nu met \(w(x)=x\). Dan is de beste constante</p>
 $$c=\frac{(1,x)}{(1,1)}=\frac{\int_0^1x\cdot x\,\mathrm dx}{\int_0^1x\,\mathrm dx}=\frac{1/3}{1/2}=\frac23.$$
 <p>Het gewicht legt meer nadruk op de rechterkant van het interval, en trekt de constante van \(\tfrac12\) naar \(\tfrac23\).</p>
+${gewichtFig()}
 
 <h2>De klassieke monomiale basis</h2>
 <p>De meest voor de hand liggende basis is de klassieke monomiale basis,</p>
