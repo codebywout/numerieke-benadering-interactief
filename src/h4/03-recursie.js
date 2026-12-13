@@ -69,7 +69,17 @@ $$\int_a^bw(x)\,\varphi_k(x)\,(x-x_1)\cdots(x-x_m)\,\mathrm dx$$
     add(root, tex`<div class="prose"><p>Twee opmerkingen volgen.</p>
 <ul><li>Orthogonale veeltermen hebben een sterk oscillerend verloop in \([a,b]\). Daarbuiten stijgen of dalen ze monotoon.</li>
 <li>De randpunten van \([a,b]\) zijn nooit nulpunten. De normalisatie \(\varphi_k(a)=1\) of \(\varphi_k(b)=1\) is dus zinvol. Door de veelterm te schalen kan je er altijd aan voldoen.</li></ul>
-<p>Een voorbeeld is \(P_3(x)=x\bigl(x^2-\tfrac35\bigr)\). De nulpunten zijn \(0\) en \(\pm\sqrt{3/5}\approx\pm0.7746\), allemaal in \((-1,1)\). En \(P_3(1)=\tfrac25\ne0\).</p>
+<p><b>Voorbeeld.</b> Kijk naar de Legendre-veelterm van graad drie uit Voorbeeld 4.2. Door \(x\) buiten te brengen, lees je de nulpunten meteen af.</p>
+$$P_3(x)=x^3-\tfrac35x=x\bigl(x^2-\tfrac35\bigr).$$
+<p>Het product is nul als \(x=0\) of als \(x^2=\tfrac35\). De drie nulpunten zijn dus</p>
+$$x_1=-\sqrt{\tfrac35}\approx-0.775,\quad x_2=0,\quad x_3=\sqrt{\tfrac35}\approx0.775.$$
+<p>Dat is wat Stelling 4.2.4 voorspelt: graad drie geeft drie verschillende reële nulpunten, allemaal in \((-1,1)\). De randpunten zelf zijn geen nulpunten, want \(P_3(-1)=-\tfrac25\) en \(P_3(1)=\tfrac25\). Daarom kan je \(P_3\) herschalen tot ze in \(x=1\) de waarde \(1\) heeft: vermenigvuldig met \(\tfrac52\). De nulpunten veranderen daarbij niet.</p>
+<figure class="fig-plot">${ui.plot({ x: [-1.15, 1.15], y: [-0.8, 0.8], xlabel: 'x', height: 260, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'De veelterm P₃ met haar drie nulpunten tussen −1 en 1', series: [
+  { pts: [[-1, -0.8], [-1, 0.8]], color: 'var(--muted)', width: 1, dash: '4 4' },
+  { pts: [[1, -0.8], [1, 0.8]], color: 'var(--muted)', width: 1, dash: '4 4' },
+  { pts: linspace(-1.12, 1.12, 301).map(x => [x, x * x * x - 0.6 * x]), color: 'var(--accent)', width: 2.8, label: 'P₃(x)' },
+  { pts: [-Math.sqrt(0.6), 0, Math.sqrt(0.6)].map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 5, label: 'nulpunten' },
+  { pts: [[-1, -0.4], [1, 0.4]], color: 'var(--ok)', marker: true, noLine: true, r: 5, label: 'waarde in de randpunten' }] })}<figcaption>De veelterm \(P_3\) gaat drie keer door nul tussen de randpunten (stippellijnen). Buiten \([-1,1]\) wisselt ze niet meer van richting.</figcaption></figure>
 <p>In veel numerieke toepassingen moet je de nulpunten van een orthogonale veelterm nauwkeurig kennen. Denk aan het oplossen van partiële differentiaalvergelijkingen met de Gauss-collocatiemethode, aan het berekenen van integralen met Gauss-kwadratuurformules, en aan optimale interpolatiemethoden. De orthogonale veelterm ligt volledig vast door de waarden van \(\alpha_k\), \(\beta_k\) en \(\lambda_k\). Dus ook de nulpunten liggen daarmee vast. Om ze te berekenen gebruik je de volgende eigenschap.</p></div>`);
     add(root, B('stelling', ' 4.2.5', tex`<p>De nulpunten van de veelterm \(\varphi_n(x)\) zijn de eigenwaarden van de \(n\times n\) tridiagonale matrix \(\operatorname{tridiag}(\nu_{k-1};\alpha_k;\mu_k)\), met \(\nu_k=\beta_{k+1}\) en \(\mu_k=1/\lambda_k\). Hier volgen \(\alpha_k\), \(\beta_k\) en \(\lambda_k\) uit (4.11) en de normalisatievoorwaarde.</p>`));
     add(root, P(tex`<p><b>Idee van het bewijs.</b> De recursie zegt dat vermenigvuldigen met \(x\) op de vector \((\varphi_0,\dots,\varphi_{n-1})\) werkt als een tridiagonale matrix. Op één term met \(\varphi_n\) na. In een nulpunt van \(\varphi_n\) valt die term weg, en dan heb je een eigenvector.</p>
@@ -99,38 +109,52 @@ $$\pm0.90617984593866,\qquad\pm0.53846931010568,\qquad0.$$
 <p>Dat zijn de nulpunten van \(P_5\). Je kan dat met de hand nagaan. Schrijf \(P_5=x\bigl(x^4-\tfrac{10}9x^2+\tfrac5{21}\bigr)\) en stel \(u=x^2\). Dan is \(u=\tfrac59\pm\sqrt{\tfrac{25}{81}-\tfrac5{21}}\approx0.5556\pm0.2655\). Dat geeft \(x=\pm\sqrt{0.8211}\approx\pm0.9062\) en \(x=\pm\sqrt{0.2901}\approx\pm0.5385\).</p>
 <p>Figuur 4.1 van de cursus toont de veelterm met zijn nulpunten. De nulpunten liggen dichter opeen naar de randen toe. In de rechterrand is \(P_5(1)=8/63\ne0\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, recursiecoëfficiënten en nulpunten voor elk gewicht</h2>
-<p><b>De vraag.</b> Bij een symmetrisch gewicht op een symmetrisch interval zijn alle \(\alpha_k\) nul. Zoek het gewicht op \([-1,1]\) waarbij dat niet zo is. Waar liggen de nulpunten van \(\varphi_n\) dan?</p>
-<p><b>Wat je ziet.</b> De monische \(\varphi_n\) (blauw, geschaald), uitgerekend met de recursie (4.10) en (4.11) en numerieke integratie. De rode stippen zijn de eigenwaarden van de gesymmetriseerde Jacobi-matrix. De tabel geeft de \(\alpha_k\) en \(\beta_k\).</p>
-<p><b>Probeer dit.</b> Wissel van gewicht en kijk naar de rij \(\alpha_k\) en naar de stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p><b>De vraag.</b> Het gewicht bepaalt de orthogonale veeltermen, en dus ook hun nulpunten. Wat verandert er aan \(\alpha_k\), \(\beta_k\) en de nulpunten als je een ander gewicht kiest? En bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul?</p>
+<p><b>Wat de computer doet.</b></p>
+<ol><li>Hij berekent \(\alpha_k\) en \(\beta_k\) met (4.11). De integralen rekent hij numeriek uit.</li>
+<li>Met de recursie (4.10) bouwt hij de monische veelterm \(\varphi_n\).</li>
+<li>Hij zet de coëfficiënten in de tridiagonale matrix van Stelling 4.2.5 en berekent de eigenwaarden. Daarvoor gebruikt hij de symmetrische vorm \(J\), met \(\alpha_k\) op de diagonaal en \(\sqrt{\beta_k}\) ernaast. Die heeft dezelfde eigenwaarden.</li></ol>
+<p><b>Wat je ziet.</b> Boven het gewicht \(w(x)\): waar het hoog is, telt een fout zwaar mee. In het midden \(\varphi_n\) in het blauw, herschaald zodat de grootste uitslag \(1\) is. De rode stippen zijn de eigenwaarden van \(J\). Onderaan de coëfficiënten.</p>
+<p><b>Probeer dit.</b> Controleer dat de rode stippen precies liggen waar de blauwe kromme door nul gaat. Kies dan een ander gewicht en vergelijk de rij \(\alpha_k\) en de plaats van de stippen. Verhoog ook \(n\).</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let key = 'leg', n = 5;
       const quads = {};
       const draw = () => {
-        const q = quads[key] || (quads[key] = makeQuad(key)), st = stieltjes(q, 10);
+        const q = quads[key] || (quads[key] = makeQuad(key)), W = WEIGHTS[key], st = stieltjes(q, 10);
         const J = LA.zeros(n, n);
         for (let k = 0; k < n; k++) { J[k][k] = st.alpha[k + 1]; if (k + 1 < n) J[k][k + 1] = J[k + 1][k] = Math.sqrt(st.beta[k + 2]); }
         const z = LA.eigSym(J).slice().sort((u, v) => u - v);
         const xs = linspace(q.a, q.b, 301), ys = xs.map(x => evalOrtho(st, n, x)[n]), M = Math.max(...ys.map(Math.abs));
-        const sym = q.a === -q.b, aNul = st.alpha.slice(1, n + 1).every(v => Math.abs(v) < 5e-10), ok = sym && !aNul;
-        const mean = z.reduce((s, v) => s + v, 0) / z.length;
+        /* gewicht, afgekapt op 4 (Chebyshev is onbegrensd in de randpunten) */
+        const wx = x => W.cheb ? Math.min(4, 1 / Math.sqrt(Math.max(1e-9, 1 - x * x))) : W.w(x);
+        const nul = v => Math.abs(v) < 5e-10 ? 0 : v;
+        const alpha = st.alpha.slice(1, n + 1).map(nul), ok = key === 'rechts';
         let tbl = '<div class="scroll-x"><table class="data" aria-label="recursiecoëfficiënten"><tr><th>k</th>';
         for (let k = 1; k <= n; k++) tbl += `<th>${k}</th>`;
-        tbl += '</tr><tr><td>αₖ</td>' + st.alpha.slice(1, n + 1).map(v => `<td>${nl(Math.abs(v) < 5e-12 ? 0 : v, 4)}</td>`).join('') + '</tr><tr><td>βₖ</td>' + st.beta.slice(1, n + 1).map(v => `<td>${nl(v, 4)}</td>`).join('') + '</tr></table></div>';
-        out.innerHTML = ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 210, aria: 'orthogonale veelterm en haar nulpunten',
-          series: [{ pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', width: 2, label: `φ${'₀₁₂₃₄₅₆₇₈₉'[n]}(x), geschaald` },
-            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4, noLine: true, label: 'eigenwaarden van J' }] })
-          + tbl + DEMO.note(ok
-            ? `Gevonden. Met w(x) = (1 + x)² zijn de αₖ niet nul. De nulpunten schuiven naar rechts, hun gemiddelde is ${nl(mean, 3)}.`
-            : !sym ? `Op [0, 1] zijn de αₖ niet nul, maar dat interval is niet symmetrisch rond 0. Zoek een gewicht op [−1, 1].`
-            : `Met dit gewicht zijn alle αₖ nul. De nulpunten liggen symmetrisch rond 0, de buitenste op ±${nl(z[z.length - 1], 3)}.`, ok);
+        tbl += '</tr><tr><td>αₖ</td>' + alpha.map(v => `<td>${nl(v, 4)}</td>`).join('') + '</tr><tr><td>βₖ</td>' + st.beta.slice(1, n + 1).map((v, i) => `<td>${i === 0 ? '–' : nl(v, 4)}</td>`).join('') + '</tr></table></div>';
+        const lijst = z.map(v => nl(nul(v), 3)).join(', ');
+        const uitleg = key === 'leg' ? 'Het gewicht is even: alle αₖ zijn nul en de nulpunten liggen symmetrisch rond 0.'
+          : key === 'cheb' ? 'Ook even, dus alle αₖ zijn nul. De randen wegen zwaarder, en de buitenste nulpunten schuiven naar de randen toe.'
+          : key === 'rechts' ? 'Niet even: de αₖ zijn niet nul. Rechts weegt zwaarder, en de nulpunten schuiven naar rechts.'
+          : 'Hier zijn alle αₖ gelijk aan 0.5, het midden van [0, 1]. De nulpunten liggen symmetrisch rond dat midden.';
+        out.innerHTML = ui.plot({ x: [q.a, q.b], y: [0, 4.2], height: 130, aria: 'de gewichtsfunctie',
+          series: [{ pts: xs.map(x => [x, wx(x)]), color: 'var(--muted)', width: 2, label: 'gewicht w(x)' }] })
+          + ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 230, aria: 'orthogonale veelterm en haar nulpunten',
+          series: [{ pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', width: 2.4, label: `φ${SUB(n)}(x), herschaald` },
+            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'eigenwaarden van J' }] })
+          + tbl + `<p class="demo-note" style="margin:8px 0 2px">Nulpunten: ${lijst}</p>` + DEMO.note(uitleg, ok);
       };
       const sel = ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
-      ui.slider(c, { label: 'n', min: 1, max: 9, step: 1, value: 5, fmt: v => String(v) }, v => { n = v; draw(); });
+      ui.slider(c, { label: 'graad n', min: 1, max: 9, step: 1, value: 5, fmt: v => String(v) }, v => { n = v; draw(); });
       DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(sel, 'rechts'));
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Het gewicht \((1+x)^2\) is niet symmetrisch. Het weegt de rechterkant zwaarder, en daar komen de nulpunten dichter op elkaar te liggen. De \(\alpha_k\) zijn dan niet nul. Bij een symmetrisch gewicht is \(x\varphi_{k-1}^2\) oneven, dus \(\alpha_k=0\) en liggen de nulpunten symmetrisch. Vergelijk ook Legendre met Chebyshev. Bij Chebyshev is \(\beta_2=\tfrac12\) en daarna \(\beta_k=\tfrac14\), en liggen de buitenste nulpunten dichter bij de randen. De eigenwaarden van de Jacobi-matrix vallen telkens precies op de nulpunten van \(\varphi_n\).</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b></p>
+<ul><li><b>Even gewicht op \([-1,1]\)</b> (Legendre, Chebyshev). De functie \(x\,w(x)\,\varphi_{k-1}(x)^2\) is oneven, dus \(\alpha_k=0\). De nulpunten liggen symmetrisch rond \(0\).</li>
+<li><b>Niet-even gewicht</b>, zoals \((1+x)^2\). Nu zijn de \(\alpha_k\) niet nul. De nulpunten schuiven naar de kant die zwaarder weegt.</li>
+<li><b>Ander interval.</b> Op \([0,1]\) met \(w\equiv1\) is \(\alpha_k=\tfrac12\). Het gaat dus om symmetrie rond het midden van het interval.</li>
+<li><b>Legendre tegenover Chebyshev.</b> Chebyshev geeft de randen meer gewicht, en de buitenste nulpunten liggen dichter bij \(\pm1\). Zijn coëfficiënten zijn heel eenvoudig: \(\beta_2=\tfrac12\) en daarna \(\beta_k=\tfrac14\).</li></ul></div>`);
     ui.quiz(root, { q: 'Hoeveel nieuwe scalaire producten kost φₖ met de drietermsrecursie?',
       opts: ['Eén', 'Twee (voor αₖ en βₖ), plus de norm', 'k, één per vorige veelterm'], correct: 1,
       why: 'Je hebt αₖ en βₖ uit (4.11) nodig, en de norm (φₖ₋₁, φₖ₋₁). Dat is een vast aantal per stap, dus O(n) in totaal. Gram-Schmidt heeft er k nodig, dus O(n²) in totaal.' });
