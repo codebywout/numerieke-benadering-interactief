@@ -105,13 +105,9 @@ $$\pm0.90617984593866,\qquad\pm0.53846931010568,\qquad0.$$
 <p>Dat zijn de nulpunten van \(P_5\). Je kan dat met de hand nagaan. Schrijf \(P_5=x\bigl(x^4-\tfrac{10}9x^2+\tfrac5{21}\bigr)\) en stel \(u=x^2\). Dan is \(u=\tfrac59\pm\sqrt{\tfrac{25}{81}-\tfrac5{21}}\approx0.5556\pm0.2655\). Dat geeft \(x=\pm\sqrt{0.8211}\approx\pm0.9062\) en \(x=\pm\sqrt{0.2901}\approx\pm0.5385\).</p>
 <p>Figuur 4.1 van de cursus toont de veelterm met zijn nulpunten. De nulpunten liggen dichter opeen naar de randen toe. In de rechterrand is \(P_5(1)=8/63\ne0\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, recursiecoëfficiënten en nulpunten voor elk gewicht</h2>
-<p><b>De vraag.</b> Het gewicht bepaalt de orthogonale veeltermen, en dus ook hun nulpunten. Wat verandert er aan \(\alpha_k\), \(\beta_k\) en de nulpunten als je een ander gewicht kiest? En bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul?</p>
-<p><b>Wat de computer doet.</b></p>
-<ol><li>Hij berekent \(\alpha_k\) en \(\beta_k\) met (4.11). De integralen rekent hij numeriek uit.</li>
-<li>Met de recursie (4.10) bouwt hij de monische veelterm \(\varphi_n\).</li>
-<li>Hij zet de coëfficiënten in de tridiagonale matrix van Stelling 4.2.5 en berekent de eigenwaarden. Daarvoor gebruikt hij de symmetrische vorm \(J\), met \(\alpha_k\) op de diagonaal en \(\sqrt{\beta_k}\) ernaast. Die heeft dezelfde eigenwaarden.</li></ol>
-<p><b>Wat je ziet.</b> Boven het gewicht \(w(x)\): waar het hoog is, telt een fout zwaar mee. In het midden \(\varphi_n\) in het blauw, herschaald zodat de grootste uitslag \(1\) is. De rode stippen zijn de eigenwaarden van \(J\). Onderaan de coëfficiënten.</p>
-<p><b>Probeer dit.</b> Controleer dat de rode stippen precies liggen waar de blauwe kromme door nul gaat. Kies dan een ander gewicht en vergelijk de rij \(\alpha_k\) en de plaats van de stippen. Verhoog ook \(n\).</p></div>`);
+<p><b>De vraag.</b> Elk gewicht geeft andere orthogonale veeltermen. Bij welk gewicht op \([-1,1]\) zijn de \(\alpha_k\) niet nul? En wat doen de nulpunten dan?</p>
+<p><b>Wat je ziet.</b> Boven het gewicht \(w(x)\). Daaronder de veelterm \(\varphi_n\) (blauw, herschaald). De rode stippen zijn haar nulpunten, berekend als eigenwaarden van een matrix (Stelling 4.2.5). De tabel geeft \(\alpha_k\) en \(\beta_k\).</p>
+<p><b>Probeer dit.</b> Kies een ander gewicht. Kijk naar de rij \(\alpha_k\) en naar de plaats van de stippen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       let key = 'leg', n = 5;
@@ -138,7 +134,7 @@ $$\pm0.90617984593866,\qquad\pm0.53846931010568,\qquad0.$$
           series: [{ pts: xs.map(x => [x, wx(x)]), color: 'var(--muted)', width: 2, label: 'gewicht w(x)' }] })
           + ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 230, aria: 'orthogonale veelterm en haar nulpunten',
           series: [{ pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', width: 2.4, label: `φ${SUB(n)}(x), herschaald` },
-            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'eigenwaarden van J' }] })
+            { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'nulpunten' }] })
           + tbl + `<p class="demo-note" style="margin:8px 0 2px">Nulpunten: ${lijst}</p>` + DEMO.note(uitleg, ok);
       };
       const sel = ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
@@ -146,11 +142,7 @@ $$\pm0.90617984593866,\qquad\pm0.53846931010568,\qquad0.$$
       DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(sel, 'rechts'));
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b></p>
-<ul><li><b>Even gewicht op \([-1,1]\)</b> (Legendre, Chebyshev). De functie \(x\,w(x)\,\varphi_{k-1}(x)^2\) is oneven, dus \(\alpha_k=0\). De nulpunten liggen symmetrisch rond \(0\).</li>
-<li><b>Niet-even gewicht</b>, zoals \((1+x)^2\). Nu zijn de \(\alpha_k\) niet nul. De nulpunten schuiven naar de kant die zwaarder weegt.</li>
-<li><b>Ander interval.</b> Op \([0,1]\) met \(w\equiv1\) is \(\alpha_k=\tfrac12\). Het gaat dus om symmetrie rond het midden van het interval.</li>
-<li><b>Legendre tegenover Chebyshev.</b> Chebyshev geeft de randen meer gewicht, en de buitenste nulpunten liggen dichter bij \(\pm1\). Zijn coëfficiënten zijn heel eenvoudig: \(\beta_2=\tfrac12\) en daarna \(\beta_k=\tfrac14\).</li></ul></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Is het gewicht even, zoals bij Legendre en Chebyshev, dan zijn alle \(\alpha_k\) nul en liggen de nulpunten symmetrisch rond \(0\). Bij \((1+x)^2\) weegt de rechterkant zwaarder. Dan zijn de \(\alpha_k\) niet nul en schuiven de nulpunten naar rechts.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel nieuwe scalaire producten kost φₖ met de drietermsrecursie?',
       opts: ['Eén', 'Twee (voor αₖ en βₖ), plus de norm', 'k, één per vorige veelterm'], correct: 1,
       why: 'Je hebt αₖ en βₖ uit (4.11) nodig, en de norm (φₖ₋₁, φₖ₋₁). Dat is een vast aantal per stap, dus O(n) in totaal. Gram-Schmidt heeft er k nodig, dus O(n²) in totaal.' });
