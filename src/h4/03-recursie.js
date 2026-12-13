@@ -129,21 +129,16 @@ $$x\approx\pm\sqrt{0.8212}\approx\pm0.9062,\qquad x\approx\pm\sqrt{0.2899}\appro
         /* gewicht, afgekapt op 4 (Chebyshev is onbegrensd in de randpunten) */
         const wx = x => W.cheb ? Math.min(4, 1 / Math.sqrt(Math.max(1e-9, 1 - x * x))) : W.w(x);
         const nul = v => Math.abs(v) < 5e-10 ? 0 : v;
-        const alpha = st.alpha.slice(1, n + 1).map(nul), ok = key === 'rechts';
+        const alpha = st.alpha.slice(1, n + 1).map(nul);
         let tbl = '<div class="scroll-x"><table class="data" aria-label="recursiecoëfficiënten"><tr><th>k</th>';
         for (let k = 1; k <= n; k++) tbl += `<th>${k}</th>`;
         tbl += '</tr><tr><td>αₖ</td>' + alpha.map(v => `<td>${nl(v, 4)}</td>`).join('') + '</tr><tr><td>βₖ</td>' + st.beta.slice(1, n + 1).map((v, i) => `<td>${i === 0 ? '–' : nl(v, 4)}</td>`).join('') + '</tr></table></div>';
-        const lijst = z.map(v => nl(nul(v), 3)).join(', ');
-        const uitleg = key === 'leg' ? 'Het gewicht is even: alle αₖ zijn nul en de nulpunten liggen symmetrisch rond 0.'
-          : key === 'cheb' ? 'Ook even, dus alle αₖ zijn nul. De randen wegen zwaarder, en de buitenste nulpunten schuiven naar de randen toe.'
-          : key === 'rechts' ? 'Niet even: de αₖ zijn niet nul. Rechts weegt zwaarder, en de nulpunten schuiven naar rechts.'
-          : 'Hier zijn alle αₖ gelijk aan 0.5, het midden van [0, 1]. De nulpunten liggen symmetrisch rond dat midden.';
         out.innerHTML = ui.plot({ x: [q.a, q.b], y: [0, 4.2], height: 130, aria: 'de gewichtsfunctie',
           series: [{ pts: xs.map(x => [x, wx(x)]), color: 'var(--muted)', width: 2, label: 'gewicht w(x)' }] })
           + ui.plot({ x: [q.a, q.b], y: [-1.1, 1.1], xlabel: 'x', height: 230, aria: 'orthogonale veelterm en haar nulpunten',
           series: [{ pts: xs.map((x, i) => [x, ys[i] / M]), color: 'var(--accent)', width: 2.4, label: `φ${SUB(n)}(x), herschaald` },
             { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'nulpunten' }] })
-          + tbl + `<p class="demo-note" style="margin:8px 0 2px">Nulpunten: ${lijst}</p>` + DEMO.note(uitleg, ok);
+          + tbl;
       };
       ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
       ui.slider(c, { label: 'graad n', min: 1, max: 9, step: 1, value: 5, fmt: v => String(v) }, v => { n = v; draw(); });
