@@ -145,9 +145,8 @@ $$x\approx\pm\sqrt{0.8212}\approx\pm0.9062,\qquad x\approx\pm\sqrt{0.2899}\appro
             { pts: z.map(x => [x, 0]), color: 'var(--hot)', marker: true, r: 4.5, noLine: true, label: 'nulpunten' }] })
           + tbl + `<p class="demo-note" style="margin:8px 0 2px">Nulpunten: ${lijst}</p>` + DEMO.note(uitleg, ok);
       };
-      const sel = ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
+      ui.select(c, 'gewicht', Object.keys(WEIGHTS).map(k => ({ v: k, t: WEIGHTS[k].s })), v => { key = v; draw(); }, 'leg');
       ui.slider(c, { label: 'graad n', min: 1, max: 9, step: 1, value: 5, fmt: v => String(v) }, v => { n = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(sel, 'rechts'));
       draw();
     }
     ui.quiz(root, { q: 'Hoeveel nieuwe scalaire producten kost φₖ met de drietermsrecursie?',
