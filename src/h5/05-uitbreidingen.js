@@ -20,6 +20,70 @@ function abTabel() {
   return '<svg viewBox="0 0 552 270" role="img" aria-label="de tabel van gedeelde differenties voor a, a, a, b, b" style="display:block;width:100%;max-width:552px;height:auto;margin:10px 0 16px">' + pijlen + vakken + '</svg>';
 }
 
+/* eigenschap 1 voor f = x³ in de punten 0, 0, 1: p = x² raakt f in het dubbele punt en snijdt f in het enkele */
+function interpolatieFiguur() {
+  const X = x => 130 + x * 230, Y = y => 190 - y * 130;
+  const kromme = (g, stijl) => '<polyline points="' + linspace(-0.45, 1.12, 90).map(x => X(x) + ',' + Y(g(x))).join(' ') + '" style="fill:none;' + stijl + '"/>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + t + '</text>';
+  const stip = x => '<circle cx="' + X(x) + '" cy="' + Y(x * x * x) + '" r="6" style="fill:var(--hot)"/>';
+  return '<svg viewBox="0 0 480 270" role="img" aria-label="f en p raken elkaar in het dubbele punt 0 en snijden elkaar in het enkele punt 1" style="display:block;width:100%;max-width:480px;height:auto;margin:10px auto">'
+    + '<line x1="20" y1="' + Y(0) + '" x2="440" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>'
+    + kromme(x => x * x * x, 'stroke:var(--accent);stroke-width:3.5') + kromme(x => x * x, 'stroke:var(--ok);stroke-width:3;stroke-dasharray:8 5')
+    + stip(0) + stip(1)
+    + tekst(X(1.12) + 22, Y(1.4) + 8, 'f', 'var(--accent)') + tekst(X(1.12) + 22, Y(1.25) + 16, 'p', 'var(--ok)')
+    + tekst(X(0), Y(0) + 26, 'dubbel punt 0', 'var(--hot)') + tekst(X(0), Y(0) + 45, 'zelfde waarde en helling', 'var(--muted)')
+    + tekst(X(1) - 62, Y(1) - 30, 'enkel punt 1', 'var(--hot)') + tekst(X(1) - 62, Y(1) - 11, 'zelfde waarde', 'var(--muted)') + '</svg>';
+}
+
+/* eigenschap 2 voor de punten 0, 0, 1: f[0,0,1] = −f(0) − f′(0) + f(1) */
+function samenstellingFiguur() {
+  const vak = (x, y, b, t, kl) => '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="36" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:2"/>'
+    + '<text x="' + (x + b / 2) + '" y="' + (y + 23) + '" text-anchor="middle" style="fill:' + kl + ';font-size:15px;font-weight:700">' + t + '</text>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const bron = [[20, 'f(0)', '−1', 'var(--hot)'], [130, 'f′(0)', '−1', 'var(--hot)'], [340, 'f(1)', '+1', 'var(--ok)']];
+  return '<svg viewBox="0 0 450 175" role="img" aria-label="de gedeelde differentie in 0, 0, 1 is een som van f(0), f accent (0) en f(1) met gewichten" style="display:block;width:100%;max-width:450px;height:auto;margin:10px auto">'
+    + tekst(120, 14, 'dubbel punt 0', 'var(--muted)') + tekst(385, 14, 'enkel punt 1', 'var(--muted)')
+    + bron.map(([x, t, w, kl]) => '<line x1="' + (x + 45) + '" y1="60" x2="235" y2="130" style="stroke:' + kl + ';stroke-width:2"/>'
+      + vak(x, 24, 90, t, kl) + tekst(x + 45 + (190 - x) * 0.4 + (x < 190 ? -18 : 18), 92, w, kl)).join('')
+    + vak(175, 130, 120, 'f[0,0,1]', 'var(--accent)') + '</svg>';
+}
+
+/* het voorbeeld f = x³ in 0, 0, 1: de tabel, en de diagonaal levert de termen van p */
+function voorbeeldTabel() {
+  const X = k => 46 + k * 90, Y = r => 34 + r * 54, B = 66, H = 34, N = 'var(--hot)';
+  const vak = (r, k, t, kl, dik) => '<rect x="' + X(k) + '" y="' + Y(r) + '" width="' + B + '" height="' + H + '" rx="8" style="fill:none;stroke:' + kl + ';stroke-width:' + (dik ? 3.5 : 1.5) + '"/>'
+    + '<text x="' + (X(k) + B / 2) + '" y="' + (Y(r) + 22) + '" text-anchor="middle" style="fill:' + (dik ? N : 'currentColor') + ';font-size:15px;font-weight:700">' + t + '</text>';
+  const tekst = (x, y, t, kl, maat) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:' + (maat || 14) + 'px;font-weight:700">' + t + '</text>';
+  let h = tekst(20, 18, 'x', 'var(--muted)', 13) + ['f', '1e', '2e'].map((t, k) => tekst(X(k) + B / 2, 18, t, 'var(--muted)', 13)).join('');
+  [['0'], ['0', '0'], ['1', '1', '1']].forEach((rij, r) => {
+    h += tekst(20, Y(r) + 22, ['0', '0', '1'][r], 'var(--muted)', 15);
+    rij.forEach((t, k) => { h += vak(r, k, t, r === k ? N : 'var(--muted)', r === k); });
+  });
+  /* van de diagonaal naar de termen */
+  ['0', '+ 0 · x', '+ 1 · x · x'].forEach((t, r) => {
+    h += '<line x1="' + (X(r) + B + 6) + '" y1="' + (Y(r) + H / 2) + '" x2="342" y2="' + (Y(r) + H / 2) + '" style="stroke:' + N + ';stroke-width:1.5;stroke-dasharray:4 4"/>'
+      + tekst(400, Y(r) + 22, t, N, 15);
+  });
+  h += tekst(400, 18, 'termen van p', 'var(--muted)', 13) + tekst(240, 212, 'p(x) = x²', 'var(--ok)', 17);
+  return '<svg viewBox="0 0 460 222" role="img" aria-label="de tabel voor 0, 0, 1; de diagonaal geeft de coëfficiënten van p" style="display:block;width:100%;max-width:460px;height:auto;margin:10px 0 16px">' + h + '</svg>';
+}
+
+/* eigenschap 1 in beeld: hoe meer kopieën van een knooppunt, hoe meer p daar van f overneemt */
+function meervoudFiguur() {
+  const paneel = (x0, titel, onder, g) => {
+    const X = u => x0 + 75 + u * 60, Y = v => 80 - v * 36;
+    const kromme = (h, stijl) => '<polyline points="' + linspace(-1.1, 1.1, 40).map(u => X(u) + ',' + Y(h(u))).join(' ') + '" style="fill:none;' + stijl + '"/>';
+    const tekst = (y, t, kl) => '<text x="' + (x0 + 75) + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+    const f = u => 0.5 * u - 0.35 * u * u + 0.2 * u * u * u;
+    return tekst(16, titel, 'var(--hot)') + kromme(f, 'stroke:var(--accent);stroke-width:3.5') + kromme(g, 'stroke:var(--ok);stroke-width:2.5;stroke-dasharray:7 5')
+      + '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="6" style="fill:var(--hot)"/>' + tekst(158, onder, 'var(--muted)');
+  };
+  return '<svg viewBox="0 0 480 168" role="img" aria-label="bij een enkel punt snijdt p de functie, bij een dubbel punt raakt p ze, bij een drievoudig punt volgt p ook de kromming" style="display:block;width:100%;max-width:560px;height:auto;margin:12px auto 4px">'
+    + paneel(5, 'enkel', 'zelfde waarde', u => -0.55 * u)
+    + paneel(165, 'dubbel', '+ zelfde helling', u => 0.5 * u)
+    + paneel(325, 'drievoudig', '+ zelfde kromming', u => 0.5 * u - 0.35 * u * u) + '</svg>';
+}
+
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
@@ -37,12 +101,17 @@ ${abTabel()}
     add(root, B('eigenschap', ' 1: interpolatie-eigenschap', tex`<p>Zij \(a_k=f[x_i,x_{i+1},\ldots,x_{i+k}]\). Bekijk de veelterm</p>
 $$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qquad\cdots+a_{j-i}(x-x_i)(x-x_{i+1})\cdots(x-x_{j-1}).\end{aligned}$$
 <p>Heeft het knooppunt \(x_s\) meervoudigheid \(l+1\), dus \(x_s=x_{s+1}=\cdots=x_{s+l}\), dan geldt</p>
-$$p_{j-i}^{(r)}(x_s)=f^{(r)}(x_s)\quad\text{voor}\quad r=0,\ldots,l.$$`));
-    add(root, B('eigenschap', ' 2: lineaire-samenstellingseigenschap', tex`<p>De gedeelde differentie \(f[x_i,\ldots,x_j]\) is een lineaire combinatie van de functiewaarden \(f(x_s)\) in de enkelvoudige knooppunten. In een \((l+1)\)-voudig knooppunt \(x_s\) doen ook de afgeleiden mee. Daar gaat het om \(f^{(r)}(x_s)\) met \(r=0,\ldots,l\).</p>`));
+$$p_{j-i}^{(r)}(x_s)=f^{(r)}(x_s)\quad\text{voor}\quad r=0,\ldots,l.$$
+${meervoudFiguur()}`));
+    add(root, B('eigenschap', ' 2: lineaire-samenstellingseigenschap', tex`<p>De gedeelde differentie \(f[x_i,\ldots,x_j]\) is een lineaire combinatie van de functiewaarden \(f(x_s)\) in de enkelvoudige knooppunten. In een \((l+1)\)-voudig knooppunt \(x_s\) doen ook de afgeleiden mee. Daar gaat het om \(f^{(r)}(x_s)\) met \(r=0,\ldots,l\).</p>
+<p>Voor de punten \(0,0,1\) is \(f[0,0,1]=f(1)-f(0)-f'(0)\).</p>
+${samenstellingFiguur()}`));
     add(root, tex`<div class="prose"><h2>Een klein voorbeeld van de interpolatie-eigenschap</h2>
 <p>Neem \(f(x)=x^3\) in de punten \(0,0,1\). Het punt \(0\) is dubbel. De tabel geeft \(f[0]=0\) en \(f[0,0]=f'(0)=0\). Verder is \(f[0,1]=1\). Dan volgt</p>
 $$f[0,0,1]=\frac{f[0,1]-f[0,0]}{1-0}=1.$$
+${voorbeeldTabel()}
 <p>De Newton-veelterm is dus \(p(x)=0+0\cdot x+1\cdot x\cdot x=x^2\). Controleer. \(p(0)=0=f(0)\) en \(p(1)=1=f(1)\). Ook \(p'(0)=0=f'(0)\). Het dubbele punt laat de veelterm dus ook de afgeleide overnemen, zoals eigenschap 1 zegt.</p>
+${interpolatieFiguur()}
 <h2>B-splines met samenvallende knooppunten</h2>
 <p>Een B-spline definieer je zoals vroeger.</p>
 $$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\ldots,t_{i+k+1})(t-x)_+^k.$$
