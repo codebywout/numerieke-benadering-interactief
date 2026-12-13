@@ -49,8 +49,7 @@ $$\begin{aligned}y_2(x)&=1.1752+1.1036x+0.5367\bigl(x^2-\tfrac13\bigr)\\&=0.9963
     add(root, B('stelling', ' 4.2.1', tex`<p>Het stel orthogonale veeltermen \(\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\) vormt een basis van de ruimte \(\mathcal P_n[a,b]\).</p>`));
     add(root, P(tex`<p>De grammatrix (3.43) van \(\varphi_0,\dots,\varphi_n\) is diagonaal, met de positieve getallen \((\varphi_k,\varphi_k)\) op de diagonaal. Ze is dus inverteerbaar, en volgens het gevolg van Stelling 3.4.8 zijn de \(n+1\) veeltermen lineair onafhankelijk. In een ruimte met dimensie \(n+1\) vormen ze dan een basis. Elke veelterm \(y_n\) van graad hoogstens \(n\) kan je dus schrijven in de vorm (4.7).</p>`));
     add(root, B('stelling', ' 4.2.2', tex`<p>Een veelterm die behoort tot een rij orthogonale veeltermen is ook orthogonaal op alle veeltermen van lagere graad.</p>`));
-    add(root, P(tex`<p><b>Idee van het bewijs.</b> Een veelterm van lagere graad is een combinatie van de vorige orthogonale veeltermen, en op die staat \(\varphi_k\) loodrecht.</p>
-<p>De cursus noemt het bewijs triviaal. Zij \(q\) een veelterm van graad \(m\lt k\). Volgens Stelling 4.2.1 is \(q=\sum_{i=0}^mc_i\varphi_i\). Dan is</p>
+    add(root, P(tex`<p>De cursus noemt het bewijs triviaal. Zij \(q\) een veelterm van graad \(m\lt k\). Volgens Stelling 4.2.1 is \(q=\sum_{i=0}^mc_i\varphi_i\). Dan is</p>
 $$(\varphi_k,q)=\sum_{i=0}^mc_i(\varphi_k,\varphi_i)=0,$$
 <p>want elke \(i\le m\lt k\).</p>`));
     add(root, tex`<div class="prose"><p>De veelterm \(\varphi_k(x)\) staat dus niet alleen loodrecht op alle \(\varphi_i(x)\) met \(i\lt k\). Hij staat ook loodrecht op \(1,x,x^2,\dots,x^{k-1}\) en op alle lineaire combinaties daarvan.</p>
