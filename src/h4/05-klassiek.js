@@ -5,10 +5,15 @@ lessons.push({
   id: 'h4-klassiek', title: 'Legendre, Chebyshev en minimax',
   lead: 'Welke orthogonale veeltermen gebruik je in de praktijk? Voor enkele vaste gewichten zijn ze klassiek. Chebyshev is de nuttigste, want de kleinste-kwadratenbenadering in die basis is bijna de beste benadering in de maximumnorm.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
+    add(root, tex`<div class="prose"><p><b>Leerstof.</b> Van sectie 4.4, deze les, moet je enkel dit kennen:</p>
+<ul><li>de definitie van de Legendre-veeltermen (Definitie 4.4.1);</li>
+<li>de definitie van de Chebyshev-veeltermen (Definitie 4.4.2);</li>
+<li>de equi-oscillatorische eigenschap: op \([-1,1]\) bereikt \(T_k\) afwisselend \(+1\) en \(-1\) in \(k+1\) punten (zie ook Stelling 4.4.8).</li></ul>
+<p>De rest van hoofdstuk 4 is volledig te kennen.</p>
+<h2>Het idee in gewone woorden</h2>
 <p>Voor elk gewicht en elk interval hoort een eigen rij orthogonale veeltermen. Voor een paar keuzes zijn die zo belangrijk dat ze een naam hebben. Legendre hoort bij gewicht 1 op \([-1,1]\). Chebyshev hoort bij een gewicht dat naar de randen toe oneindig groot wordt. Chebyshev-veeltermen hebben een eenvoudige formule, \(T_k(x)=\cos(k\arccos x)\). Ze schommelen netjes tussen \(-1\) en \(1\).</p>
 <p>Vaak wil je niet de kleinste kwadratische fout, maar de kleinste maximale fout. Die minimaxbenadering is moeilijk te berekenen. Ze is wel te herkennen. De fout moet \(n+2\) keer afwisselend haar maximum bereiken, met wisselend teken. De fout van een Chebyshev-benadering lijkt op \(T_{n+1}\), en die heeft precies dat gedrag. Daarom ligt de Chebyshev-benadering bijna altijd vlak bij de minimaxbenadering.</p>
-<h2>Klassieke orthogonale veeltermen</h2>
+<h2>Klassieke orthogonale veeltermen (niet te kennen)</h2>
 <p>Er bestaat een uitgebreide literatuur over de orthogonale veeltermen bij het scalair product</p>
 $$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
 <p>voor enkele welbepaalde keuzes van \([a,b]\) en \(w(x)\).</p></div>`);
@@ -23,7 +28,7 @@ $$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
 <li>\(\alpha=\beta=\tfrac12\) geeft de Chebyshev-veeltermen van de tweede soort \(U_k(x)\).</li></ul>
 <p>We bestuderen enkele eigenschappen van deze klassieke orthogonale veeltermen.</p>
 <h2>Legendre-veeltermen</h2></div>`);
-    add(root, B('definitie', ' 4.4.1: Legendre-veeltermen', tex`<p>De veeltermen \(P_0(x),P_1(x),P_2(x),\dots\) met \(P_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)\equiv1\) op \([-1,1]\), heten de veeltermen van <b>Legendre</b>.</p>`));
+    add(root, B('definitie', ' 4.4.1: Legendre-veeltermen (te kennen)', tex`<p>De veeltermen \(P_0(x),P_1(x),P_2(x),\dots\) met \(P_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)\equiv1\) op \([-1,1]\), heten de veeltermen van <b>Legendre</b>.</p>`));
     add(root, tex`<div class="prose"><p>De figuur toont de Legendre-veeltermen van graad 1 tot 8, zoals Figuur 4.6 van de cursus. Kies een graad om één veelterm te volgen.</p></div>`);
     polyFamilyFig(root, { start: 5, f: legP, zeros: legendreZeros, name: n => `P${SUB(n)}(x)`, aria: 'Legendre-veeltermen',
       note: n => `P${SUB(n)} heeft ${n} ${n === 1 ? 'nulpunt' : 'nulpunten'} in (−1, 1) en P${SUB(n)}(1) = 1. De uitslagen zijn het grootst aan de randen en kleiner in het midden.`,
@@ -38,7 +43,7 @@ $$\begin{aligned}\int_{-1}^1|x|P_4\,\mathrm dx&=\tfrac14\int_0^1(35x^5-30x^3+3x)
 
 <h2>Chebyshev-veeltermen</h2>
 <h3>Definitie en constructie van de orthogonale rij</h3></div>`);
-    add(root, B('definitie', ' 4.4.2: Chebyshev-veeltermen', tex`<p>De veeltermen \(T_0(x),T_1(x),T_2(x),\dots\) met \(T_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)=1/\sqrt{1-x^2}\) op \([-1,1]\), heten de <b>Chebyshev-veeltermen</b> (van de eerste soort).</p>`));
+    add(root, B('definitie', ' 4.4.2: Chebyshev-veeltermen (te kennen)', tex`<p>De veeltermen \(T_0(x),T_1(x),T_2(x),\dots\) met \(T_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)=1/\sqrt{1-x^2}\) op \([-1,1]\), heten de <b>Chebyshev-veeltermen</b> (van de eerste soort).</p>`));
     add(root, tex`<div class="prose"><p>Met deze veeltermen stel je benaderingen op die de integraal</p>
 $$\int_{-1}^1\frac1{\sqrt{1-x^2}}\bigl(f(x)-y_n(x)\bigr)^2\,\mathrm dx \tag{4.33}$$
 <p>zo klein mogelijk maken. De gewichtsfunctie is 1 in het midden van het interval en stijgt naar \(\infty\) aan de twee uiteinden. We tonen aan dat de gezochte veeltermen gegeven worden door</p>
@@ -67,7 +72,7 @@ $$T_k(x)=\frac k2\sum_{j=0}^{\lfloor k/2\rfloor}(-1)^j\frac{(k-j-1)!}{j!\,(k-2j)
       cmp: { f: legP, name: n => `P${SUB(n)}(x)` }, name: n => `T${SUB(n)}(x)`, aria: 'Chebyshev-veeltermen',
       note: n => `T${SUB(n)} heeft ${n} ${n === 1 ? 'nulpunt' : 'nulpunten'} en raakt ±1 in ${n + 1} punten. Alle uitslagen zijn even groot, en de nulpunten liggen dichter bij de randen dan in het midden.`,
       caption: tex`Chebyshev-veeltermen \(T_1,\dots,T_8\) op \([-1,1]\), zoals Figuur 4.7 van de cursus. Nulpunten rood, extrema \(\pm1\) groen.` });
-    add(root, tex`<div class="prose"><h3>Het opstellen van Chebyshev-benaderingen</h3>
+    add(root, tex`<div class="prose"><h3>Het opstellen van Chebyshev-benaderingen (niet te kennen)</h3>
 <p>De Chebyshev-kleinste-kwadratenveelterm van graad \(n\) voor een functie \(f(x)\) is</p>
 $$y_n(x)=\sum_{k=0}^na_kT_k(x)\quad\text{met}\quad a_k=\frac1{\|T_k\|^2}\int_{-1}^1\frac{f(x)\,T_k(x)}{\sqrt{1-x^2}}\,\mathrm dx. \tag{4.41}$$
 <p>Met de normen uit (4.35) vind je</p>
@@ -101,7 +106,7 @@ $$r_n(x)\simeq a_{n+1}T_{n+1}(x).$$
 <ul><li>De kleinste-kwadraten-Chebyshev-benadering wijkt maar weinig af van de minimaxbenadering. Dat zie je in Figuur 4.3 van de cursus, waar het residu bijna aan de voorwaarden van de equioscillatiestelling voldoet.</li>
 <li>De veelterm van graad \(n\) die interpoleert in de \(n+1\) nulpunten van \(T_{n+1}(x)\) wijkt ook maar weinig af van de minimaxbenadering.</li></ul>
 <p>Die laatste observatie verklaart waarom interpolatie in Chebyshev-punten zo veel gebruikt wordt, onder meer in Chebfun. Er bestaan bovendien snelle algoritmen, gebaseerd op de FFT, om te wisselen tussen functiewaarden in Chebyshev-punten en de coëfficiënten van de interpolerende veelterm in de Chebyshev-basis.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, hoe dicht zit Chebyshev bij minimax?</h2>
+    add(root, tex`<div class="prose"><h2>Demo, hoe dicht zit Chebyshev bij minimax? (niet te kennen)</h2>
 <p><b>De vraag.</b> Bij de minimaxbenadering van graad \(n\) bereikt het residu \(n+2\) keer afwisselend dezelfde maximale waarde. Het residu van de Chebyshev-kleinste-kwadratenbenadering komt daar dicht bij, omdat \(r_n\approx a_{n+1}T_{n+1}\). Bij welke van de vier functies hieronder zijn de toppen van dat residu het minst gelijk, zodat Chebyshev het verst van minimax ligt?</p>
 <p><b>Wat je ziet.</b> Het residu van drie benaderingen van graad \(n\), zoals in Figuur 4.3. Blauw is Chebyshev-kleinste-kwadraten, oranje interpolatie in de nulpunten van \(T_{n+1}\) en grijs Legendre-kleinste-kwadraten. De stippellijnen tonen de grootste Chebyshev-fout. De zin eronder geeft de kleinste top gedeeld door de grootste. Bij minimax is dat 1.</p>
 <p><b>Probeer dit.</b> Overloop de vier functies bij \(n=4\). Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
