@@ -31,7 +31,11 @@ $$r_1(x)=f(x)-y_1(x)=x^2-\tfrac13.$$
 <h2>Voorbeeld 4.4, \(e^x\) benaderen met graad 4</h2>
 <p>We zoeken de kleinste-kwadratenbenadering \(y_4\) van graad 4 van \(f(x)=e^x\) op \([-1,1]\). Met \(w(x)\equiv1\) bereken je ze met (4.22), voor \(n=4\) en \(\varphi_k(x)=P_k(x)\), \(k=0,\dots,4\). In de monomiale basis is dat</p>
 $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0.043597\,x^4.\end{aligned} \tag{4.26}$$
-<p>Figuur 4.2 van de cursus toont de foutenkromme. Volgens Stelling 4.3.6 is de fout nul in vijf punten. Daar interpoleert \(y_4\) de functie \(f\). De fout is het grootst aan de uiteinden van het interval, ongeveer \(10^{-3}\) bij \(x=\pm1\). Wil je meer gewicht aan de uiteinden geven, neem dan de gewichtsfunctie</p>
+<p>De figuur toont de foutenkromme, zoals Figuur 4.2 van de cursus.</p>
+<figure class="fig-plot">${ui.plot({ x: [-1, 1], y: [-1.4, 1.4], xlabel: 'x', ylabel: 'fout × 1000', height: 250, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'foutenkromme van de benadering van graad 4, met vijf nulpunten', series: [
+  { pts: linspace(-1, 1, 401).map(x => [x, 1000 * (Math.exp(x) - (1.000031 + x * (0.997955 + x * (0.499352 + x * (0.176139 + x * 0.043597))))) ]), color: 'var(--accent)', width: 2.6, label: 'eˣ − y₄(x)' },
+  { pts: legendreZeros(5).map(x => [x, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4.5, label: 'nulpunten van P₅' }] })}</figure>
+<p>Volgens Stelling 4.3.6 is de fout nul in vijf punten. Daar interpoleert \(y_4\) de functie \(f\). De fout is het grootst aan de uiteinden van het interval, ongeveer \(10^{-3}\) bij \(x=\pm1\). Wil je meer gewicht aan de uiteinden geven, neem dan de gewichtsfunctie</p>
 $$w(x)=\frac1{\sqrt{1-x^2}}. \tag{4.27}$$
 <p>Figuur 4.3 van de cursus toont de foutenkromme bij dat gewicht. De fout is dan gelijkmatiger verdeeld. De orthogonale veeltermen op \([-1,1]\) bij dit gewicht zijn de Chebyshev-veeltermen, die in de volgende les aan bod komen.</p>
 <p><b>Opmerking 4.2.</b> Werk je in Voorbeeld 4.4 op een ander interval \([a,b]\), transformeer dan eerst de variabele \(x\) zodat het interval op \([-1,1]\) valt. Dat kan met \(t=\frac{2x-a-b}{b-a}\). Dan kan je de bekende veeltermen hergebruiken.</p></div>`);
