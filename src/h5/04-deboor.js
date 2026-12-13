@@ -199,7 +199,12 @@ $$c_i^{(1)}=k\,\frac{c_i^{(0)}-c_{i-1}^{(0)}}{t_{i+k}-t_i}. \tag{5.37}$$`));
     add(root, tex`<div class="prose"><p>De \(r\)-de afgeleide van een spline van graad \(k\) is dus een spline van graad \(k-r\). Haar coëfficiënten volgen recursief uit (5.36). Wil je de afgeleide in een punt \(x\in[t_j,t_{j+1})\), dan zet je de coëfficiënten van de B-splines die in \(x\) niet nul zijn onder elkaar in een kolom. De berekeningen vormen dan een trapeziumvormige tabel. De laatste kolom geeft de coëfficiënten van de afgeleide.</p>
 $$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
 <p>Om de afgeleide te evalueren, vertrek je van de laatste kolom van die tabel en pas je er het schema van de Boor op toe, nu voor graad \(k-r\).</p>
-<p>Neem opnieuw de kwadratische spline met \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Met (5.37) is \(c_i^{(1)}=2\,\frac{c_i-c_{i-1}}{t_{i+2}-t_i}=c_i-c_{i-1}\), dus \(c_1^{(1)}=3\) en \(c_2^{(1)}=-2\). De Boor voor graad 1 geeft \(\alpha=\frac{2.5-2}{t_3-t_2}=0.5\), en \(s'(2.5)=0.5\cdot(-2)+0.5\cdot3=0.5\).</p>
+<p><b>Voorbeeld.</b> Neem \(k=2\), \(t_i=i\), \(c_0,c_1,c_2=1,4,2\) en bereken \(s'(2.5)\).</p>
+$$\begin{array}{c|cc|c}i&c_i^{(0)}&c_i^{(1)}&\text{de Boor}\\\hline 0&1\\1&4&3\\2&2&-2&0.5=s'(2.5)\end{array}$$
+<p><b>1. Verschillen</b> (5.36). Hier is \(c_i^{(1)}=2\,\dfrac{c_i-c_{i-1}}{t_{i+2}-t_i}=c_i-c_{i-1}\).</p>
+$$c_1^{(1)}=4-1=3,\qquad c_2^{(1)}=2-4=-2.$$
+<p><b>2. De Boor</b> voor graad 1, met \(\alpha=\dfrac{2.5-2}{3-2}=0.5\).</p>
+$$s'(2.5)=0.5\cdot3+0.5\cdot(-2)=0.5.$$
 ${afgeleideVoorbeeld()}
 </div>`);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2>
