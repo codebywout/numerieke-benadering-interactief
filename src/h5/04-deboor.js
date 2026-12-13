@@ -12,23 +12,36 @@ function lineaireCombinatie() {
     .replace(/r="4"/g, 'r="2.4"').replace(/stroke-width:2\.4/g, 'stroke-width:1.5').replace(/stroke-width:1\.6/g, 'stroke-width:.9');
 }
 
-/* kwadratisch voorbeeld, stap 0..3: welke twee punten worden gemengd, en met welke gewichten */
-function deboorSchets(stap) {
-  const X = x => 40 + (x - 1.5) * 180, Y = y => 190 - (y - 0.6) * 46, as = 218;
+/* de twee voorbeelden van de speler. meng[r] = [ouder A, ouder B, nieuw punt, α, linkerknoop, rechterknoop, uitkomst] */
+const BOOR_VB = {
+  lineair: {
+    x: 1.5, X: x => 60 + (x - 1) * 320, Y: y => 170 - (y - 1) * 60, knopen: [1, 2],
+    P: [[1, 1], [2, 3], [1.5, 2]], naam: ['1', '3', '2'], plek: [[-22, 5], [23, 5], [-18, -12]],
+    spline: x => 1 + 2 * (x - 1), lijnen: [[0, 1, 0]], start: 2, ronde: ['ronde 1'], begin: '2 punten → 1',
+    meng: [[0, 1, 2, 0.5, 1, 2, '2 = s(1.5)']],
+  },
+  kwadratisch: {
+    x: 2.5, X: x => 40 + (x - 1.5) * 180, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3],
+    P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
+    plek: [[-22, 5], [0, -17], [23, 5], [-24, -4], [24, -6], [30, 18]],
+    spline: x => { const v = x - 2; return (1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2; },
+    lijnen: [[0, 1, 0], [1, 2, 0], [3, 4, 2]], start: 3, ronde: ['ronde 1', 'ronde 1', 'ronde 2'], begin: '3 punten → 2 → 1',
+    meng: [[0, 1, 3, 0.75, 1, 3, '3.25'], [1, 2, 4, 0.25, 2, 4, '3.5'], [3, 4, 5, 0.5, 2, 3, '3.375 = s(2.5)']],
+  },
+};
+/* de tekening in stap i: welke twee punten worden gemengd */
+function deboorSchets(vb, stap) {
+  const { X, Y, P, naam, plek, x: xs, knopen } = vb, as = 218;
   const A = 'var(--warm)', B = 'var(--ok)', N = 'var(--hot)';
-  const P = [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]];
-  const naam = ['1', '4', '2', '3.25', '3.5', '3.375'];
-  const plek = [[-22, 5], [0, -17], [23, 5], [-24, -4], [24, -6], [30, 18]];
-  const meng = [null, [0, 1, 3, 0.75], [1, 2, 4, 0.25], [3, 4, 5, 0.5]][stap]; // [ouder A, ouder B, nieuw, gewicht van B]
+  const meng = stap ? vb.meng[stap - 1] : null;
   const lijn = (p, q, stijl) => '<line x1="' + X(P[p][0]) + '" y1="' + Y(P[p][1]) + '" x2="' + X(P[q][0]) + '" y2="' + Y(P[q][1]) + '" style="' + stijl + '"/>';
   const dun = 'stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4';
-  const u = linspace(0, 1, 41);
-  const kromme = u.map(v => X(2 + v) + ',' + Y((1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2)).join(' ');
+  const kromme = linspace(knopen[0], knopen[1], 41).map(v => X(v) + ',' + Y(vb.spline(v))).join(' ');
   let g = '<line x1="20" y1="' + as + '" x2="420" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
-    + [2, 3].map(t => '<line x1="' + X(t) + '" y1="' + (as - 5) + '" x2="' + X(t) + '" y2="' + (as + 5) + '" style="stroke:var(--muted);stroke-width:2"/><text x="' + X(t) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + '</text>').join('')
-    + '<line x1="' + X(2.5) + '" y1="' + as + '" x2="' + X(2.5) + '" y2="' + Y(3.375) + '" style="stroke:' + N + ';stroke-width:1.5;stroke-dasharray:3 4"/>'
-    + '<text x="' + X(2.5) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:' + N + ';font-size:13px;font-weight:700">x = 2.5</text>'
-    + lijn(0, 1, dun) + lijn(1, 2, dun) + (stap >= 2 ? lijn(3, 4, dun) : '')
+    + knopen.map(t => '<line x1="' + X(t) + '" y1="' + (as - 5) + '" x2="' + X(t) + '" y2="' + (as + 5) + '" style="stroke:var(--muted);stroke-width:2"/><text x="' + X(t) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + t + '</text>').join('')
+    + '<line x1="' + X(xs) + '" y1="' + as + '" x2="' + X(xs) + '" y2="' + Y(vb.spline(xs)) + '" style="stroke:' + N + ';stroke-width:1.5;stroke-dasharray:3 4"/>'
+    + '<text x="' + X(xs) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:' + N + ';font-size:13px;font-weight:700">x = ' + xs + '</text>'
+    + vb.lijnen.map(([p, q, vanaf]) => (stap >= vanaf ? lijn(p, q, dun) : '')).join('')
     + '<polyline points="' + kromme + '" style="fill:none;stroke:var(--accent);stroke-width:3.5"/>';
   if (meng) {
     const [p, q] = meng;
@@ -36,9 +49,9 @@ function deboorSchets(stap) {
     g += lijn(p, q, 'stroke:var(--ink);stroke-width:2.5')
       + [[p, A], [q, B]].map(([i, kl]) => '<circle cx="' + X(P[i][0]) + '" cy="' + Y(P[i][1]) + '" r="10" style="fill:none;stroke:' + kl + ';stroke-width:3"/>').join('');
   }
-  const zichtbaar = [0, 1, 2, 3, 4, 5].slice(0, [3, 4, 5, 6][stap]);
+  const zichtbaar = P.map((_, i) => i).slice(0, vb.start + stap);
   zichtbaar.forEach(i => {
-    const x = X(P[i][0]), y = Y(P[i][1]), nieuw = meng && i === meng[2], eind = i === 5;
+    const x = X(P[i][0]), y = Y(P[i][1]), nieuw = meng && i === meng[2], eind = i === P.length - 1 && stap === vb.meng.length;
     const kl = nieuw || eind ? N : 'var(--ink)';
     // het nieuwe punt schuift van ouder A naar zijn plaats
     const schuif = nieuw ? '<animateTransform attributeName="transform" type="translate" from="' + (X(P[meng[0]][0]) - x) + ' ' + (Y(P[meng[0]][1]) - y) + '" to="0 0" dur="0.9s" fill="freeze"/>' : '';
@@ -47,37 +60,28 @@ function deboorSchets(stap) {
   });
   return '<svg viewBox="0 0 440 242" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
 }
-/* rechts naast de tekening: α voor deze stap, met het interval waarop x = 2.5 ligt */
-function deboorAlfa(stap) {
+/* rechts naast de tekening: α voor deze stap, met het interval waarop x ligt */
+function deboorAlfa(vb, stap) {
   const breuk = (b, o) => '<span style="display:inline-block;vertical-align:middle;text-align:center;margin:0 4px"><span style="display:block;padding:0 6px;border-bottom:2px solid currentColor">' + b + '</span><span style="display:block;padding:0 6px">' + o + '</span></span>';
   const vak = inhoud => '<div style="flex:1 1 220px;text-align:center;font-weight:700;font-size:17px">' + inhoud + '</div>';
   if (!stap) return vak('α = ' + breuk('x − links', 'rechts − links'));
-  const [l, r, al] = [[1, 3, 0.75], [2, 4, 0.25], [2, 3, 0.5]][stap - 1];
+  const [, , , al, l, r] = vb.meng[stap - 1];
   const px = 20 + al * 200;
   const lijn = (a, b, kl) => '<line x1="' + a + '" y1="30" x2="' + b + '" y2="30" style="stroke:' + kl + ';stroke-width:5"/>';
   const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  return vak('<svg viewBox="0 0 240 70" style="display:block;width:100%;max-width:260px;margin:0 auto 8px" role="img" aria-label="x = 2.5 in het interval van ' + l + ' tot ' + r + '">'
+  return vak('<svg viewBox="0 0 240 70" style="display:block;width:100%;max-width:260px;margin:0 auto 8px" role="img" aria-label="x = ' + vb.x + ' in het interval van ' + l + ' tot ' + r + '">'
     + lijn(20, px, 'var(--hot)') + lijn(px, 220, 'var(--line)')
     + [20, 220].map((x, i) => '<circle cx="' + x + '" cy="30" r="5" style="fill:var(--muted)"/>' + tekst(x, 56, [l, r][i], 'var(--muted)')).join('')
-    + '<circle cx="' + px + '" cy="30" r="7" style="fill:var(--hot)"/>' + tekst(px, 14, 'x = 2.5', 'var(--hot)') + '</svg>'
-    + 'α = ' + breuk('2.5 − ' + l, r + ' − ' + l) + ' = <span style="color:var(--hot)">' + al + '</span>');
+    + '<circle cx="' + px + '" cy="30" r="7" style="fill:var(--hot)"/>' + tekst(px, 14, 'x = ' + vb.x, 'var(--hot)') + '</svg>'
+    + 'α = ' + breuk(vb.x + ' − ' + l, r + ' − ' + l) + ' = <span style="color:var(--hot)">' + al + '</span>');
 }
 /* de gewichten als balk: hoe breder een stuk, hoe zwaarder dat punt weegt */
-function deboorBalk(stap) {
+function deboorBalk(vb, stap) {
   const vak = (w, tekst, kl) => '<span style="flex:' + w + ';border:2px solid ' + kl + ';color:' + kl + ';border-radius:6px;padding:3px 0;text-align:center;white-space:nowrap">' + tekst + '</span>';
-  const rij = (kop, inhoud) => '<div style="display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 6px;font-weight:700;min-height:34px"><span style="width:64px;color:var(--muted);font-size:13px">' + kop + '</span>' + inhoud + '</div>';
-  if (!stap) return rij('start', '<span style="flex:1;text-align:center">3 punten → 2 → 1</span>');
-  const [kop, w, a, b, uit] = [['ronde 1', 0.75, 1, 4, '3.25'], ['ronde 1', 0.25, 4, 2, '3.5'], ['ronde 2', 0.5, 3.25, 3.5, '3.375 = s(2.5)']][stap - 1];
+  const rij = (kop, inhoud) => '<div style="display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 6px;font-weight:700;min-height:34px"><span style="width:78px;color:var(--muted);font-size:13px">' + kop + '</span>' + inhoud + '</div>';
+  if (!stap) return rij(vb === BOOR_VB.lineair ? 'lineair' : 'kwadratisch', '<span style="flex:1;text-align:center">' + vb.begin + '</span>');
+  const [p, q, , w, , , uit] = vb.meng[stap - 1], a = vb.P[p][1], b = vb.P[q][1], kop = vb.ronde[stap - 1];
   return rij(kop, '<span style="flex:1;display:flex;gap:4px">' + vak(1 - w, (1 - w) + ' · ' + a, 'var(--warm)') + vak(w, w + ' · ' + b, 'var(--ok)') + '</span><span style="color:var(--hot);white-space:nowrap">= ' + uit + '</span>');
-}
-
-/* k = 1: de spline is het lijnstuk tussen c_0 (in x = 1) en c_1 (in x = 2) */
-function lineairSchets() {
-  const punt = (x, y, kleur, t, dx, dy) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:' + kleur + '"/>'
-    + '<text x="' + (x + dx) + '" y="' + (y + dy) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">' + t + '</text>';
-  return '<svg viewBox="0 0 400 150" width="400" role="img" aria-label="het punt halverwege het lijnstuk tussen de twee coëfficiënten" style="display:block;max-width:100%;height:auto;margin:10px 0 16px">'
-    + '<path d="M60,120L340,30" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
-    + punt(60, 120, 'var(--warm)', '1', -15, 5) + punt(340, 30, 'var(--warm)', '3', 15, 5) + punt(200, 75, 'var(--hot)', '2', 0, -12) + '</svg>';
 }
 
 /* boven de kwadratische spline op [2, 3] met haar raaklijn in 2.5, onder de afgeleide (van 3 naar −2) */
@@ -124,14 +128,10 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
 <p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
-<p><b>Lineair voorbeeld.</b> Voor \(k=1\) is de Boor gewoon lineaire interpolatie. Neem \(t_i=i\), \(c_0=1\), \(c_1=3\) en \(x=1.5\). Er is maar één ronde.</p>
-$$s(1.5)=0.5\cdot3+0.5\cdot1=2.$$
-${lineairSchets()}
-<p><b>Kwadratisch voorbeeld.</b> Neem \(t_i=i\), \(c_0=1\), \(c_1=4\), \(c_2=2\) en \(x=2.5\). Elke ronde neemt gewogen gemiddelden van twee buren.</p>
 </div>`);
-    {
+    for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch]) {
       const { c, out } = DEMO.fig(root);
-      ui.stepper(c, 4, i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(i) + '</div>' + deboorAlfa(i) + '</div>' + deboorBalk(i); }, { label: 'Stap', speed: 2200 });
+      ui.stepper(c, vb.meng.length + 1, i => { out.innerHTML = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px"><div style="flex:2 1 320px">' + deboorSchets(vb, i) + '</div>' + deboorAlfa(vb, i) + '</div>' + deboorBalk(vb, i); }, { label: 'Stap', speed: 2200 });
     }
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
