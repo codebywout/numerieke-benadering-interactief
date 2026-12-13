@@ -99,7 +99,7 @@ $$a=t_0\lt t_1\lt t_2\lt\dots\lt t_{n-1}\lt t_n=b.$$
 <li>De definitie vraagt een strikt stijgende rij knooppunten. Later zwakken we dat af en laten we samenvallende knooppunten toe, met \(t_{i-1}\lt t_i=\dots=t_{i+l}\lt t_{i+l+1}\) voor \(l\le k\). In zo'n \((l+1)\)-voudig knooppunt eist men enkel continue afgeleiden tot en met orde \(k-l-1\). Door knooppunten te laten samenvallen krijg je splines die minder glad zijn.${schetsSamenvallend()}</li></ul>
 <p>Een voorbeeld van graad 1. Neem de knooppunten \(0,1,2,3\) en de punten \((0,1)\), \((1,0)\), \((2,2)\) en \((3,1)\). Op elk deelinterval is \(s\) de rechte door de twee eindpunten.</p>
 $$s(x)=\begin{cases}1-x,&0\le x\le1,\\2x-2,&1\le x\le2,\\4-x,&2\le x\le3.\end{cases}$$
-<p>In \(x=1\) geven beide stukken 0, maar de hellingen zijn \(-1\) en \(2\). De spline is continu, maar niet continu afleidbaar. Op het laatste stuk staat in de cursus \(5-x\). Dat gaat niet door \((2,2)\), dus het moet \(4-x\) zijn.</p>
+<p>In \(x=1\) geven beide stukken 0, maar de hellingen zijn \(-1\) en \(2\). De spline is continu, maar niet continu afleidbaar.</p>
 <div style="max-width:420px">${ui.plot({ x: [0, 3], y: [-0.2, 2.3], xlabel: 'x', height: 200, xticks: [0, 1, 2, 3], aria: 'de lineaire spline door vier punten', series: [
   { pts: [[0, 1], [1, 0], [2, 2], [3, 1]], color: 'var(--accent)', width: 2.6 },
   { pts: [[0, 1], [1, 0], [2, 2], [3, 1]], color: 'var(--hot)', marker: true, noLine: true, r: 4.5 }] })}</div>
