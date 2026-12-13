@@ -72,12 +72,10 @@ $$N_{0,2}(1.5)=N_{1,2}(1.5)=0.5.$$
 <p><b>Graad 2.</b> Met (5.27) is</p>
 $$N_{0,3}(1.5)=\frac{1.5-0}{2-0}\cdot0.5+\frac{3-1.5}{3-1}\cdot0.5=0.75.$$
 <p>Dat is het maximum van \(N_{0,3}\), in het midden van \([0,3]\).</p>
-<div style="max-width:520px">${ui.plot({ x: [0, 3], y: [0, 1.08], xlabel: 'x', height: 220, xticks: [0, 1, 1.5, 2, 3], yticks: [0, 0.5, 0.75, 1], aria: 'de twee lineaire B-splines en de kwadratische B-spline die eruit volgt, met hun waarden in 1.5', series: [
-  { pts: [[1.5, 0], [1.5, 0.75]], color: 'var(--muted)', dash: '2 4', width: 1.2 },
-  { pts: [[0, 0], [1, 1], [2, 0], [3, 0]], color: 'var(--warm)', width: 2, dash: '6 4', label: 'N₀,₂' },
-  { pts: [[0, 0], [1, 0], [2, 1], [3, 0]], color: 'var(--ok)', width: 2, dash: '6 4', label: 'N₁,₂' },
-  { pts: linspace(0, 3, 301).map(x => [x, x >= 3 ? 0 : Nrec([0, 1, 2, 3], 0, 3, x)]), color: 'var(--accent)', width: 3, label: 'N₀,₃' },
-  { pts: [[1.5, 0.5], [1.5, 0.75]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
+${splineSchets([
+  [0, 1, x => x, true], [1, 2, x => 2 - x, true], [1, 2, x => x - 1, true], [2, 3, x => 3 - x, true],
+  [0, 3, x => (x >= 3 ? 0 : Nrec([0, 1, 2, 3], 0, 3, x))]],
+  [[1.5, 0.5], [1.5, 0.75]], 'de twee lineaire B-splines gestreept en de kwadratische B-spline die eruit volgt', [], [0, 3, -0.05, 1.05]).replace('width="200"', 'width="320"')}</div>`);
     add(root, B('eigenschap', ' 5.4: positiviteit', tex`$$M_{i,k+1}(x)\gt0\quad\text{voor}\quad t_i\lt x\lt t_{i+k+1}\qquad(k\ge1). \tag{5.28}$$`));
     add(root, P(tex`<p>Voor \(k=1\) is de recursie</p>
 $$M_{i,2}(x)=\frac{x-t_i}{t_{i+2}-t_i}M_{i,1}(x)+\frac{t_{i+2}-x}{t_{i+2}-t_i}M_{i+1,1}(x).$$
