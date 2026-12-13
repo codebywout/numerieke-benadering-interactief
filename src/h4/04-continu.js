@@ -22,7 +22,12 @@ $$\int_a^bw(x)\,r_n(x)\,(x-x_1)(x-x_2)\cdots(x-x_m)\,\mathrm dx\ne0. \tag{4.25}$
 <p>In hoofdstuk 2 zag je dat het residu van een beste benadering in een deelruimte loodrecht staat op die deelruimte. Hier is dat de ruimte van alle veeltermen van graad \(n\) of lager. Het residu staat dus ook loodrecht op de veelterm</p>
 $$V(x)=(x-x_1)(x-x_2)\cdots(x-x_m),$$
 <p>want die heeft graad \(m\le n\). Dat is in tegenspraak met (4.25). De veronderstelling \(m\le n\) is dus fout.</p>`));
-    add(root, tex`<div class="prose"><p>Een klein voorbeeld. De beste benadering van graad hoogstens 1 van \(f(x)=x^2\) op \([-1,1]\), met \(w\equiv1\), heeft \(a_0=\frac{(x^2,1)}{(1,1)}=\tfrac13\) en \(a_1=\frac{(x^2,x)}{(x,x)}=0\). Het residu is \(x^2-\tfrac13\), met nulpunten \(\pm1/\sqrt3\) in \((-1,1)\). Dat zijn precies \(n+1=2\) nulpunten. Het residu is hier exact \(a_2\varphi_2\) in de monische basis.</p>
+    add(root, tex`<div class="prose"><p><b>Een klein voorbeeld.</b> Benader \(f(x)=x^2\) op \([-1,1]\) door een rechte, dus \(n=1\), met gewicht \(w\equiv1\). De orthogonale basis is \(\varphi_0=1\) en \(\varphi_1=x\). De coëfficiënten zijn</p>
+$$a_0=\frac{(x^2,1)}{(1,1)}=\frac{2/3}{2}=\tfrac13,\qquad a_1=\frac{(x^2,x)}{(x,x)}=0.$$
+<p>De beste rechte is dus de constante \(y_1(x)=\tfrac13\). Het residu is</p>
+$$r_1(x)=f(x)-y_1(x)=x^2-\tfrac13.$$
+<p>Het is nul in \(x=\pm1/\sqrt3\), twee punten in \((-1,1)\). De stelling belooft minstens \(n+1=2\) nulpunten, en dat klopt.</p>
+<p>Merk op dat \(x^2-\tfrac13\) precies de volgende orthogonale veelterm \(\varphi_2\) is. Het residu is hier dus \(a_2\varphi_2\), met \(a_2=1\).</p>
 <h2>Voorbeeld 4.4, \(e^x\) benaderen met graad 4</h2>
 <p>We zoeken de kleinste-kwadratenbenadering \(y_4\) van graad 4 van \(f(x)=e^x\) op \([-1,1]\). Met \(w(x)\equiv1\) bereken je ze met (4.22), voor \(n=4\) en \(\varphi_k(x)=P_k(x)\), \(k=0,\dots,4\). In de monomiale basis is dat</p>
 $$\begin{aligned}y_4(x)={}&1.000031+0.997955\,x+0.499352\,x^2\\&+0.176139\,x^3+0.043597\,x^4.\end{aligned} \tag{4.26}$$
