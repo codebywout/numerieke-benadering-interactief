@@ -6,7 +6,7 @@ lessons.push({
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Eigenschappen van B-splines</h2>
-<p>Met de differentietabel kan je \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) evalueren voor verschillende \(x\). De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\) met de knooppunten \(0,1,2,\dots\), zoals Figuur 5.3 van de cursus.</p></div>`);
+<p>Met de differentietabel kan je \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) evalueren voor verschillende \(x\). De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\) met de knooppunten \(0,1,2,\dots\).</p></div>`);
     {
       const xs = linspace(0, 5, 501), cell = k => {
         const T = Array.from({ length: k + 2 }, (_, i) => i);
