@@ -40,12 +40,16 @@ $$\beta_2=\frac{\int_{-1}^1x^2\,\mathrm dx}{\int_{-1}^11\,\mathrm dx}=\frac{2/3}
 $$\beta_3=\frac{\int_{-1}^1x\bigl(x^2-\tfrac13\bigr)x\,\mathrm dx}{\int_{-1}^1x^2\,\mathrm dx}=\frac{8/45}{2/3}=\frac4{15}.$$
 <p>De teller is \(\tfrac25-\tfrac13\cdot\tfrac23=\tfrac8{45}\). Dus \(P_3(x)=\lambda_3\bigl(xP_2(x)-\tfrac4{15}x\bigr)=\lambda_3\bigl(x^3-\tfrac35x\bigr)\), en de normalisatie geeft \(\lambda_3=1\).</p>
 $$P_3(x)=x^3-\tfrac35x.$$
-<p>Op dezelfde manier vind je voor graad vier</p>
-$$\begin{aligned}&\alpha_4=0,\quad\beta_4=\frac9{35},\quad\lambda_4=1,\\&P_4(x)=x^4-\frac67x^2+\frac3{35}.\end{aligned} \tag{4.16}$$
-<p>Reken dat na met de formule voor monische veeltermen. Dan is \(\beta_4=\|P_3\|^2/\|P_2\|^2=\frac{8/175}{8/45}=\frac9{35}\), en \(xP_3-\tfrac9{35}P_2=x^4-\tfrac35x^2-\tfrac9{35}x^2+\tfrac3{35}\). Voor graad vijf is</p>
-$$\begin{aligned}&\alpha_5=0,\quad\beta_5=\frac{16}{63},\quad\lambda_5=1,\\&P_5(x)=x^5-\frac{10}9x^3+\frac5{21}x.\end{aligned} \tag{4.17}$$
-<p>Controleer de coëfficiënten van \(xP_4-\tfrac{16}{63}P_3\). Voor \(x^3\) is dat \(-\tfrac67-\tfrac{16}{63}=-\tfrac{70}{63}=-\tfrac{10}9\). Voor \(x\) is dat \(\tfrac3{35}+\tfrac{16}{63}\cdot\tfrac35=\tfrac{27+48}{315}=\tfrac5{21}\).</p>
-<p>Op evenredigheidsfactoren na zijn dit de veeltermen die je met Gram-Schmidt vond in Voorbeeld 3.2. Het zijn ook, op evenredigheidsfactoren na, de <b>Legendre-veeltermen</b>.</p>
+<p><b>Graad vier en vijf.</b> Vanaf hier rekent het sneller. De veeltermen zijn monisch, dus je mag \(\beta_k=\|P_{k-1}\|^2/\|P_{k-2}\|^2\) gebruiken. Met \(\alpha_k=0\) en \(\lambda_k=1\) wordt de recursie</p>
+$$P_k(x)=x\,P_{k-1}(x)-\beta_kP_{k-2}(x).$$
+<p>Voor graad vier heb je de normen van \(P_2\) en \(P_3\) nodig. Die zijn \(\|P_2\|^2=\tfrac8{45}\) en \(\|P_3\|^2=\tfrac8{175}\). Dus</p>
+$$\beta_4=\frac{\|P_3\|^2}{\|P_2\|^2}=\frac{8/175}{8/45}=\frac9{35}.$$
+<p>Vul dit in de recursie in en neem de gelijke machten samen.</p>
+$$\begin{aligned}P_4(x)&=x\,P_3(x)-\tfrac9{35}P_2(x)\\&=x\bigl(x^3-\tfrac35x\bigr)-\tfrac9{35}\bigl(x^2-\tfrac13\bigr)\\&=x^4-\bigl(\tfrac35+\tfrac9{35}\bigr)x^2+\tfrac3{35}\\&=x^4-\tfrac67x^2+\tfrac3{35}.\end{aligned} \tag{4.16}$$
+<p>Graad vijf gaat op dezelfde manier. Nu is \(\|P_4\|^2=\tfrac{128}{11025}\), dus</p>
+$$\beta_5=\frac{\|P_4\|^2}{\|P_3\|^2}=\frac{128/11025}{8/175}=\frac{16}{63}.$$
+$$\begin{aligned}P_5(x)&=x\,P_4(x)-\tfrac{16}{63}P_3(x)\\&=x\bigl(x^4-\tfrac67x^2+\tfrac3{35}\bigr)-\tfrac{16}{63}\bigl(x^3-\tfrac35x\bigr)\\&=x^5-\bigl(\tfrac67+\tfrac{16}{63}\bigr)x^3+\bigl(\tfrac3{35}+\tfrac{16}{105}\bigr)x\\&=x^5-\tfrac{10}9x^3+\tfrac5{21}x.\end{aligned} \tag{4.17}$$
+<p><b>Vergelijk met wat je al kende.</b> In Voorbeeld 3.2 vond je met Gram-Schmidt de veeltermen tot graad drie. Dat zijn dezelfde als \(P_0,\dots,P_3\) hier, op een constante factor na. Alleen de normalisatie verschilt: daar was de norm \(1\), hier is de leidende coëfficiënt \(1\). De veeltermen \(P_0,\dots,P_5\) zijn op een constante factor na ook de <b>Legendre-veeltermen</b>.</p>
 
 <h2>De nulpunten van orthogonale veeltermen</h2></div>`);
     add(root, B('stelling', ' 4.2.4', tex`<p>De veelterm \(\varphi_k(x)\) uit een stel veeltermen dat orthogonaal is over een interval \([a,b]\), heeft \(k\) enkelvoudige reële nulpunten, gelegen in het open interval \((a,b)\).</p>`));
