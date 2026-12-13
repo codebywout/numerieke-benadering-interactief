@@ -103,7 +103,6 @@ $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&1-x&
 <p><b>Geval \(1\le x\lt2\).</b> Nu is ook \(t=1\le x\), dus \(g(1)=0\). De rest vul je op dezelfde manier in.</p>
 $$\begin{array}{c|c|c|c}t&g(t)&\text{orde 1}&\text{orde 2}\\\hline 0&0&&\\1&0&0&\\2&2-x&2-x&(2-x)/2\end{array}$$
 <p>Nu is \(N_{0,2}(x)=2-x\).</p>
-<p><b>Besluit.</b> \(N_{0,2}\) stijgt van 0 naar 1 op \([0,1]\) en daalt terug naar 0 op \([1,2]\). Buiten \([0,2]\) is ze nul. De lineaire B-spline heeft dus de vorm van een hoedje.</p>
 <div style="max-width:420px">${ui.plot({ x: [-0.5, 2.5], y: [0, 1.2], xlabel: 'x', height: 200, xticks: [0, 1, 2], yticks: [0, 0.5, 1], aria: 'de lineaire B-spline: een hoedje dat stijgt van 0 naar 1 en weer daalt tot 0', series: [
   { pts: [[-0.5, 0], [0, 0], [1, 1], [2, 0], [2.5, 0]], color: 'var(--accent)', width: 2.8 },
   { pts: [[0, 0], [1, 1], [2, 0]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })}</div></div>`);
