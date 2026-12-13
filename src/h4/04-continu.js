@@ -10,8 +10,8 @@ function residuNormFig(f, nMax, yMin, naam, xticks, stap) {
   const yticks = [];
   for (let e = 0; e >= Math.log10(yMin); e -= stap) yticks.push(e);
   return ui.plot({ x: [1, nMax], y: [yMin, 10], ylog: true, xticks, yticks, xlabel: 'graad n', ylabel: '‖residu‖', height: 340, aria: 'norm van het residu per graad voor ' + naam,
-    series: [{ pts: eq, color: 'var(--hot)', dash: '6 4', width: 2.4, marker: true, open: true, r: nMax > 20 ? 2.8 : 4, label: 'equidistant (stippellijn, open punten)' },
-      { pts: lg, color: 'var(--accent)', width: 2.8, marker: true, r: nMax > 20 ? 2 : 3.5, label: 'Legendre-nulpunten (volle lijn)' }] });
+    series: [{ pts: eq, color: 'var(--hot)', dash: '6 4', width: 2.6, label: 'equidistant (stippellijn)' },
+      { pts: lg, color: 'var(--accent)', width: 2.8, label: 'Legendre-nulpunten (volle lijn)' }] });
 }
 
 lessons.push({
@@ -89,10 +89,8 @@ $$\varphi_k(x)-\lambda_k(x-\alpha_k)\varphi_{k-1}(x)+\lambda_k\beta_k\varphi_{k-
 $$\begin{aligned}y_4(x)={}&1.000000+0.997963\,x+0.499663\,x^2\\&+0.176126\,x^3+0.043235\,x^4.\end{aligned} \tag{4.30}$$
 <p>Dat is een goede benadering van de echte kleinste-kwadratenbenadering (4.26). De coëfficiënten verschillen pas in de vierde decimaal.</p>
 <p>De cursus stelt ook interpolerende veeltermen op van verschillende graden \(n\), voor \(e^x\) en voor de moeilijkere functie \(1/(1+6x^2)\). Telkens met twee stellen interpolatiepunten, een equidistant stel en de nulpunten van de Legendre-veelterm van graad \(n+1\). Figuren 4.4 en 4.5 van de cursus zetten de norm van het residu uit tegen de graad. De stippellijn hoort bij equidistante interpolatie, de volle lijn bij de Legendre-punten. Voor beide problemen is de niet-equidistante interpolatie duidelijk beter. De functie \(1/(1+6x^2)\) is een klassiek voorbeeld van een functie die je zeer moeilijk met een interpolerende veelterm door equidistante punten benadert. Volgens Figuur 4.5 neemt de fout daar zelfs toe bij stijgende graad.</p>
-<p><b>Figuur 4.4:</b> \(f(x)=e^x\)</p>
-<figure class="fig-plot">${residuNormFig(Math.exp, 12, 1e-14, 'eˣ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 2)}</figure>
-<p><b>Figuur 4.5:</b> \(f(x)=1/(1+6x^2)\)</p>
-<figure class="fig-plot">${residuNormFig(x => 1 / (1 + 6 * x * x), 40, 1e-8, '1/(1 + 6x²)', [1, 5, 10, 15, 20, 25, 30, 35, 40], 1)}</figure></div>`);
+<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">Figuur 4.4: \(f(x)=e^x\)</p>${residuNormFig(Math.exp, 12, 1e-14, 'eˣ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 2)}</figure>
+<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">Figuur 4.5: \(f(x)=1/(1+6x^2)\)</p>${residuNormFig(x => 1 / (1 + 6 * x * x), 40, 1e-8, '1/(1 + 6x²)', [1, 5, 10, 15, 20, 25, 30, 35, 40], 1)}</figure></div>`);
     ui.quiz(root, { q: 'In hoeveel punten van (a, b) is de fout van de beste benadering van graad 3 van een continue f minstens nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'Volgens Stelling 4.3.6 zijn dat minstens n + 1 = 4 punten, omdat het residu loodrecht staat op alle veeltermen van graad ≤ 3.' });
   },
