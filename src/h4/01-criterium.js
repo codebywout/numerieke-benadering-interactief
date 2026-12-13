@@ -113,18 +113,14 @@ ${gewichtFig()}
 $$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
 <p>Deze functies zijn lineair onafhankelijk en spannen een eindigdimensionale ruimte op. We werken in een unitaire ruimte, dus de theorie van hoofdstuk 3 geldt zonder meer. De coëfficiënten van de benadering in de basis (4.5) zijn de oplossing van het normaalstelsel (3.47). Voorbeeld 3.3 toonde al dat je de monomiale basis best vermijdt. Hier volgt een tweede illustratie, op een ander interval.</p>
 <h2>Voorbeeld 4.1, de Hilbert-matrix</h2>
-<p>Benader \(f\) door een veelterm van graad \(n\) op \([0,1]\), met \(w\equiv1\). Omdat \((x^j,x^k)=\frac1{j+k+1}\), is de grammatrix een <b>Hilbert-matrix</b>:</p>
+<p>We willen een functie \(f(x)\) benaderen door een veelterm van graad \(n\) op het interval \([0,1]\), met \(w(x)\equiv1\). Dan is</p>
+$$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
+<p>De coëfficiëntenmatrix van het normaalstelsel, de grammatrix, wordt dan</p>
 $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
-<h3>Waarom is dat erg?</h3>
-<p>De oplossing van \(Ga=d\) is \(a=G^{-1}d\). Grote getallen in \(G^{-1}\) vergroten dus elke fout in \(d\) uit.</p>
-<p><b>Graad 1:</b> een fout \(10^{-4}\) in de eerste component van \(d\) wordt tot \(6\cdot10^{-4}\).</p>
-$$G^{-1}=\begin{bmatrix}4&-6\\-6&12\end{bmatrix}$$
-<p><b>Graad 4:</b> een fout kan al \(179\,200\) keer groter worden.</p>
-$$G^{-1}=\small\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}$$
-<p><b>Graad 10:</b> \(\kappa_2(G)\approx5\cdot10^{14}\). Je kan 13 of meer van je 16 cijfers verliezen.</p>
-<p><i>De cursus geeft \(\kappa=47661\) voor graad 4 (juist is \(\approx4.8\cdot10^5\)) en \(10^{13}\) voor \(n=10\) (dat hoort bij graad 9).</i></p>
-<h3>Let op: niet zomaar delen</h3>
-<p>\(a_k=(\varphi_k,f)/(\varphi_k,\varphi_k)\) mag <b>enkel bij een orthogonale basis</b>. Voor \(f=1+x\) in de basis \(\{1,x\}\) geeft delen \(a_0=\tfrac32\) en \(a_1=\tfrac52\), in plaats van \(1\) en \(1\).</p></div>`);
+<p>Dit is een <b>Hilbert-matrix</b> van orde \(n+1\). Hilbert-matrices zijn uiterst slecht geconditioneerd. Voor \(n=4\) is de inverse bijvoorbeeld</p>
+$$\small\begin{bmatrix}1&1/2&1/3&1/4&1/5\\1/2&1/3&1/4&1/5&1/6\\1/3&1/4&1/5&1/6&1/7\\1/4&1/5&1/6&1/7&1/8\\1/5&1/6&1/7&1/8&1/9\end{bmatrix}^{-1}=\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
+<p>Deze inverse bevat zeer grote waarden, wisselend van teken. Afrondingsfouten in het rechterlid van het normaalstelsel planten zich dus zeer sterk voort.</p>
+<p>Het conditiegetal is \(\kappa(G)=47661\). Voor \(n=10\) vindt men \(\kappa(G)=10^{13}\). Bij het oplossen van het stelsel kan je dus tot 13 decimale cijfers aan nauwkeurigheid verliezen.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, zelfde kromme, andere coëfficiënten</h2>
 <p>Twee veeltermen die op \([0,1]\) nergens meer dan \(0{,}01\) verschillen. Vergelijk hun coëfficiënten en verhoog de graad.</p></div>`);
     {
