@@ -118,7 +118,9 @@ $$(n+k)-(n-k)=2k$$
 $$t_{-k},\ t_{-k+1},\ \dots,\ t_{-1},\ t_0,\ t_1,\ \dots,\ t_{n-1},\ t_n,\ t_{n+1},\ \dots,\ t_{n+k}. \tag{5.21}$$
 <p>Nu kan \(i\) lopen van \(-k\) tot \(n-1\), en heb je precies \(n+k\) B-splines,</p>
 $$M_{i,k+1}(x)\quad\text{met}\quad i=-k,\dots,n-1. \tag{5.22}$$
-<p><b>Voorbeeld.</b> Neem \(k=1\), \(n=3\) en de knooppunten \(0,1,2,3\). Je hebt \(n+k=4\) hoedjes nodig, maar er passen er maar \(n-k=2\) (vol getekend). Met de extra knooppunten \(-1\) en \(4\) komen er twee bij (gestreept). De grijze lijnen begrenzen \([0,3]\).</p>
+<p><b>Voorbeeld.</b> Neem \(k=1\) en de knooppunten \(0,1,2,3\), dus \(n=3\). Voor een basis op \([0,3]\) heb je \(n+k=4\) hoedjes nodig. Elk hoedje gebruikt drie knooppunten: daar begint het, heeft het zijn top en eindigt het.</p>
+<ul><li>Met enkel \(0,1,2,3\) passen er twee, met hun top in \(1\) en in \(2\).</li>
+<li>Voeg \(-1\) en \(4\) toe. Dan krijg je er twee bij, met hun top in \(0\) en in \(3\).</li></ul>
 <div style="max-width:520px">${ui.plot({ x: [-1, 4], y: [0, 1.15], xlabel: 'x', height: 190, xticks: [-1, 0, 1, 2, 3, 4], yticks: [0, 1], aria: 'vier hoedjes op de knooppunten 0 tot 3 met de extra knooppunten min 1 en 4', series: [
   { pts: [[0, 0], [0, 1.15]], color: 'var(--muted)', width: 1.4 }, { pts: [[3, 0], [3, 1.15]], color: 'var(--muted)', width: 1.4 },
   { pts: [[-1, 0], [0, 1], [1, 0]], color: 'var(--hot)', width: 2.6, dash: '6 4' },
