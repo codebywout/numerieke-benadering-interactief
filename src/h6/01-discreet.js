@@ -139,9 +139,15 @@ Je zoekt de benadering dan in de vorm
 $$y_n(x)=a_0p_0(x)+a_1p_1(x)+\cdots+a_np_n(x). \tag{6.6}$$
 Householder stelde dat principe voor in 1953. Stiefel werkte het verder uit in 1955, en Forsythe zette het volledig op punt in 1957. Men noemt het bijna altijd de methode van Forsythe.</li></ul>
 ${h6MatrixFiguur()}
-<p>Een voorbeeld met monomen. Fit \(y=c_0+c_1x\) aan \((0,1)\), \((1,2)\), \((2,2)\) met \(w_i=1\). De sommen zijn \(\sum1=3\), \(\sum x_i=3\), \(\sum x_i^2=5\), \(\sum f_i=5\) en \(\sum x_if_i=6\). Het normaalstelsel is dus</p>
-$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}.$$
-<p>Trek de vergelijkingen af. Dan is \(2c_1=1\), dus \(c_1=\tfrac12\) en \(c_0=\tfrac76\). De rechte is \(y=\tfrac76+\tfrac12x\).</p>
+<p>Een voorbeeld met monomen. Zoek de rechte \(y=c_0+c_1x\) die het best past bij de punten \((0,1)\), \((1,2)\) en \((2,2)\), met alle \(w_i=1\).</p>
+<p><b>1. De basis.</b> Een rechte heeft twee basisfuncties, \(\varphi_0=1\) en \(\varphi_1=x\). Het normaalstelsel is dus een \(2\times2\)-stelsel.</p>
+$$\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}(1,f)\\(x,f)\end{bmatrix}.$$
+<p><b>2. De sommen.</b> Elk scalair product is een som over de drie punten.</p>
+$$\begin{array}{c|ccc|c}&i=1&i=2&i=3&\text{som}\\\hline 1&1&1&1&3\\x_i&0&1&2&3\\x_i^2&0&1&4&5\\f_i&1&2&2&5\\x_if_i&0&2&4&6\end{array}$$
+<p><b>3. Het stelsel.</b> Vul de sommen in.</p>
+$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\quad\text{dus}\quad\left\{\begin{aligned}3c_0+3c_1&=5\\3c_0+5c_1&=6\end{aligned}\right.$$
+<p><b>4. Oplossen.</b> Trek de eerste vergelijking af van de tweede. Dan is \(2c_1=1\), dus \(c_1=\tfrac12\). Vul dat in de eerste vergelijking in. Dan is \(3c_0=5-\tfrac32=\tfrac72\), dus \(c_0=\tfrac76\).</p>
+<p>De gezochte rechte is \(y=\tfrac76+\tfrac12x\).</p>
 ${h6RechteFiguur()}
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Je kan het probleem ook vervangen door de eis dat \(y_n(x_i)=f_i\) voor \(i=1,\ldots,N\). In de monomiale basis geeft dat een overgedetermineerd stelsel in de onbekenden \(c_0,c_1,\ldots,c_n\).</p>
