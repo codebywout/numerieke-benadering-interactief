@@ -23,6 +23,26 @@ function rechteParabool() {
   return '<svg viewBox="0 0 480 220" role="img" aria-label="links de rechte en de parabool door drie metingen, rechts vergroot hun waarde in x = 3: de rechte ligt dicht bij de echte waarde, de parabool ver erboven" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
+/* een foto als rij pixels: de functie f beeldt de lange vector x af op de kans dat er een kat op staat */
+function katFiguur() {
+  const beeld = ['#......#', '##....##', '########', '#.####.#', '########', '###..###', '.######.', '..####..'];
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const cel = (x, y, b, vol) => '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + b + '" rx="2" style="fill:' + (vol ? 'var(--accent)' : 'var(--line)') + '" fill-opacity="' + (vol ? 0.9 : 0.35) + '"/>';
+  const pijl = (x1, x2) => '<line x1="' + x1 + '" y1="70" x2="' + x2 + '" y2="70" style="stroke:var(--muted);stroke-width:1.8"/><polygon points="' + x2 + ',70 ' + (x2 - 8) + ',65 ' + (x2 - 8) + ',75" style="fill:var(--muted)"/>';
+  let h = '';
+  beeld.forEach((rij, r) => [...rij].forEach((p, c) => (h += cel(14 + c * 13, 18 + r * 13, 12, p === '#'))));
+  /* dezelfde pixels onder elkaar als vector: de eerste en de laatste zijn getekend */
+  [...beeld[0].slice(0, 4)].forEach((p, i) => (h += cel(178, 14 + i * 15, 13, p === '#')));
+  [...beeld[7].slice(2, 6)].forEach((p, i) => (h += cel(178, 90 + i * 15, 13, p === '#')));
+  h += tekst(184.5, 86, '⋮', 'var(--muted)')
+    + pijl(128, 166) + pijl(204, 262)
+    + '<rect x="270" y="46" width="62" height="48" rx="10" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>' + tekst(301, 76, 'f', 'var(--warm)')
+    + pijl(342, 396)
+    + tekst(436, 68, '0.97', 'var(--ok)') + tekst(436, 86, 'kans op kat', 'var(--muted)')
+    + tekst(65, 144, 'foto', 'var(--muted)') + tekst(184.5, 166, 'x ∈ ℝᴰ', 'var(--muted)');
+  return '<svg viewBox="0 0 480 174" role="img" aria-label="een foto van een kat wordt als rij pixels x aan de functie f gegeven, die de kans geeft dat er een kat op staat" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-overfitting', title: 'Overfitting en generalisatiefout',
   lead: 'Wanneer is een benadering te goed? Als ze de meetfouten mee nabouwt. Dat zie je niet aan de fout op de gebruikte data, wel aan de fout op nieuwe testdata.',
@@ -79,6 +99,7 @@ ${figuur}
 <li>Je moet de benadering kunnen tekenen. In hogere dimensies kan dat niet.</li>
 <li>Zo een visuele controle kan je niet aan de computer overlaten. Je kan ze dus niet automatiseren.</li></ul>
 <p>Een voorbeeld maakt dat duidelijk. Neem als data een aantal foto's, elk voorgesteld als een rij pixels. Een foto is dus een lange vector \(x\in\mathbb R^D\), met \(D\) de dimensie. Je zoekt een functie \(\mathbb R^D\to\mathbb R\), \(x\mapsto y=f(x)\). Die beeldt elke foto af op een getal tussen \(0\) en \(1\), de kans dat er een kat op de foto staat. Als data heb je foto's \(x_i\) met \(f_i=1\) als een mens er een kat op zag, en \(f_i=0\) anders. Zo een functie kan je niet makkelijk evalueren en ook niet tekenen.</p>
+${katFiguur()}
 <p>Om te automatiseren zonder te kijken, heb je een criterium nodig dat je kan berekenen. Het moet meten hoe groot de fout op de onderliggende functie is. Daarvoor heb je onvermijdelijk extra functie-evaluaties nodig. Het is net de fout in die extra punten die je wil kennen. Benadert een functie de data goed in punten die je niet gebruikte, dan zeg je dat de benadering goed veralgemeent of generaliseert. Je meet dat opnieuw met een kleinste-kwadratencriterium, maar nu met data die je niet gebruikte voor de benadering.</p>
 <p>Je stelde de benadering op met datapunten \((x_i,f_i)_{i=1}^N\). Zoals in machine learning noem je die voortaan de trainingsdata. Om te zien of de benadering goed generaliseert, neem je een tweede dataset \((\tilde x_i,\tilde f_i)_{i=1}^{\tilde N}\), de testdata. De fout die je met kleinste kwadraten minimaliseert,</p>
 $$E_{\text{training}}=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2, \tag{7.5}$$
