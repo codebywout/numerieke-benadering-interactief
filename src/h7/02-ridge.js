@@ -5,9 +5,7 @@ lessons.push({
   id: 'h7-ridge', title: 'Regularisatie en ridge regression',
   lead: 'Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Overfitting zie je aan grote, wild wisselende coëfficiënten. Een veelterm die door elk ruizig punt moet, heeft zulke coëfficiënten nodig. Straf dus grote coëfficiënten. Je minimaliseert de fout op de data plus een straf die groeit met de coëfficiënten. Een getal \(\lambda\) regelt hoe zwaar die straf weegt.</p>
-<p>Met de som van de kwadraten als straf blijft alles eenvoudig. Het normaalstelsel krijgt enkel \(\lambda\) bij op de diagonaal. Dat heet ridge regression of Tikhonovregularisatie. De goede \(\lambda\) kies je met de testfout uit de vorige les.</p>
+    add(root, tex`<div class="prose">
 <h2>Overfitting vermijden, het principe van regularisatie</h2>
 <p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul. Dat lost het probleem van overfitting niet rechtstreeks op. Je moet nog altijd kiezen welke termen je meeneemt en welke niet. Maar het brengt je op een idee. Zoek een evenwicht tussen de beste benadering en een benadering met kleine coëfficiënten.</p>
 <p>Om overfitting te vermijden, voeg je dus aan de kostfunctie een term toe die grote coëfficiënten bestraft. Schrijf opnieuw</p>
