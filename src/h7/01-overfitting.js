@@ -5,9 +5,7 @@ lessons.push({
   id: 'h7-overfitting', title: 'Overfitting en generalisatiefout',
   lead: 'Wanneer is een benadering te goed? Als ze de meetfouten mee nabouwt. Dat zie je niet aan de fout op de gebruikte data, wel aan de fout op nieuwe testdata.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Tot nu toe koos je zelf de deelruimte, bijvoorbeeld veeltermen van graad \(n\). Maar welke graad is goed? Een hogere graad volgt de meetpunten altijd beter. Toch is dat niet altijd beter. De meetpunten bevatten ruis. Een veelterm van hoge graad bouwt die ruis mee na. Tussen de meetpunten slingert hij dan weg van de echte functie. Dat heet overfitting.</p>
-<p>Hoe merk je dat zonder de echte functie te kennen? Je houdt een deel van de data apart als testdata. De fout op die testdata zegt hoe goed de benadering op nieuwe punten werkt. Die fout daalt eerst en stijgt weer bij overfitting.</p>
+    add(root, tex`<div class="prose">
 <h2>Inleiding en motivatie</h2>
 <p>In de vorige hoofdstukken zag je benaderingstheorie in eindige dimensie, bij het benaderen van vectoren, en in oneindige dimensie, bij het benaderen van functies. Bij functiebenadering vertrok je ofwel van een gegeven functie \(f(x)\), dat is continue benadering. Of je vertrok van meetpunten \((x_i,f_i)_{i=1}^N\), dat is discrete benadering. Waarmee je benadert, bleef wat vaag. Je koos veeltermen of splines, maar de graad, of de plaats van de knopen, lag vast.</p>
 <p>Die problemen formuleerde je heel algemeen. De datavector of de functie is een punt in een vectorruimte met een afstand, een norm of liefst een scalair product. Je kiest zelf een deelruimte waarin je een benadering zoekt. Dan zoek je het element van die deelruimte dat het dichtst ligt bij de functie of de data. Dat is een beste-benaderingsprobleem.</p>
