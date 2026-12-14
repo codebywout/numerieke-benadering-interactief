@@ -144,7 +144,7 @@ function h6BandFiguur() {
   );
 }
 
-/* overgedetermineerd: 14 vergelijkingen voor 5 onbekenden (kubisch, n = 2), dus de spline mist de meeste punten */
+/* overgedetermineerd: 14 vergelijkingen (de meetpunten) voor n + k = 2 + 3 = 5 onbekenden (de B-splines) */
 function h6StrijdigFiguur() {
   const k = 3,
     T = clamped(0, 5, [2.5], k),
@@ -152,15 +152,27 @@ function h6StrijdigFiguur() {
     fs = xs.map((x, i) => 1.1 + 0.45 * Math.sin(1.5 * x) + 0.25 * Math.sin(11 * i + 2)),
     y = splineFit(xs, fs, xs.map(() => 1), T, k).y;
   const X = (x) => 40 + x * 80,
-    Y = (v) => 150 - v * 70;
-  let h = h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:3");
+    Y = (v) => 165 - v * 70;
+  let h = h6Tekst(240, 14, "N = 14 meetpunten, dus 14 vergelijkingen", "var(--hot)");
+  h += h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:3");
   xs.forEach((x, i) => {
     h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), "stroke:var(--warm);stroke-width:2.5") + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
   });
+  [0, 2.5].forEach((a, i) => {
+    h +=
+      h6Lijn(X(a) + 2, 135, X(a + 2.5) - 2, 135, "stroke:var(--muted);stroke-width:4") +
+      h6Tekst(X(a + 1.25), 152, "deelinterval " + (i + 1), "var(--muted)");
+  });
+  h += h6Tekst(240, 180, "n + k = 2 + 3 = 5 B-splines, dus 5 onbekenden", "var(--accent)");
+  [0, 1, 2, 3, 4].forEach((m) => {
+    h +=
+      h6Kromme((x) => Nrec(T, m, k + 1, Math.min(x, 4.9999)), 0, 5, X, (v) => 240 - v * 46, "stroke:var(--accent);stroke-width:2") +
+      h6Tekst(X((T[m + 1] + T[m + 2] + T[m + 3]) / 3), 258, ["c₋₃", "c₋₂", "c₋₁", "c₀", "c₁"][m], "var(--accent)");
+  });
   return h6Svg(
-    148,
-    "veertien meetpunten en een kubische spline met vijf coëfficiënten: de spline kan niet door alle punten gaan",
-    h + h6Tekst(240, 142, "N = 14 vergelijkingen, n + k = 5 onbekenden", "var(--muted)"),
+    266,
+    "veertien meetpunten geven veertien vergelijkingen; twee deelintervallen en graad drie geven vijf B-splines en dus vijf onbekende coëfficiënten",
+    h,
   );
 }
 
