@@ -65,6 +65,34 @@ function h6ResiduGraadFiguur() {
     paneel(0, 'graad 0: y₀ = 5/3', () => 5 / 3, ['−2/3', '1/3', '1/3']) + paneel(245, 'graad 1: y₁ = 7/6 + x/2', x => 7 / 6 + x / 2, ['−1/6', '1/3', '−1/6']));
 }
 
+/* (6.15): de coëfficiënten b_kj vormen een driehoek, en ze kunnen groot worden */
+function h6DriehoekFiguur() {
+  let h = '';
+  for (let k = 0; k < 4; k++) {
+    h += h6Tekst(118, 30 + k * 34, 'p' + '₀₁₂₃'[k], 'currentColor');
+    for (let j = 0; j <= k; j++) h += '<rect x="' + (140 + j * 66) + '" y="' + (12 + k * 34) + '" width="60" height="28" rx="6" style="fill:var(--warm);fill-opacity:.15;stroke:var(--warm);stroke-width:1.5"/>'
+      + h6Tekst(170 + j * 66, 31 + k * 34, 'b' + '₀₁₂₃'[k] + '₀₁₂₃'[j], 'var(--warm)');
+  }
+  return h6Svg(168, 'de coefficienten b k j vormen een driehoek: bij hogere graad komen er steeds meer bij',
+    h + h6Tekst(240, 162, 'eerst b uitrekenen, dan in elk punt xᵢ de veelterm evalueren', 'var(--muted)'));
+}
+
+/* (6.16): enkel twee kolommen met waarden bewaren; p_k overschrijft p_{k−2} */
+function h6OverschrijfFiguur() {
+  const kolom = (x, titel, kl, dof) => {
+    let h = h6Tekst(x + 37, 16, titel, kl);
+    ['x₁', 'x₂', '…', 'x_N'].forEach((t, i) => {
+      h += '<rect x="' + x + '" y="' + (26 + i * 30) + '" width="74" height="26" rx="6" style="fill:' + kl + ';fill-opacity:' + (dof ? 0 : 0.15) + ';stroke:' + kl + ';stroke-width:1.5' + (dof ? ';stroke-dasharray:4 3' : '') + '"/>'
+        + h6Tekst(x + 37, 44 + i * 30, t === 'x_N' ? 'x<tspan dy="3" font-size="10">N</tspan>' : t, kl);
+    });
+    return h;
+  };
+  const pijl = h6Lijn(312, 82, 346, 82, 'stroke:var(--muted);stroke-width:2.5') + '<polygon points="356,82 344,76 344,88" style="fill:var(--muted)"/>';
+  return h6Svg(184, 'uit de waarden van p k min 1 en p k min 2 in de punten volgen die van p k; daarna mag p k min 2 overschreven worden',
+    kolom(80, 'pₖ₋₂', 'var(--muted)', true) + kolom(200, 'pₖ₋₁', 'var(--accent)') + pijl + kolom(370, 'pₖ', 'var(--hot)')
+    + h6Tekst(240, 170, 'pₖ₋₂ is daarna niet meer nodig: pₖ mag op die plaats', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
@@ -96,9 +124,11 @@ ${h6ResiduGraadFiguur()}
 <h2>Het bewaren van de orthogonale veeltermen</h2>
 <p>Je zou de orthogonale veeltermen kunnen schrijven als</p>
 $$p_k(x)=b_{k0}+b_{k1}x+\cdots+b_{kk}x^k. \tag{6.15}$$
+${h6DriehoekFiguur()}
 <p>De \(b_{kj}\) vind je door (6.15) in te vullen in de recursie (6.11). Je rangschikt het rechterlid naar machten van \(x\) en stelt de coëfficiënten van gelijke machten links en rechts gelijk. Maar de formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden van de veeltermen in de punten \(x_i\) nodig. Met (6.15) moet je de veeltermen dus in al die punten evalueren. Dat vraagt enorm veel rekenwerk en geeft numerieke problemen. Je mag immers grote coëfficiënten \(b_{kj}\) verwachten, en die maken het rekenen instabiel.</p>
 <p>Forsythe stelde daarom voor om niet de \(b_{kj}\) te bewaren, maar de waarden van \(p_k\) in de punten \(x_i\). Die volgen rechtstreeks uit \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) met de recursie</p>
 $$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
+${h6OverschrijfFiguur()}
 <p>voor \(i=1,\ldots,N\). De cursus schrijft (6.16) zonder de buitenste haakjes. Met \(\lambda_k=1\) maakt dat niets uit. Je bewaart enkel \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\). Zodra \(p_k(x_i)\) berekend is, mag je \(p_{k-2}(x_i)\) overschrijven. Die heb je niet meer nodig. Dat spaart veel tijd, zeker voor grote \(n\), en het rekenen wordt stabieler. Wil je \(y_n\) later in een nieuw punt kennen, dan gebruik je het rekenschema van Smith (§4.3.2) met de \(a_k\), \(\alpha_k\) en \(\beta_k\).</p>
 <h2>Keuze van de gewichten</h2>
 <p>De gewichten \(w_i\) kan je op statistische gronden kiezen. Stel dat je \(f_i\) in \(x_i\) niet één keer meet, maar \(m\) keer. Die metingen zijn toevallige waarden uit een statistische verdeling. Je krijgt waarden \(f_{i,k}\) met gemiddelde \(f_i\) en spreiding \(s_i\).</p>
