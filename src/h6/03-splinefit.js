@@ -158,18 +158,13 @@ function h6StrijdigFiguur() {
   xs.forEach((x, i) => {
     h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), "stroke:var(--warm);stroke-width:2.5") + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
   });
-  [0, 2.5].forEach((a, i) => {
-    h +=
-      h6Lijn(X(a) + 2, 135, X(a + 2.5) - 2, 135, "stroke:var(--muted);stroke-width:4") +
-      h6Tekst(X(a + 1.25), 152, "deelinterval " + (i + 1), "var(--muted)");
-  });
   [0, 1, 2, 3, 4].forEach((m) => {
     h +=
-      h6Kromme((x) => Nrec(T, m, k + 1, Math.min(x, 4.9999)), 0, 5, X, (v) => 222 - v * 46, "stroke:var(--accent);stroke-width:2") +
-      h6Tekst(X((T[m + 1] + T[m + 2] + T[m + 3]) / 3), 240, ["c₋₃", "c₋₂", "c₋₁", "c₀", "c₁"][m], "var(--accent)");
+      h6Kromme((x) => Nrec(T, m, k + 1, Math.min(x, 4.9999)), 0, 5, X, (v) => 192 - v * 46, "stroke:var(--accent);stroke-width:2") +
+      h6Tekst(X((T[m + 1] + T[m + 2] + T[m + 3]) / 3), 210, ["c₋₃", "c₋₂", "c₋₁", "c₀", "c₁"][m], "var(--accent)");
   });
   return h6Svg(
-    248,
+    218,
     "veertien meetpunten geven veertien vergelijkingen; twee deelintervallen en graad drie geven vijf B-splines en dus vijf onbekende coëfficiënten",
     h,
   );
