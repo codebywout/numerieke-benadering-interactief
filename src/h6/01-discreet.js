@@ -27,15 +27,16 @@ function h6DiscreetFiguur(veelterm) {
     h + h6Tekst(240, 170, veelterm ? 'N = 5 punten, precies één veelterm van graad ≤ 4' : 'hoogte van de stip: waarde fᵢ, grootte: gewicht wᵢ', 'var(--muted)'));
 }
 
-/* x³ en x vallen samen in −1, 0, 1 */
-function h6GelijkFiguur() {
-  const X = x => 240 + x * 150, Y = v => 90 - v * 55;
-  return h6Svg(184, 'de krommen x en x tot de derde verschillen, maar hebben dezelfde waarde in -1, 0 en 1',
-    h6Lijn(X(-1.3), Y(0), X(1.3), Y(0), 'stroke:var(--line);stroke-width:1.5')
-    + h6Kromme(x => x, -1.2, 1.2, X, Y, 'stroke:var(--accent);stroke-width:3') + h6Kromme(x => x * x * x, -1.12, 1.12, X, Y, 'stroke:var(--warm);stroke-width:3')
-    + [-1, 0, 1].map(x => h6Stip(X(x), Y(x), 6, 'var(--hot)') + h6Tekst(X(x) + (x < 0 ? -14 : 14), Y(x) + (x < 0 ? -6 : x > 0 ? 14 : 18), x < 0 ? '−1' : x, 'var(--muted)')).join('')
-    + h6Tekst(X(0.55), Y(0.55) - 12, 'x', 'var(--accent)') + h6Tekst(X(0.72) + 14, Y(0.25), 'x³', 'var(--warm)')
-    + h6Tekst(240, 180, 'in de drie punten gelijk: hetzelfde element van ℓ₂(3)', 'var(--muted)'));
+/* de meetwaarden 1, 2, 3 met de beste constante 2; de fout is (−1, 0, 1) */
+function h6ConstanteFiguur() {
+  const X = x => 240 + x * 130, Y = v => 140 - v * 36;
+  let h = h6Lijn(X(-1.4), Y(0), X(1.4), Y(0), 'stroke:var(--line);stroke-width:2') + h6Lijn(X(-1.3), Y(2), X(1.3), Y(2), 'stroke:var(--accent);stroke-width:3');
+  [[-1, 1, '−1'], [0, 2, '0'], [1, 3, '+1']].forEach(([x, f, r]) => {
+    h += h6Lijn(X(x), Y(f), X(x), Y(2), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(f), 5.5, 'var(--hot)')
+      + h6Tekst(X(x), Y(0) + 18, x < 0 ? '−1' : x, 'var(--muted)') + h6Tekst(X(x) + 10, Y((f + 2) / 2) + (f === 2 ? -10 : 5), r, 'var(--warm)', 'start');
+  });
+  return h6Svg(184, 'de meetwaarden 1, 2, 3 en de constante 2; de fouten min 1, 0 en plus 1 heffen elkaar op',
+    h + h6Tekst(X(1.3) + 8, Y(2) + 4, 'y = 2', 'var(--accent)', 'start') + h6Tekst(240, 180, 'de fouten −1, 0 en +1 tellen samen op tot nul', 'var(--muted)'));
 }
 
 /* kleinste kwadraten: de rechte loopt tussen de punten door, de afwijkingen f_i − y(x_i) staan verticaal */
@@ -131,15 +132,13 @@ ${h6DiscreetFiguur(false)}
 $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
 ${h6DiscreetFiguur(true)}
 <p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
-<p>Een klein voorbeeld. Neem de drie punten \(x_i=-1,0,1\), elk met gewicht \(w_i=1\). Een discrete functie is dan gewoon een rij van drie waarden. Neem \(f=(1,2,3)\) en \(g=(1,-1,0)\).</p>
-<p>Met (6.1) is dan</p>
-$$(f,g)=1\cdot1\cdot1+1\cdot2\cdot(-1)+1\cdot3\cdot0=1-2+0=-1.$$
-<p>De norm in het kwadraat is het scalair product van \(f\) met zichzelf.</p>
-$$\|f\|^2=(f,f)=1^2+2^2+3^2=14.$$
-<p>In deze ruimte is een functie niets anders dan haar waarden in de drie punten. Wat ze daartussen doet, telt niet mee. Vergelijk, los van \(f\) en \(g\), de veeltermen \(x\) en \(x^3\).</p>
-$$\begin{array}{c|ccc}x_i&-1&0&1\\\hline x&-1&0&1\\x^3&-1&0&1\end{array}$$
-<p>Beide geven de rij \((-1,0,1)\). Als veeltermen zijn ze verschillend, maar als discrete functie zijn ze dezelfde.</p>
-${h6GelijkFiguur()}
+<p><b>Waarvoor dienen het scalair product en de norm?</b> De norm meet hoe ver een benadering \(y\) van de meetwaarden \(f\) ligt, want \(\|f-y\|^2=\sum_iw_i\bigl(f_i-y(x_i)\bigr)^2\). Met het scalair product ga je na of die afstand zo klein mogelijk is.</p>
+<p>Een klein voorbeeld. Neem \(x_i=-1,0,1\), alle \(w_i=1\) en de meetwaarden \(f=(1,2,3)\). Welke constante \(y=c\) ligt het dichtst bij \(f\)? De constante \(c\) is als discrete functie de rij \((c,c,c)\). Probeer twee waarden.</p>
+$$\begin{aligned}c=1:&\quad\|f-1\|^2=0^2+1^2+2^2=5,\\c=2:&\quad\|f-2\|^2=(-1)^2+0^2+1^2=2.\end{aligned}$$
+<p>\(c=2\) ligt dichter bij. Is er nog een betere? Neem het scalair product van de fout \(f-2=(-1,0,1)\) met de constante functie \(1=(1,1,1)\).</p>
+$$(f-2,1)=-1+0+1=0.$$
+<p>Dat is nul, dus de fout staat loodrecht op de constanten. Dan is \(c=2\) de beste constante. Bij veeltermen van hogere graad eis je hetzelfde voor elke basisfunctie, en dat geeft het normaalstelsel hieronder.</p>
+${h6ConstanteFiguur()}
 <p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 <h2>Opstellen van het normaalstelsel</h2>
 <p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
