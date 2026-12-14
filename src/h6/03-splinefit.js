@@ -108,6 +108,45 @@ function h6LegeDragerAnimatie() {
   );
 }
 
+/* de rechthoekige matrix DA (N = 10, n + k = 7, k = 3): per rij 4 opeenvolgende niet-nullen, als een trap */
+const H6_START = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3];
+const h6Cel = (x, y, kl, op, extra) => '<rect x="' + x + '" y="' + y + '" width="22" height="16" rx="3" style="fill:' + kl + '" fill-opacity="' + op + '">' + (extra || '') + '</rect>';
+const h6Anim = (attr, values, dur) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + 's" calcMode="discrete" repeatCount="indefinite"/>';
+function h6TrapAnimatie() {
+  const X = (c) => 156 + c * 24, Y = (r) => 4 + r * 18;
+  const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 4 ? 3 : 4)));
+  let h = '';
+  nz.forEach((rij, r) => rij.forEach((v, c) => { h += h6Cel(X(c), Y(r), v ? 'var(--accent)' : 'var(--line)', v ? 0.75 : 0.25); }));
+  h += '<rect x="' + (X(0) - 3) + '" y="' + (Y(0) - 1) + '" width="172" height="18" rx="4" style="fill:none;stroke:var(--warm);stroke-width:2.5">' + h6Anim('y', H6_START.map((_, r) => Y(r) - 1), 6) + '</rect>';
+  return h6Svg(186, 'animatie: elke rij van de matrix heeft enkel een kort blok niet-nullen, dat bij volgende rijen niet naar links schuift', h);
+}
+
+/* Givens-rotaties maken kolom per kolom de elementen onder de diagonaal nul; de bandvorm blijft */
+function h6GivensAnimatie() {
+  const X = (c) => 156 + c * 24, Y = (r) => 4 + r * 18;
+  const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 4 ? 3 : 4)));
+  const beelden = [{ nz: nz.map((a) => a.slice()), rijen: [] }];
+  for (let j = 0; j < 7; j++) {
+    for (let r = j + 1; r < 10; r++) {
+      if (!nz[r][j]) continue;
+      const unie = nz[j].map((v, c) => v || nz[r][c]);
+      nz[j] = unie.slice();
+      nz[r] = unie.slice();
+      nz[r][j] = false;
+      beelden.push({ nz: nz.map((a) => a.slice()), rijen: [j, r] });
+    }
+  }
+  for (let i = 0; i < 6; i++) beelden.push({ nz: beelden[beelden.length - 1].nz, rijen: [] });
+  const dur = (beelden.length * 0.5).toFixed(1);
+  let h = '';
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 7; c++) {
+    h += h6Cel(X(c), Y(r), 'var(--line)', 0.25);
+    h += h6Cel(X(c), Y(r), 'var(--accent)', beelden[0].nz[r][c] ? 0.75 : 0, h6Anim('fill-opacity', beelden.map((b) => (b.nz[r][c] ? 0.75 : 0)), dur));
+    h += h6Cel(X(c), Y(r), 'var(--warm)', 0, h6Anim('fill-opacity', beelden.map((b) => (b.rijen.includes(r) && b.nz[r][c] ? 0.9 : 0)), dur));
+  }
+  return h6Svg(186, 'animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft', h);
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -145,6 +184,8 @@ $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,2,\ldo
 <p>In hoofdstuk 3 zag je al dat de oplossing van (6.26) gelijk is aan de kleinste-kwadratenoplossing van (6.27). Een numeriek stabiele manier om dit op te lossen, zonder de normaalmatrix op te bouwen, is de QR-factorisatie van \(DA\). Dat kan met Givens-rotaties of met Householder-transformaties. Ook hier kan je de structuur van de matrix uitbuiten. Uit de eigenschappen van B-splines volgt het volgende.</p>
 <ol><li>Rij \(r\) van \(DA\) bevat maar \(k+1\) elementen verschillend van nul. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\). Die elementen staan in opeenvolgende kolommen.</li>
 <li>Zijn de \(x_r\) stijgend gerangschikt, dan ligt het eerste niet-nul element van rij \(r\) nooit links van het eerste niet-nul element van rij \(r-1\).</li></ol>
+${h6TrapAnimatie()}
+${h6GivensAnimatie()}
 <h2>Voorbeeld 6.1</h2>
 <p>Bekijk een probleem met 12 meetpunten. Men koos 7 knooppunten \(t_0,\ldots,t_6\), dus \(n=6\), en benadert met kubische splines. Er zijn dus \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). De cursus toont in een figuur waar de \(x_r\) en de \(t_j\) liggen. De structuur van \(DA\) ziet er dan zo uit.</p>
 $$\begin{bmatrix}\bullet&\bullet&\bullet&&&&&&\\\bullet&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&&\bullet&\bullet&\bullet&&&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&&\bullet&\bullet&\bullet&\bullet\\&&&&&\bullet&\bullet&\bullet&\bullet\end{bmatrix}$$
