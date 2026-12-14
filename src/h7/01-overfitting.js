@@ -43,6 +43,33 @@ function katFiguur() {
   return '<svg viewBox="0 0 480 174" role="img" aria-label="een foto van een kat wordt als rij pixels x aan de functie f gegeven, die de kans geeft dat er een kat op staat" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
+/* trainings- en testfout per graad (gemiddelde kwadratische fout, logschaal), 11 trainings- en 11 testpunten */
+function foutFiguur() {
+  const fouten = seed => {
+    const D = sinData(0.1, seed, 11);
+    return Array.from({ length: 11 }, (_, n) => { const y = evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg'); return [mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]; });
+  };
+  /* de eerste ruisrealisatie waarin de testfout het kleinst is bij graad 4 of 5 en vanaf graad 6 blijft stijgen, zoals Figuur 7.2 */
+  let err = null;
+  for (let s = 1; s <= 500 && !err; s++) {
+    const e = fouten(s), t = e.map(v => v[1]), best = t.indexOf(Math.min(...t));
+    if ((best === 4 || best === 5) && [6, 7, 8, 9, 10].every(n => t[n] > t[n - 1])) err = e;
+  }
+  err = err || fouten(3);
+  const X = n => 62 + n * 37, Y = v => 30 + (1 - Math.log10(Math.min(10, Math.max(1e-4, v)))) * 32;
+  const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  let h = '';
+  [10, 1, 0.1, 0.01, 0.001, 0.0001].forEach(v => (h += '<line x1="' + X(0) + '" y1="' + Y(v) + '" x2="' + X(10) + '" y2="' + Y(v) + '" style="stroke:var(--line);stroke-width:1"/>' + tekst(X(0) - 10, Y(v) + 4, v === 0.0001 ? '≤0.0001' : v, 'var(--muted)', 'end')));
+  for (let n = 0; n <= 10; n++) h += tekst(X(n), Y(0.0001) + 20, n, 'var(--muted)');
+  [[0, 'var(--accent)', 'trainingsfout', 200], [1, 'var(--hot)', 'testfout', 340]].forEach(([i, kl, naam, x]) => {
+    h += '<polyline points="' + err.map((e, n) => X(n) + ',' + Y(e[i]).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>'
+      + err.map((e, n) => '<circle cx="' + X(n) + '" cy="' + Y(e[i]).toFixed(1) + '" r="4" style="fill:' + kl + '"/>').join('')
+      + tekst(x, 18, naam, kl);
+  });
+  h += tekst(X(5), Y(0.0001) + 40, 'graad n', 'var(--muted)');
+  return '<svg viewBox="0 0 480 ' + (Y(0.0001) + 48) + '" role="img" aria-label="de trainingsfout daalt steeds, de testfout daalt eerst en stijgt weer bij hoge graad" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-overfitting', title: 'Overfitting en generalisatiefout',
   lead: 'Wanneer is een benadering te goed? Als ze de meetfouten mee nabouwt. Dat zie je niet aan de fout op de gebruikte data, wel aan de fout op nieuwe testdata.',
@@ -109,6 +136,7 @@ $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i
 <ul><li>Verhoog je de graad, dan daalt de trainingsfout monotoon. Dat volgt uit de eigenschappen van beste benaderingen in groeiende deelruimtes. Een veelterm van graad \(n\) is ook een veelterm van graad \(n+1\). De beste benadering van graad \(n+1\) is dus minstens even goed.</li>
 <li>Verhoog je de graad, dan verwacht je dat de generalisatiefout op een bepaald moment weer begint te stijgen.</li></ul>
 <p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen.</p>
+${foutFiguur()}
 <p>Opnieuw een klein voorbeeld. Neem als training \((0,0)\), \((1,1)\), \((2,1)\) en als test \((3,2)\), met alle gewichten 1.</p>
 <div class="scroll-x"><table class="data" aria-label="trainings- en testfout per graad"><thead><tr><th style="text-align:left;font-family:inherit">graad</th><th>model</th><th>\(E_{\text{training}}\)</th><th>\(E_{\text{test}}\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">0</td><td>\(\tfrac23\)</td><td>\(\tfrac23\)</td><td>\(\tfrac{16}9\)</td></tr>
