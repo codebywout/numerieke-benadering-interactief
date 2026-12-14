@@ -7,18 +7,23 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose">
 <h2>Inleiding en motivatie</h2>
-<p>In de vorige hoofdstukken zag je benaderingstheorie in eindige dimensie, bij het benaderen van vectoren, en in oneindige dimensie, bij het benaderen van functies. Bij functiebenadering vertrok je ofwel van een gegeven functie \(f(x)\), dat is continue benadering. Of je vertrok van meetpunten \((x_i,f_i)_{i=1}^N\), dat is discrete benadering. Waarmee je benadert, bleef wat vaag. Je koos veeltermen of splines, maar de graad, of de plaats van de knopen, lag vast.</p>
-<p>Die problemen formuleerde je heel algemeen. De datavector of de functie is een punt in een vectorruimte met een afstand, een norm of liefst een scalair product. Je kiest zelf een deelruimte waarin je een benadering zoekt. Dan zoek je het element van die deelruimte dat het dichtst ligt bij de functie of de data. Dat is een beste-benaderingsprobleem.</p>
-<p>Met een scalair product vind je die beste benadering met het normaalstelsel. Dat drukt uit dat de fout orthogonaal staat op de deelruimte. Bij discrete data, die je ziet als functie-evaluaties, hoort bij de meetpunten \((x_i,f_i)_{i=1}^N\) een discrete gewichtsfunctie \(w_i\), \(i=1,\ldots,N\), en het discrete scalair product</p>
+<p>In de vorige hoofdstukken benaderde je vectoren (eindige dimensie) en functies (oneindige dimensie). Bij functies vertrok je van een gegeven functie \(f(x)\) (continue benadering) of van meetpunten \((x_i,f_i)_{i=1}^N\) (discrete benadering).</p>
+<p>Telkens was het een beste-benaderingsprobleem. Je kiest een deelruimte en zoekt daarin het element dat het dichtst bij de functie of de data ligt. Met een scalair product vind je het met het normaalstelsel, dat uitdrukt dat de fout orthogonaal staat op de deelruimte.</p>
+<p>Voor meetpunten met gewichten \(w_i\) is het discrete scalair product</p>
 $$(f,g)=\sum_{i=1}^Nw_if_ig_i. \tag{7.1}$$
 <p>Je zoekt dan een benadering</p>
 $$y_n=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.2}$$
-<p>waarbij je de coëfficiënten \(c=[c_0\ \ldots\ c_n]^T\) zo kiest dat ze</p>
+<p>waarbij de coëfficiënten \(c=[c_0\ \ldots\ c_n]^T\) de kostfunctie</p>
 $$E(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2 \tag{7.3}$$
-<p>minimaliseren. \(E(c)\) heet de kostfunctie. De coëfficiënten</p>
+<p>minimaliseren. De beste coëfficiënten</p>
 $$c^*=\arg\min_cE(c) \tag{7.4}$$
-<p>bepalen de beste benadering, en je vindt ze met het normaalstelsel. In hoofdstuk 6 zag je ook hoe je de gewichten kiest volgens de nauwkeurigheid van de metingen.</p>
-<p>Bij het benaderen van data moet je nog een stap verder gaan. Eigenlijk moet je ook de deelruimte kiezen waarin je de beste benadering zoekt. Dit hoofdstuk bekijkt één manier om die vraag te omzeilen, namelijk regularisatie. Eerst zie je hoe overfitting ontstaat en hoe het zich toont (§7.2). Dan zie je hoe je overfitting opspoort (§7.3). Daarna probeer je overfitting te vermijden, en regularisatie blijkt een oplossing (§7.4). Dat leidt tot twee soorten regularisatie. Tikhonovregularisatie (§7.5) vraagt weinig aanpassing aan het normaalstelsel. LASSO-regularisatie (§7.6) vraagt fundamenteel andere algoritmes.</p>
+<p>volgen uit het normaalstelsel. De gewichten kies je volgens de nauwkeurigheid van de metingen (hoofdstuk 6).</p>
+<p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> Je koos veeltermen of splines, maar de graad of de ligging van de knopen lag vast. Dit hoofdstuk bekijkt een manier om die keuze te omzeilen: <b>regularisatie</b>.</p>
+<ul><li>§7.2: hoe overfitting ontstaat en zich toont.</li>
+<li>§7.3: hoe je overfitting opspoort.</li>
+<li>§7.4: regularisatie om overfitting te vermijden.</li>
+<li>§7.5: Tikhonovregularisatie, die weinig aan het normaalstelsel verandert.</li>
+<li>§7.6: LASSO-regularisatie, die heel andere algoritmes vraagt.</li></ul>
 <h2>Het probleem van overfitting</h2>
 <p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
 <h3>Benadering van ruizige data door veeltermen</h3>
