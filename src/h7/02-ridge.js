@@ -126,34 +126,6 @@ function lambdaFiguur() {
   );
 }
 
-/* een coëfficiënt, met lambda die verandert: fout + straf = de functie die je minimaliseert */
-function eenCoefficientFiguur() {
-  const lams = [0, 0, 0.25, 0.5, 1, 2, 2, 4, 8, 8, 4, 2, 1, 0.5, 0.25, 0], dur = '14s';
-  const X = c => 40 + c * 100, Y = v => 220 - v * 17;
-  const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + '" repeatCount="indefinite"/>';
-  /* evenveel punten voor elke lambda, tot waar de kromme de hoogte 10 bereikt */
-  const punten = (g, eind) => linspace(0, Math.min(4, eind), 80).map(c => X(c).toFixed(1) + ',' + Y(g(c)).toFixed(1)).join(' ');
-  const straf = l => punten(c => l * c * c, l ? Math.sqrt(10 / l) : 4);
-  const som = l => punten(c => (c - 3) ** 2 + l * c * c, (6 + Math.sqrt(36 + 4 * (1 + l))) / (2 * (1 + l)));
-  const ster = l => 3 / (1 + l);
-  const kromme = (pts, kl, breed, extra) => '<polyline points="' + pts + '" style="fill:none;stroke:' + kl + ';stroke-width:' + breed + '">' + (extra || '') + '</polyline>';
-  let h = '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(4) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>';
-  [0, 1, 2, 3, 4].forEach(c => (h += tekst(X(c), Y(0) + 20, c, 'var(--muted)')));
-  h += tekst(X(4) + 18, Y(0) + 4, 'c', 'var(--muted)')
-    + kromme(punten(c => (c - 3) ** 2, 4), 'var(--muted)', 2)
-    + kromme(straf(0), 'var(--warm)', 2, anim('points', lams.map(straf)))
-    + kromme(som(0), 'var(--accent)', 3.5, anim('points', lams.map(som)))
-    + '<circle cx="' + X(3) + '" cy="' + Y(0) + '" r="7" style="fill:var(--hot)">' + anim('cx', lams.map(l => X(ster(l)).toFixed(1))) + anim('cy', lams.map(l => Y(9 * l / (1 + l)).toFixed(1))) + '</circle>'
-    + tekst(40, 16, 'fout (c − 3)²', 'var(--muted)', 'start') + tekst(180, 16, 'straf λc²', 'var(--warm)', 'start') + tekst(290, 16, 'som', 'var(--accent)', 'start') + tekst(360, 16, '● minimum', 'var(--hot)', 'start');
-  /* de huidige waarden */
-  [...new Set(lams)].forEach(l => {
-    h += '<g opacity="' + (l === 0 ? 1 : 0) + '"><animate attributeName="opacity" values="' + lams.map(m => (m === l ? 1 : 0)).join(';') + '" dur="' + dur + '" calcMode="discrete" repeatCount="indefinite"/>'
-      + tekst(240, 40, 'λ = ' + l + ',  c* = ' + +ster(l).toFixed(2), 'currentColor') + '</g>';
-  });
-  return '<svg viewBox="0 0 480 248" role="img" aria-label="animatie: als lambda groeit, wordt de straf steiler en schuift het minimum van de som van 3 naar 0" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
-}
-
 /* voorbeeld 1: de constante c* = 6/(3 + λ) door de metingen 1, 2, 3 zakt naar nul */
 function constanteFiguur() {
   const Y = v => 150 - v * 42;
@@ -213,15 +185,6 @@ dan krijg je LASSO-regularisatie.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
 ${lambdaFiguur()}
-<p><b>Een voorbeeld met één coëfficiënt.</b> Stel dat je maar één getal \(c\) zoekt, en dat de data het liefst \(c=3\) hebben. De fout op de data is dan \((c-3)^2\). Regularisatie telt daar een straf bij die grote \(c\) duur maakt:</p>
-$$E_{\text{reg}}(c)=\underbrace{(c-3)^2}_{\text{fout op de data}}+\underbrace{\lambda c^2}_{\text{straf}}.$$
-<p>De twee termen trekken in een andere richting. De eerste wil \(c=3\), de tweede wil \(c=0\). Het minimum ligt ertussen. Je vindt het door de afgeleide nul te stellen:</p>
-$$2(c-3)+2\lambda c=0\quad\Longrightarrow\quad(1+\lambda)\,c=3\quad\Longrightarrow\quad c^*=\frac{3}{1+\lambda}.$$
-<p>De waarde van \(\lambda\) bepaalt dus wie het haalt.</p>
-<ul><li>\(\lambda=0\): geen straf, \(c^*=3\). Dat is de gewone oplossing.</li>
-<li>\(\lambda=2\): de straf weegt mee, \(c^*=1\).</li>
-<li>\(\lambda\to\infty\): enkel de straf telt, \(c^*\to0\).</li></ul>
-${eenCoefficientFiguur()}
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
 <p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
 $$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
