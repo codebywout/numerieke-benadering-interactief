@@ -164,17 +164,11 @@ $$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
 <p>Dit is het klassieke normaalstelsel uit de benaderingstheorie. In Sectie 2.4 zag je al numerieke methodes om het op te lossen, zoals QR op \(DA\). Die vermijden het slechte conditiegetal van \(A^TWA\).</p>
 ${h6ProjectieFiguur()}
-<p><b>Een voorbeeld.</b> Zoek de rechte \(y=c_0+c_1x\) bij de punten \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\).</p>
-<p><b>1. Het overgedetermineerd stelsel.</b> Eis dat de rechte door alle drie de punten gaat. Dat zijn drie vergelijkingen voor twee onbekenden, en ze hebben geen exacte oplossing.</p>
-$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}1\\3\\3\end{bmatrix}.$$
-<p><b>2. Het normaalstelsel.</b> Vermenigvuldig beide leden links met \(A^T\). De matrix \(A^TA\) is dezelfde als in het voorbeeld met monomen, want de \(x_i\) zijn dezelfde.</p>
-$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}7\\9\end{bmatrix}.$$
-<p><b>3. Oplossen.</b> Trek de eerste vergelijking af van de tweede. Dan is \(2c_1=2\), dus \(c_1=1\). Uit \(3c_0+3=7\) volgt \(c_0=\tfrac43\). De rechte is \(y=\tfrac43+x\).</p>
-<p><b>4. Het residu.</b> Dat is wat de rechte in elk punt mist, \(r=f-Ac\).</p>
-$$r=\begin{bmatrix}1\\3\\3\end{bmatrix}-\begin{bmatrix}4/3\\7/3\\10/3\end{bmatrix}=\begin{bmatrix}-1/3\\2/3\\-1/3\end{bmatrix}.$$
-<p><b>5. Controle.</b> Neem het scalair product van \(r\) met elke kolom van \(A\).</p>
-$$\begin{aligned}(1,1,1)^Tr&=-\tfrac13+\tfrac23-\tfrac13=0,\\(0,1,2)^Tr&=0+\tfrac23-\tfrac23=0.\end{aligned}$$
-<p>Dus \(A^Tr=0\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten, zoals in de figuur met het vlak hierboven. Kleiner dan \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\) kan de fout niet worden.</p>
+<p><b>Een voorbeeld.</b> Zoek de rechte \(y=c_0+c_1x\) bij \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\). Het stelsel \(Ac=f\) heeft geen exacte oplossing. Links vermenigvuldigen met \(A^T\) geeft het normaalstelsel.</p>
+$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}c=\begin{bmatrix}1\\3\\3\end{bmatrix}\quad\Rightarrow\quad\begin{bmatrix}3&3\\3&5\end{bmatrix}c=\begin{bmatrix}7\\9\end{bmatrix}.$$
+<p>Dus \(c_1=1\) en \(c_0=\tfrac43\), de rechte is \(y=\tfrac43+x\). Het residu is</p>
+$$r=f-Ac=\bigl(-\tfrac13,\ \tfrac23,\ -\tfrac13\bigr)^T,\qquad\|r\|_2^2=\tfrac23.$$
+<p>Er geldt \(A^Tr=0\). Het residu staat dus loodrecht op de kolommen van \(A\), de meetkundige kern van kleinste kwadraten.</p>
 ${h6ResiduVoorbeeld()}</div>`);
     ui.quiz(root, { q: 'Je fit een veelterm van graad 3 door 10 meetpunten. Hoe groot is het normaalstelsel?',
       opts: ['3 × 3', '4 × 4', '10 × 10'], correct: 1, why: 'Er zijn n + 1 = 4 onbekende coëfficiënten. N = 10 bepaalt enkel hoeveel termen elke som heeft.' });
