@@ -126,35 +126,32 @@ function lambdaFiguur() {
   );
 }
 
-/* een coëfficiënt, met lambda die verandert: links de kostfunctie, rechts het minimum c* = 3/(1 + λ) */
+/* een coëfficiënt, met lambda die verandert: fout + straf = de functie die je minimaliseert */
 function eenCoefficientFiguur() {
-  const lams = [0, 0, 0.25, 0.5, 1, 2, 2, 4, 8, 8, 4, 2, 1, 0.5, 0.25, 0], dur = '12s';
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const lams = [0, 0, 0.25, 0.5, 1, 2, 2, 4, 8, 8, 4, 2, 1, 0.5, 0.25, 0], dur = '14s';
+  const X = c => 40 + c * 100, Y = v => 220 - v * 17;
+  const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
   const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + '" repeatCount="indefinite"/>';
-  const X = c => 20 + c * 44, Y = v => 140 - v * 11, L = l => 290 + l * 21, C = c => 140 - c * 36;
-  const as = (x1, x2) => '<line x1="' + x1 + '" y1="140" x2="' + x2 + '" y2="140" style="stroke:var(--line);stroke-width:2"/>';
-  const lijn = (pts, kl, extra) => '<polyline points="' + pts + '" style="fill:none;stroke:' + kl + ';stroke-width:2.8">' + (extra || '') + '</polyline>';
-  /* evenveel punten voor elke lambda, tot waar de parabool de hoogte 11 bereikt */
-  const parabool = l => {
-    const eind = Math.min(4.4, (6 + Math.sqrt(36 + 8 * (1 + l))) / (2 * (1 + l)));
-    return linspace(0, eind, 80).map(c => X(c).toFixed(1) + ',' + Y((c - 3) ** 2 + l * c * c).toFixed(1)).join(' ');
-  };
+  /* evenveel punten voor elke lambda, tot waar de kromme de hoogte 10 bereikt */
+  const punten = (g, eind) => linspace(0, Math.min(4, eind), 80).map(c => X(c).toFixed(1) + ',' + Y(g(c)).toFixed(1)).join(' ');
+  const straf = l => punten(c => l * c * c, l ? Math.sqrt(10 / l) : 4);
+  const som = l => punten(c => (c - 3) ** 2 + l * c * c, (6 + Math.sqrt(36 + 4 * (1 + l))) / (2 * (1 + l)));
   const ster = l => 3 / (1 + l);
-  let h = as(X(0), X(4.4)) + as(L(0), L(8));
-  [0, 1, 2, 3, 4].forEach(c => (h += tekst(X(c), 158, c, 'var(--muted)')));
-  [0, 2, 4, 6, 8].forEach(l => (h += tekst(L(l), 158, l, 'var(--muted)')));
-  h += lijn(parabool(0), 'var(--line)') + lijn(parabool(0), 'var(--accent)', anim('points', lams.map(parabool)))
-    + '<circle cx="' + X(3) + '" cy="' + Y(0) + '" r="6" style="fill:var(--accent)">' + anim('cx', lams.map(l => X(ster(l)).toFixed(1))) + anim('cy', lams.map(l => Y(9 * l / (1 + l)).toFixed(1))) + '</circle>'
-    + lijn(linspace(0, 8, 100).map(l => L(l).toFixed(1) + ',' + C(ster(l)).toFixed(1)).join(' '), 'var(--warm)')
-    + '<circle cx="' + L(0) + '" cy="' + C(3) + '" r="6" style="fill:var(--accent)">' + anim('cx', lams.map(L)) + anim('cy', lams.map(l => C(ster(l)).toFixed(1))) + '</circle>'
-    + tekst(X(2.2), 176, 'c', 'var(--muted)') + tekst(L(4), 176, 'λ', 'var(--muted)');
-  /* de huidige waarden bovenaan */
+  const kromme = (pts, kl, breed, extra) => '<polyline points="' + pts + '" style="fill:none;stroke:' + kl + ';stroke-width:' + breed + '">' + (extra || '') + '</polyline>';
+  let h = '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(4) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>';
+  [0, 1, 2, 3, 4].forEach(c => (h += tekst(X(c), Y(0) + 20, c, 'var(--muted)')));
+  h += tekst(X(4) + 18, Y(0) + 4, 'c', 'var(--muted)')
+    + kromme(punten(c => (c - 3) ** 2, 4), 'var(--muted)', 2)
+    + kromme(straf(0), 'var(--warm)', 2, anim('points', lams.map(straf)))
+    + kromme(som(0), 'var(--accent)', 3.5, anim('points', lams.map(som)))
+    + '<circle cx="' + X(3) + '" cy="' + Y(0) + '" r="7" style="fill:var(--hot)">' + anim('cx', lams.map(l => X(ster(l)).toFixed(1))) + anim('cy', lams.map(l => Y(9 * l / (1 + l)).toFixed(1))) + '</circle>'
+    + tekst(40, 16, 'fout (c − 3)²', 'var(--muted)', 'start') + tekst(180, 16, 'straf λc²', 'var(--warm)', 'start') + tekst(290, 16, 'som', 'var(--accent)', 'start') + tekst(360, 16, '● minimum', 'var(--hot)', 'start');
+  /* de huidige waarden */
   [...new Set(lams)].forEach(l => {
-    const zicht = lams.map(m => (m === l ? 1 : 0));
-    h += '<g opacity="' + (l === 0 ? 1 : 0) + '"><animate attributeName="opacity" values="' + zicht.join(';') + '" dur="' + dur + '" calcMode="discrete" repeatCount="indefinite"/>'
-      + tekst(240, 16, 'λ = ' + l + ',  c* = ' + +ster(l).toFixed(2), 'currentColor') + '</g>';
+    h += '<g opacity="' + (l === 0 ? 1 : 0) + '"><animate attributeName="opacity" values="' + lams.map(m => (m === l ? 1 : 0)).join(';') + '" dur="' + dur + '" calcMode="discrete" repeatCount="indefinite"/>'
+      + tekst(240, 40, 'λ = ' + l + ',  c* = ' + +ster(l).toFixed(2), 'currentColor') + '</g>';
   });
-  return '<svg viewBox="0 0 480 184" role="img" aria-label="animatie: als lambda groeit, wordt de parabool smaller en schuift het minimum van 3 naar 0" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  return '<svg viewBox="0 0 480 248" role="img" aria-label="animatie: als lambda groeit, wordt de straf steiler en schuift het minimum van de som van 3 naar 0" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
 /* voorbeeld 1: de constante c* = 6/(3 + λ) door de metingen 1, 2, 3 zakt naar nul */
