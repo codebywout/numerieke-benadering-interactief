@@ -234,9 +234,15 @@ $$\begin{aligned}\nabla_cE_{\text{reg}}(c)&=\nabla_c\bigl(c^T(A^TWA+\lambda I)c\
 <p>Stel dat gelijk aan nul en transponeer. Als optimaliteitsvoorwaarde krijg je een lineair stelsel voor de coëfficiënten \(c^*\). Vergelijk met (6.10).</p>
 $$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
 <p>Vergeleken met het normaalstelsel (6.10) van de discrete benadering is er maar één ding veranderd. Bij \(L_2\)-regularisatie komt er een extra term \(\lambda\) op de diagonaal. Dat heeft een belangrijk praktisch voordeel. De technieken om het normaalstelsel op te lossen, kan je ook hier gebruiken. Bovendien is \(A^TWA\) positief semidefiniet. Voor \(\lambda\gt0\) is \(A^TWA+\lambda I\) dus positief definiet. Het stelsel heeft altijd precies één oplossing, en dat is het minimum. De eigenwaarden schuiven ook op met \(\lambda\). Het conditiegetal daalt van \(\mu_{\max}/\mu_{\min}\) naar \((\mu_{\max}+\lambda)/(\mu_{\min}+\lambda)\).</p>
-<p>Twee kleine voorbeelden, met \(W=I\). Neem eerst \(A=(1,1,1)^T\) en \(f=(1,2,3)^T\). Zonder regularisatie is \(3c^*=6\), dus \(c^*=2\), het gemiddelde. Met ridge is \((3+\lambda)c^*=6\), dus \(c^*=\tfrac{6}{3+\lambda}\). De coëfficiënt krimpt naar nul, maar wordt nooit nul.</p>
+<p><b>Voorbeeld 1.</b> Benader de metingen \(1,2,3\) door één constante \(c\), met \(W=I\). Dan is \(A=(1,1,1)^T\), \(A^TA=3\) en \(A^Tf=6\). Het stelsel (7.14) wordt</p>
+$$(3+\lambda)\,c^*=6\quad\Longrightarrow\quad c^*=\frac{6}{3+\lambda}.$$
+<p>Zonder straf is \(c^*=2\), het gemiddelde. Hoe groter \(\lambda\), hoe dichter \(c^*\) bij nul, maar exact nul wordt het nooit.</p>
 ${constanteFiguur()}
-<p>Neem dan \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\) en \(f=(2,0,2)^T\). Dan heeft \(A^TA\) de rijen \((2,1)\) en \((1,2)\), en is \(A^Tf=(4,2)^T\). Bij \(\lambda=0\) is \(c^*=(2,0)^T\). Bij \(\lambda=1\) los je \(3c_1+c_2=4\) en \(c_1+3c_2=2\) op. Dat geeft \(c^*=(\tfrac54,\tfrac14)^T\). De coëfficiënt \(c_1\) krimpt, maar \(c_2\) gaat van \(0\) naar \(\tfrac14\). Dat komt door de koppeling in \(A^TA\). Ridge krimpt dus niet elke coëfficiënt apart zodra de kolommen niet orthogonaal zijn.</p>
+<p><b>Voorbeeld 2.</b> Nu zijn er twee coëfficiënten, met kolommen die niet orthogonaal zijn. Neem \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\) en \(f=(2,0,2)^T\). Het stelsel (7.14) wordt</p>
+$$\begin{bmatrix}2+\lambda&1\\1&2+\lambda\end{bmatrix}c^*=\begin{bmatrix}4\\2\end{bmatrix}.$$
+<ul><li>\(\lambda=0\): \(c^*=(2,\,0)\).</li>
+<li>\(\lambda=1\): \(c^*=(\tfrac54,\,\tfrac14)\).</li></ul>
+<p>\(c_1\) krimpt, maar \(c_2\) wordt juist groter. Dat komt door de enen buiten de diagonaal: ze koppelen de twee vergelijkingen. Ridge verkleint de vector \(c^*\) als geheel, niet noodzakelijk elke coëfficiënt apart.</p>
 ${padFiguur()}
 <h3>Opmerking 7.3, Tikhonovregularisatie</h3>
 <p>Met de kostfunctie (7.11) bestraf je de grootte van de coëfficiënten, maar elke coëfficiënt krijgt hetzelfde gewicht. Wil je de coëfficiënten verschillend bestraffen, dan geef je de straf gewichten.</p>
