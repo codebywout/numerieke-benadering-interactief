@@ -111,7 +111,7 @@ function h6LegeDragerAnimatie() {
 /* bandstructuur: de dragers van N_i en N_{i+4} (kubisch) overlappen niet, dus hun product is overal nul */
 function h6BandFiguur() {
   const T = linspace(0, 11, 12),
-    X = (x) => 20 + x * 40,
+    X = (x) => 160 + x * 28.5,
     Y = (v) => 100 - v * 110;
   const kromme = (j, stijl) => h6Kromme((x) => Nrec(T, j, 4, x), j, j + 4, X, Y, stijl);
   let h = h6Lijn(X(0), Y(0), X(11), Y(0), "stroke:var(--line);stroke-width:2");
@@ -126,9 +126,20 @@ function h6BandFiguur() {
       h6Lijn(X(j) + 2, 112, X(j + 4) - 2, 112, "stroke:" + kl + ";stroke-width:5") +
       h6Tekst(X(j + 2), 132, "drager", kl);
   });
+  /* links: de normaalmatrix 8×8 (dezelfde acht B-splines); ingekleurd is de band |i − j| ≤ 3 */
+  for (let r = 0; r < 8; r++)
+    for (let c = 0; c < 8; c++) {
+      const band = Math.abs(r - c) <= 3,
+        gekozen = (r === 1 && c === 5) || (r === 5 && c === 1);
+      h +=
+        '<rect x="' + (2 + c * 17) + '" y="' + (2 + r * 17) + '" width="15" height="15" rx="3" style="fill:' +
+        (band ? "var(--accent)" : "var(--line)") + ";fill-opacity:" + (band ? 0.75 : 0.25) +
+        (gekozen ? ";stroke:var(--warm);stroke-width:2.5" : "") + '"/>';
+      if (gekozen) h += h6Tekst(2 + c * 17 + 7.5, 2 + r * 17 + 12, "0", "var(--warm)");
+    }
   return h6Svg(
     138,
-    "twee kubische B-splines met indices die 4 verschillen hebben dragers die niet overlappen",
+    "links de normaalmatrix met bandstructuur, rechts twee kubische B-splines met indices die 4 verschillen en dragers die niet overlappen",
     h,
   );
 }
