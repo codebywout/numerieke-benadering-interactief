@@ -214,10 +214,17 @@ dan krijg je een vereenvoudigde versie van Tikhonovregularisatie. In machine lea
 $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
 dan krijg je LASSO-regularisatie.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
-<p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
-${eenCoefficientFiguur()}
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
 ${lambdaFiguur()}
+<p><b>Een voorbeeld met één coëfficiënt.</b> Stel dat je maar één getal \(c\) zoekt, en dat de data het liefst \(c=3\) hebben. De fout op de data is dan \((c-3)^2\). Regularisatie telt daar een straf bij die grote \(c\) duur maakt:</p>
+$$E_{\text{reg}}(c)=\underbrace{(c-3)^2}_{\text{fout op de data}}+\underbrace{\lambda c^2}_{\text{straf}}.$$
+<p>De twee termen trekken in een andere richting. De eerste wil \(c=3\), de tweede wil \(c=0\). Het minimum ligt ertussen. Je vindt het door de afgeleide nul te stellen:</p>
+$$2(c-3)+2\lambda c=0\quad\Longrightarrow\quad(1+\lambda)\,c=3\quad\Longrightarrow\quad c^*=\frac{3}{1+\lambda}.$$
+<p>De waarde van \(\lambda\) bepaalt dus wie het haalt.</p>
+<ul><li>\(\lambda=0\): geen straf, \(c^*=3\). Dat is de gewone oplossing.</li>
+<li>\(\lambda=2\): de straf weegt mee, \(c^*=1\).</li>
+<li>\(\lambda\to\infty\): enkel de straf telt, \(c^*\to0\).</li></ul>
+${eenCoefficientFiguur()}
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
 <p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
 $$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
