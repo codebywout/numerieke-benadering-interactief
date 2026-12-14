@@ -219,13 +219,13 @@ ${meervoudReeks(3, reeks('11111 21111 12111 11211 11121 22111 21211 12211 31111 
 <p>Neem \(k=2\) en de knooppunten \(0,1,1,2\).</p>
 <p><b>1. Graad 1.</b></p>
 $$N_{0,2}(x)=x\ \text{ op }[0,1),\qquad N_{1,2}(x)=2-x\ \text{ op }[1,2).$$
-<p><b>2. Recursie.</b></p>
+<p><b>2. Recursie</b> (5.27).</p>
 $$N_{0,3}(x)=x\,N_{0,2}(x)+(2-x)\,N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt1,\\(2-x)^2, & 1\le x\lt2.\end{cases}$$
 <p><b>3. In \(x=1\).</b> De waarde is links en rechts \(1\). De helling is links \(2\) en rechts \(-2\). Dus enkel \(C^0\), een knik.</p>
 ${knikFiguur()}
 <h2>Een (k+1)-voudig knooppunt geeft een sprong</h2>
 <p>Neem \(k=1\) en de knooppunten \(0,0,1\).</p>
-<p><b>1. Recursie.</b> De eerste term leeft op het lege interval \([0,0)\) en valt weg.</p>
+<p><b>1. Recursie</b> (5.27). De eerste term leeft op het lege interval \([0,0)\) en valt weg.</p>
 $$N_{0,2}(x)=(1-x)\,N_{1,1}(x)=1-x\ \text{ op }[0,1).$$
 <p><b>2. In \(x=0\).</b> Links is \(N_{0,2}=0\), rechts \(1\). Een sprong.</p>
 ${sprongFiguur()}
@@ -311,9 +311,13 @@ $$s(x)=\sum_{i=0}^{n-1}c_iB_{i,k+1}(x). \tag{5.42}$$
 $$\begin{aligned}&s(x)=\sum_{i=-k}^{n-1}d_iN_{i,k+1}(x)\quad\text{met}\\&\begin{cases}d_i=c_i, & i=0,\ldots,n-k-1,\\d_i=d_{i-n}=c_i, & i=n-k,\ldots,n-1.\end{cases}\end{aligned} \tag{5.43}$$
 <p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, rond over een gesloten kromme</h2>
-<p>Een gesloten kromme in het vlak beschrijf je met twee periodieke splines, één voor elke coördinaat. Neem ze kubisch, met \(n=8\) en de knooppunten \(0,1,\dots,8\). Elke coëfficiënt \(c_i\) is dan een punt in het vlak, en</p>
-$$s(u)=\begin{bmatrix}x(u)\\y(u)\end{bmatrix}=\sum_{i=0}^{7}c_i\,B_{i,4}(u),\qquad 0\le u\le 8.$$
-<p>Het punt \(s(u)\) is dus een gewogen gemiddelde van de \(c_i\), met als gewichten de waarden \(B_{i,4}(u)\) van de periodieke basis (5.41).</p>
+<p>Een kromme in het vlak doorloop je met een parameter \(u\), zoals de tijd. Op tijdstip \(u\) sta je in het punt \((x(u),y(u))\). Hier is \(x(u)\) de \(x\)-coördinaat en \(y(u)\) de \(y\)-coördinaat van dat punt. Je beschrijft de kromme dus met twee gewone functies van \(u\), één per coördinaat.</p>
+<p>Neem voor \(x(u)\) en \(y(u)\) kubische periodieke splines met \(n=8\) en de knooppunten \(0,1,\dots,8\). Beide gebruiken dezelfde basis, elk met eigen coëfficiënten.</p>
+$$x(u)=\sum_{i=0}^{7}a_i\,B_{i,4}(u),\qquad y(u)=\sum_{i=0}^{7}b_i\,B_{i,4}(u),\qquad 0\le u\le 8.$$
+<p>Zet je die coëfficiënten samen in punten \(c_i=(a_i,b_i)\), dan wordt dat</p>
+$$s(u)=\begin{bmatrix}x(u)\\y(u)\end{bmatrix}=\sum_{i=0}^{7}c_i\,B_{i,4}(u).$$
+<p>Omdat \(x(u)\) en \(y(u)\) periodiek zijn, kom je bij \(u=8\) terug in hetzelfde punt als bij \(u=0\), en de kromme is gesloten.</p>
+<p>Het punt \(s(u)\) is een gewogen gemiddelde van de \(c_i\), met als gewichten de waarden \(B_{i,4}(u)\) van de periodieke basis (5.41).</p>
 <p><b>Links</b> loopt \(s(u)\) over de kromme. De coëfficiënten die meetellen zijn gekleurd, en hoe groter de stip, hoe groter het gewicht. <b>Rechts</b> staat de basis met een lijn op de huidige \(u\). Waar die lijn de basisfuncties snijdt, lees je de gewichten af. In elke \(u\) zijn er vier niet nul. Daarom tellen telkens vier opeenvolgende coëfficiënten mee.</p>
 <p><b>Let op het begin.</b> Net na \(u=0\) tellen \(c_5\), \(c_6\), \(c_7\) en \(c_0\) mee. \(B_{5,4}\), \(B_{6,4}\) en \(B_{7,4}\) lopen immers over de rand bij \(u=8\) en komen links terug. Zo sluit de kromme bij \(u=8\) zonder sprong of knik aan op het begin.</p></div>`);
     {
