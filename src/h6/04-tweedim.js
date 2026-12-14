@@ -53,12 +53,7 @@ $$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
 $$\begin{aligned}&\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)=0\ \ \text{als}\ k\ne u\quad\text{en}\\&\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)=0\ \ \text{als}\ l\ne v.\end{aligned}$$
 <p>Omdat het gewicht separabel is, valt de dubbele som uiteen in een product.</p>
 $$\begin{aligned}&\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j)\\&\quad=\Bigl(\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)\Bigr)\cdot\Bigl(\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)\Bigr).\end{aligned}$$
-<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\). De figuur toont enkele van die veeltermen, namelijk \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\), zoals Figuur 6.3 van de cursus.</p></div>`);
-    {
-      const g = linspace(-1, 1, 21), w = g.map(() => 1), F = forsythe(g, w, 5), q5 = F.P[5];
-      const cell = k => `<div style="min-width:0"><p style="margin:2px 0 4px;text-align:center;font-weight:600">φ${'₀₁₂₃₄₅'[k]},₅(x, y)</p>${heatSvg(q5.map(qy => F.P[k].map(px => px * qy)), { aria: `discrete orthogonale veelterm phi ${k},5` })}</div>`;
-      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;max-width:640px;margin:0 auto">${[0, 1, 2, 3, 4, 5].map(cell).join('')}</div><figcaption>De discrete orthogonale veeltermen \(\varphi_{k,5}(x,y)=p_k(x)\,q_5(y)\) op een rooster van \(21\times21\) equidistante punten in \([-1,1]^2\), met \(x\) horizontaal en \(y\) verticaal. Blauw is positief, rood negatief, wit nul. In de \(y\)-richting wisselt het teken telkens vijf keer, in de \(x\)-richting \(k\) keer.</figcaption></figure>`);
-    }
+<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\).</p></div>`);
     add(root, tex`<div class="prose">
 <p>Door die bijzondere vorm is benaderen op een rechthoekig rooster veel eenvoudiger dan op een willekeurig stel punten. Je schrijft de benadering als</p>
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y). \tag{6.35}$$
