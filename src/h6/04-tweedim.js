@@ -119,6 +119,19 @@ function h6TweeFits(panelen) {
   return h6Svg(150, 'twee rechten door telkens twee waarden, met het gemiddelde in het midden en de helling', h);
 }
 
+/* het resultaat van het voorbeeld: het vlak z = 1 + 2x + y gaat door de vier meetwaarden */
+function h6VlakFiguur() {
+  const x0 = 226, y0 = 222, hoogte = 22;
+  let stelen = '', h = '';
+  [[0, 0, 1], [1, 0, 3], [0, 1, 2], [1, 1, 4]].forEach(([u, v, z]) => {
+    const x = x0 + u * 124 - v * 96, grond = y0 - u * 36 - v * 48 - 34, y = grond - z * hoogte;
+    stelen += h6Lijn(x, grond + 40, x, y, 'stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4');
+    h += h6Stip(x, y, 5.5, 'var(--hot)')
+      + h6Tekst(x + (u > v ? 14 : -14), y - 6, z, 'var(--hot)');
+  });
+  return h6Svg(236, 'het vlak z = 1 + 2x + y gaat door de vier waarden 1, 3, 2 en 4 op de hoeken van het vierkant', stelen + h6Draad((u, v) => 1 + 2 * u + v, x0, y0, hoogte) + h);
+}
+
 lessons.push({
   id: 'h6-tweedim', title: 'Oppervlakken benaderen',
   lead: 'Hoe benader je een oppervlak door meetwaarden op een rooster? Met een rechthoekig rooster en een separabel gewicht is het een herhaalde eendimensionale benadering. Je fit eerst langs de rijen en dan langs de kolommen.',
@@ -182,6 +195,7 @@ ${h6TweeFits([['y = 0', 'x', 1, 3, 'b₀,₀ = 2', 'helling b₁,₀ = 2'], ['y 
 ${h6TweeFits([['k = 0', 'y', 2, 3, 'a₀,₀ = 5/2', 'helling a₀,₁ = 1'], ['k = 1', 'y', 2, 2, 'a₁,₀ = 2', 'helling a₁,₁ = 0']])}
 <p><b>Resultaat.</b></p>
 $$z(x,y)=\tfrac52+2\bigl(x-\tfrac12\bigr)+\bigl(y-\tfrac12\bigr)=1+2x+y.$$
+${h6VlakFiguur()}
 <p>Die \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde coëfficiënten.</p>
 <h3>Evalueren met Smith</h3>
 <p>Ook het evalueren van (6.35) kan efficiënt met herhaalde eendimensionale evaluatie. De cursus vraagt om zelf na te gaan hoe dat gaat met het rekenschema van Smith (4.29). Schrijf (6.35) als</p>
