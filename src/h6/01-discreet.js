@@ -79,6 +79,44 @@ function h6RechteFiguur() {
   return h6Svg(184, 'de rechte y is 7/6 plus x/2 loopt tussen de punten (0,1), (1,2) en (2,2) door', h + h6Tekst(X(2.3) + 8, Y(y(2.3)) + 4, 'y = 7/6 + x/2', 'var(--accent)', 'start'));
 }
 
+/* Ac = f: meer rijen dan onbekenden */
+function h6OverFiguur() {
+  const blok = (x, y, br, rijen, kl, naam) => {
+    let h = '';
+    for (let r = 0; r < rijen; r++) for (let k = 0; k < br; k++) h += '<rect x="' + (x + k * 26) + '" y="' + (y + r * 22) + '" width="23" height="19" rx="3" style="fill:' + kl + ';fill-opacity:.75"/>';
+    return h + h6Tekst(x + br * 13 - 2, y + rijen * 22 + 18, naam, kl);
+  };
+  return h6Svg(188, 'een hoge matrix A maal een korte vector c moet gelijk zijn aan een lange vector f: meer vergelijkingen dan onbekenden',
+    blok(150, 20, 3, 6, 'var(--accent)', 'A') + blok(240, 20, 1, 3, 'var(--warm)', 'c') + h6Tekst(290, 90, '=', 'currentColor') + blok(312, 20, 1, 6, 'var(--hot)', 'f')
+    + h6Tekst(120, 90, 'N rijen', 'var(--muted)', 'end') + h6Tekst(240, 184, 'N = 6 vergelijkingen, n + 1 = 3 onbekenden', 'var(--muted)'));
+}
+
+/* meetkundig: Ac is het punt van het vlak van de kolommen dat het dichtst bij f ligt */
+function h6ProjectieFiguur() {
+  const pijl = (x1, y1, x2, y2, kl) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = d => (x2 - 11 * Math.cos(a + d)) + ',' + (y2 - 11 * Math.sin(a + d));
+    return h6Lijn(x1, y1, x2, y2, 'stroke:' + kl + ';stroke-width:3') + '<polygon points="' + x2 + ',' + y2 + ' ' + p(0.4) + ' ' + p(-0.4) + '" style="fill:' + kl + '"/>';
+  };
+  return h6Svg(196, 'f ligt buiten het vlak van de kolommen van A; Ac is de loodrechte projectie en het residu r staat loodrecht op het vlak',
+    '<polygon points="70,165 340,165 420,105 150,105" style="fill:var(--accent);fill-opacity:.1;stroke:var(--line)"/>'
+    + pijl(140, 148, 300, 40, 'var(--hot)') + pijl(140, 148, 300, 132, 'var(--accent)') + pijl(300, 132, 300, 40, 'var(--warm)')
+    + '<polyline points="288,133 288,121 300,120" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>'
+    + h6Tekst(200, 82, 'f', 'var(--hot)') + h6Tekst(312, 142, 'Ac', 'var(--accent)', 'start') + h6Tekst(312, 86, 'r = f − Ac', 'var(--warm)', 'start')
+    + h6Tekst(340, 160, 'kolommen van A', 'var(--muted)', 'end') + h6Tekst(240, 190, 'kortste r: loodrecht op het vlak, dus Aᵀr = 0', 'var(--muted)'));
+}
+
+/* het voorbeeld: y = 4/3 + x door (0, 1), (1, 3), (2, 3) met residuen −1/3, 2/3, −1/3 */
+function h6ResiduVoorbeeld() {
+  const y = x => 4 / 3 + x, X = x => 120 + x * 120, Y = v => 172 - v * 40;
+  let h = h6Lijn(X(-0.4), Y(0), X(2.4), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(y, -0.3, 2.3, X, Y, 'stroke:var(--accent);stroke-width:3');
+  [[0, 1, '−1/3'], [1, 3, '+2/3'], [2, 3, '−1/3']].forEach(([x, f, r]) => {
+    h += h6Lijn(X(x), Y(f), X(x), Y(y(x)), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(f), 5.5, 'var(--hot)')
+      + h6Tekst(X(x), Y(0) + 18, x, 'var(--muted)') + h6Tekst(X(x) + 10, Y((f + y(x)) / 2) + 5, r, 'var(--warm)', 'start');
+  });
+  return h6Svg(196, 'de rechte 4/3 plus x met de residuen min een derde, twee derde en min een derde',
+    h + h6Tekst(X(2.3) + 8, Y(y(2.3)) + 4, 'y = 4/3 + x', 'var(--accent)', 'start'));
+}
+
 lessons.push({
   id: 'h6-discreet', title: 'Veeltermen door meetpunten',
   lead: 'Hoe benader je meetpunten met een veelterm? Je vervangt de integraal door een gewogen som en lost een normaalstelsel op. De keuze van de basis bepaalt hoe goed dat stelsel geconditioneerd is.',
@@ -125,6 +163,7 @@ ${h6RechteFiguur()}
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Je kan het probleem ook vervangen door de eis dat \(y_n(x_i)=f_i\) voor \(i=1,\ldots,N\). In de monomiale basis geeft dat een overgedetermineerd stelsel in de onbekenden \(c_0,c_1,\ldots,c_n\).</p>
 $$\left\{\begin{aligned}c_0+c_1x_1+c_2x_1^2+\cdots+c_nx_1^n&=f_1\\c_0+c_1x_2+c_2x_2^2+\cdots+c_nx_2^n&=f_2\\&\ \,\vdots\\c_0+c_1x_N+c_2x_N^2+\cdots+c_nx_N^n&=f_N\end{aligned}\right. \tag{6.7}$$
+${h6OverFiguur()}
 <p>Noteer dit als \(Ac=f\). Zo een stelsel kan je enkel benaderend oplossen. Je zoekt bijvoorbeeld de vector \(c\) die</p>
 $$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2 \tag{6.8}$$
 <p>minimaal maakt. Hier is \(D\) meestal een diagonaalmatrix met strikt positieve diagonaalelementen. Neem de Euclidische norm en schrijf de diagonaalelementen van \(D\) als \(\sqrt{w_i}\). Het \(i\)-de element van \(D(Ac-f)\) is dan \(\sqrt{w_i}\bigl(y_n(x_i)-f_i\bigr)\). Kwadrateren en optellen geeft</p>
@@ -132,7 +171,9 @@ $$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
 <p>Het minimalisatieprobleem (6.8) is dus hetzelfde als het discrete kleinste-kwadratenprobleem (6.3). De numerieke lineaire algebra toont aan dat de oplossing van (6.8) voldoet aan</p>
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
 <p>Waarom? Schrijf de te minimaliseren functie als \((Ac-f)^TW(Ac-f)\). Haar gradiënt naar \(c\) is \(2A^TW(Ac-f)\). In het minimum is die nul. Dat is precies (6.10). Dit is gewoon het klassieke normaalstelsel uit de benaderingstheorie. In Sectie 2.4 zag je al numerieke methodes om het op te lossen, zoals QR op \(DA\). Die vermijden het slechte conditiegetal van \(A^TWA\).</p>
-<p>Een voorbeeld. Neem \(A\) met rijen \((1,0)\), \((1,1)\), \((1,2)\), verder \(f=(1,3,3)^T\) en \(W=I\). Dan is \(A^TA\) dezelfde matrix als hierboven, met \(A^Tf=(7,9)^T\). Je vindt \(c_1=1\) en \(c_0=\tfrac43\). Het residu is \(r=f-Ac=\bigl(-\tfrac13,\tfrac23,-\tfrac13\bigr)^T\). Controleer dat \(A^Tr=(0,0)^T\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten. Verder is \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\).</p></div>`);
+${h6ProjectieFiguur()}
+<p>Een voorbeeld. Neem \(A\) met rijen \((1,0)\), \((1,1)\), \((1,2)\), verder \(f=(1,3,3)^T\) en \(W=I\). Dan is \(A^TA\) dezelfde matrix als hierboven, met \(A^Tf=(7,9)^T\). Je vindt \(c_1=1\) en \(c_0=\tfrac43\). Het residu is \(r=f-Ac=\bigl(-\tfrac13,\tfrac23,-\tfrac13\bigr)^T\). Controleer dat \(A^Tr=(0,0)^T\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten. Verder is \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\).</p>
+${h6ResiduVoorbeeld()}</div>`);
     ui.quiz(root, { q: 'Je fit een veelterm van graad 3 door 10 meetpunten. Hoe groot is het normaalstelsel?',
       opts: ['3 × 3', '4 × 4', '10 × 10'], correct: 1, why: 'Er zijn n + 1 = 4 onbekende coëfficiënten. N = 10 bepaalt enkel hoeveel termen elke som heeft.' });
   },
