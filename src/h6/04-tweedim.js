@@ -103,9 +103,18 @@ $$h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y)\quad\text{met}\quad a_{k,l}=\frac{\sum_{j=1
 <ul><li>Eerst bereken je \(N\) kleinste-kwadratenbenaderingen van graad \(m\) voor discrete functies van lengte \(M\), langs lijnen evenwijdig met de \(x\)-as.</li>
 <li>Daarna bereken je \(m+1\) kleinste-kwadratenbenaderingen van graad \(n\) voor discrete functies van lengte \(N\), langs lijnen evenwijdig met de \(y\)-as.</li></ul>
 <p>Je hoeft dus geen volledig nieuw programma te schrijven als je het algoritme van Forsythe al hebt. Je past het twee keer na elkaar toe, eerst voor alle \(b_{k,j}\) en dan voor de \(a_{k,l}\). Figuur 6.4 van de cursus toont de gegevensstructuren. De tabel \(f_{i,j}\) is \(M\times N\). De tabel \(b_{k,j}\) is \((m+1)\times N\). De tabel \(a_{k,l}\) is \((m+1)\times(n+1)\). Je spaart nog meer werk door de discrete orthogonale veeltermen maar één keer te berekenen. In elke rij en in elke kolom liggen immers dezelfde punten.</p>
-<p>Een klein voorbeeld. Neem het rooster \(x_i,y_j\in\{0,1\}\) met \(f(0,0)=1\), \(f(0,1)=2\), \(f(1,0)=3\), \(f(1,1)=4\), alle gewichten 1 en \(m=n=1\). Forsythe geeft \(p_0=1\) en \(p_1=x-\tfrac12\), met \(\|p_0\|^2=2\) en \(\|p_1\|^2=\tfrac12\). Net zo is \(q_0=1\) en \(q_1=y-\tfrac12\). Stap 1 langs \(x\). Voor \(y=0\) zijn de waarden \(1,3\), dus \(b_{0,0}=2\) en \(b_{1,0}=\tfrac{-1/2+3/2}{1/2}=2\). Voor \(y=1\) zijn de waarden \(2,4\), dus \(b_{0,1}=3\) en \(b_{1,1}=2\). Stap 2 langs \(y\). Uit \((2,3)\) volgt \(a_{0,0}=\tfrac52\) en \(a_{0,1}=\tfrac{-1+3/2}{1/2}=1\). Uit \((2,2)\) volgt \(a_{1,0}=2\) en \(a_{1,1}=0\). Dus</p>
+<p><b>Een klein voorbeeld.</b> Neem \(x_i,y_j\in\{0,1\}\), alle gewichten 1, \(m=n=1\) en deze waarden.</p>
+$$\begin{array}{c|cc}f_{i,j}&y=0&y=1\\\hline x=0&1&2\\x=1&3&4\end{array}$$
+<p>Forsythe geeft \(p_0=1\) en \(p_1=x-\tfrac12\), met \(\|p_0\|^2=2\) en \(\|p_1\|^2=\tfrac12\). In \(y\) liggen dezelfde punten, dus \(q_0=1\) en \(q_1=y-\tfrac12\).</p>
+<p><b>Stap 1, langs \(x\).</b> Benader elke kolom van de tabel door \(b_0p_0+b_1p_1\). Een rechte door twee punten geeft het gemiddelde en de helling.</p>
+<ul><li>\(y=0\), waarden \((1,3)\): \(b_{0,0}=2\) en \(b_{1,0}=2\).</li>
+<li>\(y=1\), waarden \((2,4)\): \(b_{0,1}=3\) en \(b_{1,1}=2\).</li></ul>
+<p><b>Stap 2, langs \(y\).</b> Benader nu elke rij \(b_{k,j}\) op dezelfde manier.</p>
+<ul><li>\(k=0\), waarden \((2,3)\): \(a_{0,0}=\tfrac52\) en \(a_{0,1}=1\).</li>
+<li>\(k=1\), waarden \((2,2)\): \(a_{1,0}=2\) en \(a_{1,1}=0\).</li></ul>
+<p><b>Resultaat.</b></p>
 $$z(x,y)=\tfrac52+2\bigl(x-\tfrac12\bigr)+\bigl(y-\tfrac12\bigr)=1+2x+y.$$
-<p>Die \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde \(a_{k,l}\).</p>
+<p>Die \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde coëfficiënten.</p>
 <h3>Evalueren met Smith</h3>
 <p>Ook het evalueren van (6.35) kan efficiënt met herhaalde eendimensionale evaluatie. De cursus vraagt om zelf na te gaan hoe dat gaat met het rekenschema van Smith (4.29). Schrijf (6.35) als</p>
 $$z(x,y)=\sum_{k=0}^mh_k(y)\,p_k(x)\quad\text{met}\quad h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y).$$
