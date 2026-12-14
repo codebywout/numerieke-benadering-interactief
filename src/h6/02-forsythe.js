@@ -115,6 +115,17 @@ function h6ChebyshevFiguur() {
     + h6Tekst(X(0), Y(1) - 10, 'w = 1/√(1 − x²)', 'var(--accent)') + h6Tekst(240, 166, 'de randen wegen zwaarder', 'var(--muted)'));
 }
 
+/* het voorbeeld van (6.16): twee rijen geheugen, p2 komt op de plaats van p0 */
+function h6GeheugenFiguur() {
+  const rij = (x, y, naam, waarden, kl) => h6Tekst(x - 10, y + 19, naam, kl, 'end') + waarden.map((v, i) => '<rect x="' + (x + i * 42) + '" y="' + y + '" width="38" height="28" rx="6" style="fill:' + kl + ';fill-opacity:.15;stroke:' + kl + ';stroke-width:1.5"/>' + h6Tekst(x + i * 42 + 19, y + 19, v, kl)).join('');
+  const pijl = h6Lijn(222, 62, 252, 62, 'stroke:var(--muted);stroke-width:2.5') + '<polygon points="262,62 250,56 250,68" style="fill:var(--muted)"/>';
+  return h6Svg(122, 'de rij van p0 wordt overschreven door p2; de rij van p1 blijft staan',
+    h6Tekst(127, 16, 'voor', 'var(--muted)') + h6Tekst(372, 16, 'na', 'var(--muted)')
+    + rij(65, 28, 'p₀', ['1', '1', '1'], 'var(--muted)') + rij(65, 70, 'p₁', ['−1', '0', '1'], 'var(--accent)') + pijl
+    + rij(310, 28, 'p₂', ['⅓', '−⅔', '⅓'], 'var(--hot)') + rij(310, 70, 'p₁', ['−1', '0', '1'], 'var(--accent)')
+    + h6Tekst(240, 118, 'p₂ komt op de plaats van p₀', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
@@ -153,16 +164,11 @@ ${h6DriehoekFiguur()}
 <p><b>Manier 2: de waarden bewaren.</b> Dit is het voorstel van Forsythe. Je houdt van elke veelterm enkel de waarden in de punten bij. De nieuwe waarden volgen rechtstreeks uit de twee vorige, met de recursie in elk punt \(i=1,\ldots,N\).</p>
 $$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
 ${h6OverschrijfFiguur()}
-<p><b>Een voorbeeld.</b> Neem weer \(x_i=1,2,3\) met \(w_i=1\). Je wil \(p_2\) kennen in die drie punten.</p>
-<p><b>1. Wat heb je al?</b> De waarden van de twee vorige veeltermen, elk als een rij van drie getallen. Uit het eerste voorbeeld ken je ook \(\alpha_2=2\) en \(\beta_2=\tfrac23\).</p>
-$$p_0:\ (1,1,1),\qquad p_1:\ (-1,0,1).$$
-<p><b>2. Pas (6.16) toe in elk punt.</b> Met \(\lambda_2=1\) is \(p_2(x_i)=(x_i-2)\,p_1(x_i)-\tfrac23\,p_0(x_i)\).</p>
-$$\begin{aligned}x_1=1:&\quad p_2(1)=(1-2)\cdot(-1)-\tfrac23\cdot1=\tfrac13,\\x_2=2:&\quad p_2(2)=(2-2)\cdot0-\tfrac23\cdot1=-\tfrac23,\\x_3=3:&\quad p_2(3)=(3-2)\cdot1-\tfrac23\cdot1=\tfrac13.\end{aligned}$$
-<p><b>3. Overschrijf.</b> Voor \(p_3\) heb je enkel \(p_1\) en \(p_2\) nodig. De rij van \(p_0\) mag dus weg, en \(p_2\) komt op haar plaats.</p>
-$$\begin{array}{l|cc}&\text{rij A}&\text{rij B}\\\hline\text{voor de stap}&p_0=(1,1,1)&p_1=(-1,0,1)\\\text{na de stap}&p_2=(\tfrac13,-\tfrac23,\tfrac13)&p_1=(-1,0,1)\end{array}$$
-<p>Je hebt dus maar twee rijen van \(N\) getallen nodig, hoe hoog de graad ook wordt. De formule van \(p_2\) in \(x\) heb je nooit nodig gehad.</p>
-<p><b>Een nieuw punt.</b> Wil je \(y_n\) later berekenen in een punt dat niet tussen de meetpunten zit, dan heb je daar geen bewaarde waarden. Gebruik dan het rekenschema van Smith (§4.3.2) met de \(a_k\), \(\alpha_k\) en \(\beta_k\). Die getallen bewaar je dus wel.</p>
-<p>Opmerking. De cursus schrijft (6.16) zonder de buitenste haakjes. Met \(\lambda_k=1\) maakt dat niets uit.</p>
+<p><b>Een voorbeeld.</b> Neem weer \(x_i=1,2,3\) met \(\alpha_2=2\) en \(\beta_2=\tfrac23\). Met (6.16) is, punt per punt, \(p_2(x_i)=(x_i-2)\,p_1(x_i)-\tfrac23\,p_0(x_i)\).</p>
+$$p_2:\ \bigl(\tfrac13,\,-\tfrac23,\,\tfrac13\bigr).$$
+<p>Voor \(p_3\) heb je enkel \(p_1\) en \(p_2\) nodig. Je bewaart dus altijd maar twee rijen van \(N\) getallen.</p>
+${h6GeheugenFiguur()}
+<p>Wil je \(y_n\) in een nieuw punt, gebruik dan het schema van Smith (§4.3.2) met \(a_k\), \(\alpha_k\) en \(\beta_k\). De cursus schrijft (6.16) zonder de buitenste haakjes; met \(\lambda_k=1\) maakt dat niets uit.</p>
 <h2>Keuze van de gewichten</h2>
 <p>De gewichten \(w_i\) kan je op statistische gronden kiezen. Stel dat je \(f_i\) in \(x_i\) niet één keer meet, maar \(m\) keer. Die metingen zijn toevallige waarden uit een statistische verdeling. Je krijgt waarden \(f_{i,k}\) met gemiddelde \(f_i\) en spreiding \(s_i\).</p>
 $$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
