@@ -30,12 +30,13 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose">
 <h2>Het benaderingsprobleem</h2>
-<p>We beperken ons tot het tweedimensionale probleem, dus tot het benaderen van oppervlakken. We bekijken bovendien enkel het eenvoudigste geval. De functiewaarden zijn gegeven op een regelmatig rechthoekig rooster. Dat rooster bestaat uit punten \((x_i,y_j)\) met \(i=1,\ldots,M\) en \(j=1,\ldots,N\). Ze liggen op de snijpunten van rechten evenwijdig met de assen, zoals in Figuur 6.2 van de cursus. In de roosterpunten zijn functiewaarden \(f_{i,j}\) of \(f(x_i,y_j)\) gegeven. Je zoekt een veeltermbenadering in \(x\) en \(y\),</p>
+<p>We beperken ons tot het tweedimensionale probleem, dus tot het benaderen van oppervlakken. We bekijken bovendien enkel het eenvoudigste geval. De functiewaarden zijn gegeven op een regelmatig rechthoekig rooster. Dat rooster bestaat uit punten \((x_i,y_j)\) met \(i=1,\ldots,M\) en \(j=1,\ldots,N\). Ze liggen op de snijpunten van rechten evenwijdig met de assen.</p>
+${h6RoosterFiguur()}
+<p>In de roosterpunten zijn functiewaarden \(f_{i,j}\) of \(f(x_i,y_j)\) gegeven. Je zoekt een veeltermbenadering in \(x\) en \(y\),</p>
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
 <p>volgens het discrete kleinste-kwadratencriterium. Je maakt dus</p>
 $$\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\bigl(f_{i,j}-z(x_i,y_j)\bigr)^2 \tag{6.30}$$
 <p>minimaal. Neem voor de eenvoud aan dat je de gewichten kan schrijven als \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo een gewichtsfunctie heet separabel. Bij continue benadering in meer dimensies zou een separabele gewichtsfunctie de vorm \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) hebben.</p></div>`);
-    add(root, h6RoosterFiguur());
     add(root, tex`<div class="prose">
 <p>Dit probleem verschilt in wezen niet van het eendimensionale. Stel dat basisveeltermen \(\varphi_{k,l}(x,y)\), met \(k=0,\ldots,m\) en \(l=0,\ldots,n\), de ruimte van veeltermen van graad \(m\) in \(x\) en \(n\) in \(y\) opspannen. Je kan bijvoorbeeld \(\varphi_{k,l}(x,y)=x^ky^l\) nemen. Zet de coëfficiënten in één vector met \((n+1)(m+1)\) componenten.</p>
 $$c=(c_{0,0},\ldots,c_{0,n},c_{1,0},\ldots,c_{1,n},\ldots,c_{m,0},\ldots,c_{m,n}).$$
