@@ -57,18 +57,6 @@ function h6GewichtAnimatie() {
     .map((x) => X(x).toFixed(1) + "," + Y(fits[0](x)).toFixed(1))
     .join(" ");
   let h =
-    h6Lijn(X(0), Y(0), X(5), Y(0), "stroke:var(--line);stroke-width:2") +
-    [1.25, 2.5, 3.75]
-      .map((u) =>
-        h6Lijn(
-          X(u),
-          Y(0),
-          X(u),
-          20,
-          "stroke:var(--line);stroke-width:1;stroke-dasharray:3 4",
-        ),
-      )
-      .join("") +
     '<polyline points="' +
     stil +
     '" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4"/>' +
