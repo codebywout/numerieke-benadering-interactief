@@ -180,11 +180,12 @@ ${h6SpreidingFiguur()}
 ${h6GewogenFiguur()}
 <p>Ken je het statistische gedrag van de apparatuur niet, dan neem je bijvoorbeeld alle \(w_i=1\). Wil je een gelijkmatiger verloop van de fout over het interval, dan kan je bijvoorbeeld \(w_i=(1-x_i^2)^{-1/2}\) nemen. Je moet de punten dan wel eerst naar \([-1,1]\) herleiden. Dat gewicht hoort bij de Chebyshev-veeltermen uit hoofdstuk 4.</p>
 ${h6ChebyshevFiguur()}
-<p>In sommige toepassingen tellen de relatieve fouten. Dan wil je</p>
-$$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2 \tag{6.19}$$
-<p>minimaliseren. Dat doe je met een gewone, absolute kleinste-kwadratenbenadering met de gewijzigde gewichten</p>
-$$w_i^\star=w_i/f_i^2. \tag{6.20}$$
-<p>Breng de noemer \(f_i^2\) gewoon bij het gewicht. Dan staat er \(\sum_iw_i^\star\bigl(f_i-y_n(x_i)\bigr)^2\). Dat lukt niet als één of meer \(f_i\) nul zijn. Wil je zo een benadering voor een functie met een nulpunt in het interval, dan moet je eisen dat de benadering in de nulpunten van \(f\) ook nul is.</p></div>`);
+<p><b>Relatieve fouten.</b> Soms telt niet hoe groot een fout is, maar hoe groot ze is tegenover de waarde zelf. Een fout van \(1\) is weinig bij \(f_i=100\) (\(1\%\)), maar veel bij \(f_i=2\) (\(50\%\)). Dan deel je elke fout door \(f_i\) en minimaliseer je</p>
+$$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2. \tag{6.19}$$
+<p>Je hoeft daarvoor niets nieuws te programmeren. Haal \(f_i^2\) uit de noemer en voeg het bij het gewicht.</p>
+$$\sum_{i=1}^Nw_i^\star\bigl(f_i-y_n(x_i)\bigr)^2\quad\text{met}\quad w_i^\star=w_i/f_i^2. \tag{6.20}$$
+<p>Dit is een gewone kleinste-kwadratenbenadering met andere gewichten. Kleine waarden \(f_i\) krijgen een groot gewicht. Met \(w_i=1\) is dat bij \(f_i=2\) gelijk aan \(\tfrac14\), en bij \(f_i=100\) maar \(\tfrac1{10000}\).</p>
+<p><b>Als \(f_i=0\).</b> Dan kan je niet delen, en de relatieve fout bestaat niet. Heeft de functie een nulpunt \(z\) in het interval, eis dan dat de benadering daar ook nul is. Je kan bijvoorbeeld \(y_n(x)=(x-z)\,q(x)\) nemen en de veelterm \(q\) zoeken.</p></div>`);
     ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
