@@ -108,6 +108,31 @@ function h6LegeDragerAnimatie() {
   );
 }
 
+/* bandstructuur: de dragers van N_i en N_{i+4} (kubisch) overlappen niet, dus hun product is overal nul */
+function h6BandFiguur() {
+  const T = linspace(0, 11, 12),
+    X = (x) => 20 + x * 40,
+    Y = (v) => 100 - v * 110;
+  const kromme = (j, stijl) => h6Kromme((x) => Nrec(T, j, 4, x), j, j + 4, X, Y, stijl);
+  let h = h6Lijn(X(0), Y(0), X(11), Y(0), "stroke:var(--line);stroke-width:2");
+  [0, 2, 3, 4, 6, 7].forEach((j) => (h += kromme(j, "stroke:var(--line);stroke-width:1.5")));
+  [
+    [1, "var(--accent)", "Nᵢ"],
+    [5, "var(--warm)", "Nᵢ₊₄"],
+  ].forEach(([j, kl, naam]) => {
+    h +=
+      kromme(j, "stroke:" + kl + ";stroke-width:3") +
+      h6Tekst(X(j + 2), Y(2 / 3) - 8, naam, kl) +
+      h6Lijn(X(j) + 2, 112, X(j + 4) - 2, 112, "stroke:" + kl + ";stroke-width:5") +
+      h6Tekst(X(j + 2), 132, "drager", kl);
+  });
+  return h6Svg(
+    138,
+    "twee kubische B-splines met indices die 4 verschillen hebben dragers die niet overlappen",
+    h,
+  );
+}
+
 /* de rechthoekige matrix DA (N = 10, n + k = 7, k = 3): per rij 4 opeenvolgende niet-nullen, als een trap */
 const H6_START = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3];
 const h6Cel = (x, y, kl, op, extra) => '<rect x="' + x + '" y="' + y + '" width="22" height="16" rx="3" style="fill:' + kl + '" fill-opacity="' + op + '">' + (extra || '') + '</rect>';
@@ -171,6 +196,7 @@ ${h6GewichtAnimatie()}
 $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{en}\\& b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r.\end{aligned} \tag{6.22}$$
 <p>De vector \(c=(c_{-k},c_{-k+1},\ldots,c_{n-1})^T\) bevat de gezochte coëfficiënten. Het aantal meetpunten \(N\) maakt de sommen langer, maar het stelsel niet groter. Kubische splines met \(n=5\) geven bijvoorbeeld altijd een \(8\times8\)-stelsel, of je nu 30 of 3000 meetpunten hebt.</p>
 <p>De normaalmatrix heeft een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
+${h6BandFiguur()}
 $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
 <p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
 <p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus symmetrisch positief definiet (SPD), als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
