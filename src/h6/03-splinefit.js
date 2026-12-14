@@ -162,6 +162,26 @@ function h6BandFiguur() {
 }
 
 
+/* bewegende figuur: in de drager van N_j ligt geen meetpunt, dus c_j mag alles zijn (k = 1) */
+function h6LegeDragerAnimatie() {
+  const X = (x) => 40 + x * 66, Y = (v) => 140 - v * 70;
+  const c = [0.7, 1.15, 0.85, 0, 0.95, 0.65, 1.05];
+  const pad = (cj) => c.map((v, i) => X(i) + "," + Y(i === 3 ? cj : v)).join(" ");
+  const s = (x) => { const i = Math.min(5, Math.floor(x)); return c[i] + (c[i + 1] - c[i]) * (x - i); };
+  const xs = [0.15, 0.55, 0.95, 1.35, 1.75, 4.25, 4.65, 5.05, 5.45, 5.85];
+  const waarden = [1, 1.6, 1, 0.2, 1].map(pad).join(";");
+  return h6Svg(
+    186,
+    "animatie: geen meetpunt ligt in de drager van N j, dus de coefficient c j kan veranderen zonder dat de fout in de meetpunten verandert",
+    '<rect x="' + X(2) + '" y="10" width="' + (X(4) - X(2)) + '" height="166" style="fill:var(--warm);opacity:.08"/>' +
+      '<polyline points="' + X(2) + ",176 " + X(3) + ",140 " + X(4) + ',176" style="fill:none;stroke:var(--warm);stroke-width:2"/>' +
+      h6Tekst(X(3), 176, "Nⱼ", "var(--warm)") +
+      '<polyline points="' + pad(1) + '" style="fill:none;stroke:var(--accent);stroke-width:3">' +
+      '<animate attributeName="points" values="' + waarden + '" dur="6s" repeatCount="indefinite"/></polyline>' +
+      xs.map((x, i) => h6Stip(X(x), Y(s(x) + 0.09 * Math.sin(5 * i + 1)), 4.5, "var(--hot)")).join(""),
+  );
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -190,6 +210,7 @@ $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad
 <p>zodat</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
 <p>In het basisgebied van elke B-spline moet dus minstens één meetpunt liggen. Bovendien moet je aan elke B-spline een eigen punt kunnen toewijzen, in stijgende volgorde. Waarom is dat nodig? Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline nul in alle \(x_r\). De coëfficiënt \(c_j\) mag dan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier.</p>
+${h6LegeDragerAnimatie()}
 <p>Een voorbeeld. Neem \(k=1\), de knooppunten \(t_0=0\), \(t_1=1\), \(t_2=2\) met extra knooppunten \(t_{-1}\) en \(t_3\), en de meetpunten \(0.3\), \(0.8\), \(1.5\). De B-splines \(j=-1,0,1\) hebben dragers \((t_{-1},t_1)\), \((t_0,t_2)\) en \((t_1,t_3)\). Kies \(u_{-1}=0.3\), \(u_0=0.8\) en \(u_1=1.5\). Ze stijgen en liggen elk in hun drager. De voorwaarden zijn voldaan. Zonder het punt \(1.5\) zou \(N_{1,2}\) geen enkel meetpunt zien.</p>
 ${h6DragerFiguur()}
 <p>De normaalmatrix heeft ook een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
