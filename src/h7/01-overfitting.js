@@ -27,20 +27,22 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
 <h2>Het probleem van overfitting</h2>
 <p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
 <h3>Benadering van ruizige data door veeltermen</h3>
-<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van graad \(1\), \(3\), \(6\) en \(9\). De figuur toont het resultaat, zoals Figuur 7.1 van de cursus.</p></div>`);
+<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van verschillende graad. In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p></div>`);
     {
       const xx = linspace(0, 1, 301), fit = (D, n) => evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
       /* de ruisrealisatie (seed 1 tot 30) waarbij graad 9 het verst van sin(2πx) wegloopt: zo zie je overfitting duidelijk */
       let D = null, worst = -1;
       for (let sd = 1; sd <= 30; sd++) { const E = sinData(0.1, sd, 0), y = fit(E, 9), d = Math.max(...xx.map(x => Math.abs(y(x) - truth(x)))); if (d > worst && d < 1.2) { worst = d; D = E; } }
-      const cell = n => {
-        const y = fit(D, n);
-        return `<div style="min-width:0"><p style="margin:2px 0 0;text-align:center;font-weight:600">graad ${n}, ${n === 1 ? 'onderfitting' : n === 9 ? 'overfitting' : n === 3 ? 'goed' : 'nog goed'}</p>${ui.plot({
-          x: [0, 1], y: [-2, 2], width: 340, height: 170, xticks: [0, 0.25, 0.5, 0.75, 1], aria: `kleinste-kwadratenveelterm van graad ${n}`,
-          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ok)', width: 1.6, dash: '5 4' }, { pts: xx.map(x => [x, y(x)]), color: 'var(--hot)', width: 2.2 },
-            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--accent)', marker: true, noLine: true, r: 3.8 }] })}</div>`;
-      };
-      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px">${[1, 3, 6, 9].map(cell).join('')}</div><figcaption>Kleinste-kwadratenveeltermen (rood) door 11 ruizige metingen (blauw) van \(\sin(2\pi x)\) (groen gestippeld), met \(\sigma=0.1\). Van onderfitting bij graad 1 naar overfitting bij graad 9, waar de veelterm tussen de punten van de echte functie wegloopt.</figcaption></figure>`);
+      /* vier panelen, twee per rij: van te stijf tot te soepel */
+      let h = '';
+      [[1, 'onderfitting'], [3, 'goed'], [6, 'nog goed'], [9, 'overfitting']].forEach(([n, naam], p) => {
+        const y = fit(D, n), X = x => 16 + (p % 2) * 240 + x * 208, Y = v => 66 + Math.floor(p / 2) * 168 - Math.max(-1.75, Math.min(1.75, v)) * 34;
+        const lijn = (g, stijl) => '<polyline points="' + xx.map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+        h += lijn(truth, 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4') + lijn(y, 'stroke:var(--accent);stroke-width:2.8')
+          + D.xs.map((x, i) => '<circle cx="' + X(x) + '" cy="' + Y(D.fs[i]) + '" r="3.8" style="fill:var(--hot)"/>').join('')
+          + '<text x="' + X(0.5) + '" y="' + (146 + Math.floor(p / 2) * 168) + '" text-anchor="middle" style="fill:currentColor;font-size:13px;font-weight:700">graad ' + n + ': ' + naam + '</text>';
+      });
+      add(root, '<svg viewBox="0 0 480 320" role="img" aria-label="vier veeltermen door dezelfde metingen: graad 1 is te stijf, graad 3 en 6 passen goed, graad 9 slingert" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>');
     }
     add(root, tex`<div class="prose"><p>Je stelt het volgende vast.</p>
 <ul><li>Bij een te lage graad is de veelterm geen goede benadering van de data. Hij benadert ook de onderliggende functie niet goed.</li>
