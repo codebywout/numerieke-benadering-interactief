@@ -126,6 +126,37 @@ function lambdaFiguur() {
   );
 }
 
+/* een coëfficiënt, met lambda die verandert: links de kostfunctie, rechts het minimum c* = 3/(1 + λ) */
+function eenCoefficientFiguur() {
+  const lams = [0, 0, 0.25, 0.5, 1, 2, 2, 4, 8, 8, 4, 2, 1, 0.5, 0.25, 0], dur = '12s';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + '" repeatCount="indefinite"/>';
+  const X = c => 20 + c * 44, Y = v => 140 - v * 11, L = l => 290 + l * 21, C = c => 140 - c * 36;
+  const as = (x1, x2) => '<line x1="' + x1 + '" y1="140" x2="' + x2 + '" y2="140" style="stroke:var(--line);stroke-width:2"/>';
+  const lijn = (pts, kl, extra) => '<polyline points="' + pts + '" style="fill:none;stroke:' + kl + ';stroke-width:2.8">' + (extra || '') + '</polyline>';
+  /* evenveel punten voor elke lambda, tot waar de parabool de hoogte 11 bereikt */
+  const parabool = l => {
+    const eind = Math.min(4.4, (6 + Math.sqrt(36 + 8 * (1 + l))) / (2 * (1 + l)));
+    return linspace(0, eind, 80).map(c => X(c).toFixed(1) + ',' + Y((c - 3) ** 2 + l * c * c).toFixed(1)).join(' ');
+  };
+  const ster = l => 3 / (1 + l);
+  let h = as(X(0), X(4.4)) + as(L(0), L(8));
+  [0, 1, 2, 3, 4].forEach(c => (h += tekst(X(c), 158, c, 'var(--muted)')));
+  [0, 2, 4, 6, 8].forEach(l => (h += tekst(L(l), 158, l, 'var(--muted)')));
+  h += lijn(parabool(0), 'var(--line)') + lijn(parabool(0), 'var(--accent)', anim('points', lams.map(parabool)))
+    + '<circle cx="' + X(3) + '" cy="' + Y(0) + '" r="6" style="fill:var(--accent)">' + anim('cx', lams.map(l => X(ster(l)).toFixed(1))) + anim('cy', lams.map(l => Y(9 * l / (1 + l)).toFixed(1))) + '</circle>'
+    + lijn(linspace(0, 8, 100).map(l => L(l).toFixed(1) + ',' + C(ster(l)).toFixed(1)).join(' '), 'var(--warm)')
+    + '<circle cx="' + L(0) + '" cy="' + C(3) + '" r="6" style="fill:var(--accent)">' + anim('cx', lams.map(L)) + anim('cy', lams.map(l => C(ster(l)).toFixed(1))) + '</circle>'
+    + tekst(X(2.2), 176, 'c', 'var(--muted)') + tekst(L(4), 176, 'λ', 'var(--muted)');
+  /* de huidige waarden bovenaan */
+  [...new Set(lams)].forEach(l => {
+    const zicht = lams.map(m => (m === l ? 1 : 0));
+    h += '<g opacity="' + (l === 0 ? 1 : 0) + '"><animate attributeName="opacity" values="' + zicht.join(';') + '" dur="' + dur + '" calcMode="discrete" repeatCount="indefinite"/>'
+      + tekst(240, 16, 'λ = ' + l + ',  c* = ' + +ster(l).toFixed(2), 'currentColor') + '</g>';
+  });
+  return '<svg viewBox="0 0 480 184" role="img" aria-label="animatie: als lambda groeit, wordt de parabool smaller en schuift het minimum van 3 naar 0" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: "h7-ridge",
   title: "Regularisatie en ridge regression",
@@ -151,6 +182,7 @@ $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
 dan krijg je LASSO-regularisatie.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
 <p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
+${eenCoefficientFiguur()}
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
 ${lambdaFiguur()}
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
