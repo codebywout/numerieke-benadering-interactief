@@ -18,13 +18,7 @@ $$E(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2 \tag{7.3}$$
 <p>minimaliseren. De beste coëfficiënten</p>
 $$c^*=\arg\min_cE(c) \tag{7.4}$$
 <p>volgen uit het normaalstelsel. De gewichten kies je volgens de nauwkeurigheid van de metingen (hoofdstuk 6).</p>
-<p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> Je koos veeltermen of splines, maar de graad of de ligging van de knopen lag vast. Dit hoofdstuk bekijkt een manier om die keuze te omzeilen: <b>regularisatie</b>.</p>
-<ul><li>§7.2: hoe overfitting ontstaat en zich toont.</li>
-<li>§7.3: hoe je overfitting opspoort.</li>
-<li>§7.4: regularisatie om overfitting te vermijden.</li>
-<li>§7.5: Tikhonovregularisatie, die weinig aan het normaalstelsel verandert.</li>
-<li>§7.6: LASSO-regularisatie, die heel andere algoritmes vraagt.</li></ul>
-<h2>Het probleem van overfitting</h2>
+<p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> Je koos veeltermen of splines, maar de graad of de ligging van de knopen lag vast. Dit hoofdstuk bekijkt een manier om die keuze te omzeilen: <b>regularisatie</b>.</p><h2>Het probleem van overfitting</h2>
 <p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
 <h3>Benadering van ruizige data door veeltermen</h3>
 <p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van verschillende graad. In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p></div>`);
