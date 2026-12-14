@@ -263,7 +263,9 @@ $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \t
 <p>Je hoeft \(G\) dus niet op te bouwen. Numeriek stabieler is een QR-factorisatie van \(DA\) zelf, met Givens-rotaties of Householder-transformaties. Daarbij maak je gebruik van de structuur van \(DA\).</p>
 <ol><li><b>Weinig niet-nullen per rij.</b> Rij \(r\) heeft hoogstens \(k+1\) elementen verschillend van nul, in opeenvolgende kolommen. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\).</li>
 <li><b>Trapvorm.</b> Rangschik je de \(x_r\) stijgend, dan begint een rij nooit links van de rij erboven.</li></ol>
+<p>Hieronder zie je \(DA\) voor \(k=3\), met 10 meetpunten en 7 onbekenden. Een rij hoort bij een meetpunt, een kolom bij een B-spline, en de blauwe vakjes zijn niet nul. Het kader loopt de rijen af: het blok blauwe vakjes blijft even breed of wordt smaller bij een knooppunt, en schuift nooit terug naar links.</p>
 ${h6TrapAnimatie()}
+<p>De tweede animatie toont de QR-factorisatie met Givens-rotaties. Elke stap combineert twee rijen (oranje) zo dat één element onder de diagonaal nul wordt. Kolom per kolom ontstaat zo een bovendriehoeksmatrix, en door de trapvorm blijft ze een band.</p>
 ${h6GivensAnimatie()}
 <h2>Voorbeeld 6.1</h2>
 <p>Bekijk een probleem met 12 meetpunten. Men koos 7 knooppunten \(t_0,\ldots,t_6\), dus \(n=6\), en benadert met kubische splines. Er zijn dus \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). De cursus toont in een figuur waar de \(x_r\) en de \(t_j\) liggen. De structuur van \(DA\) ziet er dan zo uit.</p>
