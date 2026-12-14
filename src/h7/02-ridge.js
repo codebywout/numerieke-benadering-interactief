@@ -148,7 +148,7 @@ $$\begin{aligned}E_{\text{reg}}(c)&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\l
 $$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
 dan krijg je een vereenvoudigde versie van Tikhonovregularisatie. In machine learning heet dat ridge regression. Kies je de 1-norm,
 $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
-dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and selection operator.</li>
+dan krijg je LASSO-regularisatie.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
 <p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
