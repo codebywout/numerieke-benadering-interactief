@@ -122,69 +122,6 @@ $$z(x,y)=\sum_{k=0}^mh_k(y)\,p_k(x)\quad\text{met}\quad h_k(y)=\sum_{l=0}^na_{k,
 <ol><li>Voor elke \(k=0,\ldots,m\) bereken je het getal \(h_k(y)\) met Smith in de veranderlijke \(y\). Je gebruikt de coëfficiënten \(a_{k,0},\ldots,a_{k,n}\) en de recursieparameters van de \(q_l\). Dat zijn \(m+1\) eendimensionale evaluaties.</li>
 <li>Daarna bereken je \(z(x,y)\) met Smith in de veranderlijke \(x\). De coëfficiënten zijn nu de getallen \(h_0(y),\ldots,h_m(y)\), en je gebruikt de recursieparameters van de \(p_k\).</li></ol>
 <p>Je hebt dus \(m+2\) keer het eendimensionale schema nodig, en nooit de monomiale vorm van \(z\). Ook de uitbreiding naar meer dimensies ligt voor de hand. Figuur 6.5 van de cursus geeft een voorbeeld. Links staan de invoergegevens, \(41\times41\) datapunten. In het midden staat een benaderend oppervlak van graad 7 in \(x\) en \(y\), dus \(8\times8\) coëfficiënten. Rechts staat het residu van de benadering. De demo hieronder doet hetzelfde.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, een oppervlak benaderen met herhaalde 1D-fits</h2>
-<p><b>De vraag.</b> Je hebt \(41\times41\) meetwaarden op \([-1,1]^2\) met ruis \(\sigma=0.05\), en benadert ze met herhaalde Forsythe van graad \(m\) in \(x\) en in \(y\). Welke graad is de kleinste die volstaat?</p>
-<p><b>Wat je ziet.</b> Boven de data, de benadering en het residu (data min benadering). Rood is positief, blauw is negatief. Onder staat voor elke graad de rms van het residu, met de stippellijn op het ruisniveau \(\sigma\).</p>
-<p><b>Probeer dit.</b> De graad loopt vanzelf op. Stop met de schuifregelaar bij de eerste graad waar het residu enkel nog uit losse ruis bestaat en de balk de stippellijn niet meer duidelijk overtreft.</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const M = 41, xs = linspace(-1, 1, M), F0 = (x, y) => Math.exp(-2 * (x * x + y * y)) * Math.cos(3 * x) + 0.3 * y + 0.2 * x * y;
-      const r = rng(5), Fd = xs.map(x => xs.map(y => F0(x, y) + 0.05 * gauss(r)));
-      const heat = (Z, mx, title) => {
-        const S = 3;
-        let s = `<div><p class="caption">${title}</p><svg class="plot" viewBox="0 0 ${M * S} ${M * S}" style="max-width:150px" role="img" aria-label="${title}">`;
-        for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
-          const v = Math.max(-1, Math.min(1, Z[i][j] / mx)), h = v >= 0 ? 8 : 215, l = 96 - 50 * Math.abs(v);
-          s += `<rect x="${i * S}" y="${(M - 1 - j) * S}" width="${S + 0.3}" height="${S + 0.3}" style="fill:hsl(${h},70%,${l}%)"/>`;
-        }
-        return s + '</svg></div>';
-      };
-      const fitDeg = deg => {
-        const Fx = forsythe(xs, xs.map(() => 1), deg), bkj = [];
-        for (let k = 0; k <= deg; k++) { bkj.push([]); for (let j = 0; j < M; j++) { let s = 0; for (let i = 0; i < M; i++) s += Fd[i][j] * Fx.P[k][i]; bkj[k].push(s / Fx.nrm[k]); } }
-        const akl = bkj.map(row => { const a = []; for (let l = 0; l <= deg; l++) { let s = 0; for (let j = 0; j < M; j++) s += row[j] * Fx.P[l][j]; a.push(s / Fx.nrm[l]); } return a; });
-        const Z = xs.map((_, i) => xs.map((_, j) => { let s = 0; for (let k = 0; k <= deg; k++) for (let l = 0; l <= deg; l++) s += akl[k][l] * Fx.P[k][i] * Fx.P[l][j]; return s; }));
-        const R = Fd.map((row, i) => row.map((v, j) => v - Z[i][j]));
-        return { Z, R, rms: Math.sqrt(R.flat().reduce((s, v) => s + v * v, 0) / (M * M)) };
-      };
-      const fits = Array.from({ length: 15 }, (_, d) => fitDeg(d));
-      const mx = Math.max(...Fd.flat().map(Math.abs));
-      /* rms per graad als balken, met het ruisniveau als stippellijn */
-      const balken = deg => {
-        const X = d => 40 + d * 28, Y = v => 100 - v / fits[0].rms * 90;
-        let h = '';
-        fits.forEach((f, d) => {
-          h += `<rect x="${X(d)}" y="${Y(f.rms)}" width="20" height="${100 - Y(f.rms)}" rx="3" style="fill:${d === deg ? 'var(--warm)' : 'var(--accent)'}" fill-opacity="${d === deg ? 1 : 0.4}"/>`
-            + h6Tekst(X(d) + 10, 116, d, d === deg ? 'var(--warm)' : 'var(--muted)');
-        });
-        h += h6Lijn(36, Y(0.05), 458, Y(0.05), 'stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4') + h6Tekst(468, Y(0.05) + 4, 'σ', 'var(--ink)');
-        return h6Svg(122, `rms van het residu voor graad 0 tot 14, huidige graad ${deg}`, h);
-      };
-      const draw = deg => {
-        const { Z, R, rms } = fits[deg], ok = deg === 6;
-        const rmx = Math.max(...R.flat().map(Math.abs));
-        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${heat(Fd, mx, 'data f')}${heat(Z, mx, `benadering, graad ${deg}`)}${heat(R, rmx, `residu (schaal ±${nl(rmx, 2)})`)}</div>`
-          + balken(deg)
-          + DEMO.note(`Graad ${deg}: rms ${nl(rms, 3)} met ${(deg + 1) ** 2} coëfficiënten. ` + (deg < 6 ? 'Er zit nog structuur in het residu.' : deg === 6 ? `Het residu is ruis: dit volstaat om ${M * M} getallen samen te vatten.` : 'Een hogere graad volgt enkel nog de ruis.'), ok);
-      };
-      const sl = ui.slider(c, { label: 'graad m = n', min: 0, max: 14, step: 1, value: 0 }, draw);
-      const inp = sl.querySelector('input');
-      const knop = el('<button class="pbtn" type="button">Pauze</button>');
-      c.appendChild(knop);
-      let speelt = !matchMedia('(prefers-reduced-motion: reduce)').matches, zichtbaar = false;
-      const zet = v => { speelt = v; knop.textContent = v ? 'Pauze' : 'Afspelen'; };
-      knop.onclick = () => zet(!speelt);
-      inp.addEventListener('input', () => zet(false));
-      DEMO.answer(c, 'toon het antwoord', () => { zet(false); DEMO.setSlider(sl, 6); });
-      new IntersectionObserver(es => { zichtbaar = es[es.length - 1].isIntersecting; }).observe(out);
-      const klok = setInterval(() => {
-        if (!c.isConnected) return clearInterval(klok);
-        if (speelt && zichtbaar) DEMO.setSlider(sl, (+inp.value + 1) % 15);
-      }, 1400);
-      zet(speelt);
-      draw(0);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Vanaf graad 6 is de rms van het residu ongeveer \(0.05\), het ruisniveau. Bij lagere graad zie je de vorm van het oppervlak nog in het residu. De cursus gebruikt in Figuur 6.5 graad 7, met \(8\times8=64\) coëfficiënten voor \(41\times41=1681\) punten. Het rekenwerk blijft klein. Je doet 41 fits langs \(x\) en dan \(m+1\) fits langs \(y\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Discrete splinebenadering in twee ruimtelijke dimensies</h2>
 <h3>Splinefuncties in meerdere veranderlijken</h3>
 <p>Wat je over splines in één veranderlijke leerde, kan je makkelijk uitbreiden naar splines in meerdere veranderlijken. We beperken ons tot bivariate splines op een regelmatig rechthoekig rooster van knooppunten. Die heten tensorproduct-splines. Voor algemenere splines, op driehoekige roosters of op meerdimensionale simplices, verwijst de cursus naar het boek [Die95].</p></div>`);
