@@ -174,32 +174,38 @@ function h6StrijdigFiguur() {
 const H6_START = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3];
 const h6Cel = (x, y, kl, op, extra) => '<rect x="' + x + '" y="' + y + '" width="22" height="16" rx="3" style="fill:' + kl + '" fill-opacity="' + op + '">' + (extra || '') + '</rect>';
 const h6Anim = (attr, values, dur) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + 's" calcMode="discrete" repeatCount="indefinite"/>';
+/* plot naast de matrix: per beeld de vetgedrukte B-splines (zelfde nummers als de kolommen) en het meetpunt van de rij (−1: geen) */
+function h6RijPlot(actief, punt, dur) {
+  const x = [0.2, 0.5, 0.8, 1, 1.5, 2.3, 2.7, 3.2, 3.5, 3.8],
+    T = linspace(-3, 7, 11),
+    PX = (t) => 200 + (t + 1) * 45.5,
+    PY = (v) => 150 - v * 150;
+  let h = h6Lijn(PX(0), PY(0), PX(4), PY(0), 'stroke:var(--line);stroke-width:2');
+  for (let t = 0; t <= 4; t++) h += h6Lijn(PX(t), PY(0) - 4, PX(t), PY(0) + 4, 'stroke:var(--muted);stroke-width:2') + h6Tekst(PX(t), PY(0) + 20, 't' + '₀₁₂₃₄'[t], 'var(--muted)');
+  for (let c = 0; c < 7; c++) {
+    const g = (t) => Nrec(T, c, 4, t), l = Math.max(-1, c - 3), r = Math.min(5, c + 1);
+    h += h6Tekst(4 + c * 24 + 11, 14, c + 1, 'var(--muted)') + h6Tekst(PX(c - 1), PY(2 / 3) - 8, c + 1, 'var(--muted)')
+      + h6Kromme(g, l, r, PX, PY, 'stroke:var(--line);stroke-width:1.5')
+      + '<g opacity="0">' + h6Anim('opacity', actief.map((a) => (a[c] ? 1 : 0)), dur) + h6Kromme(g, l, r, PX, PY, 'stroke:var(--accent);stroke-width:3') + '</g>';
+  }
+  x.forEach((t) => { h += h6Stip(PX(t), PY(0), 3, 'var(--muted)'); });
+  h += '<circle r="6" cy="' + PY(0) + '" style="fill:var(--warm)">' + h6Anim('cx', punt.map((i) => PX(x[Math.max(0, i)])), dur) + h6Anim('opacity', punt.map((i) => (i < 0 ? 0 : 1)), dur) + '</circle>';
+  return h;
+}
+
 function h6TrapAnimatie() {
   const X = (c) => 4 + c * 24, Y = (r) => 22 + r * 18;
   const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)));
   let h = '';
   nz.forEach((rij, r) => rij.forEach((v, c) => { h += h6Cel(X(c), Y(r), v ? 'var(--accent)' : 'var(--line)', v ? 0.75 : 0.25); }));
   h += '<rect x="' + (X(0) - 3) + '" y="' + (Y(0) - 1) + '" width="172" height="18" rx="4" style="fill:none;stroke:var(--warm);stroke-width:2.5">' + h6Anim('y', H6_START.map((_, r) => Y(r) - 1), 12) + '</rect>';
-  /* rechts: het meetpunt van de gekozen rij en de B-splines die daar niet nul zijn; dezelfde nummers als de kolommen */
-  const x = [0.2, 0.5, 0.8, 1, 1.5, 2.3, 2.7, 3.2, 3.5, 3.8],
-    T = linspace(-3, 7, 11),
-    PX = (t) => 200 + (t + 1) * 45.5,
-    PY = (v) => 150 - v * 150;
-  h += h6Lijn(PX(0), PY(0), PX(4), PY(0), 'stroke:var(--line);stroke-width:2');
-  for (let t = 0; t <= 4; t++) h += h6Lijn(PX(t), PY(0) - 4, PX(t), PY(0) + 4, 'stroke:var(--muted);stroke-width:2') + h6Tekst(PX(t), PY(0) + 20, 't' + '₀₁₂₃₄'[t], 'var(--muted)');
-  for (let c = 0; c < 7; c++) {
-    const g = (t) => Nrec(T, c, 4, t), l = Math.max(-1, c - 3), r = Math.min(5, c + 1);
-    h += h6Tekst(X(c) + 11, 14, c + 1, 'var(--muted)') + h6Tekst(PX(c - 1), PY(2 / 3) - 8, c + 1, 'var(--muted)')
-      + h6Kromme(g, l, r, PX, PY, 'stroke:var(--line);stroke-width:1.5')
-      + '<g opacity="0">' + h6Anim('opacity', nz.map((rij) => (rij[c] ? 1 : 0)), 12) + h6Kromme(g, l, r, PX, PY, 'stroke:var(--accent);stroke-width:3') + '</g>';
-  }
-  h += '<circle cx="' + PX(x[0]) + '" cy="' + PY(0) + '" r="6" style="fill:var(--warm)">' + h6Anim('cx', x.map(PX), 12) + '</circle>';
+  h += h6RijPlot(nz, H6_START.map((_, r) => r), 12);
   return h6Svg(204, 'animatie: links wordt de matrix rij per rij aangeduid, rechts staat het bijbehorende meetpunt met de B-splines die daar niet nul zijn', h);
 }
 
 /* Givens-rotaties maken kolom per kolom de elementen onder de diagonaal nul; de bandvorm blijft */
 function h6GivensAnimatie() {
-  const X = (c) => 156 + c * 24, Y = (r) => 4 + r * 18;
+  const X = (c) => 4 + c * 24, Y = (r) => 22 + r * 18;
   const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)));
   const beelden = [{ nz: nz.map((a) => a.slice()), rijen: [] }];
   for (let j = 0; j < 7; j++) {
@@ -213,14 +219,20 @@ function h6GivensAnimatie() {
     }
   }
   for (let i = 0; i < 6; i++) beelden.push({ nz: beelden[beelden.length - 1].nz, rijen: [] });
-  const dur = (beelden.length * 0.5).toFixed(1);
+  const dur = (beelden.length * 0.8).toFixed(1);
   let h = '';
   for (let r = 0; r < 10; r++) for (let c = 0; c < 7; c++) {
     h += h6Cel(X(c), Y(r), 'var(--line)', 0.25);
     h += h6Cel(X(c), Y(r), 'var(--accent)', beelden[0].nz[r][c] ? 0.75 : 0, h6Anim('fill-opacity', beelden.map((b) => (b.nz[r][c] ? 0.75 : 0)), dur));
     h += h6Cel(X(c), Y(r), 'var(--warm)', 0, h6Anim('fill-opacity', beelden.map((b) => (b.rijen.includes(r) && b.nz[r][c] ? 0.9 : 0)), dur));
   }
-  return h6Svg(186, 'animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft', h);
+  /* rechts: de B-spline van de kolom die leeggemaakt wordt, en het meetpunt van de rij waarin een element verdwijnt */
+  h += h6RijPlot(
+    beelden.map((b) => Array.from({ length: 7 }, (_, c) => c === b.rijen[0])),
+    beelden.map((b) => (b.rijen.length ? b.rijen[1] : -1)),
+    dur,
+  );
+  return h6Svg(204, 'animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft', h);
 }
 
 /* voorbeeld 6.1: ligging van de 12 meetpunten t.o.v. de knooppunten, en de structuur van DA */
@@ -323,7 +335,7 @@ $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \t
 <li><b>Trapvorm.</b> Rangschik je de \(x_r\) stijgend, dan begint een rij nooit links van de rij erboven.</li></ol>
 <p>Hieronder zie je \(DA\) voor \(k=3\), met 10 meetpunten en 7 onbekenden. Een rij hoort bij een meetpunt, een kolom bij een B-spline, en de blauwe vakjes zijn niet nul. Het kader loopt de rijen af: het blok blauwe vakjes is 4 breed, of 3 als het meetpunt op een knooppunt ligt, en het schuift nooit terug naar links. Rechts zie je tegelijk het meetpunt van die rij (oranje) en de B-splines die daar niet nul zijn (blauw), met dezelfde nummers als de kolommen.</p>
 ${h6TrapAnimatie()}
-<p>De tweede animatie toont de QR-factorisatie met Givens-rotaties. Elke stap combineert twee rijen (oranje) zo dat één element onder de diagonaal nul wordt. Kolom per kolom ontstaat zo een bovendriehoeksmatrix, en door de trapvorm blijft ze een band.</p>
+<p>De tweede animatie toont de QR-factorisatie met Givens-rotaties. Elke stap combineert twee rijen (oranje) zo dat één element onder de diagonaal nul wordt. Kolom per kolom ontstaat zo een bovendriehoeksmatrix, en door de trapvorm blijft ze een band. Rechts zie je de B-spline van de kolom die aan de beurt is (blauw) en het meetpunt van de rij waarin het element verdwijnt (oranje). Enkel rijen met een meetpunt in de drager van die B-spline moeten behandeld worden.</p>
 ${h6GivensAnimatie()}
 <h2>Voorbeeld 6.1</h2>
 <p>Je hebt 12 meetpunten en benadert met een kubische spline op de knooppunten \(t_0,\ldots,t_6\). Dan is \(n=6\) en zijn er \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). Dus heeft \(DA\) 12 rijen en 9 kolommen. De figuur toont boven waar de meetpunten liggen, en onder welke elementen van \(DA\) niet nul zijn.</p>
