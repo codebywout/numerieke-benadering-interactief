@@ -65,7 +65,6 @@ dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and 
 <p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
 ${lambdaFiguur()}
-<p>
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
 <p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
 $$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
