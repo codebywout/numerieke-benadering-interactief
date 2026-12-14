@@ -173,7 +173,7 @@ $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{
 <p>De normaalmatrix heeft een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
 $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
 <p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
-<p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus SPD, als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
+<p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus symmetrisch positief definiet (SPD), als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
 $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
 <p>zodat</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
