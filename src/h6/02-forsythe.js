@@ -126,6 +126,15 @@ function h6GeheugenFiguur() {
     + h6Tekst(240, 118, 'p₂ komt op de plaats van p₀', 'var(--muted)'));
 }
 
+/* dezelfde fout van 1 is 50 % van de waarde 2, maar 1 % van de waarde 100 */
+function h6RelatiefFiguur() {
+  const balk = (y, label, fout, procent) => h6Tekst(100, y + 17, label, 'currentColor', 'end')
+    + '<rect x="112" y="' + y + '" width="250" height="24" rx="5" style="fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:1.5"/>'
+    + '<rect x="' + (362 - fout) + '" y="' + y + '" width="' + fout + '" height="24" rx="3" style="fill:var(--warm)"/>' + h6Tekst(374, y + 17, procent, 'var(--warm)', 'start');
+  return h6Svg(98, 'een fout van 1 is de helft van de waarde 2 en maar een honderdste van de waarde 100',
+    balk(10, 'fᵢ = 2', 125, '50 %') + balk(44, 'fᵢ = 100', 2.5, '1 %') + h6Tekst(237, 90, 'oranje: een fout van 1, op de schaal van fᵢ', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
@@ -180,12 +189,13 @@ ${h6SpreidingFiguur()}
 ${h6GewogenFiguur()}
 <p>Ken je het statistische gedrag van de apparatuur niet, dan neem je bijvoorbeeld alle \(w_i=1\). Wil je een gelijkmatiger verloop van de fout over het interval, dan kan je bijvoorbeeld \(w_i=(1-x_i^2)^{-1/2}\) nemen. Je moet de punten dan wel eerst naar \([-1,1]\) herleiden. Dat gewicht hoort bij de Chebyshev-veeltermen uit hoofdstuk 4.</p>
 ${h6ChebyshevFiguur()}
-<p><b>Relatieve fouten.</b> Soms telt niet hoe groot een fout is, maar hoe groot ze is tegenover de waarde zelf. Een fout van \(1\) is weinig bij \(f_i=100\) (\(1\%\)), maar veel bij \(f_i=2\) (\(50\%\)). Dan deel je elke fout door \(f_i\) en minimaliseer je</p>
+<p><b>Relatieve fouten.</b> Een fout van \(1\) is veel bij \(f_i=2\), maar weinig bij \(f_i=100\).</p>
+${h6RelatiefFiguur()}
+<p>Telt de fout tegenover de waarde zelf, dan deel je elke fout door \(f_i\).</p>
 $$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2. \tag{6.19}$$
-<p>Je hoeft daarvoor niets nieuws te programmeren. Haal \(f_i^2\) uit de noemer en voeg het bij het gewicht.</p>
-$$\sum_{i=1}^Nw_i^\star\bigl(f_i-y_n(x_i)\bigr)^2\quad\text{met}\quad w_i^\star=w_i/f_i^2. \tag{6.20}$$
-<p>Dit is een gewone kleinste-kwadratenbenadering met andere gewichten. Kleine waarden \(f_i\) krijgen een groot gewicht. Met \(w_i=1\) is dat bij \(f_i=2\) gelijk aan \(\tfrac14\), en bij \(f_i=100\) maar \(\tfrac1{10000}\).</p>
-<p><b>Als \(f_i=0\).</b> Dan kan je niet delen, en de relatieve fout bestaat niet. Heeft de functie een nulpunt \(z\) in het interval, eis dan dat de benadering daar ook nul is. Je kan bijvoorbeeld \(y_n(x)=(x-z)\,q(x)\) nemen en de veelterm \(q\) zoeken.</p></div>`);
+<p>Dat is een gewone kleinste-kwadratenbenadering met nieuwe gewichten. Kleine waarden wegen dus zwaarder.</p>
+$$w_i^\star=w_i/f_i^2. \tag{6.20}$$
+<p>Bij \(f_i=0\) kan je niet delen. Heeft de functie een nulpunt \(z\), eis dan \(y_n(z)=0\), bijvoorbeeld met \(y_n(x)=(x-z)\,q(x)\).</p></div>`);
     ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
