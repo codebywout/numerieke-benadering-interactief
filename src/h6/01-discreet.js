@@ -136,9 +136,9 @@ ${h6DiscreetFiguur(true)}
 $$(f,g)=1\cdot1\cdot1+1\cdot2\cdot(-1)+1\cdot3\cdot0=1-2+0=-1.$$
 <p>De norm in het kwadraat is het scalair product van \(f\) met zichzelf.</p>
 $$\|f\|^2=(f,f)=1^2+2^2+3^2=14.$$
-<p>Het scalair product gebruikt dus enkel de waarden in de drie punten. Wat een functie daartussen doet, telt niet mee. Neem nu de veeltermen \(x\) en \(x^3\).</p>
+<p>In deze ruimte is een functie niets anders dan haar waarden in de drie punten. Wat ze daartussen doet, telt niet mee. Vergelijk, los van \(f\) en \(g\), de veeltermen \(x\) en \(x^3\).</p>
 $$\begin{array}{c|ccc}x_i&-1&0&1\\\hline x&-1&0&1\\x^3&-1&0&1\end{array}$$
-<p>Ze geven in elk punt dezelfde waarde, dus \(\|x^3-x\|=0\). Als veeltermen zijn ze verschillend, maar in deze ruimte zijn ze hetzelfde element.</p>
+<p>Beide geven de rij \((-1,0,1)\). Als veeltermen zijn ze verschillend, maar als discrete functie zijn ze dezelfde.</p>
 ${h6GelijkFiguur()}
 <p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 <h2>Opstellen van het normaalstelsel</h2>
