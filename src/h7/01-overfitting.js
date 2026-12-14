@@ -1,6 +1,25 @@
 /* =====================================================================
    Hoofdstuk 7 · stap 1: Overfitting en generalisatiefout (§7.1–7.3)
    ===================================================================== */
+/* het voorbeeld met de hand: de parabool past beter bij de metingen, de rechte voorspelt beter in x = 3 */
+function rechteParabool() {
+  const X = x => 40 + x * 110, Y = v => 230 - v * 62;
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const stip = (x, y, r, kl) => '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + r + '" style="fill:' + kl + '"/>';
+  const lijn = (g, stijl) => '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+  let h = '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(3) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>';
+  [0, 1, 2, 3].forEach(x => (h += tekst(X(x) - 4, Y(0) + 18, x, 'var(--muted)')));
+  h += lijn(x => x, 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4')
+    + lijn(x => 1 / 15 + x, 'stroke:var(--accent);stroke-width:2.5')
+    + lijn(x => 0.1 + 0.8 * x + 0.1 * x * x, 'stroke:var(--warm);stroke-width:2.5')
+    + [[0, 0.1], [1, 1], [2, 2.1]].map(([x, y]) => stip(x, y, 5, 'var(--hot)')).join('')
+    + stip(3, 3.4, 4.5, 'var(--warm)') + stip(3, 46 / 15, 4.5, 'var(--accent)') + stip(3, 3, 3.5, 'var(--muted)')
+    + tekst(X(3) + 12, Y(3.4) + 4, 'parabool: 3.4', 'var(--warm)')
+    + tekst(X(3) + 12, Y(46 / 15) + 2, 'rechte: 3.07', 'var(--accent)')
+    + tekst(X(3) + 12, Y(3) + 16, 'echt: 3', 'var(--muted)');
+  return '<svg viewBox="0 0 480 254" role="img" aria-label="rechte en parabool door drie metingen; in x = 3 ligt de rechte dichter bij de echte waarde" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-overfitting', title: 'Overfitting en generalisatiefout',
   lead: 'Wanneer is een benadering te goed? Als ze de meetfouten mee nabouwt. Dat zie je niet aan de fout op de gebruikte data, wel aan de fout op nieuwe testdata.',
@@ -46,7 +65,12 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
 <p>Verhoog je de graad nog, dan wordt het aantal coëfficiënten gelijk aan het aantal datapunten. Vanaf dan stel je in feite een interpolerende veelterm op. De conclusie is dat veeltermen van hoge graad de onderliggende functie slecht beschrijven. Dat effect heet overfitting. De meetdata worden heel goed benaderd, maar het model is geen goede benadering van de onderliggende functie. De benaderingen van graad \(3\) en \(6\) zien er allebei behoorlijk uit. Op zicht is het dus moeilijk te zeggen welke de beste is.</p>
 <p>In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p>
 ${figuur}
-<p>Een klein voorbeeld met de hand. Neem \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\), die ongeveer op \(f(x)=x\) liggen. De kleinste-kwadratenrechte is \(y_1=\tfrac1{15}+x\), met een kleine trainingsfout \(\tfrac1{150}\). De parabool \(y_2=0.1+0.8x+0.1x^2\) gaat door alle drie de punten. Haar fout is nul. In het nieuwe punt \(x=3\) geeft de rechte \(\tfrac{46}{15}\approx3.07\), dicht bij \(3\). De parabool geeft \(3.4\). De parabool past beter bij de data, maar voorspelt slechter.</p>
+<p><b>Een klein voorbeeld met de hand.</b> De drie metingen \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\) liggen ongeveer op de echte functie \(f(x)=x\). Vergelijk twee benaderingen. Daarna voorspel je met elk de waarde in een nieuw punt \(x=3\), waar \(f(3)=3\).</p>
+<div class="scroll-x"><table class="data" aria-label="rechte en parabool vergeleken"><thead><tr><th>benadering</th><th>fout op de metingen</th><th>voorspelling in \(x=3\)</th></tr></thead><tbody>
+<tr><td>rechte \(y_1=\tfrac1{15}+x\)</td><td>\(\tfrac1{150}\)</td><td>\(3.07\)</td></tr>
+<tr><td>parabool \(y_2=0.1+0.8x+0.1x^2\)</td><td>\(0\)</td><td>\(3.4\)</td></tr></tbody></table></div>
+${rechteParabool()}
+<p>De parabool gaat door alle drie de punten en past dus beter bij de metingen. Toch voorspelt ze slechter: ze heeft de meetfouten mee nagebouwd.</p>
 <h2>Detecteren van overfitting, de generalisatiefout</h2>
 <p>In het voorbeeld zag je de overfitting met het blote oog. In het algemeen lukt dat niet, om drie voor de hand liggende redenen.</p>
 <ul><li>Je moet de onderliggende functie kunnen evalueren in veel meer punten dan die je gebruikte voor de benadering. Dat kan zeker niet altijd. En kan het wel, dan neem je die extra data misschien beter mee in de benadering.</li>
