@@ -18,9 +18,7 @@ function rechteParabool() {
   h += '<circle cx="' + X(3) + '" cy="' + Y(3.2) + '" r="20" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4"/>'
     + lijn(X(3) + 14, Y(3.2) - 14, 326, 24, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4')
     + lijn(X(3) + 14, Y(3.2) + 14, 326, 196, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4')
-    + '<rect x="326" y="24" width="150" height="172" rx="8" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>'
-    + tekst(401, 16, 'in x = 3, vergroot', 'var(--muted)')
-    + [[3, 'var(--muted)', 'echt: 3'], [46 / 15, 'var(--accent)', 'rechte: 3.07'], [3.4, 'var(--warm)', 'parabool: 3.4']]
+    + '<rect x="326" y="24" width="150" height="172" rx="8" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>'    + [[3, 'var(--muted)', 'echt: 3'], [46 / 15, 'var(--accent)', 'rechte: 3.07'], [3.4, 'var(--warm)', 'parabool: 3.4']]
       .map(([v, kl, t]) => stip(348, Z(v), 6, kl) + tekst(362, Z(v) + (v === 3 ? 10 : v < 3.2 ? 0 : 5), t, kl, 'start')).join('');
   return '<svg viewBox="0 0 480 220" role="img" aria-label="links de rechte en de parabool door drie metingen, rechts vergroot hun waarde in x = 3: de rechte ligt dicht bij de echte waarde, de parabool ver erboven" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
