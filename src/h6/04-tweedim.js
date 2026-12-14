@@ -53,6 +53,23 @@ function h6PhiFiguur() {
   return h6Svg(576, 'zes discrete orthogonale veeltermen in twee veranderlijken, met steeds meer golven in de x-richting', h);
 }
 
+/* twee rechten door telkens twee punten: in het midden het gemiddelde (coëfficiënt van p₀), de helling is de coëfficiënt van p₁ */
+function h6TweeFits(panelen) {
+  let h = '';
+  panelen.forEach(([titel, as, f0, f1, gem, helling], i) => {
+    const X = t => 50 + i * 240 + t * 130, Y = v => 128 - v * 24, m = (f0 + f1) / 2;
+    h += h6Tekst(X(0.5), 14, titel, 'currentColor')
+      + h6Lijn(X(-0.15), Y(0), X(1.15), Y(0), 'stroke:var(--line);stroke-width:2')
+      + h6Tekst(X(0), Y(0) + 18, '0', 'var(--muted)') + h6Tekst(X(1), Y(0) + 18, '1', 'var(--muted)') + h6Tekst(X(1.15) + 10, Y(0) + 5, as, 'var(--muted)')
+      + h6Lijn(X(0), Y(f0), X(1), Y(f1), 'stroke:var(--accent);stroke-width:3')
+      + h6Stip(X(0), Y(f0), 5, 'var(--hot)') + h6Stip(X(1), Y(f1), 5, 'var(--hot)') + h6Stip(X(0.5), Y(m), 5, 'var(--warm)')
+      + h6Tekst(X(0) - 10, Y(f0) + 4, f0, 'var(--hot)', 'end') + h6Tekst(X(1) + 10, Y(f1) + 4, f1, 'var(--hot)', 'start')
+      + h6Tekst(X(0.5), Y(m) - 14, gem, 'var(--warm)', 'middle')
+      + h6Tekst(X(0.5) + 6, Y(m) + 30, helling, 'var(--accent)', 'middle');
+  });
+  return h6Svg(150, 'twee rechten door telkens twee waarden, met het gemiddelde in het midden en de helling', h);
+}
+
 lessons.push({
   id: 'h6-tweedim', title: 'Oppervlakken benaderen',
   lead: 'Hoe benader je een oppervlak door meetwaarden op een rooster? Met een rechthoekig rooster en een separabel gewicht is het een herhaalde eendimensionale benadering. Je fit eerst langs de rijen en dan langs de kolommen.',
@@ -109,9 +126,11 @@ $$\begin{array}{c|cc}f_{i,j}&y=0&y=1\\\hline x=0&1&2\\x=1&3&4\end{array}$$
 <p><b>Stap 1, langs \(x\).</b> Benader elke kolom van de tabel door \(b_0p_0+b_1p_1\). Een rechte door twee punten geeft het gemiddelde en de helling.</p>
 <ul><li>\(y=0\), waarden \((1,3)\): \(b_{0,0}=2\) en \(b_{1,0}=2\).</li>
 <li>\(y=1\), waarden \((2,4)\): \(b_{0,1}=3\) en \(b_{1,1}=2\).</li></ul>
+${h6TweeFits([['y = 0', 'x', 1, 3, 'b₀,₀ = 2', 'helling b₁,₀ = 2'], ['y = 1', 'x', 2, 4, 'b₀,₁ = 3', 'helling b₁,₁ = 2']])}
 <p><b>Stap 2, langs \(y\).</b> Benader nu elke rij \(b_{k,j}\) op dezelfde manier.</p>
 <ul><li>\(k=0\), waarden \((2,3)\): \(a_{0,0}=\tfrac52\) en \(a_{0,1}=1\).</li>
 <li>\(k=1\), waarden \((2,2)\): \(a_{1,0}=2\) en \(a_{1,1}=0\).</li></ul>
+${h6TweeFits([['k = 0', 'y', 2, 3, 'a₀,₀ = 5/2', 'helling a₀,₁ = 1'], ['k = 1', 'y', 2, 2, 'a₁,₀ = 2', 'helling a₁,₁ = 0']])}
 <p><b>Resultaat.</b></p>
 $$z(x,y)=\tfrac52+2\bigl(x-\tfrac12\bigr)+\bigl(y-\tfrac12\bigr)=1+2x+y.$$
 <p>Die \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde coëfficiënten.</p>
