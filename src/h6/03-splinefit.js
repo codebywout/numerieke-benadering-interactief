@@ -12,6 +12,28 @@ function h6ProbleemFiguur() {
     + h6Tekst(240, 172, 'y hoeft niet door elk punt te gaan', 'var(--muted)'));
 }
 
+/* bewegende figuur: het gewicht van één meetpunt groeit, en de kleinste-kwadratenspline komt ernaartoe */
+function h6GewichtAnimatie() {
+  const k = 3, T = clamped(0, 5, [1.25, 2.5, 3.75], k), xs = linspace(0.1, 4.9, 16), zwaar = 7;
+  const fs = xs.map((x, i) => 1.1 + 0.4 * Math.sin(1.4 * x) + 0.1 * Math.sin(9 * i + 1) + (i === zwaar ? 0.85 : 0));
+  const X = x => 40 + x * 80, Y = v => 160 - v * 62, xx = linspace(0, 5, 121);
+  /* van gewicht 1 naar 30 en terug, met even stilstaan aan beide kanten */
+  const t = [0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 0.8, 0.6, 0.4, 0.2, 0];
+  const fits = t.map(a => splineFit(xs, fs, xs.map((_, i) => (i === zwaar ? Math.pow(30, a) : 1)), T, k).y);
+  const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="7s" repeatCount="indefinite"/>';
+  const lijnen = fits.map(y => xx.map(x => X(x).toFixed(1) + ',' + Y(y(x)).toFixed(1)).join(' '));
+  const stil = xx.map(x => X(x).toFixed(1) + ',' + Y(fits[0](x)).toFixed(1)).join(' ');
+  let h = h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2')
+    + [1.25, 2.5, 3.75].map(u => h6Lijn(X(u), Y(0), X(u), 20, 'stroke:var(--line);stroke-width:1;stroke-dasharray:3 4')).join('')
+    + '<polyline points="' + stil + '" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4"/>'
+    + '<polyline points="' + stil + '" style="fill:none;stroke:var(--accent);stroke-width:3">' + anim('points', lijnen) + '</polyline>'
+    + xs.map((x, i) => (i === zwaar ? '' : h6Stip(X(x), Y(fs[i]), 4, 'var(--hot)'))).join('')
+    + '<circle cx="' + X(xs[zwaar]) + '" cy="' + Y(fs[zwaar]) + '" r="4" style="fill:var(--warm)">' + anim('r', t.map(a => 4 + 7 * a)) + '</circle>'
+    + h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, 'gewicht wᵣ: 1 → 30', 'var(--warm)')
+    + h6Tekst(240, 184, 'groter gewicht: de spline s (blauw) komt dichter bij dat punt', 'var(--muted)');
+  return h6Svg(190, 'animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken', h);
+}
+
 lessons.push({
   id: 'h6-splinefit', title: 'Splines door meetpunten',
   lead: 'Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.',
@@ -26,7 +48,9 @@ ${h6ProbleemFiguur()}
 <h2>Het kleinste-kwadratencriterium en het normaalstelsel</h2>
 <p>Neem voor de eenvoud aan dat de knooppunten \(t_j\) gegeven zijn. Je zoekt dan \(s(x)\) zodat</p>
 $$\sum_{r=1}^Nw_r\bigl(f_r-s(x_r)\bigr)^2 \tag{6.21}$$
-<p>minimaal is. De gebruiker geeft de gewichten \(w_r\) op. Zo kan hij aangeven dat sommige meetpunten nauwkeuriger zijn dan andere. In de B-splinevoorstelling \(s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x)\) wordt dat het normaalstelsel \(Gc=b\). Het heeft dimensie \(n+k\), met</p>
+<p>minimaal is. De gebruiker geeft de gewichten \(w_r\) op. Zo kan hij aangeven dat sommige meetpunten nauwkeuriger zijn dan andere.</p>
+${h6GewichtAnimatie()}
+<p>In de B-splinevoorstelling \(s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x)\) wordt dat het normaalstelsel \(Gc=b\). Het heeft dimensie \(n+k\), met</p>
 $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{en}\\& b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r.\end{aligned} \tag{6.22}$$
 <p>De vector \(c=(c_{-k},c_{-k+1},\ldots,c_{n-1})^T\) bevat de gezochte coëfficiënten. Het aantal meetpunten \(N\) maakt de sommen langer, maar het stelsel niet groter. Kubische splines met \(n=5\) geven bijvoorbeeld altijd een \(8\times8\)-stelsel, of je nu 30 of 3000 meetpunten hebt.</p>
 <p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus SPD, als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
