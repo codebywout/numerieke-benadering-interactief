@@ -87,80 +87,6 @@ function h6GewichtAnimatie() {
   );
 }
 
-/* het voorbeeld voor k = 1: drie hoedfuncties, elk met een eigen meetpunt binnen haar drager */
-function h6DragerFiguur() {
-  const X = (x) => 70 + (x + 1) * 85,
-    Y = (v) => 110 - v * 70,
-    KL = ["var(--warm)", "var(--accent)", "var(--ok)"];
-  let h = h6Lijn(X(-1), Y(0), X(3), Y(0), "stroke:var(--line);stroke-width:2");
-  ["N₋₁,₂", "N₀,₂", "N₁,₂"].forEach((naam, i) => {
-    const m = i; /* top in t_m */
-    h +=
-      '<polyline points="' +
-      X(m - 1) +
-      "," +
-      Y(0) +
-      " " +
-      X(m) +
-      "," +
-      Y(1) +
-      " " +
-      X(m + 1) +
-      "," +
-      Y(0) +
-      '" style="fill:none;stroke:' +
-      KL[i] +
-      ';stroke-width:2.8"/>' +
-      h6Tekst(X(m), Y(1) - 8, naam, KL[i]);
-  });
-  [
-    [0.3, 0],
-    [0.8, 1],
-    [1.5, 2],
-  ].forEach(([u, i]) => {
-    h +=
-      h6Stip(X(u), Y(0), 6, "var(--hot)") +
-      h6Stip(X(u), Y(0), 3, KL[i]) +
-      h6Tekst(X(u), Y(0) + 38, u, "var(--hot)");
-  });
-  ["t₋₁", "t₀", "t₁", "t₂", "t₃"].forEach((t, i) => {
-    h += h6Tekst(X(i - 1), Y(0) + 19, t, "var(--muted)");
-  });
-  return h6Svg(
-    155,
-    "drie hoedfuncties met elk een eigen meetpunt binnen hun drager: 0,3 voor N min 1, 0,8 voor N 0 en 1,5 voor N 1",
-    h,
-  );
-}
-
-/* de normaalmatrix voor k = 1: enkel |i − j| ≤ k is niet nul */
-function h6BandFiguur() {
-  let h = "";
-  for (let r = 0; r < 6; r++)
-    for (let c = 0; c < 6; c++) {
-      const vol = Math.abs(r - c) <= 1,
-        x = 130 + c * 32,
-        y = 6 + r * 32;
-      h +=
-        '<rect x="' +
-        x +
-        '" y="' +
-        y +
-        '" width="29" height="29" rx="5" style="fill:' +
-        (vol ? "var(--accent)" : "none") +
-        ";fill-opacity:.7;stroke:" +
-        (vol ? "var(--accent)" : "var(--line)") +
-        ';stroke-width:1.2"/>' +
-        (vol ? "" : h6Tekst(x + 14, y + 19, "0", "var(--muted)"));
-    }
-  return h6Svg(
-    220,
-    "de normaalmatrix voor k is 1 heeft enkel op de diagonaal en er vlak naast niet-nullen",
-    h +
-      h6Tekst(226, 214, "bij k = 1: drie diagonalen (2k + 1)", "var(--muted)"),
-  );
-}
-
 
 /* bewegende figuur: in de drager van N_j ligt geen meetpunt, dus c_j mag alles zijn (k = 1) */
 function h6LegeDragerAnimatie() {
@@ -211,12 +137,6 @@ $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
 <p>In het basisgebied van elke B-spline moet dus minstens één meetpunt liggen. Bovendien moet je aan elke B-spline een eigen punt kunnen toewijzen, in stijgende volgorde. Waarom is dat nodig? Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline nul in alle \(x_r\). De coëfficiënt \(c_j\) mag dan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier.</p>
 ${h6LegeDragerAnimatie()}
-<p>Een voorbeeld. Neem \(k=1\), de knooppunten \(t_0=0\), \(t_1=1\), \(t_2=2\) met extra knooppunten \(t_{-1}\) en \(t_3\), en de meetpunten \(0.3\), \(0.8\), \(1.5\). De B-splines \(j=-1,0,1\) hebben dragers \((t_{-1},t_1)\), \((t_0,t_2)\) en \((t_1,t_3)\). Kies \(u_{-1}=0.3\), \(u_0=0.8\) en \(u_1=1.5\). Ze stijgen en liggen elk in hun drager. De voorwaarden zijn voldaan. Zonder het punt \(1.5\) zou \(N_{1,2}\) geen enkel meetpunt zien.</p>
-${h6DragerFiguur()}
-<p>De normaalmatrix heeft ook een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
-${h6BandFiguur()}
-$$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
-<p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Je kan het normaalstelsel ook zo schrijven.</p>
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
