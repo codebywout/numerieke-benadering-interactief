@@ -288,6 +288,27 @@ function h6KnoopFiguur() {
   return h6Svg(134, "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed", h);
 }
 
+/* kubische spline op [0, 2] met l samenvallende knooppunten in 1: de afgeleide van orde 4 − l is daar discontinu */
+function h6MultipliciteitFiguur() {
+  let h = "";
+  [
+    [1, [0.15, 0.9, 1, 0.25, 0.55]],
+    [3, [0.1, 0.2, 0.35, 1, 0.45, 0.3, 0.35]],
+    [4, [0.15, 0.4, 0.85, 0.95, 0.35, 0.2, 0.3, 0.6]],
+  ].forEach(([l, c], p) => {
+    const T = [0, 0, 0, 0, ...Array(l).fill(1), 2, 2, 2, 2],
+      X = (x) => 16 + p * 164 + x * 60,
+      Y = (v) => 90 - v * 75,
+      s = (x) => c.reduce((som, ci, i) => som + ci * Nrec(T, i, 4, x), 0);
+    h += h6Kromme(s, 0, 0.99999, X, Y, "stroke:var(--accent);stroke-width:3") +
+      h6Kromme(s, 1, 1.99999, X, Y, "stroke:var(--accent);stroke-width:3") +
+      h6Lijn(X(0), 96, X(2), 96, "stroke:var(--line);stroke-width:2");
+    for (let m = 0; m < l; m++) h += h6Lijn(X(1) + (m - (l - 1) / 2) * 6, 90, X(1) + (m - (l - 1) / 2) * 6, 102, "stroke:var(--warm);stroke-width:3");
+    h += h6Tekst(X(1), 120, "l = " + l, "var(--muted)");
+  });
+  return h6Svg(126, "drie kubische splines met 1, 3 en 4 samenvallende knooppunten: vloeiend, met een knik en met een sprong", h);
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -361,7 +382,7 @@ $$Rc=Q^TDf. \tag{6.28}$$</li>
 ${h6KnoopFiguur()}
 <p>De randknooppunten zijn viervoudig: \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\).</p>
 <h3>Voordelen</h3>
-<ul><li>Je kan knooppunten bewust laten samenvallen. Vallen er \(l\) samen in een punt, dan is de afgeleide van orde \(k+1-l\) daar discontinu. Dat is handig als de te benaderen functie zelf zo een discontinuïteit heeft.</li>
+<ul><li>Je kan knooppunten bewust laten samenvallen. Vallen er \(l\) samen in een punt, dan is de afgeleide van orde \(k+1-l\) daar discontinu. Dat is handig als de te benaderen functie zelf zo een discontinuïteit heeft. Hieronder zie je dat voor \(k=3\), met \(l\) samenvallende knooppunten in het midden. Bij \(l=1\) springt enkel de derde afgeleide, en dat zie je niet. Bij \(l=3\) springt de eerste afgeleide (een knik), bij \(l=4\) de spline zelf.${h6MultipliciteitFiguur()}</li>
 <li>Je hebt meestal veel minder knooppunten dan meetpunten. Dat spaart rekentijd en geheugen (gegevensreductie).</li></ul>
 <h3>De knooppunten automatisch bepalen</h3>
 <p>Sommige programma's kiezen ook de ligging van een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_1,\ldots,t_{n-1}\) onbekend. Dat is moeilijk:</p>
