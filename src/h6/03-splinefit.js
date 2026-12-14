@@ -5,10 +5,7 @@ lessons.push({
   id: 'h6-splinefit', title: 'Splines door meetpunten',
   lead: 'Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Voor moeilijke data is één veelterm niet soepel genoeg. Dan neem je een spline. Je kiest de graad en de knooppunten zelf. Daarna zoek je de B-splinecoëfficiënten met kleinste kwadraten, net als bij veeltermen.</p>
-<p>Elke B-spline is maar op een klein stukje verschillend van nul. Daardoor is het normaalstelsel een bandmatrix. Ook de rechthoekige matrix van het overgedetermineerde stelsel bevat bijna enkel nullen. Dat maakt het rekenen goedkoop. Het echte werk zit in een goede keuze van de knooppunten.</p>
-<h2>Probleemstelling</h2>
+    add(root, tex`<div class="prose"><h2>Probleemstelling</h2>
 <p>Gegeven zijn meetpunten \((x_r,f_r)\), \(r=1,2,\ldots,N\). Je zoekt een functie \(y(x)\) waarvan de grafiek goed aansluit bij die gegevens. Ligt de vorm van \(y\) niet vast door de toepassing, dan kies je meestal een veelterm of een spline. Voor moeilijke problemen heb je splines nodig. Dan moet je de volgende dingen bepalen.</p>
 <ul><li>De graad van de spline.</li>
 <li>Het aantal en de ligging van de knooppunten.</li>
