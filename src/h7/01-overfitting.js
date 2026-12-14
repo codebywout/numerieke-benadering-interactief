@@ -70,19 +70,21 @@ function foutFiguur() {
   return '<svg viewBox="0 0 480 ' + (Y(0.0001) + 48) + '" role="img" aria-label="de trainingsfout daalt steeds, de testfout daalt eerst en stijgt weer bij hoge graad" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
-/* drie trainingspunten en een testpunt: graad 0, 1 en 2 */
+/* drie trainingspunten en een testpunt: per graad een paneel, met de fout in het testpunt */
 function drieModellenFiguur() {
-  const X = x => 40 + x * 110, Y = v => 200 - v * 80;
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  const lijn = (g, kl) => '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>';
-  let h = '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(3) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>';
-  [0, 1, 2, 3].forEach(x => (h += tekst(X(x) - 4, Y(0) + 18, x, 'var(--muted)')));
-  [[() => 2 / 3, 'var(--muted)', 'graad 0', 2 / 3], [x => 1 / 6 + x / 2, 'var(--accent)', 'graad 1', 5 / 3], [x => 1.5 * x - 0.5 * x * x, 'var(--warm)', 'graad 2', 0]]
-    .forEach(([g, kl, naam, eind]) => (h += lijn(g, kl) + '<circle cx="' + X(3) + '" cy="' + Y(eind) + '" r="4" style="fill:' + kl + '"/>' + tekst(X(3) + 14, Y(eind) + 4, naam, kl)));
-  h += [[0, 0], [1, 1], [2, 1]].map(([x, y]) => '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="5.5" style="fill:var(--hot)"/>').join('')
-    + '<circle cx="' + X(3) + '" cy="' + Y(2) + '" r="6" style="fill:none;stroke:var(--hot);stroke-width:2.5"/>'
-    + tekst(X(3) + 14, Y(2) + 2, 'testpunt', 'var(--hot)');
-  return '<svg viewBox="0 0 480 224" role="img" aria-label="drie modellen door drie trainingspunten: in het testpunt ligt de rechte het dichtst, de parabool het verst" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  let h = '';
+  [[() => 2 / 3, 'graad 0', 2 / 3, '16/9'], [x => 1 / 6 + x / 2, 'graad 1', 5 / 3, '1/9'], [x => 1.5 * x - 0.5 * x * x, 'graad 2', 0, '4']]
+    .forEach(([g, naam, eind, fout], p) => {
+      const X = x => 14 + p * 162 + x * 40, Y = v => 150 - v * 55;
+      h += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(3) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>'
+        + '<line x1="' + X(3) + '" y1="' + Y(2) + '" x2="' + X(3) + '" y2="' + Y(eind) + '" style="stroke:var(--warm);stroke-width:3"/>'
+        + '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
+        + [[0, 0], [1, 1], [2, 1]].map(([x, y]) => '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="5" style="fill:var(--hot)"/>').join('')
+        + '<circle cx="' + X(3) + '" cy="' + Y(2) + '" r="5" style="fill:var(--surface);stroke:var(--hot);stroke-width:2.5"/>'
+        + tekst(X(1.5), 18, naam, 'currentColor') + tekst(X(1.5), 174, 'testfout ' + fout, 'var(--warm)');
+    });
+  return '<svg viewBox="0 0 480 182" role="img" aria-label="drie modellen door drie trainingspunten met de fout in het testpunt: klein bij graad 1, groot bij graad 0 en 2" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
 lessons.push({
