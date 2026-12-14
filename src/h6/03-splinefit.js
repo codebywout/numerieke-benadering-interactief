@@ -87,24 +87,46 @@ function h6GewichtAnimatie() {
   );
 }
 
-
 /* bewegende figuur: in de drager van N_j ligt geen meetpunt, dus c_j mag alles zijn (k = 1) */
 function h6LegeDragerAnimatie() {
-  const X = (x) => 40 + x * 66, Y = (v) => 140 - v * 70;
+  const X = (x) => 40 + x * 66,
+    Y = (v) => 140 - v * 70;
   const c = [0.7, 1.15, 0.85, 0, 0.95, 0.65, 1.05];
-  const pad = (cj) => c.map((v, i) => X(i) + "," + Y(i === 3 ? cj : v)).join(" ");
-  const s = (x) => { const i = Math.min(5, Math.floor(x)); return c[i] + (c[i + 1] - c[i]) * (x - i); };
+  const pad = (cj) =>
+    c.map((v, i) => X(i) + "," + Y(i === 3 ? cj : v)).join(" ");
+  const s = (x) => {
+    const i = Math.min(5, Math.floor(x));
+    return c[i] + (c[i + 1] - c[i]) * (x - i);
+  };
   const xs = [0.15, 0.55, 0.95, 1.35, 1.75, 4.25, 4.65, 5.05, 5.45, 5.85];
   const waarden = [1, 1.6, 1, 0.2, 1].map(pad).join(";");
   return h6Svg(
     186,
     "animatie: geen meetpunt ligt in de drager van N j, dus de coefficient c j kan veranderen zonder dat de fout in de meetpunten verandert",
-    '<rect x="' + X(2) + '" y="10" width="' + (X(4) - X(2)) + '" height="166" style="fill:var(--warm);opacity:.08"/>' +
-      '<polyline points="' + X(2) + ",176 " + X(3) + ",140 " + X(4) + ',176" style="fill:none;stroke:var(--warm);stroke-width:2"/>' +
+    '<rect x="' +
+      X(2) +
+      '" y="10" width="' +
+      (X(4) - X(2)) +
+      '" height="166" style="fill:var(--warm);opacity:.08"/>' +
+      '<polyline points="' +
+      X(2) +
+      ",176 " +
+      X(3) +
+      ",140 " +
+      X(4) +
+      ',176" style="fill:none;stroke:var(--warm);stroke-width:2"/>' +
       h6Tekst(X(3), 176, "Nⱼ", "var(--warm)") +
-      '<polyline points="' + pad(1) + '" style="fill:none;stroke:var(--accent);stroke-width:3">' +
-      '<animate attributeName="points" values="' + waarden + '" dur="6s" repeatCount="indefinite"/></polyline>' +
-      xs.map((x, i) => h6Stip(X(x), Y(s(x) + 0.09 * Math.sin(5 * i + 1)), 4.5, "var(--hot)")).join(""),
+      '<polyline points="' +
+      pad(1) +
+      '" style="fill:none;stroke:var(--accent);stroke-width:3">' +
+      '<animate attributeName="points" values="' +
+      waarden +
+      '" dur="6s" repeatCount="indefinite"/></polyline>' +
+      xs
+        .map((x, i) =>
+          h6Stip(X(x), Y(s(x) + 0.09 * Math.sin(5 * i + 1)), 4.5, "var(--hot)"),
+        )
+        .join(""),
   );
 }
 
@@ -113,9 +135,12 @@ function h6BandFiguur() {
   const T = linspace(0, 11, 12),
     X = (x) => 160 + x * 28.5,
     Y = (v) => 100 - v * 110;
-  const kromme = (j, stijl) => h6Kromme((x) => Nrec(T, j, 4, x), j, j + 4, X, Y, stijl);
+  const kromme = (j, stijl) =>
+    h6Kromme((x) => Nrec(T, j, 4, x), j, j + 4, X, Y, stijl);
   let h = h6Lijn(X(0), Y(0), X(11), Y(0), "stroke:var(--line);stroke-width:2");
-  [0, 2, 3, 4, 6, 7].forEach((j) => (h += kromme(j, "stroke:var(--line);stroke-width:1.5")));
+  [0, 2, 3, 4, 6, 7].forEach(
+    (j) => (h += kromme(j, "stroke:var(--line);stroke-width:1.5")),
+  );
   [
     [1, "var(--accent)", "Nᵢ"],
     [5, "var(--warm)", "Nᵢ₊₄"],
@@ -123,7 +148,13 @@ function h6BandFiguur() {
     h +=
       kromme(j, "stroke:" + kl + ";stroke-width:3") +
       h6Tekst(X(j + 2), Y(2 / 3) - 8, naam, kl) +
-      h6Lijn(X(j) + 2, 112, X(j + 4) - 2, 112, "stroke:" + kl + ";stroke-width:5") +
+      h6Lijn(
+        X(j) + 2,
+        112,
+        X(j + 4) - 2,
+        112,
+        "stroke:" + kl + ";stroke-width:5",
+      ) +
       h6Tekst(X(j + 2), 132, "drager", kl);
   });
   /* links: de normaalmatrix 8×8 (dezelfde acht B-splines); ingekleurd is de band |i − j| ≤ 3 */
@@ -132,10 +163,18 @@ function h6BandFiguur() {
       const band = Math.abs(r - c) <= 3,
         gekozen = (r === 1 && c === 5) || (r === 5 && c === 1);
       h +=
-        '<rect x="' + (2 + c * 17) + '" y="' + (2 + r * 17) + '" width="15" height="15" rx="3" style="fill:' +
-        (band ? "var(--accent)" : "var(--line)") + ";fill-opacity:" + (band ? 0.75 : 0.25) +
-        (gekozen ? ";stroke:var(--warm);stroke-width:2.5" : "") + '"/>';
-      if (gekozen) h += h6Tekst(2 + c * 17 + 7.5, 2 + r * 17 + 12, "0", "var(--warm)");
+        '<rect x="' +
+        (2 + c * 17) +
+        '" y="' +
+        (2 + r * 17) +
+        '" width="15" height="15" rx="3" style="fill:' +
+        (band ? "var(--accent)" : "var(--line)") +
+        ";fill-opacity:" +
+        (band ? 0.75 : 0.25) +
+        (gekozen ? ";stroke:var(--warm);stroke-width:2.5" : "") +
+        '"/>';
+      if (gekozen)
+        h += h6Tekst(2 + c * 17 + 7.5, 2 + r * 17 + 12, "0", "var(--warm)");
     }
   return h6Svg(
     138,
@@ -149,19 +188,46 @@ function h6StrijdigFiguur() {
   const k = 3,
     T = clamped(0, 5, [2.5], k),
     xs = linspace(0.15, 4.85, 14),
-    fs = xs.map((x, i) => 1.1 + 0.45 * Math.sin(1.5 * x) + 0.25 * Math.sin(11 * i + 2)),
-    y = splineFit(xs, fs, xs.map(() => 1), T, k).y;
+    fs = xs.map(
+      (x, i) => 1.1 + 0.45 * Math.sin(1.5 * x) + 0.25 * Math.sin(11 * i + 2),
+    ),
+    y = splineFit(
+      xs,
+      fs,
+      xs.map(() => 1),
+      T,
+      k,
+    ).y;
   const X = (x) => 40 + x * 80,
     Y = (v) => 165 - v * 70;
   let h = "";
   h += h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:3");
   xs.forEach((x, i) => {
-    h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), "stroke:var(--warm);stroke-width:2.5") + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
+    h +=
+      h6Lijn(
+        X(x),
+        Y(fs[i]),
+        X(x),
+        Y(y(x)),
+        "stroke:var(--warm);stroke-width:2.5",
+      ) + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
   });
   [0, 1, 2, 3, 4].forEach((m) => {
     h +=
-      h6Kromme((x) => Nrec(T, m, k + 1, Math.min(x, 4.9999)), 0, 5, X, (v) => 192 - v * 46, "stroke:var(--accent);stroke-width:2") +
-      h6Tekst(X((T[m + 1] + T[m + 2] + T[m + 3]) / 3), 210, ["c₋₃", "c₋₂", "c₋₁", "c₀", "c₁"][m], "var(--accent)");
+      h6Kromme(
+        (x) => Nrec(T, m, k + 1, Math.min(x, 4.9999)),
+        0,
+        5,
+        X,
+        (v) => 192 - v * 46,
+        "stroke:var(--accent);stroke-width:2",
+      ) +
+      h6Tekst(
+        X((T[m + 1] + T[m + 2] + T[m + 3]) / 3),
+        210,
+        ["c₋₃", "c₋₂", "c₋₁", "c₀", "c₁"][m],
+        "var(--accent)",
+      );
   });
   return h6Svg(
     218,
@@ -172,41 +238,134 @@ function h6StrijdigFiguur() {
 
 /* de rechthoekige matrix DA (N = 10, n + k = 7, k = 3): per rij 4 opeenvolgende niet-nullen, als een trap */
 const H6_START = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3];
-const h6Cel = (x, y, kl, op, extra) => '<rect x="' + x + '" y="' + y + '" width="22" height="16" rx="3" style="fill:' + kl + '" fill-opacity="' + op + '">' + (extra || '') + '</rect>';
-const h6Anim = (attr, values, dur) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="' + dur + 's" calcMode="discrete" repeatCount="indefinite"/>';
+const h6Cel = (x, y, kl, op, extra) =>
+  '<rect x="' +
+  x +
+  '" y="' +
+  y +
+  '" width="22" height="16" rx="3" style="fill:' +
+  kl +
+  '" fill-opacity="' +
+  op +
+  '">' +
+  (extra || "") +
+  "</rect>";
+const h6Anim = (attr, values, dur) =>
+  '<animate attributeName="' +
+  attr +
+  '" values="' +
+  values.join(";") +
+  '" dur="' +
+  dur +
+  's" calcMode="discrete" repeatCount="indefinite"/>';
 /* plot naast de matrix: per beeld de vetgedrukte B-splines (zelfde nummers als de kolommen) en het meetpunt van de rij (−1: geen) */
 function h6RijPlot(actief, punt, dur) {
   const x = [0.2, 0.5, 0.8, 1, 1.5, 2.3, 2.7, 3.2, 3.5, 3.8],
     T = linspace(-3, 7, 11),
     PX = (t) => 200 + (t + 1) * 45.5,
     PY = (v) => 150 - v * 150;
-  let h = h6Lijn(PX(0), PY(0), PX(4), PY(0), 'stroke:var(--line);stroke-width:2');
-  for (let t = 0; t <= 4; t++) h += h6Lijn(PX(t), PY(0) - 4, PX(t), PY(0) + 4, 'stroke:var(--muted);stroke-width:2') + h6Tekst(PX(t), PY(0) + 20, 't' + '₀₁₂₃₄'[t], 'var(--muted)');
+  let h = h6Lijn(
+    PX(0),
+    PY(0),
+    PX(4),
+    PY(0),
+    "stroke:var(--line);stroke-width:2",
+  );
+  for (let t = 0; t <= 4; t++)
+    h +=
+      h6Lijn(
+        PX(t),
+        PY(0) - 4,
+        PX(t),
+        PY(0) + 4,
+        "stroke:var(--muted);stroke-width:2",
+      ) + h6Tekst(PX(t), PY(0) + 20, "t" + "₀₁₂₃₄"[t], "var(--muted)");
   for (let c = 0; c < 7; c++) {
-    const g = (t) => Nrec(T, c, 4, t), l = Math.max(-1, c - 3), r = Math.min(5, c + 1);
-    h += h6Tekst(4 + c * 24 + 11, 14, c + 1, 'var(--muted)') + h6Tekst(PX(c - 1), PY(2 / 3) - 8, c + 1, 'var(--muted)')
-      + h6Kromme(g, l, r, PX, PY, 'stroke:var(--line);stroke-width:1.5')
-      + '<g opacity="0">' + h6Anim('opacity', actief.map((a) => (a[c] ? 1 : 0)), dur) + h6Kromme(g, l, r, PX, PY, 'stroke:var(--accent);stroke-width:3') + '</g>';
+    const g = (t) => Nrec(T, c, 4, t),
+      l = Math.max(-1, c - 3),
+      r = Math.min(5, c + 1);
+    h +=
+      h6Tekst(4 + c * 24 + 11, 14, c + 1, "var(--muted)") +
+      h6Tekst(PX(c - 1), PY(2 / 3) - 8, c + 1, "var(--muted)") +
+      h6Kromme(g, l, r, PX, PY, "stroke:var(--line);stroke-width:1.5") +
+      '<g opacity="0">' +
+      h6Anim(
+        "opacity",
+        actief.map((a) => (a[c] ? 1 : 0)),
+        dur,
+      ) +
+      h6Kromme(g, l, r, PX, PY, "stroke:var(--accent);stroke-width:3") +
+      "</g>";
   }
-  x.forEach((t) => { h += h6Stip(PX(t), PY(0), 3, 'var(--muted)'); });
-  h += '<circle r="6" cy="' + PY(0) + '" style="fill:var(--warm)">' + h6Anim('cx', punt.map((i) => PX(x[Math.max(0, i)])), dur) + h6Anim('opacity', punt.map((i) => (i < 0 ? 0 : 1)), dur) + '</circle>';
+  x.forEach((t) => {
+    h += h6Stip(PX(t), PY(0), 3, "var(--muted)");
+  });
+  h +=
+    '<circle r="6" cy="' +
+    PY(0) +
+    '" style="fill:var(--warm)">' +
+    h6Anim(
+      "cx",
+      punt.map((i) => PX(x[Math.max(0, i)])),
+      dur,
+    ) +
+    h6Anim(
+      "opacity",
+      punt.map((i) => (i < 0 ? 0 : 1)),
+      dur,
+    ) +
+    "</circle>";
   return h;
 }
 
 function h6TrapAnimatie() {
-  const X = (c) => 4 + c * 24, Y = (r) => 22 + r * 18;
-  const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)));
-  let h = '';
-  nz.forEach((rij, r) => rij.forEach((v, c) => { h += h6Cel(X(c), Y(r), v ? 'var(--accent)' : 'var(--line)', v ? 0.75 : 0.25); }));
-  h += '<rect x="' + (X(0) - 3) + '" y="' + (Y(0) - 1) + '" width="172" height="18" rx="4" style="fill:none;stroke:var(--warm);stroke-width:2.5">' + h6Anim('y', H6_START.map((_, r) => Y(r) - 1), 12) + '</rect>';
-  h += h6RijPlot(nz, H6_START.map((_, r) => r), 12);
-  return h6Svg(204, 'animatie: links wordt de matrix rij per rij aangeduid, rechts staat het bijbehorende meetpunt met de B-splines die daar niet nul zijn', h);
+  const X = (c) => 4 + c * 24,
+    Y = (r) => 22 + r * 18;
+  const nz = H6_START.map((s, r) =>
+    Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)),
+  );
+  let h = "";
+  nz.forEach((rij, r) =>
+    rij.forEach((v, c) => {
+      h += h6Cel(
+        X(c),
+        Y(r),
+        v ? "var(--accent)" : "var(--line)",
+        v ? 0.75 : 0.25,
+      );
+    }),
+  );
+  h +=
+    '<rect x="' +
+    (X(0) - 3) +
+    '" y="' +
+    (Y(0) - 1) +
+    '" width="172" height="18" rx="4" style="fill:none;stroke:var(--warm);stroke-width:2.5">' +
+    h6Anim(
+      "y",
+      H6_START.map((_, r) => Y(r) - 1),
+      12,
+    ) +
+    "</rect>";
+  h += h6RijPlot(
+    nz,
+    H6_START.map((_, r) => r),
+    12,
+  );
+  return h6Svg(
+    204,
+    "animatie: links wordt de matrix rij per rij aangeduid, rechts staat het bijbehorende meetpunt met de B-splines die daar niet nul zijn",
+    h,
+  );
 }
 
 /* Givens-rotaties maken kolom per kolom de elementen onder de diagonaal nul; de bandvorm blijft */
 function h6GivensAnimatie() {
-  const X = (c) => 4 + c * 24, Y = (r) => 22 + r * 18;
-  const nz = H6_START.map((s, r) => Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)));
+  const X = (c) => 4 + c * 24,
+    Y = (r) => 22 + r * 18;
+  const nz = H6_START.map((s, r) =>
+    Array.from({ length: 7 }, (_, c) => c >= s && c < s + (r === 3 ? 3 : 4)),
+  );
   const beelden = [{ nz: nz.map((a) => a.slice()), rijen: [] }];
   for (let j = 0; j < 7; j++) {
     for (let r = j + 1; r < 10; r++) {
@@ -218,21 +377,47 @@ function h6GivensAnimatie() {
       beelden.push({ nz: nz.map((a) => a.slice()), rijen: [j, r] });
     }
   }
-  for (let i = 0; i < 6; i++) beelden.push({ nz: beelden[beelden.length - 1].nz, rijen: [] });
+  for (let i = 0; i < 6; i++)
+    beelden.push({ nz: beelden[beelden.length - 1].nz, rijen: [] });
   const dur = (beelden.length * 0.8).toFixed(1);
-  let h = '';
-  for (let r = 0; r < 10; r++) for (let c = 0; c < 7; c++) {
-    h += h6Cel(X(c), Y(r), 'var(--line)', 0.25);
-    h += h6Cel(X(c), Y(r), 'var(--accent)', beelden[0].nz[r][c] ? 0.75 : 0, h6Anim('fill-opacity', beelden.map((b) => (b.nz[r][c] ? 0.75 : 0)), dur));
-    h += h6Cel(X(c), Y(r), 'var(--warm)', 0, h6Anim('fill-opacity', beelden.map((b) => (b.rijen.includes(r) && b.nz[r][c] ? 0.9 : 0)), dur));
-  }
+  let h = "";
+  for (let r = 0; r < 10; r++)
+    for (let c = 0; c < 7; c++) {
+      h += h6Cel(X(c), Y(r), "var(--line)", 0.25);
+      h += h6Cel(
+        X(c),
+        Y(r),
+        "var(--accent)",
+        beelden[0].nz[r][c] ? 0.75 : 0,
+        h6Anim(
+          "fill-opacity",
+          beelden.map((b) => (b.nz[r][c] ? 0.75 : 0)),
+          dur,
+        ),
+      );
+      h += h6Cel(
+        X(c),
+        Y(r),
+        "var(--warm)",
+        0,
+        h6Anim(
+          "fill-opacity",
+          beelden.map((b) => (b.rijen.includes(r) && b.nz[r][c] ? 0.9 : 0)),
+          dur,
+        ),
+      );
+    }
   /* rechts: de B-spline van de kolom die leeggemaakt wordt, en het meetpunt van de rij waarin een element verdwijnt */
   h += h6RijPlot(
     beelden.map((b) => Array.from({ length: 7 }, (_, c) => c === b.rijen[0])),
     beelden.map((b) => (b.rijen.length ? b.rijen[1] : -1)),
     dur,
   );
-  return h6Svg(204, 'animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft', h);
+  return h6Svg(
+    204,
+    "animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft",
+    h,
+  );
 }
 
 /* voorbeeld 6.1: ligging van de 12 meetpunten t.o.v. de knooppunten, en de structuur van DA */
@@ -240,10 +425,16 @@ function h6VoorbeeldFiguur() {
   const plaats = [0, 0.5, 1, 1.33, 1.67, 2.33, 2.67, 3, 4.33, 4.67, 5.33, 5.67],
     X = (t) => 30 + t * 70,
     onder = (i) => "₀₁₂₃₄₅₆₇₈₉"[i],
-    getal = (i) => String(i).split("").map((c) => onder(+c)).join("");
+    getal = (i) =>
+      String(i)
+        .split("")
+        .map((c) => onder(+c))
+        .join("");
   let h = h6Lijn(X(0), 28, X(6), 28, "stroke:var(--line);stroke-width:2");
   for (let i = 0; i <= 6; i++)
-    h += h6Lijn(X(i), 20, X(i), 36, "stroke:var(--muted);stroke-width:2") + h6Tekst(X(i), 52, "t" + onder(i), "var(--muted)");
+    h +=
+      h6Lijn(X(i), 20, X(i), 36, "stroke:var(--muted);stroke-width:2") +
+      h6Tekst(X(i), 52, "t" + onder(i), "var(--muted)");
   plaats.forEach((t, r) => {
     const kl = Number.isInteger(t) ? "var(--warm)" : "var(--accent)";
     h += h6Stip(X(t), 28, 5, kl) + h6Tekst(X(t), 13, r + 1, kl);
@@ -258,8 +449,16 @@ function h6VoorbeeldFiguur() {
     h += h6Tekst(116, 101 + r * 17, "x" + getal(r + 1), "var(--muted)");
     for (let j = 0; j < 9; j++) {
       const vol = j >= eerste && j < eerste + (knoop ? 3 : 4);
-      h += '<rect x="' + (141 + j * 22) + '" y="' + (89 + r * 17) + '" width="20" height="15" rx="3" style="fill:' +
-        (vol ? (knoop ? "var(--warm)" : "var(--accent)") : "var(--line)") + '" fill-opacity="' + (vol ? 0.85 : 0.25) + '"/>';
+      h +=
+        '<rect x="' +
+        (141 + j * 22) +
+        '" y="' +
+        (89 + r * 17) +
+        '" width="20" height="15" rx="3" style="fill:' +
+        (vol ? (knoop ? "var(--warm)" : "var(--accent)") : "var(--line)") +
+        '" fill-opacity="' +
+        (vol ? 0.85 : 0.25) +
+        '"/>';
     }
   });
   return h6Svg(
@@ -272,7 +471,9 @@ function h6VoorbeeldFiguur() {
 /* dezelfde 30 meetpunten met 4 inwendige knooppunten: gelijk verdeeld of dichter bij de piek */
 function h6KnoopFiguur() {
   const xs = linspace(0, 5, 30),
-    fs = xs.map((x, i) => 1 / (1 + ((x - 1.6) / 0.3) ** 2) + 0.03 * Math.sin(11 * i + 2));
+    fs = xs.map(
+      (x, i) => 1 / (1 + ((x - 1.6) / 0.3) ** 2) + 0.03 * Math.sin(11 * i + 2),
+    );
   const Y = (v) => 100 - v * 85;
   let h = "";
   [
@@ -280,12 +481,31 @@ function h6KnoopFiguur() {
     [248, [1.15, 1.6, 2.05, 3.2]],
   ].forEach(([x0, knopen]) => {
     const X = (x) => x0 + x * 44.8,
-      y = splineFit(xs, fs, xs.map(() => 1), clamped(0, 5, knopen, 3), 3).y;
+      y = splineFit(
+        xs,
+        fs,
+        xs.map(() => 1),
+        clamped(0, 5, knopen, 3),
+        3,
+      ).y;
     h += h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:2.5");
     xs.forEach((x, i) => (h += h6Stip(X(x), Y(fs[i]), 3, "var(--hot)")));
-    knopen.forEach((t) => (h += h6Lijn(X(t), 117, X(t), 129, "stroke:var(--warm);stroke-width:3")));
+    knopen.forEach(
+      (t) =>
+        (h += h6Lijn(
+          X(t),
+          117,
+          X(t),
+          129,
+          "stroke:var(--warm);stroke-width:3",
+        )),
+    );
   });
-  return h6Svg(134, "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed", h);
+  return h6Svg(
+    134,
+    "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed",
+    h,
+  );
 }
 
 /* kubische spline op [0, 2] met l samenvallende knooppunten in 1: de afgeleide van orde 4 − l is daar discontinu */
@@ -300,13 +520,25 @@ function h6MultipliciteitFiguur() {
       X = (x) => 16 + p * 164 + x * 60,
       Y = (v) => 90 - v * 75,
       s = (x) => c.reduce((som, ci, i) => som + ci * Nrec(T, i, 4, x), 0);
-    h += h6Kromme(s, 0, 0.99999, X, Y, "stroke:var(--accent);stroke-width:3") +
+    h +=
+      h6Kromme(s, 0, 0.99999, X, Y, "stroke:var(--accent);stroke-width:3") +
       h6Kromme(s, 1, 1.99999, X, Y, "stroke:var(--accent);stroke-width:3") +
       h6Lijn(X(0), 96, X(2), 96, "stroke:var(--line);stroke-width:2");
-    for (let m = 0; m < l; m++) h += h6Lijn(X(1) + (m - (l - 1) / 2) * 6, 90, X(1) + (m - (l - 1) / 2) * 6, 102, "stroke:var(--warm);stroke-width:3");
+    for (let m = 0; m < l; m++)
+      h += h6Lijn(
+        X(1) + (m - (l - 1) / 2) * 6,
+        90,
+        X(1) + (m - (l - 1) / 2) * 6,
+        102,
+        "stroke:var(--warm);stroke-width:3",
+      );
     h += h6Tekst(X(1), 120, "l = " + l, "var(--muted)");
   });
-  return h6Svg(126, "drie kubische splines met 1, 3 en 4 samenvallende knooppunten: vloeiend, met een knik en met een sprong", h);
+  return h6Svg(
+    126,
+    "drie kubische splines met 1, 3 en 4 samenvallende knooppunten: vloeiend, met een knik en met een sprong",
+    h,
+  );
 }
 
 lessons.push({
@@ -389,7 +621,7 @@ ${h6KnoopFiguur()}
 <ul><li>Het probleem is niet-lineair, met veel lokale extrema en zadelpunten.</li>
 <li>Je hebt goede startwaarden nodig.</li>
 <li>Er is een beperking: steeds moet \(t_0\le t_1\le\cdots\le t_n\) gelden.</li></ul>
-<p>Zulke programma's vragen veel rekentijd en slagen niet altijd. Meer hierover in [Die95, Ch. 4].</p></div>`,
+<p>Zulke programma's vragen veel rekentijd en slagen niet altijd.</p></div>`,
     );
     ui.quiz(root, {
       q: "Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?",
