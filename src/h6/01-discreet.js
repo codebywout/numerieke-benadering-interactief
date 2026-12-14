@@ -38,6 +38,47 @@ function h6GelijkFiguur() {
     + h6Tekst(240, 180, 'in de drie punten gelijk: hetzelfde element van ℓ₂(3)', 'var(--muted)'));
 }
 
+/* kleinste kwadraten: de rechte loopt tussen de punten door, de afwijkingen f_i − y(x_i) staan verticaal */
+function h6ResiduFiguur() {
+  const xs = [0.4, 1.2, 2, 2.8, 3.6, 4.4], fs = [0.55, 1.25, 0.95, 1.75, 1.55, 2.15];
+  const gx = xs.reduce((s, x) => s + x, 0) / xs.length, gf = fs.reduce((s, f) => s + f, 0) / fs.length;
+  const c1 = xs.reduce((s, x, i) => s + (x - gx) * (fs[i] - gf), 0) / xs.reduce((s, x) => s + (x - gx) ** 2, 0);
+  const y = x => gf + c1 * (x - gx);
+  const X = x => 40 + x * 80, Y = v => 150 - v * 56;
+  let h = h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(y, 0.1, 4.8, X, Y, 'stroke:var(--accent);stroke-width:3');
+  xs.forEach((x, i) => { h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(fs[i]), 5, 'var(--hot)'); });
+  h += h6Tekst(X(4.8) + 8, Y(y(4.8)) + 4, 'yₙ', 'var(--accent)', 'start') + h6Tekst(X(1.2) - 10, Y(fs[1]) - 6, 'fᵢ − yₙ(xᵢ)', 'var(--warm)', 'end');
+  return h6Svg(178, 'een rechte loopt tussen zes meetpunten door; de verticale lijnstukken zijn de afwijkingen', h + h6Tekst(240, 172, 'minimaliseer de gewogen som van de kwadraten van de oranje stukken', 'var(--muted)'));
+}
+
+/* de vorm van de matrix van het normaalstelsel in de drie basissen */
+function h6MatrixFiguur() {
+  const paneel = (x0, titel, onder, dekking) => {
+    let h = h6Tekst(x0 + 56, 16, titel, 'currentColor');
+    for (let k = 0; k < 4; k++) for (let l = 0; l < 4; l++) {
+      const d = dekking(k, l);
+      h += '<rect x="' + (x0 + l * 28 + 1) + '" y="' + (28 + k * 28) + '" width="26" height="26" rx="4" style="fill:' + (d ? 'var(--accent)' : 'none') + ';fill-opacity:' + d + ';stroke:var(--line);stroke-width:1"/>';
+      if (!d) h += h6Tekst(x0 + l * 28 + 14, 28 + k * 28 + 18, '0', 'var(--muted)');
+    }
+    return h + h6Tekst(x0 + 56, 160, onder, 'var(--muted)');
+  };
+  return h6Svg(170, 'met monomen is de matrix vol, met Legendre-veeltermen diagonaaldominant, met orthogonale veeltermen voor de som diagonaal',
+    paneel(20, 'monomen', 'vol', () => 0.85) + paneel(184, 'Legendre', 'diagonaal weegt door', (k, l) => (k === l ? 0.85 : 0.18))
+    + paneel(348, 'orthogonaal', 'diagonaal', (k, l) => (k === l ? 0.85 : 0)));
+}
+
+/* het voorbeeld: de rechte 7/6 + x/2 door (0, 1), (1, 2), (2, 2) */
+function h6RechteFiguur() {
+  const y = x => 7 / 6 + x / 2, punten = [[0, 1], [1, 2], [2, 2]];
+  const X = x => 120 + x * 120, Y = v => 160 - v * 56;
+  let h = h6Lijn(X(-0.4), Y(0), X(2.4), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(y, -0.3, 2.3, X, Y, 'stroke:var(--accent);stroke-width:3');
+  punten.forEach(([x, f]) => {
+    h += h6Lijn(X(x), Y(f), X(x), Y(y(x)), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(f), 5.5, 'var(--hot)')
+      + h6Tekst(X(x), Y(0) + 18, x, 'var(--muted)') + h6Tekst(X(x) + 10, Y(f) + (f < y(x) ? 16 : -8), '(' + x + ', ' + f + ')', 'var(--hot)', 'start');
+  });
+  return h6Svg(184, 'de rechte y is 7/6 plus x/2 loopt tussen de punten (0,1), (1,2) en (2,2) door', h + h6Tekst(X(2.3) + 8, Y(y(2.3)) + 4, 'y = 7/6 + x/2', 'var(--accent)', 'start'));
+}
+
 lessons.push({
   id: 'h6-discreet', title: 'Veeltermen door meetpunten',
   lead: 'Hoe benader je meetpunten met een veelterm? Je vervangt de integraal door een gewogen som en lost een normaalstelsel op. De keuze van de basis bepaalt hoe goed dat stelsel geconditioneerd is.',
@@ -65,6 +106,7 @@ ${h6GelijkFiguur()}
 <h2>Opstellen van het normaalstelsel</h2>
 <p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
 $$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
+${h6ResiduFiguur()}
 <p>Om de kleinste-kwadratenbenadering te vinden, stel je het normaalstelsel (3.47) op in een of andere basis. Er zijn verschillende mogelijkheden.</p>
 <ul><li>De eenvoudigste keuze is de monomiale basis \(1,x,x^2,\ldots,x^n\). De coëfficiënten van \(y_n(x)=c_0+c_1x+c_2x^2+\cdots+c_nx^n\) volgen uit een stelsel met een volle matrix. Die basis heeft veel nadelen. Het stelsel is meestal slecht geconditioneerd. Het oplossen vraagt veel rekenwerk. Verander je de graad, dan moet je een groot deel van het werk opnieuw doen.</li>
 <li>Je kan ook klassieke orthogonale veeltermen als basis nemen, zoals de Legendre-veeltermen. Dan schrijf je \(y_n(x)=b_0P_0(x)+b_1P_1(x)+\cdots+b_nP_n(x)\). De elementen van het normaalstelsel worden
@@ -75,9 +117,11 @@ $$\sum_{i=1}^Nw_ip_k(x_i)p_l(x_i)=0\quad\text{voor}\quad l\ne k. \tag{6.5}$$
 Je zoekt de benadering dan in de vorm
 $$y_n(x)=a_0p_0(x)+a_1p_1(x)+\cdots+a_np_n(x). \tag{6.6}$$
 Householder stelde dat principe voor in 1953. Stiefel werkte het verder uit in 1955, en Forsythe zette het volledig op punt in 1957. Men noemt het bijna altijd de methode van Forsythe.</li></ul>
+${h6MatrixFiguur()}
 <p>Een voorbeeld met monomen. Fit \(y=c_0+c_1x\) aan \((0,1)\), \((1,2)\), \((2,2)\) met \(w_i=1\). De sommen zijn \(\sum1=3\), \(\sum x_i=3\), \(\sum x_i^2=5\), \(\sum f_i=5\) en \(\sum x_if_i=6\). Het normaalstelsel is dus</p>
 $$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}.$$
 <p>Trek de vergelijkingen af. Dan is \(2c_1=1\), dus \(c_1=\tfrac12\) en \(c_0=\tfrac76\). De rechte is \(y=\tfrac76+\tfrac12x\).</p>
+${h6RechteFiguur()}
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Je kan het probleem ook vervangen door de eis dat \(y_n(x_i)=f_i\) voor \(i=1,\ldots,N\). In de monomiale basis geeft dat een overgedetermineerd stelsel in de onbekenden \(c_0,c_1,\ldots,c_n\).</p>
 $$\left\{\begin{aligned}c_0+c_1x_1+c_2x_1^2+\cdots+c_nx_1^n&=f_1\\c_0+c_1x_2+c_2x_2^2+\cdots+c_nx_2^n&=f_2\\&\ \,\vdots\\c_0+c_1x_N+c_2x_N^2+\cdots+c_nx_N^n&=f_N\end{aligned}\right. \tag{6.7}$$
