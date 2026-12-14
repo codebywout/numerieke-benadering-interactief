@@ -89,7 +89,7 @@ lessons.push({
 ${straffenFiguur()}
 <p>De doelfunctie wordt</p>
 $$\begin{aligned}E_{\text{reg},\ell_1}&=\|D(Ac-f)\|_2^2+\lambda\|c\|_1\\&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\sum_{k=0}^n|c_k|.\end{aligned} \tag{7.16}$$
-<p>\(|c_k|\) is niet afleidbaar in \(0\). De optimaliteitsvoorwaarden vormen dus geen lineair stelsel meer, en je hebt andere methodes nodig. De demo's hieronder gebruiken coördinaatafdaling: je optimaliseert telkens één coëfficiënt.</p>
+<p>\(|c_k|\) is niet afleidbaar in \(0\). De optimaliteitsvoorwaarden vormen dus geen lineair stelsel meer, en je hebt andere methodes nodig. Een veelgebruikte methode is coördinaatafdaling: je optimaliseert telkens één coëfficiënt.</p>
 <h3>Waarom er nullen ontstaan</h3>
 <p>Neem één coëfficiënt en minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\), met \(\hat c\gt0\) de oplossing zonder straf.</p>
 <ul><li>Voor \(c\gt0\) is \(g'(c)=2(c-\hat c)+\lambda\). Dat is nul in \(c=\hat c-\tfrac\lambda2\), als dat positief is.</li>
@@ -141,36 +141,6 @@ $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr)
       draw();
     }
     add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met \(\rho=0\) is het grootste budget \(t=1\), zoals in het voorbeeld. Daar raakt de cirkel de diamant in de hoek \((0,1)\). Voor een groter budget verlaat de oplossing de hoek. Ridge geeft voor geen enkel budget een nul, want de schijf heeft geen hoeken. Met correlatie worden de cirkels schuine ellipsen, en het grootste budget verschuift. Ook dan landt LASSO bij een klein budget in een hoek. Dat is de reden waarom LASSO ijle oplossingen geeft.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, het LASSO-pad</h2>
-<p><b>De vraag.</b> Neem weer \(\sin(2\pi x)\) in 11 punten, nu met een veelterm van graad 9 in de Legendre-basis. Voor welke \(\lambda\) houdt LASSO maar twee van de tien coëfficiënten over? Welke twee zijn dat?</p>
-<p><b>Wat je ziet.</b> Boven de data met de ridge-benadering (blauw) en de LASSO-benadering (rood). Onder de coëfficiënten als functie van \(\lambda\), het pad, links voor LASSO en rechts voor ridge. De stippellijn is de gekozen \(\lambda\).</p>
-<p><b>Probeer dit.</b> Verhoog \(\lambda\) en volg hoe de LASSO-coëfficiënten één voor één op nul vallen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      let lg = -3, paths = null;
-      const D = sinData(0.1, 3), A = design(D.xs, 9, 'leg'), grid = linspace(1, -6, 57).map(v => +v.toFixed(3)), xx = linspace(0, 1, 301);
-      const compute = () => { let w = null; const las = grid.map(g => (w = lasso(A, D.fs, 10 ** g, w))); return { las, rid: grid.map(g => ridge(A, D.fs, 10 ** g)) }; };
-      const draw = () => {
-        paths = paths || compute();
-        const cL = lasso(A, D.fs, 10 ** lg, paths.las[grid.reduce((b, g, i) => (Math.abs(g - lg) < Math.abs(grid[b] - lg) ? i : b), 0)]), cR = ridge(A, D.fs, 10 ** lg);
-        const yL = evalC(cL, 'leg'), yR = evalC(cR, 'leg'), keep = cL.map((v, k) => (Math.abs(v) > 1e-10 ? k : -1)).filter(k => k >= 0), ok = keep.length === 2;
-        const pathPlot = (P, ttl) => ui.plot({ x: [-6, 1], y: [-1.2, 1.2], xlabel: 'log₁₀ λ', ylabel: ttl, height: 175, aria: `pad van de coëfficiënten, ${ttl}`,
-          series: Array.from({ length: 10 }, (_, k) => ({ pts: grid.map((g, i) => [g, P[i][k]]), color: pal(k), width: 1.6 })).concat([{ pts: [[lg, -1.2], [lg, 1.2]], color: 'var(--muted)', dash: '2 4' }]) });
-        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 200, aria: 'data met ridge en LASSO',
-          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
-            { pts: xx.map(x => [x, yR(x)]), color: 'var(--accent)', width: 2, label: 'ridge' },
-            { pts: xx.map(x => [x, yL(x)]), color: 'var(--hot)', width: 2, label: 'LASSO' }] })
-          + `<div class="split"><div>${pathPlot(paths.las, 'cₖ (LASSO)')}</div><div>${pathPlot(paths.rid, 'cₖ (ridge)')}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} blijven enkel ${keep.map(k => 'c' + SUB(k)).join(' en ')} over. Ridge houdt alle tien coëfficiënten.`
-            : `Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} zijn ${keep.length} LASSO-coëfficiënten niet nul${keep.length && keep.length <= 5 ? ', namelijk ' + keep.map(k => 'c' + SUB(k)).join(', ') : ''}. Ridge heeft er 10.`, ok);
-      };
-      const sl = ui.slider(c, { label: 'log₁₀ λ', min: -6, max: 1, step: 0.125, value: -3, fmt: v => nl(v, 2) }, v => { lg = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 0));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor \(\log_{10}\lambda\) tussen ongeveer \(-0.4\) en \(0.5\) blijven enkel \(c_1\) en \(c_3\) over. Dat is geen toeval. Op \([0,1]\) is \(\sin(2\pi x)\) oneven rond \(x=\tfrac12\), en daarom zijn enkel de oneven Legendre-veeltermen \(P_1,P_3,P_5,\dots\) echt nodig. LASSO vindt die structuur zelf. Ridge krimpt alle coëfficiënten geleidelijk, maar maakt er geen enkele exact nul. Bij nog grotere \(\lambda\) verdwijnen bij LASSO ook de laatste termen.</p></div>`);
     ui.quiz(root, { q: 'Een KK-coëfficiënt in een orthonormale basis is ĉₖ = 0.3. Bij welke λ wordt hij nul met LASSO (7.16)?',
       opts: ['λ ≥ 0.3', 'λ ≥ 0.6', 'Nooit, hij krimpt enkel', 'λ ≥ 0.15'], correct: 1,
       why: 'Soft-thresholding met τ = λ/2: de coëfficiënt is nul zodra |ĉₖ| ≤ λ/2, dus λ ≥ 0.6. "Nooit" is het antwoord voor ridge.' });
