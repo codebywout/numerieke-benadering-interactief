@@ -3,24 +3,26 @@
    ===================================================================== */
 /* het voorbeeld met de hand: de parabool past beter bij de metingen, de rechte voorspelt beter in x = 3 */
 function rechteParabool() {
-  /* getekend is de afwijking y(x) − f(x) = y(x) − x, zodat de verschillen zichtbaar zijn */
-  const X = x => 58 + x * 110, Y = v => 180 - v * 360;
+  /* links de krommen door de metingen, rechts de drie waarden in x = 3 sterk vergroot */
+  const X = x => 34 + x * 80, Y = v => 196 - v * 50;
   const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  const stip = (x, v) => '<circle cx="' + X(x) + '" cy="' + Y(v) + '" r="5.5" style="fill:var(--hot)"/>';
-  const lijn = (g, kl) => '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:3"/>';
-  let h = '<rect x="' + X(2.5) + '" y="14" width="' + (X(3.18) - X(2.5)) + '" height="' + (Y(0) - 8) + '" rx="6" style="fill:var(--muted);opacity:.12"/>'
-    + tekst(X(2.84), 30, 'nieuw punt', 'var(--muted)');
-  [0, 0.2, 0.4].forEach(v => (h += '<line x1="' + X(0) + '" y1="' + Y(v) + '" x2="' + X(3) + '" y2="' + Y(v) + '" style="stroke:var(--line);stroke-width:1' + (v ? '' : ';stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4') + '"/>'
-    + tekst(X(0) - 12, Y(v) + 4, v, 'var(--muted)', 'end')));
-  [0, 1, 2, 3].forEach(x => (h += tekst(X(x), Y(0) + 24, 'x = ' + x, 'var(--muted)')));
-  h += lijn(() => 1 / 15, 'var(--accent)') + lijn(x => 0.1 - 0.2 * x + 0.1 * x * x, 'var(--warm)')
-    + stip(0, 0.1) + stip(1, 0) + stip(2, 0.1)
-    + '<circle cx="' + X(3) + '" cy="' + Y(0.4) + '" r="5" style="fill:var(--warm)"/><circle cx="' + X(3) + '" cy="' + Y(1 / 15) + '" r="5" style="fill:var(--accent)"/>'
-    + tekst(X(3) + 14, Y(0.4) + 4, 'parabool: 0.4', 'var(--warm)', 'start')
-    + tekst(X(3) + 14, Y(1 / 15) + 2, 'rechte: 0.07', 'var(--accent)', 'start')
-    + tekst(X(3) + 14, Y(0) + 8, 'echte functie', 'var(--muted)', 'start')
-    + tekst(X(1), Y(0.2) - 8, 'rode stippen: metingen', 'var(--hot)');
-  return '<svg viewBox="0 0 480 212" role="img" aria-label="afwijking van de echte functie: de parabool gaat door de metingen maar loopt in x = 3 ver weg, de rechte blijft dicht bij nul" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  const lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+  const stip = (x, y, r, kl) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + kl + '"/>';
+  const kromme = (g, kl) => '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>';
+  let h = lijn(X(0), Y(0), X(3), Y(0), 'stroke:var(--line);stroke-width:2');
+  [0, 1, 2, 3].forEach(x => (h += tekst(X(x), Y(0) + 18, x, 'var(--muted)')));
+  h += kromme(x => 1 / 15 + x, 'var(--accent)') + kromme(x => 0.1 + 0.8 * x + 0.1 * x * x, 'var(--warm)')
+    + [[0, 0.1], [1, 1], [2, 2.1]].map(([x, y]) => stip(X(x), Y(y), 5, 'var(--hot)')).join('');
+  /* het uitvergrote deel: een verticale schaal van 2.9 tot 3.45 */
+  const Z = v => 196 - (v - 2.9) * 300;
+  h += '<circle cx="' + X(3) + '" cy="' + Y(3.2) + '" r="20" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4"/>'
+    + lijn(X(3) + 14, Y(3.2) - 14, 326, 24, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4')
+    + lijn(X(3) + 14, Y(3.2) + 14, 326, 196, 'stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4')
+    + '<rect x="326" y="24" width="150" height="172" rx="8" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>'
+    + tekst(401, 16, 'in x = 3, vergroot', 'var(--muted)')
+    + [[3, 'var(--muted)', 'echt: 3'], [46 / 15, 'var(--accent)', 'rechte: 3.07'], [3.4, 'var(--warm)', 'parabool: 3.4']]
+      .map(([v, kl, t]) => stip(348, Z(v), 6, kl) + tekst(362, Z(v) + (v === 3 ? 10 : v < 3.2 ? 0 : 5), t, kl, 'start')).join('');
+  return '<svg viewBox="0 0 480 220" role="img" aria-label="links de rechte en de parabool door drie metingen, rechts vergroot hun waarde in x = 3: de rechte ligt dicht bij de echte waarde, de parabool ver erboven" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
 lessons.push({
@@ -71,9 +73,7 @@ ${figuur}
 <p><b>Een klein voorbeeld met de hand.</b> De drie metingen \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\) liggen ongeveer op de echte functie \(f(x)=x\). Vergelijk twee benaderingen. Daarna voorspel je met elk de waarde in een nieuw punt \(x=3\), waar \(f(3)=3\).</p>
 <div class="scroll-x"><table class="data" aria-label="rechte en parabool vergeleken"><thead><tr><th style="text-align:left">benadering</th><th>formule</th><th>trainingsfout</th><th>in \(x=3\)</th><th>te hoog</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-weight:700;color:var(--accent)">rechte</td><td>\(\tfrac1{15}+x\)</td><td>\(\tfrac1{150}\)</td><td>\(3.07\)</td><td><b>\(0.07\)</b></td></tr>
-<tr><td style="text-align:left;font-weight:700;color:var(--warm)">parabool</td><td>\(0.1+0.8x+0.1x^2\)</td><td>\(0\)</td><td>\(3.4\)</td><td><b>\(0.4\)</b></td></tr></tbody></table></div>
-<p>De figuur toont niet de krommen zelf, maar hoeveel ze afwijken van de echte functie, dus \(y(x)-x\). Zo worden de kleine verschillen zichtbaar.</p>
-${rechteParabool()}
+<tr><td style="text-align:left;font-weight:700;color:var(--warm)">parabool</td><td>\(0.1+0.8x+0.1x^2\)</td><td>\(0\)</td><td>\(3.4\)</td><td><b>\(0.4\)</b></td></tr></tbody></table></div>${rechteParabool()}
 <p>De parabool gaat door alle drie de punten en past dus beter bij de metingen. Toch voorspelt ze slechter: ze heeft de meetfouten mee nagebouwd.</p>
 <h2>Detecteren van overfitting, de generalisatiefout</h2>
 <p>In het voorbeeld zag je de overfitting met het blote oog. In het algemeen lukt dat niet, om drie voor de hand liggende redenen.</p>
