@@ -153,7 +153,7 @@ function h6StrijdigFiguur() {
     y = splineFit(xs, fs, xs.map(() => 1), T, k).y;
   const X = (x) => 40 + x * 80,
     Y = (v) => 165 - v * 70;
-  let h = h6Tekst(240, 14, "N = 14 meetpunten, dus 14 vergelijkingen", "var(--hot)");
+  let h = "";
   h += h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:3");
   xs.forEach((x, i) => {
     h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), "stroke:var(--warm);stroke-width:2.5") + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
