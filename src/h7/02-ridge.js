@@ -157,6 +157,39 @@ function eenCoefficientFiguur() {
   return '<svg viewBox="0 0 480 184" role="img" aria-label="animatie: als lambda groeit, wordt de parabool smaller en schuift het minimum van 3 naar 0" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
+/* voorbeeld 1: de constante c* = 6/(3 + λ) door de metingen 1, 2, 3 zakt naar nul */
+function constanteFiguur() {
+  const Y = v => 150 - v * 42;
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const lijn = (y, stijl) => '<line x1="60" y1="' + y + '" x2="330" y2="' + y + '" style="' + stijl + '"/>';
+  let h = lijn(Y(0), 'stroke:var(--line);stroke-width:2');
+  [[2, 'var(--muted)', 'λ = 0:  c* = 2'], [1.5, 'var(--accent)', 'λ = 1:  c* = 1.5'], [1, 'var(--warm)', 'λ = 3:  c* = 1']]
+    .forEach(([c, kl, t]) => (h += lijn(Y(c), 'stroke:' + kl + ';stroke-width:2.8') + tekst(342, Y(c) + 4, t, kl)));
+  [1, 2, 3].forEach((f, i) => (h += '<circle cx="' + (110 + i * 85) + '" cy="' + Y(f) + '" r="6" style="fill:var(--hot)"/>' + tekst(120 + i * 85, Y(f) - 6, f, 'var(--hot)')));
+  h += tekst(38, Y(0) + 4, '0', 'var(--muted)');
+  return '<svg viewBox="0 0 480 164" role="img" aria-label="de constante benadering van drie metingen zakt van 2 naar 1.5 en 1 als lambda groeit" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
+/* voorbeeld 2: het pad van c*(λ) in het (c₁, c₂)-vlak */
+function padFiguur() {
+  const X = a => 110 + a * 110, Y = b => 140 - b * 300;
+  const c = l => { const det = (2 + l) ** 2 - 1; return [(4 * (2 + l) - 2) / det, 2 * l / det]; };
+  const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const lijn = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--line);stroke-width:2"/>';
+  const stip = (l, kl) => '<circle cx="' + X(c(l)[0]) + '" cy="' + Y(c(l)[1]) + '" r="6" style="fill:' + kl + '"/>';
+  /* λ van 0 tot heel groot */
+  const pts = linspace(0, 0.995, 200).map(t => c(t / (1 - t))).map(([a, b]) => X(a).toFixed(1) + ',' + Y(b).toFixed(1)).join(' ');
+  let h = lijn(X(0), Y(0), X(2.3), Y(0)) + lijn(X(0), Y(0), X(0), 14)
+    + tekst(X(2.3) + 14, Y(0) + 4, 'c₁', 'var(--muted)') + tekst(X(0) - 14, 20, 'c₂', 'var(--muted)')
+    + '<polyline points="' + pts + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
+    + stip(0, 'var(--muted)') + stip(1, 'var(--warm)')
+    + '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="5" style="fill:var(--accent)"/>'
+    + tekst(X(2), Y(0) + 22, 'λ = 0: (2, 0)', 'var(--muted)')
+    + tekst(X(c(1)[0]) + 10, Y(c(1)[1]) - 10, 'λ = 1: (5/4, 1/4)', 'var(--warm)', 'start')
+    + tekst(X(0), Y(0) + 22, 'λ → ∞', 'var(--accent)');
+  return '<svg viewBox="0 0 480 172" role="img" aria-label="het pad van de oplossing: c1 krimpt van 2 naar 0, terwijl c2 eerst van 0 stijgt en daarna terugkeert" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: "h7-ridge",
   title: "Regularisatie en ridge regression",
@@ -198,7 +231,9 @@ $$\begin{aligned}\nabla_cE_{\text{reg}}(c)&=\nabla_c\bigl(c^T(A^TWA+\lambda I)c\
 $$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
 <p>Vergeleken met het normaalstelsel (6.10) van de discrete benadering is er maar één ding veranderd. Bij \(L_2\)-regularisatie komt er een extra term \(\lambda\) op de diagonaal. Dat heeft een belangrijk praktisch voordeel. De technieken om het normaalstelsel op te lossen, kan je ook hier gebruiken. Bovendien is \(A^TWA\) positief semidefiniet. Voor \(\lambda\gt0\) is \(A^TWA+\lambda I\) dus positief definiet. Het stelsel heeft altijd precies één oplossing, en dat is het minimum. De eigenwaarden schuiven ook op met \(\lambda\). Het conditiegetal daalt van \(\mu_{\max}/\mu_{\min}\) naar \((\mu_{\max}+\lambda)/(\mu_{\min}+\lambda)\).</p>
 <p>Twee kleine voorbeelden, met \(W=I\). Neem eerst \(A=(1,1,1)^T\) en \(f=(1,2,3)^T\). Zonder regularisatie is \(3c^*=6\), dus \(c^*=2\), het gemiddelde. Met ridge is \((3+\lambda)c^*=6\), dus \(c^*=\tfrac{6}{3+\lambda}\). De coëfficiënt krimpt naar nul, maar wordt nooit nul.</p>
+${constanteFiguur()}
 <p>Neem dan \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\) en \(f=(2,0,2)^T\). Dan heeft \(A^TA\) de rijen \((2,1)\) en \((1,2)\), en is \(A^Tf=(4,2)^T\). Bij \(\lambda=0\) is \(c^*=(2,0)^T\). Bij \(\lambda=1\) los je \(3c_1+c_2=4\) en \(c_1+3c_2=2\) op. Dat geeft \(c^*=(\tfrac54,\tfrac14)^T\). De coëfficiënt \(c_1\) krimpt, maar \(c_2\) gaat van \(0\) naar \(\tfrac14\). Dat komt door de koppeling in \(A^TA\). Ridge krimpt dus niet elke coëfficiënt apart zodra de kolommen niet orthogonaal zijn.</p>
+${padFiguur()}
 <h3>Opmerking 7.3, Tikhonovregularisatie</h3>
 <p>Met de kostfunctie (7.11) bestraf je de grootte van de coëfficiënten, maar elke coëfficiënt krijgt hetzelfde gewicht. Wil je de coëfficiënten verschillend bestraffen, dan geef je de straf gewichten.</p>
 $$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2, \tag{7.15}$$
