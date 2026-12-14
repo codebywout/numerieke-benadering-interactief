@@ -162,7 +162,13 @@ $$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2 \tag{6.8}$$
 $$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
 <p>Het minimalisatieprobleem (6.8) is dus hetzelfde als het discrete kleinste-kwadratenprobleem (6.3). De numerieke lineaire algebra toont aan dat de oplossing van (6.8) voldoet aan</p>
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
-<p>Waarom? Schrijf de te minimaliseren functie als \((Ac-f)^TW(Ac-f)\). Haar gradiënt naar \(c\) is \(2A^TW(Ac-f)\). In het minimum is die nul. Dat is precies (6.10). Dit is gewoon het klassieke normaalstelsel uit de benaderingstheorie. In Sectie 2.4 zag je al numerieke methodes om het op te lossen, zoals QR op \(DA\). Die vermijden het slechte conditiegetal van \(A^TWA\).</p>
+<p><b>Waarom (6.10)?</b> Je zoekt de \(c\) waarvoor de fout zo klein mogelijk is.</p>
+<p><b>1. Schrijf de fout uit.</b> Het kwadraat van de norm in (6.9) is een functie van \(c\).</p>
+$$\begin{aligned}F(c)&=(Ac-f)^TW(Ac-f)\\&=c^TA^TWAc-2c^TA^TWf+f^TWf.\end{aligned}$$
+<p><b>2. Leid af.</b> In een minimum is de gradiënt nul, zoals bij een functie van één veranderlijke de afgeleide nul is.</p>
+$$\nabla F(c)=2A^TWAc-2A^TWf=0.$$
+<p><b>3. Herschik.</b> Deel door 2 en breng de tweede term naar rechts. Dat geeft \(A^TWAc=A^TWf\), dus precies (6.10). Dit is het normaalstelsel van daarnet, nu in matrixvorm.</p>
+<p><b>Hoe los je het op?</b> Niet door eerst \(A^TWA\) te berekenen. Het conditiegetal daarvan is het kwadraat van dat van \(DA\), dus afrondingsfouten wegen veel zwaarder door. Beter is de QR-factorisatie \(DA=QR\) uit Sectie 2.4. Dan volgt \(c\) uit het driehoeksstelsel \(Rc=Q^TDf\).</p>
 ${h6ProjectieFiguur()}
 <p>Een voorbeeld. Neem \(A\) met rijen \((1,0)\), \((1,1)\), \((1,2)\), verder \(f=(1,3,3)^T\) en \(W=I\). Dan is \(A^TA\) dezelfde matrix als hierboven, met \(A^Tf=(7,9)^T\). Je vindt \(c_1=1\) en \(c_0=\tfrac43\). Het residu is \(r=f-Ac=\bigl(-\tfrac13,\tfrac23,-\tfrac13\bigr)^T\). Controleer dat \(A^Tr=(0,0)^T\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten. Verder is \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\).</p>
 ${h6ResiduVoorbeeld()}</div>`);
