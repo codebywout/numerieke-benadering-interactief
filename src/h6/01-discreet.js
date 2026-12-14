@@ -94,7 +94,7 @@ $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
 ${h6DiscreetFiguur(true)}
 <p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
 <p>Een klein voorbeeld. Neem de drie punten \(x_i=-1,0,1\), elk met gewicht \(w_i=1\). Een discrete functie is dan gewoon een rij van drie waarden. Neem \(f=(1,2,3)\) en \(g=(1,-1,0)\).</p>
-<p>Voor het scalair product vermenigvuldig je per punt het gewicht met de twee waarden, en daarna tel je alles op.</p>
+<p>Met (6.1) is dan</p>
 $$(f,g)=1\cdot1\cdot1+1\cdot2\cdot(-1)+1\cdot3\cdot0=1-2+0=-1.$$
 <p>De norm in het kwadraat is het scalair product van \(f\) met zichzelf.</p>
 $$\|f\|^2=(f,f)=1^2+2^2+3^2=14.$$
