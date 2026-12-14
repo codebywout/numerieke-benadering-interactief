@@ -57,7 +57,7 @@ $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i
 <p>heet de generalisatiefout. Vanaf wanneer is er sprake van overfitting? Dit weet je al.</p>
 <ul><li>Verhoog je de graad, dan daalt de trainingsfout monotoon. Dat volgt uit de eigenschappen van beste benaderingen in groeiende deelruimtes. Een veelterm van graad \(n\) is ook een veelterm van graad \(n+1\). De beste benadering van graad \(n+1\) is dus minstens even goed.</li>
 <li>Verhoog je de graad, dan verwacht je dat de generalisatiefout op een bepaald moment weer begint te stijgen.</li></ul>
-<p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen. De demo onderaan deze les tekent die twee foutcurves voor dezelfde data.</p>
+<p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen.</p>
 <p>Opnieuw een klein voorbeeld. Neem als training \((0,0)\), \((1,1)\), \((2,1)\) en als test \((3,2)\), met alle gewichten 1.</p>
 <div class="scroll-x"><table class="data" aria-label="trainings- en testfout per graad"><thead><tr><th style="text-align:left;font-family:inherit">graad</th><th>model</th><th>\(E_{\text{training}}\)</th><th>\(E_{\text{test}}\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">0</td><td>\(\tfrac23\)</td><td>\(\tfrac23\)</td><td>\(\tfrac{16}9\)</td></tr>
@@ -69,56 +69,6 @@ $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i
 <h3>Opmerking 7.2, alternatieven voor validatie</h3>
 <p>Veel testdata maken voelt wat als verspilling. Hetzelfde geldt als je niet alle beschikbare data voor training gebruikt. Er is dan ook veel onderzoek gedaan naar andere manieren, en dat loopt nog. Eén manier is leave-one-out-kruisvalidatie. Je stelt meerdere benaderingen op, en laat telkens één datapunt weg. Dan kijk je hoe goed die benaderingen het weggelaten punt voorspellen. Dit principe wiskundig in detail uitwerken gaat te ver voor de cursus.</p>
 <p>Met de drie trainingspunten van hierboven gaat dat zo. Een constante zonder \((0,0)\) is \(1\), fout \(1\). Zonder \((1,1)\) is ze \(\tfrac12\), fout \(\tfrac12\). Zonder \((2,1)\) is ze \(\tfrac12\), fout \(\tfrac12\). De som van de kwadraten is \(\tfrac32\). Een rechte geeft fouten \(1\), \(\tfrac12\) en \(1\), samen \(\tfrac94\). Leave-one-out verkiest hier dus de constante. Het testpunt \((3,2)\) verkoos de rechte. Met zo weinig punten hangt het oordeel sterk af van welke punten je test.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, trainings- en testfout bij stijgende graad</h2>
-<p><b>De vraag.</b> Neem de data van de cursus, \(\sin(2\pi x)\) in 11 equidistante punten met ruis \(\sigma=0.1\). Welke graad heeft de kleinste testfout? En wijst leave-one-out, dat geen extra data gebruikt, dezelfde graad aan?</p>
-<p><b>Wat je ziet.</b> Boven de trainingspunten (oranje), 100 nieuwe testpunten (grijs) en de kleinste-kwadratenveelterm \(y_n\). Onder de gemiddelde kwadratische fout per graad, op de training (blauw), op de test (rood) en met leave-one-out (groen, gestreept). De stippellijn is \(\sigma^2\).</p>
-<p><b>Probeer dit.</b> Schuif de graad naar het minimum van de rode curve. Verander daarna de ruisrealisatie en kijk of de beste graad verspringt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const sig = 0.1, xx = linspace(0, 1, 301), cache = {};
-      let n = 1, seed = 3;
-      const errors = s => {
-        if (cache[s]) return cache[s];
-        const D = sinData(sig, s), err = [], loo = [];
-        for (let m = 0; m <= 10; m++) {
-          const y = evalC(ridge(design(D.xs, m, 'leg'), D.fs, 0), 'leg');
-          err.push([mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]);
-          if (m <= 9) {
-            let q = 0;
-            for (let j = 0; j < 11; j++) {
-              const xs = D.xs.filter((_, i) => i !== j), fs = D.fs.filter((_, i) => i !== j);
-              q += (D.fs[j] - evalC(ridge(design(xs, m, 'leg'), fs, 0), 'leg')(D.xs[j])) ** 2;
-            }
-            loo.push(q / 11);
-          }
-        }
-        const best = err.reduce((b, e, k) => (e[1] < err[b][1] ? k : b), 0), bestL = loo.reduce((b, e, k) => (e < loo[b] ? k : b), 0);
-        return (cache[s] = { D, err, loo, best, bestL });
-      };
-      const draw = () => {
-        const { D, err, loo, best, bestL } = errors(seed), ok = n === best, cl = v => Math.min(Math.max(v, 2e-4), 50);
-        const y = evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
-        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 210, aria: 'data en benadering',
-          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-            { pts: D.xt.map((x, i) => [x, D.ft[i]]), color: 'var(--muted)', marker: true, r: 1.6, noLine: true, label: 'testpunten' },
-            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'trainingspunten' },
-            { pts: xx.map(x => [x, Math.max(-1.6, Math.min(1.6, y(x)))]), color: 'var(--accent)', width: 2.5, label: `y${SUB(n)}` }] })
-          + ui.plot({ x: [0, 10], y: [2e-4, 50], ylog: true, xlabel: 'graad n', ylabel: 'gem. kwadr. fout', height: 190, aria: 'fouten per graad',
-            series: [{ pts: err.map((e, k) => [k, cl(e[0])]), color: 'var(--accent)', marker: true, r: 3, label: 'training' },
-              { pts: err.map((e, k) => [k, cl(e[1])]), color: 'var(--hot)', marker: true, r: 3, label: 'test' },
-              { pts: loo.map((e, k) => [k, cl(e)]), color: 'var(--ok)', dash: '4 3', marker: true, r: 2.5, label: 'leave-one-out' },
-              { pts: [[0, sig * sig], [10, sig * sig]], color: 'var(--muted)', dash: '2 4', label: 'σ²' },
-              { pts: [[n, 2e-4], [n, 50]], color: 'var(--muted)', dash: '2 4' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Graad ${n} heeft de kleinste testfout, ${fmt(err[n][1], 2, 'exp')}. Leave-one-out kiest graad ${bestL}${bestL === best ? ', dezelfde' : ''}.`
-            : `Graad ${n} heeft trainingsfout ${fmt(err[n][0], 2, 'exp')} en testfout ${fmt(err[n][1], 2, 'exp')}.${n === 10 ? ' Je interpoleert de 11 punten.' : ''}`, ok);
-      };
-      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 10, step: 1, value: 1 }, v => { n = v; draw(); });
-      ui.slider(c, { label: 'ruisrealisatie', min: 1, max: 20, step: 1, value: 3 }, v => { seed = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, errors(seed).best));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De trainingsfout daalt altijd en wordt nul bij graad 10, want dan interpoleer je. De testfout daalt sterk tot graad 3 en blijft dan een tijd vlak, net boven \(\sigma^2\). Lager kan ze niet, want ook de echte functie maakt die fout op ruizige testpunten. Bij graad 9 en 10 stijgt ze weer. Dat is overfitting. Welke graad precies de kleinste testfout heeft, hangt af van de ruis. Meestal is het graad 5 of 6. Leave-one-out kiest meestal graad 3. Dat is voorzichtiger, maar de testfout is daar bijna even klein. En leave-one-out waarschuwt heel duidelijk voor de hoge graden.</p></div>`);
     ui.quiz(root, { q: 'Je verhoogt de graad van een KK-veelterm van 4 naar 5 (zelfde data). Wat weet je zeker?',
       opts: ['De testfout daalt', 'De trainingsfout stijgt niet', 'Beide fouten dalen', 'De trainingsfout wordt nul'], correct: 1,
       why: 'De veeltermen van graad 4 zitten in die van graad 5, dus de beste benadering van graad 5 is minstens even goed op de trainingsdata. Over de testfout weet je niets zonder te meten.' });
