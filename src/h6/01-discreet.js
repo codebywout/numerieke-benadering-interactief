@@ -162,13 +162,7 @@ $$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2 \tag{6.8}$$
 $$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
 <p>Het minimalisatieprobleem (6.8) is dus hetzelfde als het discrete kleinste-kwadratenprobleem (6.3). De numerieke lineaire algebra toont aan dat de oplossing van (6.8) voldoet aan</p>
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
-<p><b>Waarom (6.10)?</b> Je zoekt de \(c\) waarvoor de fout zo klein mogelijk is.</p>
-<p><b>1. Schrijf de fout uit.</b> Het kwadraat van de norm in (6.9) is een functie van \(c\).</p>
-$$\begin{aligned}F(c)&=(Ac-f)^TW(Ac-f)\\&=c^TA^TWAc-2c^TA^TWf+f^TWf.\end{aligned}$$
-<p><b>2. Leid af.</b> In een minimum is de gradiënt nul, zoals bij een functie van één veranderlijke de afgeleide nul is.</p>
-$$\nabla F(c)=2A^TWAc-2A^TWf=0.$$
-<p><b>3. Herschik.</b> Deel door 2 en breng de tweede term naar rechts. Dat geeft \(A^TWAc=A^TWf\), dus precies (6.10). Dit is het normaalstelsel van daarnet, nu in matrixvorm.</p>
-<p><b>Hoe los je het op?</b> Niet door eerst \(A^TWA\) te berekenen. Het conditiegetal daarvan is het kwadraat van dat van \(DA\), dus afrondingsfouten wegen veel zwaarder door. Beter is de QR-factorisatie \(DA=QR\) uit Sectie 2.4. Dan volgt \(c\) uit het driehoeksstelsel \(Rc=Q^TDf\).</p>
+<p>Dit is het klassieke normaalstelsel uit de benaderingstheorie. In Sectie 2.4 zag je al numerieke methodes om het op te lossen, zoals QR op \(DA\). Die vermijden het slechte conditiegetal van \(A^TWA\).</p>
 ${h6ProjectieFiguur()}
 <p><b>Een voorbeeld.</b> Zoek de rechte \(y=c_0+c_1x\) bij de punten \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\).</p>
 <p><b>1. Het overgedetermineerd stelsel.</b> Eis dat de rechte door alle drie de punten gaat. Dat zijn drie vergelijkingen voor twee onbekenden, en ze hebben geen exacte oplossing.</p>
