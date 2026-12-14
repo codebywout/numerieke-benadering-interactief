@@ -70,6 +70,21 @@ function foutFiguur() {
   return '<svg viewBox="0 0 480 ' + (Y(0.0001) + 48) + '" role="img" aria-label="de trainingsfout daalt steeds, de testfout daalt eerst en stijgt weer bij hoge graad" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
+/* drie trainingspunten en een testpunt: graad 0, 1 en 2 */
+function drieModellenFiguur() {
+  const X = x => 40 + x * 110, Y = v => 200 - v * 80;
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const lijn = (g, kl) => '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>';
+  let h = '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(3) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>';
+  [0, 1, 2, 3].forEach(x => (h += tekst(X(x) - 4, Y(0) + 18, x, 'var(--muted)')));
+  [[() => 2 / 3, 'var(--muted)', 'graad 0', 2 / 3], [x => 1 / 6 + x / 2, 'var(--accent)', 'graad 1', 5 / 3], [x => 1.5 * x - 0.5 * x * x, 'var(--warm)', 'graad 2', 0]]
+    .forEach(([g, kl, naam, eind]) => (h += lijn(g, kl) + '<circle cx="' + X(3) + '" cy="' + Y(eind) + '" r="4" style="fill:' + kl + '"/>' + tekst(X(3) + 14, Y(eind) + 4, naam, kl)));
+  h += [[0, 0], [1, 1], [2, 1]].map(([x, y]) => '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="5.5" style="fill:var(--hot)"/>').join('')
+    + '<circle cx="' + X(3) + '" cy="' + Y(2) + '" r="6" style="fill:none;stroke:var(--hot);stroke-width:2.5"/>'
+    + tekst(X(3) + 14, Y(2) + 2, 'testpunt', 'var(--hot)');
+  return '<svg viewBox="0 0 480 224" role="img" aria-label="drie modellen door drie trainingspunten: in het testpunt ligt de rechte het dichtst, de parabool het verst" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-overfitting', title: 'Overfitting en generalisatiefout',
   lead: 'Wanneer is een benadering te goed? Als ze de meetfouten mee nabouwt. Dat zie je niet aan de fout op de gebruikte data, wel aan de fout op nieuwe testdata.',
@@ -142,6 +157,7 @@ ${foutFiguur()}
 <tr><td style="text-align:left;font-family:inherit">0</td><td>\(\tfrac23\)</td><td>\(\tfrac23\)</td><td>\(\tfrac{16}9\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>\(\tfrac16+\tfrac12x\)</td><td>\(\tfrac16\)</td><td>\(\tfrac19\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>\(\tfrac32x-\tfrac12x^2\)</td><td>\(0\)</td><td>\(4\)</td></tr></tbody></table></div>
+${drieModellenFiguur()}
 <p>De trainingsfout daalt monotoon. De testfout is het kleinst bij graad 1. De parabool interpoleert en voorspelt in \(x=3\) de waarde \(0\) in plaats van \(2\).</p>
 <h3>Opmerking 7.1, bias-variance trade-off</h3>
 <p>De kleinste-kwadratenfout bij training is een deterministische grootheid. Het gaat om het verschil tussen de benadering en de meting in de meetpunten. Daarom noemt men de trainingsfout soms een vertekening (Engels bias). De generalisatiefout bereken je met testdata in willekeurig gekozen extra meetpunten. Ze is dus een toevalsvariabele, een steekproef (Engels sample) uit een verdeling van mogelijke generalisatiefouten. Bij overfitting kan je hevige schommelingen verwachten in de generalisatiefout als functie van het meetpunt. De grootheid \(E_{\text{test}}\) meet dan ook de variantie van die generalisatiefouten. Daarom noemt men de keuze van de graad in machine learning vaak de bias-variance trade-off.</p>
