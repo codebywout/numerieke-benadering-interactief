@@ -3,65 +3,188 @@
    ===================================================================== */
 /* probleemstelling: meetpunten (x_r, f_r) en een functie y die er goed bij aansluit */
 function h6ProbleemFiguur() {
-  const xs = linspace(0.2, 4.8, 14), g = x => 1.1 + 0.55 * Math.sin(1.5 * x) + 0.08 * x, fs = xs.map((x, i) => g(x) + 0.14 * Math.sin(11 * i + 2));
-  const X = x => 40 + x * 80, Y = v => 150 - v * 66;
-  return h6Svg(160, 'veertien meetpunten en een kromme y die er vlot tussen door loopt',
-    h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(g, 0.2, 4.8, X, Y, 'stroke:var(--accent);stroke-width:3')
-    + xs.map((x, i) => h6Stip(X(x), Y(fs[i]), 4.5, 'var(--hot)')).join('')
-    + h6Tekst(X(xs[3]), Y(fs[3]) - 12, '(xᵣ, fᵣ)', 'var(--hot)') + h6Tekst(X(4.8) + 10, Y(g(4.8)) + 4, 'y(x)', 'var(--accent)', 'start'));
+  const xs = linspace(0.2, 4.8, 14),
+    g = (x) => 1.1 + 0.55 * Math.sin(1.5 * x) + 0.08 * x,
+    fs = xs.map((x, i) => g(x) + 0.14 * Math.sin(11 * i + 2));
+  const X = (x) => 40 + x * 80,
+    Y = (v) => 150 - v * 66;
+  return h6Svg(
+    160,
+    "veertien meetpunten en een kromme y die er vlot tussen door loopt",
+    h6Lijn(X(0), Y(0), X(5), Y(0), "stroke:var(--line);stroke-width:2") +
+      h6Kromme(g, 0.2, 4.8, X, Y, "stroke:var(--accent);stroke-width:3") +
+      xs.map((x, i) => h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)")).join("") +
+      h6Tekst(X(xs[3]), Y(fs[3]) - 12, "(xᵣ, fᵣ)", "var(--hot)") +
+      h6Tekst(X(4.8) + 10, Y(g(4.8)) + 4, "y(x)", "var(--accent)", "start"),
+  );
 }
 
 /* bewegende figuur: het gewicht van één meetpunt groeit, en de kleinste-kwadratenspline komt ernaartoe */
 function h6GewichtAnimatie() {
-  const k = 3, T = clamped(0, 5, [1.25, 2.5, 3.75], k), xs = linspace(0.1, 4.9, 16), zwaar = 7;
-  const fs = xs.map((x, i) => 1.1 + 0.4 * Math.sin(1.4 * x) + 0.1 * Math.sin(9 * i + 1) + (i === zwaar ? 0.85 : 0));
-  const X = x => 40 + x * 80, Y = v => 160 - v * 62, xx = linspace(0, 5, 121);
+  const k = 3,
+    T = clamped(0, 5, [1.25, 2.5, 3.75], k),
+    xs = linspace(0.1, 4.9, 16),
+    zwaar = 7;
+  const fs = xs.map(
+    (x, i) =>
+      1.1 +
+      0.4 * Math.sin(1.4 * x) +
+      0.1 * Math.sin(9 * i + 1) +
+      (i === zwaar ? 0.85 : 0),
+  );
+  const X = (x) => 40 + x * 80,
+    Y = (v) => 160 - v * 62,
+    xx = linspace(0, 5, 121);
   /* van gewicht 1 naar 30 en terug, met even stilstaan aan beide kanten */
   const t = [0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 0.8, 0.6, 0.4, 0.2, 0];
-  const fits = t.map(a => splineFit(xs, fs, xs.map((_, i) => (i === zwaar ? Math.pow(30, a) : 1)), T, k).y);
-  const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="7s" repeatCount="indefinite"/>';
-  const lijnen = fits.map(y => xx.map(x => X(x).toFixed(1) + ',' + Y(y(x)).toFixed(1)).join(' '));
-  const stil = xx.map(x => X(x).toFixed(1) + ',' + Y(fits[0](x)).toFixed(1)).join(' ');
-  let h = h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2')
-    + [1.25, 2.5, 3.75].map(u => h6Lijn(X(u), Y(0), X(u), 20, 'stroke:var(--line);stroke-width:1;stroke-dasharray:3 4')).join('')
-    + '<polyline points="' + stil + '" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4"/>'
-    + '<polyline points="' + stil + '" style="fill:none;stroke:var(--accent);stroke-width:3">' + anim('points', lijnen) + '</polyline>'
-    + xs.map((x, i) => (i === zwaar ? '' : h6Stip(X(x), Y(fs[i]), 4, 'var(--hot)'))).join('')
-    + '<circle cx="' + X(xs[zwaar]) + '" cy="' + Y(fs[zwaar]) + '" r="4" style="fill:var(--warm)">' + anim('r', t.map(a => 4 + 7 * a)) + '</circle>'
-    + h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, 'gewicht wᵣ: 1 → 30', 'var(--warm)');
-  return h6Svg(172, 'animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken', h);
+  const fits = t.map(
+    (a) =>
+      splineFit(
+        xs,
+        fs,
+        xs.map((_, i) => (i === zwaar ? Math.pow(30, a) : 1)),
+        T,
+        k,
+      ).y,
+  );
+  const anim = (attr, values) =>
+    '<animate attributeName="' +
+    attr +
+    '" values="' +
+    values.join(";") +
+    '" dur="7s" repeatCount="indefinite"/>';
+  const lijnen = fits.map((y) =>
+    xx.map((x) => X(x).toFixed(1) + "," + Y(y(x)).toFixed(1)).join(" "),
+  );
+  const stil = xx
+    .map((x) => X(x).toFixed(1) + "," + Y(fits[0](x)).toFixed(1))
+    .join(" ");
+  let h =
+    h6Lijn(X(0), Y(0), X(5), Y(0), "stroke:var(--line);stroke-width:2") +
+    [1.25, 2.5, 3.75]
+      .map((u) =>
+        h6Lijn(
+          X(u),
+          Y(0),
+          X(u),
+          20,
+          "stroke:var(--line);stroke-width:1;stroke-dasharray:3 4",
+        ),
+      )
+      .join("") +
+    '<polyline points="' +
+    stil +
+    '" style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4"/>' +
+    '<polyline points="' +
+    stil +
+    '" style="fill:none;stroke:var(--accent);stroke-width:3">' +
+    anim("points", lijnen) +
+    "</polyline>" +
+    xs
+      .map((x, i) =>
+        i === zwaar ? "" : h6Stip(X(x), Y(fs[i]), 4, "var(--hot)"),
+      )
+      .join("") +
+    '<circle cx="' +
+    X(xs[zwaar]) +
+    '" cy="' +
+    Y(fs[zwaar]) +
+    '" r="4" style="fill:var(--warm)">' +
+    anim(
+      "r",
+      t.map((a) => 4 + 7 * a),
+    ) +
+    "</circle>" +
+    h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, "gewicht: 1 → 30", "var(--warm)");
+  return h6Svg(
+    172,
+    "animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken",
+    h,
+  );
 }
 
 /* het voorbeeld voor k = 1: drie hoedfuncties, elk met een eigen meetpunt binnen haar drager */
 function h6DragerFiguur() {
-  const X = x => 70 + (x + 1) * 85, Y = v => 110 - v * 70, KL = ['var(--warm)', 'var(--accent)', 'var(--ok)'];
-  let h = h6Lijn(X(-1), Y(0), X(3), Y(0), 'stroke:var(--line);stroke-width:2');
-  ['N₋₁,₂', 'N₀,₂', 'N₁,₂'].forEach((naam, i) => {
-    const m = i;  /* top in t_m */
-    h += '<polyline points="' + X(m - 1) + ',' + Y(0) + ' ' + X(m) + ',' + Y(1) + ' ' + X(m + 1) + ',' + Y(0) + '" style="fill:none;stroke:' + KL[i] + ';stroke-width:2.8"/>'
-      + h6Tekst(X(m), Y(1) - 8, naam, KL[i]);
+  const X = (x) => 70 + (x + 1) * 85,
+    Y = (v) => 110 - v * 70,
+    KL = ["var(--warm)", "var(--accent)", "var(--ok)"];
+  let h = h6Lijn(X(-1), Y(0), X(3), Y(0), "stroke:var(--line);stroke-width:2");
+  ["N₋₁,₂", "N₀,₂", "N₁,₂"].forEach((naam, i) => {
+    const m = i; /* top in t_m */
+    h +=
+      '<polyline points="' +
+      X(m - 1) +
+      "," +
+      Y(0) +
+      " " +
+      X(m) +
+      "," +
+      Y(1) +
+      " " +
+      X(m + 1) +
+      "," +
+      Y(0) +
+      '" style="fill:none;stroke:' +
+      KL[i] +
+      ';stroke-width:2.8"/>' +
+      h6Tekst(X(m), Y(1) - 8, naam, KL[i]);
   });
-  [[0.3, 0], [0.8, 1], [1.5, 2]].forEach(([u, i]) => { h += h6Stip(X(u), Y(0), 6, 'var(--hot)') + h6Stip(X(u), Y(0), 3, KL[i]) + h6Tekst(X(u), Y(0) + 38, u, 'var(--hot)'); });
-  ['t₋₁', 't₀', 't₁', 't₂', 't₃'].forEach((t, i) => { h += h6Tekst(X(i - 1), Y(0) + 19, t, 'var(--muted)'); });
-  return h6Svg(155, 'drie hoedfuncties met elk een eigen meetpunt binnen hun drager: 0,3 voor N min 1, 0,8 voor N 0 en 1,5 voor N 1', h);
+  [
+    [0.3, 0],
+    [0.8, 1],
+    [1.5, 2],
+  ].forEach(([u, i]) => {
+    h +=
+      h6Stip(X(u), Y(0), 6, "var(--hot)") +
+      h6Stip(X(u), Y(0), 3, KL[i]) +
+      h6Tekst(X(u), Y(0) + 38, u, "var(--hot)");
+  });
+  ["t₋₁", "t₀", "t₁", "t₂", "t₃"].forEach((t, i) => {
+    h += h6Tekst(X(i - 1), Y(0) + 19, t, "var(--muted)");
+  });
+  return h6Svg(
+    155,
+    "drie hoedfuncties met elk een eigen meetpunt binnen hun drager: 0,3 voor N min 1, 0,8 voor N 0 en 1,5 voor N 1",
+    h,
+  );
 }
 
 /* de normaalmatrix voor k = 1: enkel |i − j| ≤ k is niet nul */
 function h6BandFiguur() {
-  let h = '';
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
-    const vol = Math.abs(r - c) <= 1, x = 130 + c * 32, y = 6 + r * 32;
-    h += '<rect x="' + x + '" y="' + y + '" width="29" height="29" rx="5" style="fill:' + (vol ? 'var(--accent)' : 'none') + ';fill-opacity:.7;stroke:' + (vol ? 'var(--accent)' : 'var(--line)') + ';stroke-width:1.2"/>'
-      + (vol ? '' : h6Tekst(x + 14, y + 19, '0', 'var(--muted)'));
-  }
-  return h6Svg(220, 'de normaalmatrix voor k is 1 heeft enkel op de diagonaal en er vlak naast niet-nullen', h + h6Tekst(226, 214, 'bij k = 1: drie diagonalen (2k + 1)', 'var(--muted)'));
+  let h = "";
+  for (let r = 0; r < 6; r++)
+    for (let c = 0; c < 6; c++) {
+      const vol = Math.abs(r - c) <= 1,
+        x = 130 + c * 32,
+        y = 6 + r * 32;
+      h +=
+        '<rect x="' +
+        x +
+        '" y="' +
+        y +
+        '" width="29" height="29" rx="5" style="fill:' +
+        (vol ? "var(--accent)" : "none") +
+        ";fill-opacity:.7;stroke:" +
+        (vol ? "var(--accent)" : "var(--line)") +
+        ';stroke-width:1.2"/>' +
+        (vol ? "" : h6Tekst(x + 14, y + 19, "0", "var(--muted)"));
+    }
+  return h6Svg(
+    220,
+    "de normaalmatrix voor k is 1 heeft enkel op de diagonaal en er vlak naast niet-nullen",
+    h +
+      h6Tekst(226, 214, "bij k = 1: drie diagonalen (2k + 1)", "var(--muted)"),
+  );
 }
 
 lessons.push({
-  id: 'h6-splinefit', title: 'Splines door meetpunten',
-  lead: 'Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.',
+  id: "h6-splinefit",
+  title: "Splines door meetpunten",
+  lead: "Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.",
   build(root) {
-    add(root, tex`<div class="prose"><h2>Probleemstelling</h2>
+    add(
+      root,
+      tex`<div class="prose"><h2>Probleemstelling</h2>
 <p>Gegeven zijn meetpunten \((x_r,f_r)\), \(r=1,2,\ldots,N\). Je zoekt een functie \(y(x)\) waarvan de grafiek goed aansluit bij die gegevens. Ligt de vorm van \(y\) niet vast door de toepassing, dan kies je meestal een veelterm of een spline. Voor moeilijke problemen heb je splines nodig. Dan moet je de volgende dingen bepalen.</p>
 ${h6ProbleemFiguur()}
 <ul><li>De graad van de spline.</li>
@@ -108,53 +231,188 @@ $$Rc=Q^TDf, \tag{6.28}$$
 <ul><li>Je moet zelf het aantal knooppunten en hun ligging kiezen. Dat is niet altijd eenvoudig. Leg je te weinig knooppunten in een deelgebied, dan sluit de benadering daar onvoldoende aan bij de meetgegevens. Leg je er te veel, dan volgt de benadering te veel de fouten op de gegevens. Figuur 6.1 van de cursus toont hoe belangrijk de ligging is. Daar wordt een dertigtal meetpunten benaderd met een kubische spline met 4 inwendige knooppunten (\(n=5\)). De randknooppunten zijn telkens viervoudig, dus \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\). In de bovenste figuur liggen de inwendige knooppunten equidistant, in de onderste niet. De demo onderaan deze les laat je dat zelf proberen.</li>
 <li>Dat je de knooppunten zelf kiest, kan ook een voordeel zijn. Laat je \(l\) knooppunten samenvallen in een punt, dan heeft \(s\) daar een discontinuïteit in de afgeleide van orde \(k+1-l\). Dat is handig als de te benaderen functie zo een discontinuïteit heeft.</li>
 <li>Normaal heb je veel minder knooppunten nodig dan er meetpunten zijn. Dat is interessant voor de rekentijd en voor gegevensreductie.</li>
-<li>Sommige kleinste-kwadratenprogramma's proberen ook de ligging van de knooppunten automatisch te bepalen. Je neemt dan een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_j\) onbekenden. Zulke programma's vragen veel rekentijd, en succes is niet gegarandeerd. Het probleem is nu immers niet-lineair. De te minimaliseren functie heeft veel lokale extrema en zadelpunten. Je hebt dus goede startwaarden nodig voor \(t_1,t_2,\ldots,t_{n-1}\). Bovendien zijn er beperkingen, want er moet altijd \(t_0\le t_1\le t_2\le\cdots\le t_n\) gelden. Meer daarover vind je in [Die95, Ch. 4].</li></ul></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, knooppunten tellen en plaatsen</h2>
-<p>Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit er een kubische spline door met \(m\) inwendige knooppunten (grijze lijnen). Links staan ze op gelijke afstand, rechts dichter bij de overgang. Schuif aan \(m\) en vergelijk. De grafiek eronder toont voor elke \(m\) de grootste afwijking van de echte functie (gestreept). Onder \(0.07\) is goed genoeg.</p></div>`);
+<li>Sommige kleinste-kwadratenprogramma's proberen ook de ligging van de knooppunten automatisch te bepalen. Je neemt dan een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_j\) onbekenden. Zulke programma's vragen veel rekentijd, en succes is niet gegarandeerd. Het probleem is nu immers niet-lineair. De te minimaliseren functie heeft veel lokale extrema en zadelpunten. Je hebt dus goede startwaarden nodig voor \(t_1,t_2,\ldots,t_{n-1}\). Bovendien zijn er beperkingen, want er moet altijd \(t_0\le t_1\le t_2\le\cdots\le t_n\) gelden. Meer daarover vind je in [Die95, Ch. 4].</li></ul></div>`,
+    );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, knooppunten tellen en plaatsen</h2>
+<p>Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit er een kubische spline door met \(m\) inwendige knooppunten (grijze lijnen). Links staan ze op gelijke afstand, rechts dichter bij de overgang. Schuif aan \(m\) en vergelijk. De grafiek eronder toont voor elke \(m\) de grootste afwijking van de echte functie (gestreept). Onder \(0.07\) is goed genoeg.</p></div>`,
+    );
     {
       const { c, out } = DEMO.fig(root);
-      const fn = x => Math.tanh(10 * (x - 0.35)) + 0.6 * x, N = 30, k = 3;
-      const xs = linspace(0, 1, N).map((x, i) => i === 0 || i === N - 1 ? x : x + 0.012 * Math.sin(7 * i)), fdat = noisyData(fn, xs, 0.06, 11);
-      const xx = linspace(0, 1, 301), KL = { equi: 'var(--warm)', dicht: 'var(--accent)' }, NAAM = { equi: 'equidistant', dicht: 'verdicht' };
+      const fn = (x) => Math.tanh(10 * (x - 0.35)) + 0.6 * x,
+        N = 30,
+        k = 3;
+      const xs = linspace(0, 1, N).map((x, i) =>
+          i === 0 || i === N - 1 ? x : x + 0.012 * Math.sin(7 * i),
+        ),
+        fdat = noisyData(fn, xs, 0.06, 11);
+      const xx = linspace(0, 1, 301),
+        KL = { equi: "var(--warm)", dicht: "var(--accent)" },
+        NAAM = { equi: "equidistant", dicht: "verdicht" };
       const knots = (m, plaats) => {
-        if (plaats === 'equi') return linspace(0, 1, m + 2).slice(1, -1);
-        const G = 400, dens = linspace(0, 1, G).map(x => 1 + 10 * Math.exp(-(((x - 0.35) / 0.09) ** 2))), cum = [0];
-        for (let i = 1; i < G; i++) cum.push(cum[i - 1] + (dens[i] + dens[i - 1]) / 2);
-        const tot = cum[G - 1], res = [];
-        for (let q = 1; q <= m; q++) { const tgt = tot * q / (m + 1); let i = 1; while (cum[i] < tgt) i++; res.push((i - 1 + (tgt - cum[i - 1]) / (cum[i] - cum[i - 1])) / (G - 1)); }
+        if (plaats === "equi") return linspace(0, 1, m + 2).slice(1, -1);
+        const G = 400,
+          dens = linspace(0, 1, G).map(
+            (x) => 1 + 10 * Math.exp(-(((x - 0.35) / 0.09) ** 2)),
+          ),
+          cum = [0];
+        for (let i = 1; i < G; i++)
+          cum.push(cum[i - 1] + (dens[i] + dens[i - 1]) / 2);
+        const tot = cum[G - 1],
+          res = [];
+        for (let q = 1; q <= m; q++) {
+          const tgt = (tot * q) / (m + 1);
+          let i = 1;
+          while (cum[i] < tgt) i++;
+          res.push(
+            (i - 1 + (tgt - cum[i - 1]) / (cum[i] - cum[i - 1])) / (G - 1),
+          );
+        }
         return res;
       };
       /* Schoenberg–Whitney: elke B-spline krijgt, in volgorde, een eigen meetpunt binnen zijn drager */
-      const sw = T => { const nc = T.length - k - 1; let r = -1; for (let j = 0; j < nc; j++) { let q = r + 1; while (q < N && !(T[j] < xs[q] && xs[q] < T[j + k + 1])) q++; if (q >= N) return false; r = q; } return true; };
+      const sw = (T) => {
+        const nc = T.length - k - 1;
+        let r = -1;
+        for (let j = 0; j < nc; j++) {
+          let q = r + 1;
+          while (q < N && !(T[j] < xs[q] && xs[q] < T[j + k + 1])) q++;
+          if (q >= N) return false;
+          r = q;
+        }
+        return true;
+      };
       const fit = (m, plaats) => {
-        const inner = knots(m, plaats), T = clamped(0, 1, inner, k);
+        const inner = knots(m, plaats),
+          T = clamped(0, 1, inner, k);
         if (!sw(T)) return { inner, y: null, err: Infinity };
-        const { y } = splineFit(xs, fdat, xs.map(() => 1), T, k);
-        return { inner, y, err: Math.max(...xx.map(x => Math.abs(y(x) - fn(x)))) };
-      };
-      const MAX = 13, alle = {};
-      ['equi', 'dicht'].forEach(p => { alle[p] = Array.from({ length: MAX + 1 }, (_, m) => fit(m, p)); });
-      const draw = m => {
-        const paneel = p => {
-          const F = alle[p][m], cl = v => Math.max(-1.3, Math.min(1.9, v));
-          const uitleg = F.y ? 'grootste afwijking ' + nl(F.err, 3) : 'Schoenberg–Whitney faalt';
-          return `<div><p class="caption"><b>${NAAM[p]}</b>: ${uitleg}</p>` + ui.plot({ x: [0, 1], y: [-1.3, 1.9], xlabel: 'x', width: 330, height: 230, aria: 'kleinste-kwadratenspline, knooppunten ' + NAAM[p],
-            series: [...F.inner.map(t => ({ pts: [[t, -1.3], [t, 1.9]], color: 'var(--line)', dash: '3 3' })),
-              { pts: xs.map((x, i) => [x, fdat[i]]), color: 'var(--muted)', marker: true, r: 2.6, noLine: true },
-              { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3' },
-              ...(F.y ? [{ pts: xx.map(x => [x, cl(F.y(x))]), color: KL[p], width: 2.5 }] : [])] }) + '</div>';
+        const { y } = splineFit(
+          xs,
+          fdat,
+          xs.map(() => 1),
+          T,
+          k,
+        );
+        return {
+          inner,
+          y,
+          err: Math.max(...xx.map((x) => Math.abs(y(x) - fn(x)))),
         };
-        out.innerHTML = '<div class="split">' + paneel('equi') + paneel('dicht') + '</div>'
-          + ui.plot({ x: [0, MAX], y: [0.04, 1], ylog: true, xlabel: 'aantal knooppunten m', ylabel: 'grootste afwijking', height: 220, aria: 'grootste afwijking per aantal knooppunten',
-            series: [{ pts: [[0, 0.07], [MAX, 0.07]], color: 'var(--muted)', dash: '4 3', label: 'grens 0.07' },
-              { pts: [[m, 0.04], [m, 1]], color: 'var(--muted)', dash: '2 4' },
-              ...['equi', 'dicht'].map(p => ({ pts: alle[p].map((F, i) => [i, Math.min(F.err, 1)]), color: KL[p], marker: true, r: 3, label: NAAM[p] }))] });
       };
-      ui.slider(c, { label: 'knooppunten m', min: 0, max: MAX, step: 1, value: 4 }, draw);
+      const MAX = 13,
+        alle = {};
+      ["equi", "dicht"].forEach((p) => {
+        alle[p] = Array.from({ length: MAX + 1 }, (_, m) => fit(m, p));
+      });
+      const draw = (m) => {
+        const paneel = (p) => {
+          const F = alle[p][m],
+            cl = (v) => Math.max(-1.3, Math.min(1.9, v));
+          const uitleg = F.y
+            ? "grootste afwijking " + nl(F.err, 3)
+            : "Schoenberg–Whitney faalt";
+          return (
+            `<div><p class="caption"><b>${NAAM[p]}</b>: ${uitleg}</p>` +
+            ui.plot({
+              x: [0, 1],
+              y: [-1.3, 1.9],
+              xlabel: "x",
+              width: 330,
+              height: 230,
+              aria: "kleinste-kwadratenspline, knooppunten " + NAAM[p],
+              series: [
+                ...F.inner.map((t) => ({
+                  pts: [
+                    [t, -1.3],
+                    [t, 1.9],
+                  ],
+                  color: "var(--line)",
+                  dash: "3 3",
+                })),
+                {
+                  pts: xs.map((x, i) => [x, fdat[i]]),
+                  color: "var(--muted)",
+                  marker: true,
+                  r: 2.6,
+                  noLine: true,
+                },
+                {
+                  pts: xx.map((x) => [x, fn(x)]),
+                  color: "var(--ink)",
+                  dash: "4 3",
+                },
+                ...(F.y
+                  ? [
+                      {
+                        pts: xx.map((x) => [x, cl(F.y(x))]),
+                        color: KL[p],
+                        width: 2.5,
+                      },
+                    ]
+                  : []),
+              ],
+            }) +
+            "</div>"
+          );
+        };
+        out.innerHTML =
+          '<div class="split">' +
+          paneel("equi") +
+          paneel("dicht") +
+          "</div>" +
+          ui.plot({
+            x: [0, MAX],
+            y: [0.04, 1],
+            ylog: true,
+            xlabel: "aantal knooppunten m",
+            ylabel: "grootste afwijking",
+            height: 220,
+            aria: "grootste afwijking per aantal knooppunten",
+            series: [
+              {
+                pts: [
+                  [0, 0.07],
+                  [MAX, 0.07],
+                ],
+                color: "var(--muted)",
+                dash: "4 3",
+                label: "grens 0.07",
+              },
+              {
+                pts: [
+                  [m, 0.04],
+                  [m, 1],
+                ],
+                color: "var(--muted)",
+                dash: "2 4",
+              },
+              ...["equi", "dicht"].map((p) => ({
+                pts: alle[p].map((F, i) => [i, Math.min(F.err, 1)]),
+                color: KL[p],
+                marker: true,
+                r: 3,
+                label: NAAM[p],
+              })),
+            ],
+          });
+      };
+      ui.slider(
+        c,
+        { label: "knooppunten m", min: 0, max: MAX, step: 1, value: 4 },
+        draw,
+      );
       draw(4);
     }
-    add(root, tex`<div class="prose"><p>Verdicht lukt het al met \(4\) knooppunten, equidistant pas met \(8\). Zet knooppunten dus waar de functie snel verandert. Te veel knooppunten schaden ook. De spline volgt dan de ruis, en sommige B-splines zien bijna geen meetpunten meer.</p></div>`);
-    ui.quiz(root, { q: 'Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?',
-      opts: ['3', '4', '7'], correct: 2, why: 'g_{i,j} = 0 als |i − j| > k = 3, dus de hoofddiagonaal en 3 diagonalen aan elke kant: 7.' });
+    add(
+      root,
+      tex`<div class="prose"><p>Verdicht lukt het al met \(4\) knooppunten, equidistant pas met \(8\). Zet knooppunten dus waar de functie snel verandert. Te veel knooppunten schaden ook. De spline volgt dan de ruis, en sommige B-splines zien bijna geen meetpunten meer.</p></div>`,
+    );
+    ui.quiz(root, {
+      q: "Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?",
+      opts: ["3", "4", "7"],
+      correct: 2,
+      why: "g_{i,j} = 0 als |i − j| > k = 3, dus de hoofddiagonaal en 3 diagonalen aan elke kant: 7.",
+    });
   },
 });
