@@ -5,11 +5,7 @@ lessons.push({
   id: 'h6-discreet', title: 'Veeltermen door meetpunten',
   lead: 'Hoe benader je meetpunten met een veelterm? Je vervangt de integraal door een gewogen som en lost een normaalstelsel op. De keuze van de basis bepaalt hoe goed dat stelsel geconditioneerd is.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In de vorige hoofdstukken was de functie een formule. De fout was een integraal. Nu heb je enkel meetpunten \((x_i,f_i)\). Je zoekt een veelterm die mooi tussen de punten door loopt. Hij hoeft niet door elk punt te gaan. Dat zou interpoleren zijn, en dan volg je ook de meetfouten.</p>
-<p>De theorie van hoofdstuk 3 blijft gelden. Je vervangt enkel de integraal in het scalair product door een som over de meetpunten. Dan zoek je opnieuw de beste benadering met een normaalstelsel. Hetzelfde probleem kan je ook zien als een stelsel met meer vergelijkingen dan onbekenden. Dat los je in de kleinste-kwadratenzin op.</p>
-<p>De grote vraag is welke basis je neemt. Met monomen wordt het stelsel slecht geconditioneerd. Met veeltermen die orthogonaal zijn voor de som wordt het zelfs diagonaal.</p>
-<h2>Een unitaire ruimte</h2>
+    add(root, tex`<div class="prose"><h2>Een unitaire ruimte</h2>
 <p>In het discrete benaderingsprobleem bekijk je discrete functies. Dat zijn functies die enkel gedefinieerd zijn in abscissen \(a\le x_1\lt x_2\lt\cdots\lt x_{N-1}\lt x_N\le b\). De ruimte van discrete functies noteer je \(\ell_2(N)\). Hier is \(N\) de dimensie van de ruimte. Ze krijgt het discrete scalair product</p>
 $$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
 <p>met een gegeven, positieve discrete gewichtsfunctie.</p>
