@@ -170,7 +170,17 @@ $$\nabla F(c)=2A^TWAc-2A^TWf=0.$$
 <p><b>3. Herschik.</b> Deel door 2 en breng de tweede term naar rechts. Dat geeft \(A^TWAc=A^TWf\), dus precies (6.10). Dit is het normaalstelsel van daarnet, nu in matrixvorm.</p>
 <p><b>Hoe los je het op?</b> Niet door eerst \(A^TWA\) te berekenen. Het conditiegetal daarvan is het kwadraat van dat van \(DA\), dus afrondingsfouten wegen veel zwaarder door. Beter is de QR-factorisatie \(DA=QR\) uit Sectie 2.4. Dan volgt \(c\) uit het driehoeksstelsel \(Rc=Q^TDf\).</p>
 ${h6ProjectieFiguur()}
-<p>Een voorbeeld. Neem \(A\) met rijen \((1,0)\), \((1,1)\), \((1,2)\), verder \(f=(1,3,3)^T\) en \(W=I\). Dan is \(A^TA\) dezelfde matrix als hierboven, met \(A^Tf=(7,9)^T\). Je vindt \(c_1=1\) en \(c_0=\tfrac43\). Het residu is \(r=f-Ac=\bigl(-\tfrac13,\tfrac23,-\tfrac13\bigr)^T\). Controleer dat \(A^Tr=(0,0)^T\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten. Verder is \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\).</p>
+<p><b>Een voorbeeld.</b> Zoek de rechte \(y=c_0+c_1x\) bij de punten \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\).</p>
+<p><b>1. Het overgedetermineerd stelsel.</b> Eis dat de rechte door alle drie de punten gaat. Dat zijn drie vergelijkingen voor twee onbekenden, en ze hebben geen exacte oplossing.</p>
+$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}1\\3\\3\end{bmatrix}.$$
+<p><b>2. Het normaalstelsel.</b> Vermenigvuldig beide leden links met \(A^T\). De matrix \(A^TA\) is dezelfde als in het voorbeeld met monomen, want de \(x_i\) zijn dezelfde.</p>
+$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}7\\9\end{bmatrix}.$$
+<p><b>3. Oplossen.</b> Trek de eerste vergelijking af van de tweede. Dan is \(2c_1=2\), dus \(c_1=1\). Uit \(3c_0+3=7\) volgt \(c_0=\tfrac43\). De rechte is \(y=\tfrac43+x\).</p>
+<p><b>4. Het residu.</b> Dat is wat de rechte in elk punt mist, \(r=f-Ac\).</p>
+$$r=\begin{bmatrix}1\\3\\3\end{bmatrix}-\begin{bmatrix}4/3\\7/3\\10/3\end{bmatrix}=\begin{bmatrix}-1/3\\2/3\\-1/3\end{bmatrix}.$$
+<p><b>5. Controle.</b> Neem het scalair product van \(r\) met elke kolom van \(A\).</p>
+$$\begin{aligned}(1,1,1)^Tr&=-\tfrac13+\tfrac23-\tfrac13=0,\\(0,1,2)^Tr&=0+\tfrac23-\tfrac23=0.\end{aligned}$$
+<p>Dus \(A^Tr=0\). Het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten, zoals in de figuur met het vlak hierboven. Kleiner dan \(\|r\|_2^2=\tfrac19+\tfrac49+\tfrac19=\tfrac23\) kan de fout niet worden.</p>
 ${h6ResiduVoorbeeld()}</div>`);
     ui.quiz(root, { q: 'Je fit een veelterm van graad 3 door 10 meetpunten. Hoe groot is het normaalstelsel?',
       opts: ['3 × 3', '4 × 4', '10 × 10'], correct: 1, why: 'Er zijn n + 1 = 4 onbekende coëfficiënten. N = 10 bepaalt enkel hoeveel termen elke som heeft.' });
