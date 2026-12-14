@@ -31,17 +31,77 @@ ${ball} fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-w
   return { svg, sol };
 }
 
+/* kleine hulpmiddelen voor de figuren bij LASSO */
+const lasTekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+const lasLijn = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--line);stroke-width:2"/>';
+const lasKromme = (g, a, b, X, Y, stijl) => '<polyline points="' + linspace(a, b, 201).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+const lasSvg = (h, aria, inhoud) => '<svg viewBox="0 0 480 ' + h + '" role="img" aria-label="' + aria + '" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + inhoud + '</svg>';
+
+/* de twee straffen: bij kleine c ligt |c| boven c² */
+function straffenFiguur() {
+  const X = c => 240 + c * 100, Y = v => 130 - v * 28;
+  return lasSvg(154, 'de straf absolute waarde van c ligt voor kleine c boven c kwadraat, voor grote c eronder',
+    lasLijn(X(-2), Y(0), X(2), Y(0))
+    + [-2, -1, 0, 1, 2].map(c => lasTekst(X(c), Y(0) + 18, c, 'var(--muted)')).join('')
+    + lasKromme(c => c * c, -2, 2, X, Y, 'stroke:var(--accent);stroke-width:2.8')
+    + lasKromme(Math.abs, -2, 2, X, Y, 'stroke:var(--warm);stroke-width:2.8')
+    + lasTekst(X(2) + 10, Y(4) + 4, 'c²', 'var(--accent)', 'start') + lasTekst(X(2) + 10, Y(2) + 4, '|c|', 'var(--warm)', 'start'));
+}
+
+/* g(c) = (c − ĉ)² + |c| voor ĉ = 1.5 (minimum in c = 1) en ĉ = 0.2 (minimum in de knik) */
+function knikFiguur() {
+  let h = '';
+  [[1.5, 1], [0.2, 0]].forEach(([chat, min], p) => {
+    const X = c => 80 + p * 240 + c * 62, Y = v => 130 - v * 24, g = c => (c - chat) ** 2 + Math.abs(c);
+    const begin = chat > 1 ? -0.45 : -0.9, eind = chat > 1 ? 2.4 : 2;
+    h += lasLijn(X(-1), Y(0), X(2.4), Y(0))
+      + [0, 1, 2].map(c => lasTekst(X(c), Y(0) + 18, c, 'var(--muted)')).join('')
+      + lasKromme(g, begin, eind, X, Y, 'stroke:var(--accent);stroke-width:2.8')
+      + '<circle cx="' + X(min) + '" cy="' + Y(g(min)) + '" r="6" style="fill:var(--warm)"/>'
+      + lasTekst(X(0.7), 170, 'minimum in c = ' + min, 'var(--warm)');
+  });
+  return lasSvg(178, 'links ligt het minimum in c = 1, rechts in de knik c = 0', h);
+}
+
+/* de oplossing c* als functie van ĉ, met λ = 1 */
+function drempelFiguur() {
+  const X = c => 190 + c * 80, Y = v => 100 - v * 42;
+  const zacht = c => Math.sign(c) * Math.max(Math.abs(c) - 0.5, 0);
+  return lasSvg(196, 'LASSO maakt kleine oplossingen exact nul, ridge verkleint ze alleen',
+    lasLijn(X(-2), Y(0), X(2), Y(0)) + lasLijn(X(0), Y(-2.1), X(0), Y(2.1))
+    + lasKromme(c => c, -2, 2, X, Y, 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4')
+    + lasKromme(c => c / 2, -2, 2, X, Y, 'stroke:var(--accent);stroke-width:2.8')
+    + lasKromme(zacht, -2, 2, X, Y, 'stroke:var(--warm);stroke-width:2.8')
+    + lasTekst(X(2) + 10, Y(2) + 4, 'zonder straf', 'var(--muted)', 'start')
+    + lasTekst(X(2) + 10, Y(1.5) + 4, 'LASSO', 'var(--warm)', 'start')
+    + lasTekst(X(2) + 10, Y(1) + 4, 'ridge', 'var(--accent)', 'start')
+    + lasTekst(X(2) + 12, Y(0) + 4, 'ĉ', 'var(--muted)', 'start') + lasTekst(X(0) - 14, Y(2), 'c*', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h7-lasso', title: 'LASSO en regularisatie als beperking',
   lead: 'Hoe krijg je overbodige coëfficiënten exact nul? Met de 1-norm als straf, dat is LASSO. Waarom dat werkt, zie je door regularisatie te schrijven als minimaliseren binnen een bal.',
   build(root) {
     add(root, tex`<div class="prose">
 <h2>LASSO-regularisatie of \(L_1\)-regularisatie</h2>
-<p>Tikhonovregularisatie en ridge regression vermijden of verminderen overfitting. Toch wijkt hun gedrag af van wat je in §7.4 wilde, namelijk overbodige coëfficiënten op nul zetten. De straf \(F(c)\) houdt eerder alle coëfficiënten klein dan enkele exact nul te maken. Een belangrijke reden is het kwadratische karakter van de straf. Die bestraft grote coëfficiënten veel zwaarder dan kleine. Een coëfficiënt \(0.1\) kost maar \(0.1^2=0.01\).</p>
-<p>Hier zie je een alternatief met de 1-norm om dat te verhelpen. Het doel van \(\ell_1\)-regularisatie is dat vaker enkele coëfficiënten exact nul worden. Daarvoor neem je de doelfunctie</p>
+<p>Ridge regression vermindert overfitting, maar doet niet wat je in §7.4 wilde: overbodige coëfficiënten op nul zetten. De kwadratische straf bestraft grote coëfficiënten zwaar en kleine bijna niet. Een coëfficiënt \(0.1\) kost maar \(0.1^2=0.01\). Ze houdt dus alle coëfficiënten klein, maar maakt er zelden een exact nul.</p>
+<p>LASSO gebruikt daarom de 1-norm als straf. Dan kost \(0.1\) ook echt \(0.1\).</p>
+${straffenFiguur()}
+<p>De doelfunctie wordt</p>
 $$\begin{aligned}E_{\text{reg},\ell_1}&=\|D(Ac-f)\|_2^2+\lambda\|c\|_1\\&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\sum_{k=0}^n|c_k|.\end{aligned} \tag{7.16}$$
-<p>Belangrijk is dat de optimaliteitsvoorwaarden nu geen lineair stelsel meer geven. De functie \(|c_k|\) is immers niet afleidbaar in \(0\). Je hebt dus andere optimalisatiemethodes nodig. De demo's hieronder gebruiken coördinaatafdaling, waarbij je telkens één coëfficiënt optimaliseert.</p>
-<p>Een eenvoudig geval toont waarom er nullen ontstaan. Neem één coëfficiënt en minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\), met \(\hat c\gt0\) de oplossing zonder straf. Voor \(c\gt0\) is \(g'(c)=2(c-\hat c)+\lambda\). Dat is nul in \(c=\hat c-\tfrac\lambda2\), maar enkel als dat positief is. Voor \(c\lt0\) is \(g'(c)=2(c-\hat c)-\lambda\lt0\), dus daar daalt \(g\). Is \(\hat c\le\tfrac\lambda2\), dan daalt \(g\) links van \(0\) en stijgt \(g\) rechts van \(0\). Het minimum ligt dan in de knik \(c=0\). Samen is \(c^*=\max\bigl(\hat c-\tfrac\lambda2,0\bigr)\). Elke coëfficiënt schuift \(\tfrac\lambda2\) naar nul, en wie die grens niet haalt, wordt nul. Met \(\lambda c^2\) zou je \(c^*=\hat c/(1+\lambda)\) vinden, wat nooit nul is. Dat geldt ook per coëfficiënt als de kolommen van \(DA\) orthonormaal zijn. Met \(\hat c=(1.5,\ 0.2)\) en \(\lambda=1\) geeft LASSO \((1,\ 0)\) en ridge \((0.75,\ 0.1)\).</p>
+<p>\(|c_k|\) is niet afleidbaar in \(0\). De optimaliteitsvoorwaarden vormen dus geen lineair stelsel meer, en je hebt andere methodes nodig. De demo's hieronder gebruiken coördinaatafdaling: je optimaliseert telkens één coëfficiënt.</p>
+<h3>Waarom er nullen ontstaan</h3>
+<p>Neem één coëfficiënt en minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\), met \(\hat c\gt0\) de oplossing zonder straf.</p>
+<ul><li>Voor \(c\gt0\) is \(g'(c)=2(c-\hat c)+\lambda\). Dat is nul in \(c=\hat c-\tfrac\lambda2\), als dat positief is.</li>
+<li>Voor \(c\lt0\) is \(g'(c)=2(c-\hat c)-\lambda\lt0\), dus daar daalt \(g\).</li>
+<li>Is \(\hat c\le\tfrac\lambda2\), dan daalt \(g\) links van \(0\) en stijgt \(g\) rechts van \(0\). Het minimum ligt in de knik \(c=0\).</li></ul>
+<p>Hieronder met \(\lambda=1\). Links is \(\hat c=1.5\), rechts \(\hat c=0.2\).</p>
+${knikFiguur()}
+<p>Samen is</p>
+$$c^*=\max\bigl(\hat c-\tfrac\lambda2,\,0\bigr).$$
+<p>LASSO schuift elke coëfficiënt \(\tfrac\lambda2\) naar nul, en wie die grens niet haalt, wordt nul. Ridge, met straf \(\lambda c^2\), geeft \(c^*=\hat c/(1+\lambda)\). Dat verkleint alleen en is nooit nul.</p>
+${drempelFiguur()}
+<p>Dit geldt ook per coëfficiënt als de kolommen van \(DA\) orthonormaal zijn. Met \(\hat c=(1.5,\ 0.2)\) en \(\lambda=1\) geeft LASSO \((1,\ 0)\) en ridge \((0.75,\ 0.1)\).</p>
 <h2>Regularisatie als optimalisatie met beperkingen</h2>
 <p>Om te zien hoe LASSO verschilt van Tikhonov, maak je een omweg langs optimalisatieproblemen met ongelijkheidsbeperkingen. Stel dat je een probleem met een beperking hebt van deze vorm.</p>
 $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2, \tag{7.17}$$
