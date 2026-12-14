@@ -3,49 +3,137 @@
    ===================================================================== */
 /* een kubisch model kan ook een rechte of een parabool voorstellen: de hoogste coëfficiënten op nul */
 function vrijheidsFiguur() {
-  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  let h = '';
-  [0, 1, 2, 3].forEach(i => (h += tekst(89 + i * 46, 16, 'c' + '₀₁₂₃'[i], 'var(--muted)')));
-  [['graad 1', 2, x => 0.2 + 0.6 * x], ['graad 2', 3, x => 0.15 + 1.9 * x - 1.6 * x * x], ['graad 3', 4, x => 0.5 + 4 * (x - 0.2) * (x - 0.55) * (x - 0.85)]]
-    .forEach(([naam, vrij, g], r) => {
-      const y = 28 + r * 52;
-      h += tekst(32, y + 24, naam, 'currentColor');
-      for (let i = 0; i < 4; i++) {
-        const aan = i < vrij;
-        h += '<rect x="' + (70 + i * 46) + '" y="' + y + '" width="38" height="38" rx="6" style="fill:' + (aan ? 'var(--accent)' : 'var(--line)') + '" fill-opacity="' + (aan ? 0.8 : 0.3) + '"/>';
-        if (!aan) h += tekst(89 + i * 46, y + 24, '0', 'var(--muted)');
-      }
-      h += '<polyline points="' + linspace(0, 1, 61).map(x => (300 + x * 150).toFixed(1) + ',' + (y + 36 - Math.max(0, Math.min(1, g(x))) * 34).toFixed(1)).join(' ') + '" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>';
-    });
-  return '<svg viewBox="0 0 480 184" role="img" aria-label="een veelterm van graad drie heeft vier coëfficiënten; met de hoogste op nul krijg je een parabool of een rechte" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  const tekst = (x, y, t, kl) =>
+    '<text x="' +
+    x +
+    '" y="' +
+    y +
+    '" text-anchor="middle" style="fill:' +
+    kl +
+    ';font-size:13px;font-weight:700">' +
+    t +
+    "</text>";
+  let h = "";
+  [0, 1, 2, 3].forEach(
+    (i) => (h += tekst(89 + i * 46, 16, "c" + "₀₁₂₃"[i], "var(--muted)")),
+  );
+  [
+    ["graad 1", 2, (x) => 0.2 + 0.6 * x],
+    ["graad 2", 3, (x) => 0.15 + 1.9 * x - 1.6 * x * x],
+    ["graad 3", 4, (x) => 0.5 + 4 * (x - 0.2) * (x - 0.55) * (x - 0.85)],
+  ].forEach(([naam, vrij, g], r) => {
+    const y = 28 + r * 52;
+    h += tekst(32, y + 24, naam, "currentColor");
+    for (let i = 0; i < 4; i++) {
+      const aan = i < vrij;
+      h +=
+        '<rect x="' +
+        (70 + i * 46) +
+        '" y="' +
+        y +
+        '" width="38" height="38" rx="6" style="fill:' +
+        (aan ? "var(--accent)" : "var(--line)") +
+        '" fill-opacity="' +
+        (aan ? 0.8 : 0.3) +
+        '"/>';
+      if (!aan) h += tekst(89 + i * 46, y + 24, "0", "var(--muted)");
+    }
+    h +=
+      '<polyline points="' +
+      linspace(0, 1, 61)
+        .map(
+          (x) =>
+            (300 + x * 150).toFixed(1) +
+            "," +
+            (y + 36 - Math.max(0, Math.min(1, g(x))) * 34).toFixed(1),
+        )
+        .join(" ") +
+      '" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>';
+  });
+  return (
+    '<svg viewBox="0 0 480 184" role="img" aria-label="een veelterm van graad drie heeft vier coëfficiënten; met de hoogste op nul krijg je een parabool of een rechte" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' +
+    h +
+    "</svg>"
+  );
 }
 
 /* dezelfde veelterm van graad 9 voor drie waarden van lambda */
 function lambdaFiguur() {
-  const xx = linspace(0, 1, 201), fit = (D, l) => evalC(ridge(design(D.xs, 9, 'mono'), D.fs, l), 'mono');
+  const xx = linspace(0, 1, 201),
+    fit = (D, l) => evalC(ridge(design(D.xs, 9, "mono"), D.fs, l), "mono");
   /* de ruisrealisatie (seed 1 tot 30) waarbij de veelterm zonder straf het verst wegloopt */
-  let D = null, worst = -1;
-  for (let sd = 1; sd <= 30; sd++) { const E = sinData(0.1, sd, 0), y = fit(E, 0), d = Math.max(...xx.map(x => Math.abs(y(x) - truth(x)))); if (d > worst && d < 1.2) { worst = d; D = E; } }
-  const tekst = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:currentColor;font-size:13px;font-weight:700">' + t + '</text>';
+  let D = null,
+    worst = -1;
+  for (let sd = 1; sd <= 30; sd++) {
+    const E = sinData(0.1, sd, 0),
+      y = fit(E, 0),
+      d = Math.max(...xx.map((x) => Math.abs(y(x) - truth(x))));
+    if (d > worst && d < 1.2) {
+      worst = d;
+      D = E;
+    }
+  }
+  const tekst = (x, y, t) =>
+    '<text x="' +
+    x +
+    '" y="' +
+    y +
+    '" text-anchor="middle" style="fill:currentColor;font-size:13px;font-weight:700">' +
+    t +
+    "</text>";
   /* de goede lambda: die waarbij de veelterm het dichtst bij de echte functie ligt */
-  const afstand = l => { const y = fit(D, l); return xx.reduce((s, x) => s + (y(x) - truth(x)) ** 2, 0); };
-  const goed = Array.from({ length: 25 }, (_, i) => Math.pow(10, -6 + i / 4)).reduce((b, l) => (afstand(l) < afstand(b) ? l : b));
-  let h = '';
-  [['λ = 0', 0], ['λ goed', goed], ['λ te groot', 30]].forEach(([naam, lambda], p) => {
+  const afstand = (l) => {
+    const y = fit(D, l);
+    return xx.reduce((s, x) => s + (y(x) - truth(x)) ** 2, 0);
+  };
+  const goed = Array.from({ length: 25 }, (_, i) =>
+    Math.pow(10, -6 + i / 4),
+  ).reduce((b, l) => (afstand(l) < afstand(b) ? l : b));
+  let h = "";
+  [
+    ["λ = 0", 0],
+    ["λ goed", goed],
+    ["λ te groot", 30],
+  ].forEach(([naam, lambda], p) => {
     const y = fit(D, lambda);
-    const X = x => 10 + p * 162 + x * 136, Y = v => 80 - Math.max(-1.75, Math.min(1.75, v)) * 36;
-    const lijn = (g, stijl) => '<polyline points="' + xx.map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
-    h += tekst(X(0.5), 14, naam) + lijn(truth, 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4') + lijn(y, 'stroke:var(--accent);stroke-width:2.8')
-      + D.xs.map((x, i) => '<circle cx="' + X(x) + '" cy="' + Y(D.fs[i]) + '" r="3.5" style="fill:var(--hot)"/>').join('');
+    const X = (x) => 10 + p * 162 + x * 136,
+      Y = (v) => 80 - Math.max(-1.75, Math.min(1.75, v)) * 36;
+    const lijn = (g, stijl) =>
+      '<polyline points="' +
+      xx.map((x) => X(x).toFixed(1) + "," + Y(g(x)).toFixed(1)).join(" ") +
+      '" style="fill:none;' +
+      stijl +
+      '"/>';
+    h +=
+      tekst(X(0.5), 14, naam) +
+      lijn(truth, "stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4") +
+      lijn(y, "stroke:var(--accent);stroke-width:2.8") +
+      D.xs
+        .map(
+          (x, i) =>
+            '<circle cx="' +
+            X(x) +
+            '" cy="' +
+            Y(D.fs[i]) +
+            '" r="3.5" style="fill:var(--hot)"/>',
+        )
+        .join("");
   });
-  return '<svg viewBox="0 0 480 146" role="img" aria-label="veelterm van graad 9: zonder regularisatie slingert ze, met een goede lambda volgt ze de functie, met een te grote lambda wordt ze bijna nul" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  return (
+    '<svg viewBox="0 0 480 146" role="img" aria-label="veelterm van graad 9: zonder regularisatie slingert ze, met een goede lambda volgt ze de functie, met een te grote lambda wordt ze bijna nul" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' +
+    h +
+    "</svg>"
+  );
 }
 
 lessons.push({
-  id: 'h7-ridge', title: 'Regularisatie en ridge regression',
-  lead: 'Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.',
+  id: "h7-ridge",
+  title: "Regularisatie en ridge regression",
+  lead: "Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.",
   build(root) {
-    add(root, tex`<div class="prose">
+    add(
+      root,
+      tex`<div class="prose">
 <h2>Overfitting vermijden, het principe van regularisatie</h2>
 <p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul.</p>
 ${vrijheidsFiguur()}
@@ -60,7 +148,7 @@ $$\begin{aligned}E_{\text{reg}}(c)&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\l
 $$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
 dan krijg je een vereenvoudigde versie van Tikhonovregularisatie. In machine learning heet dat ridge regression. Kies je de 1-norm,
 $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
-dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and selection operator. Het lijkt erop dat de uitvinder, Robert Tibshirani, wat moeite deed om een aangenaam acroniem te vinden. Tikhonovregularisatie komt aan bod in §7.5, LASSO in §7.6.</li>
+dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and selection operator.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
 <p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
 <p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
@@ -82,46 +170,189 @@ $$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
 <h3>Opmerking 7.3, Tikhonovregularisatie</h3>
 <p>Met de kostfunctie (7.11) bestraf je de grootte van de coëfficiënten, maar elke coëfficiënt krijgt hetzelfde gewicht. Wil je de coëfficiënten verschillend bestraffen, dan geef je de straf gewichten.</p>
 $$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2, \tag{7.15}$$
-<p>met \(\Gamma\) een diagonaalmatrix met gewichten \((\Gamma_k)_{k=0}^n\). Op dezelfde manier als hierboven wordt het stelsel \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Een nadeel is dat je meer hyperparameters moet kiezen. In plaats van één getal \(\lambda\) kies je nu een hele diagonaalmatrix \(\Gamma\). Eigenlijk is deze algemene vorm de echte Tikhonovregularisatie. De versie met één \(\lambda\) heet strikt genomen ridge regression, maar de termen worden vaak door elkaar gebruikt.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, λ kiezen met de testfout</h2>
+<p>met \(\Gamma\) een diagonaalmatrix met gewichten \((\Gamma_k)_{k=0}^n\). Op dezelfde manier als hierboven wordt het stelsel \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Een nadeel is dat je meer hyperparameters moet kiezen. In plaats van één getal \(\lambda\) kies je nu een hele diagonaalmatrix \(\Gamma\). Eigenlijk is deze algemene vorm de echte Tikhonovregularisatie. De versie met één \(\lambda\) heet strikt genomen ridge regression, maar de termen worden vaak door elkaar gebruikt.</p></div>`,
+    );
+    add(
+      root,
+      tex`<div class="prose"><h2>Demo, λ kiezen met de testfout</h2>
 <p><b>De vraag.</b> Neem dezelfde data, \(\sin(2\pi x)\) in 11 punten met \(\sigma=0.1\), en een veelterm van graad 10. Zonder regularisatie interpoleer je de ruis. Welke \(\lambda\) geeft met ridge de kleinste testfout?</p>
 <p><b>Wat je ziet.</b> Boven de trainingspunten, de benadering zonder regularisatie (grijs) en de ridge-benadering (blauw). Links onder de trainings- en testfout als functie van \(\log_{10}\lambda\). Rechts onder de grootte van de coëfficiënten, zonder regularisatie (grijs) en met ridge (blauw).</p>
-<p><b>Probeer dit.</b> Schuif \(\lambda\) naar het minimum van de rode curve. Kies daarna de monomen als basis en zoek opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p><b>Probeer dit.</b> Schuif \(\lambda\) naar het minimum van de rode curve. Kies daarna de monomen als basis en zoek opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+    );
     {
       const { c, out } = DEMO.fig(root);
-      const n = 10, D = sinData(0.1, 3), xx = linspace(0, 1, 301), grid = linspace(-12, 2, 57), cache = {};
-      let lg = -6, basis = 'leg';
-      const curveOf = b => {
+      const n = 10,
+        D = sinData(0.1, 3),
+        xx = linspace(0, 1, 301),
+        grid = linspace(-12, 2, 57),
+        cache = {};
+      let lg = -6,
+        basis = "leg";
+      const curveOf = (b) => {
         if (cache[b]) return cache[b];
-        const A = design(D.xs, n, b), curve = grid.map(g => { const y = evalC(ridge(A, D.fs, 10 ** g), b); return [g, mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)]; });
-        return (cache[b] = { A, curve, best: curve.reduce((p, q) => (q[2] < p[2] ? q : p)), c0: ridge(A, D.fs, 0) });
+        const A = design(D.xs, n, b),
+          curve = grid.map((g) => {
+            const y = evalC(ridge(A, D.fs, 10 ** g), b);
+            return [g, mse(y, D.xs, D.fs), mse(y, D.xt, D.ft)];
+          });
+        return (cache[b] = {
+          A,
+          curve,
+          best: curve.reduce((p, q) => (q[2] < p[2] ? q : p)),
+          c0: ridge(A, D.fs, 0),
+        });
       };
       const draw = () => {
-        const { A, curve, best, c0 } = curveOf(basis), cc = ridge(A, D.fs, 10 ** lg), y = evalC(cc, basis), y0 = evalC(c0, basis);
-        const ev = mse(y, D.xt, D.ft), ok = ev <= 1.1 * best[2], cl = v => Math.min(Math.max(v, 1e-5), 3), cp = v => Math.max(-1.6, Math.min(1.6, v));
-        out.innerHTML = ui.plot({ x: [0, 1], y: [-1.6, 1.6], xlabel: 'x', height: 200, aria: 'data en ridge-benadering',
-          series: [{ pts: xx.map(x => [x, truth(x)]), color: 'var(--ink)', dash: '4 3', label: 'sin(2πx)' },
-            { pts: D.xs.map((x, i) => [x, D.fs[i]]), color: 'var(--warm)', marker: true, r: 3.5, noLine: true, label: 'training' },
-            { pts: xx.map(x => [x, cp(y0(x))]), color: 'var(--muted)', width: 1.2, label: 'λ = 0' },
-            { pts: xx.map(x => [x, cp(y(x))]), color: 'var(--accent)', width: 2.5, label: 'ridge' }] })
-          + `<div class="split">` + ui.plot({ x: [-12, 2], y: [1e-5, 3], ylog: true, xlabel: 'log₁₀ λ', ylabel: 'gem. kwadr. fout', height: 180, aria: 'fouten als functie van lambda',
-            series: [{ pts: curve.map(e => [e[0], cl(e[1])]), color: 'var(--accent)', label: 'training' }, { pts: curve.map(e => [e[0], cl(e[2])]), color: 'var(--hot)', label: 'test' },
-              { pts: [[lg, 1e-5], [lg, 3]], color: 'var(--muted)', dash: '2 4' }] })
-          + ui.plot({ x: [0, n], y: [1e-4, 1e7], ylog: true, xlabel: 'k', ylabel: '|cₖ|', height: 180, aria: 'grootte van de coëfficiënten',
-            series: [{ pts: c0.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--muted)', marker: true, r: 2.5, dash: '2 3', label: 'λ = 0' },
-              { pts: cc.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]), color: 'var(--accent)', marker: true, r: 3, label: 'ridge' }] }) + `</div>`
-          + DEMO.note(ok
-            ? `Gevonden. In de ${basis === 'leg' ? 'Legendre-basis' : 'monomiale basis'} geeft log₁₀ λ = ${nl(lg, 2).replace('-', '−')} de testfout ${fmt(ev, 2, 'exp')}, tegen ${fmt(curve[0][2], 2, 'exp')} zonder regularisatie.`
-            : `Bij log₁₀ λ = ${nl(lg, 2).replace('-', '−')} is de testfout ${fmt(ev, 2, 'exp')} en ‖c‖₂ = ${fmt(Math.hypot(...cc), 3)}.${lg > 0 ? ' Alles krimpt naar nul, dat is underfitting.' : ''}`, ok);
+        const { A, curve, best, c0 } = curveOf(basis),
+          cc = ridge(A, D.fs, 10 ** lg),
+          y = evalC(cc, basis),
+          y0 = evalC(c0, basis);
+        const ev = mse(y, D.xt, D.ft),
+          ok = ev <= 1.1 * best[2],
+          cl = (v) => Math.min(Math.max(v, 1e-5), 3),
+          cp = (v) => Math.max(-1.6, Math.min(1.6, v));
+        out.innerHTML =
+          ui.plot({
+            x: [0, 1],
+            y: [-1.6, 1.6],
+            xlabel: "x",
+            height: 200,
+            aria: "data en ridge-benadering",
+            series: [
+              {
+                pts: xx.map((x) => [x, truth(x)]),
+                color: "var(--ink)",
+                dash: "4 3",
+                label: "sin(2πx)",
+              },
+              {
+                pts: D.xs.map((x, i) => [x, D.fs[i]]),
+                color: "var(--warm)",
+                marker: true,
+                r: 3.5,
+                noLine: true,
+                label: "training",
+              },
+              {
+                pts: xx.map((x) => [x, cp(y0(x))]),
+                color: "var(--muted)",
+                width: 1.2,
+                label: "λ = 0",
+              },
+              {
+                pts: xx.map((x) => [x, cp(y(x))]),
+                color: "var(--accent)",
+                width: 2.5,
+                label: "ridge",
+              },
+            ],
+          }) +
+          `<div class="split">` +
+          ui.plot({
+            x: [-12, 2],
+            y: [1e-5, 3],
+            ylog: true,
+            xlabel: "log₁₀ λ",
+            ylabel: "gem. kwadr. fout",
+            height: 180,
+            aria: "fouten als functie van lambda",
+            series: [
+              {
+                pts: curve.map((e) => [e[0], cl(e[1])]),
+                color: "var(--accent)",
+                label: "training",
+              },
+              {
+                pts: curve.map((e) => [e[0], cl(e[2])]),
+                color: "var(--hot)",
+                label: "test",
+              },
+              {
+                pts: [
+                  [lg, 1e-5],
+                  [lg, 3],
+                ],
+                color: "var(--muted)",
+                dash: "2 4",
+              },
+            ],
+          }) +
+          ui.plot({
+            x: [0, n],
+            y: [1e-4, 1e7],
+            ylog: true,
+            xlabel: "k",
+            ylabel: "|cₖ|",
+            height: 180,
+            aria: "grootte van de coëfficiënten",
+            series: [
+              {
+                pts: c0.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]),
+                color: "var(--muted)",
+                marker: true,
+                r: 2.5,
+                dash: "2 3",
+                label: "λ = 0",
+              },
+              {
+                pts: cc.map((v, k) => [k, Math.max(Math.abs(v), 1e-4)]),
+                color: "var(--accent)",
+                marker: true,
+                r: 3,
+                label: "ridge",
+              },
+            ],
+          }) +
+          `</div>` +
+          DEMO.note(
+            ok
+              ? `Gevonden. In de ${basis === "leg" ? "Legendre-basis" : "monomiale basis"} geeft log₁₀ λ = ${nl(lg, 2).replace("-", "−")} de testfout ${fmt(ev, 2, "exp")}, tegen ${fmt(curve[0][2], 2, "exp")} zonder regularisatie.`
+              : `Bij log₁₀ λ = ${nl(lg, 2).replace("-", "−")} is de testfout ${fmt(ev, 2, "exp")} en ‖c‖₂ = ${fmt(Math.hypot(...cc), 3)}.${lg > 0 ? " Alles krimpt naar nul, dat is underfitting." : ""}`,
+            ok,
+          );
       };
-      const sl = ui.slider(c, { label: 'log₁₀ λ', min: -12, max: 2, step: 0.25, value: -6, fmt: v => nl(v, 2) }, v => { lg = v; draw(); });
-      ui.select(c, 'basis', [{ v: 'leg', t: 'Legendre' }, { v: 'mono', t: 'monomen' }], v => { basis = v; draw(); }, 'leg');
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, curveOf(basis).best[0]));
+      const sl = ui.slider(
+        c,
+        {
+          label: "log₁₀ λ",
+          min: -12,
+          max: 2,
+          step: 0.25,
+          value: -6,
+          fmt: (v) => nl(v, 2),
+        },
+        (v) => {
+          lg = v;
+          draw();
+        },
+      );
+      ui.select(
+        c,
+        "basis",
+        [
+          { v: "leg", t: "Legendre" },
+          { v: "mono", t: "monomen" },
+        ],
+        (v) => {
+          basis = v;
+          draw();
+        },
+        "leg",
+      );
+      DEMO.answer(c, "toon het antwoord", () =>
+        DEMO.setSlider(sl, curveOf(basis).best[0]),
+      );
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> In de Legendre-basis ligt het minimum rond \(\lambda=10^{-0.75}\approx0.18\). De testfout zakt dan van ongeveer \(0.9\) naar \(0.02\). Links gaat de testfout omhoog door overfitting, rechts door underfitting, want dan krimpt alles naar nul. In de monomiale basis ligt de testfout laag voor \(\lambda\) tussen ongeveer \(10^{-10}\) en \(10^{-4}\), heel andere waarden. Zonder regularisatie zijn de monomiale coëfficiënten enorm, en dezelfde straf \(\|c\|^2\) werkt er dus anders. Met regularisatie hangt het resultaat af van de basis.</p></div>`);
-    ui.quiz(root, { q: 'Wat gebeurt er met het conditiegetal van het stelsel (7.14) als λ groter wordt?',
-      opts: ['Het stijgt', 'Het daalt', 'Het blijft gelijk'], correct: 1,
-      why: 'De eigenwaarden van AᵀWA + λI zijn μᵢ + λ. Het quotiënt (μ_max + λ)/(μ_min + λ) daalt naar 1 als λ groeit. Regularisatie maakt het stelsel dus ook numeriek beter.' });
+    add(
+      root,
+      tex`<div class="prose"><p><b>Wat je leert.</b> In de Legendre-basis ligt het minimum rond \(\lambda=10^{-0.75}\approx0.18\). De testfout zakt dan van ongeveer \(0.9\) naar \(0.02\). Links gaat de testfout omhoog door overfitting, rechts door underfitting, want dan krimpt alles naar nul. In de monomiale basis ligt de testfout laag voor \(\lambda\) tussen ongeveer \(10^{-10}\) en \(10^{-4}\), heel andere waarden. Zonder regularisatie zijn de monomiale coëfficiënten enorm, en dezelfde straf \(\|c\|^2\) werkt er dus anders. Met regularisatie hangt het resultaat af van de basis.</p></div>`,
+    );
+    ui.quiz(root, {
+      q: "Wat gebeurt er met het conditiegetal van het stelsel (7.14) als λ groter wordt?",
+      opts: ["Het stijgt", "Het daalt", "Het blijft gelijk"],
+      correct: 1,
+      why: "De eigenwaarden van AᵀWA + λI zijn μᵢ + λ. Het quotiënt (μ_max + λ)/(μ_min + λ) daalt naar 1 als λ groeit. Regularisatie maakt het stelsel dus ook numeriek beter.",
+    });
   },
 });
