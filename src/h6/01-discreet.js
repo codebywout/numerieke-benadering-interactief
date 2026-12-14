@@ -22,8 +22,9 @@ function h6DiscreetFiguur(veelterm) {
   });
   h += h6Tekst(X(0), Y(0) + 18, 'a', 'var(--ink)') + h6Tekst(X(5), Y(0) + 18, 'b', 'var(--ink)');
   if (veelterm) h += h6Tekst(X(3.9), Y(p(3.9)) - 10, 'p', 'var(--accent)');
-  return h6Svg(175, veelterm ? 'de interpolerende veelterm p gaat door alle punten van de discrete functie' : 'een discrete functie heeft enkel waarden in vijf abscissen; een grotere stip is een groter gewicht',
-    h + h6Tekst(240, 170, veelterm ? 'N = 5 punten, precies één veelterm van graad ≤ 4' : 'grotere stip: groter gewicht wᵢ', 'var(--muted)'));
+  else h += h6Tekst(X(H6_X[3]) + 14, Y(H6_F[3] / 2), 'f₄', 'var(--hot)', 'start');
+  return h6Svg(175, veelterm ? 'de interpolerende veelterm p gaat door alle punten van de discrete functie' : 'een discrete functie heeft enkel waarden in vijf abscissen; de hoogte van een stip is de waarde, de grootte het gewicht',
+    h + h6Tekst(240, 170, veelterm ? 'N = 5 punten, precies één veelterm van graad ≤ 4' : 'hoogte van de stip: waarde fᵢ, grootte: gewicht wᵢ', 'var(--muted)'));
 }
 
 /* x³ en x vallen samen in −1, 0, 1 */
