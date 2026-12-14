@@ -84,6 +84,37 @@ function h6OverschrijfFiguur() {
     + h6Tekst(240, 170, 'pₖ₋₂ is daarna niet meer nodig: pₖ mag op die plaats', 'var(--muted)'));
 }
 
+/* herhaalde metingen: weinig spreiding geeft een groot gewicht */
+function h6SpreidingFiguur() {
+  const X = x => x, Y = v => 90 - v * 38;
+  const punt = (x, ruis, s, label, gewicht) => ruis.map((r, i) => h6Stip(X(x - 30 + i * 10), Y(r), 3.5, 'var(--muted)')).join('')
+    + h6Lijn(X(x + 45), Y(s), X(x + 45), Y(-s), 'stroke:var(--warm);stroke-width:3') + h6Lijn(X(x + 38), Y(s), X(x + 52), Y(s), 'stroke:var(--warm);stroke-width:3') + h6Lijn(X(x + 38), Y(-s), X(x + 52), Y(-s), 'stroke:var(--warm);stroke-width:3')
+    + h6Lijn(X(x - 38), Y(0), X(x + 28), Y(0), 'stroke:var(--accent);stroke-width:2.5') + h6Tekst(x, 160, label, 'currentColor') + h6Tekst(x, 178, gewicht, 'var(--accent)');
+  return h6Svg(186, 'metingen met een kleine spreiding liggen dicht bij hun gemiddelde en krijgen een groot gewicht; bij een grote spreiding is het gewicht klein',
+    punt(125, [0.15, -0.2, 0.05, 0.2, -0.1, -0.15, 0.05], 0.25, 'kleine spreiding sᵢ', 'groot gewicht wᵢ')
+    + punt(350, [1.1, -0.9, 0.3, 1.4, -1.3, -0.5, -0.1], 1.1, 'grote spreiding sᵢ', 'klein gewicht wᵢ')
+    + h6Tekst(240, 16, 'metingen in xᵢ: gemiddelde (blauw) en spreiding (oranje)', 'var(--muted)'));
+}
+
+/* het voorbeeld: met w = (1, 4, 1) schuift de rechte van 7/6 + x/2 naar 4/3 + x/2 */
+function h6GewogenFiguur() {
+  const X = x => 90 + x * 115, Y = v => 190 - v * 66;
+  let h = h6Lijn(X(-0.4), Y(0), X(2.4), Y(0), 'stroke:var(--line);stroke-width:2')
+    + h6Kromme(x => 7 / 6 + x / 2, -0.3, 2.3, X, Y, 'stroke:var(--muted);stroke-width:2.5;stroke-dasharray:6 5') + h6Kromme(x => 4 / 3 + x / 2, -0.3, 2.3, X, Y, 'stroke:var(--accent);stroke-width:3');
+  [[0, 1, 1], [1, 2, 4], [2, 2, 1]].forEach(([x, f, w]) => { h += h6Stip(X(x), Y(f), 3 + 1.8 * w, 'var(--hot)') + h6Tekst(X(x), Y(0) + 18, x, 'var(--muted)'); });
+  return h6Svg(214, 'met een groter gewicht op het middelste punt schuift de rechte van 7/6 plus x/2 omhoog naar 4/3 plus x/2',
+    h + h6Tekst(X(2.3) + 8, Y(4 / 3 + 1.15) - 2, 'met gewichten', 'var(--accent)', 'start') + h6Tekst(X(2.3) + 8, Y(7 / 6 + 1.15) + 12, 'zonder', 'var(--muted)', 'start'));
+}
+
+/* het gewicht 1/√(1 − x²) weegt de randen zwaarder */
+function h6ChebyshevFiguur() {
+  const X = x => 240 + x * 180, Y = v => 130 - v * 30;
+  return h6Svg(170, 'het gewicht 1 gedeeld door de wortel van 1 min x kwadraat is klein in het midden en groot aan de randen',
+    h6Lijn(X(-1), Y(0), X(1), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(x => 1 / Math.sqrt(1 - x * x), -0.962, 0.962, X, Y, 'stroke:var(--accent);stroke-width:3')
+    + h6Tekst(X(-1), 148, '−1', 'var(--muted)') + h6Tekst(X(0), 148, '0', 'var(--muted)') + h6Tekst(X(1), 148, '1', 'var(--muted)')
+    + h6Tekst(X(0), Y(1) - 10, 'w = 1/√(1 − x²)', 'var(--accent)') + h6Tekst(240, 166, 'de randen wegen zwaarder', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
@@ -131,9 +162,12 @@ $$\begin{array}{c|ccc}x_i&1&2&3\\\hline p_0(x_i)&1&1&1\\p_1(x_i)&-1&0&1\\p_2(x_i
 $$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
 <p>Men kan aantonen dat je een soort statistisch optimale benadering krijgt als</p>
 $$w_i=1/s_i^2. \tag{6.18}$$
+${h6SpreidingFiguur()}
 <p>Een nauwkeurig punt heeft een kleine spreiding en dus een groot gewicht. Meestal berekent het programma de \(s_i^2\) niet zelf. De experimentator geeft ze op. Vaak kent die ze vooraf, door de apparatuur te testen.</p>
 <p>Een voorbeeld. Neem \((0,1)\), \((1,2)\), \((2,2)\) met \(s_i^2=1\), \(0.25\) en \(1\). Dan is \(w=(1,4,1)\). Het normaalstelsel voor een rechte wordt \(6c_0+6c_1=11\) en \(6c_0+8c_1=12\). Dus \(c_1=\tfrac12\) en \(c_0=\tfrac43\). Zonder gewichten was \(c_0=\tfrac76\). De rechte schuift op naar het betrouwbare middelste punt.</p>
+${h6GewogenFiguur()}
 <p>Ken je het statistische gedrag van de apparatuur niet, dan neem je bijvoorbeeld alle \(w_i=1\). Wil je een gelijkmatiger verloop van de fout over het interval, dan kan je bijvoorbeeld \(w_i=(1-x_i^2)^{-1/2}\) nemen. Je moet de punten dan wel eerst naar \([-1,1]\) herleiden. Dat gewicht hoort bij de Chebyshev-veeltermen uit hoofdstuk 4.</p>
+${h6ChebyshevFiguur()}
 <p>In sommige toepassingen tellen de relatieve fouten. Dan wil je</p>
 $$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2 \tag{6.19}$$
 <p>minimaliseren. Dat doe je met een gewone, absolute kleinste-kwadratenbenadering met de gewijzigde gewichten</p>
