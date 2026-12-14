@@ -188,7 +188,10 @@ $$\begin{aligned}p_{j-i}(x)&=a_0+a_1(x-x_i)+a_2(x-x_i)(x-x_{i+1})+\cdots\\&\qqua
 $$p_{j-i}^{(r)}(x_s)=f^{(r)}(x_s)\quad\text{voor}\quad r=0,\ldots,l.$$
 ${meervoudFiguur()}`));
     add(root, B('eigenschap', ' 2: lineaire-samenstellingseigenschap', tex`<p>De gedeelde differentie \(f[x_i,\ldots,x_j]\) is een lineaire combinatie van de functiewaarden \(f(x_s)\) in de enkelvoudige knooppunten. In een \((l+1)\)-voudig knooppunt \(x_s\) doen ook de afgeleiden mee. Daar gaat het om \(f^{(r)}(x_s)\) met \(r=0,\ldots,l\).</p>
-<p>Voor de punten \(0,0,1\) is \(f[0,0,1]=f(1)-f(0)-f'(0)\).</p>`));
+<p>Een voorbeeld met de punten \(0,0,1\). Het punt \(0\) is dubbel, het punt \(1\) enkelvoudig. Met (5.38) vind je</p>
+$$f[0,0]=f'(0),\qquad f[0,1]=\frac{f(1)-f(0)}{1-0}=f(1)-f(0),$$
+$$f[0,0,1]=\frac{f[0,1]-f[0,0]}{1-0}=f(1)-f(0)-f'(0).$$
+<p>Dat is een lineaire combinatie van \(f(1)\) in het enkelvoudige punt, en van \(f(0)\) en \(f'(0)\) in het dubbele punt.</p>`));
     add(root, tex`<div class="prose"><h2>Een klein voorbeeld van de interpolatie-eigenschap</h2>
 <p>Neem \(f(x)=x^3\) in de punten \(0,0,1\). Het punt \(0\) is dubbel. De tabel geeft \(f[0]=0\) en \(f[0,0]=f'(0)=0\). Verder is \(f[0,1]=1\). Dan volgt</p>
 $$f[0,0,1]=\frac{f[0,1]-f[0,0]}{1-0}=1.$$
