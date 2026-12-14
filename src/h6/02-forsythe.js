@@ -41,6 +41,30 @@ function h6ZwaartepuntFiguur() {
     + h6Tekst(X(1), 154, 'x = 1', 'var(--muted)') + h6Tekst(X(2), 154, '2', 'var(--muted)') + h6Tekst(X(3), 154, '3', 'var(--muted)'));
 }
 
+/* (6.14): elke coëfficiënt komt uit het residu van de vorige benadering */
+function h6ResiduStappenFiguur() {
+  const vak = (x, t, onder, kl) => '<rect x="' + x + '" y="24" width="92" height="38" rx="9" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>' + h6Tekst(x + 46, 48, t, kl) + h6Tekst(x + 46, 80, onder, 'var(--muted)');
+  const pijl = x => h6Lijn(x, 43, x + 26, 43, 'stroke:var(--muted);stroke-width:2') + '<polygon points="' + (x + 34) + ',43 ' + (x + 24) + ',38 ' + (x + 24) + ',48" style="fill:var(--muted)"/>';
+  return h6Svg(110, 'uit het residu van graad k min 1 volgt de coefficient a k, daarmee het nieuwe residu van graad k',
+    vak(20, 'rₖ₋₁', 'oud residu', 'var(--warm)') + pijl(120) + vak(194, 'aₖ', 'met (6.14)', 'var(--accent)') + pijl(294) + vak(368, 'rₖ', 'rₖ₋₁ − aₖpₖ', 'var(--hot)')
+    + h6Tekst(240, 104, 'daarna opnieuw, met k + 1', 'var(--muted)'));
+}
+
+/* het voorbeeld: y0 = 5/3 en y1 = 7/6 + x/2 bij f = (1, 2, 2), met hun residuen */
+function h6ResiduGraadFiguur() {
+  const paneel = (x0, titel, y, res) => {
+    const X = x => x0 + 40 + x * 75, Y = v => 150 - v * 52;
+    let h = h6Tekst(x0 + 115, 16, titel, 'currentColor') + h6Lijn(X(-0.3), Y(0), X(2.3), Y(0), 'stroke:var(--line);stroke-width:1.5') + h6Kromme(y, -0.25, 2.25, X, Y, 'stroke:var(--accent);stroke-width:3');
+    [1, 2, 2].forEach((f, x) => {
+      h += h6Lijn(X(x), Y(f), X(x), Y(y(x)), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(f), 5, 'var(--hot)') + h6Tekst(X(x), Y(0) + 18, x, 'var(--muted)')
+        + h6Tekst(X(x), Y(0) + 38, res[x], 'var(--warm)');
+    });
+    return h;
+  };
+  return h6Svg(196, 'de constante 5/3 laat grotere residuen achter dan de rechte 7/6 plus x/2',
+    paneel(0, 'graad 0: y₀ = 5/3', () => 5 / 3, ['−2/3', '1/3', '1/3']) + paneel(245, 'graad 1: y₁ = 7/6 + x/2', x => 7 / 6 + x / 2, ['−1/6', '1/3', '−1/6']));
+}
+
 lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
@@ -66,7 +90,9 @@ $$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_j
 <p>Hier is \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dit hetzelfde als (6.13). De extra term in de teller is immers</p>
 $$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0,$$
 <p>want \(p_k\) staat orthogonaal op \(p_0,\ldots,p_{k-1}\). In de praktijk geeft (6.14) betere resultaten. De residuen \(r_{k-1,i}\) worden kleiner met toenemende \(k\). Zo daalt de invloed van afrondingsfouten sterk.</p>
+${h6ResiduStappenFiguur()}
 <p>Een voorbeeld. Neem \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Dan is \(p_0=1\), \(\alpha_1=1\) en \(p_1=x-1\), met waarden \(-1,0,1\). Uit (6.13) volgt \(a_0=\tfrac{1+2+2}{3}=\tfrac53\). Het residu is dan \(r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)\). Met (6.14) is \(a_1=\tfrac{2/3+1/3}{2}=\tfrac12\). Dus \(y_1=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\). Dat is dezelfde rechte als in de vorige les, zonder een stelsel op te lossen.</p>
+${h6ResiduGraadFiguur()}
 <h2>Het bewaren van de orthogonale veeltermen</h2>
 <p>Je zou de orthogonale veeltermen kunnen schrijven als</p>
 $$p_k(x)=b_{k0}+b_{k1}x+\cdots+b_{kk}x^k. \tag{6.15}$$
