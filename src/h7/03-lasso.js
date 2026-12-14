@@ -35,9 +35,7 @@ lessons.push({
   id: 'h7-lasso', title: 'LASSO en regularisatie als beperking',
   lead: 'Hoe krijg je overbodige coëfficiënten exact nul? Met de 1-norm als straf, dat is LASSO. Waarom dat werkt, zie je door regularisatie te schrijven als minimaliseren binnen een bal.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Ridge maakt alle coëfficiënten kleiner, maar zelden exact nul. Eigenlijk wilde je overbodige termen weglaten. Daarvoor straf je met de som van de absolute waarden. Een kleine coëfficiënt kost dan relatief meer, en de beste keuze is vaak hem gewoon nul te maken.</p>
-<p>Meetkundig wordt het nog duidelijker. Regularisatie is hetzelfde als de fout minimaliseren met de coëfficiënten binnen een bal. Voor ridge is die bal rond. Voor LASSO is het een ruit met hoeken op de assen. De oplossing komt vaak in zo een hoek terecht, en daar zijn coëfficiënten nul.</p>
+    add(root, tex`<div class="prose">
 <h2>LASSO-regularisatie of \(L_1\)-regularisatie</h2>
 <p>Tikhonovregularisatie en ridge regression vermijden of verminderen overfitting. Toch wijkt hun gedrag af van wat je in §7.4 wilde, namelijk overbodige coëfficiënten op nul zetten. De straf \(F(c)\) houdt eerder alle coëfficiënten klein dan enkele exact nul te maken. Een belangrijke reden is het kwadratische karakter van de straf. Die bestraft grote coëfficiënten veel zwaarder dan kleine. Een coëfficiënt \(0.1\) kost maar \(0.1^2=0.01\).</p>
 <p>Hier zie je een alternatief met de 1-norm om dat te verhelpen. Het doel van \(\ell_1\)-regularisatie is dat vaker enkele coëfficiënten exact nul worden. Daarvoor neem je de doelfunctie</p>
