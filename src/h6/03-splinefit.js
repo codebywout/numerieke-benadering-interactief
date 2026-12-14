@@ -217,13 +217,15 @@ $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
 <p>In het basisgebied van elke B-spline moet dus minstens één meetpunt liggen. Bovendien moet je aan elke B-spline een eigen punt kunnen toewijzen, in stijgende volgorde. Waarom is dat nodig? Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline nul in alle \(x_r\). De coëfficiënt \(c_j\) mag dan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier.</p>
 ${h6LegeDragerAnimatie()}
 <h2>Een overgedetermineerd stelsel</h2>
-<p>Je kan het normaalstelsel ook zo schrijven.</p>
-$$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
-<p>Hier is \(A\) een rechthoekige \(N\times(n+k)\)-matrix met \(A_{r,i}=N_{i,k+1}(x_r)\), en \(f=(f_1,\ldots,f_N)^T\). Dit is het normaalstelsel van het overgedetermineerde stelsel \(DAc=Df\), of uitgeschreven</p>
+<p>Stel dat de spline door alle meetpunten moet gaan: \(s(x_r)=f_r\) voor \(r=1,\ldots,N\). Dat zijn \(N\) vergelijkingen voor maar \(n+k\) onbekenden \(c_i\). Meestal is \(N\) veel groter dan \(n+k\), en dan bestaat er geen exacte oplossing. Het stelsel is overgedetermineerd.</p>
+<p>Vermenigvuldig elke vergelijking met \(\sqrt{w_r}\). Dan krijg je</p>
 $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,2,\ldots,N. \tag{6.27}$$
-<p>In hoofdstuk 3 zag je al dat de oplossing van (6.26) gelijk is aan de kleinste-kwadratenoplossing van (6.27). Een numeriek stabiele manier om dit op te lossen, zonder de normaalmatrix op te bouwen, is de QR-factorisatie van \(DA\). Dat kan met Givens-rotaties of met Householder-transformaties. Ook hier kan je de structuur van de matrix uitbuiten. Uit de eigenschappen van B-splines volgt het volgende.</p>
-<ol><li>Rij \(r\) van \(DA\) bevat maar \(k+1\) elementen verschillend van nul. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\). Die elementen staan in opeenvolgende kolommen.</li>
-<li>Zijn de \(x_r\) stijgend gerangschikt, dan ligt het eerste niet-nul element van rij \(r\) nooit links van het eerste niet-nul element van rij \(r-1\).</li></ol>
+<p>In matrixvorm is dat \(DAc=Df\). Hierin is \(A\) de \(N\times(n+k)\)-matrix met \(A_{r,i}=N_{i,k+1}(x_r)\), \(D=\operatorname{diag}(\sqrt{w_1},\ldots,\sqrt{w_N})\) en \(f=(f_1,\ldots,f_N)^T\). Het normaalstelsel van dit stelsel is</p>
+$$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
+<p>Dat is precies \(Gc=b\). In hoofdstuk 3 zag je al dat de oplossing ervan de kleinste-kwadratenoplossing van (6.27) is.</p>
+<p>Je hoeft \(G\) dus niet op te bouwen. Numeriek stabieler is een QR-factorisatie van \(DA\) zelf, met Givens-rotaties of Householder-transformaties. Daarbij maak je gebruik van de structuur van \(DA\).</p>
+<ol><li><b>Weinig niet-nullen per rij.</b> Rij \(r\) heeft hoogstens \(k+1\) elementen verschillend van nul, in opeenvolgende kolommen. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\).</li>
+<li><b>Trapvorm.</b> Rangschik je de \(x_r\) stijgend, dan begint een rij nooit links van de rij erboven.</li></ol>
 ${h6TrapAnimatie()}
 ${h6GivensAnimatie()}
 <h2>Voorbeeld 6.1</h2>
