@@ -74,17 +74,17 @@ function foutFiguur() {
 function drieModellenFiguur() {
   const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
   let h = '';
-  [[() => 2 / 3, 'graad 0', 2 / 3, '16/9'], [x => 1 / 6 + x / 2, 'graad 1', 5 / 3, '1/9'], [x => 1.5 * x - 0.5 * x * x, 'graad 2', 0, '4']]
-    .forEach(([g, naam, eind, fout], p) => {
+  [[() => 2 / 3, 'graad 0', 2 / 3], [x => 1 / 6 + x / 2, 'graad 1', 5 / 3], [x => 1.5 * x - 0.5 * x * x, 'graad 2', 0]]
+    .forEach(([g, naam, eind], p) => {
       const X = x => 14 + p * 162 + x * 40, Y = v => 150 - v * 55;
       h += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(3) + '" y2="' + Y(0) + '" style="stroke:var(--line);stroke-width:2"/>'
         + '<line x1="' + X(3) + '" y1="' + Y(2) + '" x2="' + X(3) + '" y2="' + Y(eind) + '" style="stroke:var(--warm);stroke-width:3"/>'
         + '<polyline points="' + linspace(0, 3, 61).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
         + [[0, 0], [1, 1], [2, 1]].map(([x, y]) => '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="5" style="fill:var(--hot)"/>').join('')
         + '<circle cx="' + X(3) + '" cy="' + Y(2) + '" r="5" style="fill:var(--surface);stroke:var(--hot);stroke-width:2.5"/>'
-        + tekst(X(1.5), 18, naam, 'currentColor') + tekst(X(1.5), 174, 'testfout ' + fout, 'var(--warm)');
+        + tekst(X(1.5), 18, naam, 'currentColor');
     });
-  return '<svg viewBox="0 0 480 182" role="img" aria-label="drie modellen door drie trainingspunten met de fout in het testpunt: klein bij graad 1, groot bij graad 0 en 2" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  return '<svg viewBox="0 0 480 160" role="img" aria-label="drie modellen door drie trainingspunten met de fout in het testpunt: klein bij graad 1, groot bij graad 0 en 2" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
 lessons.push({
