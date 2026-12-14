@@ -116,7 +116,9 @@ lessons.push({
 $$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
 <p>met een gegeven, positieve discrete gewichtsfunctie.</p>
 $$w_i\gt0\quad\text{voor}\quad i=1,\ldots,N. \tag{6.2}$$
-<p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
+<p>Waarom moeten de gewichten positief zijn? Het getal \((f,f)=\|f\|^2\) is het kwadraat van de lengte van \(f\). Dat moet positief zijn voor elke \(f\ne0\). Neem \(f=(1,0,0)\).</p>
+<ul><li>Met \(w=(-1,1,1)\) is \((f,f)=-1\). Een kwadraat van een lengte kan niet negatief zijn.</li>
+<li>Met \(w=(0,1,1)\) is \((f,f)=0\). Dat zou betekenen dat \(f\) loodrecht op zichzelf staat en lengte nul heeft, terwijl \(f\) niet de nulfunctie is.</li></ul>
 ${h6DiscreetFiguur(false)}
 <p>We blijven bij eindigdimensionale discrete ruimten. De ruimte \(\ell_2(N)\) is isomorf met \(\mathbb R^N\) met een gewogen Euclidisch scalair product. Ze is ook isomorf met \(\mathcal P_{N-1}[a,b]\), de ruimte van alle veeltermen van graad \(N-1\) of lager. Bij elke discrete functie hoort immers precies één veelterm, namelijk de interpolerende veelterm \(p\) met</p>
 $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
