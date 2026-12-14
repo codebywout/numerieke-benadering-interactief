@@ -1,6 +1,29 @@
 /* =====================================================================
    Hoofdstuk 6 · stap 4: Benadering in twee dimensies (§6.3)
    ===================================================================== */
+/* Figuur 6.2: rechthoekig rooster in het (x, y)-vlak, schuin bekeken (x naar voren, y naar rechts, z omhoog) */
+function h6RoosterFiguur() {
+  const X = (t, v) => 170 + v - 0.9 * t,
+    Y = (t) => 110 + 0.7 * t,
+    rij = [22, 44, 68, 92, 122, 146],
+    kol = [35, 75, 115, 155, 210, 250];
+  const lijn = (t1, v1, t2, v2, stijl) => h6Lijn(X(t1, v1), Y(t1), X(t2, v2), Y(t2), stijl);
+  const pijl = (x, y, dx, dy) => {
+    const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+    return '<polygon points="' + x + ',' + y + ' ' + (x - 9 * ux - 4 * uy) + ',' + (y - 9 * uy + 4 * ux) + ' ' + (x - 9 * ux + 4 * uy) + ',' + (y - 9 * uy - 4 * ux) + '" style="fill:var(--muted)"/>';
+  };
+  const as = 'stroke:var(--muted);stroke-width:1.5';
+  let h = lijn(0, 0, 175, 0, as) + lijn(0, 0, 0, 280, as) + h6Lijn(X(0, 0), Y(0), X(0, 0), 14, as)
+    + pijl(X(175, 0), Y(175), -0.9, 0.7) + pijl(X(0, 280), Y(0), 1, 0) + pijl(X(0, 0), 14, 0, -1);
+  rij.forEach((t) => (h += lijn(t, 0, t, 265, 'stroke:var(--line);stroke-width:1.5')));
+  kol.forEach((v) => (h += lijn(0, v, 160, v, 'stroke:var(--line);stroke-width:1.5')));
+  rij.forEach((t) => kol.forEach((v) => (h += h6Stip(X(t, v), Y(t), 3.5, 'var(--accent)'))));
+  [[0, 'x₁'], [1, 'x₂'], [4, 'x<tspan dy="4" style="font-size:9px">M−1</tspan>'], [5, 'x<tspan dy="4" style="font-size:9px">M</tspan>']].forEach(([i, n]) => (h += h6Tekst(X(rij[i], 0) - 9, Y(rij[i]) + 4, n, 'currentColor', 'end')));
+  [[0, 'y₁'], [1, 'y₂'], [4, 'y<tspan dy="4" style="font-size:9px">N−1</tspan>'], [5, 'y<tspan dy="4" style="font-size:9px">N</tspan>']].forEach(([j, n]) => (h += h6Tekst(X(0, kol[j]), Y(0) - 9, n, 'currentColor')));
+  h += h6Tekst(X(175, 0) - 4, Y(175) + 16, 'x', 'var(--muted)') + h6Tekst(X(0, 280) + 12, Y(0) + 4, 'y', 'var(--muted)') + h6Tekst(X(0, 0) + 12, 22, 'z', 'var(--muted)');
+  return h6Svg(252, 'regelmatig rechthoekig puntenrooster in het (x, y)-vlak met M waarden x en N waarden y', h);
+}
+
 lessons.push({
   id: 'h6-tweedim', title: 'Oppervlakken benaderen',
   lead: 'Hoe benader je een oppervlak door meetwaarden op een rooster? Met een rechthoekig rooster en een separabel gewicht is het een herhaalde eendimensionale benadering. Je fit eerst langs de rijen en dan langs de kolommen.',
@@ -12,12 +35,7 @@ $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
 <p>volgens het discrete kleinste-kwadratencriterium. Je maakt dus</p>
 $$\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\bigl(f_{i,j}-z(x_i,y_j)\bigr)^2 \tag{6.30}$$
 <p>minimaal. Neem voor de eenvoud aan dat je de gewichten kan schrijven als \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo een gewichtsfunctie heet separabel. Bij continue benadering in meer dimensies zou een separabele gewichtsfunctie de vorm \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) hebben.</p></div>`);
-    {
-      const xs = [0, 0.7, 1.5, 2, 2.9, 3.6, 4.5], ys = [0, 0.6, 1.4, 2.1, 3];
-      const series = [...xs.map(x => ({ pts: [[x, -0.3], [x, 3.3]], color: 'var(--line)', width: 1.2 })), ...ys.map(y => ({ pts: [[-0.3, y], [4.8, y]], color: 'var(--line)', width: 1.2 })),
-        { pts: xs.flatMap(x => ys.map(y => [x, y])), color: 'var(--accent)', marker: true, noLine: true, r: 4.5 }];
-      add(root, tex`<figure class="fig-plot"><div style="max-width:460px;margin:0 auto">${ui.plot({ x: [-0.3, 4.8], y: [-0.3, 3.3], width: 460, height: 290, xticks: xs, yticks: ys, xlabel: 'x', ylabel: 'y', aria: 'regelmatig rechthoekig rooster van 7 bij 5 punten', series })}</div><figcaption>Een regelmatig rechthoekig rooster, zoals Figuur 6.2 van de cursus, met \(M=7\) waarden \(x_i\) en \(N=5\) waarden \(y_j\). De afstanden mogen verschillen, maar elk punt \((x_i,y_j)\) ligt op een verticale en een horizontale roosterlijn.</figcaption></figure>`);
-    }
+    add(root, h6RoosterFiguur());
     add(root, tex`<div class="prose">
 <p>Dit probleem verschilt in wezen niet van het eendimensionale. Stel dat basisveeltermen \(\varphi_{k,l}(x,y)\), met \(k=0,\ldots,m\) en \(l=0,\ldots,n\), de ruimte van veeltermen van graad \(m\) in \(x\) en \(n\) in \(y\) opspannen. Je kan bijvoorbeeld \(\varphi_{k,l}(x,y)=x^ky^l\) nemen. Zet de coëfficiënten in één vector met \((n+1)(m+1)\) componenten.</p>
 $$c=(c_{0,0},\ldots,c_{0,n},c_{1,0},\ldots,c_{1,n},\ldots,c_{m,0},\ldots,c_{m,n}).$$
