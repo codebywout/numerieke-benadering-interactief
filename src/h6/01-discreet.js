@@ -132,7 +132,10 @@ ${h6ResiduFiguur()}
 <ul><li>De eenvoudigste keuze is de monomiale basis \(1,x,x^2,\ldots,x^n\). De coëfficiënten van \(y_n(x)=c_0+c_1x+c_2x^2+\cdots+c_nx^n\) volgen uit een stelsel met een volle matrix. Die basis heeft veel nadelen. Het stelsel is meestal slecht geconditioneerd. Het oplossen vraagt veel rekenwerk. Verander je de graad, dan moet je een groot deel van het werk opnieuw doen.</li>
 <li>Je kan ook klassieke orthogonale veeltermen als basis nemen, zoals de Legendre-veeltermen. Dan schrijf je \(y_n(x)=b_0P_0(x)+b_1P_1(x)+\cdots+b_nP_n(x)\). De elementen van het normaalstelsel worden
 $$g_{kl}=(P_k,P_l)=\sum_{i=1}^Nw_iP_k(x_i)P_l(x_i). \tag{6.4}$$
-Die matrix is nog geen diagonaalmatrix. De veeltermen zijn orthogonaal voor het continue scalair product, niet voor het discrete. Liggen de punten \(x_i\) vrij regelmatig verspreid over \([-1,1]\), dan is de matrix wel sterk diagonaaldominant. Het stelsel is dan vrij goed geconditioneerd.</li>
+Die matrix is nog geen diagonaalmatrix. Orthogonaal betekent dat het scalair product nul is, maar dat hangt af van welk scalair product je neemt. Legendre-veeltermen zijn orthogonaal voor het continue scalair product, een integraal over heel \([-1,1]\). Hier gebruik je het discrete, een som over enkel de punten \(x_i\). Neem \(P_0=1\) en \(P_2(x)=\tfrac12(3x^2-1)\).
+$$\text{continu:}\quad\int_{-1}^1P_0P_2\,dx=0.$$
+$$\text{discreet, in }-1,0,1:\quad\sum_iP_0(x_i)P_2(x_i)=1-\tfrac12+1=\tfrac32\ne0.$$
+Het element \(g_{02}\) is dus niet nul. Liggen de punten \(x_i\) vrij regelmatig verspreid over \([-1,1]\) en zijn het er veel, dan benadert de som, op een constante factor na, de integraal. De elementen buiten de diagonaal zijn dan klein tegenover die op de diagonaal. De matrix is sterk diagonaaldominant en het stelsel is vrij goed geconditioneerd.</li>
 <li>Wil je echt een diagonaalmatrix, dan neem je veeltermen \(p_k\) die orthogonaal zijn voor de som.
 $$\sum_{i=1}^Nw_ip_k(x_i)p_l(x_i)=0\quad\text{voor}\quad l\ne k. \tag{6.5}$$
 Je zoekt de benadering dan in de vorm
