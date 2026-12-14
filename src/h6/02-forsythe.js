@@ -112,14 +112,20 @@ $$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p
 <p>Een voorbeeld. Neem \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Dan is \(p_0=1\), \(\alpha_1=1\) en \(p_1=x-1\), met waarden \(-1,0,1\). Uit (6.13) volgt \(a_0=\tfrac{1+2+2}{3}=\tfrac53\). Het residu is dan \(r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)\). Met (6.14) is \(a_1=\tfrac{2/3+1/3}{2}=\tfrac12\). Dus \(y_1=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\). Dat is dezelfde rechte als in de vorige les, zonder een stelsel op te lossen.</p>
 ${h6ResiduGraadFiguur()}
 <h2>Het bewaren van de orthogonale veeltermen</h2>
-<p>Je zou de orthogonale veeltermen kunnen schrijven als</p>
+<p>Om de benadering op te bouwen, moet je de veeltermen \(p_k\) ergens bijhouden. Dat kan op twee manieren.</p>
+<p><b>Manier 1: de coëfficiënten bewaren.</b> Je schrijft elke veelterm uit in machten van \(x\).</p>
 $$p_k(x)=b_{k0}+b_{k1}x+\cdots+b_{kk}x^k. \tag{6.15}$$
 ${h6DriehoekFiguur()}
-<p>De \(b_{kj}\) vind je door (6.15) in te vullen in de recursie (6.11). Je rangschikt het rechterlid naar machten van \(x\) en stelt de coëfficiënten van gelijke machten links en rechts gelijk. Maar de formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden van de veeltermen in de punten \(x_i\) nodig. Met (6.15) moet je de veeltermen dus in al die punten evalueren. Dat vraagt enorm veel rekenwerk en geeft numerieke problemen. Je mag immers grote coëfficiënten \(b_{kj}\) verwachten, en die maken het rekenen instabiel.</p>
-<p>Forsythe stelde daarom voor om niet de \(b_{kj}\) te bewaren, maar de waarden van \(p_k\) in de punten \(x_i\). Die volgen rechtstreeks uit \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\) met de recursie</p>
+<p>De \(b_{kj}\) vind je door (6.15) in te vullen in de recursie (6.11) en de coëfficiënten van gelijke machten van \(x\) aan elkaar gelijk te stellen. Dat heeft twee nadelen.</p>
+<ul><li>De formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden \(p_k(x_i)\) nodig. Je moet elke veelterm dus nog in alle \(N\) punten evalueren. Dat is veel extra rekenwerk.</li>
+<li>De \(b_{kj}\) kunnen groot worden. Dan wordt het rekenen instabiel.</li></ul>
+<p><b>Manier 2: de waarden bewaren.</b> Dit is het voorstel van Forsythe. Je houdt van elke veelterm enkel de waarden in de punten bij. De nieuwe waarden volgen rechtstreeks uit de twee vorige, met de recursie in elk punt \(i=1,\ldots,N\).</p>
 $$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
 ${h6OverschrijfFiguur()}
-<p>voor \(i=1,\ldots,N\). De cursus schrijft (6.16) zonder de buitenste haakjes. Met \(\lambda_k=1\) maakt dat niets uit. Je bewaart enkel \(p_{k-1}(x_i)\) en \(p_{k-2}(x_i)\). Zodra \(p_k(x_i)\) berekend is, mag je \(p_{k-2}(x_i)\) overschrijven. Die heb je niet meer nodig. Dat spaart veel tijd, zeker voor grote \(n\), en het rekenen wordt stabieler. Wil je \(y_n\) later in een nieuw punt kennen, dan gebruik je het rekenschema van Smith (§4.3.2) met de \(a_k\), \(\alpha_k\) en \(\beta_k\).</p>
+<p><b>Een voorbeeld.</b> Neem weer \(x_i=1,2,3\), met \(\alpha_2=2\), \(\beta_2=\tfrac23\) en \(\lambda_2=1\). Uit de waarden van \(p_0\) en \(p_1\) volgen die van \(p_2\), punt per punt.</p>
+$$\begin{array}{c|ccc}x_i&1&2&3\\\hline p_0(x_i)&1&1&1\\p_1(x_i)&-1&0&1\\p_2(x_i)=(x_i-2)\,p_1(x_i)-\tfrac23\,p_0(x_i)&\tfrac13&-\tfrac23&\tfrac13\end{array}$$
+<p>Je hebt \(p_2\) nooit als formule in \(x\) nodig gehad. Voor \(p_3\) gebruik je enkel \(p_1\) en \(p_2\). De rij van \(p_0\) mag je dus overschrijven. Zo bewaar je altijd maar twee rijen, wat veel tijd en geheugen spaart, en het rekenen is stabieler.</p>
+<p>De cursus schrijft (6.16) zonder de buitenste haakjes. Met \(\lambda_k=1\) maakt dat niets uit. Wil je \(y_n\) later in een nieuw punt kennen, dan gebruik je het rekenschema van Smith (§4.3.2) met de \(a_k\), \(\alpha_k\) en \(\beta_k\).</p>
 <h2>Keuze van de gewichten</h2>
 <p>De gewichten \(w_i\) kan je op statistische gronden kiezen. Stel dat je \(f_i\) in \(x_i\) niet één keer meet, maar \(m\) keer. Die metingen zijn toevallige waarden uit een statistische verdeling. Je krijgt waarden \(f_{i,k}\) met gemiddelde \(f_i\) en spreiding \(s_i\).</p>
 $$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
