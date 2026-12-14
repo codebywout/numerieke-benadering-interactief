@@ -349,7 +349,7 @@ ${h6VoorbeeldFiguur()}
 <li>Als alle elementen onder de diagonaal nul zijn, heb je de \(N\times(n+k)\)-matrix
 $$R=\begin{bmatrix}\bar R\\0\end{bmatrix}.$$
 Hierin is \(\bar R\) een \((n+k)\times(n+k)\)-bovendriehoeksmatrix met bovenbandbreedte \(k+1\): op elke rij staan hoogstens \(k+1\) elementen verschillend van nul. Hier is \(\bar R\) een \(9\times9\)-matrix met hoogstens 4 elementen per rij.</li>
-<li>Pas dezelfde rotaties toe op het rechterlid. Je krijgt
+<li>Alle rotaties samen vormen een orthogonale matrix \(Q^T\), met \(Q^TDA=R\). Vermenigvuldig beide leden van \(DAc=Df\) met \(Q^T\), dus pas dezelfde rotaties ook toe op het rechterlid. Een orthogonale matrix verandert de lengte van een vector niet, dus \(\|Df-DAc\|=\|Q^TDf-Rc\|\): de kleinste-kwadratenoplossing blijft dezelfde. Je lost dus op
 $$Rc=Q^TDf. \tag{6.28}$$</li>
 <li>Los de eerste \(n+k\) vergelijkingen op met achterwaartse substitutie. Dat geeft de kleinste-kwadratenoplossing \(c\).</li></ol>
 <h2>Opmerkingen</h2>
