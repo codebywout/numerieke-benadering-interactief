@@ -9,10 +9,9 @@ function h6ProbleemFiguur() {
   const X = (x) => 40 + x * 80,
     Y = (v) => 150 - v * 66;
   return h6Svg(
-    160,
+    130,
     "veertien meetpunten en een kromme y die er vlot tussen door loopt",
-    h6Lijn(X(0), Y(0), X(5), Y(0), "stroke:var(--line);stroke-width:2") +
-      h6Kromme(g, 0.2, 4.8, X, Y, "stroke:var(--accent);stroke-width:3") +
+    h6Kromme(g, 0.2, 4.8, X, Y, "stroke:var(--accent);stroke-width:3") +
       xs.map((x, i) => h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)")).join("") +
       h6Tekst(X(xs[3]), Y(fs[3]) - 12, "(xᵣ, fᵣ)", "var(--hot)") +
       h6Tekst(X(4.8) + 10, Y(g(4.8)) + 4, "y(x)", "var(--accent)", "start"),
