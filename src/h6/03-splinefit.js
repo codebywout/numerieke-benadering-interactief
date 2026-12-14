@@ -243,6 +243,25 @@ function h6VoorbeeldFiguur() {
   );
 }
 
+/* dezelfde 30 meetpunten met 4 inwendige knooppunten: gelijk verdeeld of dichter bij de piek */
+function h6KnoopFiguur() {
+  const xs = linspace(0, 5, 30),
+    fs = xs.map((x, i) => 1 / (1 + ((x - 1.6) / 0.3) ** 2) + 0.03 * Math.sin(11 * i + 2));
+  const Y = (v) => 120 - v * 85;
+  let h = "";
+  [
+    [8, [1, 2, 3, 4], "gelijk verdeeld"],
+    [248, [1.15, 1.6, 2.05, 3.2], "aangepast aan de piek"],
+  ].forEach(([x0, knopen, titel]) => {
+    const X = (x) => x0 + x * 44.8,
+      y = splineFit(xs, fs, xs.map(() => 1), clamped(0, 5, knopen, 3), 3).y;
+    h += h6Tekst(x0 + 112, 14, titel, "currentColor") + h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:2.5");
+    xs.forEach((x, i) => (h += h6Stip(X(x), Y(fs[i]), 3, "var(--hot)")));
+    knopen.forEach((t) => (h += h6Lijn(X(t), 137, X(t), 149, "stroke:var(--warm);stroke-width:3")));
+  });
+  return h6Svg(154, "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed", h);
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -308,10 +327,22 @@ Hierin is \(\bar R\) een \((n+k)\times(n+k)\)-bovendriehoeksmatrix met bovenband
 $$Rc=Q^TDf. \tag{6.28}$$</li>
 <li>Los de eerste \(n+k\) vergelijkingen op met achterwaartse substitutie. Dat geeft de kleinste-kwadratenoplossing \(c\).</li></ol>
 <h2>Opmerkingen</h2>
-<ul><li>Je moet zelf het aantal knooppunten en hun ligging kiezen. Dat is niet altijd eenvoudig. Leg je te weinig knooppunten in een deelgebied, dan sluit de benadering daar onvoldoende aan bij de meetgegevens. Leg je er te veel, dan volgt de benadering te veel de fouten op de gegevens. Figuur 6.1 van de cursus toont hoe belangrijk de ligging is. Daar wordt een dertigtal meetpunten benaderd met een kubische spline met 4 inwendige knooppunten (\(n=5\)). De randknooppunten zijn telkens viervoudig, dus \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\). In de bovenste figuur liggen de inwendige knooppunten equidistant, in de onderste niet. De demo onderaan deze les laat je dat zelf proberen.</li>
-<li>Dat je de knooppunten zelf kiest, kan ook een voordeel zijn. Laat je \(l\) knooppunten samenvallen in een punt, dan heeft \(s\) daar een discontinuïteit in de afgeleide van orde \(k+1-l\). Dat is handig als de te benaderen functie zo een discontinuïteit heeft.</li>
-<li>Normaal heb je veel minder knooppunten nodig dan er meetpunten zijn. Dat is interessant voor de rekentijd en voor gegevensreductie.</li>
-<li>Sommige kleinste-kwadratenprogramma's proberen ook de ligging van de knooppunten automatisch te bepalen. Je neemt dan een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_j\) onbekenden. Zulke programma's vragen veel rekentijd, en succes is niet gegarandeerd. Het probleem is nu immers niet-lineair. De te minimaliseren functie heeft veel lokale extrema en zadelpunten. Je hebt dus goede startwaarden nodig voor \(t_1,t_2,\ldots,t_{n-1}\). Bovendien zijn er beperkingen, want er moet altijd \(t_0\le t_1\le t_2\le\cdots\le t_n\) gelden. Meer daarover vind je in [Die95, Ch. 4].</li></ul></div>`,
+<h3>De knooppunten kiezen</h3>
+<p>Het aantal knooppunten en hun ligging kies je zelf, en dat is niet altijd eenvoudig.</p>
+<ul><li><b>Te weinig</b> knooppunten in een deelgebied: de spline sluit daar niet goed aan bij de meetgegevens.</li>
+<li><b>Te veel</b> knooppunten: de spline volgt ook de meetfouten.</li></ul>
+<p>Ook de ligging is belangrijk. Hieronder staan twee kubische splines door dezelfde 30 meetpunten, telkens met 4 inwendige knooppunten (\(n=5\), de streepjes onderaan). Links liggen die op gelijke afstand, rechts dichter bij elkaar waar de gegevens snel veranderen. Figuur 6.1 van de cursus toont hetzelfde.</p>
+${h6KnoopFiguur()}
+<p>De randknooppunten zijn viervoudig: \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\).</p>
+<h3>Voordelen</h3>
+<ul><li>Je kan knooppunten bewust laten samenvallen. Vallen er \(l\) samen in een punt, dan is de afgeleide van orde \(k+1-l\) daar discontinu. Dat is handig als de te benaderen functie zelf zo een discontinuïteit heeft.</li>
+<li>Je hebt meestal veel minder knooppunten dan meetpunten. Dat spaart rekentijd en geheugen (gegevensreductie).</li></ul>
+<h3>De knooppunten automatisch bepalen</h3>
+<p>Sommige programma's kiezen ook de ligging van een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_1,\ldots,t_{n-1}\) onbekend. Dat is moeilijk:</p>
+<ul><li>Het probleem is niet-lineair, met veel lokale extrema en zadelpunten.</li>
+<li>Je hebt goede startwaarden nodig.</li>
+<li>Er is een beperking: steeds moet \(t_0\le t_1\le\cdots\le t_n\) gelden.</li></ul>
+<p>Zulke programma's vragen veel rekentijd en slagen niet altijd. Meer hierover in [Die95, Ch. 4].</p></div>`,
     );
     ui.quiz(root, {
       q: "Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?",
