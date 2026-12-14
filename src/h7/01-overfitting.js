@@ -21,7 +21,8 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
 <p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> Je koos veeltermen of splines, maar de graad of de ligging van de knopen lag vast. Dit hoofdstuk bekijkt een manier om die keuze te omzeilen: <b>regularisatie</b>.</p><h2>Het probleem van overfitting</h2>
 <p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
 <h3>Benadering van ruizige data door veeltermen</h3>
-<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van verschillende graad. In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p></div>`);
+<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van verschillende graad.</p></div>`);
+    let figuur = '';
     {
       const xx = linspace(0, 1, 301), fit = (D, n) => evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
       /* de ruisrealisatie (seed 1 tot 30) waarbij graad 9 het verst van sin(2πx) wegloopt: zo zie je overfitting duidelijk */
@@ -36,13 +37,15 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
           + D.xs.map((x, i) => '<circle cx="' + X(x) + '" cy="' + Y(D.fs[i]) + '" r="3.8" style="fill:var(--hot)"/>').join('')
           + '<text x="' + X(0.5) + '" y="' + (146 + Math.floor(p / 2) * 168) + '" text-anchor="middle" style="fill:currentColor;font-size:13px;font-weight:700">graad ' + n + ': ' + naam + '</text>';
       });
-      add(root, '<svg viewBox="0 0 480 320" role="img" aria-label="vier veeltermen door dezelfde metingen: graad 1 is te stijf, graad 3 en 6 passen goed, graad 9 slingert" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>');
+      figuur = ('<svg viewBox="0 0 480 320" role="img" aria-label="vier veeltermen door dezelfde metingen: graad 1 is te stijf, graad 3 en 6 passen goed, graad 9 slingert" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>');
     }
     add(root, tex`<div class="prose"><p>Je stelt het volgende vast.</p>
 <ul><li>Bij een te lage graad is de veelterm geen goede benadering van de data. Hij benadert ook de onderliggende functie niet goed.</li>
 <li>Bij stijgende graad sluit de veelterm eerst steeds beter aan bij de metingen en bij de onderliggende functie.</li>
 <li>Bij de hoogste graad sluit de veelterm heel sterk aan bij de metingen, maar minder bij de onderliggende functie. Dat is overfitting.</li></ul>
 <p>Verhoog je de graad nog, dan wordt het aantal coëfficiënten gelijk aan het aantal datapunten. Vanaf dan stel je in feite een interpolerende veelterm op. De conclusie is dat veeltermen van hoge graad de onderliggende functie slecht beschrijven. Dat effect heet overfitting. De meetdata worden heel goed benaderd, maar het model is geen goede benadering van de onderliggende functie. De benaderingen van graad \(3\) en \(6\) zien er allebei behoorlijk uit. Op zicht is het dus moeilijk te zeggen welke de beste is.</p>
+<p>In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p>
+${figuur}
 <p>Een klein voorbeeld met de hand. Neem \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\), die ongeveer op \(f(x)=x\) liggen. De kleinste-kwadratenrechte is \(y_1=\tfrac1{15}+x\), met een kleine trainingsfout \(\tfrac1{150}\). De parabool \(y_2=0.1+0.8x+0.1x^2\) gaat door alle drie de punten. Haar fout is nul. In het nieuwe punt \(x=3\) geeft de rechte \(\tfrac{46}{15}\approx3.07\), dicht bij \(3\). De parabool geeft \(3.4\). De parabool past beter bij de data, maar voorspelt slechter.</p>
 <h2>Detecteren van overfitting, de generalisatiefout</h2>
 <p>In het voorbeeld zag je de overfitting met het blote oog. In het algemeen lukt dat niet, om drie voor de hand liggende redenen.</p>
