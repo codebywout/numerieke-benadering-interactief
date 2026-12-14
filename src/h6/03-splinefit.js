@@ -28,9 +28,8 @@ function h6GewichtAnimatie() {
     + '<polyline points="' + stil + '" style="fill:none;stroke:var(--accent);stroke-width:3">' + anim('points', lijnen) + '</polyline>'
     + xs.map((x, i) => (i === zwaar ? '' : h6Stip(X(x), Y(fs[i]), 4, 'var(--hot)'))).join('')
     + '<circle cx="' + X(xs[zwaar]) + '" cy="' + Y(fs[zwaar]) + '" r="4" style="fill:var(--warm)">' + anim('r', t.map(a => 4 + 7 * a)) + '</circle>'
-    + h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, 'gewicht wᵣ: 1 → 30', 'var(--warm)')
-    + h6Tekst(240, 184, 'groter gewicht: de spline s (blauw) komt dichter bij dat punt', 'var(--muted)');
-  return h6Svg(190, 'animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken', h);
+    + h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, 'gewicht wᵣ: 1 → 30', 'var(--warm)');
+  return h6Svg(172, 'animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken', h);
 }
 
 lessons.push({
