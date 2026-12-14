@@ -1,6 +1,52 @@
 /* =====================================================================
    Hoofdstuk 4 · stap 3: Drietermsrecursie en nulpunten (§4.2.2–4.2.3)
    ===================================================================== */
+/* ---------- kleine figuren bij §4.2 ---------- */
+const h4Tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+const h4Lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+const h4Svg = (h, aria, inhoud) => '<svg viewBox="0 0 480 ' + h + '" role="img" aria-label="' + aria + '" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + inhoud + '</svg>';
+
+/* (4.10): elke veelterm volgt uit de twee vorige */
+function h4RecursieFiguur() {
+  const vak = (x, y, t, kl) => '<rect x="' + x + '" y="' + y + '" width="84" height="36" rx="9" style="fill:none;stroke:' + kl + ';stroke-width:2.5"/>' + h4Tekst(x + 42, y + 23, t, kl);
+  const pijl = (x1, y1, x2, y2) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), p = d => (x2 - 10 * Math.cos(a + d)) + ',' + (y2 - 10 * Math.sin(a + d));
+    return h4Lijn(x1, y1, x2, y2, 'stroke:var(--muted);stroke-width:2') + '<polygon points="' + x2 + ',' + y2 + ' ' + p(0.4) + ' ' + p(-0.4) + '" style="fill:var(--muted)"/>';
+  };
+  return h4Svg(138, 'phi k volgt uit phi k min 1 maal x min alfa k, min beta k maal phi k min 2',
+    vak(50, 12, 'φₖ₋₂', 'var(--warm)') + vak(50, 84, 'φₖ₋₁', 'var(--accent)') + vak(346, 48, 'φₖ', 'var(--hot)')
+    + pijl(136, 30, 342, 60) + pijl(136, 102, 342, 72) + h4Tekst(240, 32, '· (−λₖβₖ)', 'var(--warm)') + h4Tekst(240, 112, '· λₖ(x − αₖ)', 'var(--accent)'));
+}
+
+/* Voorbeeld 4.2: de monische Legendre-veeltermen P0 tot P5 met hun nulpunten */
+function h4LegendreFiguur() {
+  const P = [() => 1, x => x, x => x * x - 1 / 3, x => x ** 3 - 0.6 * x, x => x ** 4 - 6 / 7 * x * x + 3 / 35, x => x ** 5 - 10 / 9 * x ** 3 + 5 / 21 * x];
+  const nul = [[], [0], [-0.57735, 0.57735], [-0.7746, 0, 0.7746], [-0.86114, -0.33998, 0.33998, 0.86114], [-0.90618, -0.53847, 0, 0.53847, 0.90618]];
+  const h = P.map((p, k) => {
+    const x0 = (k % 3) * 160, y0 = Math.floor(k / 3) * 110, top = Math.max(...linspace(-1, 1, 101).map(x => Math.abs(p(x))));
+    const X = x => x0 + 80 + x * 62, Y = v => y0 + 64 - v / top * 34;
+    return h4Tekst(x0 + 80, y0 + 16, 'P' + '₀₁₂₃₄₅'[k], 'currentColor')
+      + h4Lijn(X(-1), y0 + 64, X(1), y0 + 64, 'stroke:var(--line);stroke-width:1.5')
+      + '<polyline points="' + linspace(-1, 1, 101).map(x => X(x).toFixed(1) + ',' + Y(p(x)).toFixed(1)).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>'
+      + nul[k].map(z => '<circle cx="' + X(z) + '" cy="' + (y0 + 64) + '" r="4" style="fill:var(--hot)"/>').join('');
+  }).join('');
+  return h4Svg(236, 'de monische Legendre-veeltermen van graad 0 tot 5; P k heeft k nulpunten in het interval van min 1 tot 1',
+    h + h4Tekst(240, 232, 'Pₖ heeft k nulpunten (rood) in (−1, 1)', 'var(--muted)'));
+}
+
+/* (4.19): de tridiagonale matrix A */
+function h4MatrixFiguur() {
+  let h = '';
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 5; k++) {
+    const d = k - r, x = 150 + k * 36, y = 8 + r * 36;
+    const kl = d === 0 ? 'var(--accent)' : d === 1 ? 'var(--warm)' : d === -1 ? 'var(--ok)' : '';
+    h += '<rect x="' + x + '" y="' + y + '" width="33" height="33" rx="5" style="fill:' + (kl || 'none') + ';fill-opacity:.25;stroke:' + (kl || 'var(--line)') + ';stroke-width:1.5"/>'
+      + h4Tekst(x + 16, y + 21, d === 0 ? 'α' : d === 1 ? 'μ' : d === -1 ? 'ν' : '0', kl || 'var(--muted)');
+  }
+  return h4Svg(206, 'de matrix A is tridiagonaal: alfa op de diagonaal, mu erboven, nu eronder, de rest is nul',
+    h + h4Tekst(240, 202, 'enkel drie diagonalen: de drie termen van de recursie', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h4-recursie', title: 'Drietermsrecursie en nulpunten',
   lead: 'Moet je voor elke orthogonale veelterm opnieuw tegen alle vorige projecteren? Nee. Elke nieuwe veelterm volgt uit de twee vorige. En de nulpunten zijn de eigenwaarden van een kleine tridiagonale matrix.',
@@ -21,7 +67,7 @@ $$x\varphi_{k-1}(x)=b_{k-2}\varphi_{k-2}(x)+b_{k-1}\varphi_{k-1}(x)+b_k\varphi_k
 <p>De coëfficiënt \(b_k\) is niet nul, want \(x^k\) komt in het linkerlid voor en rechts enkel in \(\varphi_k\). Herschrijf (4.13) als</p>
 $$\varphi_k(x)=\frac1{b_k}\bigl((x-b_{k-1})\varphi_{k-1}(x)-b_{k-2}\varphi_{k-2}(x)\bigr). \tag{4.14}$$
 <p>Vergelijk met (4.10). Dan is \(\lambda_k=1/b_k\), \(\alpha_k=b_{k-1}\) en \(\beta_k=b_{k-2}\), en dat zijn precies de formules (4.11).</p>`));
-    add(root, tex`<div class="prose"><p>Drie opmerkingen.</p>
+    add(root, tex`<div class="prose">${h4RecursieFiguur()}<p>Drie opmerkingen.</p>
 <ul><li>Formule (4.10) drukt \(\varphi_k(x)\) uit als een combinatie van de twee vorige veeltermen \(\varphi_{k-1}(x)\) en \(\varphi_{k-2}(x)\). Daarom spreekt men van een <b>drietermsrecursie</b> of een recursie van tweede orde. Die twee veeltermen komen lineair voor, dus de recursie heet <b>lineair</b>.</li>
 <li>De formules gelden voor elk scalair product op een reële vectorruimte. Met het continue scalair product voor een gewicht \(w(x)\) op \([a,b]\) zijn de coëfficiënten voluit
 $$\begin{aligned}\alpha_k&=\frac{\int_a^bw(x)\,x\,\varphi_{k-1}(x)^2\,\mathrm dx}{\int_a^bw(x)\,\varphi_{k-1}(x)^2\,\mathrm dx},\\[4pt]\beta_k&=\frac{\int_a^bw(x)\,x\,\varphi_{k-1}(x)\,\varphi_{k-2}(x)\,\mathrm dx}{\int_a^bw(x)\,\varphi_{k-2}(x)^2\,\mathrm dx}.\end{aligned} \tag{4.15}$$</li>
@@ -56,6 +102,7 @@ $$\begin{aligned}P_4(x)&=x\,P_3(x)-\tfrac9{35}P_2(x)\\&=x^4-\tfrac35x^2-\tfrac9{
 $$\begin{aligned}\|P_4\|^2&=\int_{-1}^1\bigl(x^4-\tfrac67x^2+\tfrac3{35}\bigr)x^4\,\mathrm dx\\&=\tfrac29-\tfrac{12}{49}+\tfrac6{175}=\tfrac{128}{11025},\end{aligned}$$
 $$\beta_5=\frac{\|P_4\|^2}{\|P_3\|^2}=\frac{128/11025}{8/175}=\frac{16}{63},$$
 $$\begin{aligned}P_5(x)&=x\,P_4(x)-\tfrac{16}{63}P_3(x)\\&=x^5-\tfrac67x^3+\tfrac3{35}x-\tfrac{16}{63}x^3+\tfrac{16}{105}x\\&=x^5-\tfrac{10}9x^3+\tfrac5{21}x.\end{aligned} \tag{4.17}$$
+${h4LegendreFiguur()}
 <p><b>Vergelijk met wat je al kende.</b> In Voorbeeld 3.2 vond je met Gram-Schmidt de veeltermen tot graad drie. Dat zijn dezelfde als \(P_0,\dots,P_3\) hier, op een constante factor na. Alleen de normalisatie verschilt: daar was de norm \(1\), hier is de leidende coëfficiënt \(1\). De veeltermen \(P_0,\dots,P_5\) zijn op een constante factor na ook de <b>Legendre-veeltermen</b>.</p>
 
 <h2>De nulpunten van orthogonale veeltermen</h2></div>`);
@@ -85,6 +132,7 @@ $$\beta_k\varphi_{k-2}(x)+\alpha_k\varphi_{k-1}(x)+\frac1{\lambda_k}\varphi_k(x)
 $$\nu_{k-1}\varphi_{k-2}(x)+\alpha_k\varphi_{k-1}(x)+\mu_k\varphi_k(x)=x\varphi_{k-1}(x). \tag{4.18}$$
 <p>Neem de matrix en de vector</p>
 $$A=\begin{bmatrix}\alpha_1&\mu_1\\\nu_1&\alpha_2&\mu_2\\&\ddots&\ddots&\ddots\\&&\nu_{n-1}&\alpha_n\end{bmatrix},\qquad\Phi(x)=\begin{bmatrix}\varphi_0(x)\\\varphi_1(x)\\\vdots\\\varphi_{n-1}(x)\end{bmatrix}. \tag{4.19}$$
+${h4MatrixFiguur()}
 <p>Rij \(k\) van \(A\Phi(x)\) is \(\nu_{k-1}\varphi_{k-2}+\alpha_k\varphi_{k-1}+\mu_k\varphi_k\), met \(\varphi_{-1}=0\). Volgens (4.18) is dat \(x\varphi_{k-1}\). In de laatste rij ontbreekt de term \(\mu_n\varphi_n(x)\), want \(\varphi_n\) zit niet in \(\Phi\). Dus</p>
 $$A\Phi(x)=x\Phi(x)-\mu_n\Psi(x), \tag{4.20}$$
 <p>met \(\Psi(x)\) een vector die overal nul is, behalve in de laatste component, die gelijk is aan \(\varphi_n(x)\). Evalueer dit in een nulpunt \(x_k\) van \(\varphi_n(x)\). Dan is \(\Psi(x_k)=0\) en</p>
