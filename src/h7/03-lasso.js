@@ -1,41 +1,33 @@
 /* =====================================================================
    Hoofdstuk 7 · stap 3: LASSO en regularisatie als beperking (§7.6–7.7)
    ===================================================================== */
-/* één paneel: de bal F(c) ≤ t (schijf of diamant), niveaukrommen rond ĉ en de oplossing */
-function geoPanel(ch, rho, t, kind) {
-  const S = 236, R = 3, X = v => (S / 2) * (1 + v / R), Y = v => (S / 2) * (1 - v / R);
-  const q = c => { const a = c[0] - ch[0], b = c[1] - ch[1]; return a * a + 2 * rho * a * b + b * b; };
-  const F = c => (kind === 'l1' ? Math.abs(c[0]) + Math.abs(c[1]) : Math.hypot(c[0], c[1]));
-  let sol = ch;
-  if (F(ch) > t) {
-    const pts = [];
-    if (kind === 'l1') { const cs = [[t, 0], [0, t], [-t, 0], [0, -t], [t, 0]]; for (let e = 0; e < 4; e++) for (let s = 0; s <= 1000; s++) pts.push([cs[e][0] + (cs[e + 1][0] - cs[e][0]) * s / 1000, cs[e][1] + (cs[e + 1][1] - cs[e][1]) * s / 1000]); }
-    else for (let s = 0; s < 4000; s++) pts.push([t * Math.cos(2 * Math.PI * s / 4000), t * Math.sin(2 * Math.PI * s / 4000)]);
-    sol = pts.reduce((b, p) => (q(p) < q(b) ? p : b));
-  }
-  const ell = E => { const a = Math.sqrt(E / (1 + rho)), b = Math.sqrt(E / (1 - rho)), r2 = Math.SQRT1_2;
-    return Array.from({ length: 97 }, (_, i) => { const th = 2 * Math.PI * i / 96, u = a * Math.cos(th), v = b * Math.sin(th);
-      return `${X(ch[0] + r2 * (u + v)).toFixed(1)},${Y(ch[1] + r2 * (u - v)).toFixed(1)}`; }).join(' '); };
-  const Es = q(sol);
-  const ball = kind === 'l1' ? `<polygon points="${X(t)},${Y(0)} ${X(0)},${Y(t)} ${X(-t)},${Y(0)} ${X(0)},${Y(-t)}"`
-    : `<circle cx="${X(0)}" cy="${Y(0)}" r="${(S / 2) * t / R}"`;
-  let g = '';
-  for (let v = -R; v <= R; v++) g += `<line x1="${X(v)}" x2="${X(v)}" y1="0" y2="${S}" stroke="var(--line)" stroke-width="0.6"/><line y1="${Y(v)}" y2="${Y(v)}" x1="0" x2="${S}" stroke="var(--line)" stroke-width="0.6"/>`;
-  const lev = Es > 1e-9 ? [0.25, 2.2].map(f => `<polyline points="${ell(f * Es)}" fill="none" stroke="var(--muted)" stroke-width="0.9" stroke-dasharray="3 3"/>`).join('') + `<polyline points="${ell(Es)}" fill="none" stroke="var(--hot)" stroke-width="1.6"/>` : '';
-  const svg = `<svg viewBox="0 0 ${S} ${S}" style="width:100%;max-width:300px;display:block;margin:0 auto" role="img" aria-label="${kind === 'l1' ? 'LASSO' : 'ridge'}-beperking">${g}
-<line x1="${X(-R)}" x2="${X(R)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1"/><line y1="${Y(-R)}" y2="${Y(R)}" x1="${X(0)}" x2="${X(0)}" stroke="var(--ink)" stroke-width="1"/>
-${ball} fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.6"/>${lev}
-<circle cx="${X(ch[0])}" cy="${Y(ch[1])}" r="4" fill="var(--warm)"/><text x="${X(ch[0]) + 6}" y="${Y(ch[1]) - 6}" font-size="12" fill="var(--ink)">ĉ</text>
-<circle cx="${X(sol[0])}" cy="${Y(sol[1])}" r="4.5" fill="var(--hot)" stroke="var(--bg, #fff)" stroke-width="1.2"/>
-<text x="${S - 6}" y="${Y(0) - 5}" font-size="11" text-anchor="end" fill="var(--muted)">c₁</text><text x="${X(0) + 5}" y="12" font-size="11" fill="var(--muted)">c₂</text></svg>`;
-  return { svg, sol };
-}
-
 /* kleine hulpmiddelen voor de figuren bij LASSO */
 const lasTekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
 const lasLijn = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--line);stroke-width:2"/>';
 const lasKromme = (g, a, b, X, Y, stijl) => '<polyline points="' + linspace(a, b, 201).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
 const lasSvg = (h, aria, inhoud) => '<svg viewBox="0 0 480 ' + h + '" role="img" aria-label="' + aria + '" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + inhoud + '</svg>';
+
+/* het voorbeeld ĉ = (1, 2) met budget 1: ridge op de schijf, LASSO in de hoek van de diamant */
+function balFiguur() {
+  let h = '';
+  [['ridge', 'c* ≈ (0.45, 0.89)', [1 / Math.sqrt(5), 2 / Math.sqrt(5)]], ['LASSO', 'c* = (0, 1)', [0, 1]]].forEach(([naam, waarde, sol], p) => {
+    const X = a => 100 + p * 240 + a * 44, Y = b => 170 - b * 44;
+    const r = Math.hypot(1 - sol[0], 2 - sol[1]) * 44;
+    const cirkel = (straal, stijl) => '<circle cx="' + X(1) + '" cy="' + Y(2) + '" r="' + straal + '" style="fill:none;' + stijl + '"/>';
+    const stip = (a, b, kl) => '<circle cx="' + X(a) + '" cy="' + Y(b) + '" r="5.5" style="fill:' + kl + '"/>';
+    const bal = p === 0
+      ? '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="44"'
+      : '<polygon points="' + [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([a, b]) => X(a) + ',' + Y(b)).join(' ') + '"';
+    h += bal + ' style="fill:var(--accent);fill-opacity:0.18;stroke:var(--accent);stroke-width:2"/>'
+      + lasLijn(X(-1.5), Y(0), X(2.6), Y(0)) + lasLijn(X(0), Y(-1.3), X(0), Y(3.6))
+      + lasTekst(X(2.6), Y(0) - 7, 'c₁', 'var(--muted)') + lasTekst(X(0) - 14, Y(3.4), 'c₂', 'var(--muted)')
+      + cirkel(r / 2, 'stroke:var(--muted);stroke-dasharray:4 4') + cirkel(r.toFixed(1), 'stroke:var(--hot);stroke-width:2')
+      + stip(1, 2, 'var(--warm)') + lasTekst(X(1) + 12, Y(2) - 6, 'ĉ', 'var(--warm)')
+      + stip(sol[0].toFixed(3), sol[1].toFixed(3), 'var(--hot)')
+      + lasTekst(X(0.5), 248, naam + ':  ' + waarde, p === 0 ? 'var(--accent)' : 'var(--warm)');
+  });
+  return lasSvg(258, 'de kleinste cirkel rond c-dak die de bal raakt: bij de schijf van ridge tussen de assen, bij de diamant van LASSO in de hoek (0, 1)', h);
+}
 
 /* de twee straffen: bij kleine c ligt |c| boven c² */
 function straffenFiguur() {
@@ -111,36 +103,10 @@ $$\text{s.t.}\quad F(c)\le K. \tag{7.18}$$
 $$\min_cE(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\bigl(F(c)-K\bigr). \tag{7.19}$$
 <p>Op de constante \(-\lambda K\) na is dat precies het regularisatieprobleem (7.8). Er is wel een belangrijk verschil. In (7.8) ligt \(\lambda\) vast. In (7.17) bepaal je de Lagrangevermenigvuldiger \(\lambda\) bij het oplossen, en hangt hij af van \(K\). De oplossing van (7.8) voor een gekozen \(\lambda\) is dus de oplossing van (7.17) voor een passende \(K\), die volgt uit die \(\lambda\).</p>
 <p>Een voorbeeld. Minimaliseer \((c-2)^2\) onder \(c^2\le1\). Zonder beperking is \(c=2\), maar \(2^2=4\gt1\). De beperking is dus actief, en de oplossing is \(c^*=1\). Met Lagrange minimaliseer je \((c-2)^2+\lambda(c^2-1)\). Dat geeft \(c=\tfrac{2}{1+\lambda}\). De voorwaarde \(c=1\) geeft \(\lambda=1\). De beperking \(K=1\) en de keuze \(\lambda=1\) geven dus dezelfde oplossing.</p>
-<p>De oplossingen van het regularisatieprobleem en van het probleem met beperking zijn dus dezelfde. Zo krijg je meetkundig inzicht in waarom LASSO vaker coëfficiënten exact nul maakt. Figuur 7.3 van de cursus toont dat, en de demo hieronder tekent het na. Beide figuren tonen een eenheidsbol voor de parameters en niveaukrommen van de kleinste-kwadratendoelfunctie. Links staat ridge regression, rechts LASSO. De parameters \(c\) heten op de figuur \(\theta\).</p>
+<p>De oplossingen van het regularisatieprobleem en van het probleem met beperking zijn dus dezelfde. Zo krijg je meetkundig inzicht in waarom LASSO vaker coëfficiënten exact nul maakt. Figuur 7.3 van de cursus toont dat. Ze toont een eenheidsbol voor de parameters en niveaukrommen van de kleinste-kwadratendoelfunctie. Links staat ridge regression, rechts LASSO. De parameters \(c\) heten op de figuur \(\theta\).</p>
 <p>De niveaukrommen van \(E(c)\) zijn ellipsen rond \(c^*_{\text{kkb}}\). De oplossing is het punt waar de kleinste ellips de bal \(F(c)\le K\) raakt. De bal van ridge is rond. Het raakpunt ligt dus meestal ergens tussen de assen, en alle coëfficiënten zijn verschillend van nul. De bal van LASSO is een ruit met hoeken op de assen. Een ellips raakt die vaak precies in een hoek. Daar zijn alle coëfficiënten op één na nul.</p>
-<p>Neem bijvoorbeeld \(\hat c=(1,2)\) met cirkels als niveaukrommen en budget 1. Ridge geeft het punt van de eenheidsschijf in de richting van \(\hat c\), namelijk \((1,2)/\sqrt5\approx(0.447,\ 0.894)\). LASSO met \(|c_1|+|c_2|\le1\) geeft de hoek \((0,1)\). Bij budget 2 geeft LASSO \((0.5,\ 1.5)\), zonder nul. Enkel een klein genoeg budget duwt de oplossing in een hoek.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, schijf of diamant</h2>
-<p><b>De vraag.</b> Neem de KK-oplossing \(\hat c=(1,2)\) uit het voorbeeld. Wat is het grootste budget \(t\) waarbij LASSO, met \(\|c\|_1\le t\), nog een coëfficiënt exact nul maakt?</p>
-<p><b>Wat je ziet.</b> Links de beperking \(\|c\|_2\le t\) van ridge, rechts \(\|c\|_1\le t\) van LASSO. De rode ellips is de laagste niveaukromme van \(E(c)=(c-\hat c)^TG(c-\hat c)\) die de bal raakt. Het rode punt is de oplossing. De correlatie \(\rho\) staat naast de diagonaal van \(G\) en komt van niet-orthogonale kolommen van \(A\).</p>
-<p><b>Probeer dit.</b> Verhoog \(t\) tot de LASSO-oplossing de hoek verlaat. Zet daarna \(\rho\) op \(0.5\) of \(-0.5\) en zoek opnieuw. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const ch = [1, 2], r1 = v => Math.round(v * 10) / 10;
-      let rho = 0, t = 0.6;
-      const hasZero = (tt, rr) => geoPanel(ch, rr, tt, 'l1').sol.some(v => Math.abs(v) < 1e-9);
-      const tMax = rr => { let best = null; for (let s = 2; s <= 30; s++) if (hasZero(s / 10, rr)) best = s / 10; return best; };
-      const draw = () => {
-        const L2 = geoPanel(ch, rho, t, 'l2'), L1 = geoPanel(ch, rho, t, 'l1');
-        const fz = v => (Math.abs(v) < 1e-9 ? '0' : nl(v, 2)), zero = L1.sol.some(v => Math.abs(v) < 1e-9);
-        const ok = zero && !hasZero(r1(t + 0.1), rho);
-        out.innerHTML = `<div class="split"><div>${L2.svg}<p class="caption">ridge, c* = (${fz(L2.sol[0])}, ${fz(L2.sol[1])})</p></div><div>${L1.svg}<p class="caption">LASSO, c* = (${fz(L1.sol[0])}, ${fz(L1.sol[1])})</p></div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Bij t = ${nl(t, 1)} ligt de LASSO-oplossing nog in de hoek (${fz(L1.sol[0])}, ${fz(L1.sol[1])}). Bij t = ${nl(r1(t + 0.1), 1)} verlaat ze de hoek.`
-            : zero
-              ? `Bij t = ${nl(t, 1)} ligt de LASSO-oplossing in een hoek, dus een coëfficiënt is exact 0. Ridge heeft geen nul.`
-              : `Bij t = ${nl(t, 1)} heeft de LASSO-oplossing geen nul meer.${L1.sol[0] === ch[0] && L1.sol[1] === ch[1] ? ' Het budget is zo groot dat ĉ zelf binnen de bal ligt.' : ''}`, ok);
-      };
-      const slT = ui.slider(c, { label: 'budget t', min: 0.2, max: 3, step: 0.1, value: 0.6, fmt: v => nl(v, 1) }, v => { t = v; draw(); });
-      ui.slider(c, { label: 'correlatie ρ', min: -0.9, max: 0.9, step: 0.05, value: 0, fmt: v => nl(v, 2) }, v => { rho = v; draw(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(slT, tMax(rho)));
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Met \(\rho=0\) is het grootste budget \(t=1\), zoals in het voorbeeld. Daar raakt de cirkel de diamant in de hoek \((0,1)\). Voor een groter budget verlaat de oplossing de hoek. Ridge geeft voor geen enkel budget een nul, want de schijf heeft geen hoeken. Met correlatie worden de cirkels schuine ellipsen, en het grootste budget verschuift. Ook dan landt LASSO bij een klein budget in een hoek. Dat is de reden waarom LASSO ijle oplossingen geeft.</p></div>`);
+<p>Neem bijvoorbeeld \(\hat c=(1,2)\) met cirkels als niveaukrommen en budget 1. Ridge geeft het punt van de eenheidsschijf in de richting van \(\hat c\), namelijk \((1,2)/\sqrt5\approx(0.447,\ 0.894)\). LASSO met \(|c_1|+|c_2|\le1\) geeft de hoek \((0,1)\). Bij budget 2 geeft LASSO \((0.5,\ 1.5)\), zonder nul. Enkel een klein genoeg budget duwt de oplossing in een hoek.</p>
+${balFiguur()}</div>`);
     ui.quiz(root, { q: 'Een KK-coëfficiënt in een orthonormale basis is ĉₖ = 0.3. Bij welke λ wordt hij nul met LASSO (7.16)?',
       opts: ['λ ≥ 0.3', 'λ ≥ 0.6', 'Nooit, hij krimpt enkel', 'λ ≥ 0.15'], correct: 1,
       why: 'Soft-thresholding met τ = λ/2: de coëfficiënt is nul zodra |ĉₖ| ≤ λ/2, dus λ ≥ 0.6. "Nooit" is het antwoord voor ridge.' });
