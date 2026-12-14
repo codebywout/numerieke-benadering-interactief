@@ -52,9 +52,16 @@ ${h6DiscreetFiguur(false)}
 $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
 ${h6DiscreetFiguur(true)}
 <p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
-<p>Een klein voorbeeld. Neem \(x_i=-1,0,1\) en alle \(w_i=1\). Voor \(f=(1,2,3)\) en \(g=(1,-1,0)\) is \((f,g)=1-2+0=-1\) en \(\|f\|^2=1+4+9=14\). Het scalair product kijkt enkel naar de waarden in de punten. De veeltermen \(x^3\) en \(x\) zijn in \(-1,0,1\) gelijk. In deze ruimte zijn ze dus hetzelfde element.</p>
+<p>Een klein voorbeeld. Neem de drie punten \(x_i=-1,0,1\), elk met gewicht \(w_i=1\). Een discrete functie is dan gewoon een rij van drie waarden. Neem \(f=(1,2,3)\) en \(g=(1,-1,0)\).</p>
+<p>Voor het scalair product vermenigvuldig je per punt het gewicht met de twee waarden, en daarna tel je alles op.</p>
+$$(f,g)=1\cdot1\cdot1+1\cdot2\cdot(-1)+1\cdot3\cdot0=1-2+0=-1.$$
+<p>De norm in het kwadraat is het scalair product van \(f\) met zichzelf.</p>
+$$\|f\|^2=(f,f)=1^2+2^2+3^2=14.$$
+<p>Het scalair product gebruikt dus enkel de waarden in de drie punten. Wat een functie daartussen doet, telt niet mee. Neem nu de veeltermen \(x\) en \(x^3\).</p>
+$$\begin{array}{c|ccc}x_i&-1&0&1\\\hline x&-1&0&1\\x^3&-1&0&1\end{array}$$
+<p>Ze geven in elk punt dezelfde waarde, dus \(\|x^3-x\|=0\). Als veeltermen zijn ze verschillend, maar in deze ruimte zijn ze hetzelfde element.</p>
 ${h6GelijkFiguur()}
-<p> Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
+<p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 <h2>Opstellen van het normaalstelsel</h2>
 <p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
 $$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
