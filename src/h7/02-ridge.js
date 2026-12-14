@@ -139,24 +139,27 @@ function constanteFiguur() {
   return '<svg viewBox="0 0 480 164" role="img" aria-label="de constante benadering van drie metingen zakt van 2 naar 1.5 en 1 als lambda groeit" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
-/* voorbeeld 2: het pad van c*(λ) in het (c₁, c₂)-vlak */
+/* voorbeeld 2: c₁ en c₂ in functie van λ */
 function padFiguur() {
-  const X = a => 110 + a * 110, Y = b => 140 - b * 300;
+  const X = l => 50 + l * 50, Y = v => 170 - v * 72;
   const c = l => { const det = (2 + l) ** 2 - 1; return [(4 * (2 + l) - 2) / det, 2 * l / det]; };
   const tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
-  const lijn = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--line);stroke-width:2"/>';
-  const stip = (l, kl) => '<circle cx="' + X(c(l)[0]) + '" cy="' + Y(c(l)[1]) + '" r="6" style="fill:' + kl + '"/>';
-  /* λ van 0 tot heel groot */
-  const pts = linspace(0, 0.995, 200).map(t => c(t / (1 - t))).map(([a, b]) => X(a).toFixed(1) + ',' + Y(b).toFixed(1)).join(' ');
-  let h = lijn(X(0), Y(0), X(2.3), Y(0)) + lijn(X(0), Y(0), X(0), 14)
-    + tekst(X(2.3) + 14, Y(0) + 4, 'c₁', 'var(--muted)') + tekst(X(0) - 14, 20, 'c₂', 'var(--muted)')
-    + '<polyline points="' + pts + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>'
-    + stip(0, 'var(--muted)') + stip(1, 'var(--warm)')
-    + '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="5" style="fill:var(--accent)"/>'
-    + tekst(X(2), Y(0) + 22, 'λ = 0: (2, 0)', 'var(--muted)')
-    + tekst(X(c(1)[0]) + 10, Y(c(1)[1]) - 10, 'λ = 1: (5/4, 1/4)', 'var(--warm)', 'start')
-    + tekst(X(0), Y(0) + 22, 'λ → ∞', 'var(--accent)');
-  return '<svg viewBox="0 0 480 172" role="img" aria-label="het pad van de oplossing: c1 krimpt van 2 naar 0, terwijl c2 eerst van 0 stijgt en daarna terugkeert" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+  const lijn = (x1, y1, x2, y2, extra) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--line);stroke-width:2' + (extra || '') + '"/>';
+  const kromme = (k, kl) => '<polyline points="' + linspace(0, 8, 160).map(l => X(l).toFixed(1) + ',' + Y(c(l)[k]).toFixed(1)).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:3"/>';
+  const stip = (l, k, kl) => '<circle cx="' + X(l) + '" cy="' + Y(c(l)[k]) + '" r="5" style="fill:' + kl + '"/>';
+  let h = lijn(X(0), Y(0), X(8), Y(0)) + lijn(X(0), Y(0), X(0), Y(2.15))
+    + lijn(X(1), Y(0), X(1), Y(c(1)[0]), ';stroke-dasharray:4 4');
+  [0, 1, 2, 4, 6, 8].forEach(l => (h += tekst(X(l), Y(0) + 20, l, 'var(--muted)')));
+  [0, 1, 2].forEach(v => (h += tekst(X(0) - 12, Y(v) + 4, v, 'var(--muted)')));
+  h += tekst(X(8) + 18, Y(0) + 4, 'λ', 'var(--muted)')
+    + kromme(0, 'var(--accent)') + kromme(1, 'var(--warm)')
+    + stip(0, 0, 'var(--accent)') + stip(1, 0, 'var(--accent)') + stip(0, 1, 'var(--warm)') + stip(1, 1, 'var(--warm)')
+    + tekst(X(0) + 12, Y(2) + 2, '2', 'var(--accent)', 'start')
+    + tekst(X(1) + 8, Y(c(1)[0]) - 7, '5/4', 'var(--accent)', 'start')
+    + tekst(X(1) + 6, Y(c(1)[1]) - 9, '1/4', 'var(--warm)', 'start')
+    + tekst(X(8) + 10, Y(c(8)[0]) + 2, 'c₁', 'var(--accent)', 'start')
+    + tekst(X(8) + 10, Y(c(8)[1]) + 2, 'c₂', 'var(--warm)', 'start');
+  return '<svg viewBox="0 0 480 196" role="img" aria-label="c1 en c2 in functie van lambda: c1 daalt van 2 naar nul, terwijl c2 eerst van 0 stijgt en daarna terug daalt" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
 lessons.push({
