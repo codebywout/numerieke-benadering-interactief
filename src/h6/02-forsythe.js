@@ -5,10 +5,7 @@ lessons.push({
   id: 'h6-forsythe', title: 'De methode van Forsythe',
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Met veeltermen die orthogonaal zijn voor de som is het normaalstelsel diagonaal. Elke coëfficiënt volgt dan uit één breuk. Je moet die veeltermen wel eerst maken. Dat gaat met dezelfde drietermsrecursie als in hoofdstuk 4. Alleen worden de integralen sommen over de meetpunten.</p>
-<p>Forsythe voegde twee praktische ideeën toe. Bewaar niet de coëfficiënten van de veeltermen, maar hun waarden in de meetpunten. Meer heb je nooit nodig. En bereken elke nieuwe coëfficiënt uit het residu van de vorige benadering. Dat geeft minder afrondingsfouten. Tot slot kies je de gewichten zo dat betrouwbare meetpunten zwaarder doorwegen.</p>
-<h2>Het bepalen van de rij van orthogonale veeltermen</h2>
+    add(root, tex`<div class="prose"><h2>Het bepalen van de rij van orthogonale veeltermen</h2>
 <p>Neem een rij veeltermen \(p_0(x),p_1(x),p_2(x),\ldots\) van opeenvolgende graad. Ze staan orthogonaal op elkaar voor de som over de punten \(x_1,\ldots,x_N\). Ze hebben dus alle eigenschappen van §4.2, met het discrete scalair product (6.1). Zo staat elke \(p_k\) orthogonaal op alle veeltermen van lagere graad. De recursie wordt nu</p>
 $$\begin{aligned}&p_{-1}(x)\equiv0,\qquad p_0(x)\equiv\lambda_0,\\&p_k(x)=\lambda_k\bigl((x-\alpha_k)p_{k-1}(x)-\beta_kp_{k-2}(x)\bigr)\\&\qquad\text{voor}\quad k=1,2,\ldots\end{aligned} \tag{6.11}$$
 <p>met</p>
