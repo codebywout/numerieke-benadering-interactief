@@ -307,38 +307,55 @@ $$s(x)=\sum_{i=0}^{n-1}c_iB_{i,k+1}(x). \tag{5.42}$$
 <p>Je kan hem ook schrijven met de gewone B-splines.</p>
 $$\begin{aligned}&s(x)=\sum_{i=-k}^{n-1}d_iN_{i,k+1}(x)\quad\text{met}\\&\begin{cases}d_i=c_i, & i=0,\ldots,n-k-1,\\d_i=d_{i-n}=c_i, & i=n-k,\ldots,n-1.\end{cases}\end{aligned} \tag{5.43}$$
 <p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, een gesloten kromme met periodieke splines</h2>
-<p><b>De vraag.</b> Twee kubische splines \(x(u)\) en \(y(u)\) op de knooppunten \(0,1,\dots,n\) tekenen een kromme, zoals in Figuur 5.9. De coëfficiënten \(c_0,\dots,c_{n-1}\) liggen rond een cirkel. Wat moet je met de eerste drie coëfficiënten \(d_{-3},d_{-2},d_{-1}\) doen opdat de kromme glad sluit?</p>
-<p><b>Wat je ziet.</b> Links de coëfficiënten (grijs) en de kromme (blauw). De rode stip is het begin \(u=0\), de groene het einde \(u=n\). Rechts de basisfuncties. Kies je de eerste drie coëfficiënten vrij, dan nemen we ze gelijk aan \(c_0\).</p>
-<p><b>Probeer dit.</b> Wissel tussen "vrij" en "herhaald" en kijk naar het begin en het einde van de kromme. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+    add(root, tex`<div class="prose"><h2>Demo, rond over een gesloten kromme</h2>
+<p>Twee kubische periodieke splines \(x(u)\) en \(y(u)\) met \(n=8\) en de knooppunten \(0,1,\dots,8\) tekenen samen een gesloten kromme. Een punt loopt erover rond. Rechts staat de periodieke basis (5.41), met een lijn op de huidige \(u\). In elke \(u\) zijn vier basisfuncties niet nul. Hun coëfficiënten lichten links op, groter naarmate hun gewicht groter is. Kijk naar het begin. Net na \(u=0\) doen ook \(c_5\), \(c_6\) en \(c_7\) mee, via de basisfuncties die over de rand lopen.</p></div>`);
     {
-      const { c, out } = DEMO.fig(root);
-      let n2 = 10, sh = 'ster', per = 'vrij';
-      const shapes = { cirkel: () => 1, ster: j => (j % 2 ? 0.35 : 1), golf: j => 1 + 0.35 * Math.sin(3 * j) };
-      const draw2 = () => {
-        const k = 3, T = Array.from({ length: n2 + 2 * k + 1 }, (_, i) => i - k);
-        const cx = [], cy = [];
-        for (let j = 0; j < n2; j++) { const r = shapes[sh](j), a = 2 * Math.PI * j / n2; cx.push(r * Math.cos(a)); cy.push(r * Math.sin(a)); }
-        const ok = per === 'ja';
-        const dx = ok ? [...cx.slice(n2 - k), ...cx] : [cx[0], cx[0], cx[0], ...cx], dy = ok ? [...cy.slice(n2 - k), ...cy] : [cy[0], cy[0], cy[0], ...cy];
-        const us = linspace(0, n2 - 1e-9, 400), pts = us.map(u => { const v = Nall(T, k, u); return [v.reduce((s, q, j) => s + dx[j] * q, 0), v.reduce((s, q, j) => s + dy[j] * q, 0)]; });
-        const gap = Math.hypot(pts[0][0] - pts[399][0], pts[0][1] - pts[399][1]);
-        const basis = [];
-        for (let i = 0; i < n2 + (ok ? 0 : k); i++) basis.push({ pts: us.map(u => { const v = Nall(T, k, u); return [u, ok ? v[i + k] + (i >= n2 - k ? v[i + k - n2] : 0) : v[i]]; }), color: cols[i % cols.length], width: 1.5 });
-        out.innerHTML = `<div class="split"><div>${ui.plot({ x: [-1.3, 1.3], y: [-1.3, 1.3], equal: true, width: 300, height: 300, aria: 'kromme met periodieke splines',
-          series: [{ pts: [...cx.map((x, j) => [x, cy[j]]), [cx[0], cy[0]]], color: 'var(--muted)', dash: '4 3', marker: true, r: 3, width: 1.2, label: 'coëfficiënten' }, { pts, color: 'var(--accent)', width: 2.5, label: 'kromme' },
-            { pts: [pts[0]], noLine: true, marker: true, r: 5.5, color: 'var(--hot)' }, { pts: [pts[399]], noLine: true, marker: true, r: 5.5, color: 'var(--ok)' }] })}</div><div>${ui.plot({ x: [0, n2], y: [0, 1.05], xlabel: 'u', height: 260, aria: 'basisfuncties', series: basis })}</div></div>`
-          + DEMO.note(ok
-            ? `Gevonden. Met d₋₃, d₋₂, d₋₁ gelijk aan c${SUB(n2 - 3)}, c${SUB(n2 - 2)}, c${SUB(n2 - 1)} sluit de kromme glad. Er zijn ${n2} vrije coëfficiënten in plaats van ${n2 + 3}.`
-            : `Met vrije beginwaarden sluit de kromme niet. Begin en einde liggen ${nl(gap, 2)} uit elkaar, en de richtingen passen niet.`, ok);
+      const { out } = DEMO.fig(root);
+      const k = 3, n = 8, T = Array.from({ length: n + 2 * k + 1 }, (_, i) => i - k);
+      const KL = ['var(--warm)', 'var(--hot)', 'var(--ok)', 'var(--accent)'];
+      const cp = Array.from({ length: n }, (_, j) => { const r = j % 2 ? 0.55 : 1, a = Math.PI / 2 - 2 * Math.PI * j / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+      // periodieke basis (5.41): B_i = N_i, en voor de laatste k komt N_{i−n} erbij
+      const B = u => { const v = Nall(T, k, u); return cp.map((_, i) => v[i + k] + (i >= n - k ? v[i + k - n] : 0)); };
+      const P = w => [0, 1].map(q => w.reduce((s, b, i) => s + b * cp[i][q], 0));
+      const us = linspace(0, n, 401), W = us.map(B), kromme = W.map(P);
+      const LX = p => 150 + p[0] * 118, LY = p => 152 - p[1] * 118;
+      const RX = u => 340 + u * 40, RY = v => 262 - v * 200;
+      const pad = (pts, X, Y) => pts.map((p, i) => (i ? 'L' : 'M') + X(p).toFixed(1) + ',' + Y(p).toFixed(1)).join('');
+      const vast = '<path d="' + pad(cp.concat([cp[0]]), LX, LY) + '" style="fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4"/>'
+        + '<path d="' + pad(kromme, LX, LY) + 'Z" style="fill:none;stroke:var(--ink);stroke-width:2.5;opacity:.75"/>'
+        + cp.map((p, i) => '<text x="' + (150 + p[0] * 146).toFixed(1) + '" y="' + (156 - p[1] * 140).toFixed(1) + '" text-anchor="middle" style="fill:' + KL[i % 4] + ';font-size:13px;font-weight:700">c' + SUB(i) + '</text>').join('')
+        + '<line x1="' + RX(0) + '" x2="' + RX(n) + '" y1="' + RY(0) + '" y2="' + RY(0) + '" style="stroke:currentColor;stroke-width:1"/>'
+        + Array.from({ length: n + 1 }, (_, u) => '<text x="' + RX(u) + '" y="' + (RY(0) + 18) + '" text-anchor="middle" style="fill:var(--muted);font-size:12px">' + u + '</text>').join('')
+        + '<text x="' + RX(n / 2) + '" y="' + (RY(0) + 36) + '" text-anchor="middle" style="fill:currentColor;font-size:13px">u</text>';
+      const draw = u => {
+        const w = B(u), s = P(w), act = w.map((b, i) => [b, i]).filter(q => q[0] > 1e-9);
+        let h = '<svg viewBox="0 0 680 310" width="680" role="img" aria-label="een punt loopt rond over een gesloten periodieke spline" style="display:block;max-width:100%;height:auto;margin:6px auto">' + vast;
+        h += W[0].map((_, i) => '<path d="' + pad(us.map((z, m) => [z, W[m][i]]), p => RX(p[0]), p => RY(p[1])) + '" style="fill:none;stroke:' + KL[i % 4] + ';stroke-width:' + (w[i] > 1e-9 ? 2.6 : 1) + ';opacity:' + (w[i] > 1e-9 ? 1 : 0.3) + '"/>').join('');
+        h += '<line x1="' + RX(u) + '" x2="' + RX(u) + '" y1="' + RY(0) + '" y2="' + RY(1) + '" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 4"/>';
+        h += act.map(([b, i]) => '<circle cx="' + RX(u).toFixed(1) + '" cy="' + RY(b).toFixed(1) + '" r="4" style="fill:' + KL[i % 4] + '"/>').join('');
+        h += act.map(([b, i]) => '<line x1="' + LX(s).toFixed(1) + '" y1="' + LY(s).toFixed(1) + '" x2="' + LX(cp[i]).toFixed(1) + '" y2="' + LY(cp[i]).toFixed(1) + '" style="stroke:' + KL[i % 4] + ';stroke-width:1.5;opacity:' + (0.25 + 0.75 * b).toFixed(2) + '"/>').join('');
+        h += cp.map((p, i) => '<circle cx="' + LX(p).toFixed(1) + '" cy="' + LY(p).toFixed(1) + '" r="' + (3 + 12 * w[i]).toFixed(1) + '" style="fill:' + (w[i] > 1e-9 ? KL[i % 4] : 'var(--muted)') + ';stroke:var(--surface);stroke-width:1.2"/>').join('');
+        h += '<circle cx="' + LX(s).toFixed(1) + '" cy="' + LY(s).toFixed(1) + '" r="6" style="fill:var(--ink);stroke:var(--surface);stroke-width:2"/></svg>';
+        h += DEMO.note('u = ' + nl(u, 2) + ':  s(u) = ' + act.sort((p, q) => ((p[1] - u + n + 4) % n) - ((q[1] - u + n + 4) % n)).map(([b, i]) => nl(b, 2) + '·c' + SUB(i)).join(' + '));
+        out.innerHTML = h;
       };
-      ui.select(c, 'vorm', [{ v: 'cirkel', t: 'cirkel' }, { v: 'ster', t: 'ster' }, { v: 'golf', t: 'golvend' }], v => { sh = v; draw2(); }, 'ster');
-      const selP = ui.select(c, 'eerste drie d', [{ v: 'vrij', t: 'vrij' }, { v: 'ja', t: 'herhaald' }], v => { per = v; draw2(); }, 'vrij');
-      ui.slider(c, { label: 'n', min: 4, max: 12, step: 1, value: 10, fmt: v => String(v) }, v => { n2 = v; draw2(); });
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSelect(selP, 'ja'));
-      draw2();
+      // het punt loopt vanzelf rond: na u = n begint het zonder sprong opnieuw bij u = 0
+      const DUUR = 16;
+      let klok = 0, vorige = null, zichtbaar = false;
+      const tik = nu => {
+        if (!zichtbaar || !out.isConnected) return;
+        if (vorige !== null) klok = (klok + Math.min(0.1, (nu - vorige) / 1000)) % DUUR;
+        vorige = nu;
+        draw(n * klok / DUUR);
+        requestAnimationFrame(tik);
+      };
+      draw(0.4);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(es => {
+        const was = zichtbaar; zichtbaar = es[es.length - 1].isIntersecting;
+        if (zichtbaar && !was) { vorige = null; requestAnimationFrame(tik); }
+      }).observe(out);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De eerste drie coëfficiënten moeten de laatste drie herhalen, \(d_{i-n}=c_i\) voor \(i=n-3,\dots,n-1\). Met de periodieke knooppunten (5.39) zijn de B-splines aan beide kanten verschoven kopieën. Dan zijn \(s\), \(s'\) en \(s''\) in \(u=0\) en \(u=n\) gelijk, en sluit de kromme zonder knik. Rechts zie je dan de periodieke basis (5.41). De laatste drie basisfuncties lopen over de rand heen en komen links terug. Die drie voorwaarden verlagen de dimensie van \(n+3\) naar \(n\).</p></div>`);
+    add(root, tex`<div class="prose"><p>Het punt gaat over \(u=n\) heen zonder sprong of knik. Dat komt doordat de eerste drie coëfficiënten de laatste drie herhalen, zoals in (5.43). Dan zijn \(s\), \(s'\) en \(s''\) in \(u=0\) en \(u=n\) gelijk. Van de \(n+3\) coëfficiënten kies je er dus maar \(n\) vrij.</p></div>`);
     ui.quiz(root, { q: 'Een kubische spline heeft in x = 2 een drievoudig knooppunt. Wat is daar zeker continu?',
       opts: ['s, s′ en s″', 's alleen', 'niets'], correct: 1, why: 'Bij een l-voudig knooppunt is s continu tot orde k − l = 3 − 3 = 0. Dat is enkel s zelf. Pas bij een viervoudig knooppunt, dus k + 1, mag s springen.' });
   },
