@@ -273,19 +273,19 @@ function h6VoorbeeldFiguur() {
 function h6KnoopFiguur() {
   const xs = linspace(0, 5, 30),
     fs = xs.map((x, i) => 1 / (1 + ((x - 1.6) / 0.3) ** 2) + 0.03 * Math.sin(11 * i + 2));
-  const Y = (v) => 120 - v * 85;
+  const Y = (v) => 100 - v * 85;
   let h = "";
   [
-    [8, [1, 2, 3, 4], "gelijk verdeeld"],
-    [248, [1.15, 1.6, 2.05, 3.2], "aangepast aan de piek"],
-  ].forEach(([x0, knopen, titel]) => {
+    [8, [1, 2, 3, 4]],
+    [248, [1.15, 1.6, 2.05, 3.2]],
+  ].forEach(([x0, knopen]) => {
     const X = (x) => x0 + x * 44.8,
       y = splineFit(xs, fs, xs.map(() => 1), clamped(0, 5, knopen, 3), 3).y;
-    h += h6Tekst(x0 + 112, 14, titel, "currentColor") + h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:2.5");
+    h += h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:2.5");
     xs.forEach((x, i) => (h += h6Stip(X(x), Y(fs[i]), 3, "var(--hot)")));
-    knopen.forEach((t) => (h += h6Lijn(X(t), 137, X(t), 149, "stroke:var(--warm);stroke-width:3")));
+    knopen.forEach((t) => (h += h6Lijn(X(t), 117, X(t), 129, "stroke:var(--warm);stroke-width:3")));
   });
-  return h6Svg(154, "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed", h);
+  return h6Svg(134, "links gelijk verdeelde knooppunten volgen de piek slecht, rechts knooppunten rond de piek volgen ze goed", h);
 }
 
 lessons.push({
