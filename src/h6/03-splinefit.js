@@ -210,7 +210,11 @@ $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{
 ${h6BandFiguur()}
 $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
 <p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
-<p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus symmetrisch positief definiet (SPD), als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
+<p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet.</p>
+<ul><li><b>Symmetrisch:</b> \(g_{i,j}=g_{j,i}\), want in (6.22) mag je de twee B-splines van plaats wisselen.</li>
+<li><b>Positief:</b> neem een vector \(u\) en de spline \(s_u=\sum_iu_iN_{i,k+1}\). Dan is \(u^TGu=\sum_{r=1}^Nw_r\,s_u(x_r)^2\ge0\), want het is een som van kwadraten met positieve gewichten.</li>
+<li><b>Niet altijd definiet:</b> definiet betekent dat \(u^TGu=0\) enkel kan als \(u=0\). Die som is al nul als \(s_u\) nul is in alle meetpunten. Tussen of naast de meetpunten hoeft \(s_u\) niet nul te zijn.</li></ul>
+<p>Men toont aan dat \(G\) regulier is, en dus symmetrisch positief definiet (SPD), als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
 $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
 <p>zodat</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
