@@ -305,7 +305,7 @@ $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,2,\ldo
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
 <p>Dat is precies \(Gc=b\). In hoofdstuk 3 zag je al dat de oplossing ervan de kleinste-kwadratenoplossing van (6.27) is.</p>
 <p>Je hoeft \(G\) dus niet op te bouwen. Numeriek stabieler is een QR-factorisatie van \(DA\) zelf, met Givens-rotaties of Householder-transformaties. Daarbij maak je gebruik van de structuur van \(DA\).</p>
-<ol><li><b>Weinig niet-nullen per rij.</b> Rij \(r\) heeft hoogstens \(k+1\) elementen verschillend van nul, in opeenvolgende kolommen. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\).</li>
+<ol><li><b>Weinig niet-nullen per rij.</b> Rij \(r\) heeft hoogstens \(k+1\) elementen verschillend van nul, in opeenvolgende kolommen. Het element in kolom \(i\) is \(\sqrt{w_r}\,N_{i,k+1}(x_r)\), en in een punt zijn maar \(k+1\) opeenvolgende B-splines niet nul. Valt \(x_r\) samen met een knooppunt, dan zijn het er maar \(k\).</li>
 <li><b>Trapvorm.</b> Rangschik je de \(x_r\) stijgend, dan begint een rij nooit links van de rij erboven.</li></ol>
 <p>Hieronder zie je \(DA\) voor \(k=3\), met 10 meetpunten en 7 onbekenden. Een rij hoort bij een meetpunt, een kolom bij een B-spline, en de blauwe vakjes zijn niet nul. Het kader loopt de rijen af: het blok blauwe vakjes blijft even breed of wordt smaller bij een knooppunt, en schuift nooit terug naar links.</p>
 ${h6TrapAnimatie()}
