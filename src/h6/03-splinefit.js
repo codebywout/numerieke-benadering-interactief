@@ -49,15 +49,13 @@ $$Rc=Q^TDf, \tag{6.28}$$
 <li>Normaal heb je veel minder knooppunten nodig dan er meetpunten zijn. Dat is interessant voor de rekentijd en voor gegevensreductie.</li>
 <li>Sommige kleinste-kwadratenprogramma's proberen ook de ligging van de knooppunten automatisch te bepalen. Je neemt dan een vast aantal knooppunten. In (6.21) zijn dan naast de coëfficiënten ook de inwendige knooppunten \(t_j\) onbekenden. Zulke programma's vragen veel rekentijd, en succes is niet gegarandeerd. Het probleem is nu immers niet-lineair. De te minimaliseren functie heeft veel lokale extrema en zadelpunten. Je hebt dus goede startwaarden nodig voor \(t_1,t_2,\ldots,t_{n-1}\). Bovendien zijn er beperkingen, want er moet altijd \(t_0\le t_1\le t_2\le\cdots\le t_n\) gelden. Meer daarover vind je in [Die95, Ch. 4].</li></ul></div>`);
     add(root, tex`<div class="prose"><h2>Demo, knooppunten tellen en plaatsen</h2>
-<p><b>De vraag.</b> Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit een kubische spline met \(m\) inwendige knooppunten. Hoeveel knooppunten heb je minstens nodig, en waar zet je ze, zodat de spline overal binnen \(0.07\) van de echte functie blijft?</p>
-<p><b>Wat je ziet.</b> Links de meetpunten, de echte functie (gestreept), de knooppunten (grijze lijnen) en de kleinste-kwadratenspline. Rechts het patroon van de niet-nul elementen van \(A^T\). Elke rij is een B-spline, elke kolom een meetpunt.</p>
-<p><b>Probeer dit.</b> Verhoog \(m\) met equidistante knooppunten tot de fout onder \(0.07\) zakt. Kies dan "verdicht" en probeer het met minder. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
+<p>Dertig meetpunten met ruis komen van een functie met een steile overgang bij \(x=0.35\). Je fit er een kubische spline door met \(m\) inwendige knooppunten (grijze lijnen). Links staan ze op gelijke afstand, rechts dichter bij de overgang. Schuif aan \(m\) en vergelijk. De grafiek eronder toont voor elke \(m\) de grootste afwijking van de echte functie (gestreept). Onder \(0.07\) is goed genoeg.</p></div>`);
     {
       const { c, out } = DEMO.fig(root);
       const fn = x => Math.tanh(10 * (x - 0.35)) + 0.6 * x, N = 30, k = 3;
       const xs = linspace(0, 1, N).map((x, i) => i === 0 || i === N - 1 ? x : x + 0.012 * Math.sin(7 * i)), fdat = noisyData(fn, xs, 0.06, 11);
-      let m = 2, plaats = 'equi';
-      const knots = () => {
+      const xx = linspace(0, 1, 301), KL = { equi: 'var(--warm)', dicht: 'var(--accent)' }, NAAM = { equi: 'equidistant', dicht: 'verdicht' };
+      const knots = (m, plaats) => {
         if (plaats === 'equi') return linspace(0, 1, m + 2).slice(1, -1);
         const G = 400, dens = linspace(0, 1, G).map(x => 1 + 10 * Math.exp(-(((x - 0.35) / 0.09) ** 2))), cum = [0];
         for (let i = 1; i < G; i++) cum.push(cum[i - 1] + (dens[i] + dens[i - 1]) / 2);
@@ -67,33 +65,34 @@ $$Rc=Q^TDf, \tag{6.28}$$
       };
       /* Schoenberg–Whitney: elke B-spline krijgt, in volgorde, een eigen meetpunt binnen zijn drager */
       const sw = T => { const nc = T.length - k - 1; let r = -1; for (let j = 0; j < nc; j++) { let q = r + 1; while (q < N && !(T[j] < xs[q] && xs[q] < T[j + k + 1])) q++; if (q >= N) return false; r = q; } return true; };
-      const draw = () => {
-        const inner = knots(), T = clamped(0, 1, inner, k), okSW = sw(T), xx = linspace(0, 1, 301);
-        const { y, A } = splineFit(xs, fdat, xs.map(() => 1), T, k), nc = A[0].length;
-        const err = okSW ? Math.max(...xx.map(x => Math.abs(y(x) - fn(x)))) : Infinity, ok = err < 0.07 && m <= 4;
-        const S = 6, W = N * S + 2, H = nc * S + 2;
-        let sp = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.6}px" role="img" aria-label="patroon van niet-nul elementen">`;
-        A.forEach((row, r) => row.forEach((v, j) => { if (Math.abs(v) > 1e-14) sp += `<rect x="${1 + r * S}" y="${1 + j * S}" width="${S - 1}" height="${S - 1}" style="fill:var(--accent)"/>`; }));
-        sp += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" style="fill:none;stroke:var(--line)"/></svg>`;
-        const cl = v => Math.max(-1.3, Math.min(1.9, v));
-        out.innerHTML = '<div class="split">' + ui.plot({ x: [0, 1], y: [-1.3, 1.9], xlabel: 'x', height: 250, aria: 'meetpunten en kleinste-kwadratenspline',
-          series: [...inner.map(t => ({ pts: [[t, -1.3], [t, 1.9]], color: 'var(--line)', dash: '3 3' })),
-            { pts: xs.map((x, i) => [x, fdat[i]]), color: 'var(--muted)', marker: true, r: 2.6, noLine: true, label: 'meetpunten' },
-            { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'zonder ruis' },
-            ...(okSW ? [{ pts: xx.map(x => [x, cl(y(x))]), color: 'var(--accent)', width: 2.5, label: 'kubische spline' }] : [])] })
-          + `<div><p class="caption">Aᵀ, ${A.flat().filter(v => Math.abs(v) > 1e-14).length} niet-nullen van ${N * nc}</p>${sp}</div></div>`
-          + DEMO.note(!okSW
-            ? `Met ${m} verdichte knooppunten krijgt niet elke B-spline een eigen meetpunt. De voorwaarde van Schoenberg–Whitney faalt en G is singulier.`
-            : ok
-              ? `Gevonden. Met ${m} verdichte knooppunten blijft de spline binnen ${nl(err, 3)} van de functie. Equidistant heb je er 8 nodig.`
-              : `Met ${m} ${plaats === 'equi' ? 'equidistante' : 'verdichte'} knooppunten wijkt de spline hoogstens ${nl(err, 3)} af, met ${nc} onbekenden.${err < 0.07 ? ' Dat is genoeg. Lukt het met minder knooppunten?' : err > 1 ? ' De spline schiet uit, want sommige B-splines zien maar weinig meetpunten.' : ''}`, ok);
+      const fit = (m, plaats) => {
+        const inner = knots(m, plaats), T = clamped(0, 1, inner, k);
+        if (!sw(T)) return { inner, y: null, err: Infinity };
+        const { y } = splineFit(xs, fdat, xs.map(() => 1), T, k);
+        return { inner, y, err: Math.max(...xx.map(x => Math.abs(y(x) - fn(x)))) };
       };
-      const sl = ui.slider(c, { label: 'knooppunten m', min: 0, max: 22, step: 1, value: 2 }, v => { m = v; draw(); });
-      const sel = ui.select(c, 'plaatsing', [{ v: 'equi', t: 'equidistant' }, { v: 'dicht', t: 'verdicht' }], v => { plaats = v; draw(); }, 'equi');
-      DEMO.answer(c, 'toon het antwoord', () => { DEMO.setSelect(sel, 'dicht'); DEMO.setSlider(sl, 4); });
-      draw();
+      const MAX = 13, alle = {};
+      ['equi', 'dicht'].forEach(p => { alle[p] = Array.from({ length: MAX + 1 }, (_, m) => fit(m, p)); });
+      const draw = m => {
+        const paneel = p => {
+          const F = alle[p][m], cl = v => Math.max(-1.3, Math.min(1.9, v));
+          const uitleg = F.y ? 'grootste afwijking ' + nl(F.err, 3) : 'Schoenberg–Whitney faalt';
+          return `<div><p class="caption"><b>${NAAM[p]}</b>: ${uitleg}</p>` + ui.plot({ x: [0, 1], y: [-1.3, 1.9], xlabel: 'x', width: 330, height: 230, aria: 'kleinste-kwadratenspline, knooppunten ' + NAAM[p],
+            series: [...F.inner.map(t => ({ pts: [[t, -1.3], [t, 1.9]], color: 'var(--line)', dash: '3 3' })),
+              { pts: xs.map((x, i) => [x, fdat[i]]), color: 'var(--muted)', marker: true, r: 2.6, noLine: true },
+              { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3' },
+              ...(F.y ? [{ pts: xx.map(x => [x, cl(F.y(x))]), color: KL[p], width: 2.5 }] : [])] }) + '</div>';
+        };
+        out.innerHTML = '<div class="split">' + paneel('equi') + paneel('dicht') + '</div>'
+          + ui.plot({ x: [0, MAX], y: [0.04, 1], ylog: true, xlabel: 'aantal knooppunten m', ylabel: 'grootste afwijking', height: 220, aria: 'grootste afwijking per aantal knooppunten',
+            series: [{ pts: [[0, 0.07], [MAX, 0.07]], color: 'var(--muted)', dash: '4 3', label: 'grens 0.07' },
+              { pts: [[m, 0.04], [m, 1]], color: 'var(--muted)', dash: '2 4' },
+              ...['equi', 'dicht'].map(p => ({ pts: alle[p].map((F, i) => [i, Math.min(F.err, 1)]), color: KL[p], marker: true, r: 3, label: NAAM[p] }))] });
+      };
+      ui.slider(c, { label: 'knooppunten m', min: 0, max: MAX, step: 1, value: 4 }, draw);
+      draw(4);
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Equidistant heb je 8 knooppunten nodig. Verdicht rond de overgang lukt het al met 4, dus met 8 in plaats van 12 onbekenden. Waar de functie snel verandert, heb je knooppunten nodig. Met veel equidistante knooppunten, vanaf ongeveer 17, gaat de spline de ruis volgen en stijgt de fout weer. Met veel verdichte knooppunten zien sommige B-splines bijna geen meetpunten meer. Dan wordt het stelsel slecht geconditioneerd, en vanaf 14 faalt Schoenberg–Whitney. Het patroon rechts toont de bandstructuur. Elke kolom heeft hoogstens \(k+1=4\) niet-nullen, en het blok schuift naar onder als \(x\) stijgt.</p></div>`);
+    add(root, tex`<div class="prose"><p>Verdicht lukt het al met \(4\) knooppunten, equidistant pas met \(8\). Zet knooppunten dus waar de functie snel verandert. Te veel knooppunten schaden ook. De spline volgt dan de ruis, en sommige B-splines zien bijna geen meetpunten meer.</p></div>`);
     ui.quiz(root, { q: 'Hoeveel niet-nul diagonalen heeft de normaalmatrix G voor een kubische KK-spline?',
       opts: ['3', '4', '7'], correct: 2, why: 'g_{i,j} = 0 als |i − j| > k = 3, dus de hoofddiagonaal en 3 diagonalen aan elke kant: 7.' });
   },
