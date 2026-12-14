@@ -24,6 +24,69 @@ function h6RoosterFiguur() {
   return h6Svg(252, 'regelmatig rechthoekig puntenrooster in het (x, y)-vlak met M waarden x en N waarden y', h);
 }
 
+/* draadoppervlak z = f(u, v) op [0, 1]², schuin bekeken; (x0, y0) is de voorste hoek */
+function h6Draad(f, x0, y0, hoogte) {
+  const g = linspace(0, 1, 25);
+  const P = (u, v) => [x0 + u * 124 - v * 96, y0 - u * 36 - v * 48];
+  const punt = (u, v) => { const [sx, sy] = P(u, v); return sx.toFixed(1) + ',' + (sy - 34 - f(u, v) * hoogte).toFixed(1); };
+  /* van achter naar voor tekenen, zodat het voorste deel het achterste bedekt */
+  const vakken = [];
+  for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) vakken.push([i, j, 36 * g[i] + 48 * g[j]]);
+  let h = '';
+  vakken.sort((a, b) => b[2] - a[2]).forEach(([i, j]) => {
+    h += '<polygon points="' + [punt(g[i], g[j]), punt(g[i + 1], g[j]), punt(g[i + 1], g[j + 1]), punt(g[i], g[j + 1])].join(' ')
+      + '" style="fill:var(--surface);stroke:var(--accent);stroke-width:0.6"/>';
+  });
+  const [vx, vy] = P(0, 0), [rx, ry] = P(1, 0), [lx, ly] = P(0, 1);
+  return h + h6Lijn(vx, vy + 6, rx, ry + 6, 'stroke:var(--muted);stroke-width:1') + h6Lijn(vx, vy + 6, lx, ly + 6, 'stroke:var(--muted);stroke-width:1')
+    + h6Tekst((vx + rx) / 2 + 6, (vy + ry) / 2 + 22, 'x', 'var(--muted)') + h6Tekst((vx + lx) / 2 - 6, (vy + ly) / 2 + 22, 'y', 'var(--muted)');
+}
+
+/* Figuur 6.6: vier bikubische B-splines op [0, 4]² als draadoppervlakken */
+function h6BsplineFiguur() {
+  const T = clamped(0, 4, [1, 2, 3], 3);
+  let h = '';
+  [[3, 3, 'midden'], [1, 3, 'dicht bij een rand'], [0, 2, 'op een rand'], [0, 0, 'in de hoek']].forEach(([i, j, naam], m) => {
+    const x0 = 240 * (m % 2) + 108, top = 196 * Math.floor(m / 2);
+    h += h6Draad((u, v) => Nall(T, 3, 4 * u)[i] * Nall(T, 3, 4 * v)[j], x0, top + 164, 80)
+      + h6Tekst(x0 + 14, top + 16, naam, 'currentColor');
+  });
+  return h6Svg(392, 'vier bikubische B-splines: in het midden, dicht bij een rand, op een rand en in de hoek', h);
+}
+
+/* rechthoekig rooster van knooppunten: in elke deelrechthoek is s een veelterm */
+function h6CelFiguur() {
+  const X = [110, 170, 265, 315, 400], Y = [150, 100, 65, 14];
+  let h = '<rect x="' + X[1] + '" y="' + Y[2] + '" width="' + (X[2] - X[1]) + '" height="' + (Y[1] - Y[2]) + '" style="fill:var(--warm)" fill-opacity="0.35"/>';
+  X.forEach((x, i) => (h += h6Lijn(x, Y[0], x, Y[3], 'stroke:var(--accent);stroke-width:2') + h6Tekst(x, Y[0] + 18, 'λ' + '₀₁₂₃₄'[i], 'var(--muted)')));
+  Y.forEach((y, j) => (h += h6Lijn(X[0], y, X[4], y, 'stroke:var(--accent);stroke-width:2') + h6Tekst(X[0] - 14, y + 4, 'μ' + '₀₁₂₃'[j], 'var(--muted)')));
+  h += h6Tekst((X[1] + X[2]) / 2, (Y[1] + Y[2]) / 2 + 4, 'veelterm', 'var(--warm)');
+  return h6Svg(175, 'knooppuntenrooster met vier intervallen in x en drie in y; in elke deelrechthoek is de spline een veelterm', h);
+}
+
+/* evaluatie: enkel een blok van 4 × 4 coëfficiënten doet mee; 4 tabellen in y geven a_i, 1 tabel in x geeft s */
+function h6EvalFiguur() {
+  const cel = (x, y, kl, op) => '<rect x="' + x + '" y="' + y + '" width="18" height="18" rx="3" style="fill:' + kl + '" fill-opacity="' + op + '"/>';
+  const pijl = (x1, y1, x2, y2) => {
+    const dx = x2 > x1 ? 1 : 0, dy = 1 - dx;
+    return h6Lijn(x1, y1, x2, y2, 'stroke:var(--muted);stroke-width:1.5')
+      + '<polygon points="' + x2 + ',' + y2 + ' ' + (x2 - 6 * dx - 4 * dy) + ',' + (y2 - 6 * dy - 4 * dx) + ' ' + (x2 - 6 * dx + 4 * dy) + ',' + (y2 - 6 * dy + 4 * dx) + '" style="fill:var(--muted)"/>';
+  };
+  let h = '';
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+    const mee = i >= 2 && i <= 5 && j >= 1 && j <= 4;
+    h += cel(60 + i * 22, 8 + j * 22, mee ? 'var(--accent)' : 'var(--line)', mee ? 0.8 : 0.35);
+  }
+  for (let i = 2; i <= 5; i++) {
+    h += pijl(69 + i * 22, 118, 69 + i * 22, 184) + cel(60 + i * 22, 188, 'var(--warm)', 0.9);
+  }
+  h += h6Tekst(52, 74, 'cᵢ,ⱼ', 'var(--accent)', 'end') + h6Tekst(52, 201, 'aᵢ', 'var(--warm)', 'end')
+    + h6Tekst(222, 170, '4 tabellen in y', 'var(--muted)', 'start')
+    + pijl(196, 197, 340, 197) + h6Tekst(268, 189, '1 tabel in x', 'var(--muted)')
+    + cel(346, 188, 'var(--hot)', 0.95) + h6Tekst(372, 201, 's(x, y)', 'var(--hot)', 'start');
+  return h6Svg(214, 'van de coëfficiënten doet een blok van vier bij vier mee; vier evaluaties in y geven a_i, een evaluatie in x geeft s', h);
+}
+
 /* Figuur 6.3: de discrete orthogonale veeltermen phi_{k,5}(x, y) = p_k(x) p_5(y) als draadoppervlakken */
 function h6PhiFiguur() {
   const pts = linspace(-1, 1, 21), F = forsythe(pts, pts.map(() => 1), 5);
@@ -33,23 +96,9 @@ function h6PhiFiguur() {
     for (let i = 1; i <= k; i++) [vorige, v] = [v, (x - F.alpha[i]) * v - (i >= 2 ? F.beta[i] * vorige : 0)];
     return v / Math.max(...F.P[k].map(Math.abs));
   };
-  const g = linspace(-1, 1, 25);
   let h = '';
-  for (let k = 0; k <= 5; k++) {
-    const x0 = 240 * (k % 2) + 108, y0 = 190 * Math.floor(k / 2) + 164;
-    const P = (x, y) => [x0 + (x + 1) * 62 - (y + 1) * 48, y0 - (x + 1) * 18 - (y + 1) * 24, p(k, x) * p(5, y) * 34];
-    const punt = (x, y) => { const [sx, sy, z] = P(x, y); return sx.toFixed(1) + ',' + (sy - 34 - z).toFixed(1); };
-    /* van achter naar voor tekenen, zodat het voorste deel het achterste bedekt */
-    const vakken = [];
-    for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) vakken.push([i, j, 18 * g[i] + 24 * g[j]]);
-    vakken.sort((a, b) => b[2] - a[2]).forEach(([i, j]) => {
-      h += '<polygon points="' + [punt(g[i], g[j]), punt(g[i + 1], g[j]), punt(g[i + 1], g[j + 1]), punt(g[i], g[j + 1])].join(' ')
-        + '" style="fill:var(--surface);stroke:var(--accent);stroke-width:0.6"/>';
-    });
-    const [vx, vy] = P(-1, -1), [rx, ry] = P(1, -1), [lx, ly] = P(-1, 1);
-    h += h6Lijn(vx, vy + 6, rx, ry + 6, 'stroke:var(--muted);stroke-width:1') + h6Lijn(vx, vy + 6, lx, ly + 6, 'stroke:var(--muted);stroke-width:1')
-      + h6Tekst((vx + rx) / 2 + 6, (vy + ry) / 2 + 22, 'x', 'var(--muted)') + h6Tekst((vx + lx) / 2 - 6, (vy + ly) / 2 + 22, 'y', 'var(--muted)');
-  }
+  for (let k = 0; k <= 5; k++)
+    h += h6Draad((u, v) => p(k, 2 * u - 1) * p(5, 2 * v - 1), 240 * (k % 2) + 108, 190 * Math.floor(k / 2) + 164, 34);
   return h6Svg(576, 'zes discrete orthogonale veeltermen in twee veranderlijken, met steeds meer golven in de x-richting', h);
 }
 
@@ -140,37 +189,42 @@ $$z(x,y)=\sum_{k=0}^mh_k(y)\,p_k(x)\quad\text{met}\quad h_k(y)=\sum_{l=0}^na_{k,
 <p>Voor een gegeven punt \((x,y)\) ga je dan zo te werk.</p>
 <ol><li>Voor elke \(k=0,\ldots,m\) bereken je het getal \(h_k(y)\) met Smith in de veranderlijke \(y\). Je gebruikt de coëfficiënten \(a_{k,0},\ldots,a_{k,n}\) en de recursieparameters van de \(q_l\). Dat zijn \(m+1\) eendimensionale evaluaties.</li>
 <li>Daarna bereken je \(z(x,y)\) met Smith in de veranderlijke \(x\). De coëfficiënten zijn nu de getallen \(h_0(y),\ldots,h_m(y)\), en je gebruikt de recursieparameters van de \(p_k\).</li></ol>
-<p>Je hebt dus \(m+2\) keer het eendimensionale schema nodig, en nooit de monomiale vorm van \(z\). Ook de uitbreiding naar meer dimensies ligt voor de hand. Figuur 6.5 van de cursus geeft een voorbeeld. Links staan de invoergegevens, \(41\times41\) datapunten. In het midden staat een benaderend oppervlak van graad 7 in \(x\) en \(y\), dus \(8\times8\) coëfficiënten. Rechts staat het residu van de benadering. De demo hieronder doet hetzelfde.</p></div>`);
+<p>Je hebt dus \(m+2\) keer het eendimensionale schema nodig, en nooit de monomiale vorm van \(z\). Ook de uitbreiding naar meer dimensies ligt voor de hand. Figuur 6.5 van de cursus geeft een voorbeeld. Links staan de invoergegevens, \(41\times41\) datapunten. In het midden staat een benaderend oppervlak van graad 7 in \(x\) en \(y\), dus \(8\times8\) coëfficiënten. Rechts staat het residu van de benadering.</p></div>`);
     add(root, tex`<div class="prose"><h2>Discrete splinebenadering in twee ruimtelijke dimensies</h2>
 <h3>Splinefuncties in meerdere veranderlijken</h3>
-<p>Wat je over splines in één veranderlijke leerde, kan je makkelijk uitbreiden naar splines in meerdere veranderlijken. We beperken ons tot bivariate splines op een regelmatig rechthoekig rooster van knooppunten. Die heten tensorproduct-splines. Voor algemenere splines, op driehoekige roosters of op meerdimensionale simplices, verwijst de cursus naar het boek [Die95].</p></div>`);
+<p>Wat je over splines in één veranderlijke leerde, kan je makkelijk uitbreiden naar splines in meerdere veranderlijken. We beperken ons tot bivariate splines op een regelmatig rechthoekig rooster van knooppunten. Die heten tensorproduct-splines. Voor algemenere splines, op driehoekige roosters of op meerdimensionale simplices, verwijst de cursus naar het boek [Die95].</p>
+<p>Je verdeelt het gebied dus met rechte lijnen in deelrechthoeken. Op elk daarvan is de spline een veelterm, en aan de randen sluiten die veeltermen glad op elkaar aan.</p>
+${h6CelFiguur()}</div>`);
     add(root, B('definitie', ' 6.3.1: tensorproduct-splinefunctie', tex`<p>Beschouw het rechthoekig gebied \(R=[a,b]\times[c,d]\) en twee strikt stijgende rijen</p>
 $$\begin{aligned}&a=\lambda_0\lt\lambda_1\lt\cdots\lt\lambda_g=b\quad\text{en}\\& c=\mu_0\lt\mu_1\lt\cdots\lt\mu_h=d.\end{aligned}$$
 <p>De functie \(s(x,y)\) op \(R\) heet een tensorproduct-splinefunctie van graad \(k\gt0\) in \(x\) en graad \(l\gt0\) in \(y\), met knooppunten \(\{\lambda_i\}_{i=0}^g\) in de \(x\)-richting en \(\{\mu_j\}_{j=0}^h\) in de \(y\)-richting, als aan twee voorwaarden voldaan is.</p>
 <ol><li>In elke deelrechthoek \([\lambda_i,\lambda_{i+1}]\times[\mu_j,\mu_{j+1}]\) is \(s(x,y)\) een veelterm van graad \(k\) in \(x\) en graad \(l\) in \(y\).</li>
 <li>Alle partiële afgeleiden \(\dfrac{\partial^{i+j}s(x,y)}{\partial x^i\,\partial y^j}\) met \(0\le i\lt k\) en \(0\le j\lt l\) zijn continu in \(R\).</li></ol>`));
     add(root, tex`<div class="prose"><p>Deze definitie gaat uit van knooppunten die niet samenvallen. De uitbreiding naar samenvallende knooppunten ligt voor de hand. In de meeste toepassingen in meer dimensies neemt men graad \(k=l=3\). In twee dimensies spreekt men dan van bikubische splines.</p>
-<p>De dimensie van de splineruimte is \((g+k)\cdot(h+l)\). Dat ga je zo na. In één veranderlijke heeft de splineruimte van graad \(k\) met \(g\) intervallen dimensie \(g+k\). In \(y\) is dat \(h+l\). Elk product van een spline in \(x\) en een spline in \(y\) is een tensorproduct-spline. Je krijgt dus een basis met één product per paar basisfuncties. Dat zijn er \((g+k)(h+l)\). Bikubisch met \(g=h=4\) geeft bijvoorbeeld \(7\cdot7=49\). Bilineair met \(g=h=3\) geeft \(4\cdot4=16\), en bikubisch op hetzelfde rooster \(6\cdot6=36\). Beide hebben 9 cellen. Zonder gladheidsvoorwaarden zou een bikubische veelterm per cel \(9\cdot16=144\) coëfficiënten vragen. De gladheidsvoorwaarden tussen de cellen laten er daarvan maar \(36\) vrij.</p>
+<h3>De dimensie</h3>
+<p>De dimensie van de splineruimte is \((g+k)\cdot(h+l)\). In één veranderlijke heeft de ruimte van graad \(k\) met \(g\) intervallen dimensie \(g+k\), en in \(y\) is dat \(h+l\). Elk product van een basisfunctie in \(x\) en een in \(y\) is een basisfunctie in twee veranderlijken.</p>
+<ul><li>Bikubisch, \(g=h=4\): \(7\cdot7=49\).</li>
+<li>Bilineair, \(g=h=3\): \(4\cdot4=16\).</li>
+<li>Bikubisch, \(g=h=3\): \(6\cdot6=36\). Losse veeltermen op de 9 cellen zouden \(9\cdot16=144\) coëfficiënten vragen. De gladheidsvoorwaarden laten er maar 36 vrij.</li></ul>
+<h3>Een B-splinebasis</h3>
 <p>Voor een B-splinebasis voeg je \(2k\) knooppunten toe in de \(x\)-richting,</p>
 $$\begin{aligned}&\lambda_{-k}\le\lambda_{-k+1}\le\cdots\le\lambda_{-1}\le\lambda_0=a\quad\text{en}\\& b=\lambda_g\le\lambda_{g+1}\le\cdots\le\lambda_{g+k},\end{aligned}$$
 <p>en \(2l\) knooppunten in de \(y\)-richting,</p>
 $$\begin{aligned}&\mu_{-l}\le\mu_{-l+1}\le\cdots\le\mu_{-1}\le\mu_0=c\quad\text{en}\\& d=\mu_h\le\mu_{h+1}\le\cdots\le\mu_{h+l}.\end{aligned}$$
 <p>Elke spline \(s(x,y)\) is dan een lineaire combinatie van de producten van de eendimensionale B-splines \(N_{i,k+1}^\lambda(x)\) en \(N_{j,l+1}^\mu(y)\). De bovenindices \(\lambda\) en \(\mu\) zeggen welke knooppuntenrij je gebruikt.</p>
 $$s(x,y)=\sum_{i=-k}^{g-1}\sum_{j=-l}^{h-1}c_{i,j}\,N_{i,k+1}^\lambda(x)\,N_{j,l+1}^\mu(y). \tag{6.39}$$
-<p>De figuur toont enkele tweedimensionale kubische B-splines, zoals Figuur 6.6 van de cursus. Elk is een heuveltje boven een blok van \(4\times4\) cellen.</p></div>`);
-    {
-      const T = clamped(0, 4, [1, 2, 3], 3), g = linspace(0, 4, 41), Nx = g.map(x => Nall(T, 3, x));
-      const lines = [10, 20, 30].flatMap(v => [{ x: v + 0.5 }, { y: v + 0.5 }]);
-      const cell = ([i, j, t]) => `<div style="min-width:0"><p style="margin:2px 0 4px;text-align:center;font-weight:600">N${'₀₁₂₃₄₅₆'[i]}(x) · N${'₀₁₂₃₄₅₆'[j]}(y)</p>${heatSvg(g.map((_, b) => g.map((_, a) => Nx[a][i] * Nx[b][j])), { aria: `bikubische B-spline ${i}, ${j}`, lines })}<p class="caption" style="text-align:center;margin:2px 0 0">${t}</p></div>`;
-      add(root, tex`<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;max-width:640px;margin:0 auto">${[[3, 3, 'midden, 4×4 cellen'], [1, 3, 'dicht bij de linkerrand'], [0, 2, 'op de linkerrand'], [0, 0, 'in de hoek']].map(cell).join('')}</div><figcaption>Bikubische B-splines \(N_{i,4}^\lambda(x)\,N_{j,4}^\mu(y)\) op \([0,4]^2\) met inwendige knooppunten \(1,2,3\) in beide richtingen (stippellijnen) en viervoudige randknooppunten. Hoe donkerder, hoe groter. Binnenin is elk heuveltje \(4\times4\) cellen groot. Aan de rand wordt het kleiner en schuift het naar de rand toe.</figcaption></figure>`);
-    }
+<p>Elke basisfunctie is een heuveltje. Hieronder staan er vier voor \(k=l=3\) op \([0,4]^2\), met inwendige knooppunten \(1,2,3\) en viervoudige randknooppunten. In het midden beslaat een heuveltje \(4\times4\) cellen. Aan de rand is het smaller en hoger.</p>
+${h6BsplineFiguur()}</div>`);
     add(root, tex`<div class="prose">
 <h3>Herhaalde eendimensionale evaluatie</h3>
-<p>Je evalueert en differentieert tensorproduct-splines met een meerdimensionale uitbreiding van de bekende eendimensionale algoritmes. Net als bij veeltermen doe je de meerdimensionale bewerkingen via herhaalde eendimensionale bewerkingen. Stel dat je \(s(x,y)\) wil evalueren in een punt \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\). Daar zijn enkel \(N_{r-k,k+1}^\lambda,\ldots,N_{r,k+1}^\lambda\) en \(N_{s-l,l+1}^\mu,\ldots,N_{s,l+1}^\mu\) verschillend van nul. Je kan (6.39) dus schrijven als</p>
+<p>Ook evalueren en differentiëren doe je met herhaalde eendimensionale bewerkingen. Je wil \(s(x,y)\) in een punt \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\). Daar zijn enkel \(N_{r-k,k+1}^\lambda,\ldots,N_{r,k+1}^\lambda\) en \(N_{s-l,l+1}^\mu,\ldots,N_{s,l+1}^\mu\) niet nul. Van alle \(c_{i,j}\) doet dus maar een blok van \((k+1)\times(l+1)\) mee, bikubisch 16. Je schrijft (6.39) als</p>
 $$s(x,y)=\sum_{i=r-k}^ra_i\,N_{i,k+1}^\lambda(x), \tag{6.40}$$
 <p>met</p>
 $$a_i=\sum_{j=s-l}^sc_{i,j}\,N_{j,l+1}^\mu(y),\qquad i=r-k,\ldots,r. \tag{6.41}$$
-<p>Dat is de evaluatie van een eendimensionale spline in \(x\). Zijn coëfficiënten zijn zelf waarden van \(k+1\) eendimensionale splines in \(y\). Je stelt dus \(k+1\) tabellen van de Boor op voor de \(a_i\). Daarna volgt nog één tabel voor \(s(x,y)\). Bikubisch zijn dat 4 tabellen in \(y\) en 1 in \(x\). Van alle \(c_{i,j}\) doen er maar \(4\cdot4=16\) mee. Op dezelfde manier kan je ook tweedimensionale benadering met splines aanpakken als herhaalde eendimensionale benadering.</p></div>`);
+${h6EvalFiguur()}
+<ol><li>Bereken elke \(a_i\) met een tabel van de Boor in \(y\). Dat zijn \(k+1\) tabellen, bikubisch 4.</li>
+<li>Bereken \(s(x,y)\) uit de \(a_i\) met nog één tabel in \(x\).</li></ol>
+<p>Op dezelfde manier kan je ook benaderen met splines in twee veranderlijken als herhaalde eendimensionale benadering.</p></div>`);
     ui.quiz(root, { q: 'Waarom splitst de grammatrix van pₖ(x)q_l(y) in een product van twee eendimensionale sommen?',
       opts: ['Omdat het rooster rechthoekig is en het gewicht separabel', 'Omdat de veeltermen monisch zijn', 'Dat geldt voor elk stel punten'], correct: 0,
       why: 'Op een rechthoekig rooster loopt de dubbele som over alle (i, j) onafhankelijk, en met wᵢⱼ = wᵢ⁽¹⁾wⱼ⁽²⁾ valt ze uiteen in een som over i maal een som over j. Op verspreide punten lukt dat niet.' });
