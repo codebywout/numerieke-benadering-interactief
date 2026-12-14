@@ -5,11 +5,7 @@ lessons.push({
   id: 'h1-vragen', title: 'Wat is een benaderingsprobleem?',
   lead: 'Waarover gaat deze cursus? Over het benaderen van functies en data met eenvoudige formules, en over de lineaire algebra om die benaderingen te berekenen. Vijf vragen keren daarbij steeds terug.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Je hebt data, zoals meetpunten, een signaal of een beeld. Of je hebt een ingewikkelde functie. Je zoekt een <b>eenvoudige formule</b> met weinig parameters die er dicht bij ligt. Wat "eenvoudig" en "dicht bij" betekenen, hangt af van wat je met die formule wil doen.</p>
-<p>Eén waarschuwing loopt door de hele cursus. Een kromme die door alle meetpunten gaat, volgt soms de ruis in plaats van het patroon. Meer nauwkeurig op de data is dus niet altijd beter.</p>
-
-<h2>Context en motivatie</h2>
+    add(root, tex`<div class="prose"><h2>Context en motivatie</h2>
 <p>Om in de ingenieurswetenschappen van idee tot product te komen, moet je veel kennis samenbrengen. Er zijn de <b>basiswetenschappen</b>, zoals thermodynamica, scheikunde, mechanica, fysica en elektromagnetisme. Ze beschrijven de wereld zoals de wetenschap die ontdekt heeft, en leiden vaak tot wiskundige beschrijvingen van wat we rondom ons zien. Daarnaast zijn er de <b>technologische disciplines</b>, zoals materiaalkunde, chemische proceskunde, machinebouw, bouwkunde, elektrische schakelingen, digitale communicatie en computerwetenschappen. Die gebruiken de wetenschappelijke kennis om iets te maken.</p>
 <p>De numerieke analyse en de toegepaste wiskunde verbinden die twee. De <b>numerieke analyse</b> stelt methodes op om wiskundig geformuleerde problemen met een computer op te lossen. Ze analyseert die methodes en implementeert ze.</p>
 <p>Neem een concreet doel, zoals een stillere windturbine of een nauwkeurigere scanner voor medische beeldvorming. De weg naar dat doel bestaat uit vijf stappen.</p>
