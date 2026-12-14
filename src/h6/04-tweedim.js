@@ -24,6 +24,35 @@ function h6RoosterFiguur() {
   return h6Svg(252, 'regelmatig rechthoekig puntenrooster in het (x, y)-vlak met M waarden x en N waarden y', h);
 }
 
+/* Figuur 6.3: de discrete orthogonale veeltermen phi_{k,5}(x, y) = p_k(x) p_5(y) als draadoppervlakken */
+function h6PhiFiguur() {
+  const pts = linspace(-1, 1, 21), F = forsythe(pts, pts.map(() => 1), 5);
+  /* p_k in een willekeurig punt via de drietermsrecursie, geschaald tot maximum 1 */
+  const p = (k, x) => {
+    let vorige = 0, v = 1;
+    for (let i = 1; i <= k; i++) [vorige, v] = [v, (x - F.alpha[i]) * v - (i >= 2 ? F.beta[i] * vorige : 0)];
+    return v / Math.max(...F.P[k].map(Math.abs));
+  };
+  const g = linspace(-1, 1, 25);
+  let h = '';
+  for (let k = 0; k <= 5; k++) {
+    const x0 = 240 * (k % 2) + 108, y0 = 190 * Math.floor(k / 2) + 164;
+    const P = (x, y) => [x0 + (x + 1) * 62 - (y + 1) * 48, y0 - (x + 1) * 18 - (y + 1) * 24, p(k, x) * p(5, y) * 34];
+    const punt = (x, y) => { const [sx, sy, z] = P(x, y); return sx.toFixed(1) + ',' + (sy - 34 - z).toFixed(1); };
+    /* van achter naar voor tekenen, zodat het voorste deel het achterste bedekt */
+    const vakken = [];
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) vakken.push([i, j, 18 * g[i] + 24 * g[j]]);
+    vakken.sort((a, b) => b[2] - a[2]).forEach(([i, j]) => {
+      h += '<polygon points="' + [punt(g[i], g[j]), punt(g[i + 1], g[j]), punt(g[i + 1], g[j + 1]), punt(g[i], g[j + 1])].join(' ')
+        + '" style="fill:var(--surface);stroke:var(--accent);stroke-width:0.6"/>';
+    });
+    const [vx, vy] = P(-1, -1), [rx, ry] = P(1, -1), [lx, ly] = P(-1, 1);
+    h += h6Lijn(vx, vy + 6, rx, ry + 6, 'stroke:var(--muted);stroke-width:1') + h6Lijn(vx, vy + 6, lx, ly + 6, 'stroke:var(--muted);stroke-width:1')
+      + h6Tekst((vx + rx) / 2 + 6, (vy + ry) / 2 + 22, 'x', 'var(--muted)') + h6Tekst((vx + lx) / 2 - 6, (vy + ly) / 2 + 22, 'y', 'var(--muted)');
+  }
+  return h6Svg(576, 'zes discrete orthogonale veeltermen in twee veranderlijken, met steeds meer golven in de x-richting', h);
+}
+
 lessons.push({
   id: 'h6-tweedim', title: 'Oppervlakken benaderen',
   lead: 'Hoe benader je een oppervlak door meetwaarden op een rooster? Met een rechthoekig rooster en een separabel gewicht is het een herhaalde eendimensionale benadering. Je fit eerst langs de rijen en dan langs de kolommen.',
@@ -53,7 +82,9 @@ $$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
 $$\begin{aligned}&\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)=0\ \ \text{als}\ k\ne u\quad\text{en}\\&\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)=0\ \ \text{als}\ l\ne v.\end{aligned}$$
 <p>Omdat het gewicht separabel is, valt de dubbele som uiteen in een product.</p>
 $$\begin{aligned}&\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j)\\&\quad=\Bigl(\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)\Bigr)\cdot\Bigl(\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)\Bigr).\end{aligned}$$
-<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\).</p></div>`);
+<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\).</p>
+<p>Hieronder staan de veeltermen \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\), van linksboven tot rechtsonder, op het vierkant \([-1,1]^2\).</p>
+${h6PhiFiguur()}</div>`);
     add(root, tex`<div class="prose">
 <p>Door die bijzondere vorm is benaderen op een rechthoekig rooster veel eenvoudiger dan op een willekeurig stel punten. Je schrijft de benadering als</p>
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y). \tag{6.35}$$
