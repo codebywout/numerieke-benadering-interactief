@@ -168,6 +168,92 @@ function figuur58(t, c) {
   return '<svg viewBox="0 0 530 242" role="img" aria-label="een kubische spline met samenvallende knooppunten" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto 18px">' + h + '</svg>';
 }
 
+/* ---------- kleine figuren bij de periodieke splines ---------- */
+const pTekst = (x, y, t, kl, maat, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:' + (maat || 13) + 'px;font-weight:700">' + t + '</text>';
+const pPad = (pts, X, Y, stijl) => '<polyline points="' + pts.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+const pSvg = (w, h, aria, inhoud) => '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + aria + '" style="display:block;width:100%;max-width:' + Math.min(w + 40, 560) + 'px;height:auto;margin:10px auto 16px">' + inhoud + '</svg>';
+const pBand = (X, a, b, y0, y1) => '<rect x="' + X(a) + '" y="' + y0 + '" width="' + (X(b) - X(a)) + '" height="' + (y1 - y0) + '" style="fill:var(--accent);opacity:.07"/>';
+
+/* een periodieke kubische spline op [a, b] = [0, 4], met links en rechts haar kopieën */
+function periodiekFiguur() {
+  const T = Array.from({ length: 11 }, (_, i) => i - 3), c = [1.15, 0.35, 0.95, 0.55], d = [c[1], c[2], c[3], ...c];
+  const s = x => { const z = ((x % 4) + 4) % 4; return d.reduce((t, w, j) => t + w * Nrec(T, j, 4, z), 0); };
+  const X = x => 40 + (x + 2) * 50, Y = v => 122 - v * 95;
+  const stuk = (l, r, stijl) => pPad(linspace(l, r - 1e-9, 80).map(x => [x, s(x)]), X, Y, stijl);
+  const rand = x => '<line x1="' + X(x) + '" y1="' + Y(0) + '" x2="' + X(x) + '" y2="22" style="stroke:var(--hot);stroke-width:1.2;stroke-dasharray:3 4"/>';
+  return pSvg(480, 172, 'een periodieke spline op [a, b] en haar kopieën links en rechts sluiten glad aan',
+    pBand(X, 0, 4, 22, Y(0)) + pPad([[-2, 0], [6, 0]], X, Y, 'stroke:var(--line);stroke-width:2') + rand(0) + rand(4)
+    + stuk(-2, 0, 'stroke:var(--accent);stroke-width:2.5;opacity:.35;stroke-dasharray:6 5') + stuk(4, 6, 'stroke:var(--accent);stroke-width:2.5;opacity:.35;stroke-dasharray:6 5')
+    + stuk(0, 4, 'stroke:var(--accent);stroke-width:3.5')
+    + '<circle cx="' + X(0) + '" cy="' + Y(s(0)) + '" r="5" style="fill:var(--hot)"/><circle cx="' + X(4) + '" cy="' + Y(s(0)) + '" r="5" style="fill:var(--hot)"/>'
+    + pTekst(X(0), 142, 'a', 'var(--hot)', 14) + pTekst(X(4), 142, 'b', 'var(--hot)', 14) + pTekst(X(2), 16, 's op [a, b]', 'var(--accent)')
+    + pTekst(X(-1), 142, 'kopie', 'var(--muted)') + pTekst(X(5), 142, 'kopie', 'var(--muted)')
+    + pTekst(240, 166, 'in a en b: zelfde waarde, helling en kromming', 'var(--muted)'));
+}
+
+/* (5.39) voor k = 2, n = 4: de extra knooppunten zijn kopieën van inwendige, verschoven over b − a */
+function extraKnopenFiguur() {
+  const t = [0, 1, 1.5, 3, 4], X = x => 30 + (x + 2.8) * 48, as = 112;
+  const knoop = (x, kl, lab) => '<circle cx="' + X(x) + '" cy="' + as + '" r="5" style="fill:' + kl + '"/>' + pTekst(X(x), as + 22, lab, kl);
+  const boog = (x1, x2, top, lab) => '<path d="M' + X(x1) + ',' + (as - 8) + ' Q' + X((x1 + x2) / 2) + ',' + (2 * top - as + 8) + ' ' + X(x2) + ',' + (as - 8) + '" style="fill:none;stroke:var(--warm);stroke-width:1.6;stroke-dasharray:5 4"/>'
+    + '<circle cx="' + X(x2) + '" cy="' + (as - 8) + '" r="2.5" style="fill:var(--warm)"/>' + lab;
+  return pSvg(480, 160, 'de extra knooppunten links en rechts zijn de inwendige knooppunten verschoven over b min a',
+    pBand(X, 0, 4, 40, as) + '<line x1="' + X(-2.8) + '" y1="' + as + '" x2="' + X(6) + '" y2="' + as + '" style="stroke:var(--line);stroke-width:2"/>'
+    + boog(3, -1, 42, pTekst(X(1), 30, 't₋₁ = t₃ − (b − a)', 'var(--warm)')) + boog(1, 5, 78, pTekst(X(3.15), 72, 't₅ = t₁ + (b − a)', 'var(--warm)', 13, 'start'))
+    + t.map((x, i) => knoop(x, 'var(--hot)', 't' + SUB(i))).join('')
+    + knoop(-2.5, 'var(--warm)', 't₋₂') + knoop(-1, 'var(--warm)', 't₋₁') + knoop(5, 'var(--warm)', 't₅') + knoop(5.5, 'var(--warm)', 't₆')
+    + pTekst(X(0), as + 42, 'a', 'var(--muted)') + pTekst(X(4), as + 42, 'b', 'var(--muted)'));
+}
+
+/* (5.40) voor k = 2, n = 4: N_{−1,3} is N_{3,3} verschoven over b − a; binnen [a, b] vormen ze samen B_{3,3} */
+function verschovenFiguur() {
+  const T = [-2.5, -1, 0, 1, 1.5, 3, 4, 5, 5.5], X = x => 40 + (x + 1.3) * 60, Y = v => 128 - v * 130;
+  const N = (j, l, r, stijl) => pPad(linspace(l, r, 60).map(x => [x, Nrec(T, j, 3, x)]), X, Y, stijl);
+  const vol = kl => 'stroke:' + kl + ';stroke-width:3.5', vaag = kl => 'stroke:' + kl + ';stroke-width:2;opacity:.4;stroke-dasharray:6 5';
+  const top = j => { let m = [0, 0]; linspace(T[j], T[j + 3], 120).forEach(x => { const v = Nrec(T, j, 3, x); if (v > m[1]) m = [x, v]; }); return m; };
+  const p1 = top(1), p5 = top(5);
+  return pSvg(480, 180, 'N min 1,3 en N 3,3 hebben dezelfde vorm, verschoven over b min a; binnen [a, b] vormen hun stukken samen B 3,3',
+    pBand(X, 0, 4, 20, Y(0)) + pPad([[-1.3, 0], [5.7, 0]], X, Y, 'stroke:var(--line);stroke-width:2')
+    + N(1, -1, 0, vaag('var(--warm)')) + N(1, 0, 1.5, vol('var(--warm)')) + N(5, 3, 4, vol('var(--ok)')) + N(5, 4, 5.5, vaag('var(--ok)'))
+    + '<line x1="' + X(p1[0] + 0.25) + '" y1="' + (Y(p1[1]) - 10) + '" x2="' + X(p5[0] - 0.25) + '" y2="' + (Y(p5[1]) - 10) + '" style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 4"/>'
+    + pTekst(X((p1[0] + p5[0]) / 2), Y(p1[1]) - 16, '+ (b − a)', 'var(--muted)')
+    + pTekst(X(p1[0]), Y(p1[1]) - 10, 'N₋₁,₃', 'var(--warm)', 14) + pTekst(X(p5[0]), Y(p5[1]) - 10, 'N₃,₃', 'var(--ok)', 14)
+    + pTekst(X(0), Y(0) + 18, 'a', 'var(--muted)') + pTekst(X(4), Y(0) + 18, 'b', 'var(--muted)')
+    + pTekst(240, 172, 'binnen [a, b]: B₃,₃ = N₃,₃ + N₋₁,₃', 'currentColor'));
+}
+
+/* Figuur 5.9: de periodieke basis voor k = 3 met de knooppunten 0, 1, …, 6 */
+function figuur59() {
+  const n = 6, k = 3, T = Array.from({ length: n + 2 * k + 1 }, (_, i) => i - k), X = x => 30 + x * 70, Y = v => 132 - v * 150;
+  const KL = ['var(--accent)', 'var(--ink)', 'var(--muted)', 'var(--warm)', 'var(--hot)', 'var(--ok)'];
+  const xs = linspace(0, n - 1e-9, 241), V = xs.map(x => Nall(T, k, x));
+  const Bi = (i, m) => V[m][i + k] + (i >= n - k ? V[m][i + k - n] : 0);
+  const piek = [[2], [3], [4], [5], [0.1, 5.9], [1]];
+  return pSvg(480, 176, 'de zes periodieke kubische basisfuncties op de knooppunten 0 tot 6; de laatste drie lopen over de rand en komen links terug',
+    pPad([[0, 0], [n, 0]], X, Y, 'stroke:var(--line);stroke-width:2')
+    + KL.map((kl, i) => pPad(xs.map((x, m) => [x, Bi(i, m)]), X, Y, 'stroke:' + kl + ';stroke-width:' + (i >= n - k ? 3 : 2))).join('')
+    + piek.map((xx, i) => xx.map(x => pTekst(X(x), Y(2 / 3) - 8, 'B' + SUB(i), KL[i])).join('')).join('')
+    + Array.from({ length: n + 1 }, (_, u) => pTekst(X(u), 152, u, 'var(--muted)')).join('')
+    + pTekst(240, 172, 'B₃, B₄ en B₅ lopen over de rand en komen links terug', 'var(--muted)'));
+}
+
+/* (5.43) voor n = 4, k = 2: d₋₂ en d₋₁ herhalen c₂ en c₃ */
+function herhaalFiguur() {
+  const X = i => 40 + i * 70, Y = 62, B = 56, H = 34;
+  const KL = ['var(--muted)', 'var(--muted)', 'var(--warm)', 'var(--ok)'], ci = [2, 3, 0, 1, 2, 3];
+  let h = '';
+  ci.forEach((c, i) => {
+    h += '<rect x="' + X(i) + '" y="' + Y + '" width="' + B + '" height="' + H + '" rx="8" style="fill:none;stroke:' + KL[c] + ';stroke-width:' + (c >= 2 ? 2.5 : 1.5) + '"/>'
+      + pTekst(X(i) + B / 2, Y + 22, 'd' + SUB(i - 2), 'currentColor', 14) + pTekst(X(i) + B / 2, Y + H + 22, '= c' + SUB(c), KL[c], 14);
+  });
+  [[4, 0, 'var(--warm)', 18], [5, 1, 'var(--ok)', 30]].forEach(([van, naar, kl, top]) => {
+    h += '<path d="M' + (X(van) + B / 2) + ',' + (Y - 4) + ' Q' + ((X(van) + X(naar)) / 2 + B / 2) + ',' + (2 * top - Y + 4) + ' ' + (X(naar) + B / 2) + ',' + (Y - 4) + '" style="fill:none;stroke:' + kl + ';stroke-width:1.6;stroke-dasharray:5 4"/>'
+      + '<circle cx="' + (X(naar) + B / 2) + '" cy="' + (Y - 4) + '" r="2.5" style="fill:' + kl + '"/>';
+  });
+  return pSvg(480, 160, 'de zes coëfficiënten d min 2 tot d 3; d min 2 en d min 1 herhalen c 2 en c 3, dus maar vier zijn vrij',
+    h + pTekst(240, 152, '6 coëfficiënten, maar 4 vrij: c₀, c₁, c₂, c₃', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h5-uitbreidingen', title: 'Samenvallende knooppunten en periodieke splines',
   lead: 'Wat gebeurt er als knooppunten samenvallen of als een spline periodiek moet zijn? Samenvallende knooppunten verlagen de gladheid, tot een knik of een sprong. Periodieke knooppunten geven gesloten krommen.',
@@ -293,23 +379,29 @@ ${figuur58([0, 0, 0, 0, 1, 2, 2, 2, 2, 3, 4, 4, 4, 4], [1, 0, 3, 0, 1, 0, 1, 1, 
     add(root, tex`<div class="prose"><h2>Periodieke splinefuncties</h2>
 <p>Periodieke splines gebruik je om gesloten krommen en gesloten oppervlakken te benaderen en te modelleren. In §5.2.1 (Definitie 5.2.3) zag je ze als splines op \([a,b]\) die aan de randen voldoen aan</p>
 $$s^{(j)}(a)=s^{(j)}(b)\quad\text{voor}\quad j=0,\ldots,k-1.$$
+${periodiekFiguur()}
 <p>Dat zijn \(k\) extra voorwaarden. Ze verlagen de dimensie van de splineruimte van graad \(k\) van \(n+k\) naar \(n\). Neem verder aan dat \(n\ge k\). Dan is elke B-spline in hoogstens één van beide randpunten verschillend van nul.</p>
 <p>Twee kleine gevallen. Met \(n=6\) en \(k=3\) heeft de gewone ruimte dimensie \(9\). Periodiek komen er drie voorwaarden bij, voor \(s\), \(s'\) en \(s''\). Er blijft dimensie \(6\) over. Met \(n=4\) en \(k=2\) gaat de dimensie van \(6\) naar \(4\).</p>
 <h3>Een basis</h3>
 <p>Voor een basis neem je links en rechts van \([a,b]\) telkens \(k\) extra knooppunten. Die moeten voldoen aan</p>
 $$\begin{aligned}&t_{-i}=t_{n-i}-(b-a)\quad\text{en}\quad t_{n+i}=t_i+(b-a),\\&i=1,\ldots,k.\end{aligned} \tag{5.39}$$
-<p>De ligging van de extra knooppunten volgt dus uit de ligging van de inwendige knooppunten. Je mag ze niet vrij kiezen. Uit (5.39) volgt</p>
+<p>De ligging van de extra knooppunten volgt dus uit de ligging van de inwendige knooppunten. Je mag ze niet vrij kiezen. Hieronder voor \(k=2\) en \(n=4\).</p>
+${extraKnopenFiguur()}
+<p>Uit (5.39) volgt</p>
 $$N_{-i,k+1}(x)=N_{n-i,k+1}(x+b-a),\qquad i=1,\ldots,k. \tag{5.40}$$
 <p>Beide B-splines hebben precies dezelfde vorm. Ze zijn enkel verschoven over de lengte van het interval. Ze hebben dus dezelfde waarde en afgeleiden in \(a\) en in \(b\).</p>
 $$N_{-i,k+1}^{(j)}(a)=N_{n-i,k+1}^{(j)}(b),\qquad i=1,\ldots,k,\quad j=0,\ldots,k-1.$$
+${verschovenFiguur()}
 <p>Een basis van \(n\) splinefuncties vind je nu als volgt.</p>
 $$B_{i,k+1}(x)=\begin{cases}N_{i,k+1}(x),\\\quad i=0,\ldots,n-k-1,\\N_{i,k+1}(x)+N_{i-n,k+1}(x),\\\quad i=n-k,\ldots,n-1.\end{cases} \tag{5.41}$$
 <p>De functies worden telkens beperkt tot het interval \([a,b]\). Elke \(B_{i,k+1}\) voldoet aan de periodiciteitsvoorwaarden. De eerste soort is nul in \(a\) en in \(b\), met al zijn afgeleiden tot orde \(k-1\). Bij de tweede soort is \(N_{i,k+1}\) nul in \(a\) en \(N_{i-n,k+1}\) nul in \(b\). Door (5.40) neemt de som dan in \(a\) en in \(b\) dezelfde waarden en afgeleiden aan. Samen vormen ze een basis van de ruimte. Figuur 5.9 van de cursus toont zo een basis voor kubische periodieke splines met de knooppunten \(0,1,2,3,4,5,6\).</p>
+${figuur59()}
 <p>Een spline \(s(x)\) is periodiek als je hem kan schrijven als</p>
 $$s(x)=\sum_{i=0}^{n-1}c_iB_{i,k+1}(x). \tag{5.42}$$
 <p>Je kan hem ook schrijven met de gewone B-splines.</p>
 $$\begin{aligned}&s(x)=\sum_{i=-k}^{n-1}d_iN_{i,k+1}(x)\quad\text{met}\\&\begin{cases}d_i=c_i, & i=0,\ldots,n-k-1,\\d_i=d_{i-n}=c_i, & i=n-k,\ldots,n-1.\end{cases}\end{aligned} \tag{5.43}$$
-<p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p></div>`);
+<p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p>
+${herhaalFiguur()}</div>`);
     add(root, tex`<div class="prose"><h2>Demo, rond over een gesloten kromme</h2>
 <p>Een kromme in het vlak doorloop je met een parameter \(u\), zoals de tijd. Op tijdstip \(u\) sta je in het punt \((x(u),y(u))\). Hier is \(x(u)\) de \(x\)-coördinaat en \(y(u)\) de \(y\)-coördinaat van dat punt. Je beschrijft de kromme dus met twee gewone functies van \(u\), één per coördinaat.</p>
 <p>Neem voor \(x(u)\) en \(y(u)\) kubische periodieke splines met \(n=8\) en de knooppunten \(0,1,\dots,8\). Beide gebruiken dezelfde basis, elk met eigen coëfficiënten.</p>
