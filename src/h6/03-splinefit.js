@@ -91,8 +91,7 @@ function h6GewichtAnimatie() {
       "r",
       t.map((a) => 4 + 7 * a),
     ) +
-    "</circle>" +
-    h6Tekst(X(xs[zwaar]), Y(fs[zwaar]) - 16, "gewicht: 1 → 30", "var(--warm)");
+    "</circle>";
   return h6Svg(
     172,
     "animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken",
