@@ -14,17 +14,22 @@ function h6RecursieFiguur() {
     + pijl(136, 30, 342, 60) + pijl(136, 102, 342, 72) + h6Tekst(240, 32, '· (−βₖ)', 'var(--warm)') + h6Tekst(240, 110, '· (x − αₖ)', 'var(--accent)'));
 }
 
-/* het voorbeeld: p0 = 1, p1 = x − 2, p2 = (x − 2)² − 2/3 met hun waarden in 1, 2, 3 */
-function h6VoorbeeldVeeltermen() {
+/* het voorbeeld in x = 1, 2, 3: p0, p1, p2 met hun waarden, voor w = (1,1,1) of w = (1,1,3); de grootte van een stip is het gewicht */
+function h6VoorbeeldVeeltermen(zwaar) {
+  const w = zwaar ? [1, 1, 3] : [1, 1, 1];
+  const p1 = zwaar ? x => x - 2.4 : x => x - 2, p2 = zwaar ? x => (x - 1.725) * (x - 2.4) - 0.64 : x => (x - 2) ** 2 - 2 / 3;
   const paneel = (x0, titel, g, waarden) => {
-    const X = x => x0 + 14 + (x - 1) * 56, Y = v => 80 - v * 36;
-    let h = h6Tekst(x0 + 70, 16, titel, 'currentColor') + h6Lijn(X(0.85), Y(0), X(3.15), Y(0), 'stroke:var(--line);stroke-width:1.5')
+    const X = x => x0 + 14 + (x - 1) * 56, Y = v => 92 - v * 30;
+    let h = h6Tekst(x0 + 70, 40, titel, 'currentColor') + h6Lijn(X(0.85), Y(0), X(3.15), Y(0), 'stroke:var(--line);stroke-width:1.5')
       + h6Kromme(g, 0.9, 3.1, X, Y, 'stroke:var(--accent);stroke-width:2.5');
-    [1, 2, 3].forEach((x, i) => { h += h6Stip(X(x), Y(g(x)), 4.5, 'var(--hot)') + h6Tekst(X(x), 138, x, 'var(--muted)') + h6Tekst(X(x), 158, waarden[i], 'var(--hot)'); });
+    [1, 2, 3].forEach((x, i) => { h += h6Stip(X(x), Y(g(x)), 2.5 + 2 * w[i], 'var(--hot)') + h6Tekst(X(x), 156, x, 'var(--muted)') + h6Tekst(X(x), 176, waarden[i], 'var(--hot)'); });
     return h;
   };
-  return h6Svg(166, 'p0 is constant 1, p1 is de rechte x min 2 met waarden min 1, 0, 1 en p2 is een parabool met waarden een derde, min twee derde, een derde',
-    paneel(5, 'p₀', () => 1, ['1', '1', '1']) + paneel(170, 'p₁', x => x - 2, ['−1', '0', '1']) + paneel(335, 'p₂', x => (x - 2) ** 2 - 2 / 3, ['⅓', '−⅔', '⅓']));
+  return h6Svg(184, zwaar ? 'met het gewicht 3 in x is 3 worden p1 gelijk aan x min 2,4 en p2 een parabool met waarden drie achtste, min drie vierde, een achtste' : 'p0 is constant 1, p1 is de rechte x min 2 en p2 een parabool met waarden een derde, min twee derde, een derde',
+    h6Tekst(240, 16, zwaar ? 'w = (1,1,3)' : 'w = (1,1,1)', 'var(--accent)')
+    + paneel(5, 'p₀ = 1', () => 1, ['1', '1', '1'])
+    + paneel(170, zwaar ? 'p₁ = x − 2,4' : 'p₁ = x − 2', p1, zwaar ? ['−1,4', '−0,4', '0,6'] : ['−1', '0', '1'])
+    + paneel(335, 'p₂', p2, zwaar ? ['⅜', '−¾', '⅛'] : ['⅓', '−⅔', '⅓']));
 }
 
 /* α1 is het gewogen zwaartepunt van de x_i */
@@ -81,6 +86,8 @@ $$\begin{aligned}&\beta_2=\frac{1\cdot(-1)+2\cdot0+3\cdot1}{3}=\frac23\quad\text
 <p>Dus \(p_2=(x-2)^2-\tfrac23\), met waarden \(\tfrac13,-\tfrac23,\tfrac13\). Controleer. \((p_0,p_1)=-1+0+1=0\), \((p_0,p_2)=\tfrac13-\tfrac23+\tfrac13=0\) en \((p_1,p_2)=-\tfrac13+0+\tfrac13=0\). Met \(w=(1,1,3)\) zou \(\alpha_1=\tfrac{1+2+9}{5}=\tfrac{12}5\) zijn. Het zware punt \(x=3\) trekt \(\alpha_1\) naar rechts.</p>
 ${h6VoorbeeldVeeltermen()}
 ${h6ZwaartepuntFiguur()}
+<p>Met \(w=(1,1,3)\) veranderen ook de veeltermen. Nu is \(p_1=x-\tfrac{12}5\), en \(p_2=(x-\tfrac{69}{40})(x-\tfrac{12}5)-\tfrac{16}{25}\).</p>
+${h6VoorbeeldVeeltermen(true)}
 <h2>Het bepalen van de benadering</h2>
 <p>Volgens (4.7) is de discrete benadering</p>
 $$y_n(x)=\sum_{k=0}^na_kp_k(x)\quad\text{met}\quad a_k=\frac{\sum_{i=1}^Nw_ip_k(x_i)f_i}{\sum_{i=1}^Nw_ip_k(x_i)^2}. \tag{6.13}$$
