@@ -20,6 +20,27 @@ function vrijheidsFiguur() {
   return '<svg viewBox="0 0 480 184" role="img" aria-label="een veelterm van graad drie heeft vier coëfficiënten; met de hoogste op nul krijg je een parabool of een rechte" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
 }
 
+/* dezelfde veelterm van graad 9 voor drie waarden van lambda */
+function lambdaFiguur() {
+  const xx = linspace(0, 1, 201), fit = (D, l) => evalC(ridge(design(D.xs, 9, 'mono'), D.fs, l), 'mono');
+  /* de ruisrealisatie (seed 1 tot 30) waarbij de veelterm zonder straf het verst wegloopt */
+  let D = null, worst = -1;
+  for (let sd = 1; sd <= 30; sd++) { const E = sinData(0.1, sd, 0), y = fit(E, 0), d = Math.max(...xx.map(x => Math.abs(y(x) - truth(x)))); if (d > worst && d < 1.2) { worst = d; D = E; } }
+  const tekst = (x, y, t) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:currentColor;font-size:13px;font-weight:700">' + t + '</text>';
+  /* de goede lambda: die waarbij de veelterm het dichtst bij de echte functie ligt */
+  const afstand = l => { const y = fit(D, l); return xx.reduce((s, x) => s + (y(x) - truth(x)) ** 2, 0); };
+  const goed = Array.from({ length: 25 }, (_, i) => Math.pow(10, -6 + i / 4)).reduce((b, l) => (afstand(l) < afstand(b) ? l : b));
+  let h = '';
+  [['λ = 0', 0], ['λ goed', goed], ['λ te groot', 30]].forEach(([naam, lambda], p) => {
+    const y = fit(D, lambda);
+    const X = x => 10 + p * 162 + x * 136, Y = v => 80 - Math.max(-1.75, Math.min(1.75, v)) * 36;
+    const lijn = (g, stijl) => '<polyline points="' + xx.map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+    h += tekst(X(0.5), 14, naam) + lijn(truth, 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4') + lijn(y, 'stroke:var(--accent);stroke-width:2.8')
+      + D.xs.map((x, i) => '<circle cx="' + X(x) + '" cy="' + Y(D.fs[i]) + '" r="3.5" style="fill:var(--hot)"/>').join('');
+  });
+  return '<svg viewBox="0 0 480 146" role="img" aria-label="veelterm van graad 9: zonder regularisatie slingert ze, met een goede lambda volgt ze de functie, met een te grote lambda wordt ze bijna nul" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-ridge', title: 'Regularisatie en ridge regression',
   lead: 'Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.',
@@ -42,6 +63,9 @@ $$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
 dan krijg je LASSO-regularisatie. LASSO staat voor least absolute shrinkage and selection operator. Het lijkt erop dat de uitvinder, Robert Tibshirani, wat moeite deed om een aangenaam acroniem te vinden. Tikhonovregularisatie komt aan bod in §7.5, LASSO in §7.6.</li>
 <li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
 <p>Een voorbeeld met één coëfficiënt. Minimaliseer \((c-3)^2+\lambda c^2\). Afleiden geeft \(2(c-3)+2\lambda c=0\), dus \(c^*=\tfrac{3}{1+\lambda}\). Bij \(\lambda\to0\) gaat \(c^*\) naar \(3\), de gewone oplossing. Bij \(\lambda\to\infty\) gaat \(c^*\) naar \(0\). Voor \(\lambda=2\) is \(c^*=1\).</p>
+<p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
+${lambdaFiguur()}
+<p>
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
 <p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
 $$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
