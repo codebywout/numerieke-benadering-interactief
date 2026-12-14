@@ -176,6 +176,31 @@ function h6BandFiguur() {
   );
 }
 
+/* bewegende figuur: elk meetpunt x_r telt N_i(x_r)·N_j(x_r) op bij de elementen g_ij van de normaalmatrix */
+function h6NormaalAnimatie() {
+  const k = 3, T = linspace(-3, 8, 12), nb = T.length - k - 1, xs = linspace(0.2, 4.8, 12), KL = ['var(--warm)', 'var(--accent)', 'var(--ok)', 'var(--hot)'];
+  const X = x => 14 + x * 54, Y = v => 150 - v * 160, N = xs.map(x => Array.from({ length: nb }, (_, j) => Nrec(T, j, k + 1, x)));
+  const actief = N.map(rij => rij.map(v => v > 1e-12));
+  const anim = (attr, values) => '<animate attributeName="' + attr + '" values="' + values.join(';') + '" dur="9s" calcMode="discrete" repeatCount="indefinite"/>';
+  let h = h6Tekst(150, 16, 'B-splines en het meetpunt xᵣ', 'var(--muted)') + h6Tekst(392, 16, 'matrix G', 'var(--muted)') + h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2');
+  for (let j = 0; j < nb; j++) {
+    const pts = linspace(0, 5 - 1e-9, 151).map(x => X(x).toFixed(1) + ',' + Y(Nrec(T, j, k + 1, x)).toFixed(1)).join(' ');
+    h += '<polyline points="' + pts + '" style="fill:none;stroke:' + KL[j % 4] + ';stroke-width:1.5" stroke-opacity="0.25">' + anim('stroke-opacity', actief.map(a => (a[j] ? 1 : 0.25))) + '</polyline>';
+  }
+  xs.forEach(x => { h += h6Stip(X(x), Y(0), 3, 'var(--muted)'); });
+  h += '<line x1="' + X(xs[0]) + '" y1="' + Y(0) + '" x2="' + X(xs[0]) + '" y2="30" style="stroke:var(--ink);stroke-width:1.5">' + anim('x1', xs.map(X)) + anim('x2', xs.map(X)) + '</line>';
+  for (let i = 0; i < nb; i++) for (let j = 0; j < nb; j++) {
+    const x = 312 + j * 20, y = 26 + i * 20;
+    /* al geraakt: vaag blauw; nu geraakt door x_r: oranje */
+    const geraakt = actief.map((_, r) => actief.slice(0, r + 1).some(a => a[i] && a[j]));
+    h += '<rect x="' + x + '" y="' + y + '" width="18" height="18" rx="3" style="fill:none;stroke:var(--line)"/>'
+      + '<rect x="' + x + '" y="' + y + '" width="18" height="18" rx="3" style="fill:var(--accent)" fill-opacity="0">' + anim('fill-opacity', geraakt.map(g => (g ? 0.45 : 0))) + '</rect>'
+      + '<rect x="' + x + '" y="' + y + '" width="18" height="18" rx="3" style="fill:var(--warm)" fill-opacity="0">' + anim('fill-opacity', actief.map(a => (a[i] && a[j] ? 1 : 0))) + '</rect>';
+  }
+  return h6Svg(190, 'animatie: elk meetpunt raakt vier B-splines en dus een blok van vier op vier in de matrix G; zo ontstaat een bandmatrix',
+    h);
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -197,6 +222,7 @@ $$\sum_{r=1}^Nw_r\bigl(f_r-s(x_r)\bigr)^2 \tag{6.21}$$
 ${h6GewichtAnimatie()}
 <p>In de B-splinevoorstelling \(s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x)\) wordt dat het normaalstelsel \(Gc=b\). Het heeft dimensie \(n+k\), met</p>
 $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{en}\\& b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r.\end{aligned} \tag{6.22}$$
+${h6NormaalAnimatie()}
 <p>De vector \(c=(c_{-k},c_{-k+1},\ldots,c_{n-1})^T\) bevat de gezochte coëfficiënten. Het aantal meetpunten \(N\) maakt de sommen langer, maar het stelsel niet groter. Kubische splines met \(n=5\) geven bijvoorbeeld altijd een \(8\times8\)-stelsel, of je nu 30 of 3000 meetpunten hebt.</p>
 <p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus SPD, als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
 $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
