@@ -1,6 +1,42 @@
 /* =====================================================================
    Hoofdstuk 6 · stap 1: Discrete veeltermbenadering en het normaalstelsel (§6.1.1–6.1.3)
    ===================================================================== */
+/* ---------- kleine figuren bij de unitaire ruimte ---------- */
+const h6Tekst = (x, y, t, kl, anker) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anker || 'middle') + '" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+const h6Lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+const h6Stip = (x, y, r, kl) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + kl + '"/>';
+const h6Kromme = (g, l, r, X, Y, stijl) => '<polyline points="' + linspace(l, r, 120).map(x => X(x).toFixed(1) + ',' + Y(g(x)).toFixed(1)).join(' ') + '" style="fill:none;' + stijl + '"/>';
+const h6Svg = (h, aria, inhoud) => '<svg viewBox="0 0 480 ' + h + '" role="img" aria-label="' + aria + '" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + inhoud + '</svg>';
+const H6_X = [0.4, 1.3, 2.1, 3.4, 4.5], H6_F = [0.6, 1.3, 0.9, 1.5, 0.8], H6_W = [1, 2, 3, 1.5, 1];
+
+/* een discrete functie: enkel waarden in de abscissen, met een gewicht per punt; met veelterm = true ook de interpolerende veelterm */
+function h6DiscreetFiguur(veelterm) {
+  const X = x => 40 + x * 80, Y = v => 130 - v * 62;
+  const p = x => H6_F.reduce((s, f, i) => s + f * H6_X.reduce((l, xj, j) => (j === i ? l : l * (x - xj) / (H6_X[i] - xj)), 1), 0);
+  let h = h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2');
+  if (veelterm) h += h6Kromme(p, H6_X[0], H6_X[4], X, Y, 'stroke:var(--accent);stroke-width:3');
+  H6_X.forEach((x, i) => {
+    h += h6Lijn(X(x), Y(0), X(x), Y(H6_F[i]), 'stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4')
+      + h6Stip(X(x), Y(H6_F[i]), veelterm ? 5 : 3 + 2 * H6_W[i], 'var(--hot)')
+      + h6Tekst(X(x), Y(0) + 18, 'x' + '₁₂₃₄₅'[i], 'var(--muted)');
+  });
+  h += h6Tekst(X(0), Y(0) + 18, 'a', 'var(--ink)') + h6Tekst(X(5), Y(0) + 18, 'b', 'var(--ink)');
+  if (veelterm) h += h6Tekst(X(3.9), Y(p(3.9)) - 10, 'p', 'var(--accent)');
+  return h6Svg(175, veelterm ? 'de interpolerende veelterm p gaat door alle punten van de discrete functie' : 'een discrete functie heeft enkel waarden in vijf abscissen; een grotere stip is een groter gewicht',
+    h + h6Tekst(240, 170, veelterm ? 'N = 5 punten, precies één veelterm van graad ≤ 4' : 'grotere stip: groter gewicht wᵢ', 'var(--muted)'));
+}
+
+/* x³ en x vallen samen in −1, 0, 1 */
+function h6GelijkFiguur() {
+  const X = x => 240 + x * 150, Y = v => 90 - v * 55;
+  return h6Svg(184, 'de krommen x en x tot de derde verschillen, maar hebben dezelfde waarde in -1, 0 en 1',
+    h6Lijn(X(-1.3), Y(0), X(1.3), Y(0), 'stroke:var(--line);stroke-width:1.5')
+    + h6Kromme(x => x, -1.2, 1.2, X, Y, 'stroke:var(--accent);stroke-width:3') + h6Kromme(x => x * x * x, -1.12, 1.12, X, Y, 'stroke:var(--warm);stroke-width:3')
+    + [-1, 0, 1].map(x => h6Stip(X(x), Y(x), 6, 'var(--hot)') + h6Tekst(X(x) + (x < 0 ? -14 : 14), Y(x) + (x < 0 ? -6 : x > 0 ? 14 : 18), x < 0 ? '−1' : x, 'var(--muted)')).join('')
+    + h6Tekst(X(0.55), Y(0.55) - 12, 'x', 'var(--accent)') + h6Tekst(X(0.72) + 14, Y(0.25), 'x³', 'var(--warm)')
+    + h6Tekst(240, 180, 'in de drie punten gelijk: hetzelfde element van ℓ₂(3)', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-discreet', title: 'Veeltermen door meetpunten',
   lead: 'Hoe benader je meetpunten met een veelterm? Je vervangt de integraal door een gewogen som en lost een normaalstelsel op. De keuze van de basis bepaalt hoe goed dat stelsel geconditioneerd is.',
@@ -10,10 +46,14 @@ lessons.push({
 $$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
 <p>met een gegeven, positieve discrete gewichtsfunctie.</p>
 $$w_i\gt0\quad\text{voor}\quad i=1,\ldots,N. \tag{6.2}$$
+${h6DiscreetFiguur(false)}
 <p>We blijven bij eindigdimensionale discrete ruimten. De ruimte \(\ell_2(N)\) is isomorf met \(\mathbb R^N\) met een gewogen Euclidisch scalair product. Ze is ook isomorf met \(\mathcal P_{N-1}[a,b]\), de ruimte van alle veeltermen van graad \(N-1\) of lager. Bij elke discrete functie hoort immers precies één veelterm, namelijk de interpolerende veelterm \(p\) met</p>
 $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
+${h6DiscreetFiguur(true)}
 <p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
-<p>Een klein voorbeeld. Neem \(x_i=-1,0,1\) en alle \(w_i=1\). Voor \(f=(1,2,3)\) en \(g=(1,-1,0)\) is \((f,g)=1-2+0=-1\) en \(\|f\|^2=1+4+9=14\). Het scalair product kijkt enkel naar de waarden in de punten. De veeltermen \(x^3\) en \(x\) zijn in \(-1,0,1\) gelijk. In deze ruimte zijn ze dus hetzelfde element. Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
+<p>Een klein voorbeeld. Neem \(x_i=-1,0,1\) en alle \(w_i=1\). Voor \(f=(1,2,3)\) en \(g=(1,-1,0)\) is \((f,g)=1-2+0=-1\) en \(\|f\|^2=1+4+9=14\). Het scalair product kijkt enkel naar de waarden in de punten. De veeltermen \(x^3\) en \(x\) zijn in \(-1,0,1\) gelijk. In deze ruimte zijn ze dus hetzelfde element.</p>
+${h6GelijkFiguur()}
+<p> Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 <h2>Opstellen van het normaalstelsel</h2>
 <p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
 $$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
