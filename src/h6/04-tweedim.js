@@ -5,9 +5,7 @@ lessons.push({
   id: 'h6-tweedim', title: 'Oppervlakken benaderen',
   lead: 'Hoe benader je een oppervlak door meetwaarden op een rooster? Met een rechthoekig rooster en een separabel gewicht is het een herhaalde eendimensionale benadering. Je fit eerst langs de rijen en dan langs de kolommen.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Nu hangen de meetwaarden af van twee veranderlijken \(x\) en \(y\). Je zoekt een oppervlak dat er goed bij past. In principe is dat hetzelfde probleem als in één dimensie, maar het normaalstelsel wordt groot en slecht geconditioneerd.</p>
-<p>Liggen de punten op een rechthoekig rooster, dan wordt het veel eenvoudiger. Vermenigvuldig een orthogonale veelterm in \(x\) met een orthogonale veelterm in \(y\). Dan krijg je een orthogonale veelterm in twee veranderlijken. De coëfficiënten vind je dan met eendimensionale fits. Eerst fit je elke rij van het rooster. Daarna fit je de gevonden coëfficiënten nog eens in de andere richting. Voor splines werkt hetzelfde idee met producten van B-splines.</p>
+    add(root, tex`<div class="prose">
 <h2>Het benaderingsprobleem</h2>
 <p>We beperken ons tot het tweedimensionale probleem, dus tot het benaderen van oppervlakken. We bekijken bovendien enkel het eenvoudigste geval. De functiewaarden zijn gegeven op een regelmatig rechthoekig rooster. Dat rooster bestaat uit punten \((x_i,y_j)\) met \(i=1,\ldots,M\) en \(j=1,\ldots,N\). Ze liggen op de snijpunten van rechten evenwijdig met de assen, zoals in Figuur 6.2 van de cursus. In de roosterpunten zijn functiewaarden \(f_{i,j}\) of \(f(x_i,y_j)\) gegeven. Je zoekt een veeltermbenadering in \(x\) en \(y\),</p>
 $$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
