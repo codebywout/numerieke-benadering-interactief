@@ -311,7 +311,11 @@ $$s(x)=\sum_{i=0}^{n-1}c_iB_{i,k+1}(x). \tag{5.42}$$
 $$\begin{aligned}&s(x)=\sum_{i=-k}^{n-1}d_iN_{i,k+1}(x)\quad\text{met}\\&\begin{cases}d_i=c_i, & i=0,\ldots,n-k-1,\\d_i=d_{i-n}=c_i, & i=n-k,\ldots,n-1.\end{cases}\end{aligned} \tag{5.43}$$
 <p>De eerste \(k\) coëfficiënten herhalen dus de laatste \(k\). Van de \(n+k\) coëfficiënten kan je er maar \(n\) vrij kiezen. Bij \(n=4\) en \(k=2\) is bijvoorbeeld \(d_{-2}=c_2\) en \(d_{-1}=c_3\). De vrije coëfficiënten zijn \(c_0,\ldots,c_3\).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, rond over een gesloten kromme</h2>
-<p>Twee kubische periodieke splines \(x(u)\) en \(y(u)\) met \(n=8\) en de knooppunten \(0,1,\dots,8\) tekenen samen een gesloten kromme. Een punt loopt erover rond. Rechts staat de periodieke basis (5.41), met een lijn op de huidige \(u\). In elke \(u\) zijn vier basisfuncties niet nul. Hun coëfficiënten lichten links op, groter naarmate hun gewicht groter is. Kijk naar het begin. Net na \(u=0\) doen ook \(c_5\), \(c_6\) en \(c_7\) mee, via de basisfuncties die over de rand lopen.</p></div>`);
+<p>Een gesloten kromme in het vlak beschrijf je met twee periodieke splines, één voor elke coördinaat. Neem ze kubisch, met \(n=8\) en de knooppunten \(0,1,\dots,8\). Elke coëfficiënt \(c_i\) is dan een punt in het vlak, en</p>
+$$s(u)=\begin{bmatrix}x(u)\\y(u)\end{bmatrix}=\sum_{i=0}^{7}c_i\,B_{i,4}(u),\qquad 0\le u\le 8.$$
+<p>Het punt \(s(u)\) is dus een gewogen gemiddelde van de \(c_i\), met als gewichten de waarden \(B_{i,4}(u)\) van de periodieke basis (5.41).</p>
+<p><b>Links</b> loopt \(s(u)\) over de kromme. De coëfficiënten die meetellen zijn gekleurd, en hoe groter de stip, hoe groter het gewicht. <b>Rechts</b> staat de basis met een lijn op de huidige \(u\). Waar die lijn de basisfuncties snijdt, lees je de gewichten af. In elke \(u\) zijn er vier niet nul. Daarom tellen telkens vier opeenvolgende coëfficiënten mee.</p>
+<p><b>Let op het begin.</b> Net na \(u=0\) tellen \(c_5\), \(c_6\), \(c_7\) en \(c_0\) mee. \(B_{5,4}\), \(B_{6,4}\) en \(B_{7,4}\) lopen immers over de rand bij \(u=8\) en komen links terug. Zo sluit de kromme bij \(u=8\) zonder sprong of knik aan op het begin.</p></div>`);
     {
       const { out } = DEMO.fig(root);
       const k = 3, n = 8, T = Array.from({ length: n + 2 * k + 1 }, (_, i) => i - k);
