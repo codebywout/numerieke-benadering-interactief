@@ -170,15 +170,15 @@ ${h6GewichtAnimatie()}
 <p>In de B-splinevoorstelling \(s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x)\) wordt dat het normaalstelsel \(Gc=b\). Het heeft dimensie \(n+k\), met</p>
 $$\begin{aligned}&g_{i,j}=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)N_{j,k+1}(x_r)\quad\text{en}\\& b_i=\sum_{r=1}^Nw_rN_{i,k+1}(x_r)f_r.\end{aligned} \tag{6.22}$$
 <p>De vector \(c=(c_{-k},c_{-k+1},\ldots,c_{n-1})^T\) bevat de gezochte coëfficiënten. Het aantal meetpunten \(N\) maakt de sommen langer, maar het stelsel niet groter. Kubische splines met \(n=5\) geven bijvoorbeeld altijd een \(8\times8\)-stelsel, of je nu 30 of 3000 meetpunten hebt.</p>
+<p>De normaalmatrix heeft een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
+$$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
+<p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
 <p>De matrix \(G\) is symmetrisch en positief, maar niet altijd definiet. Men toont aan dat \(G\) regulier is, en dus SPD, als een geordende deelverzameling van de meetpunten voldoet aan de voorwaarden van Schoenberg–Whitney.</p>
 $$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
 <p>zodat</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
 <p>In het basisgebied van elke B-spline moet dus minstens één meetpunt liggen. Bovendien moet je aan elke B-spline een eigen punt kunnen toewijzen, in stijgende volgorde. Waarom is dat nodig? Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan is die B-spline nul in alle \(x_r\). De coëfficiënt \(c_j\) mag dan alles zijn zonder dat (6.21) verandert. Dan is \(G\) singulier.</p>
 ${h6LegeDragerAnimatie()}
-<p>De normaalmatrix heeft ook een bandstructuur. Twee B-splines \(N_{i,k+1}\) en \(N_{j,k+1}\) met \(|i-j|\gt k\) hebben dragers die niet overlappen. Hun product is dus overal nul, en elke term van \(g_{i,j}\) ook.</p>
-$$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
-<p>Je lost het stelsel efficiënt op met de methode van Cholesky voor symmetrische bandmatrices.</p>
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Je kan het normaalstelsel ook zo schrijven.</p>
 $$A^TWAc=A^TWf\quad\text{met}\quad W=D^2=\operatorname{diag}(w_1,\ldots,w_N). \tag{6.26}$$
