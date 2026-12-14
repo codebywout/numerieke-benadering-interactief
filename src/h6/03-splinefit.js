@@ -1,12 +1,24 @@
 /* =====================================================================
    Hoofdstuk 6 · stap 3: Discrete benadering met splinefuncties (§6.2)
    ===================================================================== */
+/* probleemstelling: meetpunten (x_r, f_r) en een functie y die er goed bij aansluit */
+function h6ProbleemFiguur() {
+  const xs = linspace(0.2, 4.8, 14), g = x => 1.1 + 0.55 * Math.sin(1.5 * x) + 0.08 * x, fs = xs.map((x, i) => g(x) + 0.14 * Math.sin(11 * i + 2));
+  const X = x => 40 + x * 80, Y = v => 150 - v * 66;
+  return h6Svg(178, 'veertien meetpunten en een kromme y die er vlot tussen door loopt',
+    h6Lijn(X(0), Y(0), X(5), Y(0), 'stroke:var(--line);stroke-width:2') + h6Kromme(g, 0.2, 4.8, X, Y, 'stroke:var(--accent);stroke-width:3')
+    + xs.map((x, i) => h6Stip(X(x), Y(fs[i]), 4.5, 'var(--hot)')).join('')
+    + h6Tekst(X(xs[3]), Y(fs[3]) - 12, '(xᵣ, fᵣ)', 'var(--hot)') + h6Tekst(X(4.8) + 10, Y(g(4.8)) + 4, 'y(x)', 'var(--accent)', 'start')
+    + h6Tekst(240, 172, 'y hoeft niet door elk punt te gaan', 'var(--muted)'));
+}
+
 lessons.push({
   id: 'h6-splinefit', title: 'Splines door meetpunten',
   lead: 'Hoe benader je meetpunten met een spline? Met vaste knooppunten krijg je een klein normaalstelsel met bandstructuur, dat je stabiel oplost met Givens-rotaties. De moeilijke keuze is waar je de knooppunten legt.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Probleemstelling</h2>
 <p>Gegeven zijn meetpunten \((x_r,f_r)\), \(r=1,2,\ldots,N\). Je zoekt een functie \(y(x)\) waarvan de grafiek goed aansluit bij die gegevens. Ligt de vorm van \(y\) niet vast door de toepassing, dan kies je meestal een veelterm of een spline. Voor moeilijke problemen heb je splines nodig. Dan moet je de volgende dingen bepalen.</p>
+${h6ProbleemFiguur()}
 <ul><li>De graad van de spline.</li>
 <li>Het aantal en de ligging van de knooppunten.</li>
 <li>De coëfficiënten in de gekozen voorstelling, bijvoorbeeld van de B-splines of van de afgeknotte machten.</li></ul>
