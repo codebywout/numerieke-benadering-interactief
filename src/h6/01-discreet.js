@@ -27,17 +27,6 @@ function h6DiscreetFiguur(veelterm) {
     h + h6Tekst(240, 170, veelterm ? 'N = 5 punten, precies één veelterm van graad ≤ 4' : 'hoogte van de stip: waarde fᵢ, grootte: gewicht wᵢ', 'var(--muted)'));
 }
 
-/* de meetwaarden 1, 2, 3 met de beste constante 2; de fout is (−1, 0, 1) */
-function h6ConstanteFiguur() {
-  const X = x => 240 + x * 130, Y = v => 140 - v * 36;
-  let h = h6Lijn(X(-1.4), Y(0), X(1.4), Y(0), 'stroke:var(--line);stroke-width:2') + h6Lijn(X(-1.3), Y(2), X(1.3), Y(2), 'stroke:var(--accent);stroke-width:3');
-  [[-1, 1, '−1'], [0, 2, '0'], [1, 3, '+1']].forEach(([x, f, r]) => {
-    h += h6Lijn(X(x), Y(f), X(x), Y(2), 'stroke:var(--warm);stroke-width:3') + h6Stip(X(x), Y(f), 5.5, 'var(--hot)')
-      + h6Tekst(X(x), Y(0) + 18, x < 0 ? '−1' : x, 'var(--muted)') + h6Tekst(X(x) + 10, Y((f + 2) / 2) + (f === 2 ? -10 : 5), r, 'var(--warm)', 'start');
-  });
-  return h6Svg(184, 'de meetwaarden 1, 2, 3 en de constante 2; de fouten min 1, 0 en plus 1 heffen elkaar op',
-    h + h6Tekst(X(1.3) + 8, Y(2) + 4, 'y = 2', 'var(--accent)', 'start') + h6Tekst(240, 180, 'de fouten −1, 0 en +1 tellen samen op tot nul', 'var(--muted)'));
-}
 
 /* kleinste kwadraten: de rechte loopt tussen de punten door, de afwijkingen f_i − y(x_i) staan verticaal */
 function h6ResiduFiguur() {
@@ -127,19 +116,12 @@ lessons.push({
 $$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
 <p>met een gegeven, positieve discrete gewichtsfunctie.</p>
 $$w_i\gt0\quad\text{voor}\quad i=1,\ldots,N. \tag{6.2}$$
+<p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 ${h6DiscreetFiguur(false)}
 <p>We blijven bij eindigdimensionale discrete ruimten. De ruimte \(\ell_2(N)\) is isomorf met \(\mathbb R^N\) met een gewogen Euclidisch scalair product. Ze is ook isomorf met \(\mathcal P_{N-1}[a,b]\), de ruimte van alle veeltermen van graad \(N-1\) of lager. Bij elke discrete functie hoort immers precies één veelterm, namelijk de interpolerende veelterm \(p\) met</p>
 $$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
 ${h6DiscreetFiguur(true)}
 <p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
-<p><b>Waarvoor dienen het scalair product en de norm?</b> De norm meet hoe ver een benadering \(y\) van de meetwaarden \(f\) ligt, want \(\|f-y\|^2=\sum_iw_i\bigl(f_i-y(x_i)\bigr)^2\). Met het scalair product ga je na of die afstand zo klein mogelijk is.</p>
-<p>Een klein voorbeeld. Neem \(x_i=-1,0,1\), alle \(w_i=1\) en de meetwaarden \(f=(1,2,3)\). Welke constante \(y=c\) ligt het dichtst bij \(f\)? De constante \(c\) is als discrete functie de rij \((c,c,c)\). Probeer twee waarden.</p>
-$$\begin{aligned}c=1:&\quad\|f-1\|^2=0^2+1^2+2^2=5,\\c=2:&\quad\|f-2\|^2=(-1)^2+0^2+1^2=2.\end{aligned}$$
-<p>\(c=2\) ligt dichter bij. Is er nog een betere? Neem het scalair product van de fout \(f-2=(-1,0,1)\) met de constante functie \(1=(1,1,1)\).</p>
-$$(f-2,1)=-1+0+1=0.$$
-<p>Dat is nul, dus de fout staat loodrecht op de constanten. Dan is \(c=2\) de beste constante. Bij veeltermen van hogere graad eis je hetzelfde voor elke basisfunctie, en dat geeft het normaalstelsel hieronder.</p>
-${h6ConstanteFiguur()}
-<p>Waarom moeten de gewichten positief zijn? Met \(w=(-1,1,1)\) en \(f=(1,0,0)\) zou \((f,f)=-1\) zijn. Met een gewicht nul kan \((f,f)=0\) zijn voor een \(f\ne0\).</p>
 <h2>Opstellen van het normaalstelsel</h2>
 <p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
 $$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
