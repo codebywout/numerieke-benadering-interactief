@@ -81,7 +81,7 @@ function h6GewichtAnimatie() {
     ) +
     "</circle>";
   return h6Svg(
-    172,
+    148,
     "animatie: als het gewicht van een meetpunt groeit, wordt de kubische spline naar dat punt getrokken",
     h,
   );
@@ -141,6 +141,26 @@ function h6BandFiguur() {
     138,
     "links de normaalmatrix met bandstructuur, rechts twee kubische B-splines met indices die 4 verschillen en dragers die niet overlappen",
     h,
+  );
+}
+
+/* overgedetermineerd: 14 vergelijkingen voor 5 onbekenden (kubisch, n = 2), dus de spline mist de meeste punten */
+function h6StrijdigFiguur() {
+  const k = 3,
+    T = clamped(0, 5, [2.5], k),
+    xs = linspace(0.15, 4.85, 14),
+    fs = xs.map((x, i) => 1.1 + 0.45 * Math.sin(1.5 * x) + 0.25 * Math.sin(11 * i + 2)),
+    y = splineFit(xs, fs, xs.map(() => 1), T, k).y;
+  const X = (x) => 40 + x * 80,
+    Y = (v) => 150 - v * 70;
+  let h = h6Kromme(y, 0, 5, X, Y, "stroke:var(--accent);stroke-width:3");
+  xs.forEach((x, i) => {
+    h += h6Lijn(X(x), Y(fs[i]), X(x), Y(y(x)), "stroke:var(--warm);stroke-width:2.5") + h6Stip(X(x), Y(fs[i]), 4.5, "var(--hot)");
+  });
+  return h6Svg(
+    148,
+    "veertien meetpunten en een kubische spline met vijf coëfficiënten: de spline kan niet door alle punten gaan",
+    h + h6Tekst(240, 142, "N = 14 vergelijkingen, n + k = 5 onbekenden", "var(--muted)"),
   );
 }
 
@@ -222,6 +242,7 @@ $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
 ${h6LegeDragerAnimatie()}
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Stel dat de spline door alle meetpunten moet gaan: \(s(x_r)=f_r\) voor \(r=1,\ldots,N\). Dat zijn \(N\) vergelijkingen voor maar \(n+k\) onbekenden \(c_i\). Meestal is \(N\) veel groter dan \(n+k\), en dan bestaat er geen exacte oplossing. Het stelsel is overgedetermineerd.</p>
+${h6StrijdigFiguur()}
 <p>Vermenigvuldig elke vergelijking met \(\sqrt{w_r}\). Dan krijg je</p>
 $$\sqrt{w_r}\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x_r)=\sqrt{w_r}\,f_r,\qquad r=1,2,\ldots,N. \tag{6.27}$$
 <p>In matrixvorm is dat \(DAc=Df\). Hierin is \(A\) de \(N\times(n+k)\)-matrix met \(A_{r,i}=N_{i,k+1}(x_r)\), \(D=\operatorname{diag}(\sqrt{w_1},\ldots,\sqrt{w_N})\) en \(f=(f_1,\ldots,f_N)^T\). Het normaalstelsel van dit stelsel is</p>
