@@ -215,6 +215,40 @@ function h6GivensAnimatie() {
   return h6Svg(186, 'animatie: Givens-rotaties maken de elementen onder de diagonaal een voor een nul, tot een bovendriehoeksmatrix R met bandvorm overblijft', h);
 }
 
+/* voorbeeld 6.1: ligging van de 12 meetpunten t.o.v. de knooppunten, en de structuur van DA */
+function h6VoorbeeldFiguur() {
+  const plaats = [0, 0.5, 1, 1.33, 1.67, 2.33, 2.67, 3, 4.33, 4.67, 5.33, 5.67],
+    X = (t) => 30 + t * 70,
+    onder = (i) => "₀₁₂₃₄₅₆₇₈₉"[i],
+    getal = (i) => String(i).split("").map((c) => onder(+c)).join("");
+  let h = h6Lijn(X(0), 28, X(6), 28, "stroke:var(--line);stroke-width:2");
+  for (let i = 0; i <= 6; i++)
+    h += h6Lijn(X(i), 20, X(i), 36, "stroke:var(--muted);stroke-width:2") + h6Tekst(X(i), 52, "t" + onder(i), "var(--muted)");
+  plaats.forEach((t, r) => {
+    const kl = Number.isInteger(t) ? "var(--warm)" : "var(--accent)";
+    h += h6Stip(X(t), 28, 5, kl) + h6Tekst(X(t), 13, r + 1, kl);
+  });
+  ["−3", "−2", "−1", "0", "1", "2", "3", "4", "5"].forEach((c, j) => {
+    h += h6Tekst(151 + j * 22, 82, c, "var(--muted)");
+  });
+  h += h6Tekst(116, 82, "c:", "var(--muted)");
+  plaats.forEach((t, r) => {
+    const knoop = Number.isInteger(t),
+      eerste = Math.floor(t);
+    h += h6Tekst(116, 101 + r * 17, "x" + getal(r + 1), "var(--muted)");
+    for (let j = 0; j < 9; j++) {
+      const vol = j >= eerste && j < eerste + (knoop ? 3 : 4);
+      h += '<rect x="' + (141 + j * 22) + '" y="' + (89 + r * 17) + '" width="20" height="15" rx="3" style="fill:' +
+        (vol ? (knoop ? "var(--warm)" : "var(--accent)") : "var(--line)") + '" fill-opacity="' + (vol ? 0.85 : 0.25) + '"/>';
+    }
+  });
+  return h6Svg(
+    296,
+    "de twaalf meetpunten ten opzichte van de knooppunten, en daaronder de trapvormige structuur van de matrix DA",
+    h,
+  );
+}
+
 lessons.push({
   id: "h6-splinefit",
   title: "Splines door meetpunten",
@@ -268,14 +302,20 @@ ${h6TrapAnimatie()}
 <p>De tweede animatie toont de QR-factorisatie met Givens-rotaties. Elke stap combineert twee rijen (oranje) zo dat één element onder de diagonaal nul wordt. Kolom per kolom ontstaat zo een bovendriehoeksmatrix, en door de trapvorm blijft ze een band.</p>
 ${h6GivensAnimatie()}
 <h2>Voorbeeld 6.1</h2>
-<p>Bekijk een probleem met 12 meetpunten. Men koos 7 knooppunten \(t_0,\ldots,t_6\), dus \(n=6\), en benadert met kubische splines. Er zijn dus \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). De cursus toont in een figuur waar de \(x_r\) en de \(t_j\) liggen. De structuur van \(DA\) ziet er dan zo uit.</p>
-$$\begin{bmatrix}\bullet&\bullet&\bullet&&&&&&\\\bullet&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&\bullet&\bullet&\bullet&\bullet&&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&\bullet&\bullet&\bullet&\bullet&&&\\&&&\bullet&\bullet&\bullet&&&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&\bullet&\bullet&\bullet&\bullet&\\&&&&&\bullet&\bullet&\bullet&\bullet\\&&&&&\bullet&\bullet&\bullet&\bullet\end{bmatrix}$$
-<p>De kolommen horen bij \(c_{-3},\ldots,c_5\). Ga na dat dit klopt. Ligt \(x_r\) strikt binnen \((t_j,t_{j+1})\), dan zijn \(N_{j-3,4},\ldots,N_{j,4}\) er niet nul. Dat geeft vier opeenvolgende bolletjes. Valt \(x_r\) op een knooppunt \(t_j\), dan is ook \(N_{j,4}\) er nul. Zijn drager begint immers pas in \(t_j\). Dan zijn er maar drie bolletjes, in de kolommen van \(c_{j-3},\ldots,c_{j-1}\). Lees je de figuur zo, dan ligt \(x_1\) op \(t_0\), \(x_3\) op \(t_1\) en \(x_8\) op \(t_3\). Verder ligt \(x_2\) in \((t_0,t_1)\), liggen \(x_4\) en \(x_5\) in \((t_1,t_2)\) en \(x_6\) en \(x_7\) in \((t_2,t_3)\). Binnen \((t_3,t_4)\) ligt geen enkel punt. Tot slot liggen \(x_9\) en \(x_{10}\) in \((t_4,t_5)\) en \(x_{11}\) en \(x_{12}\) in \((t_5,t_6)\). Je ziet ook eigenschap 2. Het eerste bolletje schuift van rij tot rij nooit naar links.</p>
-<p>Die structuur maakt Givens-rotaties bijzonder aantrekkelijk. Met Givens elimineer je de elementen onder de hoofddiagonaal van \(DA\) één voor één. Een rotatie combineert twee rijen waarvan de bolletjes in bijna dezelfde kolommen staan. Buiten de band ontstaan dus geen nieuwe elementen. Zo buit je de spaarsheid volledig uit. Na de QR-factorisatie heb je een \(N\times(n+k)\)-matrix</p>
-$$R=\begin{bmatrix}\bar R\\0\end{bmatrix},$$
-<p>met \(\bar R\) een \((n+k)\times(n+k)\)-bovendriehoeksmatrix met bovenbandbreedte \(k+1\). Op elke rij staan hoogstens \(k+1\) elementen verschillend van nul. Uit het stelsel</p>
-$$Rc=Q^TDf, \tag{6.28}$$
-<p>met een driehoeksmatrix, vind je dan makkelijk de kleinste-kwadratenoplossing \(c\). Je gebruikt enkel de eerste \(n+k\) vergelijkingen, en lost ze op met achterwaartse substitutie.</p>
+<p>Je hebt 12 meetpunten en benadert met een kubische spline op de knooppunten \(t_0,\ldots,t_6\). Dan is \(n=6\) en zijn er \(n+k=9\) onbekenden \(c_{-3},\ldots,c_5\). Dus heeft \(DA\) 12 rijen en 9 kolommen. De figuur toont boven waar de meetpunten liggen, en onder welke elementen van \(DA\) niet nul zijn.</p>
+${h6VoorbeeldFiguur()}
+<p>Waar de vakjes in rij \(r\) staan, hangt enkel af van de plaats van \(x_r\).</p>
+<ul><li><b>Tussen twee knooppunten</b>, \(t_i\lt x_r\lt t_{i+1}\): de B-splines van \(c_{i-3},\ldots,c_i\) zijn niet nul. Dat zijn vier vakjes (blauw).</li>
+<li><b>Op een knooppunt</b>, \(x_r=t_i\): de B-spline van \(c_i\) begint daar pas en is dus nog nul. Er blijven drie vakjes over (oranje). Dat gebeurt bij \(x_1\), \(x_3\) en \(x_8\).</li></ul>
+<p>Van rij tot rij schuift het blok nooit naar links (de trapvorm). In \([t_3,t_4]\) ligt geen meetpunt binnenin. Daarom springt het blok tussen rij 8 en rij 9.</p>
+<h3>Oplossen met Givens-rotaties</h3>
+<ol><li>Elke rotatie combineert twee rijen en maakt één element onder de hoofddiagonaal van \(DA\) nul. De twee rijen hebben hun vakjes in bijna dezelfde kolommen, dus buiten de band komt er niets bij.</li>
+<li>Als alle elementen onder de diagonaal nul zijn, heb je de \(N\times(n+k)\)-matrix
+$$R=\begin{bmatrix}\bar R\\0\end{bmatrix}.$$
+Hierin is \(\bar R\) een \((n+k)\times(n+k)\)-bovendriehoeksmatrix met bovenbandbreedte \(k+1\): op elke rij staan hoogstens \(k+1\) elementen verschillend van nul. Hier is \(\bar R\) een \(9\times9\)-matrix met hoogstens 4 elementen per rij.</li>
+<li>Pas dezelfde rotaties toe op het rechterlid. Je krijgt
+$$Rc=Q^TDf. \tag{6.28}$$</li>
+<li>Los de eerste \(n+k\) vergelijkingen op met achterwaartse substitutie. Dat geeft de kleinste-kwadratenoplossing \(c\).</li></ol>
 <h2>Opmerkingen</h2>
 <ul><li>Je moet zelf het aantal knooppunten en hun ligging kiezen. Dat is niet altijd eenvoudig. Leg je te weinig knooppunten in een deelgebied, dan sluit de benadering daar onvoldoende aan bij de meetgegevens. Leg je er te veel, dan volgt de benadering te veel de fouten op de gegevens. Figuur 6.1 van de cursus toont hoe belangrijk de ligging is. Daar wordt een dertigtal meetpunten benaderd met een kubische spline met 4 inwendige knooppunten (\(n=5\)). De randknooppunten zijn telkens viervoudig, dus \(t_{-3}=t_{-2}=t_{-1}=t_0\) en \(t_n=t_{n+1}=t_{n+2}=t_{n+3}\). In de bovenste figuur liggen de inwendige knooppunten equidistant, in de onderste niet. De demo onderaan deze les laat je dat zelf proberen.</li>
 <li>Dat je de knooppunten zelf kiest, kan ook een voordeel zijn. Laat je \(l\) knooppunten samenvallen in een punt, dan heeft \(s\) daar een discontinuïteit in de afgeleide van orde \(k+1-l\). Dat is handig als de te benaderen functie zo een discontinuïteit heeft.</li>
