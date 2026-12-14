@@ -47,33 +47,6 @@ $$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2 \tag{6.19}$$
 <p>minimaliseren. Dat doe je met een gewone, absolute kleinste-kwadratenbenadering met de gewijzigde gewichten</p>
 $$w_i^\star=w_i/f_i^2. \tag{6.20}$$
 <p>Breng de noemer \(f_i^2\) gewoon bij het gewicht. Dan staat er \(\sum_iw_i^\star\bigl(f_i-y_n(x_i)\bigr)^2\). Dat lukt niet als één of meer \(f_i\) nul zijn. Wil je zo een benadering voor een functie met een nulpunt in het interval, dan moet je eisen dat de benadering in de nulpunten van \(f\) ook nul is.</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, de graad kiezen met de coëfficiënten</h2>
-<p><b>De vraag.</b> Je hebt 60 meetpunten van een gladde functie met ruis \(\sigma=0.05\). Welke graad \(n\) geeft de beste benadering van de echte functie? En kan je dat zien zonder die functie te kennen?</p>
-<p><b>Wat je ziet.</b> Boven de meetpunten, de echte functie (gestreept) en de benadering \(y_n\) van Forsythe. Onder de bijdrage van elke term \(a_kp_k\), gemeten als rms in de punten. De rode lijn is het ruisniveau \(\sigma/\sqrt N\). De zin eronder geeft de grootste afwijking van \(y_n\) tegenover de echte functie.</p>
-<p><b>Probeer dit.</b> Verhoog \(n\) en zoek de graad met de kleinste afwijking. Kijk dan waar die graad ligt in de onderste grafiek. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const sig = 0.05, fn = x => Math.sin(2.5 * x) + 0.4 * Math.cos(7 * x), N = 60, xs = linspace(-1, 1, N), e = noisyData(() => 0, xs, 1, 3);
-      const f = xs.map((x, i) => fn(x) + sig * e[i]), w = xs.map(() => 1), xx = linspace(-1, 1, 301);
-      const fit = forsytheFit(xs, f, w, 18), floor = sig / Math.sqrt(N);
-      const bijdr = fit.a.map((a, k) => [k, Math.max(Math.abs(a) * Math.sqrt(fit.F.nrm[k] / N), 1e-4)]);
-      const errs = Array.from({ length: 19 }, (_, n) => { const F = forsytheFit(xs, f, w, n); return Math.max(...xx.map(x => Math.abs(F.y(x) - fn(x)))); });
-      const emin = Math.min(...errs);
-      const draw = n => {
-        const fitN = forsytheFit(xs, f, w, n), ok = errs[n] <= 1.05 * emin;
-        out.innerHTML = ui.plot({ x: [-1, 1], y: [-1.9, 1.9], xlabel: 'x', height: 210, aria: 'meetpunten en benadering',
-          series: [{ pts: xs.map((x, i) => [x, f[i]]), color: 'var(--muted)', marker: true, r: 2.2, noLine: true, label: 'meetpunten' }, { pts: xx.map(x => [x, fn(x)]), color: 'var(--ink)', dash: '4 3', label: 'echte functie' }, { pts: xx.map(x => [x, fitN.y(x)]), color: 'var(--accent)', width: 2.5, label: `y${String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])}` }] })
-          + ui.plot({ x: [0, 18], y: [1e-4, 10], ylog: true, xlabel: 'k', ylabel: 'rms van aₖpₖ', height: 170, aria: 'bijdrage per term',
-            series: [{ pts: bijdr, color: 'var(--accent)', marker: true, r: 3, label: 'bijdrage van term k' }, { pts: [[0, floor], [18, floor]], color: 'var(--hot)', dash: '4 3', label: 'ruisniveau σ/√N' }, { pts: [[n, 1e-4], [n, 10]], color: 'var(--muted)', dash: '2 4' }] })
-          + DEMO.note(ok
-            ? `Gevonden. Met graad ${n} wijkt y${String(n).replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])} hoogstens ${nl(errs[n], 3)} af van de echte functie. Dat is ongeveer σ. Een hogere graad helpt niet meer.`
-            : `Met graad ${n} wijkt de benadering hoogstens ${nl(errs[n], 3)} af van de echte functie.${n > 12 ? ' De extra termen volgen de ruis.' : ''}`, ok);
-      };
-      const sl = ui.slider(c, { label: 'graad n', min: 0, max: 18, step: 1, value: 4 }, draw);
-      DEMO.answer(c, 'toon het antwoord', () => DEMO.setSlider(sl, 10));
-      draw(4);
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Graad 10 tot 12 geeft de kleinste afwijking, ongeveer \(0.05\). Dat zie je ook zonder de echte functie. Term 10 is de laatste term die duidelijk boven het ruisniveau ligt. Daarna beschrijven de termen enkel nog ruis. Met Forsythe kost elke extra graad maar één stap, en de vorige \(a_k\) blijven gelijk. Je kan dus de graad verhogen tot de coëfficiënten op het ruisniveau komen. De termen 7 en 9 zijn klein. Ze zijn oneven, net als \(\sin(2.5x)\), en dat stuk is al goed benaderd. Het even stuk \(0.4\cos(7x)\) schommelt sneller en vraagt meer termen.</p></div>`);
     ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
