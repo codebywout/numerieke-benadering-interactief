@@ -1,13 +1,34 @@
 /* =====================================================================
    Hoofdstuk 7 · stap 2: Regularisatie en Tikhonov / ridge (§7.4–7.5)
    ===================================================================== */
+/* een kubisch model kan ook een rechte of een parabool voorstellen: de hoogste coëfficiënten op nul */
+function vrijheidsFiguur() {
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  let h = '';
+  [0, 1, 2, 3].forEach(i => (h += tekst(89 + i * 46, 16, 'c' + '₀₁₂₃'[i], 'var(--muted)')));
+  [['graad 1', 2, x => 0.2 + 0.6 * x], ['graad 2', 3, x => 0.15 + 1.9 * x - 1.6 * x * x], ['graad 3', 4, x => 0.5 + 4 * (x - 0.2) * (x - 0.55) * (x - 0.85)]]
+    .forEach(([naam, vrij, g], r) => {
+      const y = 28 + r * 52;
+      h += tekst(32, y + 24, naam, 'currentColor');
+      for (let i = 0; i < 4; i++) {
+        const aan = i < vrij;
+        h += '<rect x="' + (70 + i * 46) + '" y="' + y + '" width="38" height="38" rx="6" style="fill:' + (aan ? 'var(--accent)' : 'var(--line)') + '" fill-opacity="' + (aan ? 0.8 : 0.3) + '"/>';
+        if (!aan) h += tekst(89 + i * 46, y + 24, '0', 'var(--muted)');
+      }
+      h += '<polyline points="' + linspace(0, 1, 61).map(x => (300 + x * 150).toFixed(1) + ',' + (y + 36 - Math.max(0, Math.min(1, g(x))) * 34).toFixed(1)).join(' ') + '" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>';
+    });
+  return '<svg viewBox="0 0 480 184" role="img" aria-label="een veelterm van graad drie heeft vier coëfficiënten; met de hoogste op nul krijg je een parabool of een rechte" style="display:block;width:100%;max-width:520px;height:auto;margin:10px auto 16px">' + h + '</svg>';
+}
+
 lessons.push({
   id: 'h7-ridge', title: 'Regularisatie en ridge regression',
   lead: 'Hoe vermijd je overfitting zonder de graad te kiezen? Je neemt een rijk model en straft grote coëfficiënten. Met de kwadratische straf komt er enkel λ bij op de diagonaal van het normaalstelsel.',
   build(root) {
     add(root, tex`<div class="prose">
 <h2>Overfitting vermijden, het principe van regularisatie</h2>
-<p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul. Dat lost het probleem van overfitting niet rechtstreeks op. Je moet nog altijd kiezen welke termen je meeneemt en welke niet. Maar het brengt je op een idee. Zoek een evenwicht tussen de beste benadering en een benadering met kleine coëfficiënten.</p>
+<p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul.</p>
+${vrijheidsFiguur()}
+<p>Dat lost het probleem van overfitting niet rechtstreeks op. Je moet nog altijd kiezen welke termen je meeneemt en welke niet. Maar het brengt je op een idee. Zoek een evenwicht tussen de beste benadering en een benadering met kleine coëfficiënten.</p>
 <p>Om overfitting te vermijden, voeg je dus aan de kostfunctie een term toe die grote coëfficiënten bestraft. Schrijf opnieuw</p>
 $$y_n(x)=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.7}$$
 <p>met \(\{\varphi_k\}\) de veeltermbasis en \(c=[c_0,\ldots,c_n]\) de vector van coëfficiënten. De geregulariseerde kostfunctie is</p>
