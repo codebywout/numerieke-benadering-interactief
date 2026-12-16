@@ -32,7 +32,6 @@ const COURSE = {
       { id: 'hA', num: 'A', title: 'Vectoren en matrices' },
       { id: 'hB', num: 'B', title: 'Conditie en stabiliteit' } ] },
     { title: 'Examenvoorbereiding', chapters: [
-      { id: 'hO', num: 'O', title: 'Oefenzittingen, met oplossing' },
       { id: 'hE', num: 'E', title: 'Vragen uit vorige examens, met oplossing' } ] },
   ],
 };
@@ -110,7 +109,7 @@ const CHAPTERS = {};
 const BEGRIP_LEAD = 'Begrijp je de stof echt, of herken je ze enkel? Deze vragen laten je redeneren en kort rekenen met wat in het hoofdstuk staat.';
 const BEGRIP_INTRO = '';
 function registerChapter(ch) { CHAPTERS[ch.id] = ch; }
-const chapLabel = n => n === 'E' ? 'Examenvragen' : n === 'O' ? 'Oefenzittingen' : (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
+const chapLabel = n => n === 'E' ? 'Examenvragen' : (/^[A-Z]$/.test(String(n)) ? 'Bijlage ' : 'Hoofdstuk ') + n;
 
 /* ---------------------------------------------------------------------
    Kleine hulpfuncties
