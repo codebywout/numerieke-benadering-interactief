@@ -97,7 +97,7 @@ const spiegelKeuzeFig = (fig, o = {}) => {
   fig.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px">
 <div style="flex:1 1 360px;max-width:480px"><svg viewBox="0 0 400 340" width="100%" style="display:block;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="${o.aria || "De twee keuzes voor v: de spiegel brengt x op +‖x‖e1 of op −‖x‖e1, en staat loodrecht op v = x min dat beeld. Sleep om te draaien."}"></svg>
 <div style="text-align:center;font-size:12px;color:var(--muted)">sleep om te draaien</div></div>
-<div>${eq("x", x, "var(--ink)")}${K.map((k) => `<div style="margin-top:12px">${eq(k.beeld, k.img, k.col)}${eq(k.vf, k.v, k.col, k.note)}</div>`).join("")}</div></div>`;
+<div>${eq("x", x, "var(--ink)")}${K.map((k) => `<div style="margin-top:12px">${eq(k.beeld, k.img, k.col)}${eq(k.vf, k.v, k.col, k.note)}</div>`).join("")}${o.extra ? `<div style="margin-top:14px;max-width:320px;font-size:14px;line-height:1.5;color:var(--ink)">${o.extra}</div>` : ""}</div></div>`;
   const svg = fig.querySelector("svg");
   const S = o.S || 38, EXT = o.ext || 3.6, OX = 200, OY = 170;
   let yaw = o.yaw ?? 0.6, pit = o.pit ?? 0.45, drag = null;
@@ -318,15 +318,16 @@ $$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
 $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 <p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
-    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Het eerste element van \(v\) is \(x_1\mp\|x\|_2\). Neem het teken van \(x_1\) zelf. Dan heb je twee getallen met hetzelfde teken, en die tel je op. Een voorbeeld: met \(x_1=3\) en \(\|x\|_2=3.001\) geeft dat \(3+3.001=6.001\). Het andere teken geeft \(3-3.001=-0.001\), en daar verlies je cijfers. In formules: \(\operatorname{sign}(x_1)=1\) als \(x_1\ge0\), en \(-1\) als \(x_1\lt0\). Zo krijg je de unitaire transformatie</p>
+    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       x: [3, 4, 0], rows: 2, dim2: true, S: 30, ext: 5.4, glass: 3.6,
       K: [
-        { img: [-5, 0, 0], v: [8, 4, 0], col: "var(--accent)", beeld: "Fx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", lab: "v", rx: "Fx" },
-        { img: [5, 0, 0], v: [-2, 4, 0], col: "var(--warm)", beeld: "Fx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", lab: "v", rx: "Fx" },
+        { img: [-5, 0, 0], v: [8, 4, 0], col: "var(--accent)", beeld: "Fx = −‖x‖₂e₁", vf: "v = x + ‖x‖₂e₁", lab: "v", rx: "Fx", note: "‖v‖₂ ≈ 8.94" },
+        { img: [5, 0, 0], v: [-2, 4, 0], col: "var(--warm)", beeld: "Fx = +‖x‖₂e₁", vf: "v = x − ‖x‖₂e₁", lab: "v", rx: "Fx", note: "‖v‖₂ ≈ 4.47" },
       ],
+      extra: `Hier is x₁ = 3 ≥ 0, dus sign(x₁) = +1 en (2.39) kiest de <b style="color:var(--accent)">blauwe v</b>: het eerste element is 3 + 5 = 8. De <b style="color:var(--warm)">oranje v</b> rekent 3 − 5 = −2, een aftrekking, en is korter. Was x₁ negatief, bv. x = [−3 4]ᵀ, dan is sign(x₁) = −1 en wordt het −3 − 5 = −8: weer twee getallen met hetzelfde teken.`,
       aria: "x = [3 4] wordt gespiegeld naar [−5 0] met v = [8 4] en naar [5 0] met v = [−2 4]. De eerste v is veel langer. Sleep om te draaien.",
     });
 
