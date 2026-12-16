@@ -13,7 +13,7 @@ function oz1Voor(m, n, nz, rood, vul, links, rechts) {
 
 /* Opgave 1: één paar (x₁, x₂) in het vlak. P projecteert loodrecht op de diagonaal x₁ = x₂. */
 function oz1Projectie() {
-  return fig(ui.plot({
+  return `<div style="max-width:360px;margin:0 auto">` + fig(ui.plot({
     x: [0, 5], y: [0, 5], equal: true, width: 260, height: 240, xticks: [0, 1, 2, 3, 4, 5], yticks: [0, 1, 2, 3, 4, 5],
     xlabel: 'x₁', ylabel: 'x₂', aria: 'het punt (4,2) en zijn loodrechte projectie (3,3) op de diagonaal',
     series: [
@@ -22,7 +22,7 @@ function oz1Projectie() {
       { pts: [[4, 2]], noLine: true, marker: true, color: 'var(--accent)', r: 5, label: 'x = (4, 2)' },
       { pts: [[3, 3]], noLine: true, marker: true, color: 'var(--hot)', r: 5, label: 'Px = (3, 3)' },
     ],
-  }), tex`Voor één paar: \(Px\) is het punt op de diagonaal dat het dichtst bij \(x\) ligt. Het verschil \((1,-1)\) staat loodrecht op de diagonaal.`);
+  }), tex`Voor één paar: \(Px\) is het punt op de diagonaal dat het dichtst bij \(x\) ligt. Het verschil \((1,-1)\) staat loodrecht op de diagonaal.`) + '</div>';
 }
 
 /* Opgave 5: fout op x voor het vierkante stelsel (gemiddelde van 10 matrices van 100×100) */
