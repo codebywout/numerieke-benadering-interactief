@@ -318,7 +318,7 @@ $$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
 $$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 <p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
-    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
+    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Daarvoor gebruik je de tekenfunctie van een reëel getal \(t\): \(\operatorname{sign}(t)=1\) als \(t\ge0\) en \(\operatorname{sign}(t)=-1\) als \(t\lt0\). Je past ze toe op \(x_1\), het eerste element van de vector \(x\). Het eerste element van \(v\) is dan \(x_1+\operatorname{sign}(x_1)\|x\|_2\). Daar tel je twee getallen met hetzelfde teken op, dus er gaan geen cijfers verloren. Is \(x_1=-3\), dan wordt het \(-3-\|x\|_2\), en niet \(-3+\|x\|_2\). Zo krijg je de unitaire transformatie</p>
 $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
 <p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
