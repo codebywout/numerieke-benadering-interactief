@@ -152,7 +152,7 @@ $$\tilde A=\underbrace{G_m^T\cdots G_2^T\,\tilde G_1^T\cdots\tilde G_n^T}_{\tild
 ${code(`
 function A = MatrixMetConditiegetal(kappa, m, n)
     assert(m >= n)
-    Sigma = [diag(linspace(1, kappa, n)); zeros(m-n, n)];   % m x n
+    Sigma = [diag(linspace(1, kappa, n)); zeros(m-n, n)];
     U = orth(randn(m, m));
     V = orth(randn(n, n));
     A = U * Sigma * V';
@@ -185,8 +185,9 @@ function [Q, R] = mgs(A)
     for i = 1:n
         R(i,i) = norm(A(:,i));
         Q(:,i) = A(:,i) / R(i,i);
-        R(i,i+1:n) = Q(:,i)' * A(:,i+1:n);                % componenten langs q_i
-        A(:,i+1:n) = A(:,i+1:n) - Q(:,i) * R(i,i+1:n);    % en meteen aftrekken
+        % componenten langs q_i, en meteen aftrekken
+        R(i,i+1:n) = Q(:,i)' * A(:,i+1:n);
+        A(:,i+1:n) = A(:,i+1:n) - Q(:,i) * R(i,i+1:n);
     end
 end
 `)}`,
@@ -203,7 +204,7 @@ A = randn(m, n);  b = randn(m, 1);
 fprintf('fout op de ontbinding %6.4e\\n', norm(Q*R - A))
 
 x     = R \\ (Q' * b);
-x_ref = A \\ b;                 % MATLAB lost zelf het KK-probleem op
+x_ref = A \\ b;     % MATLAB zelf
 norm(x - x_ref)
 `)}
 <p><strong>Test.</strong> Neem ook eens \(b=Ax_0\) voor een gekozen \(x_0\). Dan ligt \(b\) in de kolomruimte, en moet je \(x_0\) exact terugvinden.</p>`,
@@ -246,10 +247,10 @@ function [L, R] = householder(A)
         v = x + sign(x(1)) * norm(x) * eye(m-j+1, 1);
         v = v / norm(v);
         R(j:m, j:n) = R(j:m, j:n) - 2 * v * (v' * R(j:m, j:n));
-        R(j+1:m, j) = 0;                 % zijn op afronding na al nul
+        R(j+1:m, j) = 0;     % afrondingsfouten
         L(j:m, j) = v;
     end
-    R(n+1:m, :) = [];                    % onvolledige R, n x n
+    R(n+1:m, :) = [];    % R wordt n x n
 end
 `)}
 <p>Let op: <code>sign(0)</code> is 0 in MATLAB. Is \(x_1=0\), neem dan het teken \(+\).</p>`,
@@ -259,8 +260,8 @@ end
           a: tex`<p><strong>Idee.</strong> Net als bij MGS los je \(Rx=(Q^Tb)_{1:n}\) op. Je hebt \(Q\) zelf niet nodig, enkel \(Q^Tb\). Omdat \(Q^T=H_n\cdots H_1\), pas je gewoon dezelfde spiegelingen toe op \(b\). Dat doet <code>applyQ</code> met de vectoren in \(L\), in \(O(mn)\) bewerkingen.</p>
 ${code(`
 [L, R] = householder(A);
-y = applyQ(L, b);       % y = Q' * b, zonder Q te vormen
-x = R \\ y(1:n);         % de laatste m-n elementen van y vormen het residu
+y = applyQ(L, b);    % y = Q' * b
+x = R \\ y(1:n);
 `)}
 <p>De norm van <code>y(n+1:m)</code> is meteen de norm van het residu \(\|b-Ax\|_2\). De fouten voor het vierkante stelsel staan in de tabel en de figuur bij deelvraag c.</p>`,
         },
@@ -310,9 +311,11 @@ u2 = X(:,1) - norm(X(:,1))*eye(5,1);
 <p><strong>Oplossing.</strong> Wil je toch \(u_2\), schrijf het eerste element dan zonder aftrekking:</p>
 $$x_1-\|x\|_2=\frac{x_1^2-\|x\|_2^2}{x_1+\|x\|_2}=\frac{-\|y\|_2^2}{x_1+\|x\|_2}.$$
 ${code(`
-uu2  = [-sum(X(2:5,1).^2) / (X(1,1) + norm(X(:,1))); X(2:5,1)];
-HH2X = X - 2/(uu2'*uu2) * uu2 * (uu2'*X)     % rijen 2-5 van kolom 1 nu ~1e-24
-`)}`,
+y    = X(2:5,1);
+uu2  = [-(y'*y) / (X(1,1) + norm(X(:,1))); y];
+HH2X = X - 2/(uu2'*uu2) * uu2 * (uu2'*X)
+`)}
+<p>Nu zijn rijen 2 tot 5 van de eerste kolom van orde \(10^{-24}\), net als bij \(H_1\).</p>`,
         },
       ],
     },
