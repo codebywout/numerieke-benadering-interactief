@@ -276,7 +276,8 @@ $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
       aria: "De spiegeling F in het x1x2-vlak: x = [0 1] wordt Fx = [1 0]. De spiegel bevat v1 en staat loodrecht op v2. Sleep om te draaien.",
     });
     add(root, tex`<div class="prose"><h2>De reflector</h2>
-<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\), met \(v\ne0\), en de projector op het orthogonaal complement van \(\langle v\rangle\). In \(\mathbb{R}^3\) is dat complement het vlak loodrecht op \(v\). Volgens (2.14) is die projector</p>
+<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\), met \(v\ne0\), en de projector op het orthogonaal complement van \(\langle v\rangle\). Let op: \(v\) is hier niet de richting waarop je projecteert. \(v\) is de normaal: je projecteert op alles wat loodrecht op \(v\) staat. In \(\mathbb{R}^3\) is dat het vlak loodrecht op \(v\).</p>
+<p>Dat gaat in twee stappen. \(\frac{vv^*}{v^*v}x\) is de component van \(x\) langs \(v\), de projectie op \(\langle v\rangle\). Trek je die af van \(x\), dan hou je het deel over dat loodrecht op \(v\) staat. Volgens (2.14) is de projector dus</p>
 $$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
 <p>De <b>reflector</b> \(R_{\langle v\rangle^\perp}\) spiegelt in dat vlak, zoals een spiegel met normaal \(v\). Vanaf \(x\) ga je naar de projectie \(P_{\langle v\rangle^\perp}x\) op het vlak, en dan nog eens even ver verder. Dat is \(R_{\langle v\rangle^\perp}x=x+2(P_{\langle v\rangle^\perp}x-x)=2P_{\langle v\rangle^\perp}x-x=2(I-\frac{vv^*}{v^*v})x-x\), dus</p>
 $$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
