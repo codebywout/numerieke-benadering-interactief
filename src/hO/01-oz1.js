@@ -219,7 +219,8 @@ for n = [10 100 500]
         x_orig = randn(n, 1);  b = A * x_orig;
         [Q, R] = mgs(A);
         x = R \\ (Q' * b);
-        fprintf('n=%3d  kappa=%g  relatieve fout %.1e\\n', n, kappa, norm(x - x_orig)/norm(x_orig));
+        fout = norm(x - x_orig) / norm(x_orig);
+        fprintf('n=%3d  kappa=%g  fout %.1e\\n', n, kappa, fout);
     end
 end
 `)}
@@ -338,7 +339,8 @@ ${oz1Basis()}
 $$A^TA=\begin{bmatrix}7&7.28\\7.28&7.574\end{bmatrix},\qquad\det(A^TA)=0.0196.$$
 <p>Die matrix is bijna singulier, met \(\kappa(A^TA)=\kappa(A)^2\approx1.1\cdot10^4\). Een kleine verstoring van de data verschuift dan sterk hoe de benadering over de twee coëfficiënten verdeeld wordt.</p>
 <p><strong>Waarom \(\tilde A\) goed is.</strong> De tweede kolom \(30(t_i-1.04)=(-0.9,-0.6,\ldots,0.9)\) heeft som nul en staat dus loodrecht op de kolom met enen. Dan is \(\tilde A^T\tilde A\) diagonaal:</p>
-$$\tilde A^T\tilde A=\begin{bmatrix}7&0\\0&2.52\end{bmatrix},\qquad 2.52=2\,(0.9^2+0.6^2+0.3^2),\qquad\kappa(\tilde A)=\sqrt{7/2.52}\approx1.67.$$
+$$\tilde A^T\tilde A=\begin{bmatrix}7&0\\0&2.52\end{bmatrix},\qquad 2.52=2\,(0.9^2+0.6^2+0.3^2).$$
+<p>De singuliere waarden van \(\tilde A\) zijn dan \(\sqrt7\) en \(\sqrt{2.52}\), dus \(\kappa(\tilde A)=\sqrt{7/2.52}\approx1.67\).</p>
 <p><strong>Besluit.</strong> Beide bases spannen dezelfde ruimte op en geven dezelfde rechte. Het verschil zit enkel in de numerieke conditie. Kies dus een basis die op de meetpunten (bijna) orthogonaal is: centreer en schaal de variabele.</p>`,
         },
       ],
