@@ -1221,6 +1221,12 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .exq-body ul, .exq-body ol { padding-left: 1.3em; margin: .3em 0 .8em; }
 .exq-body li { margin: .3em 0; }
 .exq-body .fig-plot, .exq-body .algo { background: var(--surface); }
+.oz-mats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: .6em 0 .2em; }
+.oz-pijl { font-size: 20px; color: var(--muted); }
+.oz-code { margin: .4em 0 1em; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.oz-code figcaption { font: 600 12px var(--font-display); color: var(--muted); padding: 6px 12px 0; }
+.oz-code pre { margin: 0; padding: 10px 14px; overflow-x: auto; font: 13px/1.5 var(--font-mono); }
+.oz-code code { font: inherit; white-space: pre; }
 .exq-les { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 /* ijlheidspatronen (h5) */
 .spy-pair { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; margin: .6em 0 1em; }
