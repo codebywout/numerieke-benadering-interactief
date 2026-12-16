@@ -121,8 +121,8 @@ end
 `)}`,
         },
         {
-          q: tex`Schrijf <code>c = kkb1(x,f,w,n,basis)</code> die het overgedetermineerde stelsel met <code>\</code> oplost.`,
-          a: tex`<p>Het gewogen probleem is \(\min_c\|D(Ac-f)\|_2\) met \(D=\operatorname{diag}(\sqrt{w_i})\). <code>\</code> lost een overgedetermineerd stelsel op met een QR-factorisatie.</p>
+          q: tex`Schrijf <code>c = kkb1(x,f,w,n,basis)</code> die het overgedetermineerde stelsel met <code>&#92;</code> oplost.`,
+          a: tex`<p>Het gewogen probleem is \(\min_c\|D(Ac-f)\|_2\) met \(D=\operatorname{diag}(\sqrt{w_i})\). <code>&#92;</code> lost een overgedetermineerd stelsel op met een QR-factorisatie.</p>
 ${code(`
 function A = basismatrix(x, n, basis)
     if strcmp(basis, "monomiaal")

@@ -67,7 +67,7 @@ end
 <p>\(v\) convergeert naar de eigenvector bij de eigenwaarde met de grootste modulus, \(\lambda_1\). Is \(\lambda_1\) negatief, dan wisselt \(v\) elke stap van teken, maar de richting convergeert. De Rayleigh-quotiënten \(v^TAv\) zijn schattingen van \(\lambda_1\). Dat vraagt wel dat \(|\lambda_1|\gt|\lambda_2|\) en dat de startvector een component volgens die eigenvector heeft.</p>`,
         },
         {
-          q: tex`We maken een willekeurige matrix: <code>D = diag(randn(1,10)); X = randn(10); A = X\(D*X);</code>. Wat zijn de eigenwaarden en eigenvectoren van \(A\)?`,
+          q: tex`We maken een willekeurige matrix: <code>D = diag(randn(1,10)); X = randn(10); A = X&#92;(D*X);</code>. Wat zijn de eigenwaarden en eigenvectoren van \(A\)?`,
           a: tex`<p>\(A=X^{-1}DX\), dus \(AX^{-1}=X^{-1}D\). De eigenwaarden staan op de diagonaal van \(D\), de eigenvectoren zijn de kolommen van \(X^{-1}\).</p>`,
         },
         {
