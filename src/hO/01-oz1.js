@@ -181,6 +181,7 @@ end
           a: tex`<p><strong>Afleiding.</strong> Vul \(A=QR\) in het normaalstelsel \(A^TAx=A^Tb\) in:</p>
 $$R^T\underbrace{Q^TQ}_{I}Rx=R^TQ^Tb\quad\Longrightarrow\quad Rx=Q^Tb.$$
 <p>Je mag \(R^T\) schrappen omdat \(R\) inverteerbaar is als \(A\) volle kolomrang heeft. \(Rx=Q^Tb\) los je op met achterwaartse substitutie.</p>
+<p>In MATLAB schrijf je dat als <code>x = R &#92; (Q'*b)</code>. Let op: de backslash is geen deling. <code>R &#92; y</code> betekent: los \(Rx=y\) op naar \(x\). Omdat \(R\) bovendriehoeks is, doet MATLAB dat met achterwaartse substitutie. Het is dus precies \(Rx=Q^Tb\), zonder \(R^{-1}\) te berekenen.</p>
 ${code(`
 m = 100; n = 30;
 A = randn(m, n);  b = randn(m, 1);
