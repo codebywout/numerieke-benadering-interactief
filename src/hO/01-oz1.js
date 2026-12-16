@@ -63,8 +63,7 @@ $$F=\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix},\qquad P=\tfr
 $$P^2=\tfrac14(I+2F+F^2)=\tfrac14(2I+2F)=\tfrac12(I+F)=P.$$
 <p><strong>Stap 3, \(P^T=P\).</strong> Elk blok \(\begin{bmatrix}0&1\\1&0\end{bmatrix}\) is symmetrisch, dus \(F^T=F\) en \(P^T=P\). Een symmetrische projector is orthogonaal: \(x-Px\) staat loodrecht op het beeld van \(P\).</p>
 <p><strong>Stap 4, wat doet \(P\)?</strong> Elk paar wordt vervangen door zijn gemiddelde:</p>
-$$Px=\Bigl(\tfrac{x_1+x_2}2,\ \tfrac{x_1+x_2}2,\ \ldots,\ \tfrac{x_{m-1}+x_m}2,\ \tfrac{x_{m-1}+x_m}2\Bigr)^T.$$
-<p>Voorbeeld: \(x=(4,2,1,5)\) geeft \(Px=(3,3,3,3)\) en \(x-Px=(1,-1,-2,2)\). Het inproduct van die twee is \(3-3-6+6=0\).</p>`,
+$$Px=\Bigl(\tfrac{x_1+x_2}2,\ \tfrac{x_1+x_2}2,\ \ldots,\ \tfrac{x_{m-1}+x_m}2,\ \tfrac{x_{m-1}+x_m}2\Bigr)^T.$$`,
         },
       ],
     },
