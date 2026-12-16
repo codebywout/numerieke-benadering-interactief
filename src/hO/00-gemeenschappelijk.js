@@ -15,7 +15,7 @@ const opsom = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' en 
 /* MATLAB-code als vast blok. De backslash wordt een entiteit, zodat mathSafe en MathJax
    in A\b of R\(Q'*b) geen formule zien. Insprong van de bron wordt weggehaald. */
 function code(src, titel) {
-  const lines = src.replace(/^\n+|\s+$/g, '').split('\n');
+  const lines = src.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '').split('\n');
   const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
   const body = lines.map(l => l.slice(ind)).join('\n')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\/g, '&#92;').replace(/\$/g, '&#36;');
