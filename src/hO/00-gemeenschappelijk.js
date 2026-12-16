@@ -51,8 +51,11 @@ const fig = (plot, cap) => `<figure class="fig-plot">${plot}<figcaption>${cap}</
 function cheb(x, n) { const T = [1, x]; for (let k = 2; k <= n; k++) T.push(2 * x * T[k - 1] - T[k - 2]); return T.slice(0, n + 1); }
 const chebEval = (c, x) => cheb(x, c.length - 1).reduce((s, t, k) => s + c[k] * t, 0);
 /* vaste pseudo-toevalsgetallen (normaal verdeeld), zodat een figuur bij elk bezoek dezelfde is */
-function randn(seed) {
+function rand01(seed) {
   let s = seed >>> 0;
-  const u = () => { s = (s * 1664525 + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
+  return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
+}
+function randn(seed) {
+  const u = rand01(seed);
   return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
 }
