@@ -11,20 +11,6 @@ function oz1Voor(m, n, nz, rood, vul, links, rechts) {
   return `<div class="oz-mats">${ui.matrix(voor, { symbolic: true, label: links, cls: (i, j) => rood(i, j) ? 'bulge' : '' })}<span class="oz-pijl" aria-hidden="true">→</span>${ui.matrix(na, { symbolic: true, label: rechts, cls: (i, j) => rood(i, j) ? 'newzero' : vul(i, j) && !nz(i, j) ? 'chg' : '' })}</div>`;
 }
 
-/* Opgave 1: één paar (x₁, x₂) in het vlak. P projecteert loodrecht op de diagonaal x₁ = x₂. */
-function oz1Projectie() {
-  return `<div style="max-width:360px;margin:0 auto">` + fig(ui.plot({
-    x: [0, 5], y: [0, 5], equal: true, width: 260, height: 240, xticks: [0, 1, 2, 3, 4, 5], yticks: [0, 1, 2, 3, 4, 5],
-    xlabel: 'x₁', ylabel: 'x₂', aria: 'het punt (4,2) en zijn loodrechte projectie (3,3) op de diagonaal',
-    series: [
-      { pts: [[0, 0], [5, 5]], color: 'var(--muted)', width: 1.6, label: 'beeld van P: x₁ = x₂' },
-      { pts: [[4, 2], [3, 3]], color: 'var(--warm)', width: 2, dash: '5 4', label: 'x − Px' },
-      { pts: [[4, 2]], noLine: true, marker: true, color: 'var(--accent)', r: 5, label: 'x = (4, 2)' },
-      { pts: [[3, 3]], noLine: true, marker: true, color: 'var(--hot)', r: 5, label: 'Px = (3, 3)' },
-    ],
-  }), tex`Voor één paar: \(Px\) is het punt op de diagonaal dat het dichtst bij \(x\) ligt. Het verschil \((1,-1)\) staat loodrecht op de diagonaal.`) + '</div>';
-}
-
 /* Opgave 5: fout op x voor het vierkante stelsel (gemiddelde van 10 matrices van 100×100) */
 function oz1Fout() {
   const k = [0, 2, 4, 6, 8];
@@ -69,7 +55,7 @@ ozLes({
       delen: [
         {
           q: tex`Is \(P\) een projectiematrix? Is de projectie orthogonaal of schuin? Schrijf \(P\) en \(Px\) expliciet.`,
-          a: () => tex`<p><strong>Antwoord.</strong> Ja, \(P\) is een orthogonale projector. Er zijn twee dingen na te gaan: \(P^2=P\) (projector) en \(P^T=P\) (orthogonaal).</p>
+          a: tex`<p><strong>Antwoord.</strong> Ja, \(P\) is een orthogonale projector. Er zijn twee dingen na te gaan: \(P^2=P\) (projector) en \(P^T=P\) (orthogonaal).</p>
 <p><strong>Stap 1, de matrix \(F\).</strong> Voor \(m=4\) is</p>
 $$F=\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix},\qquad P=\tfrac12(I+F)=\begin{bmatrix}\tfrac12&\tfrac12&0&0\\\tfrac12&\tfrac12&0&0\\0&0&\tfrac12&\tfrac12\\0&0&\tfrac12&\tfrac12\end{bmatrix}.$$
 <p>Voor algemene \(m\) staan er \(m/2\) zulke blokken op de diagonaal: \(P=\operatorname{diag}(B,\ldots,B)\) met \(B=\tfrac12\begin{bmatrix}1&1\\1&1\end{bmatrix}\).</p>
@@ -78,8 +64,7 @@ $$P^2=\tfrac14(I+2F+F^2)=\tfrac14(2I+2F)=\tfrac12(I+F)=P.$$
 <p><strong>Stap 3, \(P^T=P\).</strong> Elk blok \(\begin{bmatrix}0&1\\1&0\end{bmatrix}\) is symmetrisch, dus \(F^T=F\) en \(P^T=P\). Een symmetrische projector is orthogonaal: \(x-Px\) staat loodrecht op het beeld van \(P\).</p>
 <p><strong>Stap 4, wat doet \(P\)?</strong> Elk paar wordt vervangen door zijn gemiddelde:</p>
 $$Px=\Bigl(\tfrac{x_1+x_2}2,\ \tfrac{x_1+x_2}2,\ \ldots,\ \tfrac{x_{m-1}+x_m}2,\ \tfrac{x_{m-1}+x_m}2\Bigr)^T.$$
-<p>Voorbeeld: \(x=(4,2,1,5)\) geeft \(Px=(3,3,3,3)\) en \(x-Px=(1,-1,-2,2)\). Het inproduct van die twee is \(3-3-6+6=0\).</p>
-${oz1Projectie()}`,
+<p>Voorbeeld: \(x=(4,2,1,5)\) geeft \(Px=(3,3,3,3)\) en \(x-Px=(1,-1,-2,2)\). Het inproduct van die twee is \(3-3-6+6=0\).</p>`,
         },
       ],
     },
