@@ -29,6 +29,7 @@ GitHub Actions bouwt de site dan automatisch (`node build.js --standalone`) en z
 | `src/styles.css` | opmaak |
 | `src/shell.html` | paginaschil |
 | `src/h9/` | hoofdstuk 9, één bestand per stap |
+| `src/hO/` | oefenzittingen 1 tot 8 met uitgewerkte oplossingen, één bestand per zitting |
 | `build.js` | voegt alles samen tot `dist/index.html` |
 | `serve.js` | lokale server |
 
