@@ -11,7 +11,7 @@ function oz5Fit(u, f, n, lambda = 0, gamma = []) {
   return LA.lstsq(A, b);
 }
 /* tien ruizige metingen van de baan, vaste ruis */
-function oz5Data(N = 10, seed = 123) {
+function oz5Data(N = 10, seed = 12) {
   const rn = randn(seed), u = range(-1, 1, N), x = u.map(v => 1.5 * (v + 1));
   return { u, x, f: x.map(v => oz5Baan(v) + 0.5 * rn()) };
 }
@@ -27,7 +27,7 @@ function oz5Regularisatie() {
       { pts: us.map(v => [1.5 * (v + 1), chebEval(c1, v)]), color: 'var(--accent)', width: 2, label: 'graad 8, λ = 10' },
       { pts: x.map((v, i) => [v, f[i]]), noLine: true, marker: true, color: 'var(--ink)', r: 3.5, label: 'metingen' },
     ],
-  }), tex`Tien metingen met ruis (\(\sigma=0.5\)). Zonder regularisatie gaat de veelterm van graad 8 bijna door elk punt en slingert hij ertussen. Met \(\lambda=10\) en \(\Gamma=\operatorname{diag}(0,0,0,1,\ldots,1)\) blijven de termen tot graad 2 vrij en worden de hogere gedempt.`);
+  }), tex`Tien metingen met ruis (\(\sigma=0.5\)). Zonder regularisatie volgt de veelterm van graad 8 de ruis en slingert hij rond de echte baan. Met \(\lambda=10\) en \(\Gamma=\operatorname{diag}(0,0,0,1,\ldots,1)\) blijven de termen tot graad 2 vrij en worden de hogere gedempt.`);
 }
 /* trainingsfout en testfout als functie van de graad */
 function oz5TrainTest() {
@@ -47,7 +47,7 @@ function oz5TrainTest() {
       { pts: tr, color: 'var(--accent)', width: 2, marker: true, label: 'trainingsfout' },
       { pts: te, color: 'var(--warm)', width: 2, marker: true, label: 'testfout' },
     ],
-  }), tex`Baan van het voorwerp, 14 trainingspunten en 14 testpunten, beide met ruis (\(\sigma=0.5\)). De trainingsfout daalt altijd. De testfout is het kleinst bij graad 2 en stijgt daarna sterk.`);
+  }), tex`Baan van het voorwerp, 14 trainingspunten en 14 testpunten, beide met ruis (\(\sigma=0.5\)). De trainingsfout daalt altijd. De testfout is het kleinst bij graad 2, stijgt daarna langzaam en schiet bij graad 12 omhoog, met 13 coëfficiënten voor 14 punten.`);
 }
 
 ozLes({

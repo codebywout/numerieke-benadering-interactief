@@ -26,13 +26,13 @@ function oz8SdCg() {
     const rn2 = LA.dot(r, r); p = r.map((v, i) => v + rn2 / rr * p[i]); rr = rn2;
   }
   return fig(ui.plot({
-    x: [0, 900], y: [1e-11, 10], ylog: true, width: 560, height: 240, xticks: [0, 200, 400, 600, 800], yticks: [-10, -8, -6, -4, -2, 0],
+    x: [0, Math.ceil(sd.length / 100) * 100], y: [1e-11, 10], ylog: true, width: 560, height: 240, yticks: [-10, -8, -6, -4, -2, 0],
     xlabel: 'iteratie k', ylabel: '‖r⁽ᵏ⁾‖ / ‖b‖', aria: 'relatief residu van steilste helling en toegevoegde gradiënten',
     series: [
-      { pts: sd, color: 'var(--warm)', width: 2, label: `steilste helling (${sd.length - 1} stappen)` },
+      { pts: sd.filter(([k]) => k % 2 === 0), color: 'var(--warm)', width: 2, label: `steilste helling (${sd.length - 1} stappen)` },
       { pts: cg, color: 'var(--accent)', width: 2, marker: true, r: 2.5, label: `toegevoegde gradiënten (${cg.length - 1} stappen)` },
     ],
-  }), tex`De derde matrix, met \(\kappa\approx380\). De steilste helling wint per stap maar weinig. Toegevoegde gradiënten is klaar in ongeveer twintig stappen, omdat de eigenwaarden in twee smalle groepen liggen.`);
+  }), tex`De derde matrix, met \(\kappa\approx380\). De steilste helling wint per stap maar weinig (enkel de even stappen staan getekend, want het residu zigzagt van stap tot stap). Toegevoegde gradiënten is klaar in ongeveer twintig stappen, omdat de eigenwaarden in twee smalle groepen liggen.`);
 }
 
 ozLes({

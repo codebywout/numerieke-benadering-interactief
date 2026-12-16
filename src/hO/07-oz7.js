@@ -8,12 +8,11 @@ function oz7Kost() {
   const E = w => t.reduce((acc, s, i) => acc + (Y[i] - 0.5 * Math.sin(w * s + 0.4)) ** 2, 0);
   const ws = range(0, 30, 601);
   return fig(ui.plot({
-    x: [0, 30], y: [0, 6], width: 560, height: 220, xticks: [0, 2 * Math.PI, 10, 20, 30].map(v => +v.toFixed(2)), yticks: [0, 2, 4, 6],
+    x: [0, 30], y: [0, 8], width: 560, height: 220, xticks: [0, 2 * Math.PI, 10, 20, 30].map(v => +v.toFixed(2)), yticks: [0, 2, 4, 6, 8],
     xlabel: 'ω', ylabel: '‖F‖²', aria: 'kostfunctie als functie van de frequentie, met meerdere lokale minima',
     series: [
       { pts: ws.map(w => [w, E(w)]), color: 'var(--accent)', width: 2 },
       { pts: [[2 * Math.PI, 0]], noLine: true, marker: true, r: 5, color: 'var(--ok)', label: 'globaal minimum, ω = 2π' },
-      { pts: [[Math.PI, E(Math.PI)]], noLine: true, marker: true, r: 5, color: 'var(--hot)', label: 'start van a, ω = π' },
     ],
   }), tex`\(\|F\|_2^2\) als functie van \(\omega\) alleen, met \(a=\tfrac12\) en \(\varphi=0.4\) op hun juiste waarde. Naast het globale minimum in \(2\pi\) zijn er veel lokale minima. Gauss-Newton zoekt alleen in de buurt van zijn startpunt.`);
 }

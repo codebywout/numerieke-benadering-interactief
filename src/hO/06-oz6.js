@@ -22,7 +22,7 @@ function oz6Machten() {
       { pts: err, color: 'var(--accent)', width: 2, marker: true, r: 2.5, label: '|λ⁽ᵏ⁾ − λ₁|' },
       { pts: err.map(([k]) => [k, 0.8 ** k]), color: 'var(--warm)', width: 2, dash: '6 4', label: '(|λ₂|/|λ₁|)ᵏ = 0,8ᵏ' },
     ],
-  }), tex`Een niet-symmetrische \(6\times6\)-matrix met eigenwaarden \(3,-2.4,1.5,-1,0.6,0.2\). De fout op het Rayleigh-quotiënt daalt lineair, evenwijdig met \(0.8^k\).`);
+  }), tex`Een niet-symmetrische \(6\times6\)-matrix met eigenwaarden \(3,-2.4,1.5,-1,0.6,0.2\). Na een aanloop daalt de fout op het Rayleigh-quotiënt lineair, met dezelfde helling als \(0.8^k\).`);
 }
 
 /* Gerschgorin-schijven van de matrix uit opgave 6b, met de echte eigenwaarden */
