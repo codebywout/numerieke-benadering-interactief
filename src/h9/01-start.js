@@ -12,10 +12,21 @@ lessons.push({
       tex`<div class="prose"><h2>Twee soorten algoritmes</h2>
 <p>In §9.1 berekenen we één of enkele eigenwaarden van een heel grote matrix. Alle eigenwaarden berekenen is daar niet haalbaar. Deze algoritmes passen de matrix zelf nooit aan met transformaties. Ze gebruiken haar enkel in matrix-vectorproducten \(Ax\).</p>
 <p>De reden is de rekenkost. Voor een matrix van \(m\) rijen en kolommen kost een matrix-vectorproduct ongeveer \(2m^2\) bewerkingen, en een QR-factorisatie ongeveer \(4m^3\). Bevat de matrix veel nullen, dan wordt het matrix-vectorproduct nog goedkoper.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(m\)</th><th>\(Ax\), ongeveer \(2m^2\)</th><th>QR, ongeveer \(4m^3\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">\(10^3\)</td><td>\(2\cdot10^6\)</td><td>\(4\cdot10^9\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\(10^4\)</td><td>\(2\cdot10^8\)</td><td>\(4\cdot10^{12}\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\(10^6\)</td><td>\(2\cdot10^{12}\)</td><td>\(4\cdot10^{18}\)</td></tr></tbody></table></div>
+<figure class="fig-plot">${ui.plot({
+  x: [3, 6],
+  y: [1e6, 1e19],
+  ylog: true,
+  xticks: [3, 4, 5, 6],
+  xlabel: "m = 10ˣ",
+  ylabel: "bewerkingen",
+  height: 220,
+  aria: "rekenkost van een matrix-vectorproduct en een QR-factorisatie in functie van m",
+  series: [
+    { pts: [[3, 4e9], [6, 4e18]], color: "var(--hot)", marker: true, label: "QR, ongeveer 4m³" },
+    { pts: [[3, 2e6], [6, 2e12]], color: "var(--accent)", marker: true, label: "Ax, ongeveer 2m²" },
+  ],
+})}</figure>
+<p>Bij \(m=10^6\) is een QR-factorisatie dus ongeveer \(2\cdot10^6\) keer duurder dan een matrix-vectorproduct.</p>
 <p>In §9.2 berekenen we alle eigenwaarden van een kleinere matrix. Het standaardalgoritme daarvoor steunt volledig op orthogonale transformaties.</p>
 <h2>Waarom altijd iteratief?</h2>
 <p>De algoritmes van §9.1 zijn iteratief, en het algoritme van §9.2 heeft een iteratief deel. Daar is een fundamentele reden voor. De eigenwaarden zijn de nulpunten van de karakteristieke veelterm, en vanaf graad 5 bestaat er geen formule met wortels meer voor die nulpunten.</p></div>`,
