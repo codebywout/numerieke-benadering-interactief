@@ -145,11 +145,11 @@ $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \ta
         fill: (i) => (i < 2 ? "var(--accent)" : "var(--warm)"),
         aria: "pad van vier knopen",
       })}</figure><div class="pr-txt pr-mid">
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(x\)</th><th>\(\tfrac14x^TLx\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">\((1,1,-1,-1)\)</td><td>\(1\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\((1,-1,-1,1)\)</td><td>\(2\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\((1,-1,1,-1)\)</td><td>\(3\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">relaxatie \(\approx(1.31,\ 0.54,\ {-}0.54,\ {-}1.31)\)</td><td>\(2-\sqrt2\approx0.586\)</td></tr></tbody></table></div></div></div>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit"></th><th style="text-align:left;font-family:inherit">\(x\)</th><th>\(\tfrac14x^TLx\)</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">partitie</td><td style="text-align:left;font-family:inherit">\((1,\ 1,\ -1,\ -1)\)</td><td>\(1\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">partitie</td><td style="text-align:left;font-family:inherit">\((1,\ -1,\ -1,\ 1)\)</td><td>\(2\)</td></tr>
+<tr><td style="text-align:left;font-family:inherit">partitie</td><td style="text-align:left;font-family:inherit">\((1,\ -1,\ 1,\ -1)\)</td><td>\(3\)</td></tr>
+<tr class="new"><td style="text-align:left;font-family:inherit">relaxatie</td><td style="text-align:left;font-family:inherit">\((1.31,\ 0.54,\ {-}0.54,\ {-}1.31)\)</td><td>\(2-\sqrt2\approx0.586\)</td></tr></tbody></table></div></div></div>
 <p>Die vector is geen partitie, want zijn elementen zijn geen \(\pm1\). Toch wijst hij de beste partitie al aan. De twee linkse knopen zijn positief en de twee rechtse negatief. Splits je volgens het teken, dan krijg je \((1,1,-1,-1)\), de partitie met maar één doorgeknipte boog.</p>
 <p>Hoe vind je die vector in het algemeen? Schrijf \(x\) als combinatie van de eigenvectoren van \(L\), dus \(x=c_1v_1+\dots+c_Nv_N\). Omdat de \(v_i\) orthonormaal zijn, is</p>
 $$\tfrac14x^TLx=\tfrac14\left(\lambda_1c_1^2+\dots+\lambda_Nc_N^2\right),\qquad\|x\|_2^2=c_1^2+\dots+c_N^2=N.$$
