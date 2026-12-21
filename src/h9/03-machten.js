@@ -60,10 +60,6 @@ ${VB91.map((r) => `<tr><td style="text-align:left;font-family:inherit">${r.k}</t
 <p>De eigenwaarden van de matrix zijn \(\lambda_1=5.060943046\), \(\lambda_2=-0.862636908\) en \(\lambda_3=0.801693862\). De convergentie naar \(\lambda_1\) is lineair, met factor \(|\lambda_2/\lambda_1|=0.17\). Per stap win je dus ongeveer \(0.77\) juiste decimalen.</p>
 </div>`,
     );
-    add(
-      root,
-      tex`<div class="prose"><p>In de cursustabel staat op rij 10 een tikfout. Daar moet \(x_2^{(10)}=1.392444297\) staan in plaats van \(1.392444307\).</p></div>`,
-    );
     ui.quiz(root, {
       q: "Een matrix heeft eigenwaarden \\(10\\), \\(-9.5\\) en \\(1\\). Hoe snel convergeert de methode van de machten?",
       opts: [
