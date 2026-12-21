@@ -50,10 +50,7 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Welke knoop is de spil van een netwerk? Een eerste idee is de knoop met de meeste buren. Maar een knoop met goed verbonden buren is belangrijker dan een knoop met geïsoleerde buren. Daarom tel je alle wandelingen die in een knoop vertrekken en er terugkomen, ook de lange. Lange wandelingen krijgen een klein gewicht. Die gewogen som is een diagonaalelement van de matrixexponentiële \(e^A\). Je berekent ze met een eigenwaardenontbinding van \(A\).</p>
-<p>Deze sectie volgt Sectie 2.1 van [EH10]. Het netwerk bestaat uit \(N\) knopen, en een directe verbinding tussen twee knopen heet een boog.</p>
-<h2>Het netwerk als matrix</h2>
+      tex`<div class="prose"><h2>Het netwerk als matrix</h2>
 <p>We bekijken een <b>enkelvoudige graaf</b> met \(N\) knopen. Zo'n graaf is ongericht, heeft hoogstens één boog tussen twee knopen en geen boog van een knoop naar zichzelf. We schrijven hem als een binaire verbindingsmatrix \(A\), met \(A_{ij}=1\) als de knopen \(i\) en \(j\) door een boog verbonden zijn en \(A_{ij}=0\) anders. Omdat de graaf ongericht is, is \(A\) symmetrisch, en omdat er geen boog van een knoop naar zichzelf loopt, staan er nullen op de diagonaal.</p>
 <p>In Voorbeeld 8.3 bekijken we een netwerk van acht knopen.</p>
 <div class="pr-case pr-plain pr-big">${ceFig(G83.pos, G83.E, null, "", { w: 240, h: 170 })}<div class="pr-txt pr-mid">
