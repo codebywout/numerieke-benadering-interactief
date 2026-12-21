@@ -172,7 +172,7 @@ $$\min_{y\in\mathbb R^N}\tfrac14\sum_{i=1}^N\lambda_iy_i^2,\qquad\|y\|_2^2=N,\qu
       root,
       tex`<div class="prose"><h2>Het algoritme</h2>
 <p>Voor Voorbeeld 8.4 is de oplossing van (8.8) gelijk aan</p>
-$$\begin{aligned}x=\sqrt{10}\,v_9\approx(&1.13,\ 0.63,\ {-}0.66,\ {-}0.92,\ {-}1.48,\\&{-}1.38,\ {-}0.20,\ 0.61,\ 1.13,\ 1.13)^T,\end{aligned}$$
+$$\begin{aligned}x=\sqrt{10}\,v_9\approx(&1.13,\ 0.63,\ {-}0.65,\ {-}0.92,\ {-}1.48,\\&{-}1.38,\ {-}0.20,\ 0.61,\ 1.13,\ 1.13)^T,\end{aligned}$$
 <p>met minimum \(\tfrac{10}4\lambda_9\approx1.128\). Die vector ligt op de bol en voldoet aan \(\mathbf 1^Tx=0\), maar zijn elementen zijn geen \(\pm1\). Het minimum is ook geen geheel getal, en dus geen echt aantal bogen.</p>
 <p>Door de relaxatie gaat het binaire karakter van \(x\) verloren, want de elementen van \(v_{N-1}\) zijn in het algemeen niet even groot. Daarom maken we de partitie op basis van het teken van die elementen. Het algoritme heeft twee stappen.</p>
 <ol><li>Bereken de eigenvector \(v_{N-1}\) bij de <b>tweede-kleinste</b> eigenwaarde van \(L\).</li>
