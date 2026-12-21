@@ -9,9 +9,7 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>De methode van de machten gooit alle tussenresultaten \(b,Ab,A^2b,\ldots\) weg en houdt enkel de laatste vector. Arnoldi bewaart ze allemaal. Ze spannen samen de Krylov-ruimte op. Die vectoren wijzen bijna allemaal dezelfde kant uit, dus als basis zijn ze numeriek slecht. Arnoldi bouwt daarom stap voor stap een orthonormale basis van dezelfde ruimte op, met Gram-Schmidt. De coëfficiënten die daarbij vrijkomen, vormen een kleine Hessenberg-matrix \(H_k\).</p>
-<h2>De Krylov-ruimte</h2>
+      tex`<div class="prose"><h2>De Krylov-ruimte</h2>
 <p>Start je de methode van de machten met \(x^{(0)}=b\), dan berekent ze op schaalfactoren na de vectoren \(b,Ab,A^2b,\dots\) Enkel de laatste vector wordt gebruikt om de dominante eigenwaarde te schatten. De methode van Arnoldi zoekt in de \(k\)-de iteratie benaderende eigenvectoren in de hele ruimte</p>
 $$\mathcal K_k(A,b)=\langle b,Ab,A^2b,\dots,A^{k-1}b\rangle . \tag{9.7}$$
 <p>Zo gebruik je de beschikbare informatie beter. In de \(k\)-de stap vind je bovendien \(k\) benaderingen van eigenwaarden. Meer iteraties maken een benadering dus niet alleen nauwkeuriger, ze geven ook benaderingen van meer eigenwaarden. Zo tast je het spectrum af.</p></div>`,
