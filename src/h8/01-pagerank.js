@@ -113,10 +113,7 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Dit hoofdstuk toont drie toepassingen van eigenwaarden op netwerken en grafen. De eerste is PageRank, het algoritme achter de eerste versie van de zoekmachine van Google. De kern ervan is de eigenvector bij de dominante eigenwaarde van een matrix. De tweede toepassing zoekt de meest centrale knoop van een netwerk. Dat lukt met een eigenwaardenontbinding. De derde verdeelt een graaf in twee delen. Daar speelt de eigenvector bij de tweede kleinste eigenwaarde de hoofdrol.</p>
-<p>PageRank geeft elke webpagina een score. Een pagina krijgt een hoge score als belangrijke pagina's naar haar verwijzen. Elke score hangt zo af van andere scores. Alle scores samen vormen daardoor een eigenvector van een matrix die de links beschrijft. Na twee kleine aanpassingen aan die matrix bestaat die eigenvector altijd, en is hij uniek. Je vindt hem met de methode van de machten.</p>
-<h2>Het web als matrix</h2>
+      tex`<div class="prose"><h2>Het web als matrix</h2>
 <p>Typ je een zoekopdracht in, dan vindt een zoekmachine al snel duizenden pagina's die de juiste woorden bevatten. De echte vraag is in welke volgorde ze die toont. PageRank beantwoordt die vraag zonder naar de inhoud van de pagina's te kijken. Het gebruikt enkel de manier waarop ze naar elkaar verwijzen.</p>
 <p>Crawlers brengen dat netwerk van links in kaart, en we schrijven het als een gerichte graaf. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Bevat \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>
 $$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
