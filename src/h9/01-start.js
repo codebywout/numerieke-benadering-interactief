@@ -37,7 +37,6 @@ lessons.push({
         "stelling",
         "9.0.1",
         tex`<p>Voor elke \(m\ge 5\) bestaat er een matrix \(A\in\mathbb{Q}^{m\times m}\) met een reële eigenwaarde \(r\) die je niet kan uitdrukken met rationale getallen en de bewerkingen optellen, aftrekken, vermenigvuldigen, delen en het nemen van \(\sqrt[k]{\cdot}\), met \(k\in\mathbb{N}\).</p>`,
-        "adaptatie van Theorem 25.1 uit [TB97]",
       ),
     );
     add(
