@@ -1437,6 +1437,7 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .lesson-head h1 { font-size: clamp(23px, 7.4vw, 28px); hyphens: auto; }
   .lesson mjx-container.mj-wide { display: inline-block; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
   .mj-nb:has(> .mj-wide) { white-space: normal; }
+  .lesson mjx-container:not([display="true"]) mjx-assistive-mml { width: 1px !important; } /* enkel voor schermlezers: neemt geen breedte in */
   .controls > *, .controls .seg { max-width: 100%; }
 }
 
