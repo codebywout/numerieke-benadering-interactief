@@ -139,7 +139,7 @@ $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \ta
         r: (i) => 8 + 6 * [1.307, 0.541, 0.541, 1.307][i],
         fill: (i) => (i < 2 ? "var(--accent)" : "var(--warm)"),
         aria: "pad van vier knopen",
-      })}<figcaption class="pr-leg">grootte volgt \(|x_i|\) van de relaxatie</figcaption></figure><div class="pr-txt pr-mid">
+      })}</figure><div class="pr-txt pr-mid">
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(x\)</th><th>\(\tfrac14x^TLx\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\((1,1,-1,-1)\)</td><td>\(1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\((1,-1,-1,1)\)</td><td>\(2\)</td></tr>
