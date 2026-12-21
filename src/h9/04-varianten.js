@@ -9,32 +9,54 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Inverse iteratie</h2>
-<p>Vervang je \(A\) door \(A^{-1}\) in de iteratie (9.4), dan worden de eigenwaarden \(1/\lambda_i\). De eigenwaarde met de kleinste modulus wordt zo de dominante. Je berekent dus de eigenvector bij de eigenwaarde met de kleinste modulus. Dat heet <b>inverse iteratie</b>. De inverse bereken je daarbij niet. In elke stap los je het stelsel \(Ap^{(k)}=x^{(k-1)}\) op.</p>
-<h2>Inverse iteratie met verschuiving</h2>
-<p>Vervang je \(A\) door \((\sigma I-A)^{-1}\), met \(\sigma\in\mathbb C\), dan worden de eigenwaarden \(1/(\sigma-\lambda_i)\). De grootste in modulus hoort nu bij de eigenwaarde die het dichtst bij \(\sigma\) ligt. Je berekent dus de eigenvector bij de eigenwaarde dichtst bij \(\sigma\). Dat heet <b>inverse iteratie met verschuiving</b>.</p>
-<p>De convergentiefactor is de verhouding van de twee grootste moduli van \((\sigma I-A)^{-1}\). Ligt \(\sigma\) dicht bij een eigenwaarde, dan is die factor klein.</p>
-$$\frac{|\sigma-\lambda_{\text{dichtst}}|}{|\sigma-\lambda_{\text{tweede dichtst}}|}$$
-<h2>Rayleigh-quotiënt-iteratie</h2>
-<p>Pas je \(\sigma\) in elke stap aan met het Rayleigh-quotiënt \(\sigma=r(x^{(k-1)})\), dan spreken we van <b>Rayleigh-quotiënt-iteratie</b>. De verschuiving wordt zo in elke stap een betere schatting van de eigenwaarde. Als de Rayleigh-quotiënt-iteratie convergeert, is de asymptotische convergentiesnelheid onder milde voorwaarden kubisch.</p>
-<h2>Een voorbeeld</h2>
-<p>Neem opnieuw de matrix hieronder, met eigenwaarden 3 en 1, en de startvector \(x^{(0)}=[1\ \ 0]^T\). We zoeken de kleinste eigenwaarde, met \(\sigma=0.9\) als ruwe schatting. De afstanden tot \(\sigma\) zijn \(0.1\) en \(2.1\), dus de vector convergeert met factor \(0.1/2.1\approx0.048\). In de eerste stap los je een stelsel op.</p>
-$$A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad\begin{bmatrix}-1.1&-1\\-1&-1.1\end{bmatrix}p^{(1)}=\begin{bmatrix}1\\0\end{bmatrix}$$
-<p>Dat geeft \(p^{(1)}=[-5.2381\ \ 4.7619]^T\) en na normalisatie \(x^{(1)}=[-0.7399\ \ 0.6727]^T\). De eigenvector bij \(\lambda=1\) is \([-1\ \ 1]^T\), of na normalisatie \([-0.7071\ \ 0.7071]^T\). Vergelijk je \(x^{(1)}\) met die genormaliseerde vector, dan zie je dat ze maar ongeveer \(3^\circ\) van elkaar verschillen. Na één stap zit de richting dus al dicht bij de eigenvector, en de tabel toont dat ze daarna snel convergeert.</p>
+      tex`<div class="prose"><h2>De drie varianten</h2>
+<p>Vervang \(A\) in de iteratie (9.4) door een andere matrix met dezelfde eigenvectoren. De methode vindt dan de eigenvector bij de grootste eigenwaarde van die nieuwe matrix.</p>
+<div class="scroll-x"><table class="overview"><thead><tr><th>methode</th><th>itereer met</th><th>eigenwaarden</th><th>vindt de \(\lambda_i\)</th></tr></thead><tbody>
+<tr><td>methode van de machten</td><td>\(A\)</td><td>\(\lambda_i\)</td><td>met de grootste modulus</td></tr>
+<tr><td>inverse iteratie</td><td>\(A^{-1}\)</td><td>\(1/\lambda_i\)</td><td>met de kleinste modulus</td></tr>
+<tr><td>inverse iteratie met verschuiving</td><td>\((\sigma I-A)^{-1}\)</td><td>\(1/(\sigma-\lambda_i)\)</td><td>het dichtst bij \(\sigma\)</td></tr>
+</tbody></table></div>
+<p>De inverse bereken je nooit. Je lost in elke stap een stelsel op, bij inverse iteratie \(Ap^{(k)}=x^{(k-1)}\).</p>
+<h2>De keuze van de verschuiving</h2>
+<p>Met een vaste \(\sigma\in\mathbb C\) is de convergentie lineair, met convergentiefactor</p>
+$$\frac{|\sigma-\lambda_{\text{dichtst}}|}{|\sigma-\lambda_{\text{tweede dichtst}}|}.$$
+<p>Hoe dichter \(\sigma\) bij een eigenwaarde ligt, hoe sneller het gaat. Pas daarom \(\sigma\) in elke stap aan met het Rayleigh-quotiënt, de beste schatting die je op dat moment hebt.</p>
+$$\sigma=r(x^{(k-1)})$$
+<p>Dat heet <b>Rayleigh-quotiënt-iteratie</b>. Als ze convergeert, is de asymptotische convergentiesnelheid onder milde voorwaarden kubisch.</p>
+<h2>Een voorbeeld met vaste verschuiving</h2></div>`,
+    );
+    add(
+      root,
+      V(tex`<p><b>Gegeven.</b> \(\sigma=0.9\), \(x^{(0)}=[1\ \ 0]^T\) en een matrix met eigenwaarden 1 en 3.</p>
+$$A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$$
+<h4>1. Welke eigenwaarde vind je?</h4>
+<p>De eigenwaarde 1 ligt het dichtst bij \(\sigma\). De convergentiefactor is \(0.1/2.1\approx0.048\).</p>
+<figure class="fig-plot"><svg class="plot" viewBox="0 0 380 84" style="max-width:440px;margin:0 auto" role="img" aria-label="getallenas met de verschuiving 0.9 vlak bij de eigenwaarde 1 en ver van de eigenwaarde 3"><line class="axis" x1="20" y1="42" x2="360" y2="42"/><line x1="74" y1="28" x2="74" y2="50" style="stroke:var(--warm);stroke-width:2.6"/><text x="74" y="20" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--warm)">σ = 0.9</text><circle cx="85" cy="42" r="5" style="fill:var(--accent)"/><circle cx="305" cy="42" r="5" style="fill:var(--accent)"/><text x="85" y="70" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--accent);font-weight:600">λ = 1</tspan>, afstand 0.1</text><text x="305" y="70" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--accent);font-weight:600">λ = 3</tspan>, afstand 2.1</text></svg></figure>
+<h4>2. Los het stelsel op en normaliseer</h4>
+$$(\sigma I-A)\,p^{(1)}=\begin{bmatrix}-1.1&-1\\-1&-1.1\end{bmatrix}p^{(1)}=\begin{bmatrix}1\\0\end{bmatrix}$$
+$$p^{(1)}=\begin{bmatrix}-5.2381\\4.7619\end{bmatrix},\qquad x^{(1)}=\begin{bmatrix}-0.7399\\0.6727\end{bmatrix}$$
+<h4>3. Herhaal</h4>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(x^{(k)}\)</th><th>\(r(x^{(k)})\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>[−0.739940, 0.672673]</td><td>1.0045248869</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>[0.708708, −0.705502]</td><td>1.0000102837</td></tr>
 <tr><td style="text-align:left;font-family:inherit">3</td><td>[−0.707183, 0.707030]</td><td>1.0000000233</td></tr>
 <tr><td style="text-align:left;font-family:inherit">4</td><td>[0.707110, −0.707103]</td><td>1.0000000001</td></tr></tbody></table></div>
-<p>Het teken van \(x^{(k)}\) wisselt elke stap, want \(1/(0.9-1)=-10\) is negatief. De richting convergeert wel.</p>
-<p>Bij Rayleigh-quotiënt-iteratie kiezen we een andere startvector, \(x^{(0)}\propto[1\ \ 0.2]^T\). Het teken \(\propto\) betekent evenredig met. De lengte maakt niet uit, want het Rayleigh-quotiënt verandert niet als je \(x\) met een getal vermenigvuldigt. Met \([1\ \ 0]^T\) zou \(r(x^{(0)})=2\) zijn, precies in het midden tussen de eigenwaarden 1 en 3. Dan ligt geen van beide dichter bij de verschuiving. De kleine component \(0.2\) breekt die gelijkstand. De eerste verschuiving is dan</p>
-$$\sigma_1=r(x^{(0)})=\frac{2+2\cdot1\cdot0.2+2\cdot0.2^2}{1+0.2^2}=\frac{2.48}{1.04}=2.3846 .$$
-<p>Die ligt het dichtst bij \(\lambda=3\), en daar convergeert de methode naartoe. Het aantal juiste cijfers verdrievoudigt ongeveer per stap.</p>
+<p><b>Besluit.</b> De richting convergeert naar de eigenvector \([-1\ \ 1]^T\) bij \(\lambda=1\). Het teken wisselt elke stap, want \(1/(0.9-1)=-10\) is negatief. Dat is geen probleem.</p>`),
+    );
+    add(root, tex`<div class="prose"><h2>Een voorbeeld met Rayleigh-quotiënt-iteratie</h2></div>`);
+    add(
+      root,
+      V(tex`<p><b>Gegeven.</b> Dezelfde matrix, met \(x^{(0)}=[1\ \ 0.2]^T\). De lengte maakt voor het Rayleigh-quotiënt niet uit.</p>
+<h4>1. De eerste verschuiving</h4>
+$$\sigma_1=r(x^{(0)})=\frac{2+2\cdot0.2+2\cdot0.2^2}{1+0.2^2}=\frac{2.48}{1.04}=2.3846$$
+<p>Die ligt het dichtst bij \(\lambda=3\).</p>
+<h4>2. Los op, normaliseer en pas \(\sigma\) aan</h4>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(\sigma_k\)</th><th>fout op de eigenwaarde na stap \(k\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>2.384615</td><td>\(1.6\cdot10^{-1}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>2.838588</td><td>\(1.4\cdot10^{-3}\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">3</td><td>2.998648</td><td>\(6.2\cdot10^{-10}\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">4</td><td>3.000000</td><td>machineprecisie</td></tr></tbody></table></div></div>`,
+<tr><td style="text-align:left;font-family:inherit">4</td><td>3.000000</td><td>machineprecisie</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De methode convergeert naar \(\lambda=3\). Het aantal juiste cijfers verdrievoudigt ongeveer per stap.</p>`),
     );
     ui.quiz(root, {
       q: "Waarom is Rayleigh-quotiënt-iteratie veel sneller dan inverse iteratie met een vaste verschuiving?",

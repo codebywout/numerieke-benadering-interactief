@@ -2,6 +2,27 @@
    Hoofdstuk 9 · stap 7: Benaderen van eigenwaarden (§9.1.3.2)
    ===================================================================== */
 
+/* figuur: alle Ritz-waarden van Voorbeeld 9.3 per iteratie */
+function fig93() {
+  const R = getRitz93(), pts = [];
+  for (let k = 1; k <= 10; k++) R.sets[k].forEach((r) => pts.push([r, k]));
+  const lijn = (z, label) => ({ pts: [[z, 0.5], [z, 10.5]], color: "var(--warm)", dash: "5 4", width: 1.6, label });
+  return ui.plot({
+    x: [-0.1, 3.2],
+    y: [0.5, 10.5],
+    width: 640,
+    height: 270,
+    xlabel: "z",
+    ylabel: "k",
+    aria: "Ritz-waarden per iteratie k; de grootste nadert snel 3 en de tweede nadert 2.5",
+    series: [
+      lijn(2.5, "eigenwaarden 2.5 en 3"),
+      lijn(3),
+      { pts, noLine: true, marker: true, r: 4, color: "var(--accent)", label: "Ritz-waarden" },
+    ],
+  });
+}
+
 lessons.push({
   id: "h9-ritz",
   title: "Eigenwaarden benaderen: Ritz-waarden",
@@ -9,20 +30,15 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Je zoekt een eigenvector binnen de Krylov-ruimte. Een exacte eigenvector zit daar meestal niet in. Kies dan de vector waarvan het residu \(Ax-\lambda x\) loodrecht staat op de ruimte. Die voorwaarde wordt een klein eigenwaardenprobleem met de matrix \(H_k\) die Arnoldi al opbouwde. De eigenwaarden van \(H_k\) heten Ritz-waarden. Ze benaderen eigenwaarden van \(A\), en worden beter naarmate de ruimte groeit.</p>
-<h2>Het residu loodrecht op de Krylov-ruimte</h2>
-<p>In de \(k\)-de iteratie zoeken we een benadering \((\lambda,q)\) van een eigenpaar, met \(q\in\mathcal K_k(A,b)\). Let op, deze \(q\) is de benaderende eigenvector en dus geen kolom \(q_j\) van \(Q_k\). Omdat de kolommen \(q_1,\dots,q_k\) een orthonormale basis van \(\mathcal K_k(A,b)\) zijn, is \(q\) een combinatie van die kolommen.</p>
+      tex`<div class="prose"><h2>Wat we zoeken</h2>
+<p>In de \(k\)-de iteratie zoeken we een benaderend eigenpaar \((\lambda,q)\) met \(q\in\mathcal K_k(A,b)\). Schrijf \(q\) in de basis van Arnoldi.</p>
 $$q=y_1q_1+\dots+y_kq_k=Q_ky,\qquad y\in\mathbb C^k$$
-<p>We willen dat het <b>residu</b> bijna nul is.</p>
+<p>Het <b>residu</b> moet dan bijna nul zijn.</p>
 $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
-<p>Gelijkheid eisen is veel te streng. Als \(r=0\), dan is \(Aq=\lambda q\). Nu ligt \(q\) in \(\mathcal K_k(A,b)\), en een veelvoud van een vector in een deelruimte ligt ook in die deelruimte. Dus ligt \(\lambda q\) in \(\mathcal K_k(A,b)\), en dan zou ook \(Aq\) erin moeten liggen. Dat is meestal niet zo. De vector \(q\) is een combinatie van \(b,Ab,\dots,A^{k-1}b\), dus \(Aq\) is een combinatie van \(Ab,A^2b,\dots,A^kb\). Door de term met \(A^kb\) steekt \(Aq\) uit \(\mathcal K_k\) in de richting van \(q_{k+1}\). Volgens (9.8) is dat uitstekende stuk precies \(h_{k+1,k}\,y_k\,q_{k+1}\).</p>
-<p>Het residu bestaat dus uit een stuk in \(\mathcal K_k\) en een stuk loodrecht erop. Het tweede stuk kunnen we met \(\lambda\) en \(y\) niet wegwerken. Het eerste stuk wel. Daarom eisen we dat de orthogonale projectie van het residu op de Krylov-ruimte nul is, dus \(P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0\). Anders gezegd, het residu staat loodrecht op \(\mathcal K_k\). Dat zijn precies \(k\) voorwaarden, evenveel als er vrijheden in \(y\) en \(\lambda\) zijn als je \(y\) normeert.</p>
-<h2>Een voorbeeld in drie dimensies</h2>
-<p>Neem \(A=\operatorname{diag}(1,2,3)\), \(b=[1\ 1\ 1]^T\) en \(k=2\). Dan is \(\mathcal K_2\) een vlak. In dat vlak kies je een eenheidsvector \(q\) (benaderende eigenvector), met de hoek \(\varphi\) vanaf \(q_1\). Neem \(\lambda=q^TAq\). De oranje pijl is het residu \(r=Aq-\lambda q\). De groene pijl \(Pr\) is het deel van \(r\) dat in het vlak ligt.</p>
-<p><b>Ligt het residu (deels) in het vlak?</b> Dan is \(q\) nog niet de beste keuze. Dat deel van de fout kun je wegwerken door \(q\) in het vlak te draaien. Bij \(0^\circ\) ligt het residu zelfs helemaal in het vlak.</p>
-<p><b>Staat het residu loodrecht op het vlak?</b> Dan valt er in het vlak niets meer te verbeteren. De fout die overblijft, wijst uit het vlak, en die kun je met een \(q\) in het vlak niet wegwerken. Dat gebeurt bij \(45^\circ\) en \(135^\circ\). Daar is \(q\) een Ritz-vector en \(\lambda\) een Ritz-waarde, namelijk \(2.82\) en \(1.18\).</p>
-<p>Die Ritz-waarden zijn benaderingen van de eigenwaarden \(3\) en \(1\), maar niet exact, want \(r\) is niet nul. Exact worden ze pas als het residu helemaal nul is. Hier gebeurt dat bij \(k=3\), want dan is het vlak de hele ruimte \(\mathbb R^3\).</p></div>`,
+<h2>Het residu loodrecht op de Krylov-ruimte</h2>
+<p>\(r=0\) eisen is veel te streng. Dan zou \(Aq=\lambda q\) in \(\mathcal K_k\) moeten liggen, en meestal steekt \(Aq\) eruit in de richting van \(q_{k+1}\). Dat stuk kan je binnen de ruimte niet wegwerken. Het stuk van het residu dat in \(\mathcal K_k\) ligt wel. We eisen dus dat die projectie nul is.</p>
+$$P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0$$
+<p>In de figuur is \(A=\operatorname{diag}(1,2,3)\), \(b=[1\ 1\ 1]^T\) en \(k=2\), dus \(\mathcal K_2\) is een vlak. Draai \(q\) in dat vlak tot de groene pijl \(Pr\) verdwijnt. Dat gebeurt bij \(45^\circ\) en \(135^\circ\). Daar is \(\lambda=2.82\) en \(\lambda=1.18\), een benadering van de eigenwaarden \(3\) en \(1\).</p></div>`,
     );
     /* figuur: residu van een vector q in K₂ voor A = diag(1, 2, 3), b = [1 1 1]ᵀ */
     {
@@ -251,25 +267,37 @@ $$r(\lambda,y)=(A-\lambda I)Q_ky\approx0$$
     }
     add(
       root,
-      tex`<div class="prose"><p>Terug naar het algemene geval. Volgens (2.15) is die projectie \(Q_kQ_k^*\), en zo krijg je</p>
+      tex`<div class="prose"><h2>Een klein eigenwaardenprobleem</h2>
+<p>Volgens (2.15) is de projectie \(Q_kQ_k^*\). De eis wordt</p>
 $$\begin{aligned}Q_kQ_k^*(A-\lambda I)Q_ky&=0\\ \iff\ Q_k\big(Q_k^*AQ_ky-\lambda y\big)&=0\\ \iff\ \big(Q_k^*AQ_k\big)\,y&=\lambda y.\end{aligned}$$
-<p>We moeten dus het eigenwaardenprobleem van de \(k\times k\) matrix \(Q_k^*AQ_k\) oplossen. Een groot voordeel van Arnoldi is dat je die matrix niet meer moet uitrekenen. Vermenigvuldig (9.8) links met \(Q_k^*\). Omdat \(Q_k^*Q_k=I\) en \(Q_k^*q_{k+1}=0\), valt de laatste term weg, en blijft er</p>
+<p>De matrix \(Q_k^*AQ_k\) moet je niet meer uitrekenen. Vermenigvuldig (9.8) links met \(Q_k^*\). Omdat \(Q_k^*Q_k=I\) en \(Q_k^*q_{k+1}=0\), blijft er</p>
 $$Q_k^*AQ_k=H_k .$$
 <h2>Ritz-waarden</h2>
-<p>In de \(k\)-de stap van Algoritme 6 vind je dus benaderingen van k eigenwaarden van \(A\in\mathbb C^{m\times m}\) door alle eigenwaarden van \(H_k\in\mathbb C^{k\times k}\) te berekenen, bijvoorbeeld met het algoritme van §9.2. De elementen van \(H_k\) komen uit het Gram-Schmidt-proces. Deze eigenwaarden heten <b>Ritz-waarden</b>. Merk op dat \(H_k\) voor alle \(1\le k\le m-1\) een deelmatrix is van \(H_{k+1}\). Elke iteratie voegt er een rij en een kolom aan toe. Dit betekent dat de getallen die je al berekend hebt, nooit meer veranderen.</p>
-<h2>Een klein voorbeeld</h2>
-<p>We gaan verder met \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\). Na één stap is \(H_1=[2.5]\), dus de enige Ritz-waarde is \(2.5\). Na twee stappen heeft \(H_2\) de vorm \(\begin{bmatrix}a&c\\c&a\end{bmatrix}\), met eigenwaarden \(a\pm c\).</p>
-$$H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix},\qquad\theta=2.5\pm\tfrac{\sqrt5}2\approx1.382\ \text{ en }\ 3.618$$
-<p>De tabel toont alle stappen. De buitenste Ritz-waarden naderen het snelst de buitenste eigenwaarden \(1\) en \(4\). Bij \(k=4\) is \(\mathcal K_4=\mathbb R^4\), en dan zijn de Ritz-waarden exact.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>Ritz-waarden</th><th>\(h_{k+1,k}\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">1</td><td>2.5</td><td>1.1180</td></tr>
-<tr><td style="text-align:left;font-family:inherit">2</td><td>1.382, 3.618</td><td>0.8944</td></tr>
-<tr><td style="text-align:left;font-family:inherit">3</td><td>1.068, 2.5, 3.932</td><td>0.6708</td></tr>
-<tr><td style="text-align:left;font-family:inherit">4</td><td>1, 2, 3, 4</td><td>0</td></tr></tbody></table></div>
-<h2>Voorbeeld 9.3</h2>
-<p>Neem de diagonaalmatrix hieronder, en voor \(b\) de vector met alle elementen gelijk aan 1. Het spectrum bestaat uit een dichte groep eigenwaarden in \([0,2]\) en twee losse eigenwaarden \(2.5\) en \(3\).</p>
+<p>In de \(k\)-de stap van Algoritme 6 zijn de \(k\) eigenwaarden van \(H_k\) dus benaderingen van eigenwaarden van \(A\). Ze heten <b>Ritz-waarden</b>. Je berekent ze bijvoorbeeld met het algoritme van §9.2.</p>
+<p>\(H_k\) is telkens een deelmatrix van \(H_{k+1}\). Elke iteratie voegt één rij en één kolom toe, en wat er al stond verandert niet meer.</p>
+<h2>Een klein voorbeeld</h2></div>`,
+    );
+    add(
+      root,
+      V(tex`<p><b>Gegeven.</b> \(A=\operatorname{diag}(1,2,3,4)\) en \(b=[1\ 1\ 1\ 1]^T\).</p>
+<h4>1. Na één stap</h4>
+<p>\(H_1=[2.5]\), dus de enige Ritz-waarde is \(2.5\).</p>
+<h4>2. Na twee stappen</h4>
+$$H_2=\begin{bmatrix}2.5&\sqrt5/2\\\sqrt5/2&2.5\end{bmatrix},\qquad\lambda=2.5\pm\tfrac{\sqrt5}2\approx1.382\ \text{ en }\ 3.618$$
+<h4>3. Ga verder tot \(k=4\)</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>Ritz-waarden</th></tr></thead><tbody>
+<tr><td style="text-align:left;font-family:inherit">1</td><td>2.5</td></tr>
+<tr><td style="text-align:left;font-family:inherit">2</td><td>1.382, 3.618</td></tr>
+<tr><td style="text-align:left;font-family:inherit">3</td><td>1.068, 2.5, 3.932</td></tr>
+<tr><td style="text-align:left;font-family:inherit">4</td><td>1, 2, 3, 4</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De buitenste Ritz-waarden naderen het snelst de buitenste eigenwaarden \(1\) en \(4\). Bij \(k=4\) is \(\mathcal K_4\) de hele ruimte, en zijn ze exact.</p>`),
+    );
+    add(root, tex`<div class="prose"><h2>Voorbeeld 9.3</h2></div>`);
+    add(
+      root,
+      V(tex`<p><b>Gegeven.</b> \(b\in\mathbb R^{203}\) met alle elementen gelijk aan 1, en een matrix met een dichte groep eigenwaarden in \([0,2]\) en twee losse eigenwaarden \(2.5\) en \(3\).</p>
 $$A=\operatorname{diag}(0,\,0.01,\,0.02,\dots,1.99,\,2,\,2.5,\,3)\in\mathbb R^{203\times203}$$
-<p>De tabel geeft de drie grootste Ritz-waarden, vanaf \(k=3\).</p>
+<h4>1. De drie grootste Ritz-waarden per iteratie</h4>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>\(\lambda_{k-2}^{(k)}\)</th><th>\(\lambda_{k-1}^{(k)}\)</th><th>\(\lambda_k^{(k)}\)</th></tr></thead><tbody>
 ${[
   [1, "", "", "1.0172414"],
@@ -289,8 +317,9 @@ ${[
   )
   .join("")}
 </tbody></table></div>
-<p>De grootste Ritz-waarde nadert snel \(3\), de tweede nadert \(2.5\), en de derde schuift naar de rand van de groep bij \(2\). In de tiende stap los je een eigenwaardenprobleem van \(10\times10\) op, terwijl het oorspronkelijke probleem dimensie 203 heeft.</p>
-<p>De tabel toont enkel de drie grootste Ritz-waarden. Bij \(k\le3\) zijn dat alle Ritz-waarden, want \(H_k\) heeft er dan maar \(k\). Ook de kleinste Ritz-waarde loopt naar de rand van het spectrum, hier \(0\). Na tien stappen is ze \(0.027\). Dat gaat trager, omdat \(0\) midden in een dichte groep eigenwaarden ligt. De losse eigenwaarden \(3\) en \(2.5\) liggen ver van de rest, en die vind je het snelst.</p></div>`,
+<h4>2. Alle Ritz-waarden in beeld</h4>
+<figure class="fig-plot">${fig93()}<figcaption>Elke rij toont de Ritz-waarden van één iteratie.</figcaption></figure>
+<p><b>Besluit.</b> De losse eigenwaarden \(3\) en \(2.5\) vind je het snelst. In stap 10 los je daarvoor een probleem van \(10\times10\) op, terwijl het oorspronkelijke probleem dimensie 203 heeft.</p>`),
     );
     ui.quiz(root, {
       q: "Waarom hoef je \\(Q_k^*AQ_k\\) bij Arnoldi niet uit te rekenen?",

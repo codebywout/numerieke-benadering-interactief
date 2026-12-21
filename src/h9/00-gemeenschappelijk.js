@@ -7,7 +7,7 @@
    ===================================================================== */
 
 const add = (root, html) => { root.insertAdjacentHTML('beforeend', html); return root.lastElementChild; };
-const B = ui.box, P = ui.proof;
+const B = ui.box, P = ui.proof, V = ui.example;
 
 /* ---------- voorbeelden uit de cursus ---------- */
 const A91 = [[1, .5, 2], [2, 0, 3], [-1, 2, 4]];
@@ -33,6 +33,20 @@ function getRitz93() {
 }
 
 const lessons = [];
+
+/* één speler met een keuze uit voorbeelden, in plaats van meerdere spelers onder elkaar
+   opts: [{ t: naam, A: matrix, b: startvector, n: waar je op moet letten }] */
+function arnKeuze(parent, opts, mode) {
+  const ctl = add(parent, '<div class="controls arn-keuze"></div>'), note = add(parent, '<p class="arn-note"></p>'), host = add(parent, '<div></div>');
+  const toon = (i) => {
+    const o = opts[i];
+    if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([note]);
+    note.innerHTML = o.n; host.innerHTML = '';
+    arnPlayer(host, o.A, o.b, mode);
+  };
+  ui.select(ctl, 'Voorbeeld', opts.map((o, i) => ({ v: i, t: o.t })), (v) => { toon(+v); ui.typeset(note); }, 0);
+  toon(0);
+}
 
 /* speler: Algoritme 6 (Arnoldi) of 7 (Lanczos) regel per regel op een 3×3-matrix, met een 3D-tekening */
 function arnPlayer(parent, A, b, mode = "arnoldi") {

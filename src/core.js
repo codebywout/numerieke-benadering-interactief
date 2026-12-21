@@ -247,6 +247,10 @@ const ui = {
     return `<div class="box ${type}"><div class="box-title">${ttl}</div>${body}</div>`;
   },
 
+  /* voorbeeld als kaart, altijd open. De titel is een gewone h2 erboven (dan staat hij in "Op deze pagina").
+     Opbouw: <p><b>Gegeven.</b> …</p>, stappen als <h4>1. …</h4>, en <p><b>Besluit.</b> …</p> (zie shapeExample). */
+  example(body) { return `<div class="voorbeeld vb">${body}</div>`; },
+
   proof(body, label = 'Bewijs') {
     return `<details class="proof"><summary><span class="chev" aria-hidden="true"></span>${label}</summary><div>${body}</div></details>`;
   },
@@ -321,7 +325,7 @@ const ui = {
   },
   autoTerms(root) {
     const used = new Set($$('.term', root).map(t => t.dataset.key));
-    const skip = 'h1,h2,h3,.demo,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
+    const skip = 'h1,h2,h3,.demo,.controls,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
     const list = [];
     Object.entries(TERM_WORDS).forEach(([k, ws]) => ws.forEach(w => list.push([k, w])));
     list.sort((a, b) => b[1].length - a[1].length);
@@ -594,7 +598,7 @@ const ui = {
 
   /* In- en uitklappen van uitgewerkte voorbeelden en demo's (standaard ingeklapt). */
   folding(root) {
-    $$('.voorbeeld > .fold-body', root).forEach(b => ui.shapeExample(b));
+    $$('.voorbeeld > .fold-body, .vb', root).forEach(b => ui.shapeExample(b));
     // extra voorbeelden die na elkaar komen, vormen samen één rustig lijstje
     $$('.box.voorbeeld.ex-extra', root).forEach(b => {
       const prev = b.previousElementSibling;

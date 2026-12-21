@@ -724,8 +724,8 @@ button.ex-head:focus-visible { outline: 2px solid var(--accent); outline-offset:
   button.ex-head { padding: 12px 14px; gap: 12px; }
   .ex-ico { width: 32px; height: 32px; }
   .voorbeeld > .fold-body { padding: 14px 14px 16px; }
-  .ex-step { padding-left: 32px; } .ex-nr { width: 24px; height: 24px; font-size: 12px; } .ex-step::before { left: 11px; top: 26px; }
-  .ex-step > mjx-container[display="true"], .ex-step > .scroll-x { margin-left: -32px; width: calc(100% + 32px); max-width: none; }
+  .ex-step { padding-left: 32px; } .ex-nr { width: 24px; height: 24px; font-size: 12px; } .ex-step::before { display: none; }
+  .ex-step > mjx-container[display="true"], .ex-step > .scroll-x { margin-left: -32px !important; width: calc(100% + 32px); max-width: none; }
   .voorbeeld .ex-head .fold-hint { padding: 6px; } .voorbeeld .ex-head .fold-hint .fold-txt { display: none; }
 }
 
@@ -1422,6 +1422,17 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .home-prog { height: 5px; max-width: 620px; margin-top: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .home-prog > div { height: 100%; border-radius: 99px; background: var(--ok); }
 
+/* voorbeeld als open kaart: gegeven, genummerde stappen, besluit */
+.vb { border-radius: 14px; padding: 18px 22px 20px; margin: 14px 0 24px; min-width: 0; }
+.vb p, .vb li { max-width: none; }
+.vb .ex-step { min-width: 0; }
+.vb .fig-plot { background: none; border: 0; padding: 4px 0; margin: 10px 0; }
+.vb .ex-besluit > mjx-container[display="true"] { margin-bottom: 0 !important; }
+.lesson table.overview td:first-child { white-space: normal; }
+.arn-keuze { margin-top: 18px; }
+.arn-note { margin: 8px 0 10px; color: var(--muted); }
+@media (max-width: 600px) { .vb { padding: 14px 14px 16px; } .vb .ex-gegeven { padding: 10px 12px; } .vb .ex-besluit { padding-right: 12px; } }
+
 /* smalle kopbalk: alles past op één rij */
 @media (max-width: 560px) {
   .topbar { gap: 8px; }
@@ -1453,7 +1464,7 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .layout, .lesson-wrap { display: block; }
   .main { padding: 0; }
   .content, .lesson { max-width: none; }
-  .prose, .box, .quiz, .lead, .lesson p, .lesson li, details.proof { max-width: none; }
+  .prose, .box, .vb, .quiz, .lead, .lesson p, .lesson li, details.proof { max-width: none; }
   h1, h2, h3, .demo-head, .box-title { break-after: avoid; }
   svg, .quiz, table.data tr, mjx-container[display="true"] { break-inside: avoid; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

@@ -9,56 +9,29 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Is \(A\) Hermitiaans, dan is ook \(H_k\) Hermitiaans. Een Hermitiaanse Hessenberg-matrix is tridiagonaal. In elke stap van Arnoldi moet je de nieuwe vector dan maar tegen de twee vorige vectoren orthogonaliseren, niet tegen alle. Dat is het algoritme van Lanczos. Elke stap kost zo even veel, hoe groot de ruimte ook wordt.</p>
-<h2>\(H_k\) wordt tridiagonaal</h2>
-<p>Is de matrix \(A\) Hermitiaans, dus \(A=A^*\), dan zijn de matrices \(H_k\) uit Arnoldi ook Hermitiaans en tridiagonaal. Voor \(k=m\) herleidt de recursiebetrekking (9.8) zich tot \(AQ_m=Q_mH_m\), met \(Q_m\in\mathbb C^{m\times m}\). Daaruit volgt</p>
-$$Q_m^*AQ_m=H_m .$$
-<p>Het linkerlid is Hermitiaans, want \((Q_m^*AQ_m)^*=Q_m^*A^*Q_m=Q_m^*AQ_m\). Dus is ook \(H_m\) Hermitiaans. Een Hessenberg-matrix heeft nullen onder de subdiagonaal. Is ze ook Hermitiaans, dan staan er ook nullen boven de superdiagonaal, en is ze tridiagonaal. De matrix \(H_k\), met \(k\lt m\), is een diagonaal blok van \(H_m\), en dus ook tridiagonaal.</p>
-<h2>Algoritme 7</h2>
-<p>Daarmee vereenvoudigt Algoritme 6 tot Algoritme 7. We spreken nu van het algoritme van <b>Lanczos</b>.</p></div>`,
-    );
-    arnPlayer(
-      root,
-      [
-        [2, 1, 0],
-        [1, 3, 1],
-        [0, 1, 4],
-      ],
-      [1, 1, 1],
-      "lanczos",
-    );
-    add(
-      root,
-      tex`<div class="prose"><p>Je kan de vereenvoudiging ook zo lezen. Om \(Aq_j\) te orthogonaliseren ten opzichte van \(q_1,\dots,q_j\), volstaat het om die vector te orthogonaliseren ten opzichte van \(q_{j-1}\) en \(q_j\). Alle andere componenten zijn al nul. Regel 11 is dus een recursie met drie termen.</p>
+      tex`<div class="prose"><h2>\(H_k\) wordt tridiagonaal</h2>
+<p>Neem \(A=A^*\). Voor \(k=m\) wordt de recursiebetrekking (9.8) \(AQ_m=Q_mH_m\), dus</p>
+$$H_m=Q_m^*AQ_m .$$
+<ol>
+<li>Het rechterlid is Hermitiaans, want \((Q_m^*AQ_m)^*=Q_m^*A^*Q_m=Q_m^*AQ_m\). Dus is \(H_m\) Hermitiaans.</li>
+<li>\(H_m\) is ook een Hessenberg-matrix, met nullen onder de subdiagonaal. Door de symmetrie staan er dan ook nullen boven de superdiagonaal.</li>
+<li>\(H_k\), met \(k\lt m\), is een diagonaal blok van \(H_m\), en dus ook tridiagonaal.</li>
+</ol>
+$$H_k=\begin{bmatrix}\times&\times&0&0\\\times&\times&\times&0\\0&\times&\times&\times\\0&0&\times&\times\end{bmatrix}\qquad(k=4)$$
+<h2>Drie termen in plaats van \(j+1\)</h2>
+<p>In kolom \(j\) blijven enkel \(h_{j-1,j}\), \(h_{jj}\) en \(h_{j+1,j}\) over. Je moet \(Aq_j\) dus enkel nog orthogonaliseren ten opzichte van \(q_{j-1}\) en \(q_j\).</p>
 $$h_{j+1,j}\,q_{j+1}=Aq_j-h_{j-1,j}\,q_{j-1}-h_{jj}\,q_j$$
-<p>Elke stap kost daardoor naast het matrix-vectorproduct een vast aantal bewerkingen, hoe groot \(j\) ook wordt.</p>
-<h2>Meer voorbeelden</h2>
-<p>Dezelfde speler met andere symmetrische matrices. Let op regel 9. Daar kopieert Lanczos \(h_{12}\) uit \(h_{21}\), waar Arnoldi een inproduct zou uitrekenen.</p>
-<p><b>Dezelfde matrix als bij Arnoldi.</b> Met \(A=\operatorname{diag}(1,2,3)\) en \(b=[1\ 1\ 1]^T\) krijg je precies dezelfde \(H\) en \(Q\) als in de eerste speler bij Arnoldi.</p></div>`,
+<p>Naast het matrix-vectorproduct kost elke stap zo een vast aantal bewerkingen, hoe groot \(j\) ook wordt.</p>
+<h2>Algoritme 7</h2>
+<p>Algoritme 6 vereenvoudigt tot het algoritme van <b>Lanczos</b>. Let op regel 9. Daar kopieer je \(h_{j,j-1}\), waar Arnoldi een inproduct uitrekent.</p></div>`,
     );
-    arnPlayer(
+    arnKeuze(
       root,
       [
-        [1, 0, 0],
-        [0, 2, 0],
-        [0, 0, 3],
+        { t: "tridiagonaal", A: [[2, 1, 0], [1, 3, 1], [0, 1, 4]], b: [1, 1, 1], n: tex`Volg Algoritme 7 regel per regel.` },
+        { t: "diagonaal", A: [[1, 0, 0], [0, 2, 0], [0, 0, 3]], b: [1, 1, 1], n: tex`Dezelfde matrix als bij Arnoldi. Je krijgt precies dezelfde \(H\) en \(Q\).` },
+        { t: "vol", A: [[4, 1, 2], [1, 3, 0], [2, 0, 1]], b: [1, 0, 1], n: tex`\(A\) is symmetrisch zonder veel nullen. Ook hier is \(H\) symmetrisch, met \(h_{12}=h_{21}\).` },
       ],
-      [1, 1, 1],
-      "lanczos",
-    );
-    add(
-      root,
-      tex`<div class="prose"><p><b>Een volle symmetrische matrix.</b> Ook zonder nullen in \(A\) is \(H\) symmetrisch, met \(h_{12}=h_{21}\).</p></div>`,
-    );
-    arnPlayer(
-      root,
-      [
-        [4, 1, 2],
-        [1, 3, 0],
-        [2, 0, 1],
-      ],
-      [1, 0, 1],
       "lanczos",
     );
     ui.quiz(root, {
