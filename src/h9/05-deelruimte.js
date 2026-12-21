@@ -9,9 +9,7 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In plaats van één vector vermenigvuldig je nu \(n\) vectoren tegelijk met \(A\). Zonder ingrijpen draaien ze allemaal naar dezelfde dominante eigenvector. Maak ze daarom na elke stap opnieuw orthonormaal, met een QR-factorisatie. De eerste vector vindt dan de grootste eigenvector, de tweede de volgende, en zo verder. Zo vind je de \(n\) grootste eigenwaarden samen.</p>
-<h2>De iteratie</h2>
+      tex`<div class="prose"><h2>De iteratie</h2>
 <p>We itereren nu op een volledige deelruimte, opgespannen door \(n\) orthonormale vectoren \(q_1^{(0)},\dots,q_n^{(0)}\), met typisch \(n\ll m\). Van de ruimte opgespannen door \(Aq_1^{(0)},\dots,Aq_n^{(0)}\) bepalen we een orthonormale basis \(q_1^{(1)},\dots,q_n^{(1)}\), en daarmee itereren we opnieuw.</p>
 <p>Uit §2.3 weet je dat orthogonaliseren hetzelfde is als een onvolledige QR-factorisatie. Noem \(Q_k=[q_1^{(k)}\ \cdots\ q_n^{(k)}]\). Vanaf een beginmatrix \(Q_0\) wordt de iteratie dan</p>
 $$P_k=A\,Q_{k-1},\qquad Q_kR_k=P_k,\qquad k=1,2,3,\dots \tag{9.5}$$
