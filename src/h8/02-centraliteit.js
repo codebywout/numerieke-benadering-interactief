@@ -102,7 +102,6 @@ $$\Bigl(I+\frac A{1!}+\frac{A^2}{2!}+\dots+\frac{A^n}{n!}+\cdots\Bigr)_{ii}=\big
       tex`<div class="prose"><h2>De centraliteit berekenen</h2>
 <p>Je vindt de meest centrale knoop door \(e^A\) te berekenen en de diagonaalelementen te vergelijken. Daarvoor gebruik je een eigenwaardenontbinding. Als \(A=X\operatorname{diag}(\lambda_1,\dots,\lambda_N)X^{-1}\), dan is</p>
 $$e^A=X\operatorname{diag}\bigl(e^{\lambda_1},\dots,e^{\lambda_N}\bigr)X^{-1}.$$
-<p>Waarom? In elke macht vallen de factoren \(X^{-1}X\) in het midden weg, dus \(A^n=X\Lambda^nX^{-1}\) met \(\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_N)\). Tel je de reeks term per term op, dan staat in het midden \(\sum_n\Lambda^n/n!\). Dat is een diagonaalmatrix met de getallen \(e^{\lambda_j}\). Omdat \(A\) hier symmetrisch is, kan je \(X\) bovendien orthogonaal kiezen, zodat \(X^{-1}=X^T\). Dan is \((e^A)_{ii}=\sum_jX_{ij}^2e^{\lambda_j}\).</p>
 <p>De kern van zo'n algoritme is dus een volledige eigenwaardenontbinding van \(A\), bijvoorbeeld met het impliciet verschoven QR-algoritme uit §9.2.</p>
 <p>Voor Voorbeeld 8.3 vergelijken we de lussen van lengte 2, de lussen van lengte 3 en de centraliteit. De grootte van een knoop volgt telkens de waarde.</p>
 ${ceItem(
