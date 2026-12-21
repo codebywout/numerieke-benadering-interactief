@@ -46,7 +46,7 @@ lessons.push({
 <p>De algoritmes werken voor elke matrix. In de analyse veronderstellen we wel dat \(A\in\mathbb C^{m\times m}\) diagonaliseerbaar is, dus</p>
 $$A = XDX^{-1}. \tag{9.1}$$
 <p>De kolommen van \(X=[x_1\ \cdots\ x_m]\) zijn eigenvectoren, en \(D=\operatorname{diag}(\lambda_1,\dots,\lambda_m)\) bevat de bijhorende eigenwaarden. We ordenen die volgens hun modulus, van groot naar klein.</p>
-$$|\lambda_1|\ge|\lambda_2|\ge\cdots\ge|\lambda_m| \tag{9.2}$$
+$$|\lambda_1|\ge|\lambda_2|\ge\cdots\ge|\lambda_m|. \tag{9.2}$$
 <p>De eigenwaarde \(\lambda_1\) noemen we de dominante eigenwaarde.</p></div>`,
     );
     ui.quiz(root, {
