@@ -158,7 +158,7 @@ $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \ta
       B(
         "stelling",
         " 8.3.4",
-        tex`<p>Veronderstel dat \(\lambda_{N-1}\lt\lambda_{N-2}\). Dan is het minimum van (8.8) gelijk aan \(\tfrac14N\lambda_{N-1}\), en het wordt bereikt door \(v_{N-1}\), de eigenvector van \(L\) bij de eigenwaarde \(\lambda_{N-1}\).</p>`,
+        tex`<p>Veronderstel dat <span class="term" tabindex="0" role="button" aria-label="uitleg bij de strikte ongelijkheid">\(\lambda_{N-1}\lt\lambda_{N-2}\)<span class="tip" hidden>De strikte ongelijkheid zorgt ervoor dat er één unieke optimale eigenrichting bestaat. Bij gelijke eigenwaarden zijn er meerdere optimale richtingen, waardoor de Fiedler-vector en de daaruit afgeleide partitie niet noodzakelijk uniek zijn.</span></span>. Dan is het minimum van (8.8) gelijk aan \(\tfrac14N\lambda_{N-1}\), en het wordt bereikt door \(v_{N-1}\), de eigenvector van \(L\) bij de eigenwaarde \(\lambda_{N-1}\).</p>`,
       ),
     );
     add(
