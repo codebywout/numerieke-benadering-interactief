@@ -26,7 +26,7 @@ lessons.push({
 $$p^{(k)}=Ax^{(k-1)},\qquad x^{(k)}=\frac{p^{(k)}}{\|p^{(k)}\|},\qquad k=1,2,3,\dots \tag{9.4}$$
 <p>De tweede stap is enkel een normalisatie. Ze verandert de lengte van de vector, maar niet zijn richting. Als \(|\lambda_1|\gt|\lambda_2|\), convergeert \(x^{(k)}\) onder milde voorwaarden naar de eigenvector \(x_1\) bij de dominante eigenwaarde \(\lambda_1\).</p>
 <h2>Waarom het werkt</h2>
-<p>De \(m\) eigenvectoren van \(A\) vormen een basis. Schrijf de startvector daarin, met \(c_1\neq0\).</p>
+<p>De \(m\) eigenvectoren van \(A\) <span class="term" tabindex="0" role="button" aria-label="uitleg: vormen een basis">vormen een basis<span class="tip" hidden>In de eerste stap van dit hoofdstuk namen we aan dat \(A\) altijd diagonaliseerbaar is, dus \(A=XDX^{-1}\). Dan heeft \(A\) \(m\) lineair onafhankelijke eigenvectoren, en die vormen een basis van \(\mathbb C^m\).</span></span>. Schrijf de startvector daarin, met \(c_1\neq0\).</p>
 $$x^{(0)}=\sum_{i=1}^m c_ix_i$$
 <p>Op een constante na berekent de \(k\)-de stap de vector \(A^kx^{(0)}=\sum_{i=1}^m c_i\lambda_i^kx_i\). Deel die door \(c_1\lambda_1^k\).</p>
 $$\frac{1}{c_1\lambda_1^k}A^kx^{(0)}=x_1+\sum_{i=2}^m\frac{c_i}{c_1}\Big(\frac{\lambda_i}{\lambda_1}\Big)^kx_i$$
