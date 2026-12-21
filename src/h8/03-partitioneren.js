@@ -63,10 +63,7 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Je wil een graaf in twee even grote stukken knippen, en daarbij zo weinig mogelijk bogen doorknippen. Alle verdelingen proberen is onbegonnen werk. Schrijf een verdeling daarom als een vector met \(+1\) en \(-1\). Het aantal doorgeknipte bogen is dan een kwadratische vorm met de graaf-Laplaciaan \(L\). Laat je toe dat de vector reële getallen bevat, dan wordt de beste vector een eigenvector van \(L\). Het is de eigenvector bij de tweede kleinste eigenwaarde. Het teken van zijn elementen zegt in welk stuk elke knoop komt.</p>
-<p>De aanpak volgt het artikel [PSL90]. De theoretische basis gaat terug op [Fie73].</p>
-<h2>De graaf-Laplaciaan</h2>
+      tex`<div class="prose"><h2>De graaf-Laplaciaan</h2>
 <p>Voor heel wat problemen rond het partitioneren van grafen en het clusteren van data bestaan algoritmen die op eigenwaarden steunen. We bekijken een eenvoudig geval. Een graaf met een even aantal knopen moet in twee even grote delen gesplitst worden, en daarbij moeten zo weinig mogelijk bogen doorgeknipt worden.</p>
 <p>We vertrekken van een enkelvoudige graaf \(G\) met \(N\) knopen, \(N\) even, en binaire verbindingsmatrix \(A\). De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
 $$\begin{aligned}K&=\{1,\dots,N\}\\B&=\{(i,j)\in K\times K\mid i\lt j,\ i\text{ is verbonden met }j\}\end{aligned}$$
