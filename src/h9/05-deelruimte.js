@@ -41,26 +41,27 @@ $$Q^*AQ\,y=\lambda y$$
 <p>Is de iteratie nog niet geconvergeerd, dan liggen de \(x_i\) niet helemaal in \(\mathcal R(Q_k)\). De eigenwaarden van \(Q_k^*AQ_k\) zijn dan benaderingen van de dominante eigenwaarden, en ze worden beter naarmate de deelruimte convergeert.</p>
 <p>Voor het kleine eigenwaardenprobleem kan je het algoritme van §9.2 gebruiken. Ook van inverse iteratie, eventueel met verschuiving, bestaan er deelruimte-varianten.</p>
 <h2>Voorbeeld 9.2</h2>
-<p>We nemen de matrix hieronder. Haar eigenwaarden zijn \(5\), \(1\) en \(0.1\), met eigenvectoren</p>
-$$A=\begin{bmatrix}-22.2&-19.2&-11.6\\-19.6&-14.6&-9.8\\83.8&67.8&42.9\end{bmatrix},$$
-$$x_1=\begin{bmatrix}0.2357\\0.2357\\-0.9428\end{bmatrix},\quad x_2=\begin{bmatrix}0.4472\\0.0000\\-0.8944\end{bmatrix},\quad x_3=\begin{bmatrix}0.3369\\0.1684\\-0.9264\end{bmatrix}.$$
-<p>We starten met \(Q_0=[e_1\ \ e_2]\). Dan is \(P_1=AQ_0\) gewoon de eerste twee kolommen van \(A\). De eerste kolom van \(P_1\) heeft lengte \(r_{11}=88.879\), en delen geeft \(q_1^{(1)}=[-0.2498\ \ {-0.2205}\ \ 0.9429]^T\). Die vector ligt al dicht bij \(-x_1\). De projectie van de tweede kolom op \(q_1^{(1)}\) heeft lengte \(r_{12}=71.941\). Na die projectie weg te halen, blijft een vector met lengte \(r_{22}=1.765\) over. Die lengte is veel kleiner. De twee kolommen van \(P_1\) wezen dus bijna in dezelfde richting. Het teken van de tweede orthonormale vector is vrij; hier kiezen we de versie met een positieve eerste component. Zo verder vind je</p>
-$$Q_1=\begin{bmatrix}-0.2498&0.6973\\-0.2205&-0.7166\\0.9429&0.0171\end{bmatrix},\qquad Q_2=\begin{bmatrix}-0.2391&0.7054\\-0.2323&-0.7088\\0.9428&0.0043\end{bmatrix},$$
-$$Q_3=\begin{bmatrix}-0.2364&0.7068\\-0.2350&-0.7074\\0.9428&0.0009\end{bmatrix},\qquad Q_4=\begin{bmatrix}-0.2358&0.7071\\-0.2356&-0.7072\\0.9428&0.0002\end{bmatrix}.$$
-<p>De eerste kolom van \(Q_4\) is \(-x_1\). De tweede kolom is niet \(\pm x_2\), want ze moet loodrecht op de eerste staan en \(x_2\) staat niet loodrecht op \(x_1\). Ze ligt wel in de ruimte \(\langle x_1,x_2\rangle\).</p>
-$$Q_4\approx\big[-x_1\ \ \ {-3}x_1+\sqrt{10}\,x_2\big]$$
-<p>De eigenwaarden van de kleine matrix \(Q_k^TAQ_k\) benaderen \(\lambda_1=5\) en \(\lambda_2=1\). De fout op \(\lambda_2\) wordt elke stap ongeveer tien keer kleiner, want \(|\lambda_3|/|\lambda_2|=0.1\).</p>
+<p>Neem \(n=2\) en de matrix \(A\) hieronder, met eigenwaarden \(5\), \(1\) en \(0.1\) en eigenvectoren \(x_1,x_2,x_3\).</p>
+$$A=\begin{bmatrix}-22.2&-19.2&-11.6\\-19.6&-14.6&-9.8\\83.8&67.8&42.9\end{bmatrix},\quad x_1=\begin{bmatrix}0.2357\\0.2357\\-0.9428\end{bmatrix},\ x_2=\begin{bmatrix}0.4472\\0\\-0.8944\end{bmatrix}.$$
+<p><b>Eerste stap.</b> Start met \(Q_0=[e_1\ \ e_2]\). Dan is \(P_1=AQ_0\) de eerste twee kolommen van \(A\). Orthogonaliseren geeft \(r_{11}=88.879\), \(r_{12}=71.941\) en \(r_{22}=1.765\). Dat laatste getal is klein: beide kolommen van \(P_1\) wijzen al bijna in dezelfde richting, die van \(x_1\).</p>
+<p><b>Verdere stappen.</b> De kolommen van \(Q_k\) worden</p>
+$$Q_1=\begin{bmatrix}-0.2498&0.6973\\-0.2205&-0.7166\\0.9429&0.0171\end{bmatrix},\ Q_2=\begin{bmatrix}-0.2391&0.7054\\-0.2323&-0.7088\\0.9428&0.0043\end{bmatrix},\ Q_4=\begin{bmatrix}-0.2358&0.7071\\-0.2356&-0.7072\\0.9428&0.0002\end{bmatrix}.$$
+<p>De eerste kolom gaat naar \(-x_1\). De tweede kolom gaat niet naar \(\pm x_2\), want ze blijft loodrecht op de eerste en \(x_2\) niet. Ze ligt wel in \(\langle x_1,x_2\rangle\):</p>
+$$Q_4\approx\big[-x_1\ \ \ {-3}x_1+\sqrt{10}\,x_2\big].$$
+<p><b>Eigenwaarden.</b> De eigenwaarden van \(Q_k^TAQ_k\) benaderen \(5\) en \(1\). De fout op \(\lambda_2\) wordt per stap ongeveer tien keer kleiner, want \(|\lambda_3|/|\lambda_2|=0.1\).</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">\(k\)</th><th>benadering van \(\lambda_1\)</th><th>benadering van \(\lambda_2\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>5.06727</td><td>1.03380</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>5.00127</td><td>1.00328</td></tr>
 <tr><td style="text-align:left;font-family:inherit">3</td><td>5.00003</td><td>1.00033</td></tr>
 <tr><td style="text-align:left;font-family:inherit">4</td><td>5.00000</td><td>1.00003</td></tr></tbody></table></div>
-<p>Ten slotte de eigenvectoren. Met \(Q_4\) wordt de kleine matrix</p>
+<p><b>Eigenvectoren.</b> Met \(Q_4\) is</p>
 $$Q_4^TAQ_4=\begin{bmatrix}5&12\\0&1\end{bmatrix}.$$
-<p>Die is bovendriehoeks, dus de eigenwaarden \(5\) en \(1\) staan op de diagonaal. Voor \(\lambda=5\) is \(y_1=[1\ \ 0]^T\). Voor \(\lambda=1\) geeft \((Q_4^TAQ_4-I)y=0\) de vergelijking \(4y_1+12y_2=0\), dus \(y_2=[-3\ \ 1]^T\). Met \(x=Q_4y\) ga je terug naar \(\mathbb R^3\).</p>
-$$Q_4y_1=\begin{bmatrix}-0.2357\\-0.2357\\0.9428\end{bmatrix}=-x_1,$$
-$$Q_4y_2=-3\begin{bmatrix}-0.2357\\-0.2357\\0.9428\end{bmatrix}+\begin{bmatrix}0.7071\\-0.7071\\0\end{bmatrix}=\begin{bmatrix}1.4142\\0\\-2.8284\end{bmatrix}$$
-<p>Na normalisatie is de tweede vector \([0.4472\ \ 0\ \ {-0.8944}]^T=x_2\). Een eigenvector mag je met elk getal vermenigvuldigen, dus \(-x_1\) is even goed als \(x_1\). De eigenvector \(x_2\) vind je dus pas als de combinatie \(-3q_1+q_2\) van de kolommen van \(Q_4\).</p></div>`,
+<p>Los \((Q_4^TAQ_4-\lambda I)y=0\) op en ga terug met \(x=Q_4y\):</p>
+<ul>
+<li>\(\lambda=5\): \(y=[1\ \ 0]^T\), dus \(x=q_1=-x_1\). Een eigenvector mag je met elk getal vermenigvuldigen, dus dit is even goed als \(x_1\).</li>
+<li>\(\lambda=1\): \(4y_1+12y_2=0\), dus \(y=[-3\ \ 1]^T\) en \(x=-3q_1+q_2=[1.4142\ \ 0\ \ {-2.8284}]^T\). Na normalisatie is dat \([0.4472\ \ 0\ \ {-0.8944}]^T=x_2\).</li>
+</ul>
+<p>De eigenvector \(x_2\) vind je dus pas als de combinatie \(-3q_1+q_2\) van de kolommen van \(Q_4\).</p></div>`,
     );
     ui.quiz(root, {
       q: "In Voorbeeld 9.2 convergeert de tweede kolom van \\(Q_k\\) niet naar \\(\\pm x_2\\). Is dat een fout?",
