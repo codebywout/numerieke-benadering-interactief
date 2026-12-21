@@ -1238,17 +1238,28 @@ const App = {
     const tip = el('<div class="tooltip" role="tooltip" hidden></div>');
     document.body.appendChild(tip);
     let cur = null;
-    const show = t => {
-      cur = t; tip.innerHTML = $('.tip', t).innerHTML; tip.hidden = false;
+    let timer = 0;
+    const place = t => {
       const r = t.getBoundingClientRect(), W = document.documentElement.clientWidth;
-      const w = Math.min(320, W - 24); tip.style.width = w + 'px';
-      tip.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, W - w - 12)) + 'px';
-      const below = r.bottom + 8, h = tip.offsetHeight;
-      tip.style.top = (below + h > window.innerHeight - 8 ? r.top - h - 8 : below) + 'px';
-      t.setAttribute('aria-expanded', 'true');
+      const w = Math.min(340, W - 24); tip.style.width = w + 'px';
+      const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, W - w - 12));
+      tip.style.left = left + 'px';
+      const h = tip.offsetHeight, up = r.bottom + 12 + h > window.innerHeight - 8 && r.top - h - 12 > 8;
+      tip.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px';
+      tip.classList.toggle('up', up);
+      /* het pijltje wijst naar het midden van het begrip */
+      tip.style.setProperty('--ax', Math.max(14, Math.min(r.left + r.width / 2 - left, w - 14)) + 'px');
     };
-    const hide = () => { if (cur) cur.setAttribute('aria-expanded', 'false'); cur = null; tip.hidden = true; };
-    document.addEventListener('mouseover', e => { const t = e.target.closest('.term, .info-btn'); if (t && t !== cur) show(t); });
+    const show = (t, delay = 0) => {
+      clearTimeout(timer);
+      const go = () => {
+        cur = t; tip.innerHTML = $('.tip', t).innerHTML; tip.hidden = false; place(t);
+        t.setAttribute('aria-expanded', 'true');
+      };
+      if (delay) timer = setTimeout(go, delay); else go();
+    };
+    const hide = () => { clearTimeout(timer); if (cur) cur.setAttribute('aria-expanded', 'false'); cur = null; tip.hidden = true; };
+    document.addEventListener('mouseover', e => { const t = e.target.closest('.term, .info-btn'); if (t && t !== cur) show(t, 120); });
     document.addEventListener('mouseout', e => { const t = e.target.closest('.term, .info-btn'); if (t && !t.contains(e.relatedTarget)) hide(); });
     document.addEventListener('focusin', e => { const t = e.target.closest('.term, .info-btn'); if (t) show(t); });
     document.addEventListener('focusout', e => { if (e.target.closest('.term, .info-btn')) hide(); });

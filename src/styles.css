@@ -1347,6 +1347,17 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .eq-anchor { scroll-margin-top: 120px; }
 @media (pointer: coarse) { .xpop-go { padding: 12px 14px; font-size: 14.5px; } }
 
+/* uitlegballon: zelfde look als de verwijzingskaartjes, met pijltje naar het begrip */
+.tooltip { border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; font-size: 14.5px; line-height: 1.55;
+  box-shadow: 0 12px 32px rgba(10, 20, 40, .16), 0 2px 6px rgba(10, 20, 40, .06); animation: xpop-in .12s ease-out; }
+.tooltip.up { animation-name: xpop-up; }
+.tooltip::before { content: ""; position: absolute; left: var(--ax, 50%); top: -6px; width: 10px; height: 10px; margin-left: -5px;
+  background: var(--surface); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+.tooltip.up::before { top: auto; bottom: -6px; transform: rotate(225deg); }
+.tooltip mjx-container[display="true"] { margin: 8px 0 !important; }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .tooltip, .xpop { animation: none; } }
+
 /* kopbalk: knoppen even hoog en even rond */
 .topbar .menu-btn, .topbar .search-btn { height: 34px; border-radius: 10px; }
 
