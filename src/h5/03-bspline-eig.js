@@ -74,7 +74,7 @@ lessons.push({
           series: [{ pts: xs.map(x => [x, x >= k + 1 ? 0 : Nrec(T, 0, k + 1, x)]), color: 'var(--accent)', width: 3 },
             { pts: T.map(t => [t, 0]), color: 'var(--hot)', marker: true, noLine: true, r: 4 }] })}</div>`;
       };
-      add(root, `<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px">${[1, 2, 3, 4].map(cell).join('')}</div></figure>`);
+      add(root, `<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 24px">${[1, 2, 3, 4].map(cell).join('')}</div></figure>`);
     }
     add(root, tex`<div class="prose"><p>We leiden nu hun eigenschappen af.</p></div>`);
     add(root, B('eigenschap', ' 5.1', tex`$$M_{i,1}(x)=\begin{cases}\dfrac1{t_{i+1}-t_i}&\text{voor }t_i\le x\lt t_{i+1},\\0&\text{elders,}\end{cases} \tag{5.23}$$

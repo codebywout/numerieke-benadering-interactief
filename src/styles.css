@@ -1383,3 +1383,77 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* tekst en formule blijven één lopende regel; de letter staat links */
 .quiz .opts button.opt { display: block; position: relative; padding: 13px 14px 13px 50px; line-height: 1.5; }
 .quiz .opts button.opt::before { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+
+/* ---------- Ronde 15: thema kiezen, meer lucht, compactere lijsten, afdrukken ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 12px; top: 8px; z-index: 70; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--surface); font: 600 14px var(--font-body); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.topbar .theme-btn { flex: none; width: 36px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 10px; background: var(--surface); color: var(--muted); }
+.topbar .theme-btn:hover { color: var(--accent); }
+
+/* de les plakt niet meer tegen de zijbalk of de schermrand */
+@media (min-width: 641px) { .main { padding-inline: clamp(28px, 3vw, 44px); } }
+
+/* zijbalk: stappen dichter bij elkaar, zodat een heel hoofdstuk sneller in beeld past */
+@media (min-width: 901px) {
+  ol.steps { gap: 0; }
+  ol.steps a { padding-block: 6px; }
+  ol.steps li:not(:last-child)::after { top: 35px; bottom: -6px; }
+}
+/* gsm: het gesloten menu is ook met Tab niet bereikbaar */
+@media (max-width: 900px) {
+  .sidebar { visibility: hidden; transition: transform .2s, visibility 0s .2s; }
+  .sidebar.open { visibility: visible; transition: transform .2s; }
+}
+
+/* "Op deze pagina" onder de titel, waar de lijst rechts niet past */
+.toc-m { max-width: 68ch; margin: 18px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.toc-m > summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; font: 600 14px var(--font-display); }
+.toc-m > summary::-webkit-details-marker { display: none; }
+.toc-m > summary::after { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.toc-m[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.toc-m .toc-n { margin-left: auto; font: 400 13.5px var(--font-body); color: var(--muted); }
+.toc-m nav { padding: 4px 6px 8px; border-top: 1px solid var(--line); }
+.toc-m a { display: block; padding: 8px; border-radius: 6px; font-size: 15px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+.toc-m a:hover { background: var(--accent-soft); color: var(--accent); }
+@media (min-width: 1280px) { .toc-m { display: none; } }
+
+/* beginscherm: voortgang over de hele cursus */
+.home-prog { height: 5px; max-width: 620px; margin-top: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.home-prog > div { height: 100%; border-radius: 99px; background: var(--ok); }
+
+/* smalle kopbalk: alles past op één rij */
+@media (max-width: 560px) {
+  .topbar { gap: 8px; }
+  .menu-btn .menu-txt { display: none; }
+  .topbar .menu-btn { width: 36px; padding: 0; }
+  .tcount { min-width: 3.6em; }
+}
+@media (max-width: 350px) { .topbar .brand { display: none; } }
+
+/* smalle gsm: lange woorden in de titel, brede keuzerijen en brede formules in de tekst duwen de pagina niet open */
+.lesson-head h1, .lesson h2, .lesson h3 { overflow-wrap: break-word; }
+@media (max-width: 600px) {
+  .lesson-head h1 { font-size: clamp(23px, 7.4vw, 28px); hyphens: auto; }
+  .lesson mjx-container.mj-wide { display: inline-block; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+  .mj-nb:has(> .mj-wide) { white-space: normal; }
+  .controls > *, .controls .seg { max-width: 100%; }
+}
+
+/* afdrukken: enkel de leerstof, altijd in lichte kleuren */
+@media print {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    --bg: #fff; --surface: #fff; --surface-2: #f1f3f6; --ink: #111; --muted: #4a5262; --line: #cfd5de;
+    --accent: #2252a3; --accent-soft: #e3ebf8; --warm: #b9690f; --warm-soft: #f8ecdc;
+    --hot: #b4291f; --hot-soft: #f9e1de; --ok: #1d7a57; --ok-soft: #dcf1e8; color-scheme: light;
+  }
+  body { font-size: 11pt; }
+  .topbar, .sidebar, .scrim, .skip, .toc, .toc-m, .pager, .st-panel, .player, .tooltip, .xpop, .sr, .info-btn, .fold-btn { display: none !important; }
+  .layout, .lesson-wrap { display: block; }
+  .main { padding: 0; }
+  .content, .lesson { max-width: none; }
+  .prose, .box, .quiz, .lead, .lesson p, .lesson li, details.proof { max-width: none; }
+  h1, h2, h3, .demo-head, .box-title { break-after: avoid; }
+  svg, .quiz, table.data tr, mjx-container[display="true"] { break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

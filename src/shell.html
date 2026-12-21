@@ -6,6 +6,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<script>
+  // gekozen thema meteen zetten, vóór de eerste weergave (anders flitst de pagina)
+  try { const t = JSON.parse(localStorage.getItem('nb:theme')); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch { /* geen opslag */ }
+</script>
 <style>
 /*STYLES*/
 </style>
@@ -23,13 +27,15 @@
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
 
+<button class="skip" id="skipBtn" type="button">Naar de inhoud</button>
 <header class="topbar">
-  <button class="btn menu-btn" id="menuBtn" type="button" aria-label="Inhoud tonen">☰ Inhoud</button>
+  <button class="btn menu-btn" id="menuBtn" type="button" aria-label="Inhoud tonen" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span><span class="menu-txt"> Inhoud</span></button>
   <a class="brand" href="#">
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7fe8"/><stop offset="1" stop-color="#23397f"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><g fill="none" stroke-width="3.600" stroke-linecap="round"><path d="M7 13C9.500 8.500 13 8.500 16 11S22.500 13.500 25 9" stroke="#fff"/><path d="M7 23C9.500 18.500 13 18.500 16 21S22.500 23.500 25 19" stroke="#ffb454"/></g></svg>
     <span>Numerieke benadering</span>
   </a>
   <span class="spacer"></span>
+  <button class="btn theme-btn" id="themeBtn" type="button"></button>
   <nav id="topnav" class="topnav" aria-label="Stap navigatie"></nav>
 </header>
 <div class="layout">

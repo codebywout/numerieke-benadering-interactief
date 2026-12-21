@@ -205,6 +205,7 @@ const ui = {
       const nb = m.parentElement.classList.contains('mj-nb') ? m.parentElement.getBoundingClientRect().width - w : 0;
       const nat = w * 100 / cur, pct = nat + nb <= avail ? 100 : Math.max(70, Math.floor((avail - nb) / nat * 100));
       if (Math.abs(pct - cur) >= 1) m.style.fontSize = pct === 100 ? '' : `${pct}%`;
+      m.classList.toggle('mj-wide', nat * pct / 100 + nb > avail + 1); // past zelfs verkleind niet: scrolt in zijn eigen vak
     });
   },
 
@@ -1003,8 +1004,8 @@ const App = {
         rows += `<li class="hc${all ? ' all' : ''}">
           <a class="hc-main" href="#${nxt.id}">
             <span class="hc-num" aria-hidden="true">${all ? '✓' : num}</span>
-            <span class="hc-txt"><span class="hc-lbl">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
-              <span class="hc-meta">${ls.length} stappen${nd ? ` · ${nd} gedaan` : ''}${nr ? ` · <span class="hc-redo">${nr} opnieuw</span>` : ''}</span></span>
+            <span class="hc-txt"><span class="hc-lbl${/^\d+$/.test(c.num) ? ' vh' : ''}">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
+              ${nd || nr ? `<span class="hc-meta">${nd} van ${ls.length} gedaan${nr ? ` · <span class="hc-redo">${nr} opnieuw</span>` : ''}</span>` : ''}</span>
             <span class="hc-go">${nr ? 'Herhaal' : all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}<span aria-hidden="true"> →</span></span>
           </a>
           ${nd && !all ? `<div class="hc-bar" aria-hidden="true"><div style="width:${100 * nd / ls.length}%"></div></div>` : ''}
@@ -1025,7 +1026,7 @@ const App = {
     const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${rf.lesson.title}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '';
     main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
       <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">${totalDone || redo.length ? 'Begin vooraan' : 'Nog niet begonnen'}</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
-      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} gedaan` : ''}${redo.length ? ` · ${redo.length} opnieuw` : ''}</p></div>
+      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} gedaan` : ''}${redo.length ? ` · ${redo.length} opnieuw` : ''}</p>${totalDone ? `<div class="home-prog" role="progressbar" aria-label="voortgang in de hele cursus" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${totalDone}"><div style="width:${100 * totalDone / total}%"></div></div>` : ''}</div>
       ${redoList}${feat}
       <div class="home-foot">${anyProg ? '<button type="button" class="btn warn-btn" data-act="all-reset">Alle voortgang wissen</button>' : ''}</div>`;
     this.renderSidebar(null);
@@ -1076,11 +1077,15 @@ const App = {
     if (h2s.length >= 2) {
       h2s.forEach((x, i) => { x.id = `${lesson.id}-s${i + 1}`; });
       const toc = el(`<aside class="toc" aria-label="Op deze pagina"><div class="toc-title">Op deze pagina</div>${h2s.map((x, i) => `<a href="#${lesson.id}/s${i + 1}" data-target="${x.id}">${x.textContent}</a>`).join('')}</aside>`);
-      toc.addEventListener('click', e => {
-        const a = e.target.closest('a[data-target]'); if (!a) return; e.preventDefault();
+      // smallere schermen: dezelfde lijst, ingeklapt onder de titel
+      const tocM = el(`<details class="toc-m"><summary>Op deze pagina<span class="toc-n">${h2s.length} delen</span></summary><nav aria-label="Op deze pagina">${$$('a', toc).map(a => a.outerHTML).join('')}</nav></details>`);
+      head.appendChild(tocM);
+      const jump = e => {
+        const a = e.target.closest('a[data-target]'); if (!a) return; e.preventDefault(); tocM.open = false;
         history.replaceState(null, '', a.getAttribute('href'));
-        document.getElementById(a.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+        document.getElementById(a.dataset.target).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      };
+      toc.addEventListener('click', jump); tocM.addEventListener('click', jump);
       wrap.appendChild(toc);
       let last;
       const spy = () => {
@@ -1347,7 +1352,26 @@ const App = {
     window.addEventListener('hashchange', hide);
   },
 
+  /* licht of donker: volgt het toestel tot je zelf kiest; kies je weer hetzelfde als het toestel, dan volgt het opnieuw */
+  initTheme() {
+    const root = document.documentElement, btn = $('#themeBtn'), mq = matchMedia('(prefers-color-scheme: dark)');
+    const svg = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const SUN = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>');
+    const MOON = svg('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>');
+    const dark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches);
+    const paint = () => { const d = dark(), t = d ? 'Licht thema' : 'Donker thema'; btn.innerHTML = d ? SUN : MOON; btn.title = t; btn.setAttribute('aria-label', t); };
+    btn.addEventListener('click', () => {
+      const nu = dark() ? 'light' : 'dark', same = (nu === 'dark') === mq.matches;
+      if (same) delete root.dataset.theme; else root.dataset.theme = nu;
+      store.set('theme', same ? null : nu); paint();
+    });
+    mq.addEventListener('change', paint); paint();
+  },
+
   init() {
+    this.initTheme();
+    // geen gewone #-link: de hash is van de router
+    $('#skipBtn').addEventListener('click', () => { const h = $('#content h1'); h.tabIndex = -1; h.focus(); });
     this.initTooltips();
     this.initXref();
     window.addEventListener('hashchange', () => this.route());
