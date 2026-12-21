@@ -65,7 +65,7 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>De graaf-Laplaciaan</h2>
 <p>Voor heel wat problemen rond het partitioneren van grafen en het clusteren van data bestaan algoritmen die op eigenwaarden steunen. We bekijken een eenvoudig geval. Een graaf met een even aantal knopen moet in twee even grote delen gesplitst worden, en daarbij moeten zo weinig mogelijk bogen doorgeknipt worden.</p>
-<p>De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
+<p>We vertrekken van een enkelvoudige graaf \(G\) met \(N\) knopen, \(N\) even, en binaire verbindingsmatrix \(A\). De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
 $$\begin{aligned}K&=\{1,\dots,N\}\\B&=\{(i,j)\in K\times K\mid i\lt j,\ i\text{ is verbonden met }j\}\end{aligned}$$
 <p>De voorwaarde \(i\lt j\) vermijdt dubbels, want de graaf is ongericht. Noem \(g(i)\) de graad van knoop \(i\), het aantal bogen vanuit die knoop. De <b>graaf-Laplaciaan</b> \(L\) is dan</p>
 $$L_{ij}=\begin{cases}-1&\text{als }(i,j)\in B\text{ of }(j,i)\in B,\\g(i)&\text{als }i=j,\\0&\text{anders.}\end{cases}$$
