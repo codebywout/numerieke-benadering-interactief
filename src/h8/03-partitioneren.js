@@ -114,8 +114,13 @@ $$\begin{aligned}\tfrac14x^TLx&=\tfrac14\sum_{i=1}^N\sum_{j=1}^NL_{ij}x_ix_j=\tf
 <p>De beste gebalanceerde partitie is dus de oplossing van</p>
 $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <p>Het moeilijke is de eis \(x\in\{-1,1\}^N\), die het probleem discreet maakt. Er zijn \(\tfrac12\binom N{N/2}\) manieren om \(N\) knopen in twee even grote groepen te verdelen, en dat aantal explodeert.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(N\)</th><th>16</th><th>32</th><th>64</th><th>128</th><th>256</th><th>512</th></tr></thead><tbody>
-<tr><td>\(\tfrac12\binom N{N/2}\)</td><td>\(6.4\cdot10^3\)</td><td>\(3.0\cdot10^8\)</td><td>\(9.2\cdot10^{17}\)</td><td>\(1.2\cdot10^{37}\)</td><td>\(2.9\cdot10^{75}\)</td><td>\(2.4\cdot10^{152}\)</td></tr></tbody></table></div>
+<div class="scroll-x"><table class="data" style="width:auto;min-width:0"><thead><tr><th>aantal knopen \(N\)</th><th>aantal verdelingen \(\tfrac12\binom N{N/2}\)</th></tr></thead><tbody>
+<tr><td>16</td><td>\(6.4\cdot10^3\)</td></tr>
+<tr><td>32</td><td>\(3.0\cdot10^8\)</td></tr>
+<tr><td>64</td><td>\(9.2\cdot10^{17}\)</td></tr>
+<tr><td>128</td><td>\(1.2\cdot10^{37}\)</td></tr>
+<tr><td>256</td><td>\(2.9\cdot10^{75}\)</td></tr>
+<tr><td>512</td><td>\(2.4\cdot10^{152}\)</td></tr></tbody></table></div>
 <p>Alles proberen gaat dus niet voor grote \(N\).</p>
 <h2>De relaxatie</h2>
 <p>Het probleem (8.7) is moeilijk omdat elke \(x_i\) enkel \(1\) of \(-1\) mag zijn. Daarom versoepelen we die eis. De \(x_i\) mogen nu elk reëel getal zijn, maar de lengte van \(x\) ligt vast. Een vector met enkel \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\), dus eisen we \(\|x\|_2^2=N\). Zo krijg je de <b>relaxatie</b></p>
