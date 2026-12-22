@@ -63,10 +63,9 @@ $$5a=15.3-10.1=5.2\quad\Longrightarrow\quad a=1.04$$
       const fig = root.querySelector('.h1-fig16');
       const r = rng(16), xs = linspace(0, 1, 60), sig = x => Math.sin(2 * Math.PI * x) * Math.exp(-x) + 0.5 * x;
       const ys = xs.map(x => sig(x) + 0.35 * gauss(r)), p4 = polyfit(xs, ys, 4), fine = linspace(0, 1, 201);
-      fig.innerHTML = ui.plot({ x: [0, 1], y: [-1.5, 2], xlabel: 'x', ylabel: 'f', height: 230, aria: 'ruizig signaal en vierdegraadsbenadering', series: [
-        { pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--accent)', width: 1.2, marker: true, r: 2, label: 'meetpunten' },
-        { pts: fine.map(x => [x, p4(x)]), color: 'var(--hot)', width: 2.4, label: 'kleinste kwadraten, graad 4' }] })
-        + '<figcaption>Zoals Figuur 1.6. Een sterk door ruis verstoord signaal van 60 punten, en de vierdegraadsbenadering volgens (1.17) met alle gewichten 1.</figcaption>';
+      fig.innerHTML = ui.plot({ x: [0, 1], y: [-1.5, 2], height: 230, aria: 'ruizig signaal en vierdegraadsbenadering', series: [
+        { pts: xs.map((x, i) => [x, ys[i]]), color: 'var(--accent)', width: 1.2 },
+        { pts: fine.map(x => [x, p4(x)]), color: 'var(--hot)', width: 2.4 }] });
     }
 
     // ---- demo: Figuur 1.7 ----

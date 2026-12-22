@@ -814,6 +814,8 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 /* statische figuur (grafiek) in doorlopende tekst */
 .fig-plot { margin: 12px 0 16px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .fig-plot figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
+.fig-plot.h1-fig16 { padding: 0; border: 0; border-radius: 0; background: none; }
+.h1-fig16 .grid, .h1-fig16 .axis, .h1-fig16 text { display: none; }
 
 /* ---------- Ronde 9: lees- en leerhulp ---------- */
 /* bewijs-knop na lopende tekst: niet meer tegen de laatste regel */
