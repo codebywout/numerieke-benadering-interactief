@@ -39,18 +39,12 @@ lessons.push({
   id: 'h12-lagerang', title: 'Lage-rangbenaderingen',
   lead: 'Hoe beschrijf je een grote matrix met veel minder getallen? Je zoekt een matrix van lage rang die er dicht bij ligt. De afgeknotte SVD geeft de best mogelijke, QR met kolomverwisselingen een goedkopere.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een matrix kan duizenden of miljoenen getallen bevatten. Toch zit er vaak weinig echte informatie in. In een foto lijken buurpixels op elkaar. Veel kolommen zijn dan bijna combinaties van een paar vaste patronen. Het is zonde om elk getal apart op te slaan.</p>
-<p>De <b>rang</b> telt hoeveel onafhankelijke patronen een matrix nodig heeft. Bij rang 1 is elke kolom een veelvoud van één vector. Bij rang 2 is elke kolom een combinatie van twee vectoren, enzovoort.</p>
-<p>Kijk naar deze matrix.</p>
-$$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}.$$
-<p>De tweede kolom is twee keer de eerste. Eén patroon volstaat, dus de rang is 1. Je kan \(A\) dus exact opslaan met de twee vectoren \((1,2)\) en \((1,2)\). Bij deze kleine matrix is dat nog geen winst, want ook dat zijn vier getallen. Een \(n\times n\)-matrix van rang 1 vraagt zo \(2n\) getallen in plaats van \(n^2\). Bij grote matrices wordt die winst enorm.</p>
-<p>Bij echte data zijn kolommen zelden exacte veelvouden. Dan kies je een kleine rang \(k\) en zoek je de matrix van rang hoogstens \(k\) die het dichtst bij \(A\) ligt. Dat is een <b>lage-rangbenadering</b>. Deze les beantwoordt drie vragen. Hoe meet je hoe dicht een benadering ligt? Hoe vind je een goede benadering? En wat is de beste?</p>
-
-<h2>Demo, een eerste benadering</h2>
-<p><b>Het idee.</b> De matrix \(A\) hieronder heeft singuliere waarden 7 en 1. Uit les 1 weet je dat \(A\) dan een som is van twee lagen van rang 1, namelijk \(\sigma_1u_1v_1^T\) en \(\sigma_2u_2v_2^T\). De eerste laag is sterk, de tweede zwak. Een benadering van rang \(k\) houdt de eerste \(k\) lagen en laat de rest weg.</p>
-<p><b>Wat je ziet.</b> Bovenaan staat \(A\) als som van haar twee lagen. Elke laag heeft rang 1, want haar twee kolommen zijn veelvouden van elkaar. Een blauwe rand betekent bewaard, een rode stippelrand betekent weggelaten. Onderaan staan de benadering, de som van de bewaarde lagen, en de fout, de som van de weggelaten lagen. De kleur van een element toont zijn grootte.</p>
-<p><b>Probeer dit.</b> Zet \(k\) op 0, 1 en 2. Kijk telkens welke laag waar terechtkomt.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Wat is lage rang?</h2>
+<p>De <b>rang</b> telt hoeveel onafhankelijke patronen een matrix nodig heeft. Bij rang 1 is elke kolom een veelvoud van één vector.</p>
+$$\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}$$
+<p>Een \(n\times n\)-matrix van rang 1 vraagt zo \(2n\) getallen in plaats van \(n^2\). Bij echte data zijn kolommen zelden exacte veelvouden. Dan zoek je de matrix van rang hoogstens \(k\) die het dichtst bij \(A\) ligt. Dat is een <b>lage-rangbenadering</b>.</p><h2>Demo, een eerste benadering</h2>
+<p><b>De vraag.</b> \(A\) heeft singuliere waarden 7 en 1, en is dus een som van een sterke laag \(\sigma_1u_1v_1^T\) en een zwakke laag \(\sigma_2u_2v_2^T\). Hoe goed is de benadering als je maar \(k\) lagen houdt?</p>
+<p><b>Wat je ziet.</b> Bovenaan \(A\) als som van haar twee lagen. Blauwe rand is bewaard, rode stippelrand is weggelaten. Onderaan de benadering en de fout.</p><p><b>Probeer dit.</b> Zet \(k\) op 0, 1 en 2. Kijk telkens welke laag waar terechtkomt.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -79,34 +73,24 @@ $$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{
       ui.slider(c, { label: 'rang k', min: 0, max: 2, step: 1, value: k, fmt: v => v }, v => { k = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij rang 1 is de benadering de matrix met alle elementen 3.5. Dat is het gemeenschappelijke patroon van \(A\). De fout is precies de weggelaten laag, met elementen \(\pm0.5\). Haar 2-norm is 1, de weggelaten \(\sigma_2\). De behouden energie is \(\sigma_1^2/(\sigma_1^2+\sigma_2^2)=49/50=98\%\). Met twee getallen per vector, dus vier getallen, beschrijf je \(A\) al bijna volledig. Wat die foutmaten precies betekenen, zie je hieronder.</p>
-
-<h2>Hoe meet je de fout?</h2>
-<p>De fout van een benadering \(B\) is de matrix \(E=A-B\). Net zoals bij vectoren meet je haar grootte met een norm. Twee normen komen telkens terug.</p>
-<p>De <b>Frobeniusnorm</b> telt de kwadraten van alle elementen op en neemt de wortel. Ze meet de totale fout over alle pixels of meetwaarden samen.</p>
-$$\|E\|_F=\sqrt{\sum_{i,j}|e_{ij}|^2}.$$
-<p>De <b>2-norm</b> meet hoe sterk \(E\) een vector met lengte 1 hoogstens uitrekt. Ze meet dus de grootste fout in één richting.</p>
-$$\|E\|_2=\max_{\|x\|_2=1}\|Ex\|_2.$$
-<p>Uit de vorige les weet je dat \(\|E\|_2\) de grootste singuliere waarde van \(E\) is, en \(\|E\|_F^2\) de som van alle gekwadrateerde singuliere waarden. De <b>energie</b> van een matrix is \(\|A\|_F^2\). Het aandeel energie dat een benadering behoudt, is een handige maat in procent.</p>
-
-<h2>Het probleem</h2>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij rang 1 zijn alle elementen 3.5, het gemeenschappelijke patroon van \(A\). De fout is precies de weggelaten laag. Haar 2-norm is \(\sigma_2=1\). Je behoudt \(\sigma_1^2/(\sigma_1^2+\sigma_2^2)=49/50=98\%\) van de energie.</p><h2>Hoe meet je de fout?</h2>
+<p>De fout van een benadering \(B\) is de matrix \(E=A-B\). De <b>Frobeniusnorm</b> meet de totale fout over alle elementen samen.</p>$$\|E\|_F=\sqrt{\sum_{i,j}|e_{ij}|^2}.$$
+<p>De <b>2-norm</b> meet de grootste fout in één richting.</p>$$\|E\|_2=\max_{\|x\|_2=1}\|Ex\|_2.$$
+<p>Volgens de vorige les is \(\|E\|_2\) de grootste singuliere waarde van \(E\), en \(\|E\|_F^2\) de som van alle gekwadrateerde singuliere waarden. De <b>energie</b> van een matrix is \(\|A\|_F^2\).</p><h2>Het probleem</h2>
 <p>Gegeven is \(A\in\mathbb C^{m\times n}\) van rang \(r\). Gezocht is een goede benadering in de verzameling</p>
 $$\mathcal M_k(m,n):=\{B\in\mathbb C^{m\times n}:\operatorname{rang}(B)\le k\},\qquad k\lt r.$$
 <p>Elke matrix van rang hoogstens \(k\) kan je schrijven als</p>
 $$B=XY^*,\qquad X\in\mathbb C^{m\times k},\ Y\in\mathbb C^{n\times k}.$$
-<p>Elke kolom van \(B\) is dus een combinatie van de \(k\) kolommen van \(X\). Die twee smalle factoren bevatten samen \(k(m+n)\) getallen in plaats van \(mn\). Bij een beeld van \(512\times512\) pixels en \(k=20\) zijn dat 20480 getallen in plaats van 262144, ongeveer dertien keer minder.</p>
-<p>De kwaliteit van een benadering \(B\in\mathcal M_k(m,n)\) meet je met \(\|B-A\|\), voor een matrixnorm \(\|\cdot\|\). Meestal is dat de 2-norm of de Frobeniusnorm van hierboven.</p>
-<p>Lage-rangbenaderingen komen op veel plaatsen voor. Bij signaal- en beeldverwerking, bij datacompressie en bij het voorspellen van ontbrekende data, zoals in aanbevelingssystemen. Ook algoritmen voor partiële differentiaalvergelijkingen gebruiken ze, omdat ze een (benaderende) oplossing compact voorstellen. Daar zijn twee redenen voor. Ten eerste besparen de factoren \(X\) en \(Y\) veel geheugen en rekenwerk als \(k\) veel kleiner is dan \(m\) en \(n\). Ten tweede zijn veel fysische systemen en processen achter data van nature laagdimensionaal. Een kleine \(k\) geeft dan al een goede benadering.</p>
-<p>Let op. \(\mathcal M_k(m,n)\) is geen deelruimte. Neem \(B_1=e_1e_1^T\) en \(B_2=e_2e_2^T\). Beide hebben rang 1, maar \(B_1+B_2=I_2\) heeft rang 2. De som verlaat de verzameling. Daarom kan je hier niet de orthogonale projectie op een deelruimte gebruiken, zoals bij kleinste kwadraten. De beste benadering vraagt een eigen redenering.</p>
-
-<h2>Via QR met kolomverwisselingen</h2>
-<p>Het idee is eenvoudig. Kies de langste kolom als eerste patroon. Trek van alle andere kolommen hun deel langs dat patroon af. Wat overblijft, verklaart het eerste patroon nog niet. Kies daaruit opnieuw de langste restkolom, en herhaal. Zo pak je telkens het sterkste patroon dat nog ontbreekt.</p>
-<p>Dat is een QR-factorisatie uit hoofdstuk 2, met één aanpassing. Die werkt zowel met Gram–Schmidt als met Householder-spiegelingen. Vóór stap \(j\) bereken je de 2-norm van alle kolommen die nog niet verwerkt zijn. Bij Householder zijn dat de kolommen \(j\) tot \(n\) van \(R\), beperkt tot de rijen \(j\) tot \(m\). Bij Gram–Schmidt zijn het de restkolommen. De langste kolom verwissel je met kolom \(j\). Pas dan voer je de gewone stap uit. Een verwisseling van kolommen is een vermenigvuldiging rechts met een permutatiematrix. Noem het product van al die permutaties \(P\). Het resultaat is</p>
-$$AP=QR,\qquad\text{of}\qquad A=QRP^T, \tag{12.4}$$
+<p>De twee smalle factoren bevatten samen \(k(m+n)\) getallen in plaats van \(mn\). Bij een beeld van \(512\times512\) pixels en \(k=20\) zijn dat 20480 getallen in plaats van 262144, ongeveer dertien keer minder. De kwaliteit meet je met \(\|B-A\|\), meestal in de 2-norm of de Frobeniusnorm.</p>
+<p>Je vindt lage-rangbenaderingen bij signaal- en beeldverwerking, datacompressie, aanbevelingssystemen en partiële differentiaalvergelijkingen. Ze besparen geheugen en rekenwerk. Bovendien zijn veel processen achter data van nature laagdimensionaal, zodat een kleine \(k\) al volstaat.</p>
+<p>Let op. \(\mathcal M_k(m,n)\) is geen deelruimte.</p>
+$$\begin{bmatrix}1&0\\0&0\end{bmatrix}+\begin{bmatrix}0&0\\0&1\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}$$
+<p>Links staan twee matrices van rang 1, rechts staat rang 2. Een orthogonale projectie op een deelruimte, zoals bij kleinste kwadraten, kan hier dus niet.</p><h2>Via QR met kolomverwisselingen</h2>
+<p>Kies de langste kolom als eerste patroon. Trek van alle andere kolommen hun deel langs dat patroon af. Kies uit wat overblijft opnieuw de langste kolom, en herhaal.</p>
+<p>Dat is een QR-factorisatie uit hoofdstuk 2, met Gram–Schmidt of Householder, met één aanpassing. Vóór stap \(j\) verwissel je de langste restkolom met kolom \(j\). Bij Householder zijn de restkolommen de kolommen \(j\) tot \(n\) van \(R\), beperkt tot de rijen \(j\) tot \(m\). Noem \(P\) het product van alle permutaties. Dan is</p>$$AP=QR,\qquad\text{of}\qquad A=QRP^T, \tag{12.4}$$
 <p>met \(Q\) orthonormale kolommen en \(R\) bovendriehoeks. Door de keuze van de langste kolom dalen de diagonaalelementen van \(R\) in grootte.</p>
-<p>Waarom? In stap 1 staat de langste kolom van \(A\) vooraan. Een orthogonale transformatie verandert geen lengtes. Dus is \(|r_{11}|\) de norm van de langste kolom van \(A\). Kolom \(j\) van \(R\) heeft dezelfde norm als kolom \(j\) van \(AP\), en die is hoogstens \(|r_{11}|\). Een element van die kolom is nooit groter dan de hele kolom, dus \(|r_{11}|\ge|r_{1j}|\). In stap 2 herhaal je dat op de deelmatrix zonder de eerste rij en kolom. Dan is \(|r_{22}|\) de norm van haar langste kolom. Elke kolom van die deelmatrix is een stuk van een kolom die in stap 1 niet langer was dan \(|r_{11}|\). Dus \(|r_{11}|\ge|r_{22}|\). Om dezelfde reden is \(|r_{22}|\ge|r_{2j}|\). Zo ga je door tot \(j=n\).</p>
-$$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
-<p>Stop je na \(k\) stappen, dan heb je de benadering \(A_k^{\mathrm{qr}}=Q_kR_kP^T\) van rang hoogstens \(k\). Hier zijn \(Q_k\) de eerste \(k\) kolommen van \(Q\) en \(R_k\) de eerste \(k\) rijen van \(R\). Volgens (12.5) dragen de eerste rijen van \(R\) het meest bij tot \(A\). Daarom hou je die. De restkolommen die dan overblijven, vormen precies de fout \(AP-Q_kR_k\). De matrix \(P\) hoef je niet als matrix op te slaan. Het volstaat te noteren welke kolommen van plaats gewisseld zijn.</p></div>`);
+<p>Waarom? \(|r_{11}|\) is de norm van de langste kolom van \(A\). Een orthogonale transformatie bewaart lengtes, dus elke kolom van \(R\) heeft hoogstens norm \(|r_{11}|\), en zeker elk element \(r_{1j}\). In stap 2 herhaal je dat op de deelmatrix zonder de eerste rij en kolom. Haar kolommen zijn stukken van vorige kolommen, dus \(|r_{11}|\ge|r_{22}|\). Zo ga je door.</p>$$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,\quad i\le j.\end{aligned} \tag{12.5}$$
+<p>Stop je na \(k\) stappen, dan heb je de benadering \(A_k^{\mathrm{qr}}=Q_kR_kP^T\) van rang hoogstens \(k\), met de eerste \(k\) kolommen van \(Q\) en de eerste \(k\) rijen van \(R\). De restkolommen vormen precies de fout \(AP-Q_kR_k\). Van \(P\) noteer je enkel welke kolommen verwisseld zijn.</p></div>`);
     root.appendChild(ui.algo('QR met kolomverwisselingen (Gram–Schmidt-vorm)', [
       'c_l := a_l,  l = 1..n',
       'voor j = 1..k',
@@ -116,9 +100,8 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
       'A P − Q_k R_k = [0 … 0  c_{k+1} … c_n]  (de restkolommen)',
     ]));
     add(root, tex`<div class="prose"><h2>Een voorbeeld stap voor stap</h2>
-<p>Neem de \(4\times3\)-matrix met kolommen \(a_1=(3,0,4,0)^T\), \(a_2=(1,1,1,1)^T\) en \(a_3=(2,1,2,1)^T\). We voeren het algoritme hierboven uit met \(k=3\).</p>
-<p><b>Wat je ziet.</b> De tabel toont de restkolommen na elke stap. Onder elke restkolom staat een staafje met haar norm. De langste restkolom is oranje. Die wordt in de volgende stap gekozen. Blauwe kolommen zijn de vectoren \(q_j\) die al vastliggen. Daaronder groeit \(R\) rij per rij. Rechts staat de fout als je na deze stap zou stoppen.</p>
-<p><b>Probeer dit.</b> Druk op Volgende. Let bij elke stap op twee dingen. Welke kolom is het langst? En hoeveel krimpen de andere restkolommen als het deel langs de nieuwe \(q_j\) eraf gaat?</p></div>`);
+<p>We voeren het algoritme uit met \(k=3\) op</p>
+$$A=\begin{bmatrix}3&1&2\\0&1&1\\4&1&2\\0&1&1\end{bmatrix}.$$<p><b>Wat je ziet.</b> De restkolommen na elke stap, met een staafje voor hun norm. De langste is oranje en wordt in de volgende stap gekozen. Blauwe kolommen zijn de \(q_j\) die al vastliggen. Daaronder groeit \(R\) rij per rij. Rechts staat de fout als je nu zou stoppen.</p><p><b>Probeer dit.</b> Druk op Volgende. Let bij elke stap op twee dingen. Welke kolom is het langst? En hoeveel krimpen de andere restkolommen als het deel langs de nieuwe \(q_j\) eraf gaat?</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -156,19 +139,18 @@ $$\begin{aligned}&|r_{11}|\ge|r_{22}|\ge\dots\ge|r_{nn}|,\\&|r_{ii}|\ge|r_{ij}|,
             : `<span class="chip"><b>fout van rang ${s} (Frobenius)</b>${nl(errK(s), 4)}</span>`) + '</div></div>';
       }, { label: 'Stap', speed: 2400 });
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij de start is \(a_1\) de langste kolom, met norm 5. Na stap 1 zijn de restkolommen van \(a_2\) en \(a_3\) veel korter. Het grootste deel van \(a_3\) lag immers langs \(q_1\), en dat deel is nu verklaard. Elke stap haalt zo het sterkste patroon weg dat nog ontbreekt. Wat overblijft wordt telkens kleiner, en dat zie je aan de dalende diagonaal van \(R\). De fout van rang \(k\) is de Frobeniusnorm van de restkolommen die nog niet gekozen zijn. De laatste stap vergelijkt met de SVD. Voor rang 2 is de QR-fout 0.1925 en de SVD-fout 0.1359. QR komt dus in de buurt, maar is niet optimaal. Waarom de SVD altijd minstens even goed is, zie je hierna.</p>
-
-<h2>Via de SVD</h2>
-<p>De SVD schrijft \(A\) als een som van rang-1-lagen \(\sigma_iu_iv_i^*\). De lagen staan loodrecht op elkaar en zijn gesorteerd op sterkte \(\sigma_i\). Hou de eerste \(k\) lagen en laat de rest weg.</p>
-$$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*\\&=\sum_{i=1}^k\sigma_iu_iv_i^*.\end{aligned} \tag{12.6}$$
-<p>De fout bestaat precies uit de weggelaten lagen. Hun singuliere waarden zijn \(\sigma_{k+1},\dots,\sigma_r\). Dus</p>
-$$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$
-<p>Een voorbeeld. Een matrix heeft singuliere waarden 5, 3 en 1. Hou je één laag, dan is de fout 3 in de 2-norm en \(\sqrt{9+1}=\sqrt{10}\) in de Frobeniusnorm. Hou je twee lagen, dan is de fout 1 in beide normen. De energie is \(25+9+1=35\). Rang 1 behoudt \(25/35\approx71\%\), rang 2 behoudt \(34/35\approx97\%\). De 2-norm kijkt enkel naar de grootste weggelaten laag. De Frobeniusnorm telt alle weggelaten lagen samen.</p>
-
-<h2>Demo, laag per laag</h2>
-<p><b>Het idee.</b> Formule (12.6) bouwt de benadering laag per laag op. Hier zie je dat gebeuren op een klein beeld van \(24\times24\) pixels, een gezicht met twee ogen boven een balk.</p>
-<p><b>Wat je ziet.</b> Links staat de laag \(\sigma_ku_kv_k^T\) zelf. Grijs is nul, licht is positief, donker is negatief. In het midden staat de som van de eerste \(k\) lagen, dus \(A_k^{\mathrm{swo}}\). Rechts staat het origineel. De staafjes eronder tonen de sterkte \(\sigma_i/\sigma_1\) van elke laag. Blauwe staafjes zitten al in de som. De oranje rand duidt de huidige laag aan.</p>
-<p><b>Probeer dit.</b> Druk op Volgende tot laag 3 en kijk telkens naar het middelste beeld. Wanneer herken je het gezicht? Ga daarna verder tot laag 12 en let op hoe weinig de latere lagen nog veranderen.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Elke stap haalt het sterkste patroon weg dat nog ontbreekt. Daarom daalt de diagonaal van \(R\). De fout van rang \(k\) is de Frobeniusnorm van de restkolommen die nog niet gekozen zijn. Voor rang 2 is ze 0.1925, tegen 0.1359 voor de SVD. QR komt dus in de buurt, maar is niet optimaal.</p><h2>Via de SVD</h2>
+<p>De SVD schrijft \(A\) als een som van rang-1-lagen \(\sigma_iu_iv_i^*\), gesorteerd op sterkte. Hou de eerste \(k\) lagen.</p>$$\begin{aligned}A_k^{\mathrm{swo}}&=U\operatorname{diag}(\sigma_1,\dots,\sigma_k,0,\dots,0)V^*\\&=\sum_{i=1}^k\sigma_iu_iv_i^*.\end{aligned} \tag{12.6}$$
+<p>De fout bestaat uit de weggelaten lagen, met singuliere waarden \(\sigma_{k+1},\dots,\sigma_r\). Dus</p>$$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}-A\|_F&=\sqrt{\sigma_{k+1}^2+\dots+\sigma_r^2}.\end{aligned} \tag{12.7}$$
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een matrix met singuliere waarden 5, 3 en 1. De energie is \(25+9+1=35\).</p>
+<h4>1. Vergelijk rang 1 en rang 2</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th>rang</th><th>fout in 2-norm</th><th>fout in Frobeniusnorm</th><th>energie</th></tr></thead><tbody>
+<tr><td>1</td><td>\(3\)</td><td>\(\sqrt{9+1}\approx3.16\)</td><td>\(25/35\approx71\%\)</td></tr>
+<tr><td>2</td><td>\(1\)</td><td>\(1\)</td><td>\(34/35\approx97\%\)</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De 2-norm kijkt enkel naar de grootste weggelaten laag, de Frobeniusnorm telt ze allemaal samen.</p></div><div class="prose"><h2>Demo, laag per laag</h2>
+<p><b>De vraag.</b> Hoeveel lagen van (12.6) heb je nodig om een klein beeld van \(24\times24\) pixels te herkennen?</p>
+<p><b>Wat je ziet.</b> Links de laag \(\sigma_ku_kv_k^T\), met grijs voor nul, licht voor positief en donker voor negatief. In het midden de som van de eerste \(k\) lagen, rechts het origineel. De staafjes tonen \(\sigma_i/\sigma_1\).</p><p><b>Probeer dit.</b> Druk op Volgende tot laag 3 en kijk telkens naar het middelste beeld. Wanneer herken je het gezicht? Ga daarna verder tot laag 12 en let op hoe weinig de latere lagen nog veranderen.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -189,10 +171,8 @@ $$\begin{aligned}\|A_k^{\mathrm{swo}}-A\|_2&=\sigma_{k+1},\\\|A_k^{\mathrm{swo}}
           + `<div class="readout"><span class="chip"><b>σ${ks}/σ₁</b>${nl(S.s[i] / S.s[0], 3)}</span><span class="chip ${kept > 0.99 ? 'good' : ''}"><b>behouden energie</b>${nl(100 * kept, 2)}%</span><span class="chip"><b>fout in 2-norm = σ${sub(k + 1)}/σ₁</b>${nl((S.s[k] || 0) / S.s[0], 3)}</span></div>`;
       }, { label: 'Laag', fmt: i => i + 1, speed: 1300 });
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Elke laag is een kolom \(u_k\) maal een rij \(v_k^T\). Daarom bestaat ze uit horizontale en verticale strepen. Rechthoekige vormen zoals de balk onderaan passen goed in zo'n streeppatroon. De cirkel heeft veel lagen nodig, want een ronde rand is geen streep. Na drie lagen zit er al meer dan 98% van de energie in. De latere lagen zijn zwak en voegen alleen nog randjes toe.</p>
-
-<h2>De afgeknotte SVD is de beste</h2>
-<p>De afgeknotte SVD is niet zomaar een goede keuze. Geen enkele andere matrix van rang hoogstens \(k\) ligt dichter bij \(A\), zowel in de 2-norm als in de Frobeniusnorm. Dat is de volgende stelling.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Elke laag is een kolom maal een rij, en bestaat dus uit strepen. Rechthoekige vormen passen daar goed in, een ronde rand niet. Na drie lagen heb je al meer dan 98% van de energie.</p><h2>De afgeknotte SVD is de beste</h2>
+<p>Geen enkele andere matrix van rang hoogstens \(k\) ligt dichter bij \(A\), zowel in de 2-norm als in de Frobeniusnorm.</p></div>`);
     add(root, B('stelling', ' 12.2.1 (Eckart–Young–Mirsky)', tex`<p>Voor elke \(k\lt r\) geldt</p>
 $$\begin{aligned}\|A-A_k^{\mathrm{swo}}\|_2&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_2,\\\|A-A_k^{\mathrm{swo}}\|_F&=\min_{B\in\mathcal M_k(m,n)}\|A-B\|_F.\end{aligned}$$`));
     add(root, P(tex`<p><b>Spectrale norm.</b> Neem \(B=XY^*\in\mathcal M_k\), met \(Y\in\mathbb C^{n\times k}\). De ruimte \(\langle v_1,\dots,v_{k+1}\rangle\) heeft dimensie \(k+1\). De nulruimte \(\mathcal N(Y^*)\) heeft dimensie minstens \(n-k\). Samen is dat meer dan \(n\), dus de twee ruimtes hebben een vector \(w\) met \(\|w\|_2=1\) gemeen. Schrijf \(w=\sum_{i=1}^{k+1}c_iv_i\), met \(\sum|c_i|^2=1\). Omdat \(Y^*w=0\), is \((B-A)w=-Aw\), en</p>
@@ -206,21 +186,22 @@ $$\begin{aligned}\|B-A\|_F^2&=\sum_{i=1}^p\sigma_i(B-A)^2\ge\sum_{i=1}^{p-k}\sig
     add(root, tex`<div class="prose"><h2>QR of SVD?</h2>
 <p>Een gevolg van de stelling is dat voor elke \(k\)</p>
 $$\|A_k^{\mathrm{swo}}-A\|\le\|A_k^{\mathrm{qr}}-A\|,$$
-<p>zowel in de 2-norm als in de Frobeniusnorm. Voor dezelfde rang is de fout van de SVD dus nooit groter dan die van QR. QR met kolomverwisselingen is wel goedkoper. Je kan na \(k\) stappen stoppen, en je hoeft geen singuliere vectoren uit te rekenen. Wil je de best mogelijke benadering, of wil je de fout precies kennen, kies dan de SVD. Volstaat een goede benadering en telt de rekentijd, kies dan QR.</p>
-
-<h2>De rang kiezen</h2>
-<p>Met (12.7) kies je \(k\) op basis van de fout die je toelaat. Wil je in de 2-norm een fout van hoogstens \(\varepsilon\), neem dan de kleinste \(k\) met \(\sigma_{k+1}\le\varepsilon\). In de Frobeniusnorm moet de energie van de weggelaten lagen klein genoeg zijn.</p>
-$$\sum_{i=k+1}^r\sigma_i^2\le\varepsilon^2.$$
-<p>Voor een relatieve fout deel je door \(\sigma_1\) of door \(\|A\|_F\). Bij de singuliere waarden 5, 3 en 1 behoudt \(k=2\) al 97% van de energie.</p>
-<p>De opslag van \(A_k^{\mathrm{swo}}\) kost \(k\) kolommen \(u_i\), \(k\) getallen \(\sigma_i\) en \(k\) kolommen \(v_i\). Dat zijn \(k(m+n+1)\) getallen in plaats van \(mn\).</p>
-
-<h2>Voorbeeld 12.1, een grijswaardenbeeld</h2>
-<p>Een beeld van \(512\times512\) pixels is een matrix \(A\). Elk element ligt tussen 0 (zwart) en 255 (wit) en past in één byte. De cursus berekent een QR met kolomverwisselingen en een SVD. Het beeld in de cursus is de zogenaamde 'Fishing boat'-benchmark uit de USC-SIPI Image Database van de University of Southern California. Dan vergelijkt ze de relatieve fouten</p>
-$$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\tilde A_k^{\mathrm{swo}}-A\|}{\|A\|},\\&\|\cdot\|=\|\cdot\|_F\text{ en }\|\cdot\|_2.\end{aligned} \tag{12.8}$$
-<p>De tilde betekent dat elk element afgerond is naar een geheel getal tussen 0 en 255. Zowel \(|r_{ii}|\) als \(\sigma_i\) dalen sterk. Dat is wat compressie mogelijk maakt. Voor dezelfde rang is de SVD-fout kleiner, zoals de stelling voorspelt. Met \(k=20\) is het beeld al goed herkenbaar. Het origineel bestaat uit \(512\cdot512=262144\) getallen. De drie factoren van \(A_{20}^{\mathrm{swo}}\) kosten \(512\cdot20+20+20\cdot512=20500\) getallen, minder dan 8%.</p>
-<p>De demo doet hetzelfde met een eigen beeld van \(96\times96\) pixels, een zeilbootje met een zon en heuvels.</p>
-<p><b>Wat je ziet.</b> Bovenaan staan vier beelden. Het origineel, de SVD-benadering van rang \(k\), het foutbeeld en de QR-benadering van rang \(k\). Het foutbeeld toont \(A-A_k^{\mathrm{swo}}\). Middelgrijs is nul, licht en donker zijn fouten. De balk eronder toont hoeveel getallen de SVD-benadering kost, \(k(2n+1)\) van de \(n^2\). De linkse grafiek toont alle \(\sigma_i\). Blauw bewaar je, grijs laat je weg. De rode lijn is de grens bij \(k\). De rechtse grafiek toont de relatieve fouten (12.8) voor elke \(k\). De grijze verticale lijn staat bij de gekozen \(k\).</p>
-<p><b>Probeer dit.</b> Druk op \(k=1\), dan \(k=5\), dan \(k=20\). Kijk telkens eerst naar het SVD-beeld en dan naar het foutbeeld. Vergelijk ten slotte het SVD-beeld met het QR-beeld.</p></div>`);
+<p>zowel in de 2-norm als in de Frobeniusnorm.</p>
+<div class="scroll-x"><table class="overview"><thead><tr><th></th><th>QR met kolomverwisselingen</th><th>SVD</th></tr></thead><tbody>
+<tr><td>fout</td><td>goed</td><td>de kleinst mogelijke, exact gekend</td></tr>
+<tr><td>rekenwerk</td><td>goedkoper, stopt na \(k\) stappen</td><td>duurder</td></tr></tbody></table></div><h2>De rang kiezen</h2>
+<p>Kies \(k\) op basis van de fout die je toelaat, met (12.7). Voor een fout van hoogstens \(\varepsilon\) in de 2-norm neem je de kleinste \(k\) met \(\sigma_{k+1}\le\varepsilon\). In de Frobeniusnorm moet</p>$$\sum_{i=k+1}^r\sigma_i^2\le\varepsilon^2.$$
+<p>Voor een relatieve fout deel je door \(\sigma_1\) of door \(\|A\|_F\).</p>
+<p>\(A_k^{\mathrm{swo}}\) opslaan kost \(k\) kolommen \(u_i\), \(k\) getallen \(\sigma_i\) en \(k\) kolommen \(v_i\). Dat zijn \(k(m+n+1)\) getallen in plaats van \(mn\).</p><h2>Voorbeeld 12.1, een grijswaardenbeeld</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een beeld van \(512\times512\) pixels is een matrix \(A\) met elementen tussen 0 (zwart) en 255 (wit). De cursus gebruikt de 'Fishing boat'-benchmark uit de USC-SIPI Image Database.</p>
+<h4>1. Vergelijk QR en SVD</h4>
+<p>Bereken de relatieve fouten. De tilde betekent afgerond naar een geheel getal tussen 0 en 255.</p>$$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\tilde A_k^{\mathrm{swo}}-A\|}{\|A\|},\\&\|\cdot\|=\|\cdot\|_F\text{ en }\|\cdot\|_2.\end{aligned} \tag{12.8}$$
+<p>Zowel \(|r_{ii}|\) als \(\sigma_i\) dalen sterk. Voor dezelfde rang is de SVD-fout kleiner.</p>
+<h4>2. Tel de getallen voor \(k=20\)</h4>
+$$512\cdot20+20+20\cdot512=20500\quad\text{tegen}\quad512\cdot512=262144$$
+<p><b>Besluit.</b> Met minder dan 8% van de getallen is het beeld al goed herkenbaar.</p></div><div class="prose"><p>De demo doet hetzelfde met een eigen beeld van \(96\times96\) pixels, een zeilbootje met een zon en heuvels.</p>
+<p><b>Wat je ziet.</b> Bovenaan het origineel, de SVD-benadering, haar foutbeeld en de QR-benadering. In het foutbeeld is middelgrijs nul. De balk toont hoeveel getallen je bewaart. De linkse grafiek toont alle \(\sigma_i\), met de bewaarde in blauw. De rechtse toont de relatieve fouten (12.8) voor elke \(k\).</p><p><b>Probeer dit.</b> Druk op \(k=1\), dan \(k=5\), dan \(k=20\). Kijk telkens eerst naar het SVD-beeld en dan naar het foutbeeld. Vergelijk ten slotte het SVD-beeld met het QR-beeld.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -257,8 +238,7 @@ $$\begin{aligned}&\frac{\|\tilde A_k^{\mathrm{qr}}-A\|}{\|A\|},\quad\frac{\|\til
       [1, 5, 20].forEach(v => { const b = add(c, `<button type="button" class="pbtn" style="padding:4px 10px">k = ${v}</button>`); b.addEventListener('click', () => { k = v; const inp = c.querySelector('input'); inp.value = v; c.querySelector('output').textContent = v; draw(); }); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(k=1\) bestaat het beeld enkel uit horizontale en verticale strepen, één laag \(\sigma_1u_1v_1^T\). Bij \(k=5\) herken je de lucht, de heuvels en de zon. Het foutbeeld toont wat nog ontbreekt, vooral de randen van het bootje en de textuur. Bij \(k=20\) is het beeld goed herkenbaar en is het foutbeeld bijna overal grijs, terwijl je maar ongeveer 40% van de getallen bewaart.</p>
-<p>De linkse grafiek toont alle singuliere waarden. De blauwe bewaar je, de grijze laat je weg. Volgens (12.7) bepalen precies die grijze punten de fout. Ze dalen snel, en daarom werkt de compressie. In de rechtse grafiek is de gestreepte groene lijn \(\sigma_{k+1}/\sigma_1\), de 2-normfout van de SVD. De QR-lijnen liggen telkens boven de SVD-lijnen, zoals de stelling voorspelt, maar volgen hetzelfde verloop.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(k=1\) zie je enkel strepen. Bij \(k=5\) herken je de lucht, de heuvels en de zon. Bij \(k=20\) is het beeld goed herkenbaar, met ongeveer 40% van de getallen. De singuliere waarden dalen snel, en daarom werkt de compressie. De QR-lijnen liggen telkens boven de SVD-lijnen, zoals de stelling voorspelt.</p></div>`);
     ui.quiz(root, { q: 'Een matrix heeft singuliere waarden 6, 2, 2 en 1. Wat is ‖A − A₂‖_F voor de beste benadering van rang 2?',
       opts: ['√5', '2', '3', '√45'], correct: 0,
       why: 'Volgens (12.7) is ‖A − A₂‖_F = √(σ₃² + σ₄²) = √(4 + 1) = √5. In de 2-norm is de fout σ₃ = 2.' });

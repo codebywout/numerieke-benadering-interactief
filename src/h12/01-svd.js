@@ -41,29 +41,18 @@ lessons.push({
   lead: 'Wat doet een matrix met een vector? Ze draait hem en rekt hem uit. De singuliere-waardenontbinding (SVD) splitst dat op in drie eenvoudige stappen en toont in welke richtingen de matrix het sterkst uitrekt.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Waar gaat dit hoofdstuk over?</h2>
-<p>Data en functies worden vaak voorgesteld door een grote matrix. Toch is niet elk getal in die matrix even belangrijk. Dit hoofdstuk behandelt technieken die het belangrijke van het onbelangrijke scheiden. Ze doen dat met een transformatie of een ontbinding die een <b>ijle</b> structuur zichtbaar maakt. Ijl betekent dat enkele getallen bijna alle informatie dragen, en dat de rest bijna nul is. Wie enkel die enkele getallen bewaart, heeft een goede benadering met veel minder getallen.</p>
-<p>Het hoofdstuk heeft vier delen. Deze les behandelt de singuliere-waardenontbinding (SVD), het gereedschap voor de rest (§12.1). Les 2 gebruikt ze om een matrix te benaderen door een matrix van lage rang (§12.2). Les 3 gebruikt ze om de dimensie van een dataset te verkleinen, met principal component analysis (§12.3). Les 4 bekijkt twee andere manieren om ijlheid te vinden, via golven (Fourier) en via resolutie (wavelets) (§12.4).</p>
-
-<h2>Het idee in gewone woorden</h2>
-<p>Een matrix \(A\) neemt een vector \(x\) en geeft een nieuwe vector \(Ax\). Meestal wordt \(x\) daarbij gedraaid én uitgerekt. Dat lijkt ingewikkeld. De SVD toont dat het eigenlijk eenvoudig is.</p>
-<p>Er bestaan loodrechte invoerrichtingen \(v_1,v_2,\dots\) met een bijzondere eigenschap. \(A\) stuurt elke \(v_i\) naar een veelvoud van een uitvoerrichting \(u_i\). Ook die uitvoerrichtingen staan loodrecht op elkaar. Het veelvoud is een getal \(\sigma_i\ge0\), de singuliere waarde. Het zegt hoe sterk \(A\) in die richting uitrekt.</p>
-<p>Elke vector \(x\) is een combinatie van de \(v_i\). Wat \(A\) met \(x\) doet, volgt dus uit drie stappen. Eerst bepaal je hoeveel \(x\) langs elke \(v_i\) wijst. Dan vermenigvuldig je elk stuk met zijn \(\sigma_i\). Ten slotte zet je elk stuk langs de bijhorende \(u_i\).</p>
-<p>In twee dimensies zie je dat meteen. \(A\) maakt van de eenheidscirkel een ellips. De halve assen van die ellips zijn \(\sigma_1u_1\) en \(\sigma_2u_2\). Is een \(\sigma_i\) nul, dan klapt de ellips dicht tot een lijnstuk. De richting \(v_i\) verdwijnt dan volledig.</p>
-<h2>Definitie</h2></div>`);
+<p>Data en functies worden vaak voorgesteld door een grote matrix. Na een geschikte transformatie of ontbinding dragen vaak enkele getallen bijna alle informatie, en is de rest bijna nul. Dat heet een <b>ijle</b> structuur. Wie enkel die getallen bewaart, heeft een goede benadering met veel minder getallen.</p>
+<p>De SVD is daarvoor het belangrijkste gereedschap. Er bestaan loodrechte invoerrichtingen \(v_1,v_2,\dots\) die \(A\) naar loodrechte uitvoerrichtingen \(u_1,u_2,\dots\) stuurt. De singuliere waarde \(\sigma_i\ge0\) zegt hoe sterk \(A\) langs \(v_i\) uitrekt. In twee dimensies wordt de eenheidscirkel zo een ellips met halve assen \(\sigma_1u_1\) en \(\sigma_2u_2\).</p><h2>Definitie</h2></div>`);
     add(root, B('definitie', ': singuliere-waardenontbinding', tex`<p>De singuliere-waardenontbinding van \(A\in\mathbb C^{m\times n}\) is een ontbinding</p>
 $$A=U\Sigma V^*,$$
 <p>met \(U\in\mathbb C^{m\times m}\) en \(V\in\mathbb C^{n\times n}\) unitair, en \(\Sigma\in\mathbb R^{m\times n}\) een rechthoekige diagonaalmatrix met op de diagonaal</p>
 $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0,\qquad p=\min(m,n).$$
 <p>De kolommen \(u_i\) van \(U\) heten <b>linker singuliere vectoren</b>, de kolommen \(v_i\) van \(V\) <b>rechter singuliere vectoren</b>, en de \(\sigma_i\) <b>singuliere waarden</b>.</p>`));
-    add(root, tex`<div class="prose"><p>Unitair betekent dat de kolommen orthonormaal zijn. Ze staan loodrecht op elkaar en hebben lengte 1. Dus \(U^*U=I_m\) en \(V^*V=I_n\). De ster betekent transponeren én complex toevoegen. Voor een reële matrix kan je \(U\) en \(V\) reëel kiezen. De ster is dan gewoon een transpose, en \(U\) en \(V\) heten orthogonaal.</p>
-<p>\(\Sigma\) heeft dezelfde vorm als \(A\). Alleen de elementen \(\sigma_{ii}\) op de diagonaal kunnen verschillen van nul. Is \(m>n\), dan staan onder het vierkante diagonaalblok nog \(m-n\) nulrijen. Is \(m\lt n\), dan staan rechts nulkolommen.</p>
-<p>De <b>rang</b> \(r\) van \(A\) is het aantal singuliere waarden dat niet nul is. Dus \(\sigma_1\ge\dots\ge\sigma_r>0\) en \(\sigma_{r+1}=\dots=\sigma_p=0\).</p>
+    add(root, tex`<div class="prose"><p>Unitair betekent dat de kolommen orthonormaal zijn, dus \(U^*U=I_m\) en \(V^*V=I_n\). De ster is transponeren én complex toevoegen. Voor een reële matrix kan je \(U\) en \(V\) reëel kiezen, en is de ster gewoon een transpose.</p>
+<p>\(\Sigma\) heeft dezelfde vorm als \(A\). Is \(m>n\), dan staan onder het diagonaalblok nog \(m-n\) nulrijen. Is \(m\lt n\), dan staan er rechts nulkolommen.</p><p>De <b>rang</b> \(r\) van \(A\) is het aantal singuliere waarden dat niet nul is. Dus \(\sigma_1\ge\dots\ge\sigma_r>0\) en \(\sigma_{r+1}=\dots=\sigma_p=0\).</p>
 
 <h2>Demo, welke richtingen blijven loodrecht?</h2>
-<p><b>De vraag.</b> \(A\) maakt van de eenheidscirkel een ellips. Welke invoerrichtingen komen terecht op de assen van die ellips? Het antwoord zijn \(v_1\) en \(v_2\). In deze demo zoek je ze zelf.</p>
-<p><b>Het idee.</b> Neem twee invoervectoren \(x\) en \(y\) die loodrecht op elkaar staan. Meestal staan \(Ax\) en \(Ay\) daarna <em>niet</em> meer loodrecht. De matrix trekt het paar scheef. Er is één uitzondering. Voor het paar \(v_1,v_2\) blijft de uitvoer loodrecht. \(Av_1\) en \(Av_2\) liggen dan precies langs de assen van de ellips. Hun lengtes zijn \(\sigma_1\) en \(\sigma_2\).</p>
-<p><b>Wat je ziet.</b> Links staan \(x\) (blauw) en \(y\) (oranje) op de eenheidscirkel. Het groene hoekje toont dat ze loodrecht staan. Met de hoek \(\theta\) draai je het paar rond. Rechts staan \(Ax\) en \(Ay\) op de ellips. Het rode boogje toont de hoek tussen hen. De grijze stippellijnen zijn de assen van de ellips. De twee grafieken eronder tonen, voor elke \(\theta\), de hoek tussen \(Ax\) en \(Ay\) en de lengtes \(\|Ax\|\) en \(\|Ay\|\). De stippen staan bij de \(\theta\) die je nu gekozen hebt.</p>
-<p><b>Probeer dit.</b> Begin bij \(\theta=0^\circ\). Dan is \(x=e_1\) en \(y=e_2\). De hoek tussen \(Ax\) en \(Ay\) is maar \(36.9^\circ\). Draai \(\theta\) langzaam groter. Bij \(\theta=45^\circ\) wordt het rode boogje een groen rechte-hoekteken. \(Ax\) en \(Ay\) liggen dan op de stippellijnen. Lees hun lengtes af, 3.354 en 1.118. Kies daarna een andere matrix en zoek opnieuw. Lukt het niet, druk dan op "toon v₁".</p></div>`);
+<p><b>De vraag.</b> Twee invoervectoren \(x\) en \(y\) staan loodrecht. Meestal staan \(Ax\) en \(Ay\) dat niet meer. Voor welk paar blijft de uitvoer toch loodrecht?</p><p><b>Wat je ziet.</b> Links \(x\) (blauw) en \(y\) (oranje) op de eenheidscirkel, rechts \(Ax\) en \(Ay\) op de ellips. De grijze stippellijnen zijn de assen van de ellips. De twee grafieken tonen, voor elke \(\theta\), de hoek tussen \(Ax\) en \(Ay\) en hun lengtes.</p><p><b>Probeer dit.</b> Draai \(\theta\) van \(0^\circ\) tot het rode boogje bij \(45^\circ\) een groen rechte-hoekteken wordt. Lees de lengtes af, 3.354 en 1.118. Kies daarna een andere matrix. Lukt het niet, druk dan op "toon v₁".</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -111,20 +100,17 @@ $$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_p\ge0,\qquad p=\min(m,n).$$
       jump.addEventListener('click', () => { th = Math.round(info().t1) % 180; const inp = sl.querySelector('input'); inp.value = th; sl.querySelector('output').textContent = th + '°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Kijk naar de linkse grafiek. Voor bijna elke \(\theta\) ligt de hoek tussen \(Ax\) en \(Ay\) niet op 90°. Hij raakt 90° maar op twee plaatsen, bij de groene stippellijnen. Daar is \(x=v_1\) en \(y=v_2\). Bij de tweede stippellijn, 90° verder, zijn de rollen gewoon omgewisseld.</p>
-<p>Kijk dan naar de rechtse grafiek. Op dezelfde plaatsen is \(\|Ax\|\) maximaal of minimaal. Het maximum is \(\sigma_1\). Geen enkele vector van lengte 1 wordt verder uitgerekt, dus \(\sigma_1=\|A\|_2\). Het minimum is \(\sigma_2\). Samen zeggen de twee grafieken dat \(Av_i\) een veelvoud \(\sigma_i\) is van een eenheidsvector \(u_i\), en dat \(u_1\) loodrecht staat op \(u_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\).</p>
-<p>De andere twee matrices tonen bijzondere gevallen. Bij de singuliere matrix is \(\sigma_2=0\). De ellips klapt dicht tot een lijnstuk. Bij \(v_2\) is de uitvoer nul, en die richting vormt de nulruimte. Bij de schuifmatrix ligt \(v_1\) bij ongeveer \(58^\circ\), dus niet langs een as, ook al is de matrix bovendriehoeks. Je kan de singuliere richtingen dus niet zomaar uit de vorm van \(A\) aflezen.</p>
-
-<h2>Drie stappen na elkaar</h2>
-<p>De formule \(Ax=U\Sigma V^*x\) lees je van rechts naar links. Eerst werkt \(V^*\) op \(x\), dan \(\Sigma\), en pas daarna \(U\). De unitaire matrices \(V^*\) en \(U\) draaien (of spiegelen) enkel. Ze veranderen geen lengtes. Alle uitrekking zit in \(\Sigma\). In formules ziet dat er zo uit.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Enkel bij \(x=v_1\) en \(y=v_2\) blijft de hoek 90°. Precies daar is \(\|Ax\|\) maximaal, namelijk \(\sigma_1=\|A\|_2\), en \(\|Ay\|\) minimaal, namelijk \(\sigma_2\). Dat is formule (12.2) verderop, \(Av_i=\sigma_iu_i\). Bij de singuliere matrix is \(\sigma_2=0\) en klapt de ellips dicht tot een lijnstuk.</p><h2>Drie stappen na elkaar</h2>
+<p>Lees \(Ax=U\Sigma V^*x\) van rechts naar links. Eerst werkt \(V^*\), dan \(\Sigma\), dan \(U\). De unitaire matrices \(V^*\) en \(U\) draaien of spiegelen enkel. Alle uitrekking zit in \(\Sigma\).</p></div>`);
     add(root, B('eigenschap', ': de SVD als drie stappen', tex`<p>Schrijf \(x=\sum_{i=1}^n(v_i^*x)\,v_i\). Dan geldt</p>
 $$Ax=\sum_{i=1}^r\sigma_i\,(v_i^*x)\,u_i.$$
 <p>De coördinaat \(v_i^*x\) meet hoeveel \(x\) langs \(v_i\) wijst. \(A\) vermenigvuldigt dat stuk met \(\sigma_i\) en zet het langs \(u_i\).</p>`));
     add(root, tex`<div class="prose"><p>De speler toont de drie stappen op de matrix</p>
 $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
-<p>Voor deze matrix is \(v_1=(1,1)^T/\sqrt2\), \(v_2=(-1,1)^T/\sqrt2\), \(u_1=(1,3)^T/\sqrt{10}\), \(u_2=(-3,1)^T/\sqrt{10}\), \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\). Verderop reken je dat zelf uit. </p>
-<p><b>Wat je ziet.</b> Vier panelen naast elkaar, één per toestand, allemaal op dezelfde schaal. Het eerste paneel is de eenheidscirkel met \(v_1\) en \(v_2\). De andere tonen de figuur na \(V^T\), na \(\Sigma\) en na \(U\). De stippellijn in een paneel is de figuur van het vorige paneel, zodat je ziet wat de stap verandert. Het zwarte punt is één vector \(x\), die je met de schuifregelaar kiest.</p>
-<p><b>Probeer dit.</b> Druk op Volgende en kijk telkens naar het omkaderde paneel. Na \(V^T\) is de cirkel nog altijd een cirkel. Enkel de pijlen zijn gedraaid naar \(e_1\) en \(e_2\). Na \(\Sigma\) wordt de cirkel een liggende ellips. Na \(U\) draait die ellips naar haar eindpositie. Volg ook de lengte van het zwarte punt in de grijze labels.</p></div>`);
+<p>Hier is \(\sigma_1=\tfrac32\sqrt5\approx3.354\) en \(\sigma_2=\tfrac12\sqrt5\approx1.118\), met</p>
+$$v_1=\tfrac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\quad v_2=\tfrac1{\sqrt2}\begin{bmatrix}-1\\1\end{bmatrix},\quad u_1=\tfrac1{\sqrt{10}}\begin{bmatrix}1\\3\end{bmatrix},\quad u_2=\tfrac1{\sqrt{10}}\begin{bmatrix}-3\\1\end{bmatrix}.$$
+<p><b>Wat je ziet.</b> Vier panelen op dezelfde schaal. Eerst de eenheidscirkel met \(v_1\) en \(v_2\), daarna de figuur na \(V^T\), na \(\Sigma\) en na \(U\). De stippellijn is telkens de vorige figuur. Het zwarte punt is een vector \(x\) die je zelf kiest.</p>
+<p><b>Probeer dit.</b> Druk op Volgende en kijk naar het omkaderde paneel. Volg ook de lengte van het zwarte punt.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>'), ctl = add(box, '<div></div>');
@@ -161,10 +147,8 @@ $$A=\begin{bmatrix}1.5&0\\2&2.5\end{bmatrix}.$$
       ui.slider(c, { label: 'punt x op de cirkel', min: 0, max: 355, step: 5, value: phi, fmt: v => v + '°' }, v => { phi = v; draw(); });
       ui.stepper(ctl, 4, i => { k = i; draw(); }, { label: 'Stap', speed: 1500 });
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De lengte van het zwarte punt verandert enkel bij \(\Sigma\). Draaien en spiegelen bewaren lengtes. Na \(V^T\) heeft de vector coördinaten \(v_1^Tx\) en \(v_2^Tx\). \(\Sigma\) vermenigvuldigt de eerste met \(\sigma_1\) en de tweede met \(\sigma_2\). Daarom rekt \(A\) een vector hoogstens met de factor \(\sigma_1\) uit. Dat gebeurt als al zijn lengte in de eerste coördinaat zit, dus als \(x=v_1\). Zet het punt op 45° en controleer het. Na \(V^T\) ligt het op \(e_1\), na \(\Sigma\) op \(\sigma_1e_1\) en na \(U\) op \(\sigma_1u_1\).</p>
-
-<h2>Eigenschappen</h2>
-<p>Uit de definitie volgen meteen enkele eigenschappen. Elke eigenschap beantwoordt een vraag over \(A\).</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De lengte van het zwarte punt verandert enkel bij \(\Sigma\). \(A\) rekt een vector dus hoogstens met de factor \(\sigma_1\) uit. Dat gebeurt bij \(x=v_1\). Zet het punt op 45° en controleer het.</p><h2>Eigenschappen</h2>
+<p>Uit de definitie volgen meteen enkele eigenschappen.</p></div>`);
     add(root, B('eigenschap', ': wat je uit de SVD afleest', tex`<ul><li>De eerste \(r\) kolommen van \(U\) vormen een orthonormale basis van de kolomruimte \(\mathcal R(A)\). De eerste \(r\) rijen van \(V^*\) vormen een orthonormale basis van de rijruimte.</li>
 <li>De laatste \(n-r\) kolommen van \(V\) vormen een orthonormale basis van de nulruimte \(\mathcal N(A)\).</li>
 <li>\(A\) is een som van \(r\) matrices van rang 1,
@@ -176,66 +160,64 @@ volgt dat elke \(v_i\) een eigenvector is van \(A^*A\). De eigenwaarde is \(\sig
 <li>\(\Sigma\) is uniek. Zijn \(\sigma_1>\dots>\sigma_r\) verschillend, dan is elke \(v_i\) met \(i\le r\) uniek op een factor met modulus 1 na. Daarna ligt \(u_i\) vast door \(AV=U\Sigma\), of
 $$Av_i=\sigma_iu_i. \tag{12.2}$$</li>
 <li>\(\|A\|_2=\sigma_1\) en \(\|A\|_F=\sqrt{\sigma_1^2+\dots+\sigma_r^2}\).</li></ul>`));
-    add(root, tex`<div class="prose"><p>Lees die lijst zo. Hoeveel onafhankelijke richtingen laat \(A\) door? Dat is de rang, het aantal \(\sigma_i>0\). Welke invoer verdwijnt? Dat zijn de \(v_i\) met \(\sigma_i=0\). Welke uitvoer kan \(A\) maken? Dat zijn de combinaties van de \(u_i\) met \(\sigma_i>0\). Hoe sterk rekt \(A\) maximaal uit? Dat is \(\sigma_1\). De Frobeniusnorm telt alle uitrekkingen samen in een kwadratensom.</p>
-<p>Waarom verschijnt \(A^*A\)? De lengte van \(Ax\) is \(\|Ax\|_2^2=x^*A^*Ax\). De matrix \(A^*A\) beschrijft dus hoe sterk \(A\) elke richting uitrekt. Haar eigenvectoren zijn de \(v_i\), en haar eigenwaarden de \(\sigma_i^2\). Bij een berekening met de hand zoek je daarom eerst de eigenwaarden van \(A^*A\). Hun vierkantswortels zijn de \(\sigma_i\). Daarna vind je elke \(u_i\) met (12.2), als \(u_i=Av_i/\sigma_i\).</p>
-
-<h2>Waarom kloppen die eigenschappen?</h2>
-<p>Elke eigenschap volgt in één of twee regels uit \(A=U\Sigma V^*\). Het helpt om ze één keer zelf af te leiden. Dan hoef je ze niet van buiten te leren.</p>
-<p><b>Kolomruimte en nulruimte.</b> Schrijf \(Ax=U\Sigma(V^*x)\). De vector \(\Sigma(V^*x)\) heeft enkel in de eerste \(r\) plaatsen iets dat niet nul kan zijn, want \(\sigma_{r+1}=\dots=0\). Dus is \(Ax\) altijd een combinatie van \(u_1,\dots,u_r\). Omgekeerd is \(u_i=Av_i/\sigma_i\) voor \(i\le r\). De kolomruimte is dus precies \(\langle u_1,\dots,u_r\rangle\). Voor \(i>r\) is \(Av_i=\sigma_iu_i=0\). Die \(n-r\) vectoren liggen dus in de nulruimte. Omdat de rang \(r\) is, heeft de nulruimte dimensie \(n-r\), en vormen ze er een basis van.</p>
-<p><b>Som van rang-1-matrices.</b> Schrijf het product \(U\Sigma V^*\) kolom maal rij uit. Kolom \(i\) van \(U\Sigma\) is \(\sigma_iu_i\), en rij \(i\) van \(V^*\) is \(v_i^*\). Een product van matrices is de som van de producten kolom maal rij, dus \(A=\sum_i\sigma_iu_iv_i^*\). Termen met \(\sigma_i=0\) vallen weg.</p>
-<p><b>Formule (12.1).</b> Bereken \(A^*A=(U\Sigma V^*)^*(U\Sigma V^*)=V\Sigma^*U^*U\Sigma V^*\). Omdat \(U^*U=I\), is dat \(V\Sigma^*\Sigma V^*\). Vermenigvuldig rechts met \(V\) en gebruik \(V^*V=I\). Dan krijg je \(A^*AV=V\Sigma^*\Sigma\). Kolom \(i\) zegt \(A^*Av_i=\sigma_i^2v_i\). De matrix \(\Sigma^*\Sigma\) is een \(n\times n\)-diagonaalmatrix met \(\sigma_1^2,\dots,\sigma_p^2\) en verder nullen.</p>
-<p><b>Normen.</b> Unitaire matrices veranderen geen lengtes, dus \(\|Ax\|_2=\|\Sigma V^*x\|_2\). Met \(y=V^*x\), ook van lengte 1, is \(\|\Sigma y\|_2^2=\sum_i\sigma_i^2|y_i|^2\le\sigma_1^2\). Gelijkheid geldt voor \(y=e_1\), dus voor \(x=v_1\). Daarom is \(\|A\|_2=\sigma_1\). Unitaire matrices veranderen ook de Frobeniusnorm niet. Dus is \(\|A\|_F=\|\Sigma\|_F=\sqrt{\sigma_1^2+\dots+\sigma_r^2}\).</p>
-
-<h2>Een klein voorbeeld</h2>
-<p>Neem \(A\) met rijen \((0,2)\) en \((0,0)\). Er geldt \(Ae_1=0\) en \(Ae_2=(2,0)^T\). De richting \(e_2\) wordt dus twee keer zo lang en gaat naar \(e_1\). De richting \(e_1\) verdwijnt.</p>
-<p>De SVD zegt hetzelfde. \(A^TA=\operatorname{diag}(0,4)\) heeft eigenwaarde 4 bij \(e_2\) en eigenwaarde 0 bij \(e_1\). Dus \(\sigma_1=2\), \(\sigma_2=0\), \(v_1=e_2\) en \(v_2=e_1\). Uit (12.2) volgt \(u_1=Av_1/2=e_1\). Door \(\sigma_2=0\) kan je niet delen. Vul \(u_1\) daarom aan tot een orthonormale basis met \(u_2=e_2\). Zo krijg je</p>
-$$U=I,\qquad\Sigma=\begin{bmatrix}2&0\\0&0\end{bmatrix},$$
-$$V=\begin{bmatrix}0&1\\1&0\end{bmatrix}.$$
-<p>De rang is 1. De nulruimte is \(\langle v_2\rangle=\langle e_1\rangle\) en de kolomruimte is \(\langle u_1\rangle=\langle e_1\rangle\).</p>
-
-<h2>Een volledig voorbeeld</h2>
-<p>Neem nu \(A\) met rijen \((3,0)\) en \((4,5)\). Dat is twee keer de matrix uit de speler.</p>
-<p>Bereken eerst</p>
-$$\begin{aligned}A^TA&=\begin{bmatrix}3&4\\0&5\end{bmatrix}\begin{bmatrix}3&0\\4&5\end{bmatrix}\\&=\begin{bmatrix}25&20\\20&25\end{bmatrix}.\end{aligned}$$
-<p>De eigenwaarden volgen uit \((25-\lambda)^2=400\), dus \(25-\lambda=\pm20\). Dat geeft \(\lambda_1=45\) met eigenvector \(v_1=(1,1)^T/\sqrt2\), en \(\lambda_2=5\) met eigenvector \(v_2=(-1,1)^T/\sqrt2\). De singuliere waarden zijn de vierkantswortels, \(\sigma_1=\sqrt{45}=3\sqrt5\approx6.708\) en \(\sigma_2=\sqrt5\approx2.236\).</p>
-<p>Nu de linker singuliere vectoren. \(Av_1=(3,9)^T/\sqrt2\), dus \(u_1=Av_1/\sigma_1=(1,3)^T/\sqrt{10}\). En \(Av_2=(-3,1)^T/\sqrt2\), dus \(u_2=Av_2/\sigma_2=(-3,1)^T/\sqrt{10}\). Controleer dat \(u_1^Tu_2=(-3+3)/10=0\).</p>
-<p>Ten slotte de som van rang-1-matrices.</p>
-$$\sigma_1u_1v_1^T=\begin{bmatrix}1.5&1.5\\4.5&4.5\end{bmatrix},$$
-$$\sigma_2u_2v_2^T=\begin{bmatrix}1.5&-1.5\\-0.5&0.5\end{bmatrix}.$$
-<p>Samen geven ze precies \(A\). Ook de normen kloppen. \(\|A\|_F^2=9+16+25=50=45+5\), en \(|\det A|=15=\sigma_1\sigma_2\). De eerste term alleen lijkt al sterk op \(A\). In de volgende les zie je dat het de beste benadering van rang 1 is.</p>
-
-<h2>Berekening</h2>
-<p>Een computer berekent de SVD in twee fasen. Eerst maakt hij de matrix zo eenvoudig mogelijk met orthogonale transformaties. Die veranderen de singuliere waarden niet. Daarna zoekt een iteratief algoritme de singuliere waarden van die eenvoudige matrix.</p>
-<p>De SVD van \(A^*\) volgt uit die van \(A\). Neem dus \(m\ge n\). In de eerste fase vermenigvuldig je \(A\) links en rechts met orthogonale matrices tot</p>
-$$Q_l^*AQ_r=\begin{bmatrix}A_0\\0\end{bmatrix},$$
-<p>met \(A_0\) vierkant en <b>bidiagonaal</b>. Enkel de diagonaal en de eerste bovendiagonaal zijn niet nul. Bij de Hessenberg-reductie van §9.2.1 moest dezelfde \(Q\) links en rechts staan. Hier mogen \(Q_l\) en \(Q_r\) verschillen. Een Householder-spiegeling links maakt een kolom nul onder de diagonaal. Een Householder-spiegeling rechts maakt een rij nul rechts van de bovendiagonaal. Ze verstoren elkaars nullen niet. Daarom kom je tot bidiagonaal, en niet enkel tot Hessenberg.</p>
-<p>De cursus vraagt dit na te gaan. Volg het patroon voor een \(4\times3\)-matrix. Een kruisje is een element dat niet nul hoeft te zijn. Eerst maakt een spiegeling links kolom 1 nul onder de diagonaal.</p>
-$$\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}$$
-<p>Dan maakt een spiegeling rechts rij 1 nul vanaf kolom 3. Die spiegeling werkt enkel op kolom 2 en 3. Kolom 1 verandert dus niet, en de nullen erin blijven staan. Daarna maakt een spiegeling links kolom 2 nul onder de diagonaal. Die werkt enkel op rij 2 tot 4, dus rij 1 blijft zoals ze was.</p>
-$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}$$
-<p>Een laatste spiegeling links maakt het element op rij 4 in kolom 3 nul. Het resultaat is bidiagonaal, met daaronder een nulrij.</p>
-$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}$$
-<p>Waarom lukt dat niet bij eigenwaarden? Daar moet je links en rechts dezelfde \(Q\) gebruiken, om een gelijkvormige matrix te krijgen. Een spiegeling die kolom 1 nul maakt vanaf rij 2, werkt rechts dan ook op kolom 1 en vult die nullen weer op. Daarom laat je daar het element op rij 2 staan. De spiegeling werkt dan enkel op rij 2 tot \(n\), en rechts enkel op kolom 2 tot \(n\). Kolom 1 blijft zo ongemoeid, maar je komt maar tot Hessenberg. Bij de SVD mag \(Q_l\) verschillen van \(Q_r\), want \(Q_l^*AQ_r\) heeft dezelfde singuliere waarden als \(A\).</p>
-<p>In de tweede fase berekent een iteratief algoritme</p>
+    add(root, tex`<div class="prose"><div class="scroll-x"><table class="overview"><thead><tr><th>vraag</th><th>antwoord</th></tr></thead><tbody>
+<tr><td>hoeveel onafhankelijke richtingen laat \(A\) door?</td><td>de rang, het aantal \(\sigma_i>0\)</td></tr>
+<tr><td>welke invoer verdwijnt?</td><td>de \(v_i\) met \(\sigma_i=0\)</td></tr>
+<tr><td>welke uitvoer kan \(A\) maken?</td><td>combinaties van de \(u_i\) met \(\sigma_i>0\)</td></tr>
+<tr><td>hoe sterk rekt \(A\) maximaal uit?</td><td>\(\sigma_1\)</td></tr></tbody></table></div>
+<p>Met de hand bereken je een SVD zo.</p>
+<ol><li>Zoek de eigenwaarden van \(A^*A\). Hun vierkantswortels zijn de \(\sigma_i\).</li>
+<li>De genormeerde eigenvectoren zijn de \(v_i\).</li>
+<li>Met (12.2) is \(u_i=Av_i/\sigma_i\).</li></ol><h2>Waarom kloppen die eigenschappen?</h2>
+<p>Elke eigenschap volgt in één of twee regels uit \(A=U\Sigma V^*\).</p><p><b>Kolomruimte en nulruimte.</b> In \(Ax=U\Sigma(V^*x)\) heeft \(\Sigma(V^*x)\) enkel in de eerste \(r\) plaatsen iets dat niet nul kan zijn. Dus is \(Ax\) een combinatie van \(u_1,\dots,u_r\). Omgekeerd is \(u_i=Av_i/\sigma_i\) voor \(i\le r\). De kolomruimte is dus \(\langle u_1,\dots,u_r\rangle\). Voor \(i>r\) is \(Av_i=0\). Die \(n-r\) vectoren vormen een basis van de nulruimte, want die heeft dimensie \(n-r\).</p><p><b>Som van rang-1-matrices.</b> Kolom \(i\) van \(U\Sigma\) is \(\sigma_iu_i\), en rij \(i\) van \(V^*\) is \(v_i^*\). Kolom maal rij uitwerken geeft \(A=\sum_i\sigma_iu_iv_i^*\).</p><p><b>Formule (12.1).</b> Omdat \(U^*U=I\), is \(A^*A=V\Sigma^*U^*U\Sigma V^*=V\Sigma^*\Sigma V^*\). Vermenigvuldig rechts met \(V\). Kolom \(i\) zegt dan \(A^*Av_i=\sigma_i^2v_i\).</p><p><b>Normen.</b> Met \(y=V^*x\), ook van lengte 1, is \(\|Ax\|_2^2=\|\Sigma y\|_2^2=\sum_i\sigma_i^2|y_i|^2\le\sigma_1^2\). Gelijkheid geldt voor \(x=v_1\), dus \(\|A\|_2=\sigma_1\). Unitaire matrices veranderen ook de Frobeniusnorm niet, dus \(\|A\|_F=\|\Sigma\|_F\).</p><h2>Een klein voorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een matrix die \(e_1\) doet verdwijnen en \(e_2\) naar \(2e_1\) stuurt.</p>
+$$A=\begin{bmatrix}0&2\\0&0\end{bmatrix}$$
+<h4>1. Singuliere waarden</h4>
+$$A^TA=\begin{bmatrix}0&0\\0&4\end{bmatrix}$$
+<p>De eigenwaarden zijn \(4\) bij \(e_2\) en \(0\) bij \(e_1\). Dus \(\sigma_1=2\), \(\sigma_2=0\), \(v_1=e_2\) en \(v_2=e_1\).</p>
+<h4>2. Linker singuliere vectoren</h4>
+<p>Uit (12.2) volgt \(u_1=Av_1/2=e_1\). Door \(\sigma_2=0\) kan je niet delen. Vul daarom aan tot een orthonormale basis, met \(u_2=e_2\).</p>
+$$A=\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}2&0\\0&0\end{bmatrix}\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
+<p><b>Besluit.</b> De rang is 1. De nulruimte is \(\langle v_2\rangle=\langle e_1\rangle\), de kolomruimte is \(\langle u_1\rangle=\langle e_1\rangle\).</p></div><div class="prose">
+<h2>Een volledig voorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Twee keer de matrix uit de speler.</p>
+$$A=\begin{bmatrix}3&0\\4&5\end{bmatrix}$$
+<h4>1. Singuliere waarden</h4>
+$$A^TA=\begin{bmatrix}3&4\\0&5\end{bmatrix}\begin{bmatrix}3&0\\4&5\end{bmatrix}=\begin{bmatrix}25&20\\20&25\end{bmatrix}$$
+<p>Uit \((25-\lambda)^2=400\) volgt \(\lambda_1=45\) en \(\lambda_2=5\).</p>
+$$\sigma_1=\sqrt{45}\approx6.708,\qquad\sigma_2=\sqrt5\approx2.236$$
+<h4>2. Rechter singuliere vectoren</h4>
+<p>Dat zijn de genormeerde eigenvectoren van \(A^TA\).</p>
+$$v_1=\frac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad v_2=\frac1{\sqrt2}\begin{bmatrix}-1\\1\end{bmatrix}$$
+<h4>3. Linker singuliere vectoren</h4>
+$$u_1=\frac{Av_1}{\sigma_1}=\frac1{\sqrt{10}}\begin{bmatrix}1\\3\end{bmatrix},\qquad u_2=\frac{Av_2}{\sigma_2}=\frac1{\sqrt{10}}\begin{bmatrix}-3\\1\end{bmatrix}$$
+<h4>4. Schrijf als som van rang-1-matrices</h4>
+$$A=\underbrace{\begin{bmatrix}1.5&1.5\\4.5&4.5\end{bmatrix}}_{\sigma_1u_1v_1^T}+\underbrace{\begin{bmatrix}1.5&-1.5\\-0.5&0.5\end{bmatrix}}_{\sigma_2u_2v_2^T}$$
+<p>Controle. \(\|A\|_F^2=9+16+25=50=45+5\), en \(|\det A|=15=\sigma_1\sigma_2\).</p>
+<p><b>Besluit.</b> De eerste term alleen lijkt al sterk op \(A\). In de volgende les zie je dat het de beste benadering van rang 1 is.</p></div><div class="prose"><h2>Berekening</h2>
+<p>Een computer berekent de SVD in twee fasen. Neem \(m\ge n\), anders werk je met \(A^*\). In de eerste fase vermenigvuldig je \(A\) links en rechts met orthogonale matrices. Dat verandert de singuliere waarden niet.</p>$$Q_l^*AQ_r=\begin{bmatrix}A_0\\0\end{bmatrix},$$
+<p>Hier is \(A_0\) vierkant en <b>bidiagonaal</b>. Enkel de diagonaal en de eerste bovendiagonaal zijn niet nul. Een Householder-spiegeling links maakt een kolom nul onder de diagonaal. Een spiegeling rechts maakt een rij nul rechts van de bovendiagonaal.</p><p>De cursus vraagt dit na te gaan. Volg het patroon voor een \(4\times3\)-matrix. Eerst maakt een spiegeling links kolom 1 nul onder de diagonaal.</p>$$\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}$$
+<p>Dan maakt een spiegeling rechts rij 1 nul vanaf kolom 3. Ze werkt enkel op kolom 2 en 3, dus de nullen in kolom 1 blijven. Een spiegeling links op rij 2 tot 4 maakt daarna kolom 2 nul onder de diagonaal.</p>$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\to\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}$$
+<p>Een laatste spiegeling links maakt het element op rij 4 in kolom 3 nul.</p>$$\begin{bmatrix}\times&\times&0\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}$$
+<p>Bij eigenwaarden (§9.2.1) lukt dat niet. Daar moet links en rechts dezelfde \(Q\) staan. Een spiegeling die kolom 1 nul maakt vanaf rij 2, vult die nullen dan rechts weer op. Daarom kom je daar maar tot Hessenberg. Hier mogen \(Q_l\) en \(Q_r\) verschillen.</p><p>In de tweede fase berekent een iteratief algoritme</p>
 $$A_0=U_0\Sigma_0V_0^*. \tag{12.3}$$
 <p>Dan is \(A=Q_l\begin{bmatrix}U_0\\0\end{bmatrix}\Sigma_0V_0^*Q_r^*\). Hier is de \(U\)-factor \(m\times n\). Dat heet de dunne SVD.</p>
 
 <h2>Waarom niet via \(A^*A\)?</h2>
-<p>Formule (12.1) suggereert een eenvoudige weg. Bereken de eigenwaarden van \(A_0^*A_0\) en neem vierkantswortels. Dat is niet stabiel. Een stabiel eigenwaardenalgoritme maakt op elke eigenwaarde een fout van de orde \(\epsilon\|A_0^*A_0\|_2=\epsilon\|A_0\|_2^2\). Voor een kleine \(\sigma_i^2\) is dat te veel.</p>
-<p>De cursus zegt dit in een voetnoot. Men kan aantonen dat een stabiel algoritme op een individuele eigenwaarde van een Hermitiaanse matrix een fout maakt van dezelfde grootteorde als de norm van de matrix (zie [TB97]). Ongunstig is dan dat \(\|A_0^*A_0\|_2=\|A_0\|_2^2\).</p>
-<p>Een voorbeeld in dubbele precisie, met \(\epsilon\approx10^{-16}\). Stel \(\sigma_1=1\) en \(\sigma_2=10^{-9}\). De eigenwaarden van \(A^TA\) zijn dan 1 en \(10^{-18}\). De fout van de orde \(10^{-16}\) is honderd keer groter dan \(10^{-18}\). De kleine eigenwaarde, en dus \(\sigma_2\), is volledig verloren.</p>
-<p>Beter is de Hermitiaanse matrix</p>
-$$H=\begin{bmatrix}0&A_0^*\\A_0&0\end{bmatrix}.$$
+<p>Volgens (12.1) kan je ook de eigenwaarden van \(A_0^*A_0\) berekenen en vierkantswortels nemen. Dat is niet stabiel. Een stabiel algoritme maakt op elke eigenwaarde een fout van de orde van de norm van de matrix (zie [TB97]), hier \(\epsilon\|A_0^*A_0\|_2=\epsilon\|A_0\|_2^2\). Voor een kleine \(\sigma_i^2\) is dat te veel.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(\sigma_1=1\) en \(\sigma_2=10^{-9}\), in dubbele precisie met \(\epsilon\approx10^{-16}\).</p>
+<h4>1. Via \(A^TA\)</h4>
+<p>De eigenwaarden zijn \(1\) en \(10^{-18}\). De fout is ongeveer \(10^{-16}\), honderd keer groter dan de kleine eigenwaarde.</p>
+<h4>2. Via een matrix met eigenwaarden \(\pm\sigma_i\)</h4>
+<p>De fout op \(\sigma_2=10^{-9}\) zelf is ongeveer \(10^{-16}\). Er blijven zo'n zeven correcte cijfers over.</p>
+<p><b>Besluit.</b> Via \(A^TA\) is \(\sigma_2\) volledig verloren. Kwadrateren verdubbelt het aantal verloren cijfers.</p></div><div class="prose"><p>Zo'n matrix is de Hermitiaanse matrix</p>$$H=\begin{bmatrix}0&A_0^*\\A_0&0\end{bmatrix}.$$
 <p>Daarvoor is geen matrixproduct nodig. Er geldt</p>
 $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}\begin{bmatrix}\Sigma_0&0\\0&-\Sigma_0\end{bmatrix}.$$
-<p>Je gaat dat na per kolom. Neem de kolom \((v_i,u_i)\). Dan is \(H\begin{bmatrix}v_i\\u_i\end{bmatrix}=\begin{bmatrix}A_0^*u_i\\A_0v_i\end{bmatrix}\). Uit \(A_0=U_0\Sigma_0V_0^*\) volgt \(A_0v_i=\sigma_iu_i\) en \(A_0^*u_i=\sigma_iv_i\). Het resultaat is dus \(\sigma_i\) maal de kolom zelf. Met \((v_i,-u_i)\) krijg je op dezelfde manier \(-\sigma_i\) maal de kolom.</p>
-<p>De eigenwaarden van \(H\) zijn dus \(\pm\sigma_1,\dots,\pm\sigma_n\). De eigenvectoren bevatten zowel de linker als de rechter singuliere vectoren. De fout is nu van de orde \(\epsilon\|A_0\|_2\approx10^{-16}\) op \(\sigma_2=10^{-9}\). Er blijven ongeveer zeven correcte cijfers over. Kwadrateren verdubbelt dus het aantal verloren cijfers.</p>
-
-<h2>Demo, zelf meten</h2>
-<p><b>De vraag.</b> Hoeveel nauwkeurigheid kost de omweg via \(A^TA\) echt? Je browser rekent in dubbele precisie, net als Matlab. Je kan het dus gewoon meten.</p>
-<p><b>Wat de demo doet.</b> Ze maakt een \(2\times2\)-matrix waarvan je de singuliere waarden kent, \(\sigma_1=1\) en \(\sigma_2=10^{-p}\). Daarna berekent ze \(\sigma_2\) op twee manieren met de methode van Jacobi, een stabiel eigenwaardenalgoritme. Eén keer uit de eigenwaarden van \(A^TA\), één keer uit die van \(H\). Het algoritme is telkens hetzelfde. Alleen de matrix verschilt.</p>
-<p><b>Wat je ziet.</b> De grafiek toont de relatieve fout op \(\sigma_2\) voor elke \(p\), op een logaritmische schaal. Rood is via \(A^TA\), groen via \(H\). Hoe lager, hoe beter. Een fout van \(10^{-10}\) betekent ongeveer tien correcte cijfers. De dunne stippellijnen zijn de voorspelling uit de tekst hierboven. Onder de grafiek staan de berekende waarden zelf.</p>
-<p><b>Probeer dit.</b> Begin bij \(p=6\). Via \(A^TA\) zijn er nog vijf correcte cijfers, via \(H\) tien. Schuif naar \(p=9\). Via \(A^TA\) blijft er niets over, via \(H\) nog zeven cijfers. Vergelijk ook de helling van de twee lijnen.</p></div>`);
+<p>Ga dat na per kolom. Uit \(A_0v_i=\sigma_iu_i\) en \(A_0^*u_i=\sigma_iv_i\) volgt</p>
+$$H\begin{bmatrix}v_i\\u_i\end{bmatrix}=\begin{bmatrix}A_0^*u_i\\A_0v_i\end{bmatrix}=\sigma_i\begin{bmatrix}v_i\\u_i\end{bmatrix}.$$
+<p>Met \((v_i,-u_i)\) krijg je op dezelfde manier \(-\sigma_i\). De eigenwaarden van \(H\) zijn dus \(\pm\sigma_1,\dots,\pm\sigma_n\), en de eigenvectoren bevatten de linker en rechter singuliere vectoren.</p><h2>Demo, zelf meten</h2>
+<p><b>De vraag.</b> Hoeveel nauwkeurigheid kost de omweg via \(A^TA\) echt? Je browser rekent in dubbele precisie, net als Matlab.</p>
+<p><b>Wat je ziet.</b> De relatieve fout op \(\sigma_2=10^{-p}\) van een \(2\times2\)-matrix met \(\sigma_1=1\), berekend met de methode van Jacobi. Rood is via \(A^TA\), groen via \(H\). De dunne stippellijnen zijn de voorspelling. Een fout van \(10^{-10}\) betekent ongeveer tien correcte cijfers.</p><p><b>Probeer dit.</b> Begin bij \(p=6\). Via \(A^TA\) zijn er nog vijf correcte cijfers, via \(H\) tien. Schuif naar \(p=9\). Via \(A^TA\) blijft er niets over, via \(H\) nog zeven cijfers. Vergelijk ook de helling van de twee lijnen.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -262,7 +244,7 @@ $$H\begin{bmatrix}V_0&V_0\\U_0&-U_0\end{bmatrix}=\begin{bmatrix}V_0&V_0\\U_0&-U_
       ui.slider(c, { label: 'p, met σ₂ = 10⁻ᵖ', min: 0, max: 12, step: 0.25, value: p, fmt: v => nl(v, 2) }, v => { p = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Via \(A^TA\) is de fout op \(\sigma_2^2\) van de orde \(\epsilon\). De relatieve fout op \(\sigma_2\) is dan ongeveer \(\epsilon/\sigma_2^2\). De rode lijn stijgt daarom twee keer zo snel als de groene. De dunne stippellijnen tonen die twee voorspellingen, met \(\epsilon\approx1.1\cdot10^{-16}\). De gemeten fouten springen wat op en neer, maar volgen ze goed. Vanaf \(\sigma_2\approx10^{-8}\) is \(\sigma_2^2\) kleiner dan \(\epsilon\) en blijft er niets over. Via \(H\) is de fout op \(\sigma_2\) zelf van de orde \(\epsilon\). De relatieve fout is dan ongeveer \(\epsilon/\sigma_2\). Bij \(p=9\) zie je de zeven correcte cijfers uit het voorbeeld.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Via \(A^TA\) is de relatieve fout op \(\sigma_2\) ongeveer \(\epsilon/\sigma_2^2\), via \(H\) ongeveer \(\epsilon/\sigma_2\). De rode lijn stijgt dus twee keer zo snel. Vanaf \(\sigma_2\approx10^{-8}\) blijft er via \(A^TA\) niets over.</p></div>`);
     ui.quiz(root, { q: 'Een 5×3-matrix heeft singuliere waarden 4, 1 en 0. Wat is de dimensie van de nulruimte, en wat is ‖A‖_F?',
       opts: ['1 en √17', '2 en 5', '1 en 4', '3 en √17'], correct: 0,
       why: 'Er zijn twee singuliere waarden verschillend van nul, dus de rang is 2. De nulruimte heeft dimensie n − r = 3 − 2 = 1. Verder is ‖A‖_F = √(16 + 1) = √17.' });

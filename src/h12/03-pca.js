@@ -14,27 +14,17 @@ lessons.push({
   id: 'h12-pca', title: 'Principal component analysis',
   lead: 'Hoe vat je een tabel met veel kolommen samen in weinig getallen? Je zoekt de richtingen waarin de rijen het meest van elkaar verschillen. Na centreren zijn dat de rechter singuliere vectoren, en afknotten van de SVD is dimensiereductie.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een datamatrix is een tabel. Elke rij is één meting, bijvoorbeeld één patiënt. Elke kolom is één gemeten grootheid, bijvoorbeeld lengte of gewicht. Een rij is dus een punt in een ruimte met evenveel dimensies als er kolommen zijn. Alle rijen samen vormen een puntenwolk.</p>
-<p>Zo'n wolk is zelden een ronde bol. Meestal is hij langgerekt, want gemeten grootheden hangen vaak samen. Lange mensen zijn bijvoorbeeld meestal ook zwaarder. In één richting liggen de punten dan ver uit elkaar, in een andere richting nauwelijks.</p>
-<p>Principal component analysis (PCA) zoekt die richtingen. De eerste hoofdrichting is de richting waarin de punten het meest van elkaar verschillen. De tweede staat daar loodrecht op en vangt de grootste spreiding die nog overblijft. Zo ga je verder tot je een volledige nieuwe basis hebt.</p>
-<p>Is de spreiding in de laatste richtingen klein, dan laat je die richtingen weg. Elk punt beschrijf je dan met minder getallen. Dat heet dimensiereductie. Je hebt er niets nieuws voor nodig. De hoofdrichtingen zijn de rechter singuliere vectoren uit les 1, en weglaten is de afgeknotte SVD uit les 2.</p>
-
-<h2>De datamatrix</h2>
+    add(root, tex`<div class="prose"><h2>De datamatrix</h2>
 <p>We vertrekken van een datamatrix \(X\in\mathbb R^{m\times n}\) met \(m\ge n\).</p>
 $$X=\begin{bmatrix}x_1^{(1)}&x_2^{(1)}&\cdots&x_n^{(1)}\\x_1^{(2)}&x_2^{(2)}&\cdots&x_n^{(2)}\\\vdots&\vdots&&\vdots\\x_1^{(m)}&x_2^{(m)}&\cdots&x_n^{(m)}\end{bmatrix}.$$
-<p>Rij \(i\) bevat alle metingen van experiment \(i\). We noteren ze als de kolomvector \(x^{(i)}=(x_1^{(i)},\dots,x_n^{(i)})^T\). Elk experiment is zo een punt in \(\mathbb R^n\).</p>
-<p><b>Veronderstelling 12.1.</b> Het (sample)gemiddelde van elke kolom van \(X\) is nul.</p>
-<p>Daaraan voldoe je altijd. Trek van elke kolom haar gemiddelde af. Dat heet centreren. De wolk schuift dan zo dat haar zwaartepunt in de oorsprong ligt. Verderop zie je waarom die stap nodig is.</p>
-
-<h2>Spreiding langs één richting</h2>
-<p>Een richting is een vector \(r\in\mathbb R^n\) met \(\|r\|_2=1\). De loodrechte projectie van punt \(i\) op de rechte \(\langle r\rangle\) is \((r^Tx^{(i)})\,r\). Het getal \(r^Tx^{(i)}\) zegt waar het punt op die rechte terechtkomt. Liggen die getallen ver uit elkaar, dan is de spreiding langs \(r\) groot. Omdat de data gecentreerd zijn, is hun gemiddelde nul. Hun kwadratensom meet dus de (sample)variantie, op een factor na.</p>
-$$\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2=\|Xr\|_2^2=r^TX^TXr.$$
+<p>Elke rij is één experiment, bijvoorbeeld één patiënt. Elke kolom is één grootheid, bijvoorbeeld lengte of gewicht. Rij \(i\) noteren we als de kolomvector \(x^{(i)}=(x_1^{(i)},\dots,x_n^{(i)})^T\), een punt in \(\mathbb R^n\). Alle rijen samen vormen een puntenwolk.</p>
+<p>Grootheden hangen vaak samen, dus die wolk is meestal langgerekt. <b>Principal component analysis</b> (PCA) zoekt de richtingen met de meeste spreiding. De richtingen met weinig spreiding laat je weg.</p><p><b>Veronderstelling 12.1.</b> Het (sample)gemiddelde van elke kolom van \(X\) is nul.</p>
+<p>Daarvoor trek je van elke kolom haar gemiddelde af. Dat heet <b>centreren</b>. Het zwaartepunt van de wolk ligt dan in de oorsprong.</p><h2>Spreiding langs één richting</h2>
+<p>Neem een richting \(r\in\mathbb R^n\) met \(\|r\|_2=1\). Het getal \(r^Tx^{(i)}\) zegt waar de projectie van punt \(i\) op de rechte \(\langle r\rangle\) ligt. Na centreren is het gemiddelde van die getallen nul. Hun kwadratensom meet dus de (sample)variantie, op een factor na.</p>$$\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2=\|Xr\|_2^2=r^TX^TXr.$$
 
 <h2>Demo, zoek zelf de beste richting</h2>
-<p><b>De vraag.</b> Welke richting \(r\) maakt \(\|Xr\|_2^2\) zo groot mogelijk? Met andere woorden, langs welke rechte liggen de projecties van de punten het verst uit elkaar?</p>
-<p><b>Wat je ziet.</b> Twaalf gecentreerde punten in het vlak (oranje). De blauwe rechte heeft richting \(r=(\cos\theta,\sin\theta)\). Elk punt wordt loodrecht op die rechte geprojecteerd (blauw). De rode stippellijn is de afstand van het punt tot de rechte. Onder de figuur staan de projecties nog eens als getallen \(r^Tx^{(i)}\) op één rechte. Zo zie je meteen hoe ver ze uit elkaar liggen. De grafiek rechts toont twee curves voor elke \(\theta\). Blauw is de behouden spreiding \(\|Xr\|_2^2\), rood de verloren spreiding, de som van de kwadraten van de rode afstanden.</p>
-<p><b>Probeer dit.</b> Begin bij \(120^\circ\). De projecties liggen dicht bij elkaar en de rode lijnen zijn lang. Draai \(\theta\) tot de blauwe curve haar top bereikt. Kijk hoe de projecties uit elkaar schuiven en de rode lijnen korter worden. Lukt het niet, druk dan op "toon v₁".</p></div>`);
+<p><b>De vraag.</b> Welke richting \(r\) maakt \(\|Xr\|_2^2\) zo groot mogelijk?</p>
+<p><b>Wat je ziet.</b> Twaalf gecentreerde punten (oranje) met hun projecties (blauw) op de rechte met richting \(r=(\cos\theta,\sin\theta)\). De rode stippellijn is de afstand tot de rechte. In de grafiek is blauw de behouden spreiding \(\|Xr\|_2^2\), en rood de verloren spreiding.</p><p><b>Probeer dit.</b> Begin bij \(120^\circ\). De projecties liggen dicht bij elkaar en de rode lijnen zijn lang. Draai \(\theta\) tot de blauwe curve haar top bereikt. Kijk hoe de projecties uit elkaar schuiven en de rode lijnen korter worden. Lukt het niet, druk dan op "toon v₁".</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -83,36 +73,37 @@ $$\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2=\|Xr\|_2^2=r^TX^TXr.$$
       add(c, '<button type="button" class="pbtn" style="padding:4px 10px">toon v₁</button>').addEventListener('click', () => { th = Math.round(thMax); sl.querySelector('input').value = th; sl.querySelector('output').textContent = th + '°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De blauwe curve is een golf, en de rode is haar spiegelbeeld. Dat is geen toeval. Neem één punt \(x\). Zijn projectie en de rode afstand vormen een rechthoekige driehoek met \(x\) als schuine zijde. Volgens Pythagoras is \(\|x\|^2\) dus de projectie in het kwadraat plus de rode afstand in het kwadraat. Tel dat op over alle punten. Behouden plus verloren is altijd \(\|X\|_F^2\), voor elke \(\theta\). De richting met de meeste spreiding is dus ook de richting met het kleinste verlies. Dat verband met de afgeknotte SVD uit les 2 komt verderop terug. De top \(\sigma_1^2\) ligt bij de eerste hoofdrichting \(v_1\). Het dal \(\sigma_2^2\) ligt precies 90° verder, bij \(v_2\). Dat de top en het dal de singuliere waarden in het kwadraat zijn, volgt uit de afleiding hieronder.</p>
-
-<h2>De hoofdrichtingen zijn de rechter singuliere vectoren</h2>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Volgens Pythagoras is behouden plus verloren altijd \(\|X\|_F^2\). De richting met de meeste spreiding heeft dus ook het kleinste verlies. De top \(\sigma_1^2\) ligt bij \(v_1\), het dal \(\sigma_2^2\) precies 90° verder, bij \(v_2\). Waarom, zie je hieronder.</p><h2>De hoofdrichtingen zijn de rechter singuliere vectoren</h2>
 <p>De <b>eerste hoofdrichting</b> \(r_1\), of principal component, is de richting met de grootste variantie.</p>
 $$\begin{aligned}r_1&=\operatorname*{argmax}_{\|r\|_2=1}\sum_{i=1}^m\bigl(r^Tx^{(i)}\bigr)^2\\&=\operatorname*{argmax}_{\|r\|_2=1}\|Xr\|_2^2=\operatorname*{argmax}_{\|r\|_2=1}r^TX^TXr.\end{aligned}$$
 <p>Gebruik de SVD \(X=U\Sigma V^T\) en stel \(r=Vy\). Omdat \(V\) orthogonaal is, is \(\|y\|_2=\|r\|_2=1\). Het probleem wordt</p>
 $$\hat y=\operatorname*{argmax}_{\|y\|_2=1}y^T\Sigma^T\Sigma y=\operatorname*{argmax}_{\|y\|_2=1}\sum_i\sigma_i^2y_i^2.$$
-<p>De som is een gewogen gemiddelde van de \(\sigma_i^2\), met gewichten \(y_i^2\) die optellen tot 1. Ze is maximaal als al het gewicht op de grootste \(\sigma_1^2\) ligt. Dus \(\hat y=e_1\) en \(r_1=Ve_1=v_1\). De getallen \(v_1^Tx^{(i)}\) kan je zien als de waarden van een <b>virtuele feature</b>. Dat is de lineaire combinatie \(r^Tx\) van de oorspronkelijke features, met \(\|r\|_2=1\), die het meest varieert.</p>
-<p>De <b>tweede hoofdrichting</b> \(r_2\) heeft de grootste variantie loodrecht op \(r_1\).</p>
+<p>De som is een gewogen gemiddelde van de \(\sigma_i^2\), met gewichten \(y_i^2\) die optellen tot 1. Ze is maximaal als al het gewicht op \(\sigma_1^2\) ligt. Dus \(\hat y=e_1\) en \(r_1=v_1\).</p>
+<p>De getallen \(v_1^Tx^{(i)}\) zijn de waarden van een <b>virtuele feature</b>, de lineaire combinatie \(r^Tx\) van de features, met \(\|r\|_2=1\), die het meest varieert.</p><p>De <b>tweede hoofdrichting</b> \(r_2\) heeft de grootste variantie loodrecht op \(r_1\).</p>
 $$r_2=\operatorname*{argmax}_{\|r\|_2=1,\ r^Tv_1=0}r^TX^TXr.$$
-<p>Met \(r=Vy\) wordt de nevenvoorwaarde \(y_1=0\). Het gewicht mag dus niet meer op \(\sigma_1^2\) liggen, en het beste is \(\tilde y=e_2\). Dus \(r_2=v_2\). Een gelijkaardig probleem kwam al voor bij graafpartitionering in §8.3. Zo ga je verder. De derde richting staat loodrecht op \(\langle v_1,v_2\rangle\) en is \(v_3\), enzovoort.</p>
-<p>De hoofdrichtingen zijn dus, in afnemend belang, \(v_1,v_2,v_3,\dots\). De kwadratensom langs \(v_i\) is \(\sigma_i^2\). Het aandeel van de totale spreiding langs \(v_i\) is \(\sigma_i^2/(\sigma_1^2+\dots+\sigma_n^2)\).</p>
+<p>Met \(r=Vy\) wordt de nevenvoorwaarde \(y_1=0\). Het beste is dan \(\tilde y=e_2\), dus \(r_2=v_2\). Een gelijkaardig probleem kwam voor bij graafpartitionering in §8.3. Zo ga je verder met \(v_3\), enzovoort.</p><p>De hoofdrichtingen zijn dus, in afnemend belang, \(v_1,v_2,v_3,\dots\). De kwadratensom langs \(v_i\) is \(\sigma_i^2\). Het aandeel van de totale spreiding langs \(v_i\) is \(\sigma_i^2/(\sigma_1^2+\dots+\sigma_n^2)\).</p>
 
-<h2>Een rekenvoorbeeld</h2>
-<p>Neem drie punten in het vlak, de rijen van</p>
-$$X=\begin{bmatrix}1&3\\2&1\\3&2\end{bmatrix}.$$
-<p><b>Centreren.</b> De kolomgemiddelden zijn 2 en 2. Na aftrekken heeft \(X_c\) de rijen \((-1,1)\), \((0,-1)\) en \((1,0)\).</p>
-<p><b>Hoofdrichtingen.</b> Er geldt</p>
-$$X_c^TX_c=\begin{bmatrix}2&-1\\-1&2\end{bmatrix},$$
-<p>met eigenwaarden \(\sigma_1^2=3\) en \(\sigma_2^2=1\). De eigenvectoren zijn \(v_1=(1,-1)^T/\sqrt2\) en \(v_2=(1,1)^T/\sqrt2\). De punten liggen dus vooral langs de richting \((1,-1)\). Die richting vangt \(3/(3+1)=75\%\) van de spreiding.</p>
-<p><b>Coördinaten in de nieuwe basis.</b> Projecteer elk punt op \(v_1\) en \(v_2\).</p>
-$$X_cv_1=\tfrac1{\sqrt2}(-2,1,1)^T,$$
-$$X_cv_2=\tfrac1{\sqrt2}(0,-1,1)^T.$$
-<p>Controleer \(\|X_cv_1\|^2=6/2=3=\sigma_1^2\) en \(\|X_cv_2\|^2=2/2=1=\sigma_2^2\). Uit (12.2) volgt \(u_i=X_cv_i/\sigma_i\). Dus \(u_1=(-2,1,1)^T/\sqrt6\) en \(u_2=(0,-1,1)^T/\sqrt2\). De coördinaten van de punten zijn precies \(\sigma_iu_i\).</p>
-<p><b>Eén richting bewaren.</b> Laat \(v_2\) weg. Elk punt wordt dan vervangen door zijn projectie op \(\langle v_1\rangle\). Dat geeft \(X_cv_1v_1^T\), met rijen \((-1,1)\), \((\tfrac12,-\tfrac12)\) en \((\tfrac12,-\tfrac12)\). De fout is \(\sigma_2=1\), en je behoudt 75% van de spreiding. Elk punt heeft nu nog één coördinaat in plaats van twee.</p></div>`);
-    add(root, tex`<div class="prose"><p>Voor de ruwe \(X\) hierboven is \(X^TX\) gelijk aan \(\begin{bmatrix}14&11\\11&14\end{bmatrix}\). De eigenwaarden zijn 25 en 3, en de eerste eigenvector is \((1,1)^T/\sqrt2\). Dat is de richting van het gemiddelde \((2,2)\). De grote waarde 25 meet vooral hoe ver de punten van de oorsprong liggen, niet hoe ze onderling verschillen. Na centreren was de hoofdrichting \((1,-1)^T/\sqrt2\), loodrecht daarop. Zonder Veronderstelling 12.1 vind je dus de verkeerde richting.</p></div>`);
+<h2>Een rekenvoorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Drie punten in het vlak, met kolomgemiddelden 2 en 2.</p>
+$$X=\begin{bmatrix}1&3\\2&1\\3&2\end{bmatrix}$$
+<h4>1. Centreer</h4>
+$$X_c=\begin{bmatrix}-1&1\\0&-1\\1&0\end{bmatrix}$$
+<h4>2. Zoek de hoofdrichtingen</h4>
+$$X_c^TX_c=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$$
+<p>De eigenwaarden zijn \(\sigma_1^2=3\) en \(\sigma_2^2=1\).</p>
+$$v_1=\frac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\qquad v_2=\frac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}$$
+<h4>3. Bereken de nieuwe coördinaten</h4>
+$$X_cv_1=\frac1{\sqrt2}\begin{bmatrix}-2\\1\\1\end{bmatrix}=\sigma_1u_1,\qquad X_cv_2=\frac1{\sqrt2}\begin{bmatrix}0\\-1\\1\end{bmatrix}=\sigma_2u_2$$
+<h4>4. Bewaar één richting</h4>
+<p>Laat \(v_2\) weg. Elk punt wordt zijn projectie op \(\langle v_1\rangle\).</p>
+$$X_cv_1v_1^T=\begin{bmatrix}-1&1\\1/2&-1/2\\1/2&-1/2\end{bmatrix}$$
+<p><b>Besluit.</b> Elk punt heeft nog één coördinaat. Je behoudt \(3/(3+1)=75\%\) van de spreiding, en de fout is \(\sigma_2=1\).</p></div>`);
+    add(root, tex`<div class="prose"><p>Zonder centreren vind je de verkeerde richting. Voor de ruwe \(X\) is</p>
+$$X^TX=\begin{bmatrix}14&11\\11&14\end{bmatrix},$$
+<p>met eigenwaarden 25 en 3 en eerste eigenvector \((1,1)^T/\sqrt2\). Dat is de richting van het gemiddelde \((2,2)\). De waarde 25 meet vooral hoe ver de punten van de oorsprong liggen, niet hoe ze onderling verschillen.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, met en zonder centreren</h2>
-<p><b>De vraag.</b> Wat gaat er mis als je vergeet te centreren? In het rekenvoorbeeld wees \(v_1\) dan naar het gemiddelde. Hier zie je dat gebeuren voor een volledige wolk.</p>
-<p><b>Wat je ziet.</b> Een wolk van 60 punten met gemiddelde \((3,2)\), twee keer getekend. Links bereken je \(v_1\) uit de ruwe \(X\). De pijl vertrekt dan in de oorsprong. Rechts bereken je \(v_1\) uit de gecentreerde \(X\). De pijl vertrekt dan in het gemiddelde. De grijze streepjeslijn is de lange as van de wolk. Dat is de richting die PCA moet vinden. Het label onder elk paneel geeft de hoek tussen \(v_1\) en die lange as. Groen betekent goed, rood betekent fout.</p>
-<p><b>Probeer dit.</b> Begin bij \(-60^\circ\). Rechts volgt \(v_1\) de lange as, links wijst \(v_1\) naar het gemiddelde. Draai de wolk naar \(30^\circ\) en kijk wat er links verandert. Zet daarna de uitrekking op 1. Zet ten slotte de projectie aan.</p></div>`);
+<p><b>De vraag.</b> Wat gaat er mis als je vergeet te centreren?</p>
+<p><b>Wat je ziet.</b> Een wolk van 60 punten met gemiddelde \((3,2)\). Links komt \(v_1\) uit de ruwe \(X\), rechts uit de gecentreerde. De grijze streepjeslijn is de lange as van de wolk, de richting die PCA moet vinden. Onder elk paneel staat de hoek tussen \(v_1\) en die as.</p><p><b>Probeer dit.</b> Begin bij \(-60^\circ\). Rechts volgt \(v_1\) de lange as, links wijst \(v_1\) naar het gemiddelde. Draai de wolk naar \(30^\circ\) en kijk wat er links verandert. Zet daarna de uitrekking op 1. Zet ten slotte de projectie aan.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -155,20 +146,16 @@ $$X_cv_2=\tfrac1{\sqrt2}(0,-1,1)^T.$$
       ui.select(c, 'projectie op v₁', [{ v: 'nee', t: 'uit' }, { v: 'ja', t: 'aan' }], v => { proj = v; draw(); }, proj);
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Zonder centreren meet \(\|Xr\|_2^2\) niet hoe de punten onderling verschillen, maar hoe ver ze van de oorsprong liggen. Ligt de wolk ver van de oorsprong, dan wint de richting naar het gemiddelde. Links wijst \(v_1\) daarom grotendeels naar \((3,2)\). Bij \(-60^\circ\) staat de lange as bijna loodrecht op die richting, en is de fout links het grootst. Bij \(30^\circ\) valt de lange as toevallig bijna samen met de richting van het gemiddelde. Dan lijkt links ook goed, maar dat is geluk. Rechts volgt \(v_1\) altijd de lange as. Bij uitrekking 1 is de wolk rond en is \(\sigma_1\approx\sigma_2\). Geen enkele richting valt dan op, en de richting van \(v_1\) is ook rechts toevallig. Met de projectie aan zie je wat dimensiereductie doet. Elk punt wordt vervangen door één getal, zijn component langs \(v_1\).</p>
-
-<h2>Coördinaten en dimensiereductie</h2>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Zonder centreren wijst \(v_1\) grotendeels naar het gemiddelde \((3,2)\). Bij \(-60^\circ\) is die fout het grootst, bij \(30^\circ\) lijkt het toevallig goed. Met centreren volgt \(v_1\) altijd de lange as. Bij uitrekking 1 is de wolk rond, en valt geen enkele richting op.</p><h2>Coördinaten en dimensiereductie</h2>
 <p>In Voorbeeld 12.2 van de cursus is \(X\in\mathbb R^{200\times3}\), een puntenwolk in de ruimte met drie hoofdrichtingen. Uit de SVD van \(X\) volgt</p>
 $$\bigl[x^{(1)}\ \cdots\ x^{(m)}\bigr]=X^T=\sum_{i=1}^nv_i\sigma_iu_i^T. \tag{12.9}$$
 <p>Neem daarvan kolom \(j\). Dan krijg je voor elk datapunt</p>
 $$\begin{aligned}x^{(j)}&=(\sigma_1u_{1j})v_1+(\sigma_2u_{2j})v_2+\dots\\&\quad+(\sigma_nu_{nj})v_n,\qquad j=1,\dots,m.\end{aligned} \tag{12.10}$$
-<p>Hier is \(u_{ij}\) het \(j\)-de element van \(u_i\). De linker singuliere vectoren, gewogen met de singuliere waarden, geven dus de coördinaten van de punten in de basis \(\{v_1,\dots,v_n\}\). In het rekenvoorbeeld had het eerste punt de coördinaten \(\sigma_1u_{11}=\sqrt3\cdot(-2/\sqrt6)\) \(=-\sqrt2\) en \(\sigma_2u_{21}=0\). Inderdaad is \(-\sqrt2\,v_1=(-1,1)\), de eerste rij van \(X_c\). Omdat elke \(u_i\) lengte 1 heeft, zegt \(\sigma_i\) hoe groot de coördinaten langs \(v_i\) samen zijn. Dat past bij de betekenis van hoofdrichtingen.</p>
-<p>Om de dimensie te verkleinen, hou je in (12.9) en (12.10) enkel de eerste \(k\lt n\) termen. Dat is precies de afgeknotte SVD, \(X\approx X_k^{\mathrm{swo}}\). Voorbeeld 12.3 toont \(X_2^{\mathrm{swo}}\), met alle punten in het vlak \(\langle v_1,v_2\rangle\), en \(X_1^{\mathrm{swo}}\), met alle punten op de rechte \(\langle v_1\rangle\).</p>
+<p>Hier is \(u_{ij}\) het \(j\)-de element van \(u_i\). De linker singuliere vectoren, gewogen met de singuliere waarden, geven dus de coördinaten in de basis \(\{v_1,\dots,v_n\}\). Dat zag je in stap 3 van het rekenvoorbeeld. Omdat elke \(u_i\) lengte 1 heeft, zegt \(\sigma_i\) hoe groot de coördinaten langs \(v_i\) samen zijn.</p><p>Om de dimensie te verkleinen, hou je in (12.9) en (12.10) enkel de eerste \(k\lt n\) termen. Dat is precies de afgeknotte SVD, \(X\approx X_k^{\mathrm{swo}}\). Voorbeeld 12.3 toont \(X_2^{\mathrm{swo}}\), met alle punten in het vlak \(\langle v_1,v_2\rangle\), en \(X_1^{\mathrm{swo}}\), met alle punten op de rechte \(\langle v_1\rangle\).</p>
 
 <h2>Demo, Voorbeelden 12.2 en 12.3</h2>
-<p><b>De vraag.</b> Hoeveel getallen heb je per punt echt nodig? Met PCA kies je hoeveel richtingen je bewaart, en zie je hoeveel spreiding je daarbij verliest.</p>
-<p><b>Wat je ziet.</b> 200 gecentreerde punten in de ruimte (oranje), met de assen \(x_1\), \(x_2\) en \(x_3\). De pijlen zijn de hoofdrichtingen \(v_1\) (blauw), \(v_2\) (groen) en \(v_3\) (rood). Hun lengte is twee standaardafwijkingen langs die richting. Met de schuifregelaar draai je de wolk rond. De staven rechts tonen welk deel van de spreiding elke richting draagt. Dat is \(\sigma_i^2\) gedeeld door de som van alle \(\sigma_j^2\).</p>
-<p><b>Probeer dit.</b> Draai eerst de wolk en bekijk haar vorm. Druk op "kijk op de rand". Je kijkt dan langs het vlak van \(v_1\) en \(v_2\), en de wolk lijkt bijna een streep. Kies daarna "2 richtingen". Elk punt schuift loodrecht naar het vlak \(\langle v_1,v_2\rangle\). De lichtgrijze punten zijn de oorspronkelijke data, de grijze lijntjes tonen de verschuiving. Kies ten slotte "1 richting".</p></div>`);
+<p><b>De vraag.</b> Hoeveel getallen heb je per punt echt nodig?</p>
+<p><b>Wat je ziet.</b> 200 gecentreerde punten in de ruimte (oranje) met de hoofdrichtingen \(v_1\) (blauw), \(v_2\) (groen) en \(v_3\) (rood). Elke pijl is twee standaardafwijkingen lang. De staven tonen welk deel van de spreiding elke richting draagt.</p><p><b>Probeer dit.</b> Draai de wolk en druk op "kijk op de rand". De wolk lijkt dan bijna een streep. Kies daarna "2 richtingen" en ten slotte "1 richting". De grijze lijntjes tonen hoe elk punt verschuift.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -206,10 +193,8 @@ $$\begin{aligned}x^{(j)}&=(\sigma_1u_{1j})v_1+(\sigma_2u_{2j})v_2+\dots\\&\quad+
       add(c, '<button type="button" class="pbtn" style="padding:4px 10px">kijk op de rand</button>').addEventListener('click', () => { az = 300; azs.querySelector('input').value = 300; azs.querySelector('output').textContent = '300°'; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De wolk is een platte, langgerekte schijf. Bewaar je twee richtingen, dan schuift elk punt loodrecht naar het vlak van \(v_1\) en \(v_2\). Je ziet bijna geen verschil, want langs \(v_3\) zit maar ongeveer 1% van de spreiding. Bewaar je één richting, dan ligt alles op een rechte en verlies je ook de spreiding langs \(v_2\).</p>
-
-<h2>Waarom dat nuttig is</h2>
-<p>Vaak wil je uit metingen \(x_1,\dots,x_n\) een grootheid \(y\) voorspellen. Je schat dan een onbekende functie \(y=f(x_1,\dots,x_n)\). Hoe meer veranderlijken, hoe moeilijker dat is en hoe meer trainingsdata je nodig hebt. Soms groeit die hoeveelheid exponentieel met \(n\). In de praktijk hangen de metingen echter vaak bij benadering van elkaar af. Dan liggen ze dicht bij een deelruimte van lage dimensie, en maakt PCA een goede reductie. Voor de dataset van \(X_1^{\mathrm{swo}}\) moet je bijvoorbeeld enkel een functie van één veranderlijke bepalen, \(y=F(w)\), met \(w=v_1^Tx\) de component langs \(v_1\).</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De wolk is een platte, langgerekte schijf. Met twee richtingen verlies je maar ongeveer 1% van de spreiding. Met één richting ligt alles op een rechte en verlies je ook de spreiding langs \(v_2\).</p><h2>Waarom dat nuttig is</h2>
+<p>Vaak wil je uit metingen een grootheid \(y=f(x_1,\dots,x_n)\) voorspellen. Hoe meer veranderlijken, hoe meer trainingsdata je nodig hebt, soms exponentieel veel. In de praktijk liggen metingen vaak dicht bij een deelruimte van lage dimensie. Dan helpt PCA. Voor de dataset van \(X_1^{\mathrm{swo}}\) zoek je enkel nog een functie van één veranderlijke, \(y=F(w)\) met \(w=v_1^Tx\).</p></div>`);
     ui.quiz(root, { q: 'Een gecentreerde datamatrix heeft singuliere waarden 4, 2 en 1. Welk deel van de spreiding behoudt PCA met twee richtingen?',
       opts: ['20/21', '6/7', '2/3', '16/21'], correct: 0,
       why: 'De spreiding langs vᵢ is σᵢ². Twee richtingen behouden (16 + 4)/(16 + 4 + 1) = 20/21, ongeveer 95%.' });

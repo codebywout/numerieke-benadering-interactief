@@ -51,39 +51,37 @@ lessons.push({
   id: 'h12-dct', title: 'Fourier en wavelets',
   lead: 'Kan een andere basis een beeld ijl maken? Ja. Na een discrete cosinustransformatie of een wavelettransformatie zijn de meeste coëfficiënten klein. Wie enkel de grootste bewaart, comprimeert vaak beter dan met lage rang. Dat is het idee achter JPEG en JPEG 2000.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Bij een lage-rangbenadering haal je de patronen uit de data zelf. Hier kies je de patronen vooraf. Bij de discrete cosinustransformatie (DCT) zijn het vaste golven. Bij wavelets zijn het vaste blokjes op verschillende schalen. Elk beeld schrijf je als een gewogen som van die patronen. De gewichten heten coëfficiënten.</p>
-<p>Daarbij gaat niets verloren. Er zijn evenveel patronen als pixels, en ze vormen een orthonormale basis. Uit de coëfficiënten reken je het beeld exact terug.</p>
-<p>De winst zit ergens anders. Bij een gewoon beeld zijn bijna alle coëfficiënten heel klein. Dat noemen we <b>ijl</b>. Enkele grote coëfficiënten dragen bijna alle informatie. Zet je de kleine op nul en reken je terug, dan lijkt het resultaat sterk op het origineel.</p>
-<p>Waarom zijn de meeste klein? Een foto verandert meestal geleidelijk van pixel tot pixel. Zo'n traag veranderend signaal lijkt sterk op een som van enkele trage golven. Snelle golven heb je vooral nodig bij scherpe randen.</p>
-<p>Omdat de basis orthonormaal is, ken je de fout meteen. Ze is gelijk aan de norm van de coëfficiënten die je weggooit. Daarom bewaar je de grootste.</p>
-
-<h2>Eerst in één dimensie</h2>
+    add(root, tex`<div class="prose"><h2>Vaste patronen</h2>
+<p>Bij een lage-rangbenadering haal je de patronen uit de data. Hier kies je ze vooraf. Elk beeld is dan een gewogen som van die patronen. De gewichten heten <b>coëfficiënten</b>.</p>
+<div class="scroll-x"><table class="overview"><thead><tr><th></th><th>patronen</th><th>standaard</th></tr></thead><tbody>
+<tr><td>discrete cosinustransformatie (DCT)</td><td>golven</td><td>JPEG</td></tr>
+<tr><td>wavelets</td><td>blokjes op verschillende schalen</td><td>JPEG 2000</td></tr></tbody></table></div>
+<p>Er zijn evenveel patronen als pixels en ze vormen een orthonormale basis. Er gaat dus niets verloren. De winst is dat bij een gewoon beeld bijna alle coëfficiënten heel klein zijn. De voorstelling is <b>ijl</b>. Een foto verandert meestal geleidelijk, en lijkt dus op een som van enkele trage golven.</p><h2>Eerst in één dimensie</h2>
 <p>Neem een signaal \(a\in\mathbb R^n\), bijvoorbeeld één rij pixels. Nummer de elementen vanaf nul, dus \(a=(a_0,\dots,a_{n-1})\). De DCT-matrix \(C_n\) heeft in rij \(k\) een bemonsterde cosinus.</p>
 $$(C_n)_{ki}=c_k\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}n\Bigr),\qquad c_0=\tfrac1{\sqrt n},\quad c_k=\sqrt{\tfrac2n}\ \ (k\ge1).$$
-<p>Rij \(k\) maakt \(k\) halve golven over het signaal. Rij 0 is constant. De factoren \(c_k\) zorgen dat de rijen orthonormaal zijn, dus \(C_n^TC_n=I\). De coëfficiënten en het signaal volgen uit elkaar met</p>
-$$b=C_na,\qquad a=C_n^Tb.$$
-<p>Het signaal is dus een som van de rijen van \(C_n\), gewogen met de \(b_k\). Coëfficiënt \(b_0\) hoort bij de constante golf en meet het gemiddelde niveau. Hoe groter \(k\), hoe sneller de golf schommelt.</p>
-<p>Een ijle benadering \(\tilde a\) bewaart enkel de grootste \(b_k\) en zet de rest op nul. Omdat \(C_n\) orthogonaal is, bewaart ze lengtes. De fout is dus</p>
-$$\|a-\tilde a\|_2^2=\sum_{k\ \text{weggelaten}}b_k^2.$$
+<p>Rij \(k\) maakt \(k\) halve golven over het signaal. Rij 0 is constant. De rijen zijn orthonormaal, dus \(C_n^TC_n=I\), en</p>$$b=C_na,\qquad a=C_n^Tb.$$
+<p>Het signaal is dus een som van de rijen van \(C_n\), gewogen met de \(b_k\). Een ijle benadering \(\tilde a\) bewaart enkel de grootste \(b_k\). Omdat \(C_n\) lengtes bewaart, is de fout</p>$$\|a-\tilde a\|_2^2=\sum_{k\ \text{weggelaten}}b_k^2.$$
 
-<h2>Een rekenvoorbeeld met twee waarden</h2>
-<p>Neem \(a=(3,1)\), dus \(n=2\). Met \(c_0=1/\sqrt2\), \(c_1=\sqrt{2/2}=1\) en \(\cos(\pi/4)=-\cos(3\pi/4)=1/\sqrt2\) vind je de twee basisvectoren \(u_0=(1,1)^T/\sqrt2\) en \(u_1=(1,-1)^T/\sqrt2\). De coëfficiënten zijn \(b_0=a^Tu_0=4/\sqrt2=2\sqrt2\) en \(b_1=a^Tu_1=2/\sqrt2=\sqrt2\). Terugrekenen geeft \(b_0u_0+b_1u_1=(2,2)+(1,-1)=(3,1)\).</p>
-<p>Zet nu \(b_1=0\). Dan blijft \((2,2)\) over, het gemiddelde. De fout is \(\|(1,-1)\|_2=\sqrt2=|b_1|\). Van de energie \(\|a\|^2=10\) zit 8 in \(b_0\).</p>
-
-<h2>Een rekenvoorbeeld met vier waarden</h2>
-<p>Neem de helling \(a=(1,2,3,4)\), dus \(n=4\). Met \(c_0=\tfrac12\), \(c_k=1/\sqrt2\), \(\cos(\pi/8)\approx0.9239\) en \(\cos(3\pi/8)\approx0.3827\) is</p>
+<h2>Een rekenvoorbeeld met twee waarden</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het signaal \(a\) en de DCT-matrix voor \(n=2\).</p>
+$$a=\begin{bmatrix}3\\1\end{bmatrix},\qquad C_2=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$$
+<h4>1. Bereken de coëfficiënten</h4>
+$$b=C_2a=\begin{bmatrix}2\sqrt2\\\sqrt2\end{bmatrix}$$
+<h4>2. Zet \(b_1\) op nul en reken terug</h4>
+$$\tilde a=C_2^T\begin{bmatrix}2\sqrt2\\0\end{bmatrix}=\begin{bmatrix}2\\2\end{bmatrix}$$
+<p><b>Besluit.</b> Het gemiddelde blijft over. De fout is \(\|(1,-1)\|_2=\sqrt2=|b_1|\). Van de energie \(\|a\|^2=10\) zit 8 in \(b_0\).</p></div><div class="prose">
+<h2>Een rekenvoorbeeld met vier waarden</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De helling \(a=(1,2,3,4)^T\) en</p>
 $$C_4\approx\begin{bmatrix}0.5&0.5&0.5&0.5\\0.653&0.271&-0.271&-0.653\\0.5&-0.5&-0.5&0.5\\0.271&-0.653&0.653&-0.271\end{bmatrix}.$$
-<p>In de berekening gebruiken we vier decimalen, 0.6533 en 0.2706. De coëfficiënten zijn</p>
-$$\begin{aligned}b_0&=0.5\,(1+2+3+4)=5,\\b_1&=0.6533\,(1-4)+0.2706\,(2-3)\approx-2.2304,\\b_2&=0.5\,(1-2-3+4)=0,\\b_3&=0.2706\,(1-4)-0.6533\,(2-3)\approx-0.1585.\end{aligned}$$
-<p>Controle. \(\|b\|_2^2=25+4.9747+0+0.0251=30\), en ook \(\|a\|_2^2=1+4+9+16=30\). Hou nu enkel \(b_0\) en \(b_1\) en reken terug met \(\tilde a=C_4^T\tilde b\).</p>
-$$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
-<p>De fout is \(\|a-\tilde a\|_2=|b_3|\approx0.1585\), precies de weggelaten coëfficiënt. Met de helft van de getallen behoud je \(29.975/30\approx99.9\%\) van de energie. Een traag veranderend signaal heeft vooral lage frequenties nodig.</p>
-
-<h2>Demo, bewaar de grootste coëfficiënten</h2>
+<h4>1. Bereken de coëfficiënten</h4>
+$$\begin{aligned}b_0&=0.5\,(1+2+3+4)=5\\b_1&=0.6533\,(1-4)+0.2706\,(2-3)\approx-2.2304\\b_2&=0.5\,(1-2-3+4)=0\\b_3&=0.2706\,(1-4)-0.6533\,(2-3)\approx-0.1585\end{aligned}$$
+<h4>2. Bewaar enkel \(b_0\) en \(b_1\)</h4>
+$$\tilde a=C_4^T\tilde b\approx(1.043,\ 1.896,\ 3.104,\ 3.957)^T$$
+<h4>3. Bepaal de fout</h4>
+<p>De fout is de weggelaten coëfficiënt, \(\|a-\tilde a\|_2=|b_3|\approx0.1585\).</p>
+<p><b>Besluit.</b> Met de helft van de getallen behoud je \(29.975/30\approx99.9\%\) van de energie. Een traag veranderend signaal heeft vooral lage frequenties nodig.</p></div><div class="prose"><h2>Demo, bewaar de grootste coëfficiënten</h2>
 <p><b>De vraag.</b> Voor welke signalen zijn bijna alle DCT-coëfficiënten klein? En wat zie je als je de kleine op nul zet?</p>
-<p><b>Wat je ziet.</b> Een signaal \(a\) van 16 waarden en zijn 16 DCT-coëfficiënten \(b_k\). Bovenaan staan het signaal (oranje), de reconstructie \(\tilde a\) (blauw) en de fout per punt (rode streepjes). Onderaan staat elke coëfficiënt als een staaf. Onder elke staaf staat de golf die erbij hoort, de rij \(k\) van \(C_{16}\). Coëfficiënt 0 hoort bij de constante, coëfficiënt 1 bij een halve golf, coëfficiënt 15 bij de snelste golf. De demo bewaart de \(K\) grootste coëfficiënten (blauw) en zet de rest op nul (grijs). De reconstructie is de som van de blauwe golven, elk vermenigvuldigd met zijn coëfficiënt.</p>
-<p><b>Probeer dit.</b> Begin met het gladde signaal en \(K=4\). Bijna alle grote staven staan links, bij de trage golven. Kies dan de sprong en zoek hoe groot \(K\) moet zijn om de sprong goed te volgen. Kies ten slotte het signaal met ruis en vergelijk de staven met die van het gladde signaal.</p></div>`);
+<p><b>Wat je ziet.</b> Bovenaan een signaal van 16 waarden (oranje), de reconstructie \(\tilde a\) (blauw) en de fout per punt (rood). Onderaan de 16 DCT-coëfficiënten als staven, elk met zijn golf eronder. De \(K\) grootste zijn bewaard (blauw), de rest is nul (grijs).</p><p><b>Probeer dit.</b> Begin met het gladde signaal en \(K=4\). Bijna alle grote staven staan links, bij de trage golven. Kies dan de sprong en zoek hoe groot \(K\) moet zijn om de sprong goed te volgen. Kies ten slotte het signaal met ruis en vergelijk de staven met die van het gladde signaal.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -127,44 +125,45 @@ $$\tilde a\approx(1.043,\ 1.896,\ 3.104,\ 3.957).$$
       ui.slider(c, { label: 'bewaar K', min: 1, max: 16, step: 1, value: K, fmt: v => v }, v => { K = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij het gladde signaal en de helling geven vier coëfficiënten al meer dan 99,9% van de energie. Bij de sprong blijven veel coëfficiënten groot. Met weinig coëfficiënten zie je dan golfjes rond de sprong. Ruis verspreidt zich over alle coëfficiënten. Door enkel de grootste te bewaren, gooi je een deel van de ruis weg.</p>
-
-<h2>In twee dimensies, beelden</h2>
-<p>Neem opnieuw een discrete functie op een rooster, voorgesteld door \(A\in\mathbb R^{m\times n}\), zoals een beeld. Pas de 1D-DCT toe op elke kolom én op elke rij. In formules ontbindt de tweedimensionale DCT \(A\) zo in periodieke basisfuncties.</p>
-$$\begin{aligned}A_{ij}&=\sum_{k=0}^{m-1}\sum_{l=0}^{n-1}c_kd_lB_{kl}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr),\\&\qquad0\le i\le m-1,\ 0\le j\le n-1.\end{aligned} \tag{12.11}$$
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij het gladde signaal en de helling geven vier coëfficiënten al meer dan 99,9% van de energie. Een sprong heeft er veel nodig. Ruis verspreidt zich over alle coëfficiënten. Bewaar je enkel de grootste, dan gooi je een deel van de ruis weg.</p><h2>In twee dimensies, beelden</h2>
+<p>Neem een beeld \(A\in\mathbb R^{m\times n}\). Pas de 1D-DCT toe op elke kolom én op elke rij. Dan is \(A\) een som van periodieke basisfuncties.</p>$$\begin{aligned}A_{ij}&=\sum_{k=0}^{m-1}\sum_{l=0}^{n-1}c_kd_lB_{kl}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr),\\&\qquad0\le i\le m-1,\ 0\le j\le n-1.\end{aligned} \tag{12.11}$$
 <p>Hier is \(c_0=1/\sqrt m\), \(c_k=\sqrt{2/m}\) voor \(k\ge1\), en analoog \(d_0=1/\sqrt n\), \(d_l=\sqrt{2/n}\). De coëfficiënten volgen uit</p>
 $$\begin{aligned}B_{kl}&=c_kd_l\sum_{i=0}^{m-1}\sum_{j=0}^{n-1}A_{ij}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr).\end{aligned}$$
-<p>In matrixvorm is dat \(B=C_mAC_n^T\) en \(A=C_m^TBC_n\). Let op. In tegenstelling tot de gewoonte bij matrices beginnen de indices hier bij nul. In beeldverwerking is dat natuurlijk. Het element \(B_{00}\) hoort bij de constante basisfunctie, en heet daar de DC-component. De indices \(k\) en \(l\) tellen hoeveel halve golven een basisbeeld verticaal en horizontaal maakt. Dicht bij \((0,0)\) staan trage patronen. Verder weg staan snelle patronen en fijne details. De figuur toont de 64 basisbeelden voor een blok van \(8\times8\) pixels.</p></div>`);
+<p>In matrixvorm is dat \(B=C_mAC_n^T\) en \(A=C_m^TBC_n\). De indices beginnen hier bij nul. \(B_{00}\) hoort bij de constante basisfunctie en heet de DC-component. De indices \(k\) en \(l\) tellen de halve golven verticaal en horizontaal. Dicht bij \((0,0)\) staan trage patronen, verder weg fijne details.</p></div>`);
     add(root, `<figure class="fig-plot">${dctBasisImg()}<figcaption>De 64 basisbeelden van de 8×8-DCT. Linksboven het constante beeld (k = l = 0). Naar rechts stijgt l, naar onder stijgt k.</figcaption></figure>`);
-    add(root, tex`<div class="prose"><p>De overgang van \(A\) naar \(B\) brengt vaak ijlheid aan het licht. De meeste \(B_{kl}\) zijn heel klein tegenover de grootste. De cursus neemt het beeld van \(512\times512\) pixels uit Voorbeeld 12.1. Ze houdt enkel de \(64\times64=4096\) grootste coëfficiënten, zet de rest op nul, en rekent terug met (12.11). Het resultaat is duidelijk beter dan een lage-rangbenadering met evenveel getallen. Een rang-\(k\)-benadering kan enkel strepen combineren. De DCT kan elke trage golf in elke richting gebruiken.</p>
-<p>Zijn \(m\) en \(n\) machten van twee, dan rekent een algoritme gebaseerd op de Fast Fourier Transform (FFT) de DCT en haar inverse snel uit. De oorspronkelijke <b>JPEG</b>-standaard past de DCT toe op blokken van \(8\times8\) pixels.</p>
+    add(root, tex`<div class="prose"><p>De meeste \(B_{kl}\) zijn vaak heel klein. De cursus houdt van het beeld uit Voorbeeld 12.1 enkel de \(64\times64=4096\) grootste coëfficiënten. Het resultaat is duidelijk beter dan een lage-rangbenadering met evenveel getallen. Een rang-\(k\)-benadering combineert enkel strepen, de DCT trage golven in elke richting.</p><p>Zijn \(m\) en \(n\) machten van twee, dan rekent een algoritme gebaseerd op de Fast Fourier Transform (FFT) de DCT en haar inverse snel uit. De oorspronkelijke <b>JPEG</b>-standaard past de DCT toe op blokken van \(8\times8\) pixels.</p>
 
 <h2>Wavelets</h2>
-<p>Een <b>wavelettransformatie</b> ontbindt een beeld volgens resolutie. Alle basisfuncties zijn geschaalde en verschoven kopieën van één functie die enkel op een eindig interval verschilt van nul. Die functie heet de <b>mother wavelet</b>. De eenvoudigste is de <b>Haar</b>-wavelet. Neem \(m=n\) een macht van twee.</p>
-<p>In een eerste stap neem je het gemiddelde van de grijswaarden over elk blok van \(2\times2\) pixels. Die \(\tfrac m2\times\tfrac m2\) gemiddelden vormen samen een beeld op halve resolutie. Per blok bewaar je daarnaast drie verschillen, horizontaal, verticaal en diagonaal. Met die \(3m^2/4\) detailcoëfficiënten krijg je het origineel exact terug.</p>
-<p>In een tweede stap doe je hetzelfde op het beeld van gemiddelden. Dat geeft een beeld van \(\tfrac m4\times\tfrac m4\) pixels en nieuwe details. Zo ga je verder tot over alle pixels uitgemiddeld is. Elke stap terug verdubbelt de resolutie.</p>
-<p>Dat is handig bij het doorsturen van een beeld. Stuur eerst de gemiddelden. De ontvanger ziet meteen een grof beeld. Elke volgende reeks details maakt het scherper. De cursus toont het beeld van Voorbeeld 12.1 na drie stappen. De demo "resolutie per stap" verderop doet hetzelfde met een eigen beeld. De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p>
-
-<h2>Een Haar-stap op één blok</h2>
-<p>Neem het blok met rijen \((8,4)\) en \((6,2)\). We delen telkens door 4.</p>
-$$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8+6)-(4+2)\bigr)/4=2,\\\text{verticaal}&=\bigl((8+4)-(6+2)\bigr)/4=1,\\\text{diagonaal}&=\bigl((8+2)-(4+6)\bigr)/4=0.\end{aligned}$$
-<p>Het horizontale detail is links min rechts. Het verticale is boven min onder. Het diagonale vergelijkt de twee diagonalen. Terugrekenen gaat met plus- en mintekens. Linksboven is \(5+2+1+0=8\), rechtsboven \(5-2+1-0=4\), linksonder \(5+2-1-0=6\) en rechtsonder \(5-2-1+0=2\).</p>
-<p>Met enkel het gemiddelde krijg je een constant blok met waarde 5. De drie details herstellen het origineel. Een detail dat nul is, kost niets.</p>
-
-<h2>Twee Haar-stappen op een beeld van 4×4 pixels</h2>
-<p>Neem het beeld met rijen \((9,7,4,4)\), \((8,8,5,3)\), \((6,6,2,2)\) en \((6,6,1,3)\). De eerste stap werkt op vier blokken van \(2\times2\).</p>
-<ul><li>Linksboven, \((9,7;8,8)\). Gemiddelde 8, details 0.5, 0 en 0.5.</li>
-<li>Rechtsboven, \((4,4;5,3)\). Gemiddelde 4, details 0.5, 0 en −0.5.</li>
-<li>Linksonder, \((6,6;6,6)\). Gemiddelde 6, alle details 0.</li>
-<li>Rechtsonder, \((2,2;1,3)\). Gemiddelde 2, details −0.5, 0 en 0.5.</li></ul>
-<p>De gemiddelden vormen het beeld op halve resolutie, met rijen \((8,4)\) en \((6,2)\). Dat is precies het blok van daarnet. De tweede stap geeft dus gemiddelde 5 en details 2, 1 en 0.</p>
-<p>Je hebt nog altijd 16 getallen. Eén gemiddelde, drie details van stap 2 en twaalf details van stap 1. Zeven ervan zijn nul. De zes andere details van stap 1 zijn allemaal \(\pm0.5\), dus klein.</p>
-<p>Zet de twaalf details van stap 1 op nul. Elk blok van \(2\times2\) wordt dan constant, met rijen \((8,8,4,4)\), \((8,8,4,4)\), \((6,6,2,2)\) en \((6,6,2,2)\). Elk weggelaten detail \(\pm0.5\) verandert vier pixels met 0.5. Het draagt dus \(4\cdot0.25=1\) bij tot de kwadratensom van de fout. Zes zulke details geven \(\|A-\tilde A\|_F=\sqrt6\approx2.449\). Met \(\|A\|_F^2=486\) is de relatieve fout \(\sqrt6/\sqrt{486}=1/9\approx11\%\).</p>
-
-<h2>Demo, Haar stap voor stap</h2>
-<p><b>De vraag.</b> Hoe wordt een beeld ijl na de Haar-transformatie? Hier zie je de stappen van het \(4\times4\)-voorbeeld op een iets groter beeld, en wat een drempel doet.</p>
-<p><b>Wat je ziet.</b> Drie tabellen van \(8\times8\) getallen. Tabel 1 is het originele beeld, met grijswaarden van 2 tot 8. Tabel 2 toont de coëfficiënten na \(L\) stappen. Linksboven (blauw) staan de gemiddelden van blokken van \(2^L\times2^L\) pixels. Daarrond staan de details van elke stap, horizontaal rechtsboven, verticaal linksonder en diagonaal rechtsonder. Oranje details zijn niet nul. Met de drempel \(\tau\) zet je details met \(|d|\le\tau\) op nul. Die worden doorstreept. Tabel 3 rekent uit de overgebleven coëfficiënten het beeld terug. Een pixel die daarbij veranderd is, krijgt een rode rand.</p>
-<p><b>Probeer dit.</b> Laat \(\tau=0\) en zet \(L\) op 1. Tel hoeveel coëfficiënten nul zijn, en zoek waar de details staan. Verhoog dan \(\tau\) naar 0.5. Kijk welke pixels in tabel 3 veranderen. Zet daarna \(L\) op 2 en 3.</p></div>`);
+<p>Een <b>wavelettransformatie</b> ontbindt een beeld volgens resolutie. Alle basisfuncties zijn geschaalde en verschoven kopieën van één functie die enkel op een eindig interval verschilt van nul, de <b>mother wavelet</b>. De eenvoudigste is de <b>Haar</b>-wavelet. Neem \(m=n\) een macht van twee.</p>
+<ol><li>Neem het gemiddelde over elk blok van \(2\times2\) pixels. Dat geeft een beeld op halve resolutie.</li>
+<li>Bewaar per blok ook drie verschillen, horizontaal, verticaal en diagonaal. Met die \(3m^2/4\) details krijg je het origineel exact terug.</li>
+<li>Herhaal op het beeld van gemiddelden, tot over alle pixels uitgemiddeld is.</li></ol>
+<p>Dat is handig bij het doorsturen van een beeld. Eerst stuur je de gemiddelden, een grof beeld. Elke volgende reeks details verdubbelt de resolutie. De cursus toont het beeld van Voorbeeld 12.1 na drie stappen. De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p><h2>Een Haar-stap op één blok</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Eén blok van \(2\times2\) pixels.</p>
+$$\begin{bmatrix}8&4\\6&2\end{bmatrix}$$
+<h4>1. Gemiddelde en details</h4>$$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8+6)-(4+2)\bigr)/4=2,\\\text{verticaal}&=\bigl((8+4)-(6+2)\bigr)/4=1,\\\text{diagonaal}&=\bigl((8+2)-(4+6)\bigr)/4=0.\end{aligned}$$
+<p>Horizontaal is links min rechts, verticaal is boven min onder, diagonaal vergelijkt de twee diagonalen.</p>
+<h4>2. Reken terug</h4>
+$$\begin{bmatrix}5+2+1+0&5-2+1-0\\5+2-1-0&5-2-1+0\end{bmatrix}=\begin{bmatrix}8&4\\6&2\end{bmatrix}$$
+<p><b>Besluit.</b> Het gemiddelde alleen geeft een effen blok met waarde 5. De drie details herstellen het origineel. Een detail dat nul is, kost niets.</p></div><div class="prose"><h2>Twee Haar-stappen op een beeld van 4×4 pixels</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het beeld</p>
+$$A=\left[\begin{array}{cc|cc}9&7&4&4\\8&8&5&3\\\hline6&6&2&2\\6&6&1&3\end{array}\right].$$
+<h4>1. Eerste stap, op vier blokken</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th>blok</th><th>gemiddelde</th><th>hor.</th><th>vert.</th><th>diag.</th></tr></thead><tbody>
+<tr><td>linksboven</td><td>8</td><td>0.5</td><td>0</td><td>0.5</td></tr>
+<tr><td>rechtsboven</td><td>4</td><td>0.5</td><td>0</td><td>−0.5</td></tr>
+<tr><td>linksonder</td><td>6</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>rechtsonder</td><td>2</td><td>−0.5</td><td>0</td><td>0.5</td></tr></tbody></table></div>
+<h4>2. Tweede stap, op de gemiddelden</h4>
+<p>De gemiddelden vormen precies het blok van daarnet, met gemiddelde 5 en details 2, 1 en 0. Van de 16 getallen zijn er nu zeven nul.</p>
+<h4>3. Zet de details van stap 1 op nul</h4>
+$$\tilde A=\begin{bmatrix}8&8&4&4\\8&8&4&4\\6&6&2&2\\6&6&2&2\end{bmatrix}$$
+<p>Elk van de zes details \(\pm0.5\) verandert vier pixels met 0.5, en draagt \(4\cdot0.25=1\) bij tot de kwadratensom van de fout.</p>
+<p><b>Besluit.</b> De fout is \(\|A-\tilde A\|_F=\sqrt6\approx2.449\). Met \(\|A\|_F^2=486\) is dat relatief \(\sqrt6/\sqrt{486}=1/9\approx11\%\).</p></div><div class="prose"><h2>Demo, Haar stap voor stap</h2>
+<p><b>De vraag.</b> Hoe wordt een beeld ijl na de Haar-transformatie, en wat doet een drempel?</p>
+<p><b>Wat je ziet.</b> Tabel 1 is het originele beeld van \(8\times8\). Tabel 2 toont de coëfficiënten na \(L\) stappen, met de gemiddelden linksboven (blauw) en daarrond de details. Oranje details zijn niet nul. Details met \(|d|\le\tau\) zet je op nul en worden doorstreept. Tabel 3 rekent het beeld terug, met een rode rand rond elke veranderde pixel.</p><p><b>Probeer dit.</b> Laat \(\tau=0\) en zet \(L\) op 1. Tel hoeveel coëfficiënten nul zijn, en zoek waar de details staan. Verhoog dan \(\tau\) naar 0.5. Kijk welke pixels in tabel 3 veranderen. Zet daarna \(L\) op 2 en 3.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -208,12 +207,9 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
       ui.slider(c, { label: 'drempel τ', min: 0, max: 3, step: 0.25, value: tau, fmt: v => nl(v, 2) }, v => { tau = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Zonder drempel is de reconstructie exact. De transformatie verliest niets, ze herschikt enkel de informatie. Toch zijn na de stappen veel coëfficiënten nul. Binnen een blok zijn de pixels vaak gelijk, en dan zijn alle details nul. Enkel waar een rand door een blok loopt, verschijnt een detail. De twee losse pixels in rij 1 en rij 6 geven kleine details. Die verdwijnen als eerste als je de drempel verhoogt.</p>
-
-<h2>Demo, resolutie per stap</h2>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Zonder drempel is de reconstructie exact. Toch zijn veel coëfficiënten nul, want binnen een blok zijn de pixels vaak gelijk. Enkel waar een rand door een blok loopt, verschijnt een detail. De losse pixels in rij 1 en rij 6 geven kleine details, die als eerste verdwijnen.</p><h2>Demo, resolutie per stap</h2>
 <p><b>De vraag.</b> Wat blijft er van een echt beeld over als je na enkele Haar-stappen alle details weggooit?</p>
-<p><b>Wat je ziet.</b> Links het origineel van \(96\times96\) pixels. In het midden het beeld dat je terugkrijgt uit enkel de gemiddelden na \(L\) stappen. Elk blok van \(2^L\times2^L\) pixels wordt dan één effen vlak. Rechts staat de volledige matrix van coëfficiënten na \(L\) stappen. Het blauwe vierkant linksboven bevat de gemiddelden. De oranje lijnen scheiden de details van elke stap. Details zijn versterkt weergegeven. Middelgrijs betekent nul.</p>
-<p><b>Probeer dit.</b> Schuif \(L\) van 0 naar 5 en kijk naar het middelste beeld. Bij welke \(L\) herken je het bootje nog? Kijk daarna rechts waar de details niet grijs zijn.</p></div>`);
+<p><b>Wat je ziet.</b> Links het origineel van \(96\times96\) pixels. In het midden het beeld uit enkel de gemiddelden na \(L\) stappen. Rechts alle coëfficiënten, met de gemiddelden in het blauwe vierkant. Bij de details betekent middelgrijs nul.</p><p><b>Probeer dit.</b> Schuif \(L\) van 0 naar 5 en kijk naar het middelste beeld. Bij welke \(L\) herken je het bootje nog? Kijk daarna rechts waar de details niet grijs zijn.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -235,13 +231,9 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
       ui.slider(c, { label: 'stappen L', min: 0, max: 5, step: 1, value: L, fmt: v => v }, v => { L = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij drie stappen, zoals in de cursus, blijft van elk blok van \(8\times8\) pixels enkel het gemiddelde over. Dat zijn 144 getallen in plaats van 9216, en het beeld is nog herkenbaar. In de rechterfiguur zijn de details bijna overal grijs. Enkel langs randen, zoals de horizon en het bootje, zijn ze groot.</p>
-
-<h2>Demo, drie methodes met evenveel getallen</h2>
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij drie stappen hou je 144 van de 9216 getallen, en het beeld is nog herkenbaar. De details zijn bijna overal nul, behalve langs randen zoals de horizon en het bootje.</p><h2>Demo, drie methodes met evenveel getallen</h2>
 <p><b>De vraag.</b> Welke methode geeft het beste beeld als je evenveel getallen mag bewaren?</p>
-<p><b>Wat de demo doet.</b> Een benadering van rang \(k\) kost \(k(2n+1)\) getallen, hier \(193k\). De demo bewaart evenveel DCT-coëfficiënten en evenveel Haar-coëfficiënten, telkens de grootste, en rekent terug. Zo vergelijk je de drie methodes eerlijk.</p>
-<p><b>Wat je ziet.</b> Bovenaan het origineel en de drie benaderingen, elk met zijn relatieve fout. De beste is groen. De grafiek eronder toont de relatieve fout van elke methode voor elke \(k\) van 1 tot 20. De stippellijn staat bij de gekozen \(k\).</p>
-<p><b>Probeer dit.</b> Begin bij \(k=4\) en vergelijk de drie beelden. Let op de randen van het bootje en de zon. Schuif dan naar \(k=20\) en kijk of de volgorde in de grafiek verandert.</p></div>`);
+<p><b>Wat je ziet.</b> Het origineel en drie benaderingen met elk \(k(2n+1)=193k\) getallen, namelijk rang \(k\), de grootste DCT-coëfficiënten en de grootste Haar-coëfficiënten. De beste is groen. De grafiek toont de relatieve fout voor elke \(k\) van 1 tot 20.</p><p><b>Probeer dit.</b> Begin bij \(k=4\) en vergelijk de drie beelden. Let op de randen van het bootje en de zon. Schuif dan naar \(k=20\) en kijk of de volgorde in de grafiek verandert.</p></div>`);
     {
       const box = add(root, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
@@ -268,7 +260,7 @@ $$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8
       ui.slider(c, { label: 'rang k', min: 1, max: 20, step: 1, value: k, fmt: v => `${v} (${v * 193} getallen)` }, v => { k = v; draw(); });
       draw();
     }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> De fouten zijn relatief, in de Frobeniusnorm. Omdat de DCT- en de Haar-basis orthonormaal zijn, is hun fout gewoon de norm van de weggelaten coëfficiënten. Bij weinig opslag liggen de blauwe en de oranje lijn onder de rode. Een vaste basis wint dan van de SVD. Dat komt omdat bijna alle DCT-coëfficiënten klein zijn, behalve die van de trage golven. Haar doet het goed bij scherpe randen, zoals de horizon, maar geeft zichtbare blokjes. Eén kanttekening. Bij DCT en Haar moet je ook bijhouden welke coëfficiënten je bewaart. JPEG lost dat op met vaste blokken van \(8\times8\) en een vaste volgorde.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij weinig opslag wint een vaste basis van de SVD. Haar is goed bij scherpe randen, maar geeft zichtbare blokjes. Bij DCT en Haar moet je wel ook bijhouden welke coëfficiënten je bewaart. JPEG lost dat op met vaste blokken van \(8\times8\) en een vaste volgorde.</p></div>`);
     ui.quiz(root, { q: 'Waarom is de fout van een ijle DCT-benadering gelijk aan de norm van de weggelaten coëfficiënten?',
       opts: ['Omdat de DCT-basis orthonormaal is', 'Omdat de DCT lineair is', 'Omdat de coëfficiënten positief zijn', 'Omdat B₀₀ het gemiddelde is'], correct: 0,
       why: 'B = C A Cᵀ met C orthogonaal bewaart de Frobeniusnorm. De fout in A is dus even groot als de fout in B, en dat is de norm van wat je op nul zet. Daarom is het bewaren van de K grootste de beste keuze van K coëfficiënten in die basis.' });
