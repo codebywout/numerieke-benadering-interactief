@@ -222,7 +222,7 @@ ${paItem(
 <p>Het teken van de Fiedler-vector knipt telkens precies één boog door, en dat is het minimum. Bij de twee driehoeken hebben de brugknopen 3 en 4 de kleinste componenten, omdat ze tussen de groepen liggen.</p></div>`,
     );
     ui.quiz(root, {
-      q: "Een geconnecteerde graaf met N = 12 heeft λ_{N−1} = 0.9. Wat weet je over elke gebalanceerde snede?",
+      q: "Een geconnecteerde graaf met N = 12 heeft λ<sub>N−1</sub> = 0.9. Wat weet je over elke gebalanceerde snede?",
       opts: [
         "Ze breekt minstens 3 bogen",
         "Ze breekt hoogstens 3 bogen",

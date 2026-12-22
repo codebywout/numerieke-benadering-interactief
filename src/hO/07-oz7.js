@@ -117,7 +117,7 @@ ${code(`
 <p>Na 10 iteraties vindt Gauss-Newton exact \(c=(0.5,\ 0.5,\ 0.7,\ 0.4)\), en de benadering valt samen met de data. Het residu daalt niet monotoon: van \(4.4\cdot10^{-3}\) na drie stappen stijgt het weer tot \(0.15\), en daarna daalt het snel naar \(10^{-16}\).</p>
 <h4>2. Vanwaar de waarschuwing?</h4>
 <p>In de eerste stappen geeft MATLAB de waarschuwing <i>Rank deficient</i>. In \(c=0\) zijn de kolommen voor \(a_1\) en \(a_2\) gelijk (allemaal 1) en die voor \(\lambda_1\), \(\lambda_2\) nul, dus \(J_F\) heeft rang 1.</p>
-<p><code>&#92;</code> geeft dan een oplossing met veel nullen, en pas na een paar stappen hebben de twee termen verschillende parameters. Het model is ook symmetrisch: \((a_1,\lambda_1)\) en \((a_2,\lambda_2)\) verwisselen geeft dezelfde functie. Dat maakt het probleem in het algemeen slecht geconditioneerd.</p>`,
+<p>De operator <code>&#92;</code> geeft dan een oplossing met veel nullen, en pas na een paar stappen hebben de twee termen verschillende parameters. Het model is ook symmetrisch: \((a_1,\lambda_1)\) en \((a_2,\lambda_2)\) verwisselen geeft dezelfde functie. Dat maakt het probleem in het algemeen slecht geconditioneerd.</p>`,
         },
       ],
     },

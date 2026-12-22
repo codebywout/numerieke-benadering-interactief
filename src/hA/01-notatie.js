@@ -69,7 +69,7 @@ $$H^*=\begin{bmatrix}2&\overline{1+\mathrm i}\\\overline{1-\mathrm i}&3\end{bmat
 <h4>2. Bereken \(H^T\)</h4>
 $$H^T=\begin{bmatrix}2&1+\mathrm i\\1-\mathrm i&3\end{bmatrix}\neq H$$
 <p><b>Besluit.</b> \(H\) is Hermitiaans, maar niet symmetrisch.</p></div>`);
-    ui.quiz(root, { q: 'Welke uitspraak is juist voor A ∈ ℂ^{3×2} en x ∈ ℂ²?',
+    ui.quiz(root, { q: 'Welke uitspraak is juist voor A ∈ ℂ³ˣ² en x ∈ ℂ²?',
       opts: ['Ax is een lineaire combinatie van de 2 kolommen van A', 'Ax is een lineaire combinatie van de 3 rijen van A', 'x*A* is een kolomvector', '(Ax)* = A*x*'], correct: 0,
       why: 'Volgens (A.1) is Ax = x₁a₁ + x₂a₂. Verder is x*A* = (Ax)* een rijvector, en de volgorde draait om bij transponeren.' });
   },

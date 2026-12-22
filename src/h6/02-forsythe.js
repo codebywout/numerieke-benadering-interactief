@@ -214,7 +214,7 @@ $$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2. \tag{6.19}$$
 <p>Dat zijn gewone kleinste kwadraten met nieuwe gewichten. Kleine waarden wegen zwaarder.</p>
 $$w_i^\star=w_i/f_i^2. \tag{6.20}$$
 <p>Bij \(f_i=0\) kan je niet delen. Heeft de functie een nulpunt \(z\), eis dan \(y_n(z)=0\), bijvoorbeeld met \(y_n(x)=(x-z)\,q(x)\).</p></div>`);
-    ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',
+    ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu rₖ₋₁ dan met f?',
       opts: ['Het is goedkoper', 'Het residu wordt kleiner met k, dus de afrondingsfouten ook', 'De formule met f is fout'], correct: 1,
       why: 'Theoretisch geven beide hetzelfde (pₖ ⊥ p₀, …, pₖ₋₁). Numeriek vermijdt de residuvorm dat grote, wisselende pₖ(xᵢ) vermenigvuldigd worden met de volle fᵢ, zoals bij gewijzigde Gram-Schmidt.' });
   },

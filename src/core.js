@@ -647,10 +647,11 @@ const ui = {
     [...body.children].filter(p => lead(p, 'Antwoord')).forEach(p => mark(p, 'ex-besluit ex-antwoord', 'Antwoord'));
     const heads = $$(':scope > h4', body);
     if (!heads.length) return;
-    const steps = el('<div class="ex-steps"></div>');
-    heads[0].before(steps);
+    let steps = null;
     let n = 0;
     heads.forEach(h => {
+      // staat er een kader (besluit) tussen twee stappen, dan begint na het kader een nieuwe tijdlijn
+      if (!steps || h.previousElementSibling !== steps) { steps = el('<div class="ex-steps"></div>'); h.before(steps); }
       const m = /^\s*(?:Stap\s+)?(\d+)\s*[.:]\s*/i.exec(h.innerHTML);
       const step = el('<div class="ex-step"></div>');
       const nr = m ? m[1] : null; if (m) h.innerHTML = h.innerHTML.slice(m[0].length) || h.innerHTML;

@@ -73,7 +73,7 @@ $$A^+=\frac13\begin{bmatrix}2&1&-1\\-1&1&2\end{bmatrix}$$
 <h4>3. Controleer beide producten</h4>
 $$A^+A=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad AA^+=\frac13\begin{bmatrix}2&1&-1\\1&2&1\\-1&1&2\end{bmatrix}$$
 <p><b>Besluit.</b> \(A^+\) is een linkerinverse. \(AA^+\) heeft rang 2 en is dus niet \(I_3\).</p></div>`);
-    ui.quiz(root, { q: 'A ∈ ℝ^{5×3} heeft rang 3. Welke uitspraak is fout?',
+    ui.quiz(root, { q: 'A ∈ ℝ⁵ˣ³ heeft rang 3. Welke uitspraak is fout?',
       opts: ['AA⁺ = I₅', 'A⁺A = I₃', '𝒩(A) = {0}', 'AᵀA is inverteerbaar'], correct: 0,
       why: 'Bij volle kolomrang is A⁺ een linkerinverse, dus A⁺A = I₃, en 𝒩(A) = {0}. Maar AA⁺ is de projector op de 3-dimensionale kolomruimte in ℝ⁵. Ze heeft rang 3, dus ze is geen I₅.' });
   },

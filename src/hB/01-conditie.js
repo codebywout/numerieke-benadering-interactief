@@ -33,7 +33,7 @@ $$g'(x)=-\frac{e^{1/x}}{x^2}\quad\Rightarrow\quad K=\left|x\cdot\frac{-1}{x^2}\r
       const { c, out } = DEMO.fig(root);
       const F = {
         sqrt: { t: '√x', a: 0.01, b: 4, K: x => 0.5 },
-        exp1: { t: 'e^{1/x}', a: 0.01, b: 4, K: x => 1 / x },
+        exp1: { t: 'e^(1/x)', a: 0.01, b: 4, K: x => 1 / x },
         min1: { t: 'x − 1', a: 0.01, b: 4, K: x => Math.abs(x / (x - 1)) },
         log: { t: 'ln x', a: 0.05, b: 4, K: x => Math.abs(1 / Math.log(x)) },
         sin: { t: 'sin x', a: 0.01, b: 4, K: x => Math.abs(x * Math.cos(x) / Math.sin(x)) },

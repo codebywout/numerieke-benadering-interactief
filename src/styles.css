@@ -1440,6 +1440,8 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .exq-body.vb > :first-child { margin-top: 0; }
 .exq-body.vb > h4:first-child { border-top: 0; padding-top: 0; }
 .ex-antwoord { margin: 0 0 16px; }
+.exq-body .ex-besluit > p:last-child { margin-bottom: 0; }
+.vb > .ex-besluit:not(.ex-antwoord) + * { margin-top: 18px; }
 .exq-body.vb > .ex-antwoord:last-child { margin-bottom: 0; }
 @media (max-width: 600px) { .exq-body.vb { padding: 12px; } .vb { padding: 14px 14px 16px; } .vb .ex-gegeven { padding: 10px 12px; } .vb .ex-besluit { padding-right: 12px; } }
 

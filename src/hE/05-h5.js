@@ -9,13 +9,13 @@ function h5BsplineFig(metSom) {
   const series = [];
   for (let i = 0; i < 8; i++) series.push({ pts: xs.map(x => [x, bspl(H5_T, i, 3, x)]), color: KLEUR[i % 4], width: 2 });
   if (metSom) series.push({ pts: xs.map(x => [x, H5_T.slice(0, 8).reduce((s, _, i) => s + bspl(H5_T, i, 3, x), 0)]), color: 'var(--muted)', width: 1.6, dash: '5 4', label: 'som van alle B-splines' });
-  return `<figure class="fig-plot">${ui.plot({ x: [0, 5], y: [0, 1.05], width: 560, height: 200, xticks: [0, 1, 2, 3, 4, 5], yticks: [0, 0.5, 1], aria: 'kubische B-splines op de knopen 0 tot 5', series })}
+  return tex`<figure class="fig-plot">${ui.plot({ x: [0, 5], y: [0, 1.05], width: 560, height: 200, xticks: [0, 1, 2, 3, 4, 5], yticks: [0, 0.5, 1], aria: 'kubische B-splines op de knopen 0 tot 5', series })}
 <figcaption>De 8 kubische B-splines \(N_{-3,4},\ldots,N_{4,4}\) op \([0,5]\) met knopen \(t_i=i\). Elke B-spline leeft op 4 intervallen, is daar positief en elders nul.${metSom ? ' Samen tellen ze op tot 1.' : ''}</figcaption></figure>`;
 }
 function h5MachtFig() {
   const xs = range(0, 5, 251), knopen = [1, 2, 3, 4];
   const series = knopen.map((t, i) => ({ pts: xs.map(x => [x, Math.max(0, x - t) ** 3]), color: KLEUR[i], width: 2, label: `\\((x-${t})_+^3\\)` }));
-  return `<figure class="fig-plot">${ui.plot({ x: [0, 5], y: [0, 8], width: 560, height: 200, xticks: [0, 1, 2, 3, 4, 5], aria: 'afgeknotte machten van graad 3', series })}
+  return tex`<figure class="fig-plot">${ui.plot({ x: [0, 5], y: [0, 8], width: 560, height: 200, xticks: [0, 1, 2, 3, 4, 5], aria: 'afgeknotte machten van graad 3', series })}
 <figcaption>Afgeknotte machten \((x-t_i)_+^3\) voor \(t_i=1,2,3,4\). Ze zijn nul links van \(t_i\) en groeien rechts ervan als een derdemachtsveelterm. Samen met \(1,x,x^2,x^3\) vormen ze een basis, maar ze zijn bijna afhankelijk.</figcaption></figure>`;
 }
 /* Spaarsheidspatroon van de matrix A (10 meetpunten, knopen 0..4, kubisch) en van AᵀA */

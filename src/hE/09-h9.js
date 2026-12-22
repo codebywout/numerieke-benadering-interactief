@@ -73,7 +73,7 @@ $$Q_k^*(AQ_ky-rQ_ky)=0\quad\Longleftrightarrow\quad Q_k^*AQ_k\,y=r\,y\quad\Longl
 <ol><li>Je moet alle kolommen vooraf kennen, terwijl Arnoldi de ruimte stap per stap uitbreidt tot de Ritz-waarden goed genoeg zijn.</li>
 <li>De kolommen \(A^jb\) zijn de iteraties van de methode van de machten. Voor grote \(j\) wijzen ze allemaal bijna naar de dominante eigenvector. De Krylov-matrix is dan uiterst slecht geconditioneerd, en bij het orthogonaliseren treden gevaarlijke aftrekkingen op. De informatie over de andere richtingen is dan al verloren voor je begint.</li></ol>
 <h4>3. Voorbeeld</h4>
-<p>Neem \(A=\operatorname{diag}(1,2,\ldots,100)\), \(b=[1\ \cdots\ 1]^T\) en \(k=20\). De Krylov-matrix heeft dan conditiegetal ongeveer \(4\cdot10^{41}\). Orthogonaliseer je haar met MGS, dan was de grootste Ritz-waarde in één run \(99.9457\) (het juiste getal hangt af van de afronding). Arnoldi geeft \(99.9496\), de juiste Ritz-waarde. Arnoldi vermijdt het probleem door telkens \(Aq_j\) te nemen, het product met een vector die al orthonormaal is.</p>`,
+<p>Neem \(A=\operatorname{diag}(1,2,\ldots,100)\), \(b=[1\ \cdots\ 1]^T\) en \(k=20\). De Krylov-matrix heeft dan conditiegetal ongeveer \(3\cdot10^{39}\). Orthogonaliseer je haar met MGS, dan was de grootste Ritz-waarde in één run \(99.9457\) (het juiste getal hangt af van de afronding). Arnoldi geeft \(99.9496\), de juiste Ritz-waarde. Arnoldi vermijdt het probleem door telkens \(Aq_j\) te nemen, het product met een vector die al orthonormaal is.</p>`,
         },
       ],
     },

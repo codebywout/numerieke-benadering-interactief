@@ -471,7 +471,7 @@ ${h6EvalFiguur()}
 <p>Differentiëren en benaderen kan op dezelfde manier, als herhaalde eendimensionale bewerking.</p></div>`,
     );
     ui.quiz(root, {
-      q: "Waarom splitst de grammatrix van pₖ(x)q_l(y) in een product van twee eendimensionale sommen?",
+      q: "Waarom splitst de grammatrix van pₖ(x)qₗ(y) in een product van twee eendimensionale sommen?",
       opts: [
         "Omdat het rooster rechthoekig is en het gewicht separabel",
         "Omdat de veeltermen monisch zijn",
