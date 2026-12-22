@@ -215,6 +215,7 @@ $$c_i^{(1)}=k\,\frac{c_i^{(0)}-c_{i-1}^{(0)}}{t_{i+k}-t_i}. \tag{5.37}$$`));
     add(root, tex`<div class="prose"><p>De \(r\)-de afgeleide van een spline van graad \(k\) is dus een spline van graad \(k-r\). In een punt \(x\in[t_j,t_{j+1})\) gaat dat in twee stappen.</p>
 <p><b>Stap 1.</b> Bereken de nieuwe coëfficiënten met (5.36). Je start met de coëfficiënten van de B-splines die in \(x\) niet nul zijn. De laatste kolom geeft de coëfficiënten van de afgeleide.</p>$$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
 <p><b>Stap 2.</b> Pas op die laatste kolom het schema van de Boor toe, nu voor graad \(k-r\).</p>
+<p>Wil je de linkerafgeleide in het eindpunt \(b\), neem dan \(j=n-1\).</p>
 </div>`);
     boorAnimatie(root, BOOR_AFG, deboorAfgSchets);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2></div>`);

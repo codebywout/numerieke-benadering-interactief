@@ -17,7 +17,7 @@ lessons.push({
 <h2>Eén laag in formules</h2>
 <p>Zet de uitvoer van de vorige laag in een vector \(x\). De uitvoer van de huidige laag is dan</p>$$\sigma(Wx+b), \tag{10.10}$$
 <p>met \(W\) een matrix en \(b\) een vector. De matrix \(W\) bevat de <b>gewichten</b> en de vector \(b\) de <b>bias</b>. Neuron \(i\) berekent dus</p>
-$$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big),$$
+$$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
 <p>Op een vector werkt \(\sigma\) component per component. Een laag van \(n_{\text{in}}\) naar \(n_{\text{uit}}\) neuronen heeft \(W\in\mathbb R^{n_{\text{uit}}\times n_{\text{in}}}\) en \(b\in\mathbb R^{n_{\text{uit}}}\). Dat zijn \(n_{\text{uit}}n_{\text{in}}+n_{\text{uit}}\) parameters.</p><h2>Een laag uitrekenen</h2>
 </div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een laag met twee neuronen en de sigmoïde.</p>$$x=\begin{bmatrix}1\\2\end{bmatrix},\qquad W=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\qquad b=\begin{bmatrix}0\\-1\end{bmatrix}$$
 <h4>1. De gewogen som plus de bias</h4>

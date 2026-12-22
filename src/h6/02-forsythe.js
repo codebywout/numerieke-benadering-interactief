@@ -163,8 +163,8 @@ ${h6ZwaartepuntFiguur()}</div><div class="prose">
 <p>Volgens (4.7) is de discrete benadering</p>
 $$y_n(x)=\sum_{k=0}^na_kp_k(x)\quad\text{met}\quad a_k=\frac{\sum_{i=1}^Nw_ip_k(x_i)f_i}{\sum_{i=1}^Nw_ip_k(x_i)^2}. \tag{6.13}$$
 <p>Enkel de teller is nieuw, want de noemer is die van \(\alpha_{k+1}\). Per graad \(k\) heb je dus in totaal maar drie sommen nodig.</p>
-<p><b>Nauwkeuriger met het residu.</b> Voor grote \(k\) kunnen de \(p_k(x_i)\) groot worden met wisselend teken, en dan planten fouten op de \(f_i\) zich sterk voort. Daarom gebruikt men</p>$$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_jp_j(x_i)\Bigr)}{\sum_{i=1}^Nw_ip_k(x_i)^2}\\&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\,r_{k-1,i}}{\sum_{i=1}^Nw_ip_k(x_i)^2}.\end{aligned} \tag{6.14}$$
-<p>met \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dat hetzelfde als (6.13), want de extra term is</p>$$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0,$$
+<p><b>Nauwkeuriger met het residu.</b> Voor grote \(k\) kunnen de \(p_k(x_i)\) groot worden met wisselend teken, en dan planten fouten op de \(f_i\) zich sterk voort. Daarom gebruikt men</p>$$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_jp_j(x_i)\Bigr)}{\sum_{i=1}^Nw_ip_k(x_i)^2}\\&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\,r_{k-1,i}}{\sum_{i=1}^Nw_ip_k(x_i)^2},\end{aligned} \tag{6.14}$$
+<p>met \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dat hetzelfde als (6.13), want de extra term is</p>$$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0.$$
 <p>In de praktijk is (6.14) beter: de residuen worden kleiner met toenemende \(k\), en daarmee ook de invloed van afrondingsfouten.</p></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Zoek de beste rechte met Forsythe.</p>
 <h4>1. De veeltermen</h4>

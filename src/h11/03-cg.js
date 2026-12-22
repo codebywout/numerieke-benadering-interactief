@@ -238,7 +238,7 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
 $$r^{(0)T}r^{(1)}=2\cdot\left(-\tfrac29\right)+1\cdot\tfrac49=0$$
 <h4>2. De zoekrichtingen voldoen aan (11.8)</h4>
 $$p^{(0)T}Ap^{(1)}=\begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2&0\\0&1\end{bmatrix}\begin{bmatrix}-10/81\\40/81\end{bmatrix}=\frac{-40+40}{81}=0$$
-</div><div class="prose"><p>De naam toegevoegde gradiënten komt van eigenschap (11.8). Men zegt dat de zoekrichtingen <b>\(A\)-toegevoegd</b> zijn. Dat is Opmerking 11.1 in de cursus.</p>
+</div><div class="prose"><p>De naam toegevoegde gradiënten komt van eigenschap (11.8). Men zegt dat de zoekrichtingen <b>\(A\)-toegevoegd</b> zijn. Opmerking 11.1 in de cursus zegt dat van de residu's, maar (11.8) gaat over de zoekrichtingen.</p>
 
 <h2>De standaardvorm</h2>
 <p>Vervang je in lijn 3 van Algoritme 11 de teller met (11.11), en voeg je een stopcriterium toe, dan krijg je de standaardvorm van het algoritme.</p></div>`,

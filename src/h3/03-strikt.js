@@ -444,7 +444,7 @@ ${bewijsFig("uniek")}`));
 ${middenFig()}
 <p><b>In oneindige dimensie kan het bestaan mislopen.</b></p></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> Benader \(f(x)=|x-\tfrac12|\) op \([0,1]\) in de maximumnorm. \(D\) bevat alle veeltermen.</p><h4>1. De afstand is 0</h4>
-<p>Volgens de stelling van Weierstrass (volgend hoofdstuk) maak je de grootste fout zo klein als je wil, met een hoog genoege graad.</p>
+<p>Volgens de stelling van Weierstrass uit de analyse maak je de grootste fout zo klein als je wil, als je de graad hoog genoeg kiest.</p>
 <h4>2. Geen enkele veelterm haalt 0</h4>
 <p>Fout 0 betekent dat de veelterm gelijk is aan \(f\). Een veelterm is overal afleidbaar, maar \(f\) heeft een knik in \(x=\tfrac12\).</p>${weierstrassFig()}
 <p><b>Besluit.</b> Het infimum \(d=0\) wordt niet bereikt: er is geen beste benadering.</p></div>`);

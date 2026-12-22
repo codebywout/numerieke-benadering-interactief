@@ -179,10 +179,10 @@ $$\begin{aligned}E_{\text{reg}}(c)&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\l
 <ul><li><b>De hyperparameter \(\lambda\)</b> regelt hoe hard je straft.
 <ul><li>\(\lambda=0\): de gewone beste benadering.</li>
 <li>\(\lambda\to\infty\): de oplossing gaat naar \(c\to0\).</li>
-<li>Daartussen krimpen de coëfficiënten. Je vindt een goede \(\lambda\) door de generalisatiefout te vergelijken.</li></ul></li>
+<li>Daartussen krimpt \(\|c\|\). Je vindt een goede \(\lambda\) door de generalisatiefout te vergelijken.</li></ul></li>
 <li><b>De straf \(F(c)\).</b> Met de 2-norm,$$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
 krijg je <b>ridge regression</b>, een eenvoudige vorm van Tikhonovregularisatie. Met de 1-norm,$$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
-krijg je <b>LASSO</b>.</li>
+krijg je <b>LASSO</b> (<i>least absolute shrinkage and selection operator</i>).</li>
 <li><b>De basis telt nu mee.</b> Zonder straf hangt de beste benadering niet af van de basis, enkel haar numerieke nauwkeurigheid. Zo geven monomen een groot conditiegetal en Chebyshev-veeltermen meestal een kleiner. Met straf hangt ook de benadering zelf af van de basis, want dezelfde veelterm heeft in een andere basis een andere \(F(c)\).</li></ul><p>Hieronder een veelterm van graad 9. Zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>${lambdaFiguur()}
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
 <p>Meet de grootte van de coëfficiënten in de 2-norm. De kostfunctie wordt</p>$$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$

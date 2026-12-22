@@ -41,7 +41,7 @@ $$v=\underbrace{(I-\widetilde P)v}_{\in R(P)}+\underbrace{\widetilde Pv}_{\in N(
 <h2>Voorbeeld 2.3, een scheve projector</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> De matrix</p>$$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}. \tag{2.9}$$
 <h4>1. Bereik en nulruimte</h4>
-<p>Er geldt \(P^2=P\), dus \(P\) is een projector.</p>$$\begin{aligned}R(P)&=[x_1\ x_2\ 0]^T,\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
+<p>Er geldt \(P^2=P\), dus \(P\) is een projector.</p>$$\begin{aligned}R(P)&=\bigl\{[x_1\ x_2\ 0]^T\mid x_1,x_2\in\mathbb{C}\bigr\},\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
 <h4>2. Projecteer \(v\)</h4>
 <p>\(P\) projecteert op de grond \(x_3=0\), langs de richting \([0\ 1\ 1]^T\). Dat is een zon die onder 45° schijnt.</p>
 $$P\begin{bmatrix}1\\1\\1\end{bmatrix}=\begin{bmatrix}1\\0\\0\end{bmatrix}$$

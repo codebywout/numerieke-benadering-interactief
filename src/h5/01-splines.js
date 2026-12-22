@@ -169,11 +169,11 @@ $$s^{(j)}(a)=s^{(j)}(b)\quad\text{voor}\quad j=0,\dots,k-1. \tag{5.2}$$`));
 <p>In het algemeen is</p>$$\frac{\mathrm d^j}{\mathrm dx^j}(x-t_1)_+^k=\frac{k!}{(k-j)!}\,(x-t_1)_+^{k-j},\qquad j=0,\dots,k.$$
 <p>Voor \(j\lt k\) is dat continu in \(t_1\). Voor \(j=k\) blijft \(k!\,(x-t_1)_+^0\) over, een sprong van 0 naar \(k!\). Dat is precies wat \(q_k\) moest doen.</p></div>`);
     add(root, tex`<div class="prose"><p>Herhaal dat voor elk volgend interval. Dan krijg je</p>
-$$s(x)=\sum_{i=0}^ka_ix^i+\sum_{i=1}^{n-1}c_i(x-t_i)_+^k. \tag{5.7}$$
+$$s(x)=\sum_{i=0}^ka_ix^i+\sum_{i=1}^{n-1}c_i(x-t_i)_+^k, \tag{5.7}$$
 <p>met maar \(n+k\) coëfficiënten, het kleinst mogelijke aantal. De functies</p>$$1,\ x,\ x^2,\ \dots,\ x^k,\ (x-t_1)_+^k,\ \dots,\ (x-t_{n-1})_+^k \tag{5.8}$$
 <p>vormen dus een basis van de splineruimte. Op dezelfde manier is ook</p>
 $$1,\ x,\ x^2,\ \dots,\ x^k,\ (t_1-x)_+^k,\ \dots,\ (t_{n-1}-x)_+^k \tag{5.9}$$
-<p>een basis is.</p>
+<p>een basis.</p>
 <p>De coëfficiënt \(c_i\) is de sprong van \(s^{(k)}\) in \(t_i\), gedeeld door \(k!\).</p></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> \(k=1\) en knooppunten \(0,1,2\), met \(s(0)=0\), \(s(1)=1\) en \(s(2)=0\).</p>
 $$s(x)=a_0+a_1x+c_1(x-1)_+$$

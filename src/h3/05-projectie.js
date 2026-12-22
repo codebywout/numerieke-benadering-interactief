@@ -253,7 +253,7 @@ $$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{
     }
     add(root, tex`<div class="prose">
 <p>Ook gewijzigd Gram-Schmidt (Algoritme 2) en herorthogonalisatie blijven bruikbaar, met dezelfde aanpassingen.</p>
-<p><b>Opmerking 3.1.</b> Givens en Householder (§2.3.4) kan je hier niet gebruiken. In een functieruimte zijn de «kolommen» van \(A\) functies.</p>
+<p><b>Opmerking 3.1.</b> Givens en Householder (§2.3.3 en §2.3.4) kan je hier niet gebruiken. In een functieruimte zijn de «kolommen» van \(A\) functies.</p>
 ${kolomRijFig()}
 <p>Kolommen combineren is gewoon functies optellen. Rijen combineren zou de waarden in verschillende punten \(x\) mengen. Er zijn oneindig veel rijen, en \(\widehat R\) blijft een matrix van getallen (Opmerking 2.2).</p>
 

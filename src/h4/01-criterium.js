@@ -112,8 +112,9 @@ $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&
 <h4>2. De inverse voor \(n=4\)</h4>$$\small\begin{bmatrix}1&1/2&1/3&1/4&1/5\\1/2&1/3&1/4&1/5&1/6\\1/3&1/4&1/5&1/6&1/7\\1/4&1/5&1/6&1/7&1/8\\1/5&1/6&1/7&1/8&1/9\end{bmatrix}^{-1}=\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
 <p>De inverse bevat zeer grote waarden, wisselend van teken. Afrondingsfouten in het rechterlid planten zich dus zeer sterk voort.</p>
 <h4>3. Het conditiegetal</h4>
-<p>Voor \(n=4\) is \(\kappa(G)=47661\), voor \(n=10\) al \(\kappa(G)=10^{13}\).</p>
-<p><b>Besluit.</b> Hilbert-matrices zijn uiterst slecht geconditioneerd. Bij \(n=10\) kan je tot 13 decimale cijfers verliezen.</p></div>`);
+<p>Voor \(n=4\) is \(\kappa(G)\approx4.8\cdot10^5\), voor \(n=10\) al \(\kappa(G)\approx5\cdot10^{14}\).</p>
+<p><b>Besluit.</b> Hilbert-matrices zijn uiterst slecht geconditioneerd. Bij \(n=10\) kan je bijna alle 16 decimale cijfers van dubbele precisie verliezen.</p></div><div class="prose">
+<p>De cursus geeft hier \(47661\) en \(10^{13}\). Nagerekend in de 2-norm is het eerste getal \(476607\). De waarde \(10^{13}\) hoort bij een matrix van orde 10, dus bij \(n=9\).</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });

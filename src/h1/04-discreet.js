@@ -109,7 +109,7 @@ $$5a=15.3-10.1=5.2\quad\Longrightarrow\quad a=1.04$$
 
 
     add(root, tex`<div class="prose"><h2>Het belang van regularisatie</h2>
-<p>In de praktijk ken je de echte functie niet, dus overfitting is moeilijk op te sporen. Je wil een model dat zo eenvoudig mogelijk is, maar niet eenvoudiger dan nodig.</p>
+<p>In de praktijk ken je de echte functie niet, dus overfitting is moeilijk op te sporen. Je wil een model dat zo eenvoudig mogelijk is, maar niet eenvoudiger dan dat. Een lage graad is ook makkelijker te interpreteren: een eerste afgeleide voel je beter aan dan een vijfde.</p>
 <p>Toch wil je soms veel parameters. Bij neurale netwerken zijn er zelfs vaak veel meer parameters dan datapunten. Dan reproduceren veel parametercombinaties de data exact, terwijl maar weinig ervan iets zinnigs zeggen tussen de punten. De beste benadering is dan niet goed gedefinieerd.</p>
 <p>Dat heten <b>slecht gestelde problemen</b>. Je pakt ze aan met <b>regularisatie</b>, een evenwicht tussen de data benaderen en het model eenvoudig houden. Vaak heeft het probleem de vorm</p>$$\arg\min_{\{a_k\}}\Big\|f-\sum_{k=1}^{n}a_k\varphi_k\Big\|_\alpha+\|a\|_\beta. \tag{1.19}$$
 <p>met \(a=(a_k)_{k=1}^{n}\). De twee normen \(\alpha\) en \(\beta\) mogen verschillen. De tweede term straft grote coëfficiënten af. Regularisatie komt terug in hoofdstuk 7 en 10.</p>

@@ -40,7 +40,7 @@ $$32\cdot120\,000=3\,840\,000\ \text{gewichten}$$
     add(
       root,
       tex`<div class="prose"><h2>Overfitting vermijden met regularisatie</h2>
-<p>Ook een netwerk kan de trainingsdata nauwkeurig volgen en toch slecht veralgemenen. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Dezelfde technieken helpen. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 . \tag{10.16}$$
+<p>Ook een netwerk kan de trainingsdata nauwkeurig volgen en toch slecht veralgemenen. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Dezelfde technieken helpen. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 , \tag{10.16}$$
 <p>met \(\lambda\gt0\) de <b>regularisatieparameter</b>. Grote gewichten maken neuronen gevoelig voor hun invoer, en dus minder betrouwbaar op nieuwe gegevens. Voor de biases speelt dat minder, die staan meestal niet in de strafterm.</p></div>`,
     );
     add(

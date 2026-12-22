@@ -143,7 +143,7 @@ $$C=\begin{bmatrix}m&1&2&\cdots&m-1\\&m-1&1&\cdots&m-2\\&&\ddots&&\vdots\\&&&2&1
 <h4>1. Het probleem is goed geconditioneerd</h4>
 <p>Omdat \(1-\cos\delta=2\sin^2(\delta/2)\), is \(f\) een gladde functie die naar \(\tfrac12\) gaat.</p>$$f(\delta)=\frac12\left(\frac{\sin(\delta/2)}{\delta/2}\right)^2.$$
 <h4>2. De eerste formule bij \(\delta=10^{-8}\)</h4>
-<p>\(1-\cos\delta\approx\delta^2/2=5\cdot10^{-17}\) is kleiner dan \(\epsilon_{\mathrm{mach}}/2\). Dus wordt \(\cos\delta\) afgerond naar \(1\), en geeft de formule \(0\) in plaats van \(\tfrac12\).</p>
+<p>\(1-\cos\delta\approx\delta^2/2=5\cdot10^{-17}\) is kleiner dan \(\epsilon_{\mathrm{mach}}/4\approx5.6\cdot10^{-17}\), de halve afstand tussen \(1\) en het getal net eronder. Dus wordt \(\cos\delta\) afgerond naar \(1\), en geeft de formule \(0\) in plaats van \(\tfrac12\).</p>
 <p><b>Besluit.</b> De aftrekking \(1-\cos\delta\) is een slecht geconditioneerde tussenstap. De formule met de sinus vermijdt die en is stabiel.</p></div><div class="prose"><h2>Demo, twee formules voor dezelfde functie</h2>
 <p><b>De vraag.</b> De formules \((1-\cos\delta)/\delta^2\) en \(2\sin^2(\delta/2)/\delta^2\) zijn wiskundig gelijk, en de limiet in 0 is \(\tfrac12\). Wat is de grootste \(\delta\) waarbij de eerste formule in dubbele precisie exact 0 geeft?</p>
 <p><b>Wat je ziet.</b> De relatieve fout van de eerste formule (rood) als functie van \(\delta\), echt uitgerekend in je browser. De grijze stippellijn is \(\epsilon/\delta^2\). De groene lijn is de stabiele formule, die op machineprecisie juist blijft.</p>

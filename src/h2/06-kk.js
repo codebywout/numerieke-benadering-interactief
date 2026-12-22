@@ -427,16 +427,16 @@ $$\begin{aligned}\min_{x\in\mathbb{C}^n}\|b-Ax\|_2&=\min_{x\in\mathbb{C}^n}\left
 <ol><li>Vervang de basis \(a_1,\ldots,a_n\) door een orthonormale basis \(q_1,\ldots,q_n\). Volgens (2.48) is de beste benadering van \(b\) dan \(\sum_{i=1}^{n}(q_i^*b)\,q_i\). Die coëfficiënten zijn coördinaten. Samen vormen ze de vector \(b_1\).</li>
 <li>Reken die coördinaten terug om naar de basis \(a_1,\ldots,a_n\), door het stelsel (2.51) op te lossen.</li></ol>
 <h3>Een klein voorbeeld</h3></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Zoek de rechte \(y=a+bt\) die het best past bij \((0,1)\), \((1,2)\) en \((2,2)\).</p>
-$$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad x=\begin{bmatrix}a\\b\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}$$
+<p><b>Gegeven.</b> Zoek de rechte \(y=c_1+c_2t\) die het best past bij \((0,1)\), \((1,2)\) en \((2,2)\).</p>
+$$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad x=\begin{bmatrix}c_1\\c_2\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}$$
 <h4>1. Orthonormale basis met Gram-Schmidt</h4>
 $$\hat Q=\begin{bmatrix}1/\sqrt3&-1/\sqrt2\\1/\sqrt3&0\\1/\sqrt3&1/\sqrt2\end{bmatrix},\qquad\hat R=\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}$$
 <h4>2. Coördinaten van de benadering</h4>
 $$b_1=\hat Q^Tb=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}$$
 <h4>3. Los \(\hat Rx=b_1\) op</h4>
-$$\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\;\Rightarrow\;b=\tfrac12,\ a=\tfrac76$$
+$$\begin{bmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bmatrix}\begin{bmatrix}c_1\\c_2\end{bmatrix}=\begin{bmatrix}5/\sqrt3\\1/\sqrt2\end{bmatrix}\;\Rightarrow\;c_2=\tfrac12,\ c_1=\tfrac76$$
 <p><b>Besluit.</b> De rechte is \(y=\tfrac76+\tfrac12t\).</p>
-</ol></div>`);
+</div>`);
     kkRechteFig(root);
     add(root, tex`<div class="prose">
 

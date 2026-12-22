@@ -46,6 +46,7 @@ $$A=\begin{bmatrix}-22.2&-19.2&-11.6\\-19.6&-14.6&-9.8\\83.8&67.8&42.9\end{bmatr
 <h4>1. Itereer</h4>
 <p>\(P_1=AQ_0\) zijn de eerste twee kolommen van \(A\). Orthogonaliseer die, en herhaal.</p>
 $$Q_1=\begin{bmatrix}-0.2498&0.6973\\-0.2205&-0.7166\\0.9429&0.0171\end{bmatrix},\ Q_2=\begin{bmatrix}-0.2391&0.7054\\-0.2323&-0.7088\\0.9428&0.0043\end{bmatrix},\ Q_4=\begin{bmatrix}-0.2358&0.7071\\-0.2356&-0.7072\\0.9428&0.0002\end{bmatrix}$$
+<p>In de cursus staat die laatste matrix bij \(Q_3\). Nagerekend is het \(Q_4\).</p>
 <h4>2. Bekijk de kolommen</h4>
 <p>De eerste kolom gaat naar \(-x_1\). De tweede gaat niet naar \(\pm x_2\), maar ligt wel in \(\langle x_1,x_2\rangle\).</p>
 $$Q_4\approx\big[-x_1\ \ \ {-3}x_1+\sqrt{10}\,x_2\big]$$

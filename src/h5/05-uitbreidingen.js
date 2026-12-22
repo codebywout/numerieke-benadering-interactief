@@ -288,7 +288,7 @@ $$p(x)=0+0\cdot x+1\cdot x\cdot x=x^2$$
 <p>\(p(0)=0=f(0)\), \(p(1)=1=f(1)\) en \(p'(0)=0=f'(0)\).</p>${interpolatieFiguur()}
 <p><b>Besluit.</b> Door het dubbele punt neemt de veelterm ook de afgeleide over, zoals eigenschap 1 zegt.</p></div><div class="prose">
 <h2>B-splines met samenvallende knooppunten</h2>
-<p>De definitie van een B-spline blijft dezelfde,</p>$$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\ldots,t_{i+k+1})(t-x)_+^k.$$
+<p>De definitie van een B-spline blijft dezelfde,</p>$$M_{i,k+1}(x)=\Delta_t^{k+1}(t_i,t_{i+1},\ldots,t_{i+k+1})(t-x)_+^k,$$
 <p>maar nu met de veralgemeende differentie (5.38). Is \(t_s\) een \((l+1)\)-voudig knooppunt, dan is \(M_{i,k+1}(x)\) volgens eigenschap 2 een combinatie van termen \((t_s-x)_+^{k-r}\), met \(r=0,\ldots,l\). Dat zijn afgeknotte machten van lagere graad, en die zijn minder glad in \(t_s\).</p>
 <p>Een splinefunctie is nu een lineaire combinatie van zulke B-splines. Haar gladheid hangt af van de meervoudigheid.</p><ul><li>In een enkelvoudig knooppunt is de spline continu, en ook zijn afgeleiden tot en met orde \(k-1\).</li>
 <li>In een \(l\)-voudig knooppunt met \(l\le k\) zijn de afgeleiden continu tot en met orde \(k-l\).</li>
@@ -395,7 +395,7 @@ $$N_{-i,k+1}(x)=N_{n-i,k+1}(x+b-a),\qquad i=1,\ldots,k. \tag{5.40}$$
 <p>Beide B-splines hebben dezelfde vorm, enkel verschoven over de lengte van het interval. Dus</p>$$N_{-i,k+1}^{(j)}(a)=N_{n-i,k+1}^{(j)}(b),\qquad i=1,\ldots,k,\quad j=0,\ldots,k-1.$$
 ${verschovenFiguur()}
 <p>Tel zulke paren op. Dan krijg je een basis van \(n\) functies:</p>
-$$B_{i,k+1}(x)=\begin{cases}N_{i,k+1}(x),\\\quad i=0,\ldots,n-k-1,\\N_{i,k+1}(x)+N_{i-n,k+1}(x),\\\quad i=n-k,\ldots,n-1.\end{cases} \tag{5.41}$$
+$$B_{i,k+1}(x)=\begin{cases}N_{i,k+1}(x),\\\quad i=0,\ldots,n-k-1,\\N_{i,k+1}(x)+N_{i-n,k+1}(x),\\\quad i=n-k,\ldots,n-1,\end{cases} \tag{5.41}$$
 <p>telkens beperkt tot \([a,b]\). Elke \(B_{i,k+1}\) is periodiek.</p>
 <ul><li>De eerste soort is nul in \(a\) en in \(b\), met al haar afgeleiden tot orde \(k-1\).</li>
 <li>Bij de tweede soort is \(N_{i,k+1}\) nul in \(a\) en \(N_{i-n,k+1}\) nul in \(b\). Door (5.40) heeft de som in \(a\) en \(b\) dezelfde waarde en afgeleiden.</li></ul>
