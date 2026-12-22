@@ -350,7 +350,7 @@ const eigSchaalFig = (root) => {
   };
 
   const BTN = "height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 10px";
-  const stat = (t, cls) => `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
+  const stat = (t, cls) => `<div style="padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
   root.insertAdjacentHTML("beforeend", `<figure class="fig-plot es-fig" style="margin-left:0">
 <div class="controls"><div role="group" aria-label="kies de matrix A" style="display:flex;gap:4px;flex-wrap:wrap">${PRE.map((p, i) => `<button type="button" data-i="${i}" style="${BTN}">${p.t}</button>`).join("")}</div></div>
 <div class="es-top"></div>

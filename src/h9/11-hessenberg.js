@@ -72,12 +72,12 @@ $$\begin{aligned}Q_{3,4}^*Q_{2,4}^*AQ_{2,4}Q_{3,4}&=H,\\A=(Q_{2,4}Q_{3,4})H(Q_{2
     grid.appendChild(algo);
     const visual = add(
       grid,
-      '<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;overflow-x:auto"></div>',
+      '<div style="padding:14px;overflow-x:auto"></div>',
     );
     const display = add(visual, '<div></div>');
     const mats = add(
       player,
-      '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
+      '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;align-items:flex-start;overflow-x:auto"></div>',
     );
     ui.stepper(
       player,

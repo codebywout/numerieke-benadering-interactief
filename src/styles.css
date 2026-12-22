@@ -766,7 +766,7 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-cases { display: grid; gap: 14px; max-width: 80ch; margin: 6px 0 26px; }
 .pr-case { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px 22px; align-items: start;
   border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; background: var(--surface); }
-.pr-fig { margin: 0; padding: 8px 6px 6px; border-radius: 10px; background: var(--surface-2); }
+.pr-fig { margin: 0; padding: 4px 0; }
 .pr-fig figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
 .pr-txt h3 { font: 650 16px var(--font-display); margin: 2px 0 8px; color: var(--ink); }
 .pr-txt p { margin: 0 0 .7em; } .pr-txt > :last-child { margin-bottom: 0; }
@@ -812,13 +812,17 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 .pr-item + p { margin-top: 16px; }
 
 /* statische figuur (grafiek) in doorlopende tekst */
-.fig-plot { margin: 12px 0 16px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+/* zonder kader of achtergrond: de figuur staat gewoon in de tekst */
+.fig-plot { margin: 14px 0 20px; }
+/* wat in een figuur de achtergrondkleur nabootst (randjes rond labels, open punten), volgt de pagina of de kaart */
+.fig-plot svg, .pr-fig svg { --surface: var(--bg); }
+:is(.vb, .box, .demo, .exq, .quiz, .pr-case, details.proof) :is(.fig-plot, .pr-fig) svg { --surface: inherit; }
 .fig-plot figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
 /* kale figuur zonder kader, met de keuzeknoppen eronder */
-.fig-plot.qr-nest { max-width: 420px; margin: 12px auto 20px; padding: 0; border: 0; border-radius: 0; background: none; }
+.fig-plot.qr-nest { max-width: 420px; margin: 12px auto 20px; }
 .nest-kies { display: flex; justify-content: center; margin: 6px 0 8px; }
 .nest-kies .sel { display: flex; align-items: center; gap: 10px; }
-.fig-plot.h1-fig16 { max-width: 680px; margin: 12px auto 16px; padding: 0; border: 0; border-radius: 0; background: none; }
+.fig-plot.h1-fig16 { max-width: 680px; margin: 12px auto 16px; }
 .h1-fig16 .grid, .h1-fig16 .axis, .h1-fig16 text { display: none; }
 
 /* ---------- Ronde 9: lees- en leerhulp ---------- */
@@ -1019,7 +1023,7 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .demo-body > p:first-child, .demo-body > :first-child > p:first-child { margin-top: 0; }
 
 /* interactieve figuur (zonder paneel): wat meer lucht rond de bediening */
-.fig-plot > .controls:first-child { margin: -4px 0 6px; padding-block: 8px; }
+.fig-plot > .controls:first-child { margin: 0 0 6px; padding-block: 8px; }
 
 /* brede schermen: bij een demo die hoger is dan het scherm blijft de bediening bovenaan staan
    terwijl je naar de grafiek of de tabel eronder scrolt */
@@ -1028,7 +1032,8 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
   .demo-body > .controls, .fig-plot > .controls:first-child {
     position: sticky; top: calc(51px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--surface); }
   .demo-body > .controls { padding: 8px 20px; margin: -8px -20px; }
-  .fig-plot > .controls:first-child { padding-inline: 12px; margin-inline: -12px; }
+  .fig-plot > .controls:first-child { background: var(--bg); }
+  :is(.vb, .box, .exq) .fig-plot > .controls:first-child { background: var(--surface); }
   .demo-body > .controls.stuck, .fig-plot > .controls.stuck { box-shadow: 0 1px 0 var(--line), 0 10px 14px -14px rgba(15, 25, 45, .45); }
 }
 
@@ -1138,8 +1143,9 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .lesson .demo { overflow: clip; }
 .dock { position: sticky; bottom: 0; z-index: 2; background: var(--surface); padding-bottom: 8px; }
 .demo-body > .dock { margin-inline: -20px; padding-inline: 20px; }
-.fig-plot > .dock { margin-inline: -12px; padding-inline: 12px; }
-.demo-body > .dock:last-child, .fig-plot > .dock:last-child { margin-bottom: -8px; }
+.fig-plot > .dock { background: var(--bg); }
+:is(.vb, .box, .exq) .fig-plot > .dock { background: var(--surface); }
+.demo-body > .dock:last-child { margin-bottom: -8px; }
 .dock.stuck { box-shadow: 0 -12px 16px -14px rgba(15, 25, 45, .45); }
 
 @media (max-width: 600px) {
@@ -1228,7 +1234,7 @@ mark.hit.fade { background: transparent; box-shadow: none; transition: backgroun
 .exq-body p { margin: 0 0 .75em; }
 .exq-body ul, .exq-body ol { padding-left: 1.3em; margin: .3em 0 .8em; }
 .exq-body li { margin: .3em 0; }
-.exq-body .fig-plot, .exq-body .algo { background: var(--surface); }
+.exq-body .algo { background: var(--surface); }
 .oz-mats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: .6em 0 .2em; }
 .oz-pijl { font-size: 20px; color: var(--muted); }
 .oz-code { margin: .4em 0 1em; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
@@ -1434,7 +1440,7 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .vb { border-radius: 14px; padding: 18px 22px 20px; margin: 14px 0 24px; min-width: 0; }
 .vb p, .vb li { max-width: none; }
 .vb .ex-step { min-width: 0; }
-.vb .fig-plot { background: none; border: 0; padding: 4px 0; margin: 10px 0; }
+.vb .fig-plot { padding: 4px 0; margin: 10px 0; }
 .vb .ex-besluit > mjx-container[display="true"] { margin-bottom: 0 !important; }
 .lesson table.overview td:first-child { white-space: normal; }
 .arn-keuze { margin-top: 18px; }

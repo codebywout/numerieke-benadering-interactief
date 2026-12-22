@@ -27,7 +27,7 @@ const afstandKlassiekFig = (root) => {
   h += T((PX(1) + PX(5)) / 2, PY(1) + 18, "|x₁ − x₂|", "var(--muted)", "middle", 13) + T(PX(5) + 8, (PY(1) + PY(4)) / 2 + 4, "|y₁ − y₂|", "var(--muted)", "start", 13);
   h += T(350, 24, "ρ(p₁, p₂) = 5", "var(--accent)", "start", 14);
   // twee aparte, omkaderde afbeeldingen; de basisbreedtes houden beide op dezelfde schaal
-  const panel = (vb, w, aria, inhoud) => '<div style="flex:' + w + " 1 " + Math.round(0.7 * w) + 'px;min-width:0;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:8px"><svg viewBox="' + vb + '" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + inhoud + "</svg></div>";
+  const panel = (vb, w, aria, inhoud) => '<div style="flex:' + w + " 1 " + Math.round(0.7 * w) + 'px;min-width:0;display:flex;align-items:center;padding:8px"><svg viewBox="' + vb + '" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + inhoud + "</svg></div>";
   fig.innerHTML = panel("0 0 315 230", 315, "De afstand |x − y| = 3 tussen twee getallen op de getallenlijn", g) + panel("335 0 250 230", 250, "De afstand tussen twee punten in het vlak als de schuine zijde van een rechthoekige driehoek", h);
 };
 
@@ -386,7 +386,7 @@ ${AF.rooster()}
       };
       /* een kaartje per afstand: waarde, minimum, balk en een knop naar de beste c */
       box.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">' + norms.map(([, col, lab]) =>
-        `<div data-kaart style="flex:1 1 170px;min-width:0;border:2px solid var(--line);border-top:5px solid ${col};border-radius:var(--radius);padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-min style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
+        `<div data-kaart style="flex:1 1 170px;min-width:0;border-top:5px solid ${col};padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-min style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
       const kaarten = [...box.lastElementChild.children];
       const draw = () => {
         const { f, curves, best, min } = info(fk), ds = norms.map(([p]) => distP(f, () => cc, 0, 1, p)), op = best.map(b => Math.abs(cc - b) < 0.0051);

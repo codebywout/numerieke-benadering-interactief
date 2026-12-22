@@ -85,12 +85,12 @@ $$Qe_1=Q_1(Q_2e_1)=Q_1e_1=x=\gamma\,p(A)e_1 .$$
       grid.appendChild(algo);
       const pic = add(
         grid,
-        '<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;justify-content:center"></div>',
+        '<div style="padding:10px;display:flex;flex-direction:column;justify-content:center"></div>',
       );
       const host = add(box, "<div></div>");
       const panel = add(
         box,
-        '<div style="margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius)"></div>',
+        '<div style="margin-top:14px;padding:12px 0;"></div>',
       );
       const eisen = add(panel, '<div style="font-size:14px"></div>');
       const mats = add(
@@ -99,7 +99,7 @@ $$Qe_1=Q_1(Q_2e_1)=Q_1e_1=x=\gamma\,p(A)e_1 .$$
       );
       const more = add(
         box,
-        '<div style="margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);font-size:14px"></div>',
+        '<div style="margin-top:14px;padding:12px 0;font-size:14px"></div>',
       );
       const isZ = (v) => Math.abs(v) < 1e-10;
       const f3 = (v) => (Math.abs(v) < 0.01 && v !== 0 ? v.toExponential(1) : v.toFixed(3));

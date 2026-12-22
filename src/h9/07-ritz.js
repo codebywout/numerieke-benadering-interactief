@@ -183,7 +183,7 @@ $$P_{\langle q_1,\dots,q_k\rangle}\,r(\lambda,y)=0$$
       const fig = add(root, '<figure class="fig-plot"></figure>');
       const panel = add(
         fig,
-        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 8px"></div>',
+        '<div style="position:relative;padding:10px 8px"></div>',
       );
       add(
         panel,

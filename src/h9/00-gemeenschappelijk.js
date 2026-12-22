@@ -367,7 +367,7 @@ function arnPlayer(parent, A, b, mode = "arnoldi") {
       grid.appendChild(algo);
       const wrap = add(
         grid,
-        '<div style="position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 8px 10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between"></div>',
+        '<div style="position:relative;padding:10px 8px 10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between"></div>',
       );
       add(
         wrap,
@@ -411,7 +411,7 @@ function arnPlayer(parent, A, b, mode = "arnoldi") {
       });
       const mats = add(
         box,
-        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);align-items:flex-start;overflow-x:auto"></div>',
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:14px;padding:12px;align-items:flex-start;overflow-x:auto"></div>',
       );
       ui.stepper(
         box,

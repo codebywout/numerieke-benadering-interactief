@@ -9,7 +9,7 @@ const normAfstandFig = () => {
   const pijl = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)) + "," + (b[1] - 9 * Math.sin(h + d)); return L(a, b, c) + '<polygon points="' + b.join(",") + " " + q(0.42) + " " + q(-0.42) + '" style="fill:' + c + '"/>'; };
   const stip = (a, c) => '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" style="fill:' + c + '"/>';
   const O = [24, 130], u = [60, 50], v = [130, 100];
-  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;border:1px solid var(--line);border-radius:var(--radius);padding:8px;text-align:center"><div style="font-size:13px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 145" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;color:var(--hot);font-weight:600">' + onder + "</div></div>";
+  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;padding:8px;text-align:center"><div style="font-size:13px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 145" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:13px;color:var(--hot);font-weight:600">' + onder + "</div></div>";
   // 1: u, v en hun verschil
   const g1 = pijl(O, u, "var(--ink)") + pijl(O, v, "var(--accent)") + L(u, v, "var(--hot)", 3.5) + T(u[0] - 10, u[1], "u", "var(--ink)", "middle", 15, "font-style:italic") + T(v[0] + 11, v[1] + 4, "v", "var(--accent)", "middle", 15, "font-style:italic") + T(108, 66, "u − v", "var(--hot)", "start");
   // 2: beide punten met dezelfde vector w verschoven
@@ -69,7 +69,7 @@ const vectorEisFig = (() => {
   ];
   return (i) => {
     const [aria, w, h, g] = figs[i];
-    return '<svg viewBox="0 0 ' + w + " " + h + '" style="flex:none;box-sizing:content-box;width:' + w + "px;max-width:calc(100% - 16px);padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" + '" role="img" aria-label="' + aria + '">' + g + "</svg>";
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="flex:none;box-sizing:content-box;width:' + w + "px;max-width:calc(100% - 16px);padding:6px 8px;" + '" role="img" aria-label="' + aria + '">' + g + "</svg>";
   };
 })();
 
@@ -95,7 +95,7 @@ const drieRuimtenFig = () => {
   const T = (x, y, t, c, an = "middle") => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" style="fill:' + c + ';font-size:13px;font-weight:600">' + t + "</text>";
   const L = (a, b, c, w = 2.4, dash = "") => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" style="stroke:' + c + ";stroke-width:" + w + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
   const A = (a, b, c) => { const h = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (d) => (b[0] - 9 * Math.cos(h + d)).toFixed(1) + "," + (b[1] - 9 * Math.sin(h + d)).toFixed(1); return L(a, [b[0] - 6 * Math.cos(h), b[1] - 6 * Math.sin(h)], c) + '<polygon points="' + b.join(",") + " " + q(0.4) + " " + q(-0.4) + '" style="fill:' + c + '"/>'; };
-  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;border:1px solid var(--line);border-radius:var(--radius);padding:8px;text-align:center"><div style="font-size:14px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 140" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:12px;color:var(--muted)">' + onder + "</div></div>";
+  const paneel = (titel, onder, aria, g) => '<div style="flex:1 1 180px;min-width:0;max-width:260px;padding:8px;text-align:center"><div style="font-size:14px;font-weight:600">' + titel + '</div><svg viewBox="0 0 200 140" width="100%" style="display:block" role="img" aria-label="' + aria + '">' + g + '</svg><div style="font-size:12px;color:var(--muted)">' + onder + "</div></div>";
   const U = "var(--accent)", V = "var(--warm)", R = "var(--hot)", M = "var(--muted)";
   // vlak: kop-staart
   const vlak = (O, a, b) => A(O, a, U) + A(a, b, V) + A(O, b, R);
@@ -136,7 +136,7 @@ const normVoorwaardeFig = (i) => {
       + T(12, 122, "0") + T(x[0] - 14, x[1], "x", U) + T(y[0] + 2, y[1] + 19, "y", V) + T(X2[0] - 20, X2[1] + 6, "2x", U) + T(Y2[0] + 14, Y2[1] + 4, "2y", V) + T(200, 40, "a = 2:", M) + T(208, 57, "dubbel zo lang", R);
     w = 260; h = 130; aria = "x en y allebei met twee vermenigvuldigd: de afstand wordt dubbel zo groot";
   }
-  return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 16px);box-sizing:content-box;margin:6px 0 10px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" role="img" aria-label="' + aria + '">' + g + "</svg>";
+  return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 16px);box-sizing:content-box;margin:6px 0 10px;padding:6px 8px;" role="img" aria-label="' + aria + '">' + g + "</svg>";
 };
 
 /* Figuren bij de voorbeelden van genormeerde ruimten. */
@@ -192,7 +192,7 @@ const normVb = (() => {
   };
   return (naam) => {
     const [aria, w, h, g] = figs[naam]();
-    return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 18px);box-sizing:content-box;margin:8px auto 18px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)" role="img" aria-label="' + aria + '">' + g + "</svg>";
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="display:block;width:' + w + 'px;max-width:calc(100% - 18px);box-sizing:content-box;margin:8px auto 18px;padding:6px 8px;" role="img" aria-label="' + aria + '">' + g + "</svg>";
   };
 })();
 
