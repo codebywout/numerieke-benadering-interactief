@@ -36,39 +36,25 @@ lessons.push({
     const E = H10_EXP;
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een kleinste-kwadratenbenadering telt de afwijking van elk meetpunt even zwaar. Daarachter zit een veronderstelling over de meetfouten. Ze zijn ongeveer even groot en onafhankelijk van elkaar.</p>
-<p>Neem je eerst de logaritme van de data, dan verander je die fouten. Stel dat een meting \(y\) een fout \(\delta\) heeft. Na de logaritme is de fout dan</p>
-$$\ln(y+\delta)-\ln y\approx\frac{\delta}{y}.$$
-<p>Dat volgt uit de afgeleide van \(\ln y\), die \(1/y\) is. De logaritme is steil bij kleine \(y\) en vlak bij grote \(y\). Dezelfde stap \(\delta\) op de \(y\)-as geeft dus een grote sprong in \(\ln y\) als \(y\) klein is, en een kleine sprong als \(y\) groot is.</p>
-<p>Neem een fout \(\delta=0.1\). Op \(y=0.5\) wordt die na de logaritme ongeveer \(0.1/0.5=0.2\). Exact is het \(\ln0.6-\ln0.5\approx0.182\). Op \(y=4\) wordt dezelfde fout maar ongeveer \(0.1/4=0.025\). Exact is het \(\ln4.1-\ln4\approx0.0247\). In de oorspronkelijke data zijn beide fouten even groot. Na de logaritme is de eerste ongeveer acht keer groter.</p>
-<p>Een kleinste-kwadratenfit op \(\ln y\) probeert vooral grote fouten weg te werken. Ze doet dus veel moeite om de punten met kleine \(y\) goed te benaderen, en let minder op de punten met grote \(y\). De rechte door de getransformeerde data is daardoor niet meer de beste benadering van de oorspronkelijke data.</p>
-
-<h2>Opmerking 10.1, niet-lineaire transformaties</h2>
-<p>Soms kan je een niet-lineair probleem met een gepaste transformatie toch lineair maken. Dat is vaak geen goed idee. Neem een benadering met één dalende exponentiële.</p>
-$$y(t)=a\,e^{-\lambda t} \tag{10.4}$$
-<p>Is \(\lambda\) onbekend, dan is dit model niet-lineair, want \(\lambda\) zit in de exponent. Het model is wel equivalent met de getransformeerde vorm</p>
-$$\log y=\log a-\lambda t . \tag{10.5}$$
-<p>Die vorm is lineair in \(\log a\) en \(\lambda\). Het is dus verleidelijk om de data te transformeren tot \((t_i,\log y_i)_{i=1}^N\) en een lineair kleinste-kwadratenprobleem op te lossen. Maar de kleinste-kwadratenbenadering veronderstelt iets over de meetfouten, en de niet-lineaire transformatie verandert de structuur van die fouten.</p>
-
-<h2>Een rekenvoorbeeld</h2>
-<p>We bekijken drie kandidaten voor dezelfde data, en meten hun fout op twee manieren. De eerste manier is de kwadratensom op \(y\), die je eigenlijk wil minimaliseren. De tweede is de kwadratensom op \(\ln y\), die de log-fit minimaliseert. Neem de drie meetpunten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\), en het model \(y=a\,e^{-\lambda t}\).</p>
-<p><b>Kandidaat 1, door de eerste twee punten.</b> Van \(t=0\) naar \(t=1\) halveert \(y\), van \(4\) naar \(2\). Dat past bij \(a=4\) en \(e^{-\lambda}=\tfrac12\), dus \(\lambda=\ln2\). Deze kandidaat is geen optimum. Hij dient als ijkpunt, want hij is makkelijk uit te rekenen. Het model voorspelt \((4,2,1)\). Alleen het derde punt wijkt af, \(0.5\) in plaats van \(1\). De kwadratensom is dus \(0^2+0^2+0.5^2=0.25\).</p>
-<p><b>Kandidaat 2, de log-fit.</b> Neem de logaritme van de data. Dat geeft \(\ln4=2\ln2\), \(\ln2\) en \(\ln\tfrac12=-\ln2\). Schrijf \(c=\ln a\). Dan wil je \(c-\lambda t_i\approx\ln y_i\) voor de drie punten. Dat is een lineair overgedetermineerd stelsel in \(c\) en \(\lambda\).</p>
-$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}\approx\begin{bmatrix}2\ln2\\\ln2\\-\ln2\end{bmatrix}$$
-<p>Vermenigvuldig links en rechts met de getransponeerde matrix. Dat geeft het normaalstelsel.</p>
-$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}2\ln2+\ln2-\ln2\\0+\ln2-2\ln2\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}$$
-<p>Trek de eerste vergelijking af van de tweede. Dan is \(-2\lambda=-3\ln2\), dus \(\lambda=\tfrac32\ln2\approx1.040\). Uit de eerste vergelijking volgt \(c=\tfrac{13}{6}\ln2\), dus \(a=e^c=2^{13/6}\approx4.49\). Het model voorspelt nu ongeveer \((4.49,\ 1.59,\ 0.56)\). De kwadratensom op \(y\) is ongeveer \(0.49^2+0.41^2+0.06^2\approx0.41\). Dat is slechter dan kandidaat 1.</p>
-<p><b>Kandidaat 3, de kleinste-kwadratenoplossing.</b> Minimaliseer je \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een methode uit hoofdstuk 11, dan vind je \(\lambda\approx0.831\) en \(a\approx4.05\). Het model voorspelt ongeveer \((4.05,\ 1.77,\ 0.77)\). De kwadratensom op \(y\) is \(0.130\), de kleinste van de drie.</p>
-<p><b>Waarom de log-fit verliest.</b> De tabel zet de drie kandidaten naast elkaar.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">kandidaat</th><th>kwadratensom op \(y\)</th><th>kwadratensom op \(\ln y\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">1, door twee punten</td><td>\(0.250\)</td><td>\(0.480\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">2, log-fit</td><td>\(0.414\)</td><td>\(0.080\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">3, kleinste kwadraten</td><td>\(0.130\)</td><td>\(0.201\)</td></tr>
-</tbody></table></div>
-<p>Elke methode wint op haar eigen maatstaf. De log-fit heeft de kleinste som op \(\ln y\), maar de grootste op \(y\). De reden is het derde punt, met de kleine waarde \(y=0.5\). Kandidaat 3 voorspelt daar \(0.77\). Op \(y\) is dat een fout van \(0.27\), niet erg groot. Op \(\ln y\) is het \(\ln0.5-\ln0.77\approx-0.43\), een veel grotere fout. De log-fit wil die fout vermijden. Ze kiest een grotere \(\lambda\), zodat de kromme bij \(t=2\) tot \(0.56\) zakt. Daardoor mist ze de eerste twee punten met \(0.49\) en \(0.41\). Op \(y\) kost dat veel meer dan het oplevert.</p>
-<p>De figuur toont links de data met de log-fit en kandidaat 3. Rechts staat de kwadratensom op \(y\) als functie van \(\lambda\). Voor een vaste \(\lambda\) is het model lineair in \(a\). Daar reken je dus eerst de beste \(a\) uit, en dan de kwadratensom die overblijft. Het laagste punt van de kromme is kandidaat 3. De log-fit ligt rechts daarvan en duidelijk hoger.</p>
-<figure class="fig-plot"><div class="split"><div>${ui.plot({
+      tex`<div class="prose"><h2>Opmerking 10.1, niet-lineaire transformaties</h2>
+<p>Soms kan je een niet-lineair probleem met een transformatie toch lineair maken. Neem een benadering met één dalende exponentiële.</p>$$y(t)=a\,e^{-\lambda t} \tag{10.4}$$
+<p>Met onbekende \(\lambda\) is dit model niet-lineair. De logaritme maakt het lineair in \(\log a\) en \(\lambda\).</p>$$\log y=\log a-\lambda t . \tag{10.5}$$
+<p>Het is dus verleidelijk om een lineair kleinste-kwadratenprobleem op te lossen met de data \((t_i,\log y_i)\). Dat is vaak geen goed idee, want de transformatie verandert de meetfouten. Een fout \(\delta\) op \(y\) wordt</p>
+$$\ln(y+\delta)-\ln y\approx\frac\delta y.$$
+<p>Kleinste kwadraten veronderstelt dat alle fouten ongeveer even groot zijn. Na de logaritme is dat niet meer zo. Een fout \(\delta=0.1\) wordt \(0.18\) bij \(y=0.5\), maar slechts \(0.025\) bij \(y=4\). De log-fit let dus vooral op de punten met kleine \(y\).</p>
+<h2>Een rekenvoorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het model \(y=a\,e^{-\lambda t}\) en de punten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\).</p>
+<h4>1. De log-fit</h4>
+<p>Met \(c=\ln a\) wil je \(c-\lambda t_i\approx\ln y_i\).</p>$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}\approx\begin{bmatrix}2\ln2\\\ln2\\-\ln2\end{bmatrix}$$
+<p>Het normaalstelsel is</p>$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}2\ln2+\ln2-\ln2\\0+\ln2-2\ln2\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}$$
+<p>Trek de vergelijkingen van elkaar af. Je vindt \(\lambda=\tfrac32\ln2\approx1.040\) en \(c=\tfrac{13}6\ln2\), dus \(a\approx4.49\).</p>
+<h4>2. De kleinste-kwadratenoplossing</h4>
+<p>Minimaliseer \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een methode uit hoofdstuk 11. Je vindt \(\lambda\approx0.831\) en \(a\approx4.05\).</p>
+<h4>3. Vergelijk de kwadratensommen</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">methode</th><th>voorspelling</th><th>som op \(y\)</th><th>som op \(\ln y\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">log-fit</td><td>\((4.49,\ 1.59,\ 0.56)\)</td><td>\(0.414\)</td><td>\(0.080\)</td></tr>
+<tr><td style="text-align:left">kleinste kwadraten</td><td>\((4.05,\ 1.77,\ 0.77)\)</td><td>\(0.130\)</td><td>\(0.201\)</td></tr></tbody></table></div>
+<p>De log-fit benadert het kleine punt \(y=0.5\) goed, en mist daardoor de twee grote punten.</p><figure class="fig-plot"><div class="split"><div>${ui.plot({
         x: [0, 2.5],
         y: [0, 5],
         xlabel: "t",
@@ -119,10 +105,9 @@ $$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\b
             label: "minimum",
           },
         ],
-      })}</div></div><figcaption>Links de data met de log-fit en de kleinste-kwadratenoplossing. Rechts de kwadratensom, met het minimum bij \(\lambda\approx0.831\).</figcaption></figure>
-
-<h2>Opmerking 10.2, principal component analysis</h2>
-<p>Principal component analysis zit ergens tussen lineaire en niet-lineaire benaderingsmethodes in. Eerst zoek je een lineaire beste benadering in een deelruimte met veel dimensies. Daarna hou je enkel de termen met de grootste coëfficiënten. Welke termen dat zijn, hangt af van de data. Daardoor is die selectiestap strikt genomen niet lineair. Hoofdstuk 12 komt hierop terug.</p></div>`,
+      })}</div></div><figcaption>Links de data met beide oplossingen. Rechts de kwadratensom op \(y\) als functie van \(\lambda\), telkens met de beste \(a\).</figcaption></figure>
+<p><b>Besluit.</b> Elke methode wint op haar eigen maatstaf. De log-fit is dus niet de beste benadering van de oorspronkelijke data.</p></div><div class="prose"><h2>Opmerking 10.2, principal component analysis</h2>
+<p>Principal component analysis zit tussen lineair en niet-lineair in. Eerst zoek je een lineaire beste benadering in een deelruimte met veel dimensies. Daarna hou je enkel de grootste coëfficiënten. Welke dat zijn, hangt af van de data, dus die selectie is strikt genomen niet lineair. Zie hoofdstuk 12.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom geeft de log-fit van \\(y=a\\,e^{-\\lambda t}\\) in het algemeen niet de kleinste-kwadratenoplossing?",

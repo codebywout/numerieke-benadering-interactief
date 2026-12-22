@@ -10,44 +10,33 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In Figuur 10.3 hieronder is elk bolletje een <b>neuron</b> en elke kolom neuronen een <b>laag</b>. Elk neuron geeft één reëel getal af. Dat getal gaat naar elk neuron van de volgende laag. Daar maakt elk neuron zijn eigen gewogen som van de getallen die binnenkomen. Het telt er zijn eigen bias bij op. Op het resultaat past het de activatiefunctie toe, hier de sigmoïde. Zo gaat de invoer laag per laag door het netwerk, tot de laatste laag de uitvoer geeft.</p>
-<figure class="fig-plot" style="text-align:center">${NN_diagram([2, 2, 3, 2])}<figcaption>Figuur 10.3. Een netwerk met 4 lagen. Laag 1 is de invoerlaag, laag 4 de uitvoerlaag.</figcaption></figure>
+      tex`<div class="prose"><h2>Neuronen en lagen</h2>
+<p>Elk bolletje is een <b>neuron</b> en geeft één reëel getal af. Elke kolom is een <b>laag</b>. Een neuron doet drie dingen met de getallen van de vorige laag.</p>
+<ol><li>Het maakt een gewogen som.</li><li>Het telt er zijn bias bij op.</li><li>Het past de activatiefunctie toe, hier de sigmoïde.</li></ol><figure class="fig-plot" style="text-align:center">${NN_diagram([2, 2, 3, 2])}<figcaption>Figuur 10.3. Een netwerk met 4 lagen. Laag 1 is de invoerlaag, laag 4 de uitvoerlaag.</figcaption></figure>
 
 <h2>Eén laag in formules</h2>
-<p>Verzamel de getallen die de vorige laag afgeeft in een vector \(x\). Dat is de invoer van de huidige laag. De uitvoer van de huidige laag is dan</p>
-$$\sigma(Wx+b), \tag{10.10}$$
+<p>Zet de uitvoer van de vorige laag in een vector \(x\). De uitvoer van de huidige laag is dan</p>$$\sigma(Wx+b), \tag{10.10}$$
 <p>met \(W\) een matrix en \(b\) een vector. De matrix \(W\) bevat de <b>gewichten</b> en de vector \(b\) de <b>bias</b>. Neuron \(i\) berekent dus</p>
 $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big),$$
-<p>waarbij de som loopt over alle elementen van \(x\). We schrijven \(\sigma\) zowel voor de functie van één getal als voor de versie die op elke component van een vector apart werkt. Dat is een licht misbruik van notatie, maar het leest veel makkelijker.</p>
-<p>De afmetingen volgen uit de lagen. \(W\) heeft evenveel kolommen als er neuronen zijn in de vorige laag, want die leveren \(x\). \(W\) heeft evenveel rijen als er neuronen zijn in de huidige laag. Ook \(b\) heeft evenveel componenten als de huidige laag neuronen heeft. Een laag van \(n_{\text{in}}\) naar \(n_{\text{uit}}\) neuronen heeft dus \(n_{\text{uit}}n_{\text{in}}+n_{\text{uit}}\) parameters.</p>
-
-<h2>Een laag uitrekenen</h2>
-<p>Neem de invoer \(x\), de gewichten \(W\) en de bias \(b\) hieronder, met de sigmoïde als activatiefunctie.</p>
-$$x=\begin{bmatrix}1\\2\end{bmatrix},\qquad W=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\qquad b=\begin{bmatrix}0\\-1\end{bmatrix}$$
-<p>Eerst bereken je de gewogen som plus de bias. Daarna pas je de sigmoïde toe op elke component.</p>
-$$Wx+b=\begin{bmatrix}1-2+0\\0.5+1-1\end{bmatrix}=\begin{bmatrix}-1\\0.5\end{bmatrix},\qquad \sigma(Wx+b)\approx\begin{bmatrix}0.269\\0.622\end{bmatrix}$$
-<p>Die twee getallen zijn de invoer van de volgende laag.</p>
-<p>Zonder activatiefunctie zou een netwerk niets winnen bij meer lagen. Twee lagen geven dan</p>
+<p>Op een vector werkt \(\sigma\) component per component. Een laag van \(n_{\text{in}}\) naar \(n_{\text{uit}}\) neuronen heeft \(W\in\mathbb R^{n_{\text{uit}}\times n_{\text{in}}}\) en \(b\in\mathbb R^{n_{\text{uit}}}\). Dat zijn \(n_{\text{uit}}n_{\text{in}}+n_{\text{uit}}\) parameters.</p><h2>Een laag uitrekenen</h2>
+</div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een laag met twee neuronen en de sigmoïde.</p>$$x=\begin{bmatrix}1\\2\end{bmatrix},\qquad W=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\qquad b=\begin{bmatrix}0\\-1\end{bmatrix}$$
+<h4>1. De gewogen som plus de bias</h4>
+$$Wx+b=\begin{bmatrix}1-2+0\\0.5+1-1\end{bmatrix}=\begin{bmatrix}-1\\0.5\end{bmatrix}$$
+<h4>2. De activatiefunctie</h4>
+$$\sigma(Wx+b)=\begin{bmatrix}\sigma(-1)\\\sigma(0.5)\end{bmatrix}\approx\begin{bmatrix}0.269\\0.622\end{bmatrix}$$
+<p><b>Besluit.</b> Deze twee getallen zijn de invoer van de volgende laag.</p></div><div class="prose">
+<h2>Waarom een activatiefunctie nodig is</h2><p>Zonder activatiefunctie zou een netwerk niets winnen bij meer lagen. Twee lagen geven dan</p>
 $$\begin{aligned}&W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}\\&\quad=(W^{[2]}W^{[1]})\,x+(W^{[2]}b^{[1]}+b^{[2]}).\end{aligned}$$
-<p>Dat is opnieuw één laag van de vorm \(Wx+b\). De niet-lineaire activatiefunctie tussen de lagen maakt het netwerk rijker.</p>
-
-<h2>Het netwerk van Figuur 10.3</h2>
-<p>We gebruiken dit netwerk voor de punten van Figuur 10.1. De invoerlaag heeft twee neuronen, omdat elk punt twee coördinaten heeft. De lagen zijn genummerd vanaf 1. De eerste gewichten horen bij laag 2 en heten dus \(W^{[2]}\).</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">laag</th><th>neuronen</th><th>gewichten</th><th>bias</th></tr></thead><tbody>
+<p>Dat is opnieuw één laag van de vorm \(Wx+b\). Enkel dankzij de niet-lineaire functie ertussen maken meer lagen het netwerk rijker.</p><h2>Het netwerk van Figuur 10.3</h2>
+<p>De invoerlaag heeft twee neuronen, één per coördinaat van een punt. De lagen zijn genummerd vanaf 1, dus de eerste gewichten heten \(W^{[2]}\).</p><div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">laag</th><th>neuronen</th><th>gewichten</th><th>bias</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">1, invoer</td><td>2</td><td></td><td></td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>2</td><td>\(W^{[2]}\in\mathbb R^{2\times2}\)</td><td>\(b^{[2]}\in\mathbb R^2\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">3</td><td>3</td><td>\(W^{[3]}\in\mathbb R^{3\times2}\)</td><td>\(b^{[3]}\in\mathbb R^3\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">4, uitvoer</td><td>2</td><td>\(W^{[4]}\in\mathbb R^{2\times3}\)</td><td>\(b^{[4]}\in\mathbb R^2\)</td></tr></tbody></table></div>
-<p>De uitvoer van laag 2 is \(\sigma(W^{[2]}x+b^{[2]})\in\mathbb R^2\). Die gaat naar de drie neuronen van laag 3. Laag 3 geeft dus \(\sigma\big(W^{[3]}\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)\in\mathbb R^3\). De uitvoerlaag maakt daar twee getallen van. De uitvoer van het hele netwerk is</p>
-$$F(x)=\sigma\Big(W^{[4]}\,\sigma\big(W^{[3]}\,\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)+b^{[4]}\Big)\in\mathbb R^2. \tag{10.11}$$
-<p>Lees die formule van binnen naar buiten. Dat is de volgorde waarin je ze uitrekent. Elke laag doet een matrix-vectorproduct, telt de bias op en past \(\sigma\) toe.</p>
-<p>Hoeveel parameters heeft \(F\)? Tel per laag de gewichten en de bias.</p>
-$$\underbrace{2\cdot2+2}_{\text{laag 2}}+\underbrace{3\cdot2+3}_{\text{laag 3}}+\underbrace{2\cdot3+2}_{\text{laag 4}}=6+9+8=23$$
-<p>De functie \(F\) hangt dus af van 23 parameters. In de volgende les kiezen we die zo dat \(F\) de punten van Figuur 10.1 goed scheidt.</p>
-
-<h2>De speler</h2>
-<p>De speler rekent \(F(x)\) laag per laag uit voor het punt \(x=[0.3\ \ 0.4]^T\) van categorie A. De gewichten komen van een netwerk dat al getraind is op de punten van Figuur 10.1. In elk bolletje staat het getal dat het neuron afgeeft. Onder de figuur zie je de gewogen som plus bias \(z\) en de uitvoer \(\sigma(z)\) van de laag die aan de beurt is.</p></div>`,
+<p>De uitvoer van het hele netwerk is</p>$$F(x)=\sigma\Big(W^{[4]}\,\sigma\big(W^{[3]}\,\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)+b^{[4]}\Big)\in\mathbb R^2. \tag{10.11}$$
+<p>Reken die formule uit van binnen naar buiten, laag per laag. \(F\) heeft 23 parameters.</p>$$\underbrace{2\cdot2+2}_{\text{laag 2}}+\underbrace{3\cdot2+3}_{\text{laag 3}}+\underbrace{2\cdot3+2}_{\text{laag 4}}=6+9+8=23$$
+<p>In de volgende les kiezen we die zo dat \(F\) de punten van Figuur 10.1 goed scheidt.</p><h2>De speler</h2>
+<p>De speler rekent \(F(x)\) laag per laag uit voor het punt \(x=[0.3\ \ 0.4]^T\) van categorie A, met al getrainde gewichten. In elk bolletje staat het getal dat het neuron afgeeft.</p></div>`,
     );
     /* speler: voorwaartse doorgang door het getrainde 2 → 2 → 3 → 2 netwerk */
     {

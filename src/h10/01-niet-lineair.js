@@ -37,39 +37,39 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In de vorige hoofdstukken schreven we de benadering altijd als een lineaire combinatie van basisfuncties, \(y(t)=\sum_kc_k\phi_k(t)\). De basisfuncties \(\phi_k\) lagen volledig vast. Alleen de coëfficiënten \(c_k\) waren onbekend. De beste coëfficiënten vond je dan met één lineair stelsel, het overgedetermineerde stelsel of het normaalstelsel.</p>
-<p>In dit hoofdstuk hangen de basisfuncties zelf ook af van parameters die je wil bepalen. Het probleem is dan niet-lineair in die parameters. Er is geen stelsel meer dat je in één keer oplost. Je moet iteratief zoeken naar een minimum. Methodes daarvoor zijn het onderwerp van hoofdstuk 11.</p>
-<p>Het woord lineair slaat hier op de onbekenden, niet op de vorm van de kromme. Neem \(a\sin t+b\cos t\). Dat is een gebogen kromme, maar het model is lineair in \(a\) en \(b\). Verdubbel je \(a\) en \(b\), dan verdubbelt de uitkomst. Het model \(a\sin(\omega t)\) is niet lineair in \(\omega\), want de frequentie zit in de vorm van de basisfunctie zelf.</p>
-
-<h2>Voorbeeld 10.1, een periodiek signaal</h2>
-<p>Je meet een signaal \((t_i,y_i)_{i=1}^N\), met \(t_i\) het tijdstip en \(y_i\) de gemeten waarde. Is het signaal periodiek, dan kan je het benaderen met een som van golven.</p>
-$$y_n(t)=\sum_{k=0}^{n}a_k\sin(\omega_kt+\varphi_k) \tag{10.1}$$
-<p>Hier is \(\omega_k\) de frequentie van golf \(k\) en \(\varphi_k\) haar faseverschuiving. Kies je de \(\omega_k\) en \(\varphi_k\) vast, dan zoek je enkel de coëfficiënten \(a_k\). Dat is het lineaire probleem uit het eerste deel van de cursus.</p>
-<p>Wil je ook de frequenties of de fases optimaal kiezen, dan zijn ze onbekend en is het probleem niet-lineair. Dat komt door de sinus, en doordat \(a_k\), \(\omega_k\) en \(\varphi_k\) in elke term aan elkaar gekoppeld zijn. De kleinste-kwadratenbenadering kiest de parameters als</p>
-$$(a_k,\omega_k,\varphi_k)_{k=0}^n=\arg\min_{a_k,\omega_k,\varphi_k}\sum_{i=1}^{N}|y_i-y_n(t_i)|^2 . \tag{10.2}$$
-<p>Dat is een niet-lineair optimalisatieprobleem.</p>
-
-<h2>Voorbeeld 10.2, straling</h2>
-<p>Een vat bevat een aantal stoffen die radioactief vervallen. Je meet de straling \((t_i,y_i)_{i=1}^N\) en benadert ze met een som van dalende exponentiëlen.</p>
-$$y_n(t)=\sum_{k=0}^{n}a_ke^{-\lambda_kt} \tag{10.3}$$
-<p>De coëfficiënt \(a_k\) zegt hoeveel er van stof \(k\) aanwezig is. De parameter \(\lambda_k\) hangt samen met de halfwaardetijd van stof \(k\). Ken je de stoffen, dan ken je de \(\lambda_k\) en is het probleem weer lineair. Moet je ook de \(\lambda_k\) bepalen, dan is het niet-lineair.</p>
-
-<h2>De algemene vorm</h2>
+      tex`<div class="prose"><h2>Lineair of niet-lineair</h2>
+<p>Tot nu toe was de benadering \(y(t)=\sum_kc_k\phi_k(t)\), met vaste basisfuncties \(\phi_k\). In dit hoofdstuk hangen ook de basisfuncties af van onbekende parameters.</p>
+<div class="scroll-x"><table class="overview"><thead><tr><th></th><th>lineair</th><th>niet-lineair</th></tr></thead><tbody>
+<tr><td>onbekend</td><td>enkel de coëfficiënten</td><td>ook parameters in de basisfuncties</td></tr>
+<tr><td>voorbeeld</td><td>\(a\sin t+b\cos t\)</td><td>\(a\sin(\omega t)\)</td></tr>
+<tr><td>oplossen</td><td>één lineair stelsel</td><td>iteratief zoeken naar een minimum (hoofdstuk 11)</td></tr>
+</tbody></table></div>
+<p>Lineair slaat dus op de onbekenden, niet op de vorm van de kromme.</p>
+<h2>Voorbeeld 10.1, een periodiek signaal</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Metingen \((t_i,y_i)_{i=1}^N\) van een periodiek signaal, benaderd met een som van golven.</p>$$y_n(t)=\sum_{k=0}^{n}a_k\sin(\omega_kt+\varphi_k) \tag{10.1}$$
+<p>Hier is \(\omega_k\) de frequentie van golf \(k\) en \(\varphi_k\) haar faseverschuiving.</p>
+<h4>1. Frequenties en fases vast</h4>
+<p>Je zoekt enkel de \(a_k\). Dat is een lineair probleem.</p>
+<h4>2. Frequenties en fases onbekend</h4>
+<p>Nu zitten er onbekenden in de sinus. De kleinste-kwadratenbenadering is</p>$$(a_k,\omega_k,\varphi_k)_{k=0}^n=\arg\min_{a_k,\omega_k,\varphi_k}\sum_{i=1}^{N}|y_i-y_n(t_i)|^2 . \tag{10.2}$$
+<p><b>Besluit.</b> Met onbekende \(\omega_k\) of \(\varphi_k\) is dit een niet-lineair optimalisatieprobleem.</p></div><div class="prose">
+<h2>Voorbeeld 10.2, straling</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Metingen \((t_i,y_i)_{i=1}^N\) van de straling van een vat met radioactieve stoffen.</p>$$y_n(t)=\sum_{k=0}^{n}a_ke^{-\lambda_kt} \tag{10.3}$$
+<h4>1. Wat betekenen de parameters?</h4>
+<p>\(a_k\) zegt hoeveel er van stof \(k\) aanwezig is. \(\lambda_k\) hangt samen met haar halfwaardetijd.</p>
+<h4>2. Welke zijn onbekend?</h4>
+<p>Ken je de stoffen, dan ken je de \(\lambda_k\) en is het probleem lineair. Anders moet je ook de \(\lambda_k\) zoeken.</p>
+<p><b>Besluit.</b> Met onbekende \(\lambda_k\) is het probleem niet-lineair.</p></div><div class="prose"><h2>De algemene vorm</h2>
 <p>Beide voorbeelden leiden tot een niet-lineair optimalisatieprobleem van de vorm</p>
 $$c=\arg\min_c F(c), \tag{10.6}$$
 <p>met \(c\) de vector van alle onbekende parameters en \(F\) de kwadratensom van de residu's.</p>
 
-<h2>Een klein voorbeeld, één golf met onbekende frequentie</h2>
-<p>Neem het eenvoudigste geval van Voorbeeld 10.1, het model \(y(t)=a\sin(\omega t)\). Ligt \(\omega\) vast, dan is het probleem lineair in \(a\). Met \(s_i=\sin(\omega t_i)\) is de kwadratensom \(\sum_i(y_i-as_i)^2\) een parabool in \(a\). Stel de afgeleide naar \(a\) gelijk aan nul. Dan vind je</p>
-$$a(\omega)=\frac{\sum_is_iy_i}{\sum_is_i^2}.$$
-<p>Is \(\omega\) onbekend, dan gaat het mis. Stel dat je meet op een rooster \(t_i=i\,\Delta t\). Dan is</p>
-$$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\sin(\omega t_i).$$
-<p>De frequenties \(\omega\) en \(\omega+2\pi/\Delta t\) geven dus exact dezelfde waarden in de meetpunten. Neem bijvoorbeeld \(\Delta t=1\) en \(\omega=0.5\). Dan is \(\sin(0.5)=0.479\) en \(\sin(1)=0.841\). Met \(\omega=0.5+2\pi=6.783\) vind je \(\sin(6.783)=0.479\) en \(\sin(13.566)=0.841\). Dat zijn dezelfde getallen, en dus is ook het residu hetzelfde. Ook \(2\pi/\Delta t-\omega\) past even goed. Dan verandert enkel het teken van de sinus, en dat teken neemt \(a\) op.</p>
-<h2>Wat de kwadratensom doet als functie van \(\omega\)</h2>
-<p>Neem nu echte data. We meten \(N=25\) punten met \(\Delta t=0.5\), dus op \(t=0,\,0.5,\,1,\dots,12\). De metingen komen van \(1.5\sin(1.2\,t)\), met wat ruis erbij. We doen alsof we \(a\) en \(\omega\) niet kennen.</p>
-<p>Voor elke vaste \(\omega\) kan je de beste \(a\) meteen uitrekenen met de formule voor \(a(\omega)\) hierboven. Vul die \(a\) in en reken de kwadratensom uit. Dan hangt die som enkel nog van \(\omega\) af. De figuur toont die som voor \(\omega\) van \(0\) tot \(14\). Een laag punt in de figuur is dus een frequentie waarmee je de data goed kan benaderen.</p>
-<figure class="fig-plot">${ui.plot({
+<h2>Eén golf met onbekende frequentie</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het model \(y(t)=a\sin(\omega t)\) en \(25\) metingen op \(t=0,\,0.5,\dots,12\), dus \(\Delta t=0.5\). Ze komen van \(1.5\sin(1.2\,t)\) met wat ruis, maar we doen alsof we \(a\) en \(\omega\) niet kennen.</p>
+<h4>1. Kies de beste \(a\) voor een vaste \(\omega\)</h4>
+<p>Met \(s_i=\sin(\omega t_i)\) is \(\sum_i(y_i-as_i)^2\) een parabool in \(a\). Stel de afgeleide gelijk aan nul.</p>
+$$a(\omega)=\frac{\sum_is_iy_i}{\sum_is_i^2}$$
+<h4>2. Teken de kwadratensom als functie van \(\omega\)</h4><figure class="fig-plot">${ui.plot({
         x: [0, 14],
         y: [0, 35],
         xlabel: "ω",
@@ -83,13 +83,11 @@ $$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\si
           },
         ],
       })}<figcaption>De kwadratensom met de beste \(a\), als functie van \(\omega\). Diepe minima bij \(\omega\approx1.2\), \(11.37\) en \(13.77\).</figcaption></figure>
-<p>Bijna overal ligt de kromme rond \(29.6\). Dat getal is \(\sum_iy_i^2\), de kwadratensom van het model \(y=0\). Bij een verkeerde frequentie valt de sinus bijna nooit samen met de data. De beste \(a\) is dan bijna nul, en het model verklaart bijna niets. Bij \(\omega=3\) is bijvoorbeeld \(a(3)\approx0.013\) en de kwadratensom \(29.64\).</p>
-<p>Er zijn drie plaatsen waar de kromme diep zakt, tot ongeveer \(0.7\). Daar past de sinus goed op de data. Wat overblijft is enkel de ruis.</p>
-
-<h2>Drie diepe minima, maar één golf</h2>
-<p>De eerste diepe put ligt bij \(\omega\approx1.2\), de echte frequentie. De andere twee volgen uit de rekenregel van hierboven. Met \(\Delta t=0.5\) is \(2\pi/\Delta t=4\pi\approx12.57\). Dan geeft \(\omega=4\pi+1.2\approx13.77\) exact dezelfde waarden in de meetpunten als \(\omega=1.2\). En \(\omega=4\pi-1.2\approx11.37\) geeft dezelfde waarden met het omgekeerde teken. Dat teken vangt \(a\) op, want \(a(11.37)\approx-1.51\) in plaats van \(1.51\).</p>
-<p>De figuur hieronder maakt dat zichtbaar. De twee krommen zien er tussen de meetpunten heel anders uit. Maar in de meetpunten zelf vallen ze samen. De kwadratensom kijkt enkel naar die punten, en kan de twee golven dus niet uit elkaar houden.</p>
-<figure class="fig-plot">${ui.plot({
+<p>Bijna overal ligt de kromme rond \(\sum_iy_i^2\approx29.6\). Daar is de beste \(a\) bijna nul, en verklaart het model bijna niets. In de drie diepe minima blijft enkel de ruis over, ongeveer \(0.7\).</p>
+<h4>3. Waarom zijn er drie diepe minima?</h4>
+<p>In de punten \(t_i=i\,\Delta t\) kan je sommige frequenties niet onderscheiden.</p>
+$$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\sin(\omega t_i)$$
+<p>Hier is \(2\pi/\Delta t\approx12.57\). Dus geeft \(12.57+1.2=13.77\) dezelfde meetwaarden als \(1.2\). Ook \(12.57-1.2=11.37\) past, met het omgekeerde teken van \(a\).</p><figure class="fig-plot">${ui.plot({
         x: [0, 12],
         y: [-2.3, 2.3],
         xlabel: "t",
@@ -117,9 +115,7 @@ $$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\si
         ],
       })}<figcaption>Twee golven met een heel andere frequentie gaan door dezelfde meetpunten.</figcaption></figure>
 
-<h2>De kleine putjes</h2>
-<p>Tussen de diepe minima is de kromme niet vlak. Ze golft een beetje op en neer. Bij sommige frequenties lijkt de sinus toevallig een klein beetje op de data, en daalt de som een fractie. De figuur zoomt in rond \(\omega=3\).</p>
-<figure class="fig-plot">${ui.plot({
+<h4>4. Bekijk de kleine putjes</h4><figure class="fig-plot">${ui.plot({
         x: [2.4, 3.6],
         y: [29.2, 29.8],
         xlabel: "ω",
@@ -133,14 +129,9 @@ $$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\si
           },
         ],
       })}<figcaption>Ingezoomd rond \(\omega=3\). Er liggen kleine lokale minima bij ongeveer \(2.57\), \(2.84\), \(3.09\) en \(3.31\).</figcaption></figure>
-<p>Elk van die putjes is een <b>lokaal minimum</b>. Ga je er een klein beetje naar links of naar rechts, dan wordt de som groter. Toch is de som daar bijna \(30\), veel hoger dan de \(0.7\) bij de juiste frequentie.</p>
-
-<h2>Waarom een iteratieve methode erin blijft steken</h2>
-<p>Een iteratieve methode, zoals die van hoofdstuk 11, ziet de hele kromme niet. Ze kent enkel de waarde en de helling in het punt waar ze nu staat. Ze zet telkens een stap in de richting waarin de som daalt, en stopt als er geen dalende richting meer is.</p>
-<p>Start je bij \(\omega=3\), dan daalt de som naar links. De methode schuift dus op naar het putje bij \(\omega\approx2.84\). Daar stijgt de som naar beide kanten, en de methode stopt. Het resultaat is \(a\approx0.14\) met een kwadratensom van \(29.4\). Dat is een bijna vlakke sinus die de data niet beschrijft. De methode weet niet dat er bij \(\omega=1.2\) een veel dieper minimum ligt. Start je bij \(\omega=1\), dan kom je wel bij \(1.2\) uit. Welk minimum je vindt, hangt dus af van de startwaarde.</p>
-
-<h2>Het verschil met een lineair probleem</h2>
-<p>Bij een lineair kleinste-kwadratenprobleem kan dit niet gebeuren. Kijk naar \(a\) alleen, met \(\omega\) vast. De kwadratensom is dan een parabool in \(a\), met een positieve coëfficiënt voor \(a^2\). Zo'n parabool heeft maar één dal, zonder putjes ernaast. Met meer lineaire parameters wordt het een kom in meer dimensies, maar nog steeds met één bodem. Elke dalende stap brengt je dichter bij dat ene minimum, en het normaalstelsel geeft het meteen. De putjes ontstaan pas doordat \(\omega\) in de sinus zit.</p></div>`,
+<p>Elk putje is een <b>lokaal minimum</b>, met een kwadratensom van bijna \(30\). Een iteratieve methode kent enkel de waarde en de helling in het punt waar ze staat. Start je bij \(\omega=3\), dan daalt ze naar het putje bij \(2.84\) en stopt ze daar. Start je bij \(\omega=1\), dan kom je wel bij \(1.2\) uit.</p>
+<p><b>Besluit.</b> Bij een niet-lineair probleem hangt het minimum dat je vindt af van de startwaarde.</p></div><div class="prose"><h2>Het verschil met een lineair probleem</h2>
+<p>Bij een lineair kleinste-kwadratenprobleem kan dit niet gebeuren. De kwadratensom is dan een parabool, of een kom in meer dimensies, met maar één bodem. Het normaalstelsel geeft dat minimum meteen.</p></div>`,
     );
     add(
       root,
@@ -199,7 +190,7 @@ $$\sin\big((\omega+\tfrac{2\pi}{\Delta t})\,t_i\big)=\sin(\omega t_i+2\pi i)=\si
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel startwaarden tussen ongeveer \(1.0\) en \(1.45\) leiden naar \(\omega\approx1.2\). Dat is een smal venster van een halve eenheid op een bereik van 14. Daarbuiten blijft de methode in een van de vele kleine putjes steken, met een kwadratensom rond 29. Start je dicht bij \(11.37\) of \(13.77\), dan vind je wel een diep minimum, maar met een andere golf die door dezelfde meetpunten gaat. Bij een niet-lineair probleem is een goede startwaarde dus even belangrijk als de methode zelf.</p></div>`,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel startwaarden tussen ongeveer \(1.0\) en \(1.45\) leiden naar \(\omega\approx1.2\). Daarbuiten blijft de methode meestal in een klein putje steken. Een goede startwaarde is dus even belangrijk als de methode zelf.</p></div>`,
     );
     ui.quiz(root, {
       q: "Welk model is lineair in zijn onbekende parameters?",

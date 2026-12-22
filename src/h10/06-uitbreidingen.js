@@ -9,60 +9,56 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een gewone laag verbindt elk neuron met elk neuron van de vorige laag. Voor een foto zijn dat absurd veel gewichten. Een convolutioneel netwerk lost dat op door in elke laag steeds dezelfde kleine filter te gebruiken. Zo'n filter kijkt telkens naar een klein stukje van het beeld, bijvoorbeeld een paar buurpixels. Er zijn dan maar weinig gewichten, en die worden op elke plaats hergebruikt.</p>
-<p>Een tweede probleem is overfitting. Een netwerk met veel parameters kan de trainingsdata perfect volgen en toch slecht werken op nieuwe data. Net zoals in hoofdstuk 7 helpt dan een strafterm in de kostfunctie. Die strafterm houdt de gewichten klein.</p>
-
-<h2>Waarom gewone lagen niet schalen</h2>
+      tex`<div class="prose"><h2>Waarom gewone lagen niet schalen</h2>
 <p>Neem een kleurenbeeld van \(200\times200\) pixels, elk met een rode, groene en blauwe component. Dat is een invoervector van dimensie</p>
 $$n_1=200\cdot200\cdot3=120\,000 .$$
-<p>De gewichtsmatrix \(W^{[2]}\) van laag 2 heeft dan \(120\,000\) kolommen. Met algemene gewichten en biases is dat duidelijk onhaalbaar.</p>
-<p><b>Convolutionele neurale netwerken</b>, kort CNN's, omzeilen dat. Ze beperken het aantal elementen in de gewichtsmatrices dat niet nul is. In plaats van één volle lineaire transformatie passen ze herhaaldelijk een kleine lineaire <b>filter</b>, of kernel, toe op stukjes van de invoer. Je kiest dus uiterst ijle en sterk gestructureerde gewichtsmatrices.</p>
-
-<h2>Een filter die verschillen neemt</h2>
-<p>Vermenigvuldig een vector \(x\in\mathbb R^6\) met de matrix</p>
-$$D=\begin{bmatrix}1&-1&&&&\\&1&-1&&&\\&&1&-1&&\\&&&1&-1&\\&&&&1&-1\end{bmatrix}\in\mathbb R^{5\times6}. \tag{10.15}$$
-<p>Component \(k\) van \(Dx\) is \(x_k-x_{k+1}\), het verschil tussen twee buren. Neem bijvoorbeeld een trede.</p>
-$$x=\begin{bmatrix}1\\1\\1\\5\\5\\5\end{bmatrix},\qquad Dx=\begin{bmatrix}1-1\\1-1\\1-5\\5-5\\5-5\end{bmatrix}=\begin{bmatrix}0\\0\\-4\\0\\0\end{bmatrix}$$
-<p>Alleen op de plaats van de sprong, tussen \(x_3\) en \(x_4\), is de uitvoer niet nul. De absolute waarde \(4\) is de hoogte van de trede. Het teken zegt of het signaal daar stijgt of daalt.</p>
-<p>Een veralgemening van deze matrix naar twee dimensies detecteert <b>randen</b> in een beeld. Ze geeft een grote absolute waarde waar naburige pixels bruusk veranderen. Op een gelijkaardige manier kan je andere kenmerken opsporen, zoals bepaalde krommen of vlekken van dezelfde kleur. Bij een CNN leg je enkel het ijlheidspatroon vooraf vast. De waarden van de gewichten leert het netwerk zelf tijdens de training. Zo vindt het zelf nuttige structuren in de beelden.</p>
-
-<h2>Waarom convolutioneel</h2>
+<p>De gewichtsmatrix \(W^{[2]}\) heeft dan \(120\,000\) kolommen. Dat is onhaalbaar met algemene gewichten.</p>
+<p><b>Convolutionele neurale netwerken</b>, kort CNN's, passen daarom telkens dezelfde kleine lineaire <b>filter</b>, of kernel, toe op stukjes van de invoer. De gewichtsmatrices zijn dan uiterst ijl en sterk gestructureerd.</p><h2>Een filter die verschillen neemt</h2>
+</div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een vector \(x\in\mathbb R^6\) met een trede, en de matrix</p>$$D=\begin{bmatrix}1&-1&&&&\\&1&-1&&&\\&&1&-1&&\\&&&1&-1&\\&&&&1&-1\end{bmatrix}\in\mathbb R^{5\times6}. \tag{10.15}$$
+<h4>1. Wat doet \(D\)?</h4>
+<p>Component \(k\) van \(Dx\) is \(x_k-x_{k+1}\), het verschil tussen twee buren.</p>
+<h4>2. Pas toe</h4>$$x=\begin{bmatrix}1\\1\\1\\5\\5\\5\end{bmatrix},\qquad Dx=\begin{bmatrix}1-1\\1-1\\1-5\\5-5\\5-5\end{bmatrix}=\begin{bmatrix}0\\0\\-4\\0\\0\end{bmatrix}$$
+<p><b>Besluit.</b> Alleen op de plaats van de sprong is de uitvoer niet nul. De absolute waarde \(4\) is de hoogte van de trede.</p></div><div class="prose">
+<p>De tweedimensionale versie detecteert <b>randen</b> in een beeld. Andere filters sporen krommen of kleurvlekken op. Bij een CNN leg je enkel het ijlheidspatroon vast. De waarden van de gewichten leert het netwerk zelf tijdens de training.</p><h2>Waarom convolutioneel</h2>
 <p>De lineaire transformaties van een CNN kan je schrijven als een <b>convolutie</b>. In één dimensie is component \(k\) van de convolutie van \(x\in\mathbb R^p\) met de filter \(g_{1-p},g_{2-p},\dots,g_{p-2},g_{p-1}\) gelijk aan</p>
 $$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
-<p>De matrix \(D\) hoort bij de filter met \(g_0=1\), \(g_{-1}=-1\) en alle andere \(g_k=0\). Dat zie je zo. In de som is \(g_{k-n}\) enkel niet nul als \(k-n=0\) of \(k-n=-1\), dus als \(n=k\) of \(n=k+1\). Er blijft</p>
+<p>De matrix \(D\) hoort bij de filter met \(g_0=1\), \(g_{-1}=-1\) en alle andere \(g_k=0\). Enkel \(n=k\) en \(n=k+1\) blijven dan over in de som.</p>
 $$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
-<p>over, precies rij \(k\) van \(D\). Elke rij van \(D\) bevat dezelfde twee gewichten, één plaats verder geschoven. Dat is het verschil met een volle laag, waar elk element van \(W\) een eigen parameter is.</p>
-
-<h2>Beelden</h2>
-<p>In de praktijk is een beeld een driedimensionale tensor. Elke pixel heeft twee ruimtelijke coördinaten en een rode, groene en blauwe waarde. De filter is dan een kleine tensor die je na elkaar toepast op stukjes van het beeld. De convolutie is dan meerdimensionaal. Een belangrijk voordeel voor de berekening is dat de matrix-vectorproducten in de voorwaartse en achterwaartse doorgang door het netwerk heel efficiënt kunnen, met snelle transformaties.</p>
-<p>Een klein rekenvoorbeeld toont hoeveel gewichten je zo uitspaart. Neem weer het kleurenbeeld van \(200\times200\) pixels. Een convolutielaag met 32 filters van \(3\times3\) pixels bekijkt telkens \(3\cdot3\) pixels in alle 3 kleurkanalen. Elke filter heeft dus \(27\) gewichten, en de laag \(32\cdot27=864\). Een volle laag met 32 neuronen heeft \(32\cdot120\,000=3\,840\,000\) gewichten. Dat is ruim 4000 keer meer. Bovendien hangt het aantal gewichten van de convolutielaag niet af van de grootte van het beeld.</p></div>`,
+<p>Elke rij van \(D\) bevat dezelfde twee gewichten, één plaats verder geschoven. In een volle laag is elk element een eigen parameter.</p><h2>Beelden</h2>
+<p>Een beeld is een driedimensionale tensor, met twee ruimtelijke coördinaten en drie kleurwaarden per pixel. De filter is dan een kleine tensor. De matrix-vectorproducten in het netwerk kunnen heel efficiënt met snelle transformaties.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een kleurenbeeld van \(200\times200\) pixels, en 32 filters van \(3\times3\) pixels in alle 3 kleurkanalen.</p>
+<h4>1. De convolutielaag</h4>
+$$32\cdot(3\cdot3\cdot3)=32\cdot27=864\ \text{gewichten}$$
+<h4>2. Een volle laag met 32 neuronen</h4>
+$$32\cdot120\,000=3\,840\,000\ \text{gewichten}$$
+<p><b>Besluit.</b> De volle laag heeft ruim 4000 keer meer gewichten. Bij de convolutielaag hangt het aantal niet af van de grootte van het beeld.</p></div>`,
     );
     add(
       root,
-      tex`<div class="prose"><p>Het addendum vermeldt \(288\) gewichten voor deze laag. Dat is \(3\cdot3\cdot32\), en daarin zijn de 3 kleurkanalen vergeten. Een filter van \(3\times3\times3\) heeft 27 gewichten, dus 32 filters hebben er \(864\).</p></div>`,
+      tex`<div class="prose"><p>Het addendum vermeldt \(288=3\cdot3\cdot32\) gewichten. Daarin zijn de 3 kleurkanalen vergeten.</p></div>`,
     );
     add(
       root,
       tex`<div class="prose"><h2>Overfitting vermijden met regularisatie</h2>
-<p>Zoals in hoofdstuk 7 is er <b>overfitting</b> als een getraind netwerk de gegeven data nauwkeurig benadert, maar slecht veralgemeent naar nieuwe gegevens. De technieken van hoofdstuk 7 kan je dus ook gebruiken bij het trainen van neurale netwerken. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>
-$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 . \tag{10.16}$$
-<p>Hier is \(\lambda\gt0\) de <b>regularisatieparameter</b>. Een motivatie is dat grote gewichten neuronen gevoelig maken voor hun invoer. Zulke neuronen zijn minder betrouwbaar op nieuwe gegevens. Voor de biases speelt dat argument minder. Ze worden meestal niet in de strafterm opgenomen.</p></div>`,
+<p>Ook een netwerk kan de trainingsdata nauwkeurig volgen en toch slecht veralgemenen. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Dezelfde technieken helpen. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 . \tag{10.16}$$
+<p>met \(\lambda\gt0\) de <b>regularisatieparameter</b>. Grote gewichten maken neuronen gevoelig voor hun invoer, en dus minder betrouwbaar op nieuwe gegevens. Voor de biases speelt dat minder, die staan meestal niet in de strafterm.</p></div>`,
     );
     add(
       root,
-      tex`<div class="prose"><p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de som van de kwadraten van alle elementen van \(W^{[l]}\). Dat is de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), en niet het kwadraat van de matrix-2-norm. Verder laat (10.16) de factor \(\tfrac12\) uit (10.14) weg. Dat verandert enkel de schaal van \(\lambda\).</p></div>`,
+      tex`<div class="prose"><p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), niet de matrix-2-norm. De factor \(\tfrac12\) uit (10.14) is weggelaten. Dat verandert enkel de schaal van \(\lambda\).</p></div>`,
     );
     add(
       root,
       tex`<div class="prose"><h2>Wat de strafterm met een gradiëntstap doet</h2>
-<p>De cursus zegt dat (10.16) maar een kleine en goedkope wijziging vraagt in de optimalisatie. Dat kan je zelf controleren. Voor één gewicht \(w\) is de afgeleide van de strafterm \(\frac{\partial}{\partial w}\big(\frac{\lambda}{N}w^2\big)=\frac{2\lambda}{N}w\). De gradiënt van de kost krijgt dus enkel een extra term.</p>
-$$\frac{\partial\,\mathrm{Kost}}{\partial W^{[l]}}=\frac{\partial\,\mathrm{Kost}_{\text{data}}}{\partial W^{[l]}}+\frac{2\lambda}{N}\,W^{[l]}$$
+<p>De strafterm vraagt maar een kleine en goedkope wijziging. De gradiënt krijgt één extra term.</p>$$\frac{\partial\,\mathrm{Kost}}{\partial W^{[l]}}=\frac{\partial\,\mathrm{Kost}_{\text{data}}}{\partial W^{[l]}}+\frac{2\lambda}{N}\,W^{[l]}$$
 <p>Een gradiëntstap met stapgrootte \(\alpha\) wordt dan</p>
 $$W\leftarrow\Big(1-\frac{2\alpha\lambda}{N}\Big)W-\alpha\,\nabla_{\!W}\mathrm{Kost}_{\text{data}} .$$
-<p>Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) is de factor voor \(W\) gelijk aan \(1-0.01=0.99\). Elke stap verkleint alle gewichten dus eerst met 1 procent, en zet dan de gewone stap.</p>
-<p>De figuur toont het effect op een ruimer netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen. Het is getraind op de elf punten van Figuur 10.5, telkens 3000 iteraties lang. Zonder strafterm worden de gewichten groot, en volgt de grens elk punt, ook het extra kruisje. Met een strafterm blijven de gewichten kleiner en wordt de grens gladder. Is \(\lambda\) te groot, dan geeft het netwerk liever een punt op dan grote gewichten te gebruiken. Zoals in hoofdstuk 7 kies je \(\lambda\) best met validatiedata.</p>
-<figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div><figcaption>Het gekleurde gebied is waar het netwerk categorie A kiest. De training gebruikt de kost met de factor \(\tfrac12\), dus de strafterm \(\frac{\lambda}{2N}\sum_l\|W^{[l]}\|_F^2\). Onder elk beeld staat \(\|W\|\), de wortel uit de som van de kwadraten van alle gewichten.</figcaption></figure></div>`,
+<p>Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) is de factor \(0.99\). Elke stap verkleint alle gewichten dus eerst met 1 procent.</p>
+<p>De figuur toont het effect op een ruimer netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen, getraind op de elf punten van Figuur 10.5.</p>
+<ul><li>Zonder strafterm volgt de grens elk punt, ook het extra kruisje.</li>
+<li>Met een strafterm wordt de grens gladder.</li>
+<li>Is \(\lambda\) te groot, dan geeft het netwerk een punt op.</li></ul>
+<p>Zoals in hoofdstuk 7 kies je \(\lambda\) best met validatiedata.</p><figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div><figcaption>Het gekleurde gebied is waar het netwerk categorie A kiest. De training gebruikt de kost met de factor \(\tfrac12\), dus de strafterm \(\frac{\lambda}{2N}\sum_l\|W^{[l]}\|_F^2\). Onder elk beeld staat \(\|W\|\), de wortel uit de som van de kwadraten van alle gewichten.</figcaption></figure></div>`,
     );
     {
       const host = root.querySelector(".h10-reg");
