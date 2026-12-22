@@ -41,20 +41,21 @@ const nestFig = (fig) => {
       [0, 2.2, 0],
       [0, 0, 2.0],
     ];
-    ax.forEach((e, i) => {
+    ax.slice(0, k).forEach((e, i) => {
       const [x1, y1] = P([0, 0, 0]),
         [x2, y2] = P(e);
-      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--line);stroke-width:1;${i >= k ? "stroke-dasharray:3 4" : ""}"/>`;
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--line);stroke-width:1"/>`;
     });
-    ax.forEach((e, i) => {
+    // enkel de q's die in a_k zitten
+    ax.slice(0, k).forEach((e, i) => {
       const u = e.map((z) => z && 1);
       s += arrow([0, 0, 0], u, "var(--muted)", 1.6);
       s += txt(
         u,
         "q" + sub[i],
         "var(--muted)",
-        [-4, -12, -12][i],
-        [-9, -8, 4][i],
+        k === 1 ? -4 : [-35, 14, -12][i],
+        k === 1 ? -9 : [19, 1, 4][i],
         "middle",
         true,
       );
@@ -72,7 +73,7 @@ const nestFig = (fig) => {
         mid,
         "r" + sub[i] + sub[k - 1],
         COL[i],
-        [0, 8, 8][i],
+        [(1.25 - a[0] / 2) * S, 8, 8][i], // r₁ₖ rechts van het label van q₁
         [19, 12, 5][i],
         i ? "start" : "middle",
         true,
@@ -101,7 +102,10 @@ const nestFig = (fig) => {
         arrow([0, 0, 0], [1, 0, 0], "var(--muted)", 1.8);
     }
     const lab = ["⟨q₁⟩", "⟨q₁, q₂⟩", "⟨q₁, q₂, q₃⟩"][k - 1];
-    cap.textContent = `a${sub[k - 1]} is een som van ${["één stuk", "twee stukken", "drie stukken"][k - 1]} en ligt in ${lab}.`;
+    cap.textContent = `a${sub[k - 1]} = ${[0, 1, 2]
+      .slice(0, k)
+      .map((i) => `r${sub[i]}${sub[k - 1]}q${sub[i]}`)
+      .join(" + ")} ligt in ${lab}`;
     out.innerHTML = `<svg viewBox="20 0 320 228" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
   };
   ui.select(
