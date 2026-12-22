@@ -10,9 +10,8 @@ lessons.push({
 <li>de definitie van de Chebyshev-veeltermen (Definitie 4.4.2);</li>
 <li>de equi-oscillatorische eigenschap: op \([-1,1]\) bereikt \(T_k\) afwisselend \(+1\) en \(-1\) in \(k+1\) punten (zie ook Stelling 4.4.8).</li></ul>
 <h2>Klassieke orthogonale veeltermen (niet te kennen)</h2>
-<p>Er bestaat een uitgebreide literatuur over de orthogonale veeltermen bij het scalair product</p>
-$$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
-<p>voor enkele welbepaalde keuzes van \([a,b]\) en \(w(x)\).</p></div>`);
+<p>Voor enkele keuzes van \([a,b]\) en \(w(x)\) zijn de orthogonale veeltermen uitgebreid bestudeerd. Het scalair product is</p>$$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
+ en \(w(x)\).</p></div>`);
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="Klassieke families van orthogonale veeltermen"><thead><tr><th style="text-align:left;font-family:inherit">familie</th><th>interval</th><th>gewicht \(w(x)\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">Jacobi \(P_k^{(\alpha,\beta)}(x)\)</td><td>\([-1,1]\)</td><td>\((1-x)^\alpha(1+x)^\beta\), \(\alpha,\beta\gt-1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">Laguerre \(L_k^{(\alpha)}(x)\)</td><td>\([0,\infty)\)</td><td>\(x^\alpha e^{-x}\), \(\alpha\gt-1\)</td></tr>
@@ -22,10 +21,10 @@ $$(p,q)=\int_a^bw(x)\,p(x)\,q(x)\,\mathrm dx \tag{4.31}$$
 <li>\(\alpha=\beta=0\) geeft de <b>Legendre-veeltermen</b> \(P_k(x)\).</li>
 <li>\(\alpha=\beta=-\tfrac12\) geeft de <b>Chebyshev-veeltermen</b> van de eerste soort \(T_k(x)\).</li>
 <li>\(\alpha=\beta=\tfrac12\) geeft de Chebyshev-veeltermen van de tweede soort \(U_k(x)\).</li></ul>
-<p>We bestuderen enkele eigenschappen van deze klassieke orthogonale veeltermen.</p>
+
 <h2>Legendre-veeltermen</h2></div>`);
     add(root, B('definitie', ' 4.4.1: Legendre-veeltermen (te kennen)', tex`<p>De veeltermen \(P_0(x),P_1(x),P_2(x),\dots\) met \(P_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)\equiv1\) op \([-1,1]\), heten de veeltermen van <b>Legendre</b>.</p>`));
-    add(root, tex`<div class="prose"><p>De figuur toont de Legendre-veeltermen van graad 1 tot 8, zoals Figuur 4.6 van de cursus. Kies een graad om één veelterm te volgen.</p></div>`);
+    add(root, tex`<div class="prose"><p>Hieronder de Legendre-veeltermen van graad 1 tot 8, zoals Figuur 4.6 van de cursus. Kies een graad om één veelterm te volgen.</p></div>`);
     polyFamilyFig(root, { start: 5, f: legP, zeros: legendreZeros, name: n => `P${SUB(n)}(x)`, aria: 'Legendre-veeltermen', geenLegende: true });
     add(root, tex`<div class="prose"><p><b>Recursie.</b> Uit Stelling 4.2.3 volgt, met \(P_0=1\) en \(P_1=x\),</p>
 $$P_k(x)=\frac{2k-1}k\,x\,P_{k-1}(x)-\frac{k-1}k\,P_{k-2}(x). \tag{4.32}$$
@@ -33,17 +32,17 @@ $$P_k(x)=\frac{2k-1}k\,x\,P_{k-1}(x)-\frac{k-1}k\,P_{k-2}(x). \tag{4.32}$$
 $$\begin{aligned}P_2&=\tfrac12(3x^2-1),\\P_3&=\tfrac12(5x^3-3x),\\P_4&=\tfrac18(35x^4-30x^2+3),\end{aligned}$$
 <p>met \(\|P_k\|^2=\frac2{2k+1}\).</p>
 <p><b>Let op de normalisatie.</b> Hier is \(P_k(1)=1\), in Voorbeeld 4.2 waren de veeltermen monisch. Ze verschillen een constante factor, maar \(\beta_k\) en \(\lambda_k\) zijn anders. Zo is hier \(\beta_3=\tfrac25\), en monisch \(\tfrac4{15}\).</p>
-<p><b>Voorbeeld.</b> Benader \(|x|\) op \([-1,1]\) met graad 4. De functie is even, dus enkel \(a_0\), \(a_2\) en \(a_4\) zijn niet nul. Met \(a_k=(|x|,P_k)/\|P_k\|^2\) vind je</p>
-$$a_0=\tfrac12,\qquad a_2=\tfrac58,\qquad a_4=-\tfrac3{16}.$$
-<p>Dus \(|x|\approx\tfrac12+\tfrac58P_2(x)-\tfrac3{16}P_4(x)\).</p>
-
-<h2>Chebyshev-veeltermen</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Benader \(|x|\) op \([-1,1]\) met graad 4.</p>
+<h4>1. De coëfficiënten</h4>
+<p>De functie is even, dus \(a_1=a_3=0\). Verder is \(a_k=(|x|,P_k)/\|P_k\|^2\):</p>$$a_0=\tfrac12,\qquad a_2=\tfrac58,\qquad a_4=-\tfrac3{16}.$$
+<h4>2. De benadering</h4>
+$$|x|\approx\tfrac12+\tfrac58P_2(x)-\tfrac3{16}P_4(x)$$</div><div class="prose"><h2>Chebyshev-veeltermen</h2>
 <h3>Definitie en constructie van de orthogonale rij</h3></div>`);
     add(root, B('definitie', ' 4.4.2: Chebyshev-veeltermen (te kennen)', tex`<p>De veeltermen \(T_0(x),T_1(x),T_2(x),\dots\) met \(T_k(1)=1\) die een orthogonale rij vormen voor het scalair product (4.31), met gewichtsfunctie \(w(x)=1/\sqrt{1-x^2}\) op \([-1,1]\), heten de <b>Chebyshev-veeltermen</b> (van de eerste soort).</p>`));
-    add(root, tex`<div class="prose"><p>Met deze veeltermen stel je benaderingen op die de integraal</p>
+    add(root, tex`<div class="prose"><p>Hiermee stel je benaderingen op die de integraal</p>
 $$\int_{-1}^1\frac1{\sqrt{1-x^2}}\bigl(f(x)-y_n(x)\bigr)^2\,\mathrm dx \tag{4.33}$$
-<p>zo klein mogelijk maken. De gewichtsfunctie is 1 in het midden van het interval en stijgt naar \(\infty\) aan de twee uiteinden. We tonen aan dat de gezochte veeltermen gegeven worden door</p>
-$$T_k(x)=\cos(k\arccos x),\qquad x\in[-1,1]. \tag{4.34}$$</div>`);
+<p>zo klein mogelijk maken. Het gewicht is 1 in het midden en stijgt naar \(\infty\) aan de uiteinden. De Chebyshev-veeltermen hebben een eenvoudige formule:</p>$$T_k(x)=\cos(k\arccos x),\qquad x\in[-1,1]. \tag{4.34}$$</div>`);
     add(root, P(tex`<p><b>Orthogonaliteit.</b> Met \(x=\cos\theta\) is \(\mathrm dx=-\sin\theta\,\mathrm d\theta\) en \(\sqrt{1-x^2}=\sin\theta\). De grenzen \(x=-1\) en \(x=1\) worden \(\theta=\pi\) en \(\theta=0\). Dus</p>
 $$(T_k,T_j)=\int_0^\pi\cos(k\theta)\cos(j\theta)\,\mathrm d\theta.$$
 <p>Met \(\cos A\cos B=\tfrac12\bigl(\cos(A+B)+\cos(A-B)\bigr)\) volgt</p>
@@ -58,11 +57,14 @@ $$T_{k+1}(x)=2x\,T_k(x)-T_{k-1}(x),\qquad k\ge1. \tag{4.39}$$
 <p>Met de startwaarden \(T_0=1\) en \(T_1=x\) toont deze recursie dat alle \(T_k(x)\) veeltermen zijn, van graad \(k\). De rij orthogonale veeltermen bij een gegeven interval en gewicht is uniek op een factor na. Dus zijn dit inderdaad de Chebyshev-veeltermen.</p>`));
     add(root, tex`<div class="prose"><p>Met de recursie vind je</p>
 $$\begin{aligned}T_3&=4x^3-3x,\qquad T_4=8x^4-8x^2+1,\\T_5&=16x^5-20x^3+5x,\\T_6&=32x^6-48x^4+18x^2-1,\\T_7&=64x^7-112x^5+56x^3-7x,\\T_8&=128x^8-256x^6+160x^4-32x^2+1.\end{aligned}$$
-<p>Figuur 4.7 van de cursus toont de Chebyshev-veeltermen van graad 1 tot 8. Je ziet ze verderop, samen met hun nulpunten en extrema. De algemene uitdrukking is</p>
+<p>Figuur 4.7 van de cursus toont die van graad 1 tot 8. Je ziet ze verderop, samen met hun nulpunten en extrema. De algemene uitdrukking is</p>
 $$T_k(x)=\frac k2\sum_{j=0}^{\lfloor k/2\rfloor}(-1)^j\frac{(k-j-1)!}{j!\,(k-2j)!}\,(2x)^{k-2j}. \tag{4.40}$$
-<p>Controleer dat voor \(k=2\). De term met \(j=0\) is \(\frac{1!}{0!\,2!}(2x)^2=2x^2\), die met \(j=1\) is \(-\frac{0!}{1!\,0!}=-1\). Met de factor \(\frac k2=1\) geeft dat \(2x^2-1\).</p>
-<p>Uit (4.34) volgen nog drie eigenschappen. Voor \(k\ge1\) is de leidende coëfficiënt \(2^{k-1}\). Op \([-1,1]\) is \(|T_k(x)|\le1\). De nulpunten zijn \(\cos\frac{(2j+1)\pi}{2k}\), en de extrema \(\pm1\) liggen in \(\cos\frac{j\pi}k\), \(j=0,\dots,k\).</p>
-<p>De figuur toont dat. Kies een graad en vergelijk met de Legendre-veelterm van dezelfde graad (grijs gestippeld).</p></div>`);
+<p>Voor \(k=2\) geeft \(j=0\) de term \(\frac{1!}{0!\,2!}(2x)^2=2x^2\) en \(j=1\) de term \(-\frac{0!}{1!\,0!}=-1\). Samen, met factor \(\frac k2=1\), is dat \(2x^2-1\).</p>
+<p>Uit (4.34) volgt nog, voor \(k\ge1\):</p>
+<ul><li>de leidende coëfficiënt is \(2^{k-1}\);</li>
+<li>op \([-1,1]\) is \(|T_k(x)|\le1\);</li>
+<li>de nulpunten zijn \(\cos\frac{(2j+1)\pi}{2k}\), \(j=0,\dots,k-1\);</li>
+<li>de extrema \(\pm1\) liggen in \(\cos\frac{j\pi}k\), \(j=0,\dots,k\).</li></ul><p>Kies een graad en vergelijk met de Legendre-veelterm van dezelfde graad (grijs gestippeld).</p></div>`);
     polyFamilyFig(root, { start: 5, f: chebT, zeros: chebZeros, extrema: n => Array.from({ length: n + 1 }, (_, j) => Math.cos(j * Math.PI / n)),
       cmp: { f: legP, name: n => `P${SUB(n)}(x)` }, name: n => `T${SUB(n)}(x)`, aria: 'Chebyshev-veeltermen', geenLegende: true });
     add(root, tex`<div class="prose"><h3>Het opstellen van Chebyshev-benaderingen (niet te kennen)</h3>
@@ -76,43 +78,51 @@ $$y_n(x)=\sum_{k=0}^n{}'\,a_kT_k(x):=\frac{a_0}2T_0(x)+a_1T_1(x)+a_2T_2(x)+\dots
 $$a_k=\frac2\pi\int_{-1}^1\frac{f(x)\,T_k(x)}{\sqrt{1-x^2}}\,\mathrm dx, \tag{4.44}$$
 <p>en anders dan (4.42) geldt die formule voor alle \(k\), ook voor \(k=0\). Met de transformatie \(x=\cos\theta\) wordt</p>
 $$a_k=\frac2\pi\int_0^\pi f(\cos\theta)\cos(k\theta)\,\mathrm d\theta. \tag{4.45}$$
-<p>De singulariteiten in de eindpunten \(x=\pm1\) zijn dan weg. Deze vorm leent zich dus beter tot numerieke integratie. Bovendien kan je de coëfficiënten met deze formule berekenen via een discrete cosinustransformatie, die sterk verwant is aan de discrete Fouriertransformatie.</p>
-<p>Twee voorbeelden. Uit \(\cos^3\theta=\tfrac34\cos\theta+\tfrac14\cos3\theta\) volgt \(x^3=\tfrac34T_1+\tfrac14T_3\). Uit \(T_4=8x^4-8x^2+1\) en \(x^2=\tfrac12T_0+\tfrac12T_2\) volgt</p>
+<p>De singulariteiten in de eindpunten \(x=\pm1\) zijn dan weg, wat numeriek integreren makkelijker maakt. Je kan de coëfficiënten zo ook berekenen met een discrete cosinustransformatie, die sterk verwant is aan de discrete Fouriertransformatie.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Schrijf \(x^3\) en \(x^4\) in de Chebyshev-basis.</p>
+<h4>1. \(x^3\)</h4>
+<p>Uit \(\cos^3\theta=\tfrac34\cos\theta+\tfrac14\cos3\theta\) volgt</p>
+$$x^3=\tfrac34T_1+\tfrac14T_3.$$
+<h4>2. \(x^4\)</h4>
+<p>Uit \(T_4=8x^4-8x^2+1\) en \(x^2=\tfrac12T_0+\tfrac12T_2\) volgt</p>
 $$x^4=\tfrac38T_0+\tfrac12T_2+\tfrac18T_4.$$
-<p>Ter controle, in \(x=0\) geeft het rechterlid \(\tfrac38-\tfrac12+\tfrac18=0\), en in \(x=1\) geeft het \(\tfrac38+\tfrac12+\tfrac18=1\).</p>
-
-<h3>Kleinste-kwadraten-Chebyshev versus minimaxbenaderingen</h3>
-<p>In de praktijk krijg je de vereiste nauwkeurigheid van een veeltermbenadering vaak niet als een toegelaten kwadratische fout (4.1). Je krijgt ze als een toegelaten maximale fout. Je wil zeker zijn dat de fout in elk punt van het interval onder een drempel blijft. Het passende criterium is dan dat van de minimale maximale afwijking, het <b>minimaxcriterium</b>. Je zoekt een veelterm \(y_n\) van gegeven graad \(n\) waarvoor</p>
-$$E_n=\max_{x\in[a,b]}|f(x)-y_n(x)| \tag{4.46}$$
+<p><b>Besluit.</b> Ter controle: in \(x=0\) staat rechts \(\tfrac38-\tfrac12+\tfrac18=0\), en in \(x=1\) staat er \(\tfrac38+\tfrac12+\tfrac18=1\).</p></div><div class="prose"><h3>Kleinste-kwadraten-Chebyshev versus minimaxbenaderingen</h3>
+<p>In de praktijk wil je vaak dat de fout in <b>elk punt</b> onder een drempel blijft. Dan past het <b>minimaxcriterium</b> beter dan de kwadratische fout (4.1). Je zoekt een veelterm \(y_n\) van graad \(n\) waarvoor</p>$$E_n=\max_{x\in[a,b]}|f(x)-y_n(x)| \tag{4.46}$$
 <p>minimaal is. Als \(f\) continu is, bestaat zo'n veelterm.</p></div>`);
     add(root, B('stelling', ' 4.4.7: Borel', tex`<p>Voor elke functie \(f(x)\) die continu is over het compacte interval \([a,b]\), bestaat er een veelterm \(y_n(x)\) van graad \(n\) of lager zodat voor alle \(p_n\in\mathcal P_n[a,b]\) geldt</p>
 $$\max_{x\in[a,b]}|f(x)-y_n(x)|\le\max_{x\in[a,b]}|f(x)-p_n(x)| \tag{4.47}$$`));
-    add(root, tex`<div class="prose"><p>De cursus bewijst deze stelling niet. Ze volgt uit het bestaansdeel van Stelling 3.2.3, dat geen strikte norm nodig had, toegepast op de eindigdimensionale deelruimte \(\mathcal P_n[a,b]\) van \(C[a,b]\) met de maximumnorm. Uniciteit volgt daar niet uit, want de maximumnorm is niet strikt.</p>
-<p>De punten van \([a,b]\) waar het maximum \(E_n\) bereikt wordt, heten <b>extremaalpunten</b>. Een punt waar \(f(x)-y_n(x)=E_n\) heet een \(+\)-punt, een punt waar \(f(x)-y_n(x)=-E_n\) een \(-\)-punt. De volgende stelling karakteriseert de beste benadering.</p></div>`);
+    add(root, tex`<div class="prose"><p>De cursus geeft geen bewijs. De stelling volgt uit het bestaansdeel van Stelling 3.2.3, dat geen strikte norm nodig had, toegepast op de eindigdimensionale deelruimte \(\mathcal P_n[a,b]\) van \(C[a,b]\) met de maximumnorm. Uniciteit volgt daar niet uit, want de maximumnorm is niet strikt.</p>
+<p>De punten waar het maximum \(E_n\) bereikt wordt, heten <b>extremaalpunten</b>. In een \(+\)-punt is \(f(x)-y_n(x)=E_n\), in een \(-\)-punt \(f(x)-y_n(x)=-E_n\).</p></div>`);
     add(root, B('stelling', ' 4.4.8: equioscillatiestelling', tex`<p>Zij \(f(x)\) een continue functie op een compact interval \([a,b]\) en \(y_n(x)\) een veelterm van graad \(n\). Dan is \(y_n\) een beste benadering van graad \(n\) volgens het minimaxcriterium als en slechts als er in \([a,b]\) een rij van \(n+2\) extremaalpunten bestaat die afwisselen tussen \(+\)-punten en \(-\)-punten.</p>`));
-    add(root, tex`<div class="prose"><p>De cursus geeft geen bewijs. Het idee achter de voorwaarde is dit. Stel dat er maar \(n+1\) afwisselende extremaalpunten zijn. Tussen opeenvolgende extremaalpunten wisselt de fout van teken, dus er zijn \(n\) tekenwissels. Een veelterm \(q\) van graad \(n\) met precies die nulpunten heeft in elk extremaalpunt hetzelfde teken als de fout. Dan is \(y_n+\varepsilon q\), voor een kleine \(\varepsilon\gt0\), overal beter waar de fout maximaal was. Met \(n+2\) afwisselende extrema zou \(q\) daarvoor \(n+1\) nulpunten nodig hebben, en dat kan niet met graad \(n\).</p>
-<p>Een voorbeeld met graad 0 op \([0,1]\). Voor \(f(x)=x^2\) geeft kleinste kwadraten \(c=\tfrac13\). De minimaxconstante is \(c=\tfrac12\), met fout \(\tfrac12\) in de twee punten \(x=0\) (een \(-\)-punt) en \(x=1\) (een \(+\)-punt). Dat zijn \(n+2=2\) afwisselende extremaalpunten.</p>
-<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^2\) en \(y_0(x)=\tfrac12\)</p>${ui.plot({ x: [0, 1], y: [-0.1, 1.1], height: 230, xticks: [0, 0.25, 0.5, 0.75, 1], aria: 'x kwadraat en de minimaxconstante', series: [
+    add(root, tex`<div class="prose"><p><b>Het idee</b> (de cursus geeft geen bewijs). Stel dat er maar \(n+1\) afwisselende extremaalpunten zijn, dus \(n\) tekenwissels van de fout.</p>
+<ul><li>Neem een veelterm \(q\) van graad \(n\) met precies die nulpunten. In elk extremaalpunt heeft \(q\) hetzelfde teken als de fout. Voor een kleine \(\varepsilon\gt0\) is \(y_n+\varepsilon q\) dan beter.</li>
+<li>Met \(n+2\) afwisselende extrema zou \(q\) \(n+1\) nulpunten nodig hebben, en dat kan niet met graad \(n\).</li></ul></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De beste constante (\(n=0\)) voor \(f(x)=x^2\) op \([0,1]\), in de minimaxzin.</p>
+<h4>1. Kies \(c=\tfrac12\)</h4>
+<p>De fout is \(\tfrac12\) in \(x=0\) (een \(-\)-punt) en in \(x=1\) (een \(+\)-punt).</p><figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^2\) en \(y_0(x)=\tfrac12\)</p>${ui.plot({ x: [0, 1], y: [-0.1, 1.1], height: 230, xticks: [0, 0.25, 0.5, 0.75, 1], aria: 'x kwadraat en de minimaxconstante', series: [
   { pts: linspace(0, 1, 201).map(x => [x, x * x]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
   { pts: [[0, 0.5], [1, 0.5]], color: 'var(--ok)', width: 2.4, label: 'y₀(x)' }] })}<p style="margin:12px 0 8px;text-align:center;font-weight:600">de fout \(x^2-\tfrac12\)</p>${ui.plot({ x: [0, 1], y: [-0.65, 0.65], xlabel: 'x', height: 250, xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [-0.5, 0, 0.5], aria: 'de fout x kwadraat min een half met twee extremaalpunten', series: [
   { pts: [[0, 0.5], [1, 0.5]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
   { pts: [[0, -0.5], [1, -0.5]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
   { pts: linspace(0, 1, 201).map(x => [x, x * x - 0.5]), color: 'var(--accent)', width: 2.8, label: 'fout' },
   { pts: [[0, -0.5], [1, 0.5]], color: 'var(--hot)', marker: true, noLine: true, r: 5.5, label: 'extremaalpunten' }] })}</figure>
-<p>Een voorbeeld met \(T_3\). Het residu van \(y_2(x)=\tfrac34x\) bij \(f(x)=x^3\) op \([-1,1]\) is \(x^3-\tfrac34x=\tfrac14T_3(x)\). Dat bereikt \(\pm\tfrac14\) in \(x=1,\tfrac12,-\tfrac12,-1\), met wisselend teken. Dat zijn \(n+2=4\) punten, dus \(\tfrac34x\) is de minimaxbenadering van graad 2 van \(x^3\).</p>
-<figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^3\) en \(y_2(x)=\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 230, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'x tot de derde en de minimaxbenadering', series: [
+<p><b>Besluit.</b> Dat zijn \(n+2=2\) afwisselende extremaalpunten, dus \(c=\tfrac12\) is de minimaxconstante. Kleinste kwadraten geeft \(c=\tfrac13\).</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Is \(y_2(x)=\tfrac34x\) de minimaxbenadering van graad 2 van \(f(x)=x^3\) op \([-1,1]\)?</p>
+<h4>1. Het residu</h4>
+$$x^3-\tfrac34x=\tfrac14T_3(x)$$
+<p>Dat bereikt \(\pm\tfrac14\) in \(x=1,\tfrac12,-\tfrac12,-1\), met wisselend teken.</p><figure class="fig-plot"><p style="margin:2px 0 8px;text-align:center;font-weight:600;font-size:1.1em">\(f(x)=x^3\) en \(y_2(x)=\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 230, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'x tot de derde en de minimaxbenadering', series: [
   { pts: linspace(-1, 1, 201).map(x => [x, x * x * x]), color: 'var(--accent)', width: 2.8, label: 'f(x)' },
   { pts: [[-1, -0.75], [1, 0.75]], color: 'var(--ok)', width: 2.4, label: 'y₂(x)' }] })}<p style="margin:12px 0 8px;text-align:center;font-weight:600">de fout \(x^3-\tfrac34x\)</p>${ui.plot({ x: [-1, 1], y: [-0.35, 0.35], xlabel: 'x', height: 230, xticks: [-1, -0.5, 0, 0.5, 1], yticks: [-0.25, 0, 0.25], aria: 'de fout met vier extremaalpunten die van teken wisselen', series: [
   { pts: [[-1, 0.25], [1, 0.25]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
   { pts: [[-1, -0.25], [1, -0.25]], color: 'var(--muted)', width: 1.4, dash: '5 4' },
   { pts: linspace(-1, 1, 301).map(x => [x, x * x * x - 0.75 * x]), color: 'var(--accent)', width: 2.8, label: 'fout' },
   { pts: [[-1, -0.25], [-0.5, 0.25], [0.5, -0.25], [1, 0.25]], color: 'var(--hot)', marker: true, noLine: true, r: 5.5, label: 'extremaalpunten' }] })}</figure>
-<p>Er bestaan algoritmen voor minimaxbenaderingen, gebaseerd op Stelling 4.4.8. In de praktijk gebruikt men ze weinig. De reden is de volgende. In §4.3.1 zag je dat je het residu \(r_n(x)=f(x)-y_n(x)\) van een kleinste-kwadratenbenadering kan schatten met de volgende term van de reeks. Voor de Chebyshev-benadering is dat</p>
-$$r_n(x)\simeq a_{n+1}T_{n+1}(x).$$
-<p>De cursus schrijft hier opnieuw een minteken, zoals in (4.24). Voor wat volgt maakt het teken niet uit. De veelterm \(T_{n+1}\), beperkt tot \([-1,1]\), heeft precies \(n+2\) extrema die afwisselen tussen \(1\) en \(-1\). Vaak is de schatting van \(r_n(x)\) door \(a_{n+1}T_{n+1}(x)\) zeer nauwkeurig. Daaruit volgt het volgende.</p>
-<ul><li>De kleinste-kwadraten-Chebyshev-benadering wijkt maar weinig af van de minimaxbenadering. Dat zie je in Figuur 4.3 van de cursus, waar het residu bijna aan de voorwaarden van de equioscillatiestelling voldoet.</li>
+<p><b>Besluit.</b> Ja, want dat zijn \(n+2=4\) afwisselende extremaalpunten.</p></div><div class="prose">
+<h3>Waarom Chebyshev bijna even goed is</h3>
+<p>Er bestaan algoritmen voor minimaxbenaderingen, gebaseerd op Stelling 4.4.8. In de praktijk gebruikt men ze weinig, omdat Chebyshev al bijna de minimaxbenadering geeft. In §4.3.1 schatte je het residu met de volgende term van de reeks. Hier is dat</p>$$r_n(x)\simeq a_{n+1}T_{n+1}(x).$$
+<p>De cursus schrijft hier opnieuw een minteken, zoals in (4.24), maar dat maakt niet uit. Op \([-1,1]\) heeft \(T_{n+1}\) precies \(n+2\) extrema die afwisselen tussen \(1\) en \(-1\), en de schatting is vaak zeer nauwkeurig. Daarom:</p><ul><li>De kleinste-kwadraten-Chebyshev-benadering wijkt maar weinig af van de minimaxbenadering. Dat zie je in Figuur 4.3 van de cursus, waar het residu bijna aan de voorwaarden van de equioscillatiestelling voldoet.</li>
 <li>De veelterm van graad \(n\) die interpoleert in de \(n+1\) nulpunten van \(T_{n+1}(x)\) wijkt ook maar weinig af van de minimaxbenadering.</li></ul>
-<p>Die laatste observatie verklaart waarom interpolatie in Chebyshev-punten zo veel gebruikt wordt, onder meer in Chebfun. Er bestaan bovendien snelle algoritmen, gebaseerd op de FFT, om te wisselen tussen functiewaarden in Chebyshev-punten en de coëfficiënten van de interpolerende veelterm in de Chebyshev-basis.</p></div>`);
+<p>Daarom wordt interpolatie in Chebyshev-punten zo veel gebruikt, onder meer in Chebfun. Met de FFT wissel je bovendien snel tussen functiewaarden in die punten en coëfficiënten in de Chebyshev-basis.</p></div>`);
     ui.quiz(root, { q: 'Een veelterm y₃ van graad 3 benadert f. De fout bereikt zijn maximum in 5 punten met afwisselend teken. Wat besluit je?',
       opts: ['y₃ is de minimaxbenadering van graad 3', 'y₃ is de kleinste-kwadratenbenadering', 'Niets, je hebt 4 punten nodig'], correct: 0,
       why: 'Volgens de equioscillatiestelling is n + 2 = 5 afwisselende extremaalpunten nodig en voldoende voor de minimaxbenadering.' });

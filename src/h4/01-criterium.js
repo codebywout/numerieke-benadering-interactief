@@ -63,64 +63,57 @@ lessons.push({
   id: 'h4-criterium', title: 'Kleinste kwadraten met veeltermen',
   lead: 'Welke veelterm benadert een functie het best? Die met de kleinste gewogen kwadratische fout over het interval. In de gewone basis 1, x, x², … is het normaalstelsel daarvoor wel heel slecht geconditioneerd.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Je wil een ingewikkelde functie vervangen door een veelterm. Een veelterm is eenvoudig te evalueren, af te leiden en te integreren. Maar welke veelterm is de beste? Daarvoor heb je een maat voor de fout nodig. In dit hoofdstuk is dat de kwadratische fout, opgeteld over het hele interval. Dat is de afstand uit hoofdstuk 3, en die komt van een scalair product. Alles van projecteren werkt dus meteen.</p>
-<p>Blijft de vraag in welke basis je de veelterm schrijft. De gewone machten \(1,x,x^2,\dots\) lijken de natuurlijke keuze. Toch zijn ze een slechte keuze. Op \([0,1]\) lijken \(x^{10}\) en \(x^{11}\) bijna op elkaar. Het normaalstelsel wordt dan zo slecht geconditioneerd dat je bijna alle cijfers verliest.</p>
-${basisVergelijkingFig()}
-<h2>Het kleinste-kwadratencriterium</h2>
-<p>Een functie benaderen betekent een andere functie zoeken die beter geschikt is voor verdere bewerkingen en die goed genoeg met de gegeven functie overeenstemt. In dit hoofdstuk moet die benadering een veelterm zijn, omdat veeltermen eenvoudig te evalueren en te bewerken zijn. Meestal wil je zelfs de beste benadering uit een gegeven verzameling.</p>
-<p>"Goed genoeg" en "beste" hebben pas zin als je een criterium opgeeft. Dat criterium meet de afwijking tussen de te benaderen functie \(f(x)\) en een mogelijke benadering \(y(x)\). Het moet op vier manieren realistisch zijn.</p>
-<ul><li><b>Het heeft een praktische betekenis.</b> Soms volgt de eis uit fysische overwegingen. Meestal volgt ze uit een intuïtief idee van wat een goede benadering is.</li>
-<li><b>Het ordent de kandidaten.</b> Voor twee benaderingen \(y_1(x)\) en \(y_2(x)\) uit de verzameling \(Y\) van alle mogelijke benaderingen moet je kunnen zeggen welke beter is. Dat lukt bijvoorbeeld als het criterium van een afstand in een metrische ruimte komt.</li>
-<li><b>Het is niet te streng.</b> Er moet een redelijke kans zijn dat je eraan kan voldoen. Eisen dat een benadering in elk punt van het interval een kleinere fout heeft dan alle andere benaderingen, is te streng. In de praktijk lukt dat nooit.</li>
-<li><b>De beste benadering is ook te vinden.</b> Er moet een algoritme zijn dat ze berekent. Soms lukt dat in een eindig aantal stappen, soms enkel met een iteratief algoritme.</li></ul>
-<p>In dit hoofdstuk gebruiken we het <b>kleinste-kwadratencriterium</b>. Het steunt op de gewogen kwadratische afstand in een unitaire ruimte van continue functies. Als afwijking tussen \(f(x)\) en \(y(x)\) neem je de integraal</p>
-$$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
-<p>Dit criterium voldoet aan de vier voorwaarden.</p>
-<ul><li>De praktische betekenis is dat de fout in het hele interval, of in alle gegeven punten, meetelt.</li>
-<li>De integraal is een reëel getal. Van twee benaderingen is de beste dus die met de kleinste integraal.</li>
-<li>Onder zeer brede voorwaarden op \(w(x)\), \(f(x)\) en \(Y\) bestaat er een oplossing, en die is uniek. Dat komt doordat de afstand (4.1) van een scalair product komt.</li>
-<li>Het criterium is zeer eenvoudig toe te passen.</li></ul>
-<p>Een eerste voorbeeld. Zoek de constante \(c\) die \(f(x)=x\) op \([0,1]\) het best benadert, met \(w\equiv1\). De fout is</p>
-$$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2.$$
-<p>\(E'(c)=0\) geeft \(c=\tfrac12\), met fout \(\tfrac1{12}\). Zonder afleiden kan ook: projecteer \(f\) op de functie \(1\).</p>
-$$c=\frac{(1,f)}{(1,1)}=\int_0^1f(x)\,\mathrm dx.$$
-<p>De beste constante is dus het <b>gemiddelde</b> van \(f\): \(\tfrac12\) voor \(x\) en \(\tfrac13\) voor \(x^2\).</p>
+    add(root, tex`<div class="prose"><h2>Het kleinste-kwadratencriterium</h2>
+<p>Je wil een functie vervangen door een andere functie die er goed op lijkt en waarmee je makkelijker rekent. In dit hoofdstuk is dat een <b>veelterm</b>, want die is eenvoudig te evalueren, af te leiden en te integreren. Meestal wil je zelfs de beste veelterm van een gegeven graad.</p><p>"Beste" heeft pas zin met een criterium. Dat meet de afwijking tussen de functie \(f(x)\) en een benadering \(y(x)\). Een goed criterium voldoet aan vier voorwaarden.</p>
+<ul><li><b>Het heeft een praktische betekenis</b>, uit fysische overwegingen of uit een intuïtief idee van een goede benadering.</li>
+<li><b>Het ordent de kandidaten.</b> Van twee benaderingen \(y_1(x)\) en \(y_2(x)\) uit de verzameling \(Y\) kan je zeggen welke beter is. Dat lukt bijvoorbeeld met een afstand in een metrische ruimte.</li>
+<li><b>Het is niet te streng.</b> Eisen dat de fout in elk punt kleiner is dan bij alle andere benaderingen, lukt in de praktijk nooit.</li>
+<li><b>De beste benadering is te vinden</b> met een algoritme, in een eindig aantal stappen of iteratief.</li></ul><p>Wij gebruiken het <b>kleinste-kwadratencriterium</b>. Het steunt op de gewogen kwadratische afstand uit hoofdstuk 3. De afwijking is de integraal</p>$$\int_a^bw(x)\,|f(x)-y(x)|^2\,\mathrm dx. \tag{4.1}$$
+<p>Het voldoet aan de vier voorwaarden.</p>
+<ul><li>De fout telt mee in het hele interval, of in alle gegeven punten.</li>
+<li>De integraal is een reëel getal, dus de kleinste integraal wint.</li>
+<li>Onder zeer brede voorwaarden op \(w(x)\), \(f(x)\) en \(Y\) bestaat er één oplossing, omdat de afstand (4.1) van een scalair product komt.</li>
+<li>Het is zeer eenvoudig toe te passen.</li></ul></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Welke constante \(c\) benadert \(f(x)=x\) op \([0,1]\) het best, met \(w\equiv1\)?</p>
+<h4>1. Met de afgeleide</h4>
+$$E(c)=\int_0^1(x-c)^2\,\mathrm dx=\tfrac13-c+c^2$$
+<p>\(E'(c)=0\) geeft \(c=\tfrac12\), met fout \(\tfrac1{12}\).</p>
+<h4>2. Met een projectie op de functie \(1\)</h4>
+$$c=\frac{(1,f)}{(1,1)}=\int_0^1f(x)\,\mathrm dx=\tfrac12$$
 ${besteConstanteFig()}
-
+<p><b>Besluit.</b> De beste constante is het <b>gemiddelde</b> van \(f\): \(\tfrac12\) voor \(x\) en \(\tfrac13\) voor \(x^2\).</p></div><div class="prose">
 <h2>Een unitaire ruimte</h2>
-<p>Meestal benaderen we functies uit \(C[a,b]\), de continue functies, of uit de ruimere \(L^2[a,b]\), de functies waarvoor \(\int_a^b|f(x)|^2\,\mathrm dx\) bestaat en eindig is. Het interval \([a,b]\) mag eindig, halfoneindig of oneindig zijn. We beperken ons tot reële functieruimten. Daarin is</p>
-$$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{4.2}$$
-<p>een scalair product. Hier is \(w(x)\) een gegeven, positieve en integreerbare gewichtsfunctie.</p>
-$$w(x)\gt0\ \text{voor}\ x\in[a,b]\quad\text{en}\quad\int_a^bw(x)\,\mathrm dx\lt\infty. \tag{4.3}$$
+<p>We benaderen functies uit \(C[a,b]\), de continue functies, of uit de ruimere \(L^2[a,b]\), waarvoor \(\int_a^b|f(x)|^2\,\mathrm dx\) eindig is. Het interval mag eindig, halfoneindig of oneindig zijn. We beperken ons tot reële functies. Daar is</p>$$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{4.2}$$
+<p>een scalair product, met \(w(x)\) een positieve en integreerbare gewichtsfunctie:</p>$$w(x)\gt0\ \text{voor}\ x\in[a,b]\quad\text{en}\quad\int_a^bw(x)\,\mathrm dx\lt\infty. \tag{4.3}$$
 <p>Is het interval halfoneindig of oneindig, dan eisen we ook dat alle integralen</p>
 $$m_k=\int_a^bw(x)\,x^k\,\mathrm dx,\qquad k=0,1,2,\dots \tag{4.4}$$
-<p>bestaan. Ze heten de <b>momenten</b> van de gewichtsfunctie.</p>
-<p><b>Waarom?</b> Om een veelterm te kunnen gebruiken, moet zijn norm eindig zijn. Voor \(x^k\) is \(\|x^k\|^2=m_{2k}\). Op een oneindig interval groeit \(x^k\) onbeperkt, dus moet \(w(x)\) snel genoeg naar nul gaan.</p>
-<p><b>Voorbeeld.</b> Neem \([0,\infty)\) met \(w(x)=e^{-x}\). De exponentiële daalt sneller dan elke macht groeit, en partiële integratie geeft</p>
-$$m_k=\int_0^\infty x^k e^{-x}\,\mathrm dx=k!\,.$$
-<p>Dus \(m_0=1\), \(m_1=1\), \(m_2=2\), \(m_3=6\): elk moment is eindig. Met \(w(x)\equiv1\) lukt dat niet, want al \(\int_0^\infty1\,\mathrm dx\) is oneindig.</p>
-<p>De afstand (4.1) is de natuurlijke afstand, in het kwadraat, bij het scalair product (4.2). Het centrale probleem van dit hoofdstuk is dus het volgende. Zoek een veelterm van graad \(n\) die de afstand (4.1) minimaal maakt. Zo'n veelterm schrijf je als</p>
-$$y_n(x)=\sum_{k=0}^na_k\varphi_k(x),$$
+<p>bestaan. Ze heten de <b>momenten</b> van de gewichtsfunctie. Een veelterm moet immers een eindige norm hebben, en \(\|x^k\|^2=m_{2k}\). Op een oneindig interval moet \(w(x)\) dus snel genoeg naar nul gaan.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \([0,\infty)\) met \(w(x)=e^{-x}\). Bestaan alle momenten?</p>
+$$m_k=\int_0^\infty x^k e^{-x}\,\mathrm dx=k!$$
+<p>Dat volgt uit partiële integratie. Dus \(m_0=1\), \(m_1=1\), \(m_2=2\), \(m_3=6\).</p>
+<p><b>Besluit.</b> Ja, elk moment is eindig. Met \(w(x)\equiv1\) lukt het niet, want \(\int_0^\infty1\,\mathrm dx\) is oneindig.</p></div><div class="prose"><p>De afstand (4.1) is het kwadraat van de natuurlijke afstand bij (4.2). <b>Het centrale probleem van dit hoofdstuk:</b> zoek een veelterm van graad \(n\) die (4.1) minimaal maakt. Zo'n veelterm schrijf je als</p>$$y_n(x)=\sum_{k=0}^na_k\varphi_k(x),$$
 <p>met \(\{\varphi_0(x),\varphi_1(x),\dots,\varphi_n(x)\}\) een basis van \(\mathcal P_n[a,b]\).</p>
-<p>Het gewicht bepaalt waar de fout zwaar doorweegt. Neem opnieuw \(f(x)=x\) op \([0,1]\), maar nu met \(w(x)=x\). Dan is de beste constante</p>
-$$c=\frac{(1,x)}{(1,1)}=\frac{\int_0^1x\cdot x\,\mathrm dx}{\int_0^1x\,\mathrm dx}=\frac{1/3}{1/2}=\frac23.$$
-<p>Het gewicht legt meer nadruk op de rechterkant van het interval, en trekt de constante van \(\tfrac12\) naar \(\tfrac23\).</p>
+<p>Het gewicht bepaalt waar de fout zwaar doorweegt.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Opnieuw de beste constante voor \(f(x)=x\) op \([0,1]\), maar nu met \(w(x)=x\).</p>
+$$c=\frac{(1,x)}{(1,1)}=\frac{\int_0^1x\cdot x\,\mathrm dx}{\int_0^1x\,\mathrm dx}=\frac{1/3}{1/2}=\frac23$$
 ${gewichtFig()}
-
+<p><b>Besluit.</b> Het gewicht benadrukt de rechterkant, en trekt de constante van \(\tfrac12\) naar \(\tfrac23\).</p></div><div class="prose">
 <h2>De klassieke monomiale basis</h2>
-<p>De meest voor de hand liggende basis is de klassieke monomiale basis,</p>
-$$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
-<p>Deze functies zijn lineair onafhankelijk en spannen een eindigdimensionale ruimte op. We werken in een unitaire ruimte, dus de theorie van hoofdstuk 3 geldt zonder meer. De coëfficiënten van de benadering in de basis (4.5) zijn de oplossing van het normaalstelsel (3.47). Voorbeeld 3.3 toonde al dat je de monomiale basis best vermijdt. Hier volgt een tweede illustratie, op een ander interval.</p>
+<p>De meest voor de hand liggende basis is</p>$$\varphi_k(x)=x^k\qquad\text{voor}\ k=0,\dots,n. \tag{4.5}$$
+<p>De theorie van hoofdstuk 3 geldt zonder meer: de coëfficiënten zijn de oplossing van het normaalstelsel (3.47). Toch vermijd je deze basis beter, zoals Voorbeeld 3.3 al toonde. Op \([0,1]\) lijken \(x^{10}\) en \(x^{11}\) bijna op elkaar, en dan is het stelsel slecht geconditioneerd.</p>
+${basisVergelijkingFig()}
 <h2>Voorbeeld 4.1, de Hilbert-matrix</h2>
-<p>We willen een functie \(f(x)\) benaderen door een veelterm van graad \(n\) op het interval \([0,1]\), met \(w(x)\equiv1\). Dan is</p>
-$$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
-<p>De coëfficiëntenmatrix van het normaalstelsel, de grammatrix, wordt dan</p>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Benader \(f(x)\) door een veelterm van graad \(n\) op \([0,1]\), met \(w(x)\equiv1\) en de basis \(1,x,\dots,x^n\).</p>
+<h4>1. De grammatrix</h4>$$(\varphi_k,\varphi_j)=\int_0^1x^{j+k}\,\mathrm dx=\frac1{j+k+1}.$$
+<p>De matrix van het normaalstelsel, de grammatrix, wordt dan</p>
 $$G=\begin{bmatrix}1&1/2&1/3&\cdots&1/(n+1)\\1/2&1/3&1/4&\cdots&1/(n+2)\\\vdots&\vdots&\vdots&\ddots&\vdots\\1/(n+1)&1/(n+2)&1/(n+3)&\cdots&1/(2n+1)\end{bmatrix}. \tag{4.6}$$
-<p>Dit is een <b>Hilbert-matrix</b> van orde \(n+1\). Hilbert-matrices zijn uiterst slecht geconditioneerd. Voor \(n=4\) is de inverse bijvoorbeeld</p>
-$$\small\begin{bmatrix}1&1/2&1/3&1/4&1/5\\1/2&1/3&1/4&1/5&1/6\\1/3&1/4&1/5&1/6&1/7\\1/4&1/5&1/6&1/7&1/8\\1/5&1/6&1/7&1/8&1/9\end{bmatrix}^{-1}=\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
-<p>Deze inverse bevat zeer grote waarden, wisselend van teken. Afrondingsfouten in het rechterlid van het normaalstelsel planten zich dus zeer sterk voort.</p>
-<p>Het conditiegetal is \(\kappa(G)=47661\). Voor \(n=10\) vindt men \(\kappa(G)=10^{13}\). Bij het oplossen van het stelsel kan je dus tot 13 decimale cijfers aan nauwkeurigheid verliezen.</p></div>`);
+<p>Dit is een <b>Hilbert-matrix</b> van orde \(n+1\).</p>
+<h4>2. De inverse voor \(n=4\)</h4>$$\small\begin{bmatrix}1&1/2&1/3&1/4&1/5\\1/2&1/3&1/4&1/5&1/6\\1/3&1/4&1/5&1/6&1/7\\1/4&1/5&1/6&1/7&1/8\\1/5&1/6&1/7&1/8&1/9\end{bmatrix}^{-1}=\begin{bmatrix}25&-300&1050&-1400&630\\-300&4800&-18900&26880&-12600\\1050&-18900&79380&-117600&56700\\-1400&26880&-117600&179200&-88200\\630&-12600&56700&-88200&44100\end{bmatrix}.$$
+<p>De inverse bevat zeer grote waarden, wisselend van teken. Afrondingsfouten in het rechterlid planten zich dus zeer sterk voort.</p>
+<h4>3. Het conditiegetal</h4>
+<p>Voor \(n=4\) is \(\kappa(G)=47661\), voor \(n=10\) al \(\kappa(G)=10^{13}\).</p>
+<p><b>Besluit.</b> Hilbert-matrices zijn uiterst slecht geconditioneerd. Bij \(n=10\) kan je tot 13 decimale cijfers verliezen.</p></div>`);
     ui.quiz(root, { q: 'Waarom mag je bij de monomiale basis de coëfficiënten niet berekenen als aₖ = (xᵏ, f)/(xᵏ, xᵏ)?',
       opts: ['Omdat de integralen niet bestaan', 'Omdat de monomen niet orthogonaal zijn, zodat het normaalstelsel niet diagonaal is', 'Omdat de monomen niet lineair onafhankelijk zijn'], correct: 1,
       why: 'De delingsformule volgt uit een diagonaal normaalstelsel, en dat heb je enkel bij een orthogonale basis. De monomen zijn wel onafhankelijk (G is inverteerbaar), maar (xʲ, xᵏ) ≠ 0.' });
