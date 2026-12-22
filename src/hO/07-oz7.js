@@ -113,8 +113,11 @@ end
 ${code(`
 [c_approx, all_c, all_res] = gauss_newton(@(c) F(c), @(c) JF(t, c, MODEL), c_init, max_it, tol);
 `)}
+<h4>1. Resultaat</h4>
 <p>Na 10 iteraties vindt Gauss-Newton exact \(c=(0.5,\ 0.5,\ 0.7,\ 0.4)\), en de benadering valt samen met de data. Het residu daalt niet monotoon: van \(4.4\cdot10^{-3}\) na drie stappen stijgt het weer tot \(0.15\), en daarna daalt het snel naar \(10^{-16}\).</p>
-<p>In de eerste stappen geeft MATLAB de waarschuwing <i>Rank deficient</i>. In \(c=0\) zijn de kolommen voor \(a_1\) en \(a_2\) gelijk (allemaal 1) en die voor \(\lambda_1\), \(\lambda_2\) nul, dus \(J_F\) heeft rang 1. <code>&#92;</code> geeft dan een oplossing met veel nullen, en pas na een paar stappen hebben de twee termen verschillende parameters. Het model is ook symmetrisch: \((a_1,\lambda_1)\) en \((a_2,\lambda_2)\) verwisselen geeft dezelfde functie. Dat maakt het probleem in het algemeen slecht geconditioneerd.</p>`,
+<h4>2. Vanwaar de waarschuwing?</h4>
+<p>In de eerste stappen geeft MATLAB de waarschuwing <i>Rank deficient</i>. In \(c=0\) zijn de kolommen voor \(a_1\) en \(a_2\) gelijk (allemaal 1) en die voor \(\lambda_1\), \(\lambda_2\) nul, dus \(J_F\) heeft rang 1.</p>
+<p><code>&#92;</code> geeft dan een oplossing met veel nullen, en pas na een paar stappen hebben de twee termen verschillende parameters. Het model is ook symmetrisch: \((a_1,\lambda_1)\) en \((a_2,\lambda_2)\) verwisselen geeft dezelfde functie. Dat maakt het probleem in het algemeen slecht geconditioneerd.</p>`,
         },
       ],
     },
@@ -130,9 +133,10 @@ ${code(`
         {
           q: tex`Kan je \(\ell_2\)-regularisatie gebruiken? Schrijf de gewijzigde kostfunctie op.`,
           a: tex`$$\min_c\ \|F(c)\|_2^2+\lambda\|\Gamma c\|_2^2.$$
+<h4>1. Lineariseer</h4>
 <p>Lineariseer \(F\) zoals bij Gauss-Newton, \(F(c+p)\approx F(c)+J_Fp\). Minimaliseer \(\|F(c)+J_Fp\|_2^2+\lambda\|\Gamma(c+p)\|_2^2\) naar \(p\). In de oplossing van de oefenzitting straft men eenvoudiger de stap zelf af, \(\lambda\|\Gamma p\|_2^2\). Dan krijg je het gewijzigde normaalstelsel</p>
 $$\bigl(J_F^TJ_F+\lambda\Gamma^T\Gamma\bigr)\,p=-J_F^TF(c^{(k)}),\qquad c^{(k+1)}=c^{(k)}+p.$$
-<p>Dat is de methode van Levenberg-Marquardt. De extra term maakt de matrix inverteerbaar en houdt de stappen klein.</p>`,
+<p><b>Besluit.</b> Dat is de methode van Levenberg-Marquardt. De extra term maakt de matrix inverteerbaar en houdt de stappen klein.</p>`,
         },
         {
           q: tex`Implementeer de methode met \(\lambda=1\) en \(\Gamma=I\).`,
@@ -163,10 +167,14 @@ end
       les: [['h11-basis', 'Optimalisatie'], ['h11-gauss-newton', 'Gauss-Newton']],
       delen: [
         {
-          a: () => tex`<p>De resultaten zijn sterk verschillend. Vanuit (a) eindigt Gauss-Newton bij \(a\approx-0.02\) en een enorme frequentie: een bijna vlakke lijn met kleine, snelle slingeringen. Het residu blijft rond 1.55. Dat is een lokaal minimum. In de oplossing van de oefenzitting vindt start (b) de juiste parameters terug.</p>
-<p>In een eigen controle met de code hierboven liep ook start (b) vast, bij een residu van 1.55. Startwaarden met \(\omega\) dichter bij \(2\pi\), zoals \((0.5,\ 5,\ 0)\) of \((1,\ 6,\ 1)\), gaven wel exact \((0.5,\ 2\pi,\ 0.4)\). De les is dezelfde: het resultaat hangt sterk af van de startwaarde.</p>
+          a: () => tex`<h4>1. Resultaat</h4>
+<p>Vanuit (a) eindigt Gauss-Newton bij een kleine \(a\) (rond 0.02 in absolute waarde) en een enorme frequentie: een bijna vlakke lijn met kleine, snelle slingeringen. Het residu blijft rond 1.55. Dat is ook \(\|Y\|_2\) zelf, dus de benadering verklaart niets van de data.</p>
+<p>In de oplossing van de oefenzitting vindt start (b) de juiste parameters terug.</p>
+<p>In een eigen controle met de code hierboven liep ook start (b) vast, bij een residu van 1.55. Startwaarden met \(\omega\) dichter bij \(2\pi\), zoals \((0.5,\ 5,\ 0)\) of \((1,\ 6,\ 1)\), gaven wel exact \((0.5,\ 2\pi,\ 0.4)\).</p>
+<h4>2. Waarom</h4>
 ${oz7Kost()}
-<p>Dat ligt aan de kostfunctie. Ze is niet convex in \(\omega\): een sinus met een verkeerde frequentie past op sommige punten toevallig goed, en dat geeft lokale minima. Gauss-Newton is een lokale methode en zoekt het minimum in de buurt van de start. In de praktijk kies je een goede startwaarde, bijvoorbeeld de frequentie uit een Fourier-analyse, of je start vanuit meerdere punten en houdt de beste oplossing.</p>`,
+<p>Dat ligt aan de kostfunctie. Ze is niet convex in \(\omega\): een sinus met een verkeerde frequentie past op sommige punten toevallig goed, en dat geeft lokale minima. Gauss-Newton is een lokale methode en zoekt het minimum in de buurt van de start.</p>
+<p><b>Besluit.</b> Het resultaat hangt sterk af van de startwaarde. Kies in de praktijk een goede startwaarde, bijvoorbeeld de frequentie uit een Fourier-analyse, of je start vanuit meerdere punten en houdt de beste oplossing.</p>`,
         },
       ],
     },
@@ -240,7 +248,9 @@ trainingsdata                 % xi (2 x 10) en y (2 x 10)
 c = train_nn(xi, y);          % lsqnonlin met PlotFcn @optimplotresnorm
 plot_resultaat_nn
 `)}
+<h4>1. Resultaat</h4>
 <p>Het netwerk klasseert alle 10 punten juist, en de som van de kwadraten van de kostvector daalt tot ongeveer \(10^{-11}\). <code>plot_resultaat_nn</code> kleurt elk punt van \([0,1]^2\) volgens de klasse die het netwerk kiest, dus je ziet de grens tussen beide gebieden.</p>
+<h4>2. Meer parameters dan punten</h4>
 <p>MATLAB meldt dat het Levenberg-Marquardt gebruikt in plaats van trust-region, omdat er minder vergelijkingen (10) dan onbekenden (23) zijn. Er zijn dus heel veel parametersets die de data perfect passen. Verander je de data een beetje of de startwaarde, dan kan de grens er heel anders uitzien. Dat is een vorm van overfitting: met 23 parameters voor 10 punten zegt een perfecte fit weinig over nieuwe punten.</p>`,
         },
       ],

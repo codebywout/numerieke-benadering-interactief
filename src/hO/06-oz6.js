@@ -64,7 +64,10 @@ function [v, lambda] = methode_machten(A, x, it)
     end
 end
 `)}
-<p>\(v\) convergeert naar de eigenvector bij de eigenwaarde met de grootste modulus, \(\lambda_1\). Is \(\lambda_1\) negatief, dan wisselt \(v\) elke stap van teken, maar de richting convergeert. De Rayleigh-quotiënten \(v^TAv\) zijn schattingen van \(\lambda_1\). Dat vraagt wel dat \(|\lambda_1|\gt|\lambda_2|\) en dat de startvector een component volgens die eigenvector heeft.</p>`,
+<h4>1. Waar \(v\) naartoe gaat</h4>
+<p>\(v\) convergeert naar de eigenvector bij de eigenwaarde met de grootste modulus, \(\lambda_1\). Is \(\lambda_1\) negatief, dan wisselt \(v\) elke stap van teken, maar de richting convergeert.</p>
+<h4>2. Wat de Rayleigh-quotiënten schatten</h4>
+<p>De Rayleigh-quotiënten \(v^TAv\) zijn schattingen van \(\lambda_1\). Dat vraagt wel dat \(|\lambda_1|\gt|\lambda_2|\) en dat de startvector een component volgens die eigenvector heeft.</p>`,
         },
         {
           q: tex`We maken een willekeurige matrix: <code>D = diag(randn(1,10)); X = randn(10); A = X&#92;(D*X);</code>. Wat zijn de eigenwaarden en eigenvectoren van \(A\)?`,
@@ -81,7 +84,7 @@ a = sort(abs(lambdas));  rho = a(end-1) / a(end);
 semilogy(0:30, fout, 'o-', 0:30, rho.^(0:30))
 `)}
 ${oz6Machten()}
-<p>De convergentie is lineair met factor \(|\lambda_2|/|\lambda_1|\). De fout op de eigenvector daalt zo, en voor een niet-symmetrische matrix ook de fout op het Rayleigh-quotiënt. Voor een symmetrische matrix zou het Rayleigh-quotiënt twee keer zo snel gaan, met factor \((|\lambda_2|/|\lambda_1|)^2\).</p>`,
+<p><b>Besluit.</b> De convergentie is lineair met factor \(|\lambda_2|/|\lambda_1|\). De fout op de eigenvector daalt zo, en voor een niet-symmetrische matrix ook de fout op het Rayleigh-quotiënt. Voor een symmetrische matrix zou het Rayleigh-quotiënt twee keer zo snel gaan, met factor \((|\lambda_2|/|\lambda_1|)^2\).</p>`,
         },
       ],
     },
@@ -92,19 +95,22 @@ ${oz6Machten()}
       delen: [
         {
           q: tex`Gebruik de methode van de machten op \(M\). Krijg je het verwachte resultaat?`,
-          a: tex`<p>Nee. De twee grootste eigenwaarden van \(M\) zijn \(1\) en \(-1\), met dezelfde modulus. Dan is \(|\lambda_2|/|\lambda_1|=1\) en convergeert de methode niet. \(v\) blijft wisselen tussen twee richtingen, en het Rayleigh-quotiënt springt rond in plaats van naar \(\pm1\) te gaan.</p>`,
+          a: tex`<p><b>Antwoord.</b> Nee. De twee grootste eigenwaarden van \(M\) zijn \(1\) en \(-1\), met dezelfde modulus. Dan is \(|\lambda_2|/|\lambda_1|=1\) en convergeert de methode niet.</p>
+<p>Na enkele stappen blijft \(v=\alpha x_+\pm\beta x_-\) over, met \(x_\pm\) de eigenvectoren bij \(\pm1\). Het teken wisselt elke stap, dus \(v\) springt tussen twee richtingen.</p>
+<p>Het Rayleigh-quotiënt springt niet mee. \(M\) is symmetrisch, dus \(x_+\perp x_-\) en het blijft staan op \(\frac{\alpha^2-\beta^2}{\alpha^2+\beta^2}\). Die waarde hangt af van de startvector en ligt tussen \(-1\) en \(1\). Het lijkt dus geconvergeerd, maar naar een verkeerde waarde.</p>`,
         },
         {
           q: tex`Implementeer <code>e = deelruimte_iteratie(A,m,it)</code>, met \(m\) de dimensie van de deelruimte. Tip: <code>qr(A,0)</code>.`,
           a: tex`${code(`
 function e = deelruimte_iteratie(A, m, it)
-    Q = eye(length(A), m);
+    Q = orth(randn(length(A), m));    % willekeurige start
     for i = 1:it
         [Q, ~] = qr(A * Q, 0);
     end
     e = eig(Q' * (A * Q));
 end
 `)}
+<p>Start willekeurig. Met <code>eye(length(A),m)</code> liggen alle startvectoren voor \(M\) in het bovenste blok, en dan houden enkel afrondingsfouten de iteratie op weg naar \(\pm1\).</p>
 <p>Na de iteraties bevat \(Q\) een orthonormale basis voor de deelruimte van de \(m\) dominante eigenvectoren. De eigenwaarden van de kleine matrix \(Q^TAQ\) zijn dan benaderingen van de \(m\) grootste eigenwaarden.</p>`,
         },
         {
@@ -113,10 +119,11 @@ end
         },
         {
           q: tex`Bedenk een efficiënt algoritme voor de kleinste singuliere waarde. Vergelijk met deelruimte-iteratie op <code>inv(M)</code>. Tip: een QR- of LU-factorisatie vooraf.`,
-          a: tex`<p>Pas deelruimte-iteratie toe op \(M^{-1}\). Die heeft dezelfde eigenvectoren als \(M\), met eigenwaarden \(1/\lambda_i\). De kleinste eigenwaarden van \(M\) in modulus worden de grootste van \(M^{-1}\). Je vormt \(M^{-1}\) niet. Je lost in elke stap \(MP=Q\) op, met een factorisatie die je één keer vooraf berekent.</p>
+          a: tex`<h4>1. Itereer met de inverse</h4>
+<p>Pas deelruimte-iteratie toe op \(M^{-1}\). Die heeft dezelfde eigenvectoren als \(M\), met eigenwaarden \(1/\lambda_i\). De kleinste eigenwaarden van \(M\) in modulus worden de grootste van \(M^{-1}\). Je vormt \(M^{-1}\) niet. Je lost in elke stap \(MP=Q\) op, met een factorisatie die je één keer vooraf berekent.</p>
 ${code(`
 function e = deelruimte_iteratie_inv(A, m, it)
-    Q = eye(length(A), m);
+    Q = orth(randn(length(A), m));
     [Qf, Rf] = qr(A);                 % een keer, O(n^3)
     for i = 1:it
         P = Rf \\ (Qf' * Q);           % P = A^{-1} Q, O(n^2) per stap
@@ -125,8 +132,12 @@ function e = deelruimte_iteratie_inv(A, m, it)
     e = eig(Q' * (A * Q));            % Rayleigh-quotient met A zelf
 end
 `)}
+<h4>2. Lees de eigenwaarden af</h4>
 <p>De eigenwaarden reken je uit met \(Q^TAQ\), niet met \(M^{-1}\), dan krijg je meteen de kleinste eigenwaarden van \(M\).</p>
-<p>De kleine singuliere waarden liggen dicht bij elkaar, rond \(10^{-2}\) met spreiding \(10^{-3}\). De verhouding tussen de grootste en de volgende eigenwaarde van \(M^{-1}\) ligt dan dicht bij 1 en je hebt veel iteraties nodig (de oplossing gebruikt er 5000). Deelruimte-iteratie op <code>inv(M)</code> geeft een veel slechter resultaat. Een expliciete inverse vormen is minder stabiel dan een stelsel oplossen met een factorisatie, en de fout in <code>inv(M)</code> gaat in elke stap mee.</p>`,
+<h4>3. Convergentie</h4>
+<p>De kleine singuliere waarden liggen dicht bij elkaar, rond \(10^{-2}\) met spreiding \(10^{-3}\). De verhouding tussen de grootste en de volgende eigenwaarde van \(M^{-1}\) ligt dan dicht bij 1 en je hebt veel iteraties nodig (de oplossing gebruikt er 5000).</p>
+<h4>4. Vergelijk met <code>inv(M)</code></h4>
+<p>Een expliciete inverse is in het algemeen minder stabiel dan een factorisatie, en de fout in <code>inv(M)</code> gaat in elke stap mee. Hier is \(M\) goed geconditioneerd (\(\kappa\) van orde \(10^2\)). In een eigen controle met een \(200\times200\)-matrix gaven beide versies dan ook dezelfde waarde. Bij een slecht geconditioneerde \(M\) is de factorisatie de veilige keuze.</p>`,
         },
       ],
     },
@@ -141,7 +152,8 @@ end
 load('Bwedge.mat')
 scatter(real(B_eigvals), imag(B_eigvals))
 `)}
-<p>Naar de eigenwaarden aan de buitenkant van het spectrum die goed afgescheiden liggen van de rest. De Ritz-waarden komen van een veelterm in \(B\) die klein moet zijn op het spectrum. Een eigenwaarde die alleen ligt, kan zo'n veelterm met lage graad al uitzonderen. Bij een dichte wolk lukt dat pas bij hoge graad.</p>`,
+<p><b>Antwoord.</b> Naar de eigenwaarden aan de buitenkant van het spectrum die goed afgescheiden liggen van de rest.</p>
+<p>De Ritz-waarden komen van een veelterm in \(B\) die klein moet zijn op het spectrum. Een eigenwaarde die alleen ligt, kan zo'n veelterm met lage graad al uitzonderen. Bij een dichte wolk lukt dat pas bij hoge graad.</p>`,
         },
         {
           q: tex`Implementeer <code>[Q,H] = arnoldi(A,b,it)</code>.`,
@@ -194,7 +206,8 @@ semilogy(1:30, fout)
       les: [['h9-hessenberg', 'Hessenberg-vorm']],
       delen: [
         {
-          a: tex`<p>In stap \(j\) maak je de elementen onder de subdiagonaal in kolom \(j\) nul met een spiegeling op rijen \(j+1,\ldots,m\). Om de eigenwaarden te behouden, pas je dezelfde spiegeling ook rechts toe, op kolommen \(j+1,\ldots,m\). Dat laat kolom \(j\) ongemoeid, dus de nullen blijven staan.</p>
+          a: tex`<h4>1. Spiegel links en rechts</h4>
+<p>In stap \(j\) maak je de elementen onder de subdiagonaal in kolom \(j\) nul met een spiegeling op rijen \(j+1,\ldots,m\). Om de eigenwaarden te behouden, pas je dezelfde spiegeling ook rechts toe, op kolommen \(j+1,\ldots,m\). Dat laat kolom \(j\) ongemoeid, dus de nullen blijven staan.</p>
 ${code(`
 function H = hessenberg(A)
     H = A;
@@ -209,6 +222,7 @@ function H = hessenberg(A)
     end
 end
 `)}
+<h4>2. Controleer</h4>
 <p>Vergelijk met <code>hess(A)</code>. De tekens van rijen en kolommen kunnen verschillen, want een Householder-vector is maar bepaald op een teken na. De eigenwaarden van \(H\) moeten wel gelijk zijn aan die van \(A\).</p>`,
         },
       ],
@@ -225,7 +239,8 @@ end
       les: [['h9-qr-stap', 'Een QR-stap'], ['h9-verschuivingen', 'Verschuivingen'], ['h9-afsplitsen', 'Afsplitsen']],
       delen: [
         {
-          a: tex`<p>De officiële oplossing werkt dit niet uit. Deze versie is getest op de matrix uit <code>implicit_qr_toepassing.m</code> en vindt de eigenwaarden \(1,2,\ldots,10\).</p>
+          a: tex`<h4>1. De code</h4>
+<p>De officiële oplossing werkt dit niet uit. Deze versie is getest op de matrix uit <code>implicit_qr_toepassing.m</code> en vindt de eigenwaarden \(1,2,\ldots,10\).</p>
 ${code(`
 function c = implicitqr(A)
     m = size(A, 1);
@@ -251,8 +266,11 @@ function c = implicitqr(A)
     end
 end
 `)}
-<p>Waarom dit werkt: \(Q_1\) is de eerste stap van een QR-factorisatie van \(H-\sigma I\). Na het herstellen van de Hessenberg-vorm heb je dezelfde matrix als na een volledige verschoven QR-stap (de impliciete-\(Q\)-stelling). Dat is een stap deelruimte-iteratie met \(H-\sigma I\). De eigenwaarde die het dichtst bij \(\sigma\) ligt, wordt de kleinste van \(H-\sigma I\) en schuift naar rechtsonder. Het element \(h_{m,m-1}\) gaat dan snel naar nul.</p>
+<h4>2. Waarom dit werkt</h4>
+<p>\(Q_1\) is de eerste stap van een QR-factorisatie van \(H-\sigma I\). Na het herstellen van de Hessenberg-vorm heb je dezelfde matrix als na een volledige verschoven QR-stap (de impliciete-\(Q\)-stelling). Dat is een stap deelruimte-iteratie met \(H-\sigma I\). De eigenwaarde die het dichtst bij \(\sigma\) ligt, wordt de kleinste van \(H-\sigma I\) en schuift naar rechtsonder. Het element \(h_{m,m-1}\) gaat dan snel naar nul.</p>
+<h4>3. Beperkingen</h4>
 <p>Twee beperkingen. Met één reële verschuiving vind je geen complexe eigenwaarden; daarvoor heb je dubbele verschuivingen nodig (\(\ell=2\)). En als \(\sigma\) toevallig precies een eigenwaarde is, kan de iteratie stilvallen; een uitzonderlijke verschuiving lost dat op.</p>
+<h4>4. De extra's</h4>
 <p>Voor de extra's: een \(2\times2\)-blok los je op met de karakteristieke veelterm \(\lambda^2-\operatorname{tr}(A)\lambda+\det(A)=0\). In stap 5 maak je de bobbel weg met Givens-rotaties die hem langs de subdiagonaal naar beneden duwen, wat \(O(m)\) per rotatie kost in plaats van \(O(m^3)\) voor <code>hess</code>.</p>`,
         },
       ],
@@ -264,16 +282,21 @@ end
       delen: [
         {
           q: tex`Bewijs het eerste deel. Tip: neem een eigenvector \(x\) genormaliseerd in de \(\infty\)-norm.`,
-          a: tex`<p>Neem \(Ax=\lambda x\) met \(\|x\|_\infty=1\). Kies \(i\) zodat \(|x_i|=1\). Rij \(i\) van \(Ax=\lambda x\) zegt</p>
+          a: tex`<h4>1. Kies de grootste component</h4>
+<p>Neem \(Ax=\lambda x\) met \(\|x\|_\infty=1\). Kies \(i\) zodat \(|x_i|=1\). Rij \(i\) van \(Ax=\lambda x\) zegt</p>
 $$\sum_ja_{ij}x_j=\lambda x_i\quad\Longrightarrow\quad(\lambda-a_{ii})x_i=\sum_{j\neq i}a_{ij}x_j.$$
+<h4>2. Neem de modulus</h4>
 <p>Neem de modulus, met \(|x_i|=1\) en \(|x_j|\le1\):</p>
 $$|\lambda-a_{ii}|\le\sum_{j\neq i}|a_{ij}||x_j|\le\sum_{j\neq i}|a_{ij}|=r_i.$$
-<p>Dus \(\lambda\in D_i\).</p>`,
+<p><b>Besluit.</b> Dus \(\lambda\in D_i\).</p>`,
         },
         {
           q: tex`Wat zegt de stelling over de eigenwaarden van \(A=\begin{bmatrix}-3&0.5&0.1\\0.2&-4&0\\1&1&1\end{bmatrix}\)?`,
-          a: () => tex`<p>De schijven zijn \(D_1(-3,\ 0.6)\), \(D_2(-4,\ 0.2)\) en \(D_3(1,\ 2)\). Ze zijn disjunct, dus elke schijf bevat precies één eigenwaarde. \(A\) is reëel, dus complexe eigenwaarden komen in paren \(\lambda,\bar\lambda\). Lag er een complexe \(\lambda\) in een schijf, dan lag \(\bar\lambda\) er ook in, want de schijf ligt symmetrisch rond de reële as. Dat zijn twee eigenwaarden in een schijf met maar één. Alle eigenwaarden zijn dus reëel:</p>
+          a: () => tex`<h4>1. De schijven van \(A\)</h4>
+<p>De schijven zijn \(D_1(-3,\ 0.6)\), \(D_2(-4,\ 0.2)\) en \(D_3(1,\ 2)\). Ze zijn disjunct, dus elke schijf bevat precies één eigenwaarde.</p>
+<p>\(A\) is reëel, dus complexe eigenwaarden komen in paren \(\lambda,\bar\lambda\). Lag er een complexe \(\lambda\) in een schijf, dan lag \(\bar\lambda\) er ook in, want de schijf ligt symmetrisch rond de reële as. Dat zijn twee eigenwaarden in een schijf met maar één. Alle eigenwaarden zijn dus reëel:</p>
 <ul><li>één in \([-3.6,\ -2.4]\),</li><li>één in \([-4.2,\ -3.8]\),</li><li>één in \([-1,\ 3]\).</li></ul>
+<h4>2. Scherper met \(A^T\)</h4>
 <p>\(A^T\) heeft dezelfde eigenwaarden. Haar schijven gebruiken de kolomsommen. Voor de derde kolom is dat \(D(1,\ 0.1)\), en die is ook disjunct van de andere twee (\(D(-3,\ 1.2)\) en \(D(-4,\ 1.5)\)). De derde eigenwaarde ligt dus in \([0.9,\ 1.1]\). MATLAB geeft \(-4.090\), \(-2.936\) en \(1.026\).</p>
 ${oz6Gersch()}`,
         },

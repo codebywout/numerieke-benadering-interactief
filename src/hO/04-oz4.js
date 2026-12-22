@@ -52,13 +52,16 @@ ozLes({
       delen: [
         {
           q: tex`Leid het stelsel af.`,
-          a: tex`<p>Op \([x_{i-1},x_i]\) is \(s\) een kubische veelterm \(p_i\). Dan is \(p_i''\) lineair, en omdat \(s''\) continu is, is \(s''\) een gebroken lijn. Noem \(M_i=s''(x_i)\) en \(\Delta x_i=x_i-x_{i-1}\). Dan is</p>
+          a: tex`<h4>1. \(s''\) is een gebroken lijn</h4>
+<p>Op \([x_{i-1},x_i]\) is \(s\) een kubische veelterm \(p_i\). Dan is \(p_i''\) lineair, en omdat \(s''\) continu is, is \(s''\) een gebroken lijn. Noem \(M_i=s''(x_i)\) en \(\Delta x_i=x_i-x_{i-1}\). Dan is</p>
 $$p_i''(x)=\frac{(x-x_{i-1})M_i-(x-x_i)M_{i-1}}{\Delta x_i}.$$
+<h4>2. Integreer twee keer</h4>
 <p>Twee keer integreren en de constanten kiezen zodat \(p_i(x_{i-1})=f_{i-1}\) en \(p_i(x_i)=f_i\) geeft</p>
 $$p_i(x)=\frac{f_i(x-x_{i-1})+f_{i-1}(x_i-x)}{\Delta x_i}+\frac{M_i}6\Bigl(\frac{(x-x_{i-1})^3}{\Delta x_i}-\Delta x_i(x-x_{i-1})\Bigr)+\frac{M_{i-1}}6\Bigl(\frac{(x_i-x)^3}{\Delta x_i}-\Delta x_i(x_i-x)\Bigr).$$
+<h4>3. Eis dat \(s'\) continu is</h4>
 <p>Interpolatie en de continuïteit van \(s''\) zitten er nu in. Wat overblijft is de continuïteit van \(s'\): \(p_i'(x_i)=p_{i+1}'(x_i)\) voor \(i=1,\ldots,n-1\). Uitwerken en met 6 vermenigvuldigen geeft</p>
 $$\Delta x_i\,M_{i-1}+2(\Delta x_i+\Delta x_{i+1})\,M_i+\Delta x_{i+1}\,M_{i+1}=6\Bigl(\frac{f_{i+1}-f_i}{\Delta x_{i+1}}-\frac{f_i-f_{i-1}}{\Delta x_i}\Bigr).$$
-<p>Met \(M_0=M_n=0\) (natuurlijk) zijn dat \(n-1\) vergelijkingen in \(M_1,\ldots,M_{n-1}\). De matrix is tridiagonaal, symmetrisch en strikt diagonaaldominant, dus positief definiet en goed geconditioneerd. Gauss-eliminatie zonder pivoteren (het Thomas-algoritme) lost het op in \(O(n)\) bewerkingen.</p>`,
+<p><b>Besluit.</b> Met \(M_0=M_n=0\) (natuurlijk) zijn dat \(n-1\) vergelijkingen in \(M_1,\ldots,M_{n-1}\). De matrix is tridiagonaal, symmetrisch en strikt diagonaaldominant, dus positief definiet. Bij niet te ongelijke afstanden is ze ook goed geconditioneerd. Gauss-eliminatie zonder pivoteren (het Thomas-algoritme) lost het op in \(O(n)\) bewerkingen.</p>`,
         },
         {
           q: tex`Implementeer <code>naturalspline</code>.`,
@@ -115,7 +118,9 @@ p = vander(x) \\ f;                 % coefficienten van de interpolerende veelte
 plot(t, naturalspline(x, f, t), t, polyval(p, t), x, f, 'o')
 `)}
 ${oz4Runge()}
+<h4>1. Vergelijk</h4>
 <p>Voor \(\cos x\) zijn beide goed, want die functie is glad en varieert traag. Bij de functie van Runge slingert de veelterm aan de randen. Dat is het Runge-fenomeen, en het komt door de gelijk verdeelde punten. Meer punten maakt het erger. De spline is per stuk een lage graad en blijft daardoor dicht bij de functie.</p>
+<h4>2. Toch een veelterm?</h4>
 <p>Wil je toch een veelterm, neem dan de nulpunten van een Chebyshev-veelterm, geschaald naar \([-2,2]\): <code>x = 2*cos(pi*(2*(0:n)'+1)/(2*n+2))</code>. Die liggen dichter bij de randen, en de slingeringen verdwijnen.</p>`,
         },
       ],
@@ -137,7 +142,10 @@ xs = naturalspline(tj, X(:), tt);
 ys = naturalspline(tj, Y(:), tt);
 plot(X, Y, 'o', xs, ys, '-')
 `)}
-<p>Een letter zoals \(\alpha\) of \(\varphi\) kruist zichzelf, dus ze is geen grafiek van een functie. Als kromme \((x(t),y(t))\) lukt het wel. De spline gaat vloeiend door alle punten. De interpolerende veelterm slingert sterk, vooral aan het begin en einde van de letter, om dezelfde reden als bij Runge: gelijk verdeelde parameterwaarden. De kleinstekwadratenveelterm slingert minder, maar gaat niet door de punten en rondt scherpe bochten af.</p>
+<h4>1. Een letter als kromme</h4>
+<p>Een letter zoals \(\alpha\) of \(\varphi\) kruist zichzelf, dus ze is geen grafiek van een functie. Als kromme \((x(t),y(t))\) lukt het wel.</p>
+<p>De spline gaat vloeiend door alle punten. De interpolerende veelterm slingert sterk, vooral aan het begin en einde van de letter, om dezelfde reden als bij Runge: gelijk verdeelde parameterwaarden. De kleinstekwadratenveelterm slingert minder, maar gaat niet door de punten en rondt scherpe bochten af.</p>
+<h4>2. Je naam</h4>
 <p>Voor je naam teken je elke letter apart, of je zet een lege rij (<code>NaN</code>) tussen de letters bij het plotten. Ligt de afstand tussen de geklikte punten erg ongelijk, neem dan als parameter de cumulatieve afstand, <code>tj = [0; cumsum(hypot(diff(X), diff(Y)))]</code>. Dat geeft een gelijkmatiger kromme.</p>`,
         },
       ],

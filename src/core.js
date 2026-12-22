@@ -643,6 +643,8 @@ const ui = {
       const box = mark(p, 'ex-besluit', 'Besluit');
       while (box.nextSibling && (isDisplay(box.nextSibling) || box.nextSibling.nodeType === 8)) box.appendChild(box.nextSibling);
     });
+    // Antwoord (oefeningen, examenvragen): zelfde kader als het besluit, maar vooraan
+    [...body.children].filter(p => lead(p, 'Antwoord')).forEach(p => mark(p, 'ex-besluit ex-antwoord', 'Antwoord'));
     const heads = $$(':scope > h4', body);
     if (!heads.length) return;
     const steps = el('<div class="ex-steps"></div>');

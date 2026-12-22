@@ -1433,7 +1433,13 @@ a.xref:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .lesson table.overview td:first-child { white-space: normal; }
 .arn-keuze { margin-top: 18px; }
 .arn-note { margin: 8px 0 10px; color: var(--muted); }
-@media (max-width: 600px) { .vb { padding: 14px 14px 16px; } .vb .ex-gegeven { padding: 10px 12px; } .vb .ex-besluit { padding-right: 12px; } }
+/* oplossing van een oefening of examenvraag: zelfde kaartvorm, binnen de vraag */
+.exq-body.vb { max-width: none; margin: 10px 0 6px; padding: 16px 18px; border-radius: 10px; background: var(--surface); }
+.exq-body.vb > :first-child { margin-top: 0; }
+.exq-body.vb > h4:first-child { border-top: 0; padding-top: 0; }
+.ex-antwoord { margin: 0 0 16px; }
+.exq-body.vb > .ex-antwoord:last-child { margin-bottom: 0; }
+@media (max-width: 600px) { .exq-body.vb { padding: 12px; } .vb { padding: 14px 14px 16px; } .vb .ex-gegeven { padding: 10px 12px; } .vb .ex-besluit { padding-right: 12px; } }
 
 /* smalle kopbalk: alles past op één rij */
 @media (max-width: 560px) {

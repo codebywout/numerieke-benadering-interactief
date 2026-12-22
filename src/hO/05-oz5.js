@@ -65,7 +65,7 @@ $$y=-\frac{g}{2\cos^2(\alpha)\,v_0^2}\,x^2+x\tan\alpha,\qquad x\in[0,3].$$
       les: [['h6-discreet', 'Discrete benadering'], ['hB-conditie', 'Conditie']],
       delen: [
         {
-          a: tex`<p>Met zoveel ruis is de fout door de ruis veel groter dan de afrondingsfout door het normaalstelsel. Een fout van \(10^{-10}\) in plaats van \(10^{-14}\) valt niet op naast een fout van \(10^{-1}\). Je zal ook nooit een graad kiezen die hoog genoeg is om het verschil te zien, want lang daarvoor volg je de ruis al.</p>
+          a: tex`<p><b>Antwoord.</b> Met zoveel ruis is de fout door de ruis veel groter dan de afrondingsfout door het normaalstelsel. Een fout van \(10^{-10}\) in plaats van \(10^{-14}\) valt niet op naast een fout van \(10^{-1}\). Je zal ook nooit een graad kiezen die hoog genoeg is om het verschil te zien, want lang daarvoor volg je de ruis al.</p>
 <p>Toch blijft het goede gewoonte om oplossingen met orthogonale transformaties te gebruiken. Ze kosten weinig meer en je hoeft je geen zorgen te maken.</p>`,
         },
       ],
@@ -106,7 +106,7 @@ for basis = ["monomiaal", "chebyshev"]
     figure; plot(u, y, '.', t, gu(t), '--', t, evalueer_polynoom(c, t, basis))
 end
 `)}
-<p>De twee benaderingen zijn op het zicht gelijk. Dat moet ook: in exacte rekenkunde is de beste benadering van graad 8 een vaste veelterm, los van de basis waarin je hem schrijft. De basis bepaalt alleen hoe veilig en efficiënt je hem uitrekent.</p>`,
+<p><b>Besluit.</b> De twee benaderingen zijn op het zicht gelijk. Dat moet ook: in exacte rekenkunde is de beste benadering van graad 8 een vaste veelterm, los van de basis waarin je hem schrijft. De basis bepaalt alleen hoe veilig en efficiënt je hem uitrekent.</p>`,
         },
         {
           q: tex`Waarom zou een ingenieur het model van graad 8 niet snel gebruiken?`,
@@ -122,7 +122,10 @@ for n = 1:12
 end
 semilogy(1:12, grootste, '.-')
 `)}
-<p>In de monomiale basis worden de coëfficiënten veel groter dan in de Chebyshev-basis. De monomen \(u^k\) slingeren niet. Ze zijn klein in het midden en worden steil aan de randen, en ze lijken voor hoge \(k\) sterk op elkaar. Om een slingerende veelterm te maken, moeten ze elkaar met grote coëfficiënten van wisselend teken bijna opheffen. De Chebyshev-veeltermen blijven tussen \(-1\) en \(1\) en slingeren zelf al, dus kleine coëfficiënten volstaan.</p>`,
+<h4>1. Wat je ziet</h4>
+<p>In de monomiale basis worden de coëfficiënten veel groter dan in de Chebyshev-basis.</p>
+<h4>2. Waarom</h4>
+<p>De monomen \(u^k\) slingeren niet. Ze zijn klein in het midden en worden steil aan de randen, en ze lijken voor hoge \(k\) sterk op elkaar. Om een slingerende veelterm te maken, moeten ze elkaar met grote coëfficiënten van wisselend teken bijna opheffen. De Chebyshev-veeltermen blijven tussen \(-1\) en \(1\) en slingeren zelf al, dus kleine coëfficiënten volstaan.</p>`,
         },
       ],
     },
@@ -132,7 +135,8 @@ semilogy(1:12, grootste, '.-')
       les: [['h7-ridge', 'Tikhonov-regularisatie']],
       delen: [
         {
-          a: tex`<p>\(\Gamma\) is \((n+1)\times(n+1)\), één gewicht per coëfficiënt.</p>
+          a: tex`<h4>1. Via het normaalstelsel</h4>
+<p>\(\Gamma\) is \((n+1)\times(n+1)\), één gewicht per coëfficiënt.</p>
 ${code(`
 function [c, A] = kkbr(x, f, w, n, basis, lambda, gamma)
     D = diag(sqrt(w(:)));
@@ -141,6 +145,7 @@ function [c, A] = kkbr(x, f, w, n, basis, lambda, gamma)
     c = (A'*A + lambda*diag(gamma(:).^2)) \\ b;
 end
 `)}
+<h4>2. Stabieler</h4>
 <p>Stabieler is het overgedetermineerde stelsel met \(\sqrt\lambda\,\Gamma\) als extra rijen. Het heeft dezelfde oplossing:</p>
 ${code(`
 c = [A; sqrt(lambda)*diag(gamma)] \\ [D*f(:); zeros(n+1, 1)];
@@ -168,7 +173,9 @@ for basis = ["monomiaal", "chebyshev"]
                             t, evalueer_polynoom(c1, t, basis))
 end
 `)}
+<h4>1. Wat de nullen in \(\Gamma\) doen</h4>
 <p>De nullen in \(\Gamma\) zorgen dat de constante, lineaire en kwadratische term vrij blijven. Dat zijn precies de termen die de fysica nodig heeft. Alleen de hogere termen worden afgestraft, en de slingeringen worden veel kleiner (blauwe kromme in de figuur bij opgave 3c).</p>
+<h4>2. De basis telt mee</h4>
 <p>In de monomiale basis werkt dezelfde \(\lambda\) veel sterker. De coëfficiënten van de hoge machten zijn daar groot (opgave 3d), dus de straf weegt meteen zwaar door en die termen worden bijna uitgeschakeld. Hoe sterk een gegeven \(\lambda\) is, hangt dus af van de basis.</p>`,
         },
         {
@@ -190,8 +197,10 @@ y = f(x) + 0.2*mean(f(x))*randn(m, 1);
 c0 = kkb1(x, y, w, n, "chebyshev");
 c1 = kkbr(x, y, w, n, "chebyshev", 0.1, 1:n+1);
 `)}
+<h4>1. Opgave 6, regularisatie</h4>
 <p>Met <code>gamma = 1:n+1</code> krijgt coëfficiënt \(k\) gewicht \(k+1\), dus hoe hoger de graad, hoe zwaarder de straf. De slingeringen aan de randen worden zo sterk onderdrukt.</p>
-<p>Opgave 7: als je de meetpunten mag kiezen, kies dan geen gelijk verdeelde punten maar Chebyshev-punten. Die liggen dichter bij de randen en het Runge-fenomeen verdwijnt. Een andere oplossing is een spline gebruiken in plaats van één veelterm (oefenzitting 4).</p>`,
+<h4>2. Opgave 7, andere punten</h4>
+<p>Als je de meetpunten mag kiezen, kies dan geen gelijk verdeelde punten maar Chebyshev-punten. Die liggen dichter bij de randen en het Runge-fenomeen verdwijnt. Een andere oplossing is een spline gebruiken in plaats van één veelterm (oefenzitting 4).</p>`,
         },
       ],
     },
@@ -201,7 +210,8 @@ c1 = kkbr(x, y, w, n, "chebyshev", 0.1, 1:n+1);
       les: [['h7-overfitting', 'Overfitting']],
       delen: [
         {
-          a: () => tex`<p>Bepaal de coëfficiënten met de trainingspunten. De trainingsfout (7.5) reken je in die punten uit, de testfout (7.6) in de testpunten.</p>
+          a: () => tex`<h4>1. Bereken beide fouten</h4>
+<p>Bepaal de coëfficiënten met de trainingspunten. De trainingsfout (7.5) reken je in die punten uit, de testfout (7.6) in de testpunten.</p>
 ${code(`
 for n = 1:12
     c = kkb1(u, y, w, n, "chebyshev");
@@ -211,7 +221,8 @@ end
 semilogy(1:12, E_train, 1:12, E_test)
 `)}
 ${oz5TrainTest()}
-<p>De trainingsfout daalt altijd, want een hogere graad kan alles wat een lagere graad kan. De testfout toont wat de benadering waard is. Voor de baan is ze het kleinst bij graad 2, wat klopt met de fysica. Voor de functie van Runge is ze het kleinst rond graad 8 of 9: die functie is geen veelterm, dus een hogere graad helpt eerst wel.</p>`,
+<h4>2. Vergelijk</h4>
+<p>De trainingsfout daalt altijd, want een hogere graad kan alles wat een lagere graad kan. De testfout toont wat de benadering waard is. Voor de baan is ze het kleinst bij graad 2, wat klopt met de fysica. Voor de functie van Runge is ze meestal het kleinst ergens tussen graad 8 en 11, naargelang de testpunten en de ruis: die functie is geen veelterm, dus een hogere graad helpt eerst wel.</p>`,
         },
       ],
     },

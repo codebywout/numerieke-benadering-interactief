@@ -49,17 +49,20 @@ ozLes({
       les: [['h3-afstand', 'Afstand']],
       delen: [
         {
-          a: () => tex`<p>Neem \(A,B,C\in S\) en ga de vier eigenschappen na.</p>
+          a: () => tex`<h4>1. Ga de vier eigenschappen na</h4>
+<p>Neem \(A,B,C\in S\) en ga de vier eigenschappen na.</p>
 <ol><li>\(\rho(A,B)\ge0\), want het is een aantal elementen.</li>
 <li>\(\rho(A,B)=0\) betekent \(A\triangle B=\emptyset\). Er is dan geen element dat in de ene verzameling zit en niet in de andere, dus \(A=B\). Omgekeerd is \(\rho(A,A)=0\).</li>
 <li>\(\rho(A,B)=\rho(B,A)\), want \(\cup\) en \(\cap\) zijn symmetrisch.</li>
 <li>Voor de driehoeksongelijkheid tel je de elementen per gebied van het Venndiagram.</li></ol>
+<h4>2. Tel per gebied</h4>
 ${oz2Venn()}
 <p>Schrijf \(\#a\) voor het aantal elementen in gebied \(a\). Een element telt mee in \(A\triangle B\) als het in precies één van beide zit. Dat geeft</p>
 $$\begin{aligned}\rho(A,B)&=\#a+\#e+\#b+\#f,\\ \rho(A,C)&=\#a+\#d+\#c+\#f,\\ \rho(C,B)&=\#c+\#e+\#b+\#d.\end{aligned}$$
+<h4>3. Tel de afstanden op</h4>
 <p>Tel de laatste twee op:</p>
 $$\rho(A,C)+\rho(C,B)=\rho(A,B)+2\#c+2\#d\ \ge\ \rho(A,B).$$
-<p>Dus \(\rho(A,B)\le\rho(A,C)+\rho(C,B)\). Er is gelijkheid als de gebieden \(c\) en \(d\) leeg zijn.</p>`,
+<p><b>Besluit.</b> Dus \(\rho(A,B)\le\rho(A,C)+\rho(C,B)\). Er is gelijkheid als de gebieden \(c\) en \(d\) leeg zijn.</p>`,
         },
       ],
     },
@@ -71,8 +74,11 @@ $$\|f\|_p'=\Bigl|\int_{-1}^1f(x)^p\,dx\Bigr|^{1/p}$$
       les: [['h3-norm', 'Normen']],
       delen: [
         {
-          a: tex`<p><b>\(p\) even.</b> Dan is \(f(x)^p=|f(x)|^p\ge0\). De integraal is niet negatief, de absolute waarde verandert niets, en \(\|f\|'_p=\|f\|_p\). Het is dus gewoon de \(L_p\)-norm.</p>
-<p><b>\(p\) oneven.</b> Dan is het geen norm. Neem \(f(x)=x\). Omdat \(x^p\) oneven is, is \(\int_{-1}^1x^p\,dx=0\) en dus \(\|x\|'_p=0\), terwijl \(x\) niet de nulfunctie is. De eigenschap "\(\|f\|=0\) enkel als \(f=0\)" faalt.</p>`,
+          a: tex`<h4>1. \(p\) even</h4>
+<p>Dan is \(f(x)^p=|f(x)|^p\ge0\). De integraal is niet negatief, de absolute waarde verandert niets, en \(\|f\|'_p=\|f\|_p\). Het is dus gewoon de \(L_p\)-norm.</p>
+<h4>2. \(p\) oneven</h4>
+<p>Dan is het geen norm. Neem \(f(x)=x\). Omdat \(x^p\) oneven is, is \(\int_{-1}^1x^p\,dx=0\) en dus \(\|x\|'_p=0\), terwijl \(x\) niet de nulfunctie is. De eigenschap "\(\|f\|=0\) enkel als \(f=0\)" faalt.</p>
+<p><b>Besluit.</b> \(\|\cdot\|'_p\) is een norm als en alleen als \(p\) even is.</p>`,
         },
       ],
     },
@@ -119,7 +125,7 @@ $$\|f\|_{H^1}=\sqrt{\int_a^bf(x)^2\,dx+\int_a^bf'(x)^2\,dx}.$$`,
           a: tex`<p>Neem \(h(x)=x-e^x\), dan is \(h'(x)=1-e^x\).</p>
 $$\int_0^1(x-e^x)^2dx=\Bigl[\tfrac{x^3}3\Bigr]_0^1+\Bigl[\tfrac{e^{2x}}2\Bigr]_0^1-2\Bigl[(x-1)e^x\Bigr]_0^1=\tfrac13+\tfrac{e^2-1}2-2=\tfrac{e^2}2-\tfrac{13}6,$$
 $$\int_0^1(1-e^x)^2dx=1+\tfrac{e^2-1}2-2(e-1)=\tfrac{e^2}2-2e+\tfrac52.$$
-<p>Dus</p>
+<p><b>Besluit.</b> De afstanden zijn</p>
 $$\rho_{L_2}=\sqrt{\tfrac{e^2}2-\tfrac{13}6}\approx1.236,\qquad\rho_{H^1}=\sqrt{e^2-2e+\tfrac13}\approx1.512.$$`,
         },
         {
@@ -136,12 +142,15 @@ $$\rho_{L_2}=\sqrt{\tfrac{e^2}2-\tfrac{13}6}\approx1.236,\qquad\rho_{H^1}=\sqrt{
         {
           q: tex`Orthogonaliseer \(\{1,x,x^2,x^3\}\) tot \(\{T_0,\ldots,T_3\}\). Start met \(T_0=1\) en ga na dat \(\|T_0\|^2=\pi\). Normaliseer zo dat de coëfficiënt van \(x^i\) in \(T_i\) gelijk is aan \(2^{i-1}\).`,
           a: tex`$$\|T_0\|^2=\int_{-1}^1\frac{dx}{\sqrt{1-x^2}}=\bigl[\arcsin x\bigr]_{-1}^1=\pi.$$
+<h4>1. De integralen die je nodig hebt</h4>
 <p>Twee integralen komen steeds terug. Met \(x=\cos\theta\) is \(\int_{-1}^1\frac{x^{2k}}{\sqrt{1-x^2}}dx=\int_0^\pi\cos^{2k}\theta\,d\theta\). Dat geeft \(\pi/2\) voor \(k=1\) en \(3\pi/8\) voor \(k=2\). Integralen met een oneven macht zijn nul, want de integrand is oneven.</p>
-<p><b>\(T_1\).</b> \(\tilde T_1=x-\frac{(x,T_0)}{(T_0,T_0)}T_0=x\), want \((x,1)=0\). De coëfficiënt is al \(2^0=1\), dus \(T_1=x\).</p>
-<p><b>\(T_2\).</b></p>
+<h4>2. \(T_1\)</h4>
+<p>\(\tilde T_1=x-\frac{(x,T_0)}{(T_0,T_0)}T_0=x\), want \((x,1)=0\). De coëfficiënt is al \(2^0=1\), dus \(T_1=x\).</p>
+<h4>3. \(T_2\)</h4>
 $$\tilde T_2=x^2-\frac{(x^2,1)}{(1,1)}\cdot1-\frac{(x^2,x)}{(x,x)}\,x=x^2-\frac{\pi/2}{\pi}-0=x^2-\tfrac12.$$
 <p>Maal 2 geeft \(T_2=2x^2-1\).</p>
-<p><b>\(T_3\).</b> \((x^3,1)=0\) en \((x^3,T_2)=0\), want beide integranden zijn oneven. Er blijft</p>
+<h4>4. \(T_3\)</h4>
+<p>\((x^3,1)=0\) en \((x^3,T_2)=0\), want beide integranden zijn oneven. Er blijft</p>
 $$\tilde T_3=x^3-\frac{(x^3,x)}{(x,x)}\,x=x^3-\frac{3\pi/8}{\pi/2}\,x=x^3-\tfrac34x.$$
 <p>Maal 4 geeft \(T_3=4x^3-3x\).</p>`,
         },
@@ -157,11 +166,15 @@ $$\tilde T_3=x^3-\frac{(x^3,x)}{(x,x)}\,x=x^3-\frac{3\pi/8}{\pi/2}\,x=x^3-\tfrac
       les: [['h4-recursie', 'De recursiebetrekking']],
       delen: [
         {
-          a: () => tex`<p>Herschrijf de recursie als \(xT_n=\tfrac12T_{n-1}+\tfrac12T_{n+1}\), en \(xT_0=T_1\):</p>
+          a: () => tex`<h4>1. Herschrijf de recursie</h4>
+<p>Herschrijf de recursie als \(xT_n=\tfrac12T_{n-1}+\tfrac12T_{n+1}\), en \(xT_0=T_1\):</p>
 $$\begin{aligned}xT_0&=T_1,\\ xT_1&=\tfrac12T_0+\tfrac12T_2,\\ xT_2&=\tfrac12T_1+\tfrac12T_3,\\ xT_3&=\tfrac12T_2+\tfrac12T_4,\\ xT_4&=\tfrac12T_3+\tfrac12T_5.\end{aligned}$$
+<h4>2. Zet ze in een matrix</h4>
 <p>In matrixvorm, met \(t(x)=(T_0(x),\ldots,T_4(x))^T\):</p>
 $$\underbrace{\begin{bmatrix}0&1&&&\\\tfrac12&0&\tfrac12&&\\&\tfrac12&0&\tfrac12&\\&&\tfrac12&0&\tfrac12\\&&&\tfrac12&0\end{bmatrix}}_{A}t(x)=x\,t(x)-\begin{bmatrix}0\\0\\0\\0\\\tfrac12T_5(x)\end{bmatrix}.$$
+<h4>3. Vul een nulpunt in</h4>
 <p>Is \(x^*\) een nulpunt van \(T_5\), dan valt de laatste term weg en is \(At(x^*)=x^*t(x^*)\). Omdat \(T_0=1\) is \(t(x^*)\neq0\), dus \(x^*\) is een eigenwaarde van \(A\). \(T_5\) heeft vijf verschillende nulpunten en \(A\) is \(5\times5\), dus het zijn precies de eigenwaarden.</p>
+<h4>4. Controleer in MATLAB</h4>
 ${code(`
 A = diag(1/2*ones(4,1), -1) + diag(1/2*ones(4,1), 1);
 A(1,2) = 1;
@@ -196,7 +209,8 @@ end
         },
         {
           q: tex`Doe hetzelfde voor de Chebyshev-veeltermen tot graad \(n\). Vul <code>maak_chebyshev_polynomen.m</code>, <code>bereken_grammatrix.m</code> en <code>conditiegetal_grammatrix.m</code> aan, met <code>integral</code> voor de integralen.`,
-          a: () => tex`<p>Bewaar de veeltermen als function handles in een cell array en bouw ze op met de recursie.</p>
+          a: () => tex`<h4>1. Bouw de veeltermen op</h4>
+<p>Bewaar de veeltermen als function handles in een cell array en bouw ze op met de recursie.</p>
 ${code(`
 function alle_veeltermen = maak_chebyshev_polynomen(n)
     alle_veeltermen = cell(n+1, 1);
@@ -221,6 +235,7 @@ function A = bereken_grammatrix(alle_veeltermen, w)
 end
 `)}
 <p>De puntsgewijze bewerkingen (<code>.*</code>) zijn nodig, want <code>integral</code> roept de functie op met een hele vector punten tegelijk. De term <code>0*x</code> in \(T_0\) zorgt dat ook die functie een vector teruggeeft. Ter controle: met \(w=1/\sqrt{1-x^2}\) moet de grammatrix diagonaal zijn, met \(\pi,\frac\pi2,\frac\pi2,\ldots\) op de diagonaal.</p>
+<h4>2. Vergelijk de conditiegetallen</h4>
 ${code(`
 all_n = [3 6 9 12 15];
 for n = all_n
@@ -230,7 +245,7 @@ for n = all_n
 end
 `)}
 ${oz2Cond()}
-<p>Met \(w=1\) zijn de Chebyshev-veeltermen niet orthogonaal, dus hun grammatrix is niet diagonaal. Toch blijft ze goed geconditioneerd, omdat de veeltermen ver van afhankelijk zijn. De monomen \(x^{10}\) en \(x^{12}\) lijken op \([-1,1]\) sterk op elkaar, en dat zie je in het conditiegetal.</p>`,
+<p><b>Besluit.</b> Met \(w=1\) zijn de Chebyshev-veeltermen niet orthogonaal, dus hun grammatrix is niet diagonaal. Toch blijft ze goed geconditioneerd, omdat de veeltermen ver van afhankelijk zijn. De monomen \(x^{10}\) en \(x^{12}\) lijken op \([-1,1]\) sterk op elkaar, en dat zie je in het conditiegetal.</p>`,
         },
       ],
     },

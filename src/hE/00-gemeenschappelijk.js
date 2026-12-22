@@ -16,7 +16,7 @@ const opsom = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' en 
 
 function examVraag(root, v) {
   add(root, `<div class="prose"><h2>${v.titel}</h2></div>`);
-  const delen = v.delen.map((d, i) => `<li class="exq-part">${d.q ? `<div class="exq-q"><span class="exq-l" aria-hidden="true">${LETTERS[i]}</span><div>${mathSafe(d.q)}</div></div>` : ''}<details class="exq-a"><summary><span class="chev" aria-hidden="true"></span>${d.q ? `Toon oplossing ${LETTERS[i]}` : 'Toon oplossing'}</summary><div class="exq-body">${mathSafe(typeof d.a === 'function' ? d.a() : d.a)}</div></details></li>`).join('');
+  const delen = v.delen.map((d, i) => `<li class="exq-part">${d.q ? `<div class="exq-q"><span class="exq-l" aria-hidden="true">${LETTERS[i]}</span><div>${mathSafe(d.q)}</div></div>` : ''}<details class="exq-a"><summary><span class="chev" aria-hidden="true"></span>${d.q ? `Toon oplossing ${LETTERS[i]}` : 'Toon oplossing'}</summary><div class="exq-body voorbeeld vb">${mathSafe(typeof d.a === 'function' ? d.a() : d.a)}</div></details></li>`).join('');
   const les = v.les ? `<p class="exq-les">Meer uitleg in de stappen ${opsom(v.les.map(([id, t]) => `<a href="#${id}">${t}</a>`))}.</p>` : '';
   add(root, `<section class="exq"><div class="exq-stem">${mathSafe(v.stem)}</div><ol class="exq-parts">${delen}</ol>${les}</section>`);
 }
