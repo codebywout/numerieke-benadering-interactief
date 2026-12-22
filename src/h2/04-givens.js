@@ -583,18 +583,11 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Gram-Schmidt bouwt \(Q\) kolom per kolom op en verliest daarbij soms orthogonaliteit. Givens werkt omgekeerd. Je laat \(A\) staan en draait haar rijen tot er onder de diagonaal enkel nullen staan. Wat overblijft, is \(R\). Het product van alle draaiingen is \(Q\).</p>
-<p>Eén draaiing werkt op twee rijen tegelijk. Je kiest de hoek zo dat het onderste van twee getallen nul wordt. Een draaiing verandert geen lengtes en vergroot dus geen fouten. Daarom is de methode stabiel.</p>
-
-<h2>Eén rotatie in het vlak</h2>
-<p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die de elementen onder de diagonaal van \(A\) nul maken. We beginnen met een rotatie in het tweedimensionale vlak.</p>
-<p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). We zoeken een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) zodat de tweede component van \(G^Tx\) nul wordt. Omdat een orthogonale transformatie de Euclidische norm behoudt, moet gelden:</p>
-$$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
+      tex`<div class="prose"><h2>Eén rotatie in het vlak</h2>
+<p>Uit (2.21) volgt \(Q^*A=R\). We zoeken dus unitaire transformaties die de elementen onder de diagonaal van \(A\) nul maken. Een rotatie doet dat voor één element tegelijk.</p><p>Neem \(x=[x_1\ x_2]^T\in\mathbb{R}^2\) met \(x_2\ne0\). We zoeken een orthogonale matrix \(G\in\mathbb{R}^{2\times2}\) die de tweede component nul maakt. Omdat de lengte gelijk blijft, moet gelden</p>$$G^Tx=\begin{bmatrix}\pm\sqrt{x_1^2+x_2^2}\\0\end{bmatrix}. \tag{2.25}$$
 <p>We kiezen de rotatiematrix</p>
 $$G=\begin{bmatrix}c&-s\\s&c\end{bmatrix},\qquad c=\frac{x_1}{\sqrt{x_1^2+x_2^2}},\quad s=\frac{x_2}{\sqrt{x_1^2+x_2^2}}. \tag{2.26}$$
-<p>Aangezien \(c^2+s^2=1\), is \(G\) orthogonaal, want \(G^TG=I\). Vervolgens berekenen we:</p>
-$$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}\\&=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix},\end{aligned}$$
+<p>Omdat \(c^2+s^2=1\), is \(G^TG=I\). Bovendien is</p>$$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1}{\sqrt{x_1^2+x_2^2}}\begin{bmatrix}x_1^2+x_2^2\\-x_2x_1+x_1x_2\end{bmatrix}\\&=\begin{bmatrix}\sqrt{x_1^2+x_2^2}\\0\end{bmatrix},\end{aligned}$$
 <p>dus (2.25) met het plusteken.</p>
 
 <h2>Demo, de wijzer van een klok</h2>
@@ -610,9 +603,14 @@ $$\begin{aligned}G^Tx&=\begin{bmatrix}cx_1+sx_2\\-sx_1+cx_2\end{bmatrix}=\frac{1
     add(
       root,
       tex`<div class="prose"><h2>Voorbeeld 2.6, een rotatie over 90°</h2>
-<p>Neem \(x=[0\ 1]^T\), de wijzer op 12 uur. Dan is \(\|x\|_2=1\), \(c=0\) en \(s=1\), en (2.26) wordt</p>
-$$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
-<p>\(G^T\) draait een kwartslag in wijzerzin, van 12 uur naar 3 uur, dus \(G^Tx=[1\ 0]^T\). \(G\) draait een kwartslag de andere kant op.</p></div>`,
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(x=[0\ 1]^T\), de wijzer op 12 uur.</p>
+<h4>1. Bepaal \(c\) en \(s\)</h4>
+<p>Met \(\|x\|_2=1\) is \(c=0\) en \(s=1\).</p>
+$$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix} \tag{2.27}$$
+<h4>2. Draai</h4>
+$$G^Tx=\begin{bmatrix}0&1\\-1&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}1\\0\end{bmatrix}$$
+<p><b>Besluit.</b> \(G^T\) draait een kwartslag in wijzerzin, van 12 uur naar 3 uur. \(G\) draait een kwartslag de andere kant op.</p></div>`,
     );
     givensDraaiFig(
       add(root, `<figure class="fig-plot" style="max-width:420px;margin-left:0"></figure>`),
@@ -631,9 +629,14 @@ $$G=\begin{bmatrix}0&-1\\1&0\end{bmatrix}. \tag{2.27}$$
     add(
       root,
       tex`<div class="prose"><h2>Een QR-factorisatie met één rotatie</h2>
-<p>Bij een \(2\times2\)-matrix volstaat één rotatie. Neem</p>
-$$A=\begin{bmatrix}3&1\\4&2\end{bmatrix}.$$
-<p>Kies \(G\) met de eerste kolom \(a_1=[3\ 4]^T\). Die heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\). Draai nu beide kolommen met dezelfde \(G^T\). De eerste komt op de \(x_1\)-as en de tweede draait even ver mee.</p></div>`,
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Bij een \(2\times2\)-matrix volstaat één rotatie.</p>
+$$A=\begin{bmatrix}3&1\\4&2\end{bmatrix}$$
+<h4>1. Kies \(G\) met de eerste kolom</h4>
+<p>\(a_1=[3\ 4]^T\) heeft lengte 5, dus \(c=\tfrac35\) en \(s=\tfrac45\).</p>
+<h4>2. Draai beide kolommen</h4>
+$$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{bmatrix}=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}=R$$
+<p><b>Besluit.</b> \(A=QR\) met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\). In de figuur komt de eerste kolom op de \(x_1\)-as, en draait de tweede even ver mee.</p></div>`,
     );
     givensDraaiFig(
       add(root, `<figure class="fig-plot" style="max-width:420px;margin-left:0"></figure>`),
@@ -663,11 +666,7 @@ $$A=\begin{bmatrix}3&1\\4&2\end{bmatrix}.$$
     );
     add(
       root,
-      tex`<div class="prose"><p>In matrixvorm</p>
-$$G^TA=\frac15\begin{bmatrix}3&4\\-4&3\end{bmatrix}\begin{bmatrix}3&1\\4&2\end{bmatrix}=\begin{bmatrix}5&11/5\\0&2/5\end{bmatrix}=R.$$
-<p>De kolommen van \(R\) zijn de gedraaide kolommen \(r_1\) en \(r_2\). Dus \(A=GR\), met \(Q=G=\tfrac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}\).</p>
-
-<h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
+      tex`<div class="prose"><h2>Givens-rotaties in \(\mathbb{C}^m\)</h2>
 <p>Je draait in het vlak van twee componenten \(i\ne j\). De rest blijft staan.</p>
 ${gvPanels.matrix()}
 $$|c|^2+|s|^2=1.\tag{2.29}$$
@@ -691,13 +690,11 @@ $$c=\frac{a_{ik}}{\sqrt{|a_{ik}|^2+|a_{jk}|^2}},\qquad s=\frac{a_{jk}}{\sqrt{|a_
       root,
       tex`<div class="prose">
 <h2>Van \(A\) naar \(R\)</h2>
-<p>Door \(A\in\mathbb{C}^{m\times n}\) vooraan te vermenigvuldigen met Givens-rotaties, maak je er een bovendriehoeksmatrix \(R\) van. Voor een \(4\times3\)-matrix gaat dat zo. Een \(\times\) is een element dat niet nul hoeft te zijn.</p>
-$$\begin{aligned}A=\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}&\xrightarrow{G_{3,4}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{2,3}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\xrightarrow{G_{1,2}^{(1)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&0&\times\end{bmatrix}\xrightarrow{G_{2,3}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(3)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}=:R\end{aligned}$$
-<p>Je werkt kolom per kolom, telkens van onder naar boven. Zo blijven de nullen van vorige stappen staan. Een rotatie op twee rijen combineert in de vorige kolommen enkel nullen, en een combinatie van nullen blijft nul. Er geldt dus</p>
-$$G_{3,4}^{(3)*}G_{2,3}^{(2)*}G_{3,4}^{(2)*}G_{1,2}^{(1)*}G_{2,3}^{(1)*}G_{3,4}^{(1)*}A=R.$$
+<p>Met opeenvolgende Givens-rotaties maak je van \(A\in\mathbb{C}^{m\times n}\) een bovendriehoeksmatrix \(R\). Voor een \(4\times3\)-matrix gaat dat zo. Een \(\times\) is een element dat niet nul hoeft te zijn.</p>$$\begin{aligned}A=\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\\times&\times&\times\end{bmatrix}&\xrightarrow{G_{3,4}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\\times&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{2,3}^{(1)*}}\begin{bmatrix}\times&\times&\times\\\times&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\xrightarrow{G_{1,2}^{(1)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&\times&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&\times&\times\\0&0&\times\end{bmatrix}\xrightarrow{G_{2,3}^{(2)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&\times\end{bmatrix}\\[4pt]&\xrightarrow{G_{3,4}^{(3)*}}\begin{bmatrix}\times&\times&\times\\0&\times&\times\\0&0&\times\\0&0&0\end{bmatrix}=:R\end{aligned}$$
+<p>Je werkt kolom per kolom, telkens van onder naar boven. Zo blijven de vorige nullen staan, want een combinatie van twee nullen is nul.</p>$$G_{3,4}^{(3)*}G_{2,3}^{(2)*}G_{3,4}^{(2)*}G_{1,2}^{(1)*}G_{2,3}^{(1)*}G_{3,4}^{(1)*}A=R.$$
 <p>Omdat alle matrices \(G_{i,j}\) unitair zijn, volgt</p>
 $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,4}^{(3)}\bigr)R:=QR.$$
-<p>In pseudocode wordt dat Algoritme 3. Twee opmerkingen. Regels 6 tot 8 en regels 9 tot 11 kan je schrijven en implementeren als bewerkingen op rijen, respectievelijk kolommen. En Algoritme 3 berekent \(Q\) expliciet. Je kan \(Q\) ook in gefactoriseerde vorm bewaren, door enkel de opeenvolgende waarden van \(c\) en \(s\) op te slaan.</p></div>`,
+<p>In pseudocode wordt dat Algoritme 3. Regels 6 tot 8 kan je ook schrijven als bewerkingen op rijen, regels 9 tot 11 als bewerkingen op kolommen. In plaats van \(Q\) expliciet te berekenen, kan je ook enkel de opeenvolgende \(c\) en \(s\) bewaren.</p></div>`,
     );
 
     add(
@@ -709,13 +706,11 @@ $$A=\bigl(G_{3,4}^{(1)}G_{2,3}^{(1)}G_{1,2}^{(1)}G_{3,4}^{(2)}G_{2,3}^{(2)}G_{3,
     add(
       root,
       tex`<div class="prose"><h2>Kenmerken</h2>
-<ul><li>Algoritme 3 berekent vanzelf een volledige QR-factorisatie. De matrix \(Q\) wordt opgebouwd als product van vierkante unitaire matrices.</li>
-<li>Zonder regels 9 tot 11, als je enkel \(R\) wil, vraagt Algoritme 3 \(\sim(3mn^2-n^3)\) elementaire bewerkingen. Met regels 9 tot 11 zijn het er
+<ul><li>Algoritme 3 geeft vanzelf een volledige QR-factorisatie, want \(Q\) is een product van vierkante unitaire matrices.</li><li>Zonder regels 9 tot 11, als je enkel \(R\) wil, vraagt Algoritme 3 \(\sim(3mn^2-n^3)\) elementaire bewerkingen. Met regels 9 tot 11 zijn het er
 $$\sim(6m^2n-n^3). \tag{2.35}$$
-Daarbij tellen we enkel de termen met de hoogste totale graad in \(m\) en \(n\). We veronderstellen ook dat een vierkantswortel een aantal bewerkingen kost dat begrensd is door een constante. Om dit na te rekenen zijn deze reeksen nuttig.
-$$\begin{aligned}1+2+\cdots+n&=\frac{n(n+1)}2\sim\tfrac12n^2,\\1^2+2^2+\cdots+n^2&=\frac{n(n+1)(2n+1)}6\sim\tfrac13n^3\end{aligned}$$</li>
-<li>Net als bij een achterwaarts stabiel algoritme horen de berekende \(Q\) en \(R\) bij een factorisatie van een matrix die maar een relatieve fout van de orde van de machineprecisie van \(A\) verschilt. Bovendien is \(Q^*Q\approx I\), met een fout van de orde van de machineprecisie. De sleutel tot die stabiliteit is dat het algoritme enkel uit unitaire transformaties bestaat, met \(\kappa(G_{i,j})=1\).</li>
-<li>Algoritme 3 werkt ook als \(A\) niet van volle rang is, of als \(A\) zeer kleine singuliere waarden heeft. In dat laatste geval zeg je dat \(A\) numeriek van lage rang is.</li></ul></div>`,
+We tellen enkel de termen met de hoogste totale graad in \(m\) en \(n\), en rekenen een vierkantswortel als een constant aantal bewerkingen. Deze reeksen helpen bij het narekenen.$$\begin{aligned}1+2+\cdots+n&=\frac{n(n+1)}2\sim\tfrac12n^2,\\1^2+2^2+\cdots+n^2&=\frac{n(n+1)(2n+1)}6\sim\tfrac13n^3\end{aligned}$$</li>
+<li>De methode is stabiel. De berekende \(Q\) en \(R\) horen bij een matrix die maar een relatieve fout van de orde van de machineprecisie van \(A\) verschilt, en ook \(Q^*Q\approx I\) tot op die precisie. Dat komt omdat alle transformaties unitair zijn, met \(\kappa(G_{i,j})=1\).</li>
+<li>Algoritme 3 werkt ook als \(A\) niet van volle rang is, of als \(A\) zeer kleine singuliere waarden heeft. In dat laatste geval is \(A\) numeriek van lage rang.</li></ul></div>`,
     );
     ui.quiz(root, {
       q: "Waarom werkt Algoritme 3 per kolom van onder naar boven?",

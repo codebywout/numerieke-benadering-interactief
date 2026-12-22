@@ -8,9 +8,8 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Denk aan de schaduw van een stok op de grond. De grond is het vlak waarop je projecteert. De richting van het licht bepaalt waar de schaduw valt. Staat de zon recht boven de stok, dan valt het licht loodrecht op de grond. Dat is een orthogonale projectie. Staat de zon schuin, dan is de projectie scheef.</p>
-<p>Een projector is een matrix die zo'n schaduw maakt. Twee keer projecteren verandert niets meer, want de schaduw ligt al op de grond. Daarom is \(P^2=P\). De orthogonale projectie is bijzonder. Ze geeft het punt van het vlak dat het dichtst bij de vector ligt. Daarom speelt ze de hoofdrol bij het zoeken van de beste benadering.</p></div>`,
+      tex`<div class="prose"><h2>Een projector is een schaduw</h2>
+<p>Denk aan de schaduw van een stok op de grond. De grond is het vlak waarop je projecteert, en het licht bepaalt de richting. Valt het licht loodrecht, dan is de projectie orthogonaal. Valt het schuin, dan is ze scheef. Twee keer projecteren verandert niets meer, want de schaduw ligt al op de grond.</p></div>`,
     );
     add(
       root,
@@ -23,10 +22,8 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Ontbinden volgens bereik en nulruimte</h2>
-<p>Neem een willekeurige vector \(v\in\mathbb{C}^m\). Dan ligt \(Pv\) in \(R(P)\), volgens de definitie van het bereik. En \((I-P)v\) ligt in \(N(P)\), want</p>
-$$P(I-P)v=(P-P^2)v=(P-P)v=0.$$
-<p>Je kan \(v\) dus ontbinden in een stuk in \(R(P)\) en een stuk in \(N(P)\).</p>
-$$v=\underbrace{Pv}_{\in R(P)}+\underbrace{(I-P)v}_{\in N(P)} \tag{2.8}$$
+<p>Voor elke \(v\in\mathbb{C}^m\) ligt \(Pv\) in \(R(P)\). En \((I-P)v\) ligt in \(N(P)\), want</p>$$P(I-P)v=(P-P^2)v=(P-P)v=0.$$
+<p>Je kan \(v\) dus ontbinden.</p>$$v=\underbrace{Pv}_{\in R(P)}+\underbrace{(I-P)v}_{\in N(P)} \tag{2.8}$$
 <p>Vier eigenschappen volgen.</p>
 <ul><li>Als \(v\in R(P)\), dan is \(Pv=v\). Inderdaad, dan bestaat er een \(u\) met \(v=Pu\), dus \(Pv=P^2u=Pu=v\).</li>
 <li>\(R(P)\cap N(P)=\{0\}\). Neem \(x\) in beide ruimten. Omdat \(x\in R(P)\) is \(x=Px\), en omdat \(x\in N(P)\) is \(Px=0\). Dus \(x=0\).</li>
@@ -41,17 +38,17 @@ $$\widetilde P^2=(I-P)^2=I-P-P+P^2=I-P=\widetilde P.$$
 $$v=\underbrace{(I-\widetilde P)v}_{\in R(P)}+\underbrace{\widetilde Pv}_{\in N(P)}.$$
 <p>De matrix \(\widetilde P\) projecteert op \(N(P)\), in de richting die \(R(P)\) bepaalt. Daarom heet ze de <b>complementaire projector</b> van \(P\).</p>
 
-<h2>Voorbeeld 2.3, een scheve projector</h2>
-<p>Neem</p>
-$$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}. \tag{2.9}$$
-<p>Er geldt \(P^2=P\), dus \(P\) is een projector. Het bereik en de nulruimte zijn</p>
-$$\begin{aligned}R(P)&=[x_1\ x_2\ 0]^T,\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
-<p>\(P\) projecteert dus op de grond \(x_3=0\), langs de richting \([0\ 1\ 1]^T\). Denk aan een zon die schuin onder 45° schijnt. Voor \(v=[1\ 1\ 1]^T\) is de schaduw \(Pv=[1\ 0\ 0]^T\). De figuur toont het zijaanzicht, \(x_1\) blijft gewoon \(1\).</p>
-<figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
-<p>De complementaire projector doet het omgekeerde. Hij projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>
-$$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
-<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\). Het verschil \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in het grondvlak \(R(P)\).</p>
-<p>Figuur 2.2 zet beide projectoren naast elkaar, voor dezelfde \(v=[1\ 1\ 1]^T\). Het grondvlak is \(R(P)\), de rode rechte is \(N(P)\).</p>
+<h2>Voorbeeld 2.3, een scheve projector</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De matrix</p>$$P=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}. \tag{2.9}$$
+<h4>1. Bereik en nulruimte</h4>
+<p>Er geldt \(P^2=P\), dus \(P\) is een projector.</p>$$\begin{aligned}R(P)&=[x_1\ x_2\ 0]^T,\\N(P)&=\bigl\{k\,[0\ 1\ 1]^T\mid k\in\mathbb{C}\bigr\}.\end{aligned} \tag{2.10}$$
+<h4>2. Projecteer \(v\)</h4>
+<p>\(P\) projecteert op de grond \(x_3=0\), langs de richting \([0\ 1\ 1]^T\). Dat is een zon die onder 45° schijnt.</p>
+$$P\begin{bmatrix}1\\1\\1\end{bmatrix}=\begin{bmatrix}1\\0\\0\end{bmatrix}$$
+<p>De figuur toont het zijaanzicht. \(x_1\) blijft \(1\).</p><figure class="h2-fig-vb23" style="max-width:300px;margin:8px 0"></figure>
+<h4>3. De complementaire projector</h4>
+<p>Die projecteert op de rechte \(N(P)\), langs het vlak \(R(P)\).</p>$$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
+<p>Voor \(w=[1\ 2\ 3]^T\) is \(\widetilde Pw=[0\ 3\ 3]^T\). Het verschil \(w-\widetilde Pw=[1\ {-1}\ 0]^T\) ligt in het grondvlak \(R(P)\).</p></div><div class="prose"><p>Figuur 2.2 zet beide projectoren naast elkaar, voor dezelfde \(v=[1\ 1\ 1]^T\). Het grondvlak is \(R(P)\), de rode rechte is \(N(P)\).</p>
 <ul>
 <li>Links valt \(v\) langs de rode rechte op het grondvlak. Dat geeft \(Pv=[1\ 0\ 0]^T\).</li>
 <li>Rechts schuift \(v\) evenwijdig met het grondvlak tot op de rode rechte. Dat geeft \(\widetilde Pv=[0\ 1\ 1]^T\).</li>
@@ -60,18 +57,14 @@ $$\widetilde P=I-P=\begin{bmatrix}0&0&0\\0&0&1\\0&0&1\end{bmatrix}$$
 <div class="split h2-fig-22" style="margin:8px 0;align-items:end"></div>
 
 <h2>Een projector bouwen met gegeven ruimten</h2>
-<p>In de praktijk is het omgekeerde probleem interessanter. Je krijgt twee deelruimten \(\mathcal S_1\) en \(\mathcal S_2\) met</p>
-$$\dim(\mathcal S_1)=n,\qquad\dim(\mathcal S_2)=m-n,\qquad\mathcal S_1\cap\mathcal S_2=\{0\}. \tag{2.11}$$
-<p>Zoek een idempotente matrix \(P_{\mathcal S_1,\mathcal S_2}\) die projecteert op \(\mathcal S_1\) in de richting van \(\mathcal S_2\).</p>
-<p>Neem een basis \(a_1,\ldots,a_n\) van \(\mathcal S_1\) en een basis \(b_1,\ldots,b_n\) van het orthogonaal complement \(\mathcal S_2^\perp\). Zet ze als kolommen in de \(m\times n\)-matrices \(A\) en \(B\). Neem een willekeurige vector \(v\in\mathbb{C}^m\). De vector \(v_1=P_{\mathcal S_1,\mathcal S_2}v\) moet in \(\mathcal S_1\) liggen, dus is hij een combinatie van de kolommen van \(A\), \(v_1=Ay\). Je eist</p>
-$$(v-v_1)\in\mathcal S_2\iff(v-v_1)\perp\mathcal S_2^\perp=\langle b_1,\ldots,b_n\rangle.$$
-<p>Dat geeft achtereenvolgens</p>
-$$\begin{aligned}b_j^*(v-v_1)&=0,\qquad j=1,2,\ldots,n,\\B^*(v-v_1)&=0,\\B^*(v-Ay)&=0,\\B^*v&=B^*Ay.\end{aligned}$$
-<p>Onder de voorwaarden (2.11) is de \(n\times n\)-matrix \(B^*A\) inverteerbaar. De cursus vraagt je dat zelf te bewijzen. Het bewijs staat hieronder. Je vindt dan</p>
-$$y=(B^*A)^{-1}B^*v,\qquad v_1=Ay=A(B^*A)^{-1}B^*v,$$
+<p>In de praktijk ken je vaak de ruimten, en zoek je de projector. Gegeven zijn deelruimten \(\mathcal S_1\) en \(\mathcal S_2\) met</p>$$\dim(\mathcal S_1)=n,\qquad\dim(\mathcal S_2)=m-n,\qquad\mathcal S_1\cap\mathcal S_2=\{0\}. \tag{2.11}$$
+<p>Zoek de projector \(P_{\mathcal S_1,\mathcal S_2}\) op \(\mathcal S_1\) in de richting van \(\mathcal S_2\).</p>
+<p>Zet een basis \(a_1,\ldots,a_n\) van \(\mathcal S_1\) in \(A\), en een basis \(b_1,\ldots,b_n\) van het orthogonaal complement \(\mathcal S_2^\perp\) in \(B\). Beide zijn \(m\times n\). De projectie van \(v\) ligt in \(\mathcal S_1\), dus \(v_1=Ay\). Je eist</p>$$(v-v_1)\in\mathcal S_2\iff(v-v_1)\perp\mathcal S_2^\perp=\langle b_1,\ldots,b_n\rangle.$$
+<p>Dus</p>$$\begin{aligned}b_j^*(v-v_1)&=0,\qquad j=1,2,\ldots,n,\\B^*(v-v_1)&=0,\\B^*(v-Ay)&=0,\\B^*v&=B^*Ay.\end{aligned}$$
+<p>Onder de voorwaarden (2.11) is de \(n\times n\)-matrix \(B^*A\) inverteerbaar. De cursus vraagt je dat zelf te bewijzen, zie hieronder. Je vindt dan</p>$$y=(B^*A)^{-1}B^*v,\qquad v_1=Ay=A(B^*A)^{-1}B^*v,$$
 <p>en dus</p>
 $$P_{\mathcal S_1,\mathcal S_2}=A(B^*A)^{-1}B^*. \tag{2.12}$$
-<p>Die matrix is inderdaad idempotent. Schrijf \(P^2=A(B^*A)^{-1}\,(B^*A)\,(B^*A)^{-1}B^*\). Het middelste product geeft \(I\), dus \(P^2=P\).</p></div>`,
+<p>Die matrix is idempotent, want in \(P^2=A(B^*A)^{-1}\,(B^*A)\,(B^*A)^{-1}B^*\) valt het middelste product weg tegen een inverse.</p></div>`,
     );
     {
       const fig = root.querySelector(".h2-fig-vb23");
@@ -386,12 +379,13 @@ ${tx(0.85, 1.05, "v", "var(--ink)", "end", true)}${tx(0, -0.3, "Pv", "var(--acce
     );
     add(
       root,
-      tex`<div class="prose"><h2>Voorbeeld 2.4, terug naar (2.9)</h2>
-<p>Neem de ruimten (2.10) van het vorige voorbeeld. Een mogelijke keuze voor \(A\) en \(B\) is</p>
-$$A=\begin{bmatrix}1&0\\0&1\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}1&1\\0&1\\0&-1\end{bmatrix}.$$
-<p>De kolommen van \(A\) spannen het vlak \(x_3=0\) op. De kolommen van \(B\) staan loodrecht op \([0\ 1\ 1]^T\), dus ze spannen \(N(P)^\perp\) op. Invullen in (2.12) geeft opnieuw (2.9).</p>
-
-<h2>Orthogonale projectoren</h2></div>`,
+      tex`<div class="prose"><h2>Voorbeeld 2.4, terug naar (2.9)</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De ruimten (2.10) van het vorige voorbeeld.</p>
+<h4>1. Kies de bases</h4>
+<p>De kolommen van \(A\) spannen het vlak \(x_3=0\) op. Die van \(B\) staan loodrecht op \([0\ 1\ 1]^T\).</p>$$A=\begin{bmatrix}1&0\\0&1\\0&0\end{bmatrix},\qquad B=\begin{bmatrix}1&1\\0&1\\0&-1\end{bmatrix}.$$
+<h4>2. Vul in in (2.12)</h4>
+$$B^TA=\begin{bmatrix}1&0\\1&1\end{bmatrix},\qquad P=A(B^TA)^{-1}B^T=\begin{bmatrix}1&0&0\\0&1&-1\\0&0&0\end{bmatrix}$$
+<p><b>Besluit.</b> Dat is opnieuw (2.9).</p></div><div class="prose"><h2>Orthogonale projectoren</h2></div>`,
     );
     add(
       root,
@@ -421,14 +415,15 @@ $$x^*y=(Pu)^*y=u^*P^*y=u^*Py=0.$$
     add(
       root,
       tex`<div class="prose"><h2>De orthogonale projector op een deelruimte</h2>
-<p>Bouw nu een projector \(P_{\mathcal D}\) die orthogonaal projecteert op een gegeven ruimte \(\mathcal D\) van dimensie \(n\). Vertrek van basisvectoren \(a_1,\ldots,a_n\) van \(\mathcal D\), de kolommen van \(A\). De afleiding is dezelfde als voor de scheve projector. Nu eis je dat</p>
-$$(v-v_1)\perp\mathcal D=\langle a_1,\ldots,a_n\rangle.$$
+<p>Projecteer nu orthogonaal op een ruimte \(\mathcal D\) van dimensie \(n\), met een basis \(a_1,\ldots,a_n\) in de kolommen van \(A\). Je eist</p>$$(v-v_1)\perp\mathcal D=\langle a_1,\ldots,a_n\rangle.$$
 <p>Dat is (2.12) met \(B=A\). Je vindt</p>
 $$P_{\mathcal D}=A(A^*A)^{-1}A^*. \tag{2.13}$$
-<p>Merk op dat \(P_{\mathcal D}=P_{\mathcal D}^*\), zoals Eigenschap 2.1 voorspelt. Je kan ook aantonen dat \(\|P_{\mathcal D}\|_2=1\), bijvoorbeeld met de singuliere-waardenontbinding van \(A\). Een korte redenering zonder die ontbinding gaat zo. Voor elke \(v\) is \(v=P_{\mathcal D}v+(I-P_{\mathcal D})v\), met twee stukken die loodrecht op elkaar staan. Volgens Pythagoras is dan \(\|v\|_2^2=\|P_{\mathcal D}v\|_2^2+\|(I-P_{\mathcal D})v\|_2^2\ge\|P_{\mathcal D}v\|_2^2\). Voor \(v\in\mathcal D\) geldt de gelijkheid.</p>
-<p>De projector op het orthogonaal complement van \(\mathcal D\) is de complementaire projector.</p>
+<p>Merk op dat \(P_{\mathcal D}=P_{\mathcal D}^*\), zoals Eigenschap 2.1 voorspelt. Bovendien is \(\|P_{\mathcal D}\|_2=1\). Volgens Pythagoras is immers \(\|v\|_2^2=\|P_{\mathcal D}v\|_2^2+\|(I-P_{\mathcal D})v\|_2^2\ge\|P_{\mathcal D}v\|_2^2\), met gelijkheid voor \(v\in\mathcal D\).</p><p>De projector op het orthogonaal complement van \(\mathcal D\) is de complementaire projector.</p>
 $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
-<p>Waarom is de orthogonale projectie zo belangrijk? Van alle projecties op \(\mathcal D\) geeft ze het punt dat het dichtst bij \(v\) ligt. Vergelijk in het vorige voorbeeld de scheve projector (2.9) met de orthogonale projector \(\operatorname{diag}(1,1,0)\) op hetzelfde vlak. Voor \(v=[1\ 1\ 1]^T\) geeft de scheve projector \([1\ 0\ 0]^T\), op afstand \(\sqrt2\). De orthogonale projector geeft \([1\ 1\ 0]^T\), op afstand \(1\). De laatste les van dit hoofdstuk bewijst dat dit altijd zo is.</p></div>`,
+<p>Van alle projecties op \(\mathcal D\) geeft de orthogonale het punt dat het dichtst bij \(v\) ligt. De laatste les van dit hoofdstuk bewijst dat. Voor \(v=[1\ 1\ 1]^T\) en het vlak \(x_3=0\) is dat</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>projector</th><th>projectie</th><th>afstand tot \(v\)</th></tr></thead><tbody>
+<tr><td>scheef, (2.9)</td><td>\([1\ 0\ 0]^T\)</td><td>\(\sqrt2\)</td></tr>
+<tr><td>orthogonaal, \(\operatorname{diag}(1,1,0)\)</td><td>\([1\ 1\ 0]^T\)</td><td>\(1\)</td></tr></tbody></table></div></div>`,
     );
 
     // ---- demo: paal, zon en schaduw (scheve vs orthogonale projectie) ----
@@ -564,20 +559,16 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
 
     add(
       root,
-      tex`<div class="prose"><h2>Voorbeeld 2.5, een orthogonale projector</h2>
-<p>Projecteer \(v=[1\ 2\ 3]^T\) loodrecht op het vlak</p>
-$$\mathcal D=\left\langle\begin{bmatrix}1\\0\\1\end{bmatrix},\begin{bmatrix}1\\1\\0\end{bmatrix}\right\rangle=\langle a_1,a_2\rangle.$$
-<p>Met \(A=[a_1\ a_2]\) is</p>
-$$A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad(A^TA)^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.$$
-<p>Formule (2.13) geeft dan</p>
-$$P_{\mathcal D}=A(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&1\\1&2&-1\\1&-1&2\end{bmatrix}.$$
-<p>Die matrix is symmetrisch, \(P_{\mathcal D}^2=P_{\mathcal D}\) en haar rang is \(2\). De projectie van \(v\) is</p>
-$$P_{\mathcal D}v=\frac13\begin{bmatrix}7\\2\\5\end{bmatrix}=\frac53a_1+\frac23a_2.$$
-<p>Het verschil \(v-P_{\mathcal D}v=\frac43[-1\ 1\ 1]^T\) staat loodrecht op \(a_1\) en op \(a_2\). In het beeld van de zon staat de zon nu recht boven het vlak \(\mathcal D\), en de groene lijn is de kortste weg van \(v\) naar het vlak. Sleep de figuur om ze te draaien.</p>
-<div class="h2-fig-25" style="margin:8px 0"></div>
+      tex`<div class="prose"><h2>Voorbeeld 2.5, een orthogonale projector</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Projecteer \(v=[1\ 2\ 3]^T\) loodrecht op het vlak</p>$$\mathcal D=\left\langle\begin{bmatrix}1\\0\\1\end{bmatrix},\begin{bmatrix}1\\1\\0\end{bmatrix}\right\rangle=\langle a_1,a_2\rangle.$$
+<h4>1. Bereken \(A^TA\) en haar inverse</h4>$$A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad(A^TA)^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.$$
+<h4>2. Vul in in (2.13)</h4>$$P_{\mathcal D}=A(A^TA)^{-1}A^T=\frac13\begin{bmatrix}2&1&1\\1&2&-1\\1&-1&2\end{bmatrix}.$$
+<p>Die matrix is symmetrisch, idempotent en heeft rang \(2\).</p>
+<h4>3. Projecteer \(v\)</h4>$$P_{\mathcal D}v=\frac13\begin{bmatrix}7\\2\\5\end{bmatrix}=\frac53a_1+\frac23a_2.$$
+<p>Sleep de figuur om ze te draaien.</p><div class="h2-fig-25" style="margin:8px 0"></div>
 
-<h2>Twee speciale gevallen</h2>
-<p><b>Projectie op een rechte.</b> Bestaat de basis uit één vector \(a\), dan is \(A^*A=a^*a\) een getal en wordt (2.13)</p>
+<p><b>Besluit.</b> Het verschil \(v-P_{\mathcal D}v=\frac43[-1\ 1\ 1]^T\) staat loodrecht op \(a_1\) en \(a_2\). De groene lijn is de kortste weg van \(v\) naar het vlak.</p></div><div class="prose">
+<h2>Twee speciale gevallen</h2><p><b>Projectie op een rechte.</b> Bestaat de basis uit één vector \(a\), dan is \(A^*A=a^*a\) een getal en wordt (2.13)</p>
 $$P_{\langle a\rangle}=\frac{aa^*}{a^*a}=\frac{aa^*}{\|a\|_2^2},\qquad P_{\langle a\rangle^\perp}=I-\frac{aa^*}{a^*a}. \tag{2.14}$$
 <p>Voor \(a=[1\ 2\ 2]^T\) en \(v=[3\ 0\ 0]^T\) is \(P_{\langle a\rangle}v=\frac{a^Tv}{a^Ta}\,a=\frac39\,a=\frac13[1\ 2\ 2]^T\). Dat is het linkerluik.</p>
 <p><b>Een orthonormale basis.</b> Zijn de kolommen van \(Q=[q_1\ \cdots\ q_n]\) orthonormaal, dan is \(Q^*Q=I\) en wordt (2.13)</p>

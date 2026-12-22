@@ -250,25 +250,30 @@ lessons.push({
   id: 'h2-householder', title: 'QR met Householder-transformaties',
   lead: 'Kan het met minder stappen dan Givens? Ja. Een spiegeling maakt in één keer alle elementen onder de diagonaal van een kolom nul. Dat is goedkoper, en even stabiel. Daarom is Householder de standaard voor volle matrices.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Naast draaien kan je ook spiegelen. Een spiegel bewaart lengtes, net als een rotatie. Kies de spiegel zo dat een hele kolom terechtkomt op de eerste coördinaatas. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Een hele kolom in één keer</h2>
+<p>Ook een spiegel bewaart lengtes. Kies hem zo dat een hele kolom op de eerste coördinaatas terechtkomt. Dan zijn alle elementen onder het eerste in één keer nul. Givens heeft daar een rotatie per element voor nodig.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[2, 1, 2]], colors: ["var(--accent)"], labels: ["x"], name: "x",
       aria: "Een spiegel in de ruimte brengt de kolom x op de x1-as, zodat x2 en x3 nul worden. Sleep om te draaien.",
     });
-    add(root, tex`<div class="prose"><p>Dezelfde spiegel werkt op elke kolom van een matrix \(A\). <br> \(A=\begin{bmatrix}2&1&0\\1&2&-2\\2&4&1\end{bmatrix}\) <br> De spiegel is die van \(a_1\), dus \(Fa_1\) komt op de eerste coördinaatas en de elementen onder het eerste worden nul. De andere kolommen worden mee gespiegeld. Kolom \(a_3\) ligt in de spiegel en blijft staan.</p></div>`);
+    add(root, tex`<div class="prose"><p>Dezelfde spiegel werkt op elke kolom van een matrix, bijvoorbeeld</p>
+$$A=\begin{bmatrix}2&1&0\\1&2&-2\\2&4&1\end{bmatrix}.$$
+<p>De spiegel hoort bij \(a_1\), dus \(Fa_1\) ligt op de eerste as. De andere kolommen worden mee gespiegeld. Kolom \(a_3\) ligt in de spiegel en blijft staan.</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[2, 1, 2], [1, 2, 4], [0, -2, 1]], colors: ["var(--accent)", "var(--warm)", "var(--hot)"], labels: ["a₁", "a₂", "a₃"], name: "A", S: 30, ext: 4.4, glass: 3.2,
       aria: "Dezelfde spiegel werkt op de drie kolommen van A. De eerste kolom komt op de x1-as, de derde ligt in de spiegel en blijft staan. Sleep om te draaien.",
     });
     add(root, tex`<div class="prose">
-<p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden, op de positieve of de negatieve as. Je kiest het beeld dat het verst van de kolom ligt. Zo vermijd je een gevaarlijke aftrekking.</p>
-
-<h2>Spiegelen in plaats van draaien</h2>
-<p>Men kan bewijzen dat in \(\mathbb{R}^n\) elke orthogonale transformatie een opeenvolging is van rotaties en spiegelingen. Ook met een spiegeling kan je een nul maken.</p>
-<p><b>Voorbeeld 2.8.</b> Ook de orthogonale matrix</p>
+<p>De spiegel ligt halverwege tussen de kolom en haar beeld op de as. Er zijn twee mogelijke beelden. Je kiest het beeld dat het verst van de kolom ligt, om een gevaarlijke aftrekking te vermijden.</p><h2>Spiegelen in plaats van draaien</h2>
+<p>In \(\mathbb{R}^n\) is elke orthogonale transformatie een opeenvolging van rotaties en spiegelingen. Ook met een spiegeling kan je dus een nul maken.</p>
+<h3>Voorbeeld 2.8</h3></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een orthogonale matrix die \(x=[0\ 1]^T\) afbeeldt op \([1\ 0]^T\).</p>
 $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
-<p>beeldt \(x=[0\ 1]^T\) af op \([1\ 0]^T\). Die matrix heeft eigenwaarde \(1\) met eigenvector \(v_1=[1\ 1]^T\), en eigenwaarde \(-1\) met eigenvector \(v_2=[1\ -1]^T\). De vector \(v_1\) is de as waarover je spiegelt. Vectoren langs die as blijven staan. De vector \(v_2\) bepaalt de richting van de spiegeling. Vectoren langs \(v_2\) keren om.</p></div>`);
+<h4>1. De as</h4>
+<p>Eigenwaarde \(1\) met \(v_1=[1\ 1]^T\). Vectoren langs \(v_1\) blijven staan.</p>
+<h4>2. De richting van de spiegeling</h4>
+<p>Eigenwaarde \(-1\) met \(v_2=[1\ {-1}]^T\). Vectoren langs \(v_2\) keren om.</p>
+<p><b>Besluit.</b> \(F\) spiegelt over de rechte langs \(v_1\).</p></div>`);
     spiegelAsFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       cols: [[0, 1, 0]], colors: ["var(--accent)"], labels: ["x"], name: "x", v: [-1, 1, 0], rows: 2, dim2: true, S: 54, ext: 2.4, glass: 1.7, yaw: 0.45, pit: 0.7,
       F: [[0, 1], [1, 0]],
@@ -276,11 +281,8 @@ $$F=\begin{bmatrix}0&1\\1&0\end{bmatrix}$$
       aria: "De spiegeling F in het x1x2-vlak: x = [0 1] wordt Fx = [1 0]. De spiegel bevat v1 en staat loodrecht op v2. Sleep om te draaien.",
     });
     add(root, tex`<div class="prose"><h2>De reflector</h2>
-<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\in\mathbb{C}^m\), met \(v\ne0\), en de projector op het orthogonaal complement van \(\langle v\rangle\). Let op: \(v\) is hier niet de richting waarop je projecteert. \(v\) is de normaal: je projecteert op alles wat loodrecht op \(v\) staat. In \(\mathbb{R}^3\) is dat het vlak loodrecht op \(v\).</p>
-<p>Dat gaat in twee stappen. \(\frac{vv^*}{v^*v}x\) is de component van \(x\) langs \(v\), de projectie op \(\langle v\rangle\). Trek je die af van \(x\), dan hou je het deel over dat loodrecht op \(v\) staat. Volgens (2.14) is de projector dus</p>
-$$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
-<p>De <b>reflector</b> \(R_{\langle v\rangle^\perp}\) spiegelt in dat vlak, zoals een spiegel met normaal \(v\). Vanaf \(x\) ga je naar de projectie \(P_{\langle v\rangle^\perp}x\) op het vlak, en dan nog eens even ver verder. Dat is \(R_{\langle v\rangle^\perp}x=x+2(P_{\langle v\rangle^\perp}x-x)=2P_{\langle v\rangle^\perp}x-x=2(I-\frac{vv^*}{v^*v})x-x\), dus</p>
-$$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
+<p>Veralgemeen dit naar \(\mathbb{C}^m\). Neem een vector \(v\ne0\) als normaal van de spiegel. Trek van \(x\) haar component \(\frac{vv^*}{v^*v}x\) langs \(v\) af. Dan blijft het deel loodrecht op \(v\) over. Volgens (2.14) is de projector dus</p>$$P_{\langle v\rangle^\perp}=I-\frac{vv^*}{v^*v}.$$
+<p>De <b>reflector</b> \(R_{\langle v\rangle^\perp}\) gaat van \(x\) naar die projectie, en dan nog eens even ver verder. Dat is \(R_{\langle v\rangle^\perp}x=2P_{\langle v\rangle^\perp}x-x\), dus</p>$$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
 <figure style="max-width:400px;margin:8px 0"><svg viewBox="0 0 380 320" width="100%" role="img" aria-label="Een spiegel als vlak loodrecht op v: x ligt voor de spiegel, het spiegelbeeld Rx even ver erachter, en de projectie Px ligt midden tussen beide op de spiegel">
 <defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.12"/></linearGradient></defs>
 <!-- achter de spiegel: het spiegelbeeld Rx (gezien door het glas) -->
@@ -307,20 +309,16 @@ $$R_{\langle v\rangle^\perp}=I-2\frac{vv^*}{v^*v}. \tag{2.36}$$
 <text x="146" y="122" text-anchor="end" style="fill:var(--muted);font-size:14px;font-style:italic">d</text>
 <text x="146" y="226" text-anchor="end" style="fill:var(--muted);font-size:14px;font-style:italic">d</text>
 </svg></figure>
-<p>Het vlak werkt als een spiegel. Het spiegelbeeld \(Rx\) ligt even ver achter het vlak als \(x\) ervoor ligt, en \(Px\) ligt precies in het midden. Je gaat gemakkelijk na dat \(R_{\langle v\rangle^\perp}\) Hermitisch is, want \((vv^*)^*=vv^*\). Haar kwadraat is</p>
-$$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I.$$
+<p>De reflector is Hermitisch, want \((vv^*)^*=vv^*\). Haar kwadraat is</p>$$\Bigl(I-2\frac{vv^*}{v^*v}\Bigr)^2=I-4\frac{vv^*}{v^*v}+4\frac{v(v^*v)v^*}{(v^*v)^2}=I.$$
 <p>Twee keer spiegelen brengt je dus terug. Dan is \(R^*R=R^2=I\), en dus is \(R\) unitair.</p>
 </div>`);
     add(root, tex`<div class="prose"><h2>Een reflector die nullen maakt</h2>
-<p>Bouw nu een reflector die nullen maakt in een vector, en later in een matrix. Anders dan bij Givens-rotaties kan je meerdere nullen tegelijk maken. Zoek voor een gegeven \(x\in\mathbb{C}^m\) een reflector die de laatste \(m-1\) componenten van \(x\) nul maakt.</p>
-$$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
-<p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\) de eerste eenheidsvector. Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De richting \(v\) van de spiegeling is die van \(x-R_{\langle v\rangle^\perp}x\). Dat geeft</p>
-$$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
+<p>Zoek voor een gegeven \(x\in\mathbb{C}^m\) een reflector die de laatste \(m-1\) componenten tegelijk nul maakt.</p>$$R_{\langle v\rangle^\perp}x=\pm\|x\|_2\,e_1 \tag{2.37}$$
+<p>Hier is \(e_1=[1\ 0\ \cdots\ 0]^T\). Het beeld heeft lengte \(\|x\|_2\), want een spiegeling bewaart lengtes. De normaal \(v\) heeft de richting van \(x\) min haar beeld.</p>$$v=x\mp\|x\|_2\,e_1. \tag{2.38}$$
 <p>Je kan nagaan dat (2.37) geldt voor beide keuzes van \(v\).</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'));
-    add(root, tex`<div class="prose"><p>Leg tot slot het teken in (2.38) vast. Om numerieke redenen kies je het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Definieer de tekenfunctie met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\). Dan krijg je de unitaire transformatie</p>
-$$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
-<p>Die heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*\), zodat \(F_m^{-1}=F_m\). Dat klopt met de meetkunde. Spiegel je twee keer, dan ben je terug.</p></div>`);
+    add(root, tex`<div class="prose"><p>Kies het teken zo dat \(\|v\|_2\) zo groot mogelijk is. Zo vermijd je een gevaarlijke aftrekking. Met \(\operatorname{sign}(x)=1\) voor \(x\ge0\) en \(\operatorname{sign}(x)=-1\) voor \(x\lt0\) krijg je</p>$$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)\|x\|_2\,e_1. \tag{2.39}$$
+<p>Dat heet een <b>Householder-transformatie</b>. Merk op dat \(F_m=F_m^*=F_m^{-1}\). Spiegel je twee keer, dan ben je terug.</p></div>`);
     spiegelKeuzeFig(add(root, '<figure class="fig-plot" style="margin-left:0"></figure>'), {
       x: [3, 4, 0], rows: 2, dim2: true, S: 30, ext: 5.4, glass: 3.6,
       K: [
@@ -333,8 +331,7 @@ $$F_m:=I_m-2\frac{vv^*}{v^*v}\qquad\text{met}\qquad v=x+\operatorname{sign}(x_1)
 
 
     add(root, tex`<div class="prose"><h2>Van spiegeling naar QR</h2>
-<p>Gebruik nu de reflectoren in een algoritme voor de QR-factorisatie. Vertrek van \(A\) en maak kolom per kolom nullen onder de diagonaal. Je past daarvoor links de transformaties \(Q_{1,m}^*,\ldots,Q_{n,m}^*\) toe, met \(Q_{1,m}^*=F_m\) en</p>
-$$Q_{2,m}^*=\begin{bmatrix}1&0^T\\0&F_{m-1}\end{bmatrix},\qquad Q_{3,m}^*=\begin{bmatrix}I_2&0\\0&F_{m-2}\end{bmatrix},$$
+<p>Maak kolom per kolom nullen onder de diagonaal van \(A\). Je past daarvoor links \(Q_{1,m}^*,\ldots,Q_{n,m}^*\) toe, met \(Q_{1,m}^*=F_m\) en</p>$$Q_{2,m}^*=\begin{bmatrix}1&0^T\\0&F_{m-1}\end{bmatrix},\qquad Q_{3,m}^*=\begin{bmatrix}I_2&0\\0&F_{m-2}\end{bmatrix},$$
 <p>enzovoort tot</p>
 $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$</div>`);
     {
@@ -381,7 +378,7 @@ $$Q_{n,m}^*=\begin{bmatrix}I_{n-1}&0\\0&F_{m-n+1}\end{bmatrix}.$$</div>`);
 $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 
 <h2>Voorbeeld 2.9</h2>
-<p>Vertrek van dezelfde matrix \(A\) als bij Givens in Voorbeeld 2.7 en maak ze bovendriehoeks met Householder-transformaties. Bij elke stap zie je de matrix vóór de spiegeling, de vector \(v\) en de matrix erna. De gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.</p></div>`);
+<p>Vertrek van dezelfde matrix \(A\) als in Voorbeeld 2.7. Bij elke stap zie je de matrix vóór de spiegeling, de vector \(v\) en de matrix erna. De gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.</p></div>`);
     {
       // Voorbeeld 2.9: Householder op dezelfde matrix als Voorbeeld 2.7. Elke stap: matrix vóór, de vector v, matrix ná. Gekleurde rijen worden gecombineerd, nieuwe nullen zijn groen.
       const m = 4, n = 3;
@@ -438,30 +435,28 @@ $$Q_{3,4}^*Q_{2,4}^*Q_{1,4}^*A=R\implies A=(Q_{1,4}Q_{2,4}Q_{3,4})R:=QR.$$
 <div>${mat(s.R, i, g ? 4 : i - 1, true)}${lab(newName, false)}</div></div>`;
       }, { label: "Stap", fmt: (k) => k });
     }
-    add(root, tex`<div class="prose"><p>Vergelijk met de matrix \(R\) uit Voorbeeld 2.7 bij Givens. De eerste en de derde rij van \(R\) hebben een ander teken, en ook de overeenkomstige kolommen van \(Q\), die hier niet staat. Dat teken volgt uit de keuze in (2.39). Beide factorisaties zijn juist. De QR-factorisatie is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
+    add(root, tex`<div class="prose"><p>Vergeleken met Voorbeeld 2.7 hebben de eerste en de derde rij van \(R\) een ander teken, en ook de overeenkomstige kolommen van \(Q\). Dat volgt uit de keuze in (2.39). Beide factorisaties zijn juist, want QR is maar uniek als je het teken van de diagonaal van \(R\) vastlegt.</p></div>`);
 
 
 
     add(root, tex`<div class="prose"><h2>Efficiënt rekenen, zonder \(F\) te vormen</h2>
-<p>Je hoeft de matrix \(F_m\) nooit op te schrijven. Om \(F_mq\) te berekenen heb je enkel \(v\) en \(q\) nodig,</p>
-$$F_mq=q-2\frac{(v^*q)}{v^*v}\,v. \tag{2.40}$$
-<p>Je berekent het getal \(v^*q\), vermenigvuldigt \(v\) ermee en trekt het resultaat van \(q\) af. Dat kost \(O(m)\) bewerkingen. Het product met de volledige matrix \(F_m\) zou \(O(m^2)\) kosten.</p>
-<p>In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\) en de noemer in (2.40) wegvalt. Regels 1 tot 10 van Algoritme 4 berekenen \(R\), regels 11 tot 17 berekenen \(Q\).</p></div>`);
+<p>Je hoeft \(F_m\) nooit op te schrijven. Voor \(F_mq\) volstaan \(v\) en \(q\).</p>$$F_mq=q-2\frac{(v^*q)}{v^*v}\,v. \tag{2.40}$$
+<p>Dat kost \(O(m)\) bewerkingen. Het product met de volledige matrix kost \(O(m^2)\).</p><p>In regel 5 normaliseer je \(v_j\), zodat \(v_j^*v_j=1\) en de noemer in (2.40) wegvalt. Regels 1 tot 10 van Algoritme 4 berekenen \(R\), regels 11 tot 17 berekenen \(Q\).</p></div>`);
     const alg = ui.algo('Algoritme 4 · QR met Householder-transformaties', ['R = A', 'for j = 1 to n do', '    x = R_{j:m, j}', '    vⱼ = x + sign(x₁) ‖x‖₂ e₁', '    vⱼ = vⱼ / ‖vⱼ‖₂', '    rⱼⱼ = −sign(x₁) ‖x‖₂,   R_{j+1:m, j} = 0', '    for k = j + 1 to n do', '        R_{j:m, k} = R_{j:m, k} − 2 (vⱼ* R_{j:m, k}) vⱼ', '    end for', 'end for', 'for i = 1 to m do', '    w = eᵢ', '    for k = n downto 1 do', '        w_{k:m} = w_{k:m} − 2 (vₖ* w_{k:m}) vₖ', '    end for', '    Q_{1:m, i} = w', 'end for']);
     householderRun(root, alg);
     add(root, tex`<div class="prose"><h2>Kosten</h2>
 <p>Voor een volle \(m\times n\)-matrix kost enkel \(R\) berekenen, regels 1 tot 10, \(2mn^2-\tfrac23n^3\) elementaire bewerkingen. Samen met \(Q\) zijn het er</p>
 $$4m^2n-\tfrac23n^3. \tag{2.41}$$
-<p>Givens heeft er \(6m^2n-n^3\) nodig, zie (2.35). Householder is ongeveer anderhalf keer zo goedkoop, omdat één spiegeling alle nullen van een kolom tegelijk maakt. Daarom kies je bij volle matrices Algoritme 4.</p>
-<p>(2.41) is een bovengrens. Voor \(w=e_i\) in regel 12 volstaat \(k\le i\) in de lus van regels 13 tot 15, want \(w\) is nul vanaf component \(i+1\). Voor \(e_1\) is dat enkel \(k=1\).</p></div>`);
+<p>Givens heeft er \(6m^2n-n^3\) nodig, zie (2.35). Householder is ongeveer anderhalf keer zo goedkoop. Daarom kies je bij volle matrices Algoritme 4.</p><p>(2.41) is een bovengrens. Voor \(w=e_i\) in regel 12 volstaat \(k\le i\) in de lus van regels 13 tot 15, want \(w\) is nul vanaf component \(i+1\). Voor \(e_1\) is dat enkel \(k=1\).</p></div>`);
     add(root, tex`<div class="scroll-x"><table class="data" aria-label="vergelijking van de QR-algoritmes" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">methode</th><th scope="col">enkel \(R\) (of \(\hat Q\))</th><th scope="col">met volle \(Q\)</th><th scope="col" style="text-align:left">orthogonaliteit van \(Q\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">Gram-Schmidt</td><td>\(2mn^2\)</td><td>niet zinvol</td><td style="text-align:left;font-family:inherit">gaat verloren</td></tr>
 <tr><td style="text-align:left;font-family:inherit">Givens</td><td>\(3mn^2-n^3\)</td><td>\(6m^2n-n^3\)</td><td style="text-align:left;font-family:inherit">op machineprecisie</td></tr>
 <tr><td style="text-align:left;font-family:inherit">Householder</td><td>\(2mn^2-\tfrac23n^3\)</td><td>\(4m^2n-\tfrac23n^3\)</td><td style="text-align:left;font-family:inherit">op machineprecisie</td></tr></tbody></table></div>`);
     add(root, tex`<div class="prose"><h2>Rijen of kolommen</h2>
-<p><b>Opmerking 2.2.</b> Givens (Algoritme 3) en Householder (Algoritme 4) werken op de <em>rijen</em> van \(A\). Je vermenigvuldigt \(A\) links met unitaire matrices tot een driehoeksmatrix \(R\) overblijft. Zo bouw je \(Q^*\) op, met \(Q^*A=R\).</p>
-<p>Gram-Schmidt (Algoritme 1 en 2) werkt op de <em>kolommen</em> van \(A\). Elke stap is een vermenigvuldiging rechts met een bovendriehoeksmatrix, tot \(\hat Q\) overblijft. Zo bouw je impliciet \(\hat R^{-1}\) op, met \(A\hat R^{-1}=\hat Q\).</p>
-<p>Dat verklaart de numerieke problemen van Gram-Schmidt. Heeft \(A\) numeriek geen volle kolomrang, dan heeft \(\hat R\) zeer kleine diagonaalelementen. Vermenigvuldigen met \(\hat R^{-1}\) vergroot dan de fouten sterk.</p></div>`);
+<p><b>Opmerking 2.2.</b></p>
+<div class="scroll-x"><table class="overview"><thead><tr><th></th><th>werkt op</th><th>vermenigvuldigt</th><th>bouwt op</th></tr></thead><tbody>
+<tr><td>Givens en Householder (Algoritme 3 en 4)</td><td>rijen van \(A\)</td><td>links met unitaire matrices</td><td>\(Q^*\), met \(Q^*A=R\)</td></tr>
+<tr><td>Gram-Schmidt (Algoritme 1 en 2)</td><td>kolommen van \(A\)</td><td>rechts met bovendriehoeksmatrices</td><td>impliciet \(\hat R^{-1}\), met \(A\hat R^{-1}=\hat Q\)</td></tr></tbody></table></div><p>Dat verklaart de numerieke problemen van Gram-Schmidt. Heeft \(A\) numeriek geen volle kolomrang, dan heeft \(\hat R\) zeer kleine diagonaalelementen. Vermenigvuldigen met \(\hat R^{-1}\) vergroot dan de fouten sterk.</p></div>`);
     ui.quiz(root, { q: 'Je wil de QR-factorisatie van een volle 1000 × 50-matrix, en je hebt enkel \\(R\\) nodig. Welke methode kies je?',
       opts: ['Klassiek Gram-Schmidt, want dat is het goedkoopst.', 'Householder, stabiel en goedkoper dan Givens.', 'Givens, want die maakt de meeste nullen per stap.'], correct: 1,
       why: 'Householder kost \\(2mn^2-\\tfrac23n^3\\) en is stabiel. Givens kost \\(3mn^2-n^3\\), want het maakt één nul per rotatie. Gram-Schmidt is niet stabiel.' });
