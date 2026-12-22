@@ -46,7 +46,7 @@ $$\ln(y+\delta)-\ln y\approx\frac\delta y.$$
 <p><b>Gegeven.</b> Het model \(y=a\,e^{-\lambda t}\) en de punten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\).</p>
 <h4>1. De log-fit</h4>
 <p>Met \(c=\ln a\) wil je \(c-\lambda t_i\approx\ln y_i\).</p>$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}\approx\begin{bmatrix}2\ln2\\\ln2\\-\ln2\end{bmatrix}$$
-<p>Het normaalstelsel is</p>$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}2\ln2+\ln2-\ln2\\0+\ln2-2\ln2\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}$$
+<p>Het normaalstelsel is</p>$$\begin{aligned}\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}&=\begin{bmatrix}2\ln2+\ln2-\ln2\\0+\ln2-2\ln2\end{bmatrix}\\&=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}\end{aligned}$$
 <p>Trek de vergelijkingen van elkaar af. Je vindt \(\lambda=\tfrac32\ln2\approx1.040\) en \(c=\tfrac{13}6\ln2\), dus \(a\approx4.49\).</p>
 <h4>2. De kleinste-kwadratenoplossing</h4>
 <p>Minimaliseer \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een methode uit hoofdstuk 11. Je vindt \(\lambda\approx0.831\) en \(a\approx4.05\).</p>

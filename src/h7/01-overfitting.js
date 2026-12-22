@@ -93,21 +93,21 @@ lessons.push({
   build(root) {
     add(root, tex`<div class="prose">
 <h2>Inleiding en motivatie</h2>
-<p>In de vorige hoofdstukken benaderde je vectoren (eindige dimensie) en functies (oneindige dimensie). Bij functies vertrok je van een gegeven functie \(f(x)\) (continue benadering) of van meetpunten \((x_i,f_i)_{i=1}^N\) (discrete benadering).</p>
-<p>Telkens was het een beste-benaderingsprobleem. Je kiest een deelruimte en zoekt daarin het element dat het dichtst bij de functie of de data ligt. Met een scalair product vind je het met het normaalstelsel, dat uitdrukt dat de fout orthogonaal staat op de deelruimte.</p>
-<p>Voor meetpunten met gewichten \(w_i\) is het discrete scalair product</p>
-$$(f,g)=\sum_{i=1}^Nw_if_ig_i. \tag{7.1}$$
+<p>Tot nu koos je telkens een deelruimte, en zocht je daarin het element dat het dichtst bij een functie \(f(x)\) of bij meetpunten \((x_i,f_i)_{i=1}^N\) ligt. Met een scalair product geeft het normaalstelsel de oplossing: de fout staat loodrecht op de deelruimte.</p>
+<p>Voor meetpunten met gewichten \(w_i\), gekozen volgens de nauwkeurigheid van de metingen (hoofdstuk 6), is het scalair product</p>$$(f,g)=\sum_{i=1}^Nw_if_ig_i. \tag{7.1}$$
 <p>Je zoekt dan een benadering</p>
 $$y_n=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.2}$$
 <p>waarbij de coëfficiënten \(c=[c_0\ \ldots\ c_n]^T\) de kostfunctie</p>
 $$E(c)=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2 \tag{7.3}$$
 <p>minimaliseren. De beste coëfficiënten</p>
 $$c^*=\arg\min_cE(c) \tag{7.4}$$
-<p>volgen uit het normaalstelsel. De gewichten kies je volgens de nauwkeurigheid van de metingen (hoofdstuk 6).</p>
-<p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> Je koos veeltermen of splines, maar de graad of de ligging van de knopen lag vast. Dit hoofdstuk bekijkt een manier om die keuze te omzeilen: <b>regularisatie</b>.</p><h2>Het probleem van overfitting</h2>
-<p>Bekijk hoe overfitting ontstaat in een geval waar je de onderliggende functie kent. Je wil een onbekende functie \(y=f(x)\) benaderen op basis van data \((x_i,f_i)_{i=1}^N\) en gewichten \(w_i\), met het kleinste-kwadratencriterium. Neem aan dat \(f_i=f(x_i)+\eta_i\). Hier is \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\).</p>
-<h3>Benadering van ruizige data door veeltermen</h3>
-<p>De te benaderen functie is \(y=f(x)=\sin(2\pi x)\) op \([0,1]\). Je doet alsof je \(f\) niet kent. Je hebt \(N=11\) metingen in de punten \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\). De cursus schrijft \(i=0,\ldots,N\), maar dat zijn 12 punten. Voor 11 punten loopt \(i\) van \(0\) tot \(10\). De ruis is \(\sigma=10^{-1}\). Je benadert de data met kleinste kwadraten, met veeltermen van verschillende graad.</p></div>`);
+<p>volgen uit het normaalstelsel.</p>
+<p>Eén vraag bleef open: <b>welke deelruimte neem je?</b> De graad van de veelterm of de ligging van de knopen lag altijd vast. Met <b>regularisatie</b> kan je die keuze omzeilen.</p><h2>Het probleem van overfitting</h2>
+<p>Neem data \(f_i=f(x_i)+\eta_i\), met \(\eta_i\) een normaal verdeelde meetfout met gemiddelde \(0\) en standaardafwijking \(\sigma\). Je zoekt \(f\) terug met kleinste kwadraten. Om te zien wat er misloopt, nemen we een \(f\) die we kennen.</p><h3>Benadering van ruizige data door veeltermen</h3>
+<ul><li><b>De functie:</b> \(f(x)=\sin(2\pi x)\) op \([0,1]\).</li>
+<li><b>De data:</b> \(N=11\) metingen in \(x_i=i\Delta x\) met \(\Delta x=10^{-1}\) en ruis \(\sigma=10^{-1}\). (De cursus schrijft \(i=0,\ldots,N\), maar voor 11 punten loopt \(i\) van \(0\) tot \(10\).)</li>
+<li><b>De benaderingen:</b> veeltermen van verschillende graad.</li></ul>
+<p>In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p></div>`);
     let figuur = '';
     {
       const xx = linspace(0, 1, 301), fit = (D, n) => evalC(ridge(design(D.xs, n, 'leg'), D.fs, 0), 'leg');
@@ -125,46 +125,41 @@ $$c^*=\arg\min_cE(c) \tag{7.4}$$
       });
       figuur = ('<svg viewBox="0 0 480 320" role="img" aria-label="vier veeltermen door dezelfde metingen: graad 1 is te stijf, graad 3 en 6 passen goed, graad 9 slingert" style="display:block;width:100%;max-width:640px;height:auto;margin:10px auto 16px">' + h + '</svg>');
     }
-    add(root, tex`<div class="prose"><p>Je stelt het volgende vast.</p>
-<ul><li>Bij een te lage graad is de veelterm geen goede benadering van de data. Hij benadert ook de onderliggende functie niet goed.</li>
-<li>Bij stijgende graad sluit de veelterm eerst steeds beter aan bij de metingen en bij de onderliggende functie.</li>
-<li>Bij de hoogste graad sluit de veelterm heel sterk aan bij de metingen, maar minder bij de onderliggende functie. Dat is overfitting.</li></ul>
-<p>Verhoog je de graad nog, dan wordt het aantal coëfficiënten gelijk aan het aantal datapunten. Vanaf dan stel je in feite een interpolerende veelterm op. De conclusie is dat veeltermen van hoge graad de onderliggende functie slecht beschrijven. Dat effect heet overfitting. De meetdata worden heel goed benaderd, maar het model is geen goede benadering van de onderliggende functie. De benaderingen van graad \(3\) en \(6\) zien er allebei behoorlijk uit. Op zicht is het dus moeilijk te zeggen welke de beste is.</p>
-<p>In de figuur zijn de metingen rood, de veelterm blauw en de echte functie grijs gestippeld.</p>
-${figuur}
-<p><b>Een klein voorbeeld met de hand.</b> De drie metingen \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\) liggen ongeveer op de echte functie \(f(x)=x\). Vergelijk twee benaderingen. Daarna voorspel je met elk de waarde in een nieuw punt \(x=3\), waar \(f(3)=3\).</p>
-<div class="scroll-x"><table class="data" aria-label="rechte en parabool vergeleken"><thead><tr><th style="text-align:left">benadering</th><th>formule</th><th>trainingsfout</th><th>in \(x=3\)</th><th>te hoog</th></tr></thead><tbody>
+    add(root, tex`<div class="prose">${figuur}
+<ul><li><b>Te lage graad:</b> de veelterm past niet bij de data en niet bij de functie.</li>
+<li><b>Stijgende graad:</b> hij sluit eerst steeds beter aan bij allebei.</li>
+<li><b>Hoogste graad:</b> hij sluit heel sterk aan bij de metingen, maar minder bij de functie. Dat is <b>overfitting</b>.</li></ul>
+<p>Zijn er evenveel coëfficiënten als datapunten, dan heb je een interpolerende veelterm. De graden \(3\) en \(6\) zien er allebei behoorlijk uit. Op zicht is het moeilijk te zeggen welke de beste is.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Drie metingen, \((0,\,0.1)\), \((1,\,1.0)\) en \((2,\,2.1)\), ongeveer op \(f(x)=x\). Vergelijk een rechte en een parabool, en voorspel daarna de waarde in \(x=3\). Daar is \(f(3)=3\).</p><div class="scroll-x"><table class="data" aria-label="rechte en parabool vergeleken"><thead><tr><th style="text-align:left">benadering</th><th>formule</th><th>trainingsfout</th><th>in \(x=3\)</th><th>te hoog</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-weight:700;color:var(--accent)">rechte</td><td>\(\tfrac1{15}+x\)</td><td>\(\tfrac1{150}\)</td><td>\(3.07\)</td><td><b>\(0.07\)</b></td></tr>
 <tr><td style="text-align:left;font-weight:700;color:var(--warm)">parabool</td><td>\(0.1+0.8x+0.1x^2\)</td><td>\(0\)</td><td>\(3.4\)</td><td><b>\(0.4\)</b></td></tr></tbody></table></div>${rechteParabool()}
-<p>De parabool gaat door alle drie de punten en past dus beter bij de metingen. Toch voorspelt ze slechter: ze heeft de meetfouten mee nagebouwd.</p>
-<h2>Detecteren van overfitting, de generalisatiefout</h2>
-<p>In het voorbeeld zag je de overfitting met het blote oog. In het algemeen lukt dat niet, om drie voor de hand liggende redenen.</p>
-<ul><li>Je moet de onderliggende functie kunnen evalueren in veel meer punten dan die je gebruikte voor de benadering. Dat kan zeker niet altijd. En kan het wel, dan neem je die extra data misschien beter mee in de benadering.</li>
-<li>Je moet de benadering kunnen tekenen. In hogere dimensies kan dat niet.</li>
-<li>Zo een visuele controle kan je niet aan de computer overlaten. Je kan ze dus niet automatiseren.</li></ul>
-<p>Een voorbeeld maakt dat duidelijk. Neem als data een aantal foto's, elk voorgesteld als een rij pixels. Een foto is dus een lange vector \(x\in\mathbb R^D\), met \(D\) de dimensie. Je zoekt een functie \(\mathbb R^D\to\mathbb R\), \(x\mapsto y=f(x)\). Die beeldt elke foto af op een getal tussen \(0\) en \(1\), de kans dat er een kat op de foto staat. Als data heb je foto's \(x_i\) met \(f_i=1\) als een mens er een kat op zag, en \(f_i=0\) anders. Zo een functie kan je niet makkelijk evalueren en ook niet tekenen.</p>
-${katFiguur()}
-<p>Om te automatiseren zonder te kijken, heb je een criterium nodig dat je kan berekenen. Het moet meten hoe groot de fout op de onderliggende functie is. Daarvoor heb je onvermijdelijk extra functie-evaluaties nodig. Het is net de fout in die extra punten die je wil kennen. Benadert een functie de data goed in punten die je niet gebruikte, dan zeg je dat de benadering goed veralgemeent of generaliseert. Je meet dat opnieuw met een kleinste-kwadratencriterium, maar nu met data die je niet gebruikte voor de benadering.</p>
-<p>Je stelde de benadering op met datapunten \((x_i,f_i)_{i=1}^N\). Zoals in machine learning noem je die voortaan de trainingsdata. Om te zien of de benadering goed generaliseert, neem je een tweede dataset \((\tilde x_i,\tilde f_i)_{i=1}^{\tilde N}\), de testdata. De fout die je met kleinste kwadraten minimaliseert,</p>
-$$E_{\text{training}}=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2, \tag{7.5}$$
-<p>heet de trainingsfout. De fout op de testdata,</p>
+<p><b>Besluit.</b> De parabool past beter bij de metingen, maar voorspelt slechter. Ze heeft de meetfouten mee nagebouwd.</p></div><div class="prose"><h2>Detecteren van overfitting, de generalisatiefout</h2>
+<p>Kijken met het blote oog lukt meestal niet.</p>
+<ul><li>Je moet de functie kennen in veel meer punten dan die je gebruikte. Heb je die, dan neem je ze misschien beter mee in de benadering.</li>
+<li>In hogere dimensies kan je niet tekenen.</li>
+<li>Je kan het niet automatiseren.</li></ul>
+<p>Neem bijvoorbeeld foto's. Een foto is een lange vector \(x\in\mathbb R^D\) van pixels. Je zoekt \(f:\mathbb R^D\to\mathbb R\), de kans dat er een kat op staat. De data zijn foto's \(x_i\) met \(f_i=1\) als een mens er een kat op zag, en anders \(f_i=0\). Zo'n functie kan je niet makkelijk evalueren of tekenen.</p>${katFiguur()}
+<p>Je hebt dus een getal nodig dat zegt hoe goed de benadering <b>generaliseert</b>: hoe goed ze is in punten die je niet gebruikte. Daarvoor heb je twee datasets.</p>
+<ul><li><b>Trainingsdata</b> \((x_i,f_i)_{i=1}^N\), waarmee je de benadering opstelt.</li>
+<li><b>Testdata</b> \((\tilde x_i,\tilde f_i)_{i=1}^{\tilde N}\), die je enkel gebruikt om te controleren.</li></ul>
+<p>De fout op de trainingsdata,</p>$$E_{\text{training}}=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2, \tag{7.5}$$
+<p>heet de <b>trainingsfout</b>. De fout op de testdata,</p>
 $$E_{\text{test}}=\sum_{i=1}^{\tilde N}\tilde w_i\bigl(\tilde f_i-y_n(\tilde x_i)\bigr)^2, \tag{7.6}$$
-<p>heet de generalisatiefout. Vanaf wanneer is er sprake van overfitting? Dit weet je al.</p>
-<ul><li>Verhoog je de graad, dan daalt de trainingsfout monotoon. Dat volgt uit de eigenschappen van beste benaderingen in groeiende deelruimtes. Een veelterm van graad \(n\) is ook een veelterm van graad \(n+1\). De beste benadering van graad \(n+1\) is dus minstens even goed.</li>
-<li>Verhoog je de graad, dan verwacht je dat de generalisatiefout op een bepaald moment weer begint te stijgen.</li></ul>
-<p>Het lijkt dan redelijk om de benadering te nemen met de kleinste generalisatiefout. Bekijk dat voor het voorbeeld van hierboven. Je berekent de beste veeltermbenadering tot en met graad \(n=10\). Als testdata neem je \(\tilde N=11\) willekeurige punten in \([0,1]\), met ruis zoals bij de trainingsdata. Figuur 7.2 van de cursus toont dat de testfout vanaf graad \(n=6\) weer stijgt, terwijl de trainingsfout monotoon blijft dalen.</p>
-${foutFiguur()}
-<p>Opnieuw een klein voorbeeld. Neem als training \((0,0)\), \((1,1)\), \((2,1)\) en als test \((3,2)\), met alle gewichten 1.</p>
-<div class="scroll-x"><table class="data" aria-label="trainings- en testfout per graad"><thead><tr><th style="text-align:left;font-family:inherit">graad</th><th>model</th><th>\(E_{\text{training}}\)</th><th>\(E_{\text{test}}\)</th></tr></thead><tbody>
+<p>heet de <b>generalisatiefout</b>. Wat gebeurt er als je de graad verhoogt?</p>
+<ul><li><b>De trainingsfout daalt monotoon.</b> Een veelterm van graad \(n\) is ook een veelterm van graad \(n+1\), dus de beste van graad \(n+1\) is minstens even goed.</li>
+<li><b>De generalisatiefout begint op een bepaald moment weer te stijgen.</b></li></ul>
+<p>Neem dus de graad met de kleinste generalisatiefout. Voor het voorbeeld met de sinus gaan we tot graad \(n=10\), met \(\tilde N=11\) willekeurige testpunten in \([0,1]\) met dezelfde ruis. In Figuur 7.2 van de cursus stijgt de testfout weer vanaf graad \(n=6\).</p>${foutFiguur()}
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Training \((0,0)\), \((1,1)\), \((2,1)\) en test \((3,2)\), met alle gewichten 1. Welke graad kies je?</p><div class="scroll-x"><table class="data" aria-label="trainings- en testfout per graad"><thead><tr><th style="text-align:left;font-family:inherit">graad</th><th>model</th><th>\(E_{\text{training}}\)</th><th>\(E_{\text{test}}\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">0</td><td>\(\tfrac23\)</td><td>\(\tfrac23\)</td><td>\(\tfrac{16}9\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>\(\tfrac16+\tfrac12x\)</td><td>\(\tfrac16\)</td><td>\(\tfrac19\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>\(\tfrac32x-\tfrac12x^2\)</td><td>\(0\)</td><td>\(4\)</td></tr></tbody></table></div>
 ${drieModellenFiguur()}
-<p>De trainingsfout daalt monotoon. De testfout is het kleinst bij graad 1. De parabool interpoleert en voorspelt in \(x=3\) de waarde \(0\) in plaats van \(2\).</p>
-<h3>Opmerking 7.1, bias-variance trade-off</h3>
-<p>De kleinste-kwadratenfout bij training is een deterministische grootheid. Het gaat om het verschil tussen de benadering en de meting in de meetpunten. Daarom noemt men de trainingsfout soms een vertekening (Engels bias). De generalisatiefout bereken je met testdata in willekeurig gekozen extra meetpunten. Ze is dus een toevalsvariabele, een steekproef (Engels sample) uit een verdeling van mogelijke generalisatiefouten. Bij overfitting kan je hevige schommelingen verwachten in de generalisatiefout als functie van het meetpunt. De grootheid \(E_{\text{test}}\) meet dan ook de variantie van die generalisatiefouten. Daarom noemt men de keuze van de graad in machine learning vaak de bias-variance trade-off.</p>
-<h3>Opmerking 7.2, alternatieven voor validatie</h3>
-<p>Veel testdata maken voelt wat als verspilling. Hetzelfde geldt als je niet alle beschikbare data voor training gebruikt. Er is dan ook veel onderzoek gedaan naar andere manieren, en dat loopt nog. Eén manier is leave-one-out-kruisvalidatie. Je stelt meerdere benaderingen op, en laat telkens één datapunt weg. Dan kijk je hoe goed die benaderingen het weggelaten punt voorspellen. Dit principe wiskundig in detail uitwerken gaat te ver voor de cursus.</p></div>`);
+<p><b>Besluit.</b> Graad 1, want daar is de testfout het kleinst. De trainingsfout daalt wel verder, maar de parabool voorspelt in \(x=3\) de waarde \(0\) in plaats van \(2\).</p></div><div class="prose"><h3>Opmerking 7.1, bias-variance trade-off</h3>
+<ul><li><b>Bias.</b> De trainingsfout is deterministisch: het verschil tussen benadering en meting in de meetpunten. Men noemt ze soms een vertekening (Engels bias).</li>
+<li><b>Variance.</b> De generalisatiefout bereken je in willekeurig gekozen testpunten. Ze is dus een toevalsvariabele, een steekproef (Engels sample) uit de mogelijke generalisatiefouten. Bij overfitting schommelt die fout hevig van punt tot punt, en \(E_{\text{test}}\) meet dan ook die variantie.</li></ul>
+<p>In machine learning heet de keuze van de graad daarom vaak de <b>bias-variance trade-off</b>.</p><h3>Opmerking 7.2, alternatieven voor validatie</h3>
+<p>Testdata apart houden voelt als verspilling. Een alternatief is <b>leave-one-out-kruisvalidatie</b>. Je stelt meerdere benaderingen op en laat telkens één datapunt weg. Dan kijk je hoe goed ze het weggelaten punt voorspellen. De wiskundige uitwerking gaat te ver voor de cursus.</p></div>`);
     ui.quiz(root, { q: 'Je verhoogt de graad van een KK-veelterm van 4 naar 5 (zelfde data). Wat weet je zeker?',
       opts: ['De testfout daalt', 'De trainingsfout stijgt niet', 'Beide fouten dalen', 'De trainingsfout wordt nul'], correct: 1,
       why: 'De veeltermen van graad 4 zitten in die van graad 5, dus de beste benadering van graad 5 is minstens even goed op de trainingsdata. Over de testfout weet je niets zonder te meten.' });

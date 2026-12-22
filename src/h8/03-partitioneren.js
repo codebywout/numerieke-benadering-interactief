@@ -64,13 +64,12 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>De graaf-Laplaciaan</h2>
-<p>Voor heel wat problemen rond het partitioneren van grafen en het clusteren van data bestaan algoritmen die op eigenwaarden steunen. We bekijken een eenvoudig geval. Een graaf met een even aantal knopen moet in twee even grote delen gesplitst worden, en daarbij moeten zo weinig mogelijk bogen doorgeknipt worden.</p>
-<p>Neem een enkelvoudige graaf \(G\) met een even aantal knopen \(N\). Zijn verbindingsmatrix is \(A\). De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
+<p>Splits een graaf met een even aantal knopen in twee even grote delen, en knip daarbij zo weinig mogelijk bogen door. Dat kan met eigenwaarden, zoals bij veel problemen rond grafen en clusters.</p><p>Neem een enkelvoudige graaf \(G\) met een even aantal knopen \(N\). Zijn verbindingsmatrix is \(A\). De verzameling knopen noemen we \(K\) en de verzameling bogen \(B\).</p>
 $$\begin{aligned}K&=\{1,\dots,N\}\\B&=\{(i,j)\in K\times K\mid i\lt j,\ i\text{ is verbonden met }j\}\end{aligned}$$
-<p>De voorwaarde \(i\lt j\) vermijdt dubbels, want de graaf is ongericht. Noem \(g(i)\) de graad van knoop \(i\), het aantal bogen vanuit die knoop. De <b>graaf-Laplaciaan</b> \(L\) is dan</p>
-$$L_{ij}=\begin{cases}-1&\text{als }(i,j)\in B\text{ of }(j,i)\in B,\\g(i)&\text{als }i=j,\\0&\text{anders.}\end{cases}$$
-<p>Er geldt dus \(L=D-A\), met \(D=\operatorname{diag}(g(1),\dots,g(N))\). In Voorbeeld 8.4 bekijken we een graaf met tien knopen.</p>
-<div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, null, { w: 240, h: 180 })}<div class="pr-txt pr-mid">
+<p>De voorwaarde \(i\lt j\) vermijdt dubbels. De graad \(g(i)\) is het aantal bogen vanuit knoop \(i\). De <b>graaf-Laplaciaan</b> \(L\) is dan</p>$$L_{ij}=\begin{cases}-1&\text{als }(i,j)\in B\text{ of }(j,i)\in B,\\g(i)&\text{als }i=j,\\0&\text{anders.}\end{cases}$$
+<p>Er geldt dus \(L=D-A\), met \(D=\operatorname{diag}(g(1),\dots,g(N))\).</p>
+<h3>Voorbeeld 8.4</h3></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een graaf met tien knopen.</p><div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, null, { w: 240, h: 180 })}<div class="pr-txt pr-mid">
 $$L=\begin{bmatrix}3&-1&0&0&0&0&0&0&-1&-1\\-1&4&-1&0&0&0&0&-1&0&-1\\0&-1&3&-1&0&-1&0&0&0&0\\0&0&-1&3&-1&0&-1&0&0&0\\0&0&0&-1&2&-1&0&0&0&0\\0&0&-1&0&-1&2&0&0&0&0\\0&0&0&-1&0&0&2&-1&0&0\\0&-1&0&0&0&0&-1&3&-1&0\\-1&0&0&0&0&0&0&-1&3&-1\\-1&-1&0&0&0&0&0&0&-1&3\end{bmatrix}$$</div></div>
 <p>Op de diagonaal staat het aantal buren van elke knoop, en naast de diagonaal een \(-1\) voor elke boog. Elke rij sommeert daarom tot 0.</p></div>`,
     );
@@ -89,22 +88,18 @@ $$L=\begin{bmatrix}3&-1&0&0&0&0&0&0&-1&-1\\-1&4&-1&0&0&0&0&-1&0&-1\\0&-1&3&-1&0&
       root,
       tex`<div class="prose"><p>Vanaf nu veronderstellen we dat de graaf geconnecteerd is, dus niet uit twee losse stukken bestaat. De eigenwaarden van \(L\) voldoen dan aan</p>
 $$0=\lambda_N\lt\lambda_{N-1}\le\lambda_{N-2}\le\dots\le\lambda_1.$$
-<p>De derde eigenschap suggereert al dat \(\lambda_{N-1}\) iets zegt over de connectiviteit van de graaf. Hoe kleiner \(\lambda_{N-1}\), hoe dichter de graaf bij twee losse stukken ligt en hoe gemakkelijker hij in twee te delen is. Dat maken we nu precies.</p>
-<h2>Een partitie als vector</h2>
-<p>We willen de knopen opdelen in twee disjuncte delen \(K_1\) en \(K_2\), met \(K_1\cup K_2=K\). Zo'n partitie schrijven we als een vector \(x\) met één element per knoop. Dat element is \(+1\) als de knoop in \(K_1\) zit en \(-1\) als hij in \(K_2\) zit.</p>
-$$x_i=\begin{cases}1,&i\in K_1,\\-1,&i\in K_2.\end{cases}$$
-<p>Neem in Voorbeeld 8.4 bijvoorbeeld de knopen 1 tot en met 5 als \(K_1\) en de knopen 6 tot en met 10 als \(K_2\). De bogen die van \(K_1\) naar \(K_2\) lopen, worden doorgeknipt. Die bogen noemen we \(B_x\subseteq B\).</p>
-<div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, [1, 1, 1, 1, 1, -1, -1, -1, -1, -1], { w: 240, h: 180 })}<div class="pr-txt pr-mid">
+<p>Hoe kleiner \(\lambda_{N-1}\), hoe dichter de graaf bij twee losse stukken ligt, en hoe makkelijker je hem in twee deelt. Dat maken we nu precies.</p><h2>Een partitie als vector</h2>
+<p>Verdeel de knopen in twee disjuncte delen \(K_1\) en \(K_2\), met \(K_1\cup K_2=K\). Schrijf dat als een vector \(x\) met één element per knoop.</p>$$x_i=\begin{cases}1,&i\in K_1,\\-1,&i\in K_2.\end{cases}$$
+<p>De doorgeknipte bogen noemen we \(B_x\subseteq B\). Twee even grote delen betekent evenveel \(+1\) als \(-1\), dus \(\mathbf 1^Tx=0\).</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> In Voorbeeld 8.4: \(K_1=\{1,2,3,4,5\}\) en \(K_2=\{6,7,8,9,10\}\). De rode bogen worden doorgeknipt.</p><div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, [1, 1, 1, 1, 1, -1, -1, -1, -1, -1], { w: 240, h: 180 })}<div class="pr-txt pr-mid">
 $$\begin{aligned}x&=(1,1,1,1,1,-1,-1,-1,-1,-1)^T\\\mathbf 1^Tx&=5-5=0\\\#(B_x)&=7\end{aligned}$$</div></div>
-<p>Twee even grote delen betekent evenveel elementen \(+1\) als \(-1\), dus \(\mathbf 1^Tx=0\). Deze partitie is gebalanceerd, maar knipt zeven bogen door. Dat kan beter.</p>
-<p>Om het aantal doorgeknipte bogen te tellen, gebruiken we \(L=D-A\). Dan is \(x^TLx=x^TDx-x^TAx\), en beide stukken kan je per boog uitschrijven.</p>
-<p>Het eerste stuk komt van de diagonaal. Een boog \((i,j)\) verhoogt de graad van zijn twee eindpunten \(i\) en \(j\) elk met 1. Tel je \(g(k)x_k^2\) op over alle knopen, dan levert elke boog dus \(x_i^2+x_j^2\).</p>
-$$x^TDx=\sum_{k=1}^Ng(k)\,x_k^2=\sum_{(i,j)\in B}\bigl(x_i^2+x_j^2\bigr)$$
-<p>Het tweede stuk komt van \(A\). Een boog \((i,j)\) staat twee keer in \(A\), op plaats \((i,j)\) en op plaats \((j,i)\). Hij levert dus twee keer \(x_ix_j\).</p>
-$$x^TAx=\sum_{i=1}^N\sum_{j=1}^NA_{ij}x_ix_j=\sum_{(i,j)\in B}2x_ix_j$$
-<p>Trek je beide stukken van elkaar af, dan levert elke boog een kwadraat.</p>
+<p><b>Besluit.</b> De partitie is gebalanceerd, maar knipt zeven bogen door. Dat kan beter.</p></div><div class="prose">
+<h3>Doorgeknipte bogen tellen</h3>
+<p>Schrijf \(x^TLx=x^TDx-x^TAx\) uit per boog.</p><p><b>Het stuk met \(D\).</b> Een boog \((i,j)\) verhoogt de graad van \(i\) en van \(j\) met 1. Elke boog levert dus \(x_i^2+x_j^2\).</p>$$x^TDx=\sum_{k=1}^Ng(k)\,x_k^2=\sum_{(i,j)\in B}\bigl(x_i^2+x_j^2\bigr)$$
+<p><b>Het stuk met \(A\).</b> Een boog staat twee keer in \(A\), op \((i,j)\) en op \((j,i)\). Hij levert dus twee keer \(x_ix_j\).</p>$$x^TAx=\sum_{i=1}^N\sum_{j=1}^NA_{ij}x_ix_j=\sum_{(i,j)\in B}2x_ix_j$$
+<p><b>Het verschil</b> is een kwadraat per boog.</p>
 $$x^TLx=\sum_{(i,j)\in B}\bigl(x_i^2-2x_ix_j+x_j^2\bigr)=\sum_{(i,j)\in B}(x_i-x_j)^2$$
-<p>Voor een partitievector is dat kwadraat heel eenvoudig.</p>
+<p>Voor een partitievector zijn er maar twee gevallen.</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">boog \((i,j)\)</th><th>\(x_i-x_j\)</th><th>\((x_i-x_j)^2\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">binnen \(K_1\) of binnen \(K_2\)</td><td>\(0\)</td><td>\(0\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">tussen \(K_1\) en \(K_2\)</td><td>\(\pm2\)</td><td>\(4\)</td></tr></tbody></table></div>
@@ -123,11 +118,9 @@ $$\min_{x\in\{-1,1\}^N}\tfrac14x^TLx,\qquad\mathbf 1^Tx=0. \tag{8.7}$$
 <tr><td>512</td><td>\(2.4\cdot10^{152}\)</td></tr></tbody></table></div>
 <p>Alles proberen gaat dus niet voor grote \(N\).</p>
 <h2>De relaxatie</h2>
-<p>Het probleem (8.7) is moeilijk omdat elke \(x_i\) enkel \(1\) of \(-1\) mag zijn. Daarom versoepelen we die eis. De \(x_i\) mogen nu elk reëel getal zijn, maar de lengte van \(x\) ligt vast. Een vector met enkel \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\), dus eisen we \(\|x\|_2^2=N\). Zo krijg je de <b>relaxatie</b></p>
-$$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$
-<p>Elke partitievector voldoet ook aan de voorwaarden van (8.8). Maar (8.8) laat meer vectoren toe, zoals \((1.3,\ 0.5,\ {-}0.5,\ {-}1.3)\). Het minimum van (8.8) is dus nooit groter dan het minimum van (8.7).</p>
-<p>Een klein voorbeeld maakt dat concreet. Het pad van vier knopen heeft drie gebalanceerde partities. Ze knippen 1, 2 of 3 bogen door. De relaxatie vindt een vector die nog lager uitkomt.</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({
+<p>Versoepel de eis dat elke \(x_i\) gelijk is aan \(1\) of \(-1\). De \(x_i\) mogen nu elk reëel getal zijn, maar de lengte van \(x\) ligt vast. Een vector met enkel \(\pm1\) heeft \(\|x\|_2^2=1+1+\dots+1=N\), dus eis dat. Zo krijg je de <b>relaxatie</b></p>$$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \tag{8.8}$$
+<p>Elke partitievector is hier ook toegelaten, naast veel andere vectoren. Het minimum van (8.8) is dus nooit groter dan dat van (8.7).</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het pad van vier knopen. Vergelijk de drie gebalanceerde partities met de relaxatie.</p><div class="pr-case pr-plain pr-big pr-onder"><figure class="pr-fig">${drawGraph({
         pos: [
           [0.05, 0.5],
           [0.35, 0.5],
@@ -150,8 +143,8 @@ $$\min_{x\in\mathbb R^N}\tfrac14x^TLx,\qquad\|x\|_2^2=N,\quad\mathbf 1^Tx=0. \ta
 <tr><td style="text-align:left;font-family:inherit">partitie</td><td style="text-align:left;font-family:inherit">\((1,\ -1,\ -1,\ 1)\)</td><td>\(2\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">partitie</td><td style="text-align:left;font-family:inherit">\((1,\ -1,\ 1,\ -1)\)</td><td>\(3\)</td></tr>
 <tr class="new"><td style="text-align:left;font-family:inherit">relaxatie</td><td style="text-align:left;font-family:inherit">\((1.31,\ 0.54,\ {-}0.54,\ {-}1.31)\)</td><td>\(2-\sqrt2\approx0.586\)</td></tr></tbody></table></div></div></div>
-<p>Die vector is geen partitie, want zijn elementen zijn geen \(\pm1\). Toch wijst hij de beste partitie al aan. De twee linkse knopen zijn positief en de twee rechtse negatief. Splits je volgens het teken, dan krijg je \((1,1,-1,-1)\), de partitie met maar één doorgeknipte boog.</p>
-<p>Hoe vind je die vector in het algemeen? Dat beschrijft de volgende stelling. Het bewijs laat zien waarom de eigenvector bij de tweede kleinste eigenwaarde van \(L\) de oplossing is.</p></div>`,
+<p><b>Besluit.</b> De relaxatie komt lager uit, maar haar vector is geen partitie. Toch wijst hij de beste al aan. Splits volgens het teken, en je krijgt \((1,1,-1,-1)\), met maar één doorgeknipte boog.</p></div><div class="prose">
+<p>Hoe vind je die vector in het algemeen? Het is de eigenvector bij de tweede kleinste eigenwaarde van \(L\).</p></div>`,
     );
     add(
       root,
@@ -173,17 +166,17 @@ $$\min_{y\in\mathbb R^N}\tfrac14\sum_{i=1}^N\lambda_iy_i^2,\qquad\|y\|_2^2=N,\qu
       tex`<div class="prose"><h2>Het algoritme</h2>
 <p>Voor Voorbeeld 8.4 is de oplossing van (8.8) gelijk aan</p>
 $$\begin{aligned}x=\sqrt{10}\,v_9\approx(&1.13,\ 0.63,\ {-}0.65,\ {-}0.92,\ {-}1.48,\\&{-}1.38,\ {-}0.20,\ 0.61,\ 1.13,\ 1.13)^T,\end{aligned}$$
-<p>met minimum \(\tfrac{10}4\lambda_9\approx1.128\). Die vector ligt op de bol en voldoet aan \(\mathbf 1^Tx=0\), maar zijn elementen zijn geen \(\pm1\). Het minimum is ook geen geheel getal, en dus geen echt aantal bogen.</p>
-<p>Door de relaxatie gaat het binaire karakter van \(x\) verloren, want de elementen van \(v_{N-1}\) zijn in het algemeen niet even groot. Daarom maken we de partitie op basis van het teken van die elementen. Het algoritme heeft twee stappen.</p>
-<ol><li>Bereken de eigenvector \(v_{N-1}\) bij de <b>tweede-kleinste</b> eigenwaarde van \(L\).</li>
+<p>met minimum \(\tfrac{10}4\lambda_9\approx1.128\). Dat is geen partitie, want de elementen zijn geen \(\pm1\). Daarom kijken we enkel naar het teken. Het algoritme heeft twee stappen.</p><ol><li>Bereken de eigenvector \(v_{N-1}\) bij de <b>tweede-kleinste</b> eigenwaarde van \(L\).</li>
 <li>Partitioneer de graaf volgens het <b>teken</b> van de elementen van \(v_{N-1}\).</li></ol>
 <p>Voor de typisch grote, ijle en symmetrische matrix \(L\) is het algoritme van Lanczos uit §9.1.3.5 aangewezen.</p>
-<p><b>Opmerking 8.2.</b> Omdat (8.8) minder beperkingen heeft dan (8.7), is het minimum van (8.8) kleiner dan of gelijk aan dat van (8.7). Het minimale aantal bogen dat je bij een gebalanceerde partitie moet doorknippen, is dus minstens \(\tfrac N4\lambda_{N-1}\). De eigenwaarde \(\lambda_{N-1}\) heet de <b>algebraïsche connectiviteit</b> van \(G\), en \(v_{N-1}\) de <b>Fiedler-vector</b>.</p>
-<p>Voor Voorbeeld 8.4 zijn de drie kleinste eigenwaarden van \(L\) gelijk aan \(\lambda_{10}=0\), \(\lambda_9=0.45112801\) en \(\lambda_8=1.22935459\). De tekens van de Fiedler-vector \(v_9\) verdelen de knopen in twee groepen van vijf.</p>
-<div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, X84, { w: 240, h: 180 })}<div class="pr-txt pr-mid">
+<p><b>Opmerking 8.2.</b> Het minimum van (8.8) is hoogstens dat van (8.7). Bij een gebalanceerde partitie moet je dus minstens \(\tfrac N4\lambda_{N-1}\) bogen doorknippen. De eigenwaarde \(\lambda_{N-1}\) heet de <b>algebraïsche connectiviteit</b> van \(G\), en \(v_{N-1}\) de <b>Fiedler-vector</b>.</p></div><div class="voorbeeld vb"><p><b>Gegeven.</b> Voorbeeld 8.4, met kleinste eigenwaarden \(\lambda_{10}=0\), \(\lambda_9=0.45112801\) en \(\lambda_8=1.22935459\). Zoek de beste partitie.</p>
+<h4>1. De tekens van de Fiedler-vector \(v_9\)</h4><div class="pr-case pr-plain pr-big">${paFig(G84.pos, G84.E, X84, { w: 240, h: 180 })}<div class="pr-txt pr-mid">
 $$v_9=\begin{bmatrix}0.35792561\\0.19777282\\-0.20707804\\-0.28943830\\-0.46846236\\-0.43614992\\-0.06220078\\0.19309724\\0.35660813\\0.35792561\end{bmatrix}$$</div></div>
-<p>Zo krijg je \(K_1=\{1,2,8,9,10\}\) en \(K_2=\{3,4,5,6,7\}\), en enkel de bogen \(2-3\) en \(7-8\) worden doorgeknipt. De ondergrens is \(\tfrac{10}4\lambda_9=1.12782004\), en omdat het aantal bogen een geheel getal is, moet je minstens twee bogen doorknippen. De berekende partitie haalt die ondergrens en is dus optimaal.</p>
-<p>Hieronder staan nog enkele kleine voorbeelden, telkens met de Fiedler-vector en de snede die hij oplevert.</p>
+<p>Zo krijg je \(K_1=\{1,2,8,9,10\}\) en \(K_2=\{3,4,5,6,7\}\). Enkel de bogen \(2-3\) en \(7-8\) worden doorgeknipt.</p>
+<h4>2. Kan het beter?</h4>
+<p>De ondergrens is \(\tfrac{10}4\lambda_9=1.12782004\). Het aantal bogen is een geheel getal, dus je moet er minstens twee doorknippen.</p>
+<p><b>Besluit.</b> De partitie haalt de ondergrens en is dus optimaal.</p></div><div class="prose">
+<h3>Twee kleine voorbeelden</h3><p>Hieronder, telkens met de Fiedler-vector en de snede die hij oplevert.</p>
 ${paItem(
   "a. Een pad van vier knopen",
   paFig(
@@ -226,7 +219,7 @@ ${paItem(
   ),
   tex`$$\begin{aligned}\lambda_5&\approx0.438\\v_5&\approx(0.465,\ 0.465,\ 0.261,\ -0.261,\ -0.465,\ -0.465)\\\#(B_x)&=1\ge\lceil\tfrac64\lambda_5\rceil=1\end{aligned}$$`,
 )}
-<p>In beide gevallen knipt het teken van de Fiedler-vector precies één boog door, en dat is het minimum. Bij de twee driehoeken hebben de brugknopen 3 en 4 de kleinste componenten, omdat ze tussen de twee groepen in liggen.</p></div>`,
+<p>Het teken van de Fiedler-vector knipt telkens precies één boog door, en dat is het minimum. Bij de twee driehoeken hebben de brugknopen 3 en 4 de kleinste componenten, omdat ze tussen de groepen liggen.</p></div>`,
     );
     ui.quiz(root, {
       q: "Een geconnecteerde graaf met N = 12 heeft λ_{N−1} = 0.9. Wat weet je over elke gebalanceerde snede?",

@@ -51,20 +51,20 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het netwerk als matrix</h2>
-<p>We bekijken een <b>enkelvoudige graaf</b> met \(N\) knopen. Zo'n graaf is ongericht, heeft hoogstens één boog tussen twee knopen en geen boog van een knoop naar zichzelf. We schrijven hem als een binaire verbindingsmatrix \(A\), met \(A_{ij}=1\) als de knopen \(i\) en \(j\) door een boog verbonden zijn en \(A_{ij}=0\) anders. Omdat de graaf ongericht is, is \(A\) symmetrisch, en omdat er geen boog van een knoop naar zichzelf loopt, staan er nullen op de diagonaal.</p>
-<p>In Voorbeeld 8.3 bekijken we een netwerk van acht knopen.</p>
+<p>Neem een <b>enkelvoudige graaf</b> met \(N\) knopen: ongericht, met hoogstens één boog tussen twee knopen en geen boog van een knoop naar zichzelf. In de verbindingsmatrix is \(A_{ij}=1\) als \(i\) en \(j\) verbonden zijn, en anders \(0\). Ze is dus symmetrisch, met nullen op de diagonaal.</p>
+<h3>Voorbeeld 8.3</h3></div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een netwerk van acht knopen.</p>
 <div class="pr-case pr-plain pr-big">${ceFig(G83.pos, G83.E, null, "", { w: 240, h: 170 })}<div class="pr-txt pr-mid">
 $$A=\begin{bmatrix}0&1&0&1&0&0&0&0\\1&0&1&1&0&0&0&0\\0&1&0&1&1&0&0&0\\1&1&1&0&0&0&0&0\\0&0&1&0&0&1&1&1\\0&0&0&0&1&0&0&0\\0&0&0&0&1&0&0&0\\0&0&0&0&1&0&0&0\end{bmatrix} \tag{8.6}$$</div></div>
 <p>Rij \(i\) bevat een 1 voor elke buur van knoop \(i\). Knoop 5 heeft dus vier buren, en de knopen 6, 7 en 8 hangen enkel aan knoop 5.</p>
+</div><div class="prose">
 <h2>Lussen tellen</h2>
-<p>Een eerste maat voor hoe centraal knoop \(i\) is, is het aantal bogen dat vanuit die knoop vertrekt. Omdat \(A\) binair en symmetrisch is, kan je dat aantal herschrijven als</p>
-$$\sum_{j=1}^NA_{ij}=\sum_{j=1}^NA_{ij}^2=\sum_{j=1}^NA_{ij}A_{ji}=(AA)_{ii}. \tag{8.5}$$
-<p>Je kan dat aantal ook lezen als het aantal <b>lussen van lengte 2</b> die in knoop \(i\) starten, bijvoorbeeld van \(i\) naar een buur \(j\) en terug. Een lus van lengte \(n\) is een rij knopen \((i,k_1,\dots,k_{n-1},i)\) waarin opeenvolgende knopen door een boog verbonden zijn.</p>
-<p>Pas dat toe op knoop 5 van Voorbeeld 8.3. In rij 5 van \(A\) staat een 1 in de kolommen 3, 6, 7 en 8, dus enkel die termen van (8.5) tellen mee. Elke term is een lus van knoop 5 naar een buur en terug.</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: G83.pos, edges: G83.E, w: 240, h: 170, r: () => 14, fill: (i) => (i === 4 ? "var(--hot)" : "var(--accent)"), edgeStyle: (i, j) => (i === 4 || j === 4 ? "stroke:var(--hot);stroke-width:2.6" : "stroke:var(--muted);stroke-width:1.4"), aria: "lussen van lengte 2 vanuit knoop 5" })}</figure><div class="pr-txt pr-mid">
+<p>Een eerste maat voor hoe centraal knoop \(i\) is, is haar aantal bogen. Omdat \(A\) binair en symmetrisch is, is dat</p>$$\sum_{j=1}^NA_{ij}=\sum_{j=1}^NA_{ij}^2=\sum_{j=1}^NA_{ij}A_{ji}=(AA)_{ii}. \tag{8.5}$$
+<p>Dat is ook het aantal <b>lussen van lengte 2</b> vanuit knoop \(i\): naar een buur \(j\) en terug. Een lus van lengte \(n\) is een rij knopen \((i,k_1,\dots,k_{n-1},i)\) waarin opeenvolgende knopen verbonden zijn.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Knoop 5 van Voorbeeld 8.3. In rij 5 van \(A\) staat een 1 in de kolommen 3, 6, 7 en 8.</p><div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: G83.pos, edges: G83.E, w: 240, h: 170, r: () => 14, fill: (i) => (i === 4 ? "var(--hot)" : "var(--accent)"), edgeStyle: (i, j) => (i === 4 || j === 4 ? "stroke:var(--hot);stroke-width:2.6" : "stroke:var(--muted);stroke-width:1.4"), aria: "lussen van lengte 2 vanuit knoop 5" })}</figure><div class="pr-txt pr-mid">
 $$\begin{aligned}(A^2)_{55}&=\sum_{j=1}^8A_{5j}A_{j5}\\&=A_{53}A_{35}+A_{56}A_{65}+A_{57}A_{75}+A_{58}A_{85}\\&=1+1+1+1=4\end{aligned}$$
 <p>De vier lussen zijn \((5,3,5)\), \((5,6,5)\), \((5,7,5)\) en \((5,8,5)\).</p></div></div>
-<p>Zo vind je voor alle knopen samen \(\operatorname{diag}(A^2)=(2,3,3,3,4,1,1,1)\), precies het aantal buren van elke knoop. Uitdrukking (8.5) laat zich zo veralgemenen.</p></div>`,
+<p><b>Besluit.</b> Voor alle knopen samen is \(\operatorname{diag}(A^2)=(2,3,3,3,4,1,1,1)\), het aantal buren van elke knoop.</p></div><div class="prose">
+<p>Hetzelfde werkt voor langere lussen.</p></div>`,
     );
     add(
       root,
@@ -84,10 +84,8 @@ $$\begin{aligned}(A^2)_{55}&=\sum_{j=1}^8A_{5j}A_{j5}\\&=A_{53}A_{35}+A_{56}A_{6
     add(
       root,
       tex`<div class="prose"><h2>Centraliteit</h2>
-<p>Het aantal buren zegt niet alles. Een knoop die verbonden is met knopen die zelf veel bogen hebben, ligt centraler dan een knoop waarvan de buren nauwelijks verbindingen hebben. Daarom nemen we ook de lussen van lengte 3, 4, … mee. Hoe langer een lus, hoe kleiner het gewicht dat ze krijgt. Met de gewichten \(1/2!\), \(1/3!\), … en Stelling 8.2.2 wordt dat</p>
-$$\frac1{2!}(A^2)_{ii}+\frac1{3!}(A^3)_{ii}+\dots+\frac1{n!}(A^n)_{ii}+\cdots$$
-<p>De diagonaal van \(A\) bevat enkel nullen, en enkel de vergelijking tussen de knopen telt. We mogen dus evengoed \(I+A\) toevoegen, en dan staat er een diagonaalelement van de <b>matrixexponentiële</b> \(e^A\).</p>
-$$\Bigl(I+\frac A{1!}+\frac{A^2}{2!}+\dots+\frac{A^n}{n!}+\cdots\Bigr)_{ii}=\bigl(e^A\bigr)_{ii}$$</div>`,
+<p>Het aantal buren zegt niet alles. Een knoop waarvan de buren zelf veel bogen hebben, ligt centraler. Daarom tellen we ook de langere lussen mee, met een gewicht dat kleiner wordt met de lengte: \(1/2!\), \(1/3!\), … Met Stelling 8.2.2 is dat</p>$$\frac1{2!}(A^2)_{ii}+\frac1{3!}(A^3)_{ii}+\dots+\frac1{n!}(A^n)_{ii}+\cdots$$
+<p>We mogen ook \(I+A\) toevoegen. De diagonaal van \(A\) is nul, en \(I\) telt bij elke knoop evenveel op, dus de vergelijking blijft gelijk. Zo krijg je een diagonaalelement van de <b>matrixexponentiële</b> \(e^A\).</p>$$\Bigl(I+\frac A{1!}+\frac{A^2}{2!}+\dots+\frac{A^n}{n!}+\cdots\Bigr)_{ii}=\bigl(e^A\bigr)_{ii}$$</div>`,
     );
     add(
       root,
@@ -100,10 +98,11 @@ $$\Bigl(I+\frac A{1!}+\frac{A^2}{2!}+\dots+\frac{A^n}{n!}+\cdots\Bigr)_{ii}=\big
     add(
       root,
       tex`<div class="prose"><h2>De centraliteit berekenen</h2>
-<p>Je vindt de meest centrale knoop door \(e^A\) te berekenen en de diagonaalelementen te vergelijken. Daarvoor gebruik je een eigenwaardenontbinding. Als \(A=X\operatorname{diag}(\lambda_1,\dots,\lambda_N)X^{-1}\), dan is</p>
+<p>De meest centrale knoop vind je door \(e^A\) te berekenen en de diagonaalelementen te vergelijken. Daarvoor gebruik je een eigenwaardenontbinding. Als \(A=X\operatorname{diag}(\lambda_1,\dots,\lambda_N)X^{-1}\), dan is</p>
 $$e^A=X\operatorname{diag}\bigl(e^{\lambda_1},\dots,e^{\lambda_N}\bigr)X^{-1}.$$
 <p>De kern van zo'n algoritme is dus een volledige eigenwaardenontbinding van \(A\), bijvoorbeeld met het impliciet verschoven QR-algoritme uit §9.2.</p>
-<p>Voor Voorbeeld 8.3 vergelijken we de lussen van lengte 2, de lussen van lengte 3 en de centraliteit. De grootte van een knoop volgt telkens de waarde.</p>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het netwerk van Voorbeeld 8.3. Welke knoop is het meest centraal? De grootte van een knoop volgt telkens de waarde.</p>
 ${ceItem(
   "Lussen van lengte 2",
   ceFig(G83.pos, G83.E, [2, 3, 3, 3, 4, 1, 1, 1], "meeste buren"),
@@ -129,8 +128,8 @@ ${ceItem(
   ),
   tex`$$\begin{aligned}\operatorname{diag}(e^A)=(&3.0279,\ 4.3403,\ 3.9914,\ 4.3403,\\&3.9126,\ 1.6945,\ 1.6945,\ 1.6945)\end{aligned}$$`,
 )}
-<p>De diagonaal van \(A^2\) geeft inderdaad het aantal buren, en daar wint knoop 5. Toch zijn volgens Definitie 8.2.1 de knopen 2 en 4 het meest centraal. Zij zitten in het dichte blok \(\{1,2,3,4\}\) en liggen elk op twee driehoeken, terwijl de buren van knoop 5 enkel aan knoop 5 hangen. De lussen met lengte groter dan 2 geven de doorslag.</p>
-<p>Hieronder staan nog enkele kleine voorbeelden, telkens met het aantal buren en de centraliteit.</p>
+<p><b>Besluit.</b> Knoop 5 heeft de meeste buren, maar volgens Definitie 8.2.1 zijn de knopen 2 en 4 het meest centraal. Zij liggen elk op twee driehoeken in het dichte blok \(\{1,2,3,4\}\). De langere lussen geven de doorslag.</p></div><div class="prose">
+<h3>Drie kleine voorbeelden</h3><p>Hieronder, telkens met het aantal buren en de centraliteit.</p>
 ${ceItem(
   "a. Een pad van drie knopen",
   ceFig(

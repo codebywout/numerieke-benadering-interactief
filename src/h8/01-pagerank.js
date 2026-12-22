@@ -114,14 +114,15 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het web als matrix</h2>
-<p>Typ je een zoekopdracht in, dan vindt een zoekmachine al snel duizenden pagina's die de juiste woorden bevatten. De echte vraag is in welke volgorde ze die toont. PageRank beantwoordt die vraag zonder naar de inhoud van de pagina's te kijken. Het gebruikt enkel de manier waarop ze naar elkaar verwijzen.</p>
-<p>Crawlers brengen dat netwerk van links in kaart, en we schrijven het als een gerichte graaf. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) een link naar \(P_j\) bevat. Bevat \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>
-$$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
-<p>Je kan die matrix lezen als het gedrag van een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans, en rij \(i\) van \(A\) bevat dus precies de kansen om met één klik op elke andere pagina te belanden. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
-<p>In Voorbeeld 8.1 bekijken we een klein web van zes pagina's.</p>
+<p>Een zoekmachine vindt al snel duizenden pagina's met de juiste woorden. In welke volgorde toont ze die? PageRank kijkt daarvoor niet naar de inhoud, enkel naar hoe de pagina's naar elkaar verwijzen.</p>
+<p>Crawlers brengen het web in kaart als een <b>gerichte graaf</b>. Elke pagina \(P_i\) is een knoop, en er loopt een pijl van \(i\) naar \(j\) als \(P_i\) naar \(P_j\) linkt. Heeft \(P_i\) in totaal \(N_i\) links, dan is de gewogen verbindingsmatrix</p>$$A_{ij}=\begin{cases}1/N_i&\text{als }P_i\text{ naar }P_j\text{ linkt},\\0&\text{anders}.\end{cases}$$
+<p>Denk aan een surfer die lukraak op links klikt. Staat hij op \(P_i\), dan kiest hij elk van de \(N_i\) links met dezelfde kans. Rij \(i\) van \(A\) bevat die kansen. Een matrix van zulke overgangskansen heet een <b>Markov</b>-matrix.</p>
+<h3>Voorbeeld 8.1</h3></div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een klein web van zes pagina's.</p>
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${drawGraph({ pos: PR_GRAPHS.vb81.pos, edges: PR_GRAPHS.vb81.E, directed: true, w: 240, h: 190, r: () => 14, fill: (i) => (i === 1 ? "var(--hot)" : "var(--accent)"), aria: "webgraaf van Voorbeeld 8.1" })}${prLeg("var(--hot)", "geen uitgaande links")}</figure><div class="pr-txt pr-mid">
 $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix} \tag{8.1}$$</div></div>
-<p>Pagina 1 linkt naar de pagina's 2 en 3, dus rij 1 bevat twee keer \(\tfrac12\). Pagina 3 heeft drie links en verdeelt haar kans in drie gelijke delen. Rij 2 is helemaal nul, want pagina 2 bevat geen enkele link, zodat de surfer daar vastloopt. Zo'n pagina heet een <b>dangling node</b>, en we zullen er straks iets mee moeten doen.</p></div>`,
+<ul><li><b>Rij 1:</b> pagina 1 linkt naar 2 en 3, dus twee keer \(\tfrac12\).</li>
+<li><b>Rij 3:</b> pagina 3 heeft drie links, dus drie keer \(\tfrac13\).</li>
+<li><b>Rij 2 is nul:</b> pagina 2 heeft geen links, en de surfer loopt er vast. Zo'n pagina heet een <b>dangling node</b>.</li></ul></div>`,
     );
     {
       const mk = (lbl, pos, E, M, fill, leg = "") =>
@@ -203,13 +204,14 @@ $$A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\0&0&0&0&0&0\\\frac13&\frac13&0&0&\fr
     add(
       root,
       tex`<div class="prose"><h2>De scores</h2>
-<p>Welke score \(r(P_i)\ge0\) moet elke pagina nu krijgen? Het idee is dat een link werkt als een stem. Een pagina is belangrijk als veel andere pagina's naar haar verwijzen, maar niet elke stem weegt even zwaar. Een link vanaf een pagina die zelf een hoge score heeft, telt meer. En omdat een pagina haar stem verdeelt over al haar links, is een link vanaf een pagina met weinig uitgaande links meer waard dan een link vanaf een pagina die naar honderd andere verwijst.</p>
-<p>Schrijf \(B_i\) voor de verzameling pagina's die naar \(P_i\) verwijzen. Die drie principes samen geven</p>
-$$r(P_i)\approx\sum_{j\in B_i}\frac{r(P_j)}{N_j},\qquad i=1,\dots,N. \tag{8.2}$$
-<p>Elke pagina geeft haar score dus in gelijke delen door aan de pagina's waarnaar ze verwijst. Verzamel je de scores in de <b>PageRank-vector</b> \(\Pi=[r(P_1)\ \cdots\ r(P_N)]^T\), dan is het rechterlid van (8.2) precies component \(i\) van \(A^T\Pi\). Zo wordt (8.2)</p>
-$$A^T\Pi\approx\Pi. \tag{8.3}$$
-<p>Waarom staat hier \(\approx\) en geen gelijkheid? Elke score hangt af van de andere scores, dus (8.3) is een stelsel van \(N\) vergelijkingen waarin alle onbekenden met elkaar verweven zijn. Lees elke vergelijking van \(A^T\Pi=\Pi\) als een balans. Links staat wat pagina \(i\) via haar inkomende links ontvangt, rechts haar eigen score. Omdat we de scores ook willen normaliseren, zoeken we een oplossing van die balans met \(\Pi_1+\dots+\Pi_N=1\).</p>
-<p>Voor een willekeurig web kan dat op drie manieren mislopen. Zo'n oplossing bestaat niet, ze bestaat maar geeft sommige pagina's onterecht score 0, of er zijn er oneindig veel. De drie kleine webben hieronder tonen elk één van die problemen.</p></div>`,
+<p>Welke score \(r(P_i)\ge0\) krijgt elke pagina? Een link werkt als een stem.</p>
+<ul><li>Een pagina is belangrijk als veel andere pagina's naar haar verwijzen.</li>
+<li>Een link vanaf een pagina met een hoge score telt meer.</li>
+<li>Een pagina verdeelt haar stem over al haar links. Met weinig links is elke link dus meer waard.</li></ul>
+<p>Schrijf \(B_i\) voor de pagina's die naar \(P_i\) verwijzen. Dan is</p>$$r(P_i)\approx\sum_{j\in B_i}\frac{r(P_j)}{N_j},\qquad i=1,\dots,N. \tag{8.2}$$
+<p>Elke pagina geeft haar score dus in gelijke delen door. Zet de scores in de <b>PageRank-vector</b> \(\Pi=[r(P_1)\ \cdots\ r(P_N)]^T\). Het rechterlid van (8.2) is component \(i\) van \(A^T\Pi\), dus</p>$$A^T\Pi\approx\Pi. \tag{8.3}$$
+<p>Lees elke vergelijking van \(A^T\Pi=\Pi\) als een balans: links wat pagina \(i\) ontvangt, rechts haar eigen score. We zoeken een oplossing met \(\Pi_1+\dots+\Pi_N=1\).</p>
+<p><b>Waarom \(\approx\) en geen gelijkheid?</b> Met een gelijkheid kan het mislopen: er is geen oplossing, sommige pagina's krijgen onterecht score 0, of er zijn oneindig veel oplossingen. De drie kleine webben tonen elk één probleem.</p></div>`,
     );
     const prFig = (pos, E, fill, leg = "") =>
       `<figure class="pr-fig">${drawGraph({ pos, edges: E, directed: true, w: 200, h: 130, r: () => 14, fill, aria: "webgraaf" })}${leg}</figure>`;
@@ -270,12 +272,8 @@ $$\begin{aligned}A^T\Pi=\Pi&\iff\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&
       root,
       tex`<div class="prose">
 <h2>Twee aanpassingen</h2>
-<p>Voorbeeld 8.1 heeft de eerste twee problemen tegelijk. Rij 2 is nul, en de pagina's 4, 5 en 6 vormen een gesloten groep, zodat de pagina's 1, 2 en 3 uiteindelijk score nul zouden krijgen. PageRank lost alle drie de problemen op met twee kleine aanpassingen van \(A\).</p>
-<p>Concreet gebeurt alles in stappen. Robot crawlers brengen het netwerk in kaart en indexeren de gevonden pagina's. Op basis van de structuur van het netwerk berekent men regelmatig een score voor elke pagina. Typt een gebruiker zoektermen in, dan stelt de zoekmachine de pagina's voor waarin die termen staan, gesorteerd volgens hun score. De vergelijkingen (8.2) en (8.3) gebruiken \(\approx\) en geen \(=\), omdat de vergelijkingen met een gelijkheid mogelijk inconsistent zijn. Om dat te vermijden, en tegelijk een snel algoritme mogelijk te maken, past men \(A\) een klein beetje aan.</p>
-<p>De eerste aanpassing gaat over de dangling nodes. Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\), alsof een pagina zonder links virtuele links naar alle \(N\) pagina's bevat. De surfer die vastzit, springt naar een willekeurige pagina. De nieuwe matrix heet \(\tilde A\). Al haar elementen zijn \(\ge0\) en elke rijsom is 1, dus \(\tilde A\) is <b>rij-stochastisch</b>. Voor grote \(N\) verandert dat het rechterlid van (8.2) nauwelijks, door het gewicht \(1/N\).</p>
-<p>De tweede aanpassing heet <b>teleportatie</b>. Kies een kleine \(\alpha\in(0,1)\) en vorm</p>
-$$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
-<p>Dat komt neer op virtuele links met een klein gewicht tussen elk paar pagina's. Bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, maar is nu ook <b>irreduceerbaar</b>. Dat betekent dat de bijhorende graaf <b>sterk geconnecteerd</b> is. Elke knoop kan elke andere bereiken als je de richting van de pijlen volgt. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok.</p>
+<p>Voorbeeld 8.1 heeft de eerste twee problemen tegelijk: rij 2 is nul, en de pagina's 4, 5 en 6 vormen een gesloten groep. PageRank lost alle drie de problemen op met twee kleine aanpassingen van \(A\). Dat maakt ook een snel algoritme mogelijk.</p><p><b>1. Virtuele links voor dangling nodes.</b> Vervang elke nulrij door \(\tfrac1N\mathbf 1^T\). De surfer die vastzit, springt dan naar een willekeurige pagina. De nieuwe matrix \(\tilde A\) is <b>rij-stochastisch</b>: alle elementen zijn \(\ge0\) en elke rijsom is 1. Voor grote \(N\) verandert (8.2) nauwelijks, door het gewicht \(1/N\).</p><p><b>2. Teleportatie.</b> Kies een kleine \(\alpha\in(0,1)\) en vorm</p>$$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
+<p>Bij elke klik volgt de surfer met kans \(1-\alpha\) een link, en springt hij met kans \(\alpha\) naar een willekeurige pagina. \(\hat A\) blijft rij-stochastisch, en is nu ook <b>irreduceerbaar</b>: de graaf is <b>sterk geconnecteerd</b>, dus elke knoop bereikt elke andere langs de pijlen. Equivalent is er geen permutatie die van \(\hat A\) een blok-driehoeksmatrix maakt met meer dan één diagonaalblok.</p>
 </div>`,
     );
     {
@@ -322,13 +320,15 @@ $$\hat A=(1-\alpha)\tilde A+\alpha\,\frac1N\mathbf 1\mathbf 1^T.$$
       });
       add(
         root,
-        tex`<div class="prose"><p>Zo ziet dat eruit voor Voorbeeld 8.1. De eerste aanpassing geeft pagina 2 virtuele links naar alle zes pagina's, zodat rij 2 van \(\tilde A\) overal \(\tfrac16\) bevat.</p>
+        tex`<div class="voorbeeld vb"><p><b>Gegeven.</b> Het web van Voorbeeld 8.1, met \(\alpha=0.1\). Bereken \(\tilde A\) en \(\hat A\).</p>
+<h4>1. Virtuele links voor pagina 2</h4>
+<p>De eerste aanpassing geeft pagina 2 virtuele links naar alle zes pagina's, zodat rij 2 van \(\tilde A\) overal \(\tfrac16\) bevat.</p>
 <div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig1}${prLegs(prLegL(DASH, "virtuele link"))}</figure><div class="pr-txt pr-mid">
 $$\tilde A=\begin{bmatrix}0&\frac12&\frac12&0&0&0\\\frac16&\frac16&\frac16&\frac16&\frac16&\frac16\\\frac13&\frac13&0&0&\frac13&0\\0&0&0&0&\frac12&\frac12\\0&0&0&\frac12&0&\frac12\\0&0&0&1&0&0\end{bmatrix}$$</div></div>
-<p>Neem nu \(\alpha=0.1\). Elk element van \(\tilde A\) wordt dan \(0.9\) keer zichzelf plus \(\tfrac{0.1}6=\tfrac1{60}\). Een \(\tfrac12\) wordt \(\tfrac{28}{60}\) en een nul wordt \(\tfrac1{60}\). In de graaf is nu elk paar pagina's verbonden, de oranje paren enkel via teleportatie.</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, "enkel via teleportatie"))}</figure><div class="pr-txt pr-mid">
-$$\hat A=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T=\frac1{60}\begin{bmatrix}1&28&28&1&1&1\\10&10&10&10&10&10\\19&19&1&1&19&1\\1&1&1&1&28&28\\1&1&1&28&1&28\\1&1&1&55&1&1\end{bmatrix}$$</div></div>
-<p>Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik. Daarom is \(\hat A\) irreduceerbaar.</p></div>`,
+<h4>2. Teleportatie</h4>
+<p>Elk element van \(\tilde A\) wordt \(0.9\) keer zichzelf plus \(\tfrac{0.1}6=\tfrac1{60}\). Een \(\tfrac12\) wordt \(\tfrac{28}{60}\), een nul wordt \(\tfrac1{60}\). De oranje paren zijn enkel via teleportatie verbonden.</p><div class="pr-case pr-plain pr-big"><figure class="pr-fig">${fig2}${prLegs(prLegL(DOT, "enkel via teleportatie"))}</figure><div class="pr-txt pr-mid">
+$$\begin{aligned}\hat A&=0.9\,\tilde A+\frac{0.1}{6}\mathbf 1\mathbf 1^T\\&=\frac1{60}\begin{bmatrix}1&28&28&1&1&1\\10&10&10&10&10&10\\19&19&1&1&19&1\\1&1&1&1&28&28\\1&1&1&28&1&28\\1&1&1&55&1&1\end{bmatrix}\end{aligned}$$</div></div>
+<p><b>Besluit.</b> Alle elementen van \(\hat A\) zijn positief, dus elke pagina bereikt elke andere in één klik. Daarom is \(\hat A\) irreduceerbaar.</p></div>`,
       );
     }
     add(
@@ -416,22 +416,19 @@ $$\begin{aligned}\hat A^T\Pi=\Pi&\iff(1-\alpha)\begin{bmatrix}0&1&0&0\\1&0&0&0\\
     add(
       root,
       tex`<div class="prose"><h2>De scores berekenen</h2>
-<p>Op basis van die stelling vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
+<p>Daarom vervangt PageRank (8.3) door het eigenwaardeprobleem</p>
 $$\hat A^T\Pi=1\cdot\Pi. \tag{8.4}$$
-<p>Waarom heeft (8.4) een oplossing? Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\) en is 1 een eigenwaarde van \(\hat A\). Een matrix en haar getransponeerde hebben altijd dezelfde eigenwaarden, dus is 1 ook een eigenwaarde van \(\hat A^T\). Volgens de stelling is ze enkelvoudig, zodat er precies één oplossing \(\Pi\ge0\) met som 1 is. Die bereken je met de methode van de machten.</p>
-<p>De elementen van \(\Pi\) hebben allemaal hetzelfde teken. Daardoor kan je de pagina's ordenen.</p>
-<p><b>Waarom gaat het om de dominante eigenwaarde?</b> Een eigenvector \(v\) bij eigenwaarde \(\lambda\) voldoet aan \(\hat A^Tv=\lambda v\). In (8.4) staat precies dat, met \(v=\Pi\) en \(\lambda=1\). De gezochte \(\Pi\) is dus een eigenvector van \(\hat A^T\) bij eigenwaarde 1. Die 1 is ook de grootste eigenwaarde in absolute waarde, om de volgende reden.</p>
-<div class="pr-case pr-plain pr-big"><figure class="pr-fig"><svg viewBox="0 0 250 176" style="width:100%;display:block" role="img" aria-label="eigenwaarden in de eenheidscirkel, enkel 1 ligt op de rand"><line x1="20" y1="90" x2="230" y2="90" style="stroke:var(--line);stroke-width:1.2"/><line x1="115" y1="6" x2="115" y2="174" style="stroke:var(--line);stroke-width:1.2"/><circle cx="115" cy="90" r="75" style="fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"/><circle cx="160.8" cy="90" r="3" style="fill:var(--accent)"/><circle cx="108.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="87.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="81.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="190" cy="90" r="5" style="fill:var(--hot)"/><text x="160.8" y="80" text-anchor="middle" style="font-size:12px;fill:var(--accent)">0.61</text><text x="81.3" y="80" text-anchor="middle" style="font-size:12px;fill:var(--accent)">−0.45</text><text x="199" y="82" text-anchor="start" style="font-size:12px;fill:var(--hot)">λ = 1</text><text x="172" y="28" text-anchor="start" style="font-size:12px;fill:var(--muted)">|λ| = 1</text></svg></figure><div class="pr-txt pr-mid">
-<p>Elke rij van \(\hat A\) bevat getallen \(\ge0\) met som 1. Elk element van \(\hat Ax\) is dus een gewogen gemiddelde van de elementen van \(x\), en een gemiddelde is nooit groter dan het grootste element. Daarom geldt \(\|\hat Ax\|_\infty\le\|x\|_\infty\).</p>
-<p>Is \(\hat Ax=\lambda x\) met \(x\ne0\), dan volgt \(|\lambda|\,\|x\|_\infty\le\|x\|_\infty\), en dus \(|\lambda|\le1\). Geen enkele eigenwaarde is in absolute waarde groter dan 1. Omdat \(\hat A^T\) dezelfde eigenwaarden heeft, is 1 ook daar de dominante eigenwaarde.</p></div></div>
-<p>Dat komt goed uit, want de methode van de machten vindt net de eigenvector bij de dominante eigenwaarde. Ze vermenigvuldigt een startvector telkens opnieuw met \(\hat A^T\). De bijdrage van een eigenwaarde met \(|\lambda|<1\) krimpt met een factor \(|\lambda|\) per stap, en enkel het deel langs \(\Pi\) blijft over. Voor (8.4) gebruikt men varianten van die methode. In sommige teksten heet (8.4) "het grootste eigenwaardeprobleem ter wereld", omdat er één onbekende per webpagina is.</p>
-<p><b>Opmerking 8.1.</b> Lees \(\hat A\) als de overgangsmatrix van een Markov-keten. Dan is \(\Pi\), genormaliseerd in de 1-norm, een stationaire verdeling. Dat is een kansverdeling over de knopen die niet verandert in de (discrete) tijd. Zet de surfer volgens \(\Pi\) op een pagina en laat hem één keer klikken. Dan is hij daarna nog altijd volgens \(\Pi\) verdeeld, want \(\Pi^T\hat A=\Pi^T\).</p>
-<h3>Voorbeeld 8.2</h3>
-<p>Voor Voorbeeld 8.1 met \(\alpha=0.1\) vind je de matrices \(\tilde A\) en \(\hat A\) van hierboven. De genormaliseerde dominante eigenvector, de PageRank-vector, is</p>
-$$\Pi=(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
-<p>De cursus spreekt hier over de dominante eigenvector van \(\hat A\). Bedoeld is die van \(\hat A^T\), zoals in (8.4). De dominante eigenvector van \(\hat A\) zelf is immers \(\mathbf 1\).</p>
-<h3>Van scores naar zoekresultaat</h3>
-<p>De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf. Zoek je in Voorbeeld 8.1 op twee termen, met term 1 op de pagina's 1, 4 en 6 en term 2 op de pagina's 1 en 3, dan zijn de pagina's 1, 3, 4 en 6 relevant. De zoekmachine toont ze volgens \(\Pi\), dus eerst pagina 4, dan 6, 3 en 1.</p></div>`,
+<p><b>Er is precies één oplossing.</b> Elke rij van \(\hat A\) sommeert tot 1, dus \(\hat A\mathbf 1=\mathbf 1\) en 1 is een eigenwaarde van \(\hat A\). Een matrix en haar getransponeerde hebben dezelfde eigenwaarden, dus ook van \(\hat A^T\). Volgens de stelling is ze enkelvoudig, met één oplossing \(\Pi\ge0\) met som 1. Alle elementen hebben hetzelfde teken, dus je kan de pagina's ordenen.</p><p><b>1 is ook de dominante eigenwaarde</b>, de grootste in absolute waarde.</p><div class="pr-case pr-plain pr-big"><figure class="pr-fig"><svg viewBox="0 0 250 176" style="width:100%;display:block" role="img" aria-label="eigenwaarden in de eenheidscirkel, enkel 1 ligt op de rand"><line x1="20" y1="90" x2="230" y2="90" style="stroke:var(--line);stroke-width:1.2"/><line x1="115" y1="6" x2="115" y2="174" style="stroke:var(--line);stroke-width:1.2"/><circle cx="115" cy="90" r="75" style="fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 3"/><circle cx="160.8" cy="90" r="3" style="fill:var(--accent)"/><circle cx="108.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="87.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="81.3" cy="90" r="3" style="fill:var(--accent)"/><circle cx="190" cy="90" r="5" style="fill:var(--hot)"/><text x="160.8" y="80" text-anchor="middle" style="font-size:12px;fill:var(--accent)">0.61</text><text x="81.3" y="80" text-anchor="middle" style="font-size:12px;fill:var(--accent)">−0.45</text><text x="199" y="82" text-anchor="start" style="font-size:12px;fill:var(--hot)">λ = 1</text><text x="172" y="28" text-anchor="start" style="font-size:12px;fill:var(--muted)">|λ| = 1</text></svg></figure><div class="pr-txt pr-mid">
+<p>Elk element van \(\hat Ax\) is een gewogen gemiddelde van de elementen van \(x\), want elke rij bevat getallen \(\ge0\) met som 1. Een gemiddelde is nooit groter dan het grootste element, dus \(\|\hat Ax\|_\infty\le\|x\|_\infty\).</p><p>Is \(\hat Ax=\lambda x\) met \(x\ne0\), dan volgt \(|\lambda|\,\|x\|_\infty\le\|x\|_\infty\), en dus \(|\lambda|\le1\). Omdat \(\hat A^T\) dezelfde eigenwaarden heeft, is 1 ook daar de dominante eigenwaarde.</p></div></div>
+<p>Dat komt goed uit, want de <b>methode van de machten</b> vindt net die eigenvector. Ze vermenigvuldigt een startvector telkens opnieuw met \(\hat A^T\). De bijdrage van een eigenwaarde met \(|\lambda|<1\) krimpt per stap met een factor \(|\lambda|\), en enkel het deel langs \(\Pi\) blijft over. In de praktijk gebruikt men varianten van die methode. (8.4) heet soms "het grootste eigenwaardeprobleem ter wereld", met één onbekende per webpagina.</p><p><b>Opmerking 8.1.</b> Zie \(\hat A\) als de overgangsmatrix van een Markov-keten. Dan is \(\Pi\), genormaliseerd in de 1-norm, een <b>stationaire verdeling</b>: een kansverdeling over de knopen die niet verandert in de (discrete) tijd. Zet de surfer volgens \(\Pi\) op een pagina en laat hem één keer klikken. Hij is daarna nog altijd volgens \(\Pi\) verdeeld, want \(\Pi^T\hat A=\Pi^T\).</p><h3>Voorbeeld 8.2</h3>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(\hat A\) van Voorbeeld 8.1 met \(\alpha=0.1\). Een gebruiker zoekt op twee termen. Term 1 staat op de pagina's 1, 4 en 6, term 2 op de pagina's 1 en 3.</p>
+<h4>1. De PageRank-vector</h4>
+<p>De genormaliseerde dominante eigenvector van \(\hat A^T\) is</p>$$\Pi=(0.037,\ 0.054,\ 0.042,\ 0.375,\ 0.206,\ 0.286)^T.$$
+<p>(De cursus schrijft hier \(\hat A\), maar bedoelt \(\hat A^T\) zoals in (8.4). De dominante eigenvector van \(\hat A\) zelf is \(\mathbf 1\).)</p>
+<h4>2. Het zoekresultaat</h4>
+<p>Relevant zijn de pagina's 1, 3, 4 en 6. Sorteer ze volgens \(\Pi\).</p>
+<p><b>Besluit.</b> De zoekmachine toont eerst pagina 4, dan 6, 3 en 1. De scores hangen niet af van de zoekopdracht, dus berekent men ze één keer vooraf.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom bestaat er na de twee aanpassingen altijd precies één PageRank-vector met som 1?",

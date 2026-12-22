@@ -171,49 +171,44 @@ lessons.push({
       root,
       tex`<div class="prose">
 <h2>Overfitting vermijden, het principe van regularisatie</h2>
-<p>Regularisatie vertrekt van een eenvoudige vaststelling. Een model met meer vrijheidsgraden, zoals een veelterm van hogere graad, kan ook modellen met minder vrijheidsgraden voorstellen. Je zet gewoon de coëfficiënten van de hoogste termen op nul.</p>
-${vrijheidsFiguur()}
-<p>Dat lost het probleem van overfitting niet rechtstreeks op. Je moet nog altijd kiezen welke termen je meeneemt en welke niet. Maar het brengt je op een idee. Zoek een evenwicht tussen de beste benadering en een benadering met kleine coëfficiënten.</p>
-<p>Om overfitting te vermijden, voeg je dus aan de kostfunctie een term toe die grote coëfficiënten bestraft. Schrijf opnieuw</p>
-$$y_n(x)=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.7}$$
-<p>met \(\{\varphi_k\}\) de veeltermbasis en \(c=[c_0,\ldots,c_n]\) de vector van coëfficiënten. De geregulariseerde kostfunctie is</p>
+<p>Een model met meer vrijheidsgraden kan ook de eenvoudigere modellen voorstellen. Zet bij een veelterm gewoon de coëfficiënten van de hoogste termen op nul.</p>${vrijheidsFiguur()}
+<p>Maar dan moet je nog kiezen welke termen je meeneemt. <b>Het idee van regularisatie:</b> neem een rijk model, en voeg aan de kostfunctie een term toe die grote coëfficiënten bestraft. Schrijf opnieuw</p>$$y_n(x)=\sum_{k=0}^nc_k\,\varphi_k(x), \tag{7.7}$$
+<p>met basis \(\{\varphi_k\}\) en \(c=[c_0,\ldots,c_n]\) de vector van coëfficiënten. De geregulariseerde kostfunctie is</p>
 $$\begin{aligned}E_{\text{reg}}(c)&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda F(c)\\&=\|D(Ac-f)\|^2+\lambda F(c).\end{aligned} \tag{7.8}$$
-<p>Hier is \(A\) de matrix met \(a_{ik}=\varphi_k(x_i)\) en \(D=\operatorname{diag}(\sqrt{w_i})\), zoals in hoofdstuk 6. Het getal \(\lambda\) heet een hyperparameter of methodeparameter. Daarmee regel je de invloed van de regularisatie. Je kan nu drie dingen vaststellen.</p>
-<ul><li>Je moet \(\lambda\) nog kiezen. Hoe groter \(\lambda\), hoe harder grote coëfficiënten bestraft worden. Bij \(\lambda=0\) speelt de regularisatie geen rol, en heb je de gewone beste benadering. Gaat \(\lambda\) naar oneindig, dan gaat de oplossing naar \(c\to0\). Elke positieve \(\lambda\) laat de coëfficiënten krimpen ten opzichte van de beste benadering zonder regularisatie. Een goede \(\lambda\) ligt daartussen. Je vindt ze door de generalisatiefout te vergelijken voor verschillende waarden van \(\lambda\).</li>
-<li>Je moet \(F(c)\) nog kiezen. Kies je de 2-norm,
-$$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
-dan krijg je een vereenvoudigde versie van Tikhonovregularisatie. In machine learning heet dat ridge regression. Kies je de 1-norm,
-$$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
-dan krijg je LASSO-regularisatie.</li>
-<li>In de vorige hoofdstukken zag je dat de beste benadering in een ruimte, bijvoorbeeld de veeltermen van graad \(n\), uniek is. Ze hangt niet af van de basis die je kiest. De basis heeft wel invloed op de numerieke eigenschappen, en dus op hoe nauwkeurig je de beste benadering vindt. De monomiale basis geeft bijvoorbeeld een grammatrix met een groot conditiegetal. Chebyshev-veeltermen geven meestal een kleiner conditiegetal. Met regularisatie hangt de benadering zelf wel af van de basis. De basis bepaalt de grootte van de coëfficiënten \(c\). Dezelfde veelterm heeft in verschillende basissen verschillende waarden voor \(F(c)\). De oplossing van het regularisatieprobleem kan dus afhangen van de gekozen basis.</li></ul>
-<p>Hieronder zie je dat voor een veelterm van graad 9: zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>
-${lambdaFiguur()}
+<p>Hier is \(a_{ik}=\varphi_k(x_i)\) en \(D=\operatorname{diag}(\sqrt{w_i})\), zoals in hoofdstuk 6. Er blijven twee keuzes, en één waarschuwing.</p>
+<ul><li><b>De hyperparameter \(\lambda\)</b> regelt hoe hard je straft.
+<ul><li>\(\lambda=0\): de gewone beste benadering.</li>
+<li>\(\lambda\to\infty\): de oplossing gaat naar \(c\to0\).</li>
+<li>Daartussen krimpen de coëfficiënten. Je vindt een goede \(\lambda\) door de generalisatiefout te vergelijken.</li></ul></li>
+<li><b>De straf \(F(c)\).</b> Met de 2-norm,$$F(c)=\|c\|_2^2=\sum_{k=0}^nc_k^2, \tag{7.9}$$
+krijg je <b>ridge regression</b>, een eenvoudige vorm van Tikhonovregularisatie. Met de 1-norm,$$F(c)=\|c\|_1=\sum_{k=0}^n|c_k|, \tag{7.10}$$
+krijg je <b>LASSO</b>.</li>
+<li><b>De basis telt nu mee.</b> Zonder straf hangt de beste benadering niet af van de basis, enkel haar numerieke nauwkeurigheid. Zo geven monomen een groot conditiegetal en Chebyshev-veeltermen meestal een kleiner. Met straf hangt ook de benadering zelf af van de basis, want dezelfde veelterm heeft in een andere basis een andere \(F(c)\).</li></ul><p>Hieronder een veelterm van graad 9. Zonder straf slingert ze, met een passende \(\lambda\) volgt ze de echte functie (gestippeld), en met een veel te grote \(\lambda\) wordt ze bijna nul.</p>${lambdaFiguur()}
 <h2>Tikhonovregularisatie of \(L_2\)-regularisatie</h2>
-<p>Je zoekt de beste benadering met begrensde coëfficiënten, waarbij je de grootte van de coëfficiënten meet in de 2-norm. De kostfunctie wordt</p>
-$$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
-<p>met \(\lambda\) een te kiezen hyperparameter en \(D\) de diagonaalmatrix met elementen \((\sqrt{w_i})_{i=1}^N\). Met \(W=D^2\) kan je (7.11) zo schrijven.</p>
-$$\begin{aligned}E_{\text{reg}}(c)&=(Ac-f)^TW(Ac-f)+\lambda c^Tc\\&=c^T(A^TWA+\lambda I)c-f^TWAc-c^TA^TWf+f^TWf\\&=c^T(A^TWA+\lambda I)c-2f^TWAc+f^TWf.\end{aligned} \tag{7.12}$$
-<p>In de laatste stap gebruik je dat \(f^TWAc=(f,Ac)=(Ac,f)=c^TA^TWf\) voor reële \(f\), \(A\) en \(c\). Het is één getal, dus gelijk aan zijn getransponeerde. Deze doelfunctie is minimaal in \(c=c^*\) als</p>
-$$\nabla_cE_{\text{reg}}(c^*)=0. \tag{7.13}$$
-<p>Pas de productregel toe. De vector \(c\) staat twee keer in \(c^T(A^TWA+\lambda I)c\). Elke keer geeft hij een bijdrage \(c^T(A^TWA+\lambda I)\), omdat de matrix symmetrisch is.</p>
-$$\begin{aligned}\nabla_cE_{\text{reg}}(c)&=\nabla_c\bigl(c^T(A^TWA+\lambda I)c\bigr)-2f^TWA\\&=2c^T(A^TWA+\lambda I)-2f^TWA.\end{aligned}$$
-<p>Stel dat gelijk aan nul en transponeer. Als optimaliteitsvoorwaarde krijg je een lineair stelsel voor de coëfficiënten \(c^*\). Vergelijk met (6.10).</p>
-$$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
-<p>Vergeleken met het normaalstelsel (6.10) van de discrete benadering is er maar één ding veranderd. Bij \(L_2\)-regularisatie komt er een extra term \(\lambda\) op de diagonaal. Dat heeft een belangrijk praktisch voordeel. De technieken om het normaalstelsel op te lossen, kan je ook hier gebruiken. Bovendien is \(A^TWA\) positief semidefiniet. Voor \(\lambda\gt0\) is \(A^TWA+\lambda I\) dus positief definiet. Het stelsel heeft altijd precies één oplossing, en dat is het minimum. De eigenwaarden schuiven ook op met \(\lambda\). Het conditiegetal daalt van \(\mu_{\max}/\mu_{\min}\) naar \((\mu_{\max}+\lambda)/(\mu_{\min}+\lambda)\).</p>
-<p><b>Voorbeeld 1.</b> Benader de metingen \(1,2,3\) door één constante \(c\), met \(W=I\). Dan is \(A=(1,1,1)^T\), \(A^TA=3\) en \(A^Tf=6\). Het stelsel (7.14) wordt</p>
-$$(3+\lambda)\,c^*=6\quad\Longrightarrow\quad c^*=\frac{6}{3+\lambda}.$$
-<p>Zonder straf is \(c^*=2\), het gemiddelde. Hoe groter \(\lambda\), hoe dichter \(c^*\) bij nul, maar exact nul wordt het nooit.</p>
+<p>Meet de grootte van de coëfficiënten in de 2-norm. De kostfunctie wordt</p>$$E_{\text{reg}}(c)=\|D(Ac-f)\|^2+\lambda\|c\|^2, \tag{7.11}$$
+<p>Met \(W=D^2\) is dat</p>$$\begin{aligned}E_{\text{reg}}(c)&=(Ac-f)^TW(Ac-f)+\lambda c^Tc\\&=c^T(A^TWA+\lambda I)c-f^TWAc-c^TA^TWf+f^TWf\\&=c^T(A^TWA+\lambda I)c-2f^TWAc+f^TWf.\end{aligned} \tag{7.12}$$
+<p>In de laatste stap is \(f^TWAc=c^TA^TWf\), want dat is één getal en dus gelijk aan zijn getransponeerde. In het minimum \(c=c^*\) is</p>$$\nabla_cE_{\text{reg}}(c^*)=0. \tag{7.13}$$
+<p>De vector \(c\) staat twee keer in \(c^T(A^TWA+\lambda I)c\). Omdat de matrix symmetrisch is, geeft de productregel twee keer dezelfde bijdrage.</p>$$\begin{aligned}\nabla_cE_{\text{reg}}(c)&=\nabla_c\bigl(c^T(A^TWA+\lambda I)c\bigr)-2f^TWA\\&=2c^T(A^TWA+\lambda I)-2f^TWA.\end{aligned}$$
+<p>Stel dat gelijk aan nul en transponeer. Je krijgt een lineair stelsel:</p>$$(A^TWA+\lambda I)\,c^*=A^TWf. \tag{7.14}$$
+<p>Dat is het normaalstelsel (6.10), met enkel \(\lambda\) extra op de diagonaal. Dat heeft drie voordelen.</p>
+<ul><li>Je lost het op met de technieken die je al kent.</li>
+<li>\(A^TWA\) is positief semidefiniet, dus voor \(\lambda\gt0\) is \(A^TWA+\lambda I\) positief definiet. Er is altijd precies één oplossing, en dat is het minimum.</li>
+<li>Alle eigenwaarden schuiven op met \(\lambda\). Het conditiegetal daalt van \(\mu_{\max}/\mu_{\min}\) naar \((\mu_{\max}+\lambda)/(\mu_{\min}+\lambda)\).</li></ul></div><div class="voorbeeld vb"><p><b>Gegeven.</b> Benader de metingen \(1,2,3\) door één constante \(c\), met \(W=I\).</p>
+<h4>1. De matrices</h4>
+$$A=\begin{bmatrix}1\\1\\1\end{bmatrix},\quad f=\begin{bmatrix}1\\2\\3\end{bmatrix}\quad\Rightarrow\quad A^TA=3,\quad A^Tf=6$$
+<h4>2. Het stelsel (7.14)</h4>$$(3+\lambda)\,c^*=6\quad\Longrightarrow\quad c^*=\frac{6}{3+\lambda}.$$
 ${constanteFiguur()}
-<p><b>Voorbeeld 2.</b> Nu zijn er twee coëfficiënten, met kolommen die niet orthogonaal zijn. Neem \(A\) met rijen \((1,0)\), \((0,1)\), \((1,1)\) en \(f=(2,0,2)^T\). Het stelsel (7.14) wordt</p>
-$$\begin{bmatrix}2+\lambda&1\\1&2+\lambda\end{bmatrix}c^*=\begin{bmatrix}4\\2\end{bmatrix}.$$
-<ul><li>\(\lambda=0\): \(c^*=(2,\,0)\).</li>
-<li>\(\lambda=1\): \(c^*=(\tfrac54,\,\tfrac14)\).</li></ul>
-<p>\(c_1\) krimpt, maar \(c_2\) wordt juist groter. Dat komt door de enen buiten de diagonaal: ze koppelen de twee vergelijkingen. Ridge verkleint de vector \(c^*\) als geheel, niet noodzakelijk elke coëfficiënt apart.</p>
-${padFiguur()}
+<p><b>Besluit.</b> Zonder straf is \(c^*=2\), het gemiddelde. Hoe groter \(\lambda\), hoe dichter \(c^*\) bij nul, maar exact nul wordt het nooit.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Twee coëfficiënten, met kolommen die niet orthogonaal zijn, en \(W=I\).</p>
+$$A=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\qquad f=\begin{bmatrix}2\\0\\2\end{bmatrix}$$
+<h4>1. Het stelsel (7.14)</h4>$$\begin{bmatrix}2+\lambda&1\\1&2+\lambda\end{bmatrix}c^*=\begin{bmatrix}4\\2\end{bmatrix}.$$
+<h4>2. Vergelijk zonder en met straf</h4>
+$$\lambda=0:\ c^*=\begin{bmatrix}2\\0\end{bmatrix},\qquad\lambda=1:\ c^*=\begin{bmatrix}5/4\\1/4\end{bmatrix}$$
+<p>\(c_1\) krimpt, maar \(c_2\) wordt groter. De enen buiten de diagonaal koppelen de twee vergelijkingen.</p>${padFiguur()}
+<p><b>Besluit.</b> Ridge verkleint de vector \(c^*\) als geheel, niet noodzakelijk elke coëfficiënt apart.</p></div><div class="prose">
 <h3>Opmerking 7.3, Tikhonovregularisatie</h3>
-<p>Met de kostfunctie (7.11) bestraf je de grootte van de coëfficiënten, maar elke coëfficiënt krijgt hetzelfde gewicht. Wil je de coëfficiënten verschillend bestraffen, dan geef je de straf gewichten.</p>
-$$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2, \tag{7.15}$$
-<p>met \(\Gamma\) een diagonaalmatrix met gewichten \((\Gamma_k)_{k=0}^n\). Op dezelfde manier als hierboven wordt het stelsel \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Een nadeel is dat je meer hyperparameters moet kiezen. In plaats van één getal \(\lambda\) kies je nu een hele diagonaalmatrix \(\Gamma\). Eigenlijk is deze algemene vorm de echte Tikhonovregularisatie. De versie met één \(\lambda\) heet strikt genomen ridge regression, maar de termen worden vaak door elkaar gebruikt.</p></div>`,
+<p>In (7.11) krijgt elke coëfficiënt hetzelfde gewicht. Wil je ze verschillend bestraffen, neem dan</p>$$E_{\text{reg,Tikh}}=\|D(Ac-f)\|^2+\|\Gamma c\|_2^2, \tag{7.15}$$
+<p>met \(\Gamma\) een diagonaalmatrix met gewichten \((\Gamma_k)_{k=0}^n\). Het stelsel wordt \((A^TWA+\Gamma^T\Gamma)c=A^TWf\). Het nadeel is dat je een hele diagonaalmatrix moet kiezen in plaats van één getal. Strikt genomen is dit Tikhonovregularisatie, en heet de versie met één \(\lambda\) ridge regression. De termen worden vaak door elkaar gebruikt.</p></div>`,
     );
     ui.quiz(root, {
       q: "Wat gebeurt er met het conditiegetal van het stelsel (7.14) als λ groter wordt?",

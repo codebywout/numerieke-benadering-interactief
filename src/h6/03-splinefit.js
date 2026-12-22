@@ -567,7 +567,7 @@ $$g_{i,j}=0\quad\text{als}\quad|i-j|\gt k. \tag{6.25}$$
 <p>\(G\) is regulier, en dus symmetrisch positief definiet (SPD), als de meetpunten voldoen aan de voorwaarden van <b>Schoenberg–Whitney</b>:</p>$$\exists\,\{u_{-k},u_{-k+1},\ldots,u_{n-1}\}\subset\{x_1,x_2,\ldots,x_N\},\quad u_j\lt u_{j+1} \tag{6.23}$$
 <p>zodat</p>
 $$t_j\lt u_j\lt t_{j+k+1},\qquad j=-k,-k+1,\ldots,n-1. \tag{6.24}$$
-<p>In gewone woorden: je moet aan elke B-spline een eigen meetpunt in zijn drager kunnen toewijzen, in stijgende volgorde. Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan mag \(c_j\) alles zijn zonder dat (6.21) verandert.</p>${h6LegeDragerAnimatie()}
+<p>Je moet dus aan elke B-spline een eigen meetpunt in zijn drager kunnen toewijzen, in stijgende volgorde. Ligt er geen meetpunt in de drager van \(N_{j,k+1}\), dan mag \(c_j\) alles zijn zonder dat (6.21) verandert.</p>${h6LegeDragerAnimatie()}
 <h2>Een overgedetermineerd stelsel</h2>
 <p>Eis dat de spline door alle meetpunten gaat: \(s(x_r)=f_r\) voor \(r=1,\ldots,N\). Dat zijn \(N\) vergelijkingen voor maar \(n+k\) onbekenden \(c_i\). Meestal bestaat er dan geen exacte oplossing.</p>${h6StrijdigFiguur()}
 <p>Vermenigvuldig elke vergelijking met \(\sqrt{w_r}\). Dan krijg je</p>
