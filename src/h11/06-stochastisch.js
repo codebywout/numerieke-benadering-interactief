@@ -9,23 +9,20 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In hoofdstuk 10 zag je dat trainen neerkomt op het minimaliseren van een kostfunctie. Die kost is een gemiddelde over alle trainingspunten. Voor één stap van steilste afdaling heb je dus de gradiënt voor elk trainingspunt nodig. Met miljoenen punten is dat per stap zeer duur.</p>
-<p>De stochastische gradiëntmethode kiest een goedkopere weg. Ze kijkt in elke stap naar één willekeurig trainingspunt, of naar een kleine willekeurige groep. Die ene stap is niet zo goed gericht als een stap met de volledige gradiënt. Maar voor dezelfde rekenkost zet je veel meer stappen.</p>
-
-<h2>Steilste afdaling op de kost</h2>
-<p>Trainen betekent de gewichten en biases kiezen die de kostfunctie minimaliseren. Die gewichten en biases zijn matrices en vectoren. Voor de optimalisatie is het handig om ze allemaal in één vector \(c\) te zetten. Het netwerk van Figuur 10.3 heeft in totaal 23 gewichten en biases, dus daar is \(c\in\mathbb R^{23}\). In het algemeen is \(c\in\mathbb R^n\). We schrijven de kost (10.14) als \(\mathrm{Kost}(c)\), om de afhankelijkheid van de parameters te benadrukken. Dus \(\mathrm{Kost}:\mathbb R^n\to\mathbb R\). In deze les speelt die kost de rol van \(f(x)\) uit de vorige lessen.</p>
-<p>In de context van diepe neurale netwerken gebruikt men vooral de methode van de steilste afdaling en varianten daarop.</p>
-$$c^{(k+1)}=c^{(k)}-\eta\,\nabla\mathrm{Kost}\big(c^{(k)}\big) \tag{11.22}$$
-<p>Hier is \(\eta\) een kleine, vaste stapgrootte. In deze context heet die de <b>learning rate</b> of leersnelheid. Er is dus geen lijnzoekmethode. Je kiest een beginvector en itereert met (11.22) tot een stopcriterium bereikt is, of tot een maximaal aantal iteraties.</p>
-<p>Een belangrijk onderdeel van het trainen is het berekenen van de gradiënt. Dat kan efficiënt met een methode die <b>backpropagation</b> heet. Daarbij doorloop je een gelineariseerde versie van het netwerk achterwaarts. Dat komt neer op een systematisch gebruik van de kettingregel. De cursus legt dat niet verder uit.</p>
-
-<h2>Hoe groot mag de learning rate zijn?</h2>
-<p>Een klein voorbeeld toont wat er op het spel staat. Neem \(f(t)=t^2\), dus \(f'(t)=2t\), en start in \(t=3\). Een stap van (11.22) is</p>
-$$t\leftarrow t-\eta\cdot2t=(1-2\eta)\,t .$$
-<p>Met \(\eta=\tfrac14\) halveert \(t\) elke stap, en gaat \(t\) naar het minimum \(0\). Met \(\eta=1\) is de factor \(-1\). Dan spring je eindeloos tussen \(3\) en \(-3\). Met \(\eta=2\) is de factor \(-3\), en loopt \(t\) weg. Hier convergeert de methode enkel als \(|1-2\eta|\lt1\), dus als \(0\lt\eta\lt1\). Een te grote learning rate werkt dus niet, en een te kleine maakt de methode traag.</p>
-
-<h2>Demo, de learning rate kiezen</h2>
+      tex`<div class="prose"><h2>Steilste afdaling op de kost</h2>
+<p>Trainen betekent de gewichten en biases kiezen die de kostfunctie minimaliseren. Zet ze allemaal in één vector \(c\in\mathbb R^n\). Voor het netwerk van Figuur 10.3 is \(n=23\). De kost (10.14) schrijven we als \(\mathrm{Kost}(c)\), met \(\mathrm{Kost}:\mathbb R^n\to\mathbb R\).</p>
+<p>Bij diepe neurale netwerken gebruikt men vooral steilste afdaling en varianten daarop.</p>$$c^{(k+1)}=c^{(k)}-\eta\,\nabla\mathrm{Kost}\big(c^{(k)}\big) \tag{11.22}$$
+<p>Hier is \(\eta\) een kleine, vaste stapgrootte, de <b>learning rate</b> of leersnelheid. Er is dus geen lijnzoekmethode. Je itereert tot een stopcriterium of een maximaal aantal iteraties.</p>
+<p>De gradiënt bereken je efficiënt met <b>backpropagation</b>. Daarbij doorloop je een gelineariseerde versie van het netwerk achterwaarts, met de kettingregel. De cursus legt dat niet verder uit.</p><h2>Hoe groot mag de learning rate zijn?</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(f(t)=t^2\) met \(f'(t)=2t\) en start \(t=3\).</p>
+<h4>1. Eén stap van (11.22)</h4>$$t\leftarrow t-\eta\cdot2t=(1-2\eta)\,t .$$
+<h4>2. Probeer enkele waarden</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th>\(\eta\)</th><th>factor</th><th>verloop van \(t\)</th></tr></thead><tbody>
+<tr><td>\(\tfrac14\)</td><td>\(\tfrac12\)</td><td>\(3,\ 1.5,\ 0.75,\dots\to0\)</td></tr>
+<tr><td>\(1\)</td><td>\(-1\)</td><td>\(3,\ -3,\ 3,\ -3,\dots\)</td></tr>
+<tr><td>\(2\)</td><td>\(-3\)</td><td>\(3,\ -9,\ 27,\dots\)</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De methode convergeert enkel als \(|1-2\eta|\lt1\), dus als \(0\lt\eta\lt1\). Een te kleine \(\eta\) maakt ze wel traag.</p></div><div class="prose"><h2>Demo, de learning rate kiezen</h2>
 <p><b>De vraag.</b> Neem opnieuw \(f(t)=t^2\) met start \(t=3\). Zoek de learning rate \(\eta\) waarbij (11.22) in één stap in het minimum zit, en de kleinste \(\eta\) waarbij de methode niet meer convergeert.</p>
 <p><b>Wat je ziet.</b> De parabool met de eerste acht iteraties \(t^{(k)}\). Vroege punten zijn licht, latere donkerder, en de pijlen tonen de sprongen. Elke stap vermenigvuldigt \(t\) met de factor \(1-2\eta\).</p>
 <p><b>Probeer dit.</b> Begin bij \(\eta=0.1\) en maak \(\eta\) stap voor stap groter. Kijk wanneer de punten heen en weer springen en wanneer ze weglopen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
@@ -62,49 +59,41 @@ $$t\leftarrow t-\eta\cdot2t=(1-2\eta)\,t .$$
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(\eta=\tfrac12\) ben je in één stap klaar. Voor \(0\lt\eta\lt\tfrac12\) kruip je van één kant naar het minimum, voor \(\tfrac12\lt\eta\lt1\) spring je heen en weer maar kom je er toch. Vanaf \(\eta=1\) convergeert de methode niet meer. Hier hangt die grens af van de kromming \(f''=2\) van de functie. Bij een netwerk ken je die niet, en daarom moet je de learning rate uitproberen.</p>
-
-<h2>De gradiënt is een gemiddelde</h2>
-<p>De kost (10.14) is een som over de trainingspunten. De gradiënt van de kost is dus ook een som van gradiënten per trainingspunt. Noteer</p>
-$$C_{x^{\{i\}}}=\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2 . \tag{11.23}$$
+      tex`<div class="prose"><p><b>Wat je leert.</b> Bij \(\eta=\tfrac12\) ben je in één stap klaar. Daaronder kruip je van één kant naar het minimum, daarboven spring je heen en weer. Vanaf \(\eta=1\) convergeert de methode niet meer. Die grens hangt af van de kromming \(f''=2\). Bij een netwerk ken je die niet, dus moet je \(\eta\) uitproberen.</p><h2>De gradiënt is een gemiddelde</h2>
+<p>De kost (10.14) is een som over de trainingspunten. Haar gradiënt is dus ook een som, met één term per trainingspunt. Noteer</p>$$C_{x^{\{i\}}}=\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2 . \tag{11.23}$$
 <p>Vertrekkend van (10.14) krijg je dan</p>
 $$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c). \tag{11.24}$$</div>`,
     );
     add(
       root,
-      tex`<div class="prose"><p>In (10.14) staat elke term met een factor \(\tfrac12\), in (11.23) niet. Strikt genomen geldt (11.24) dus met \(\tfrac12C_{x^{\{i\}}}\) in plaats van \(C_{x^{\{i\}}}\). Die constante factor verandert de richting van de gradiënt niet. Ze schaalt enkel de learning rate. De cursus schrijft in (11.24) ook \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p></div>`,
+      tex`<div class="prose"><p>In (10.14) staat een factor \(\tfrac12\), in (11.23) niet. Strikt genomen geldt (11.24) dus met \(\tfrac12C_{x^{\{i\}}}\). Die factor verandert enkel de schaal van de learning rate. De cursus schrijft in (11.24) ook \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p></div>`,
     );
     add(
       root,
       tex`<div class="prose"><h2>De stochastische gradiëntmethode</h2>
-<p>Met veel parameters en veel trainingspunten vraagt de gradiënt (11.24) in elke iteratie van (11.22) zeer veel rekenwerk. Een veel goedkoper alternatief vervangt het gemiddelde over alle trainingspunten door de gradiënt in één willekeurig gekozen trainingspunt. Dat is de eenvoudigste vorm van de <b>stochastische gradiëntmethode</b>. Eén stap gaat als volgt.</p>
-<ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
+<p>De gradiënt (11.24) vraagt in elke iteratie rekenwerk voor alle trainingspunten. De eenvoudigste <b>stochastische gradiëntmethode</b> gebruikt telkens maar één willekeurig punt.</p><ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk \(c\) bij met
 $$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{i\}}}\big(c^{(k)}\big). \tag{11.25}$$</li></ol>
-<p>In elke stap vertegenwoordigt één willekeurig trainingspunt de volledige trainingsset. Naarmate de iteratie vordert, komt de methode meer trainingspunten tegen. De hoop is dat de lagere kost per iteratie uiteindelijk de moeite waard is.</p>
-<p>Zelfs met een kleine leersnelheid \(\eta\) verlaagt (11.25) de totale kostfunctie niet gegarandeerd. Je gebruikt één punt in plaats van het gemiddelde, en dat brengt toeval in het proces. Daarom spreekt de cursus liever van stochastische gradiënt, al zegt men vaak stochastische methode van de steilste afdaling.</p>
-
-<h2>Een klein voorbeeld met twee punten</h2>
-<p>Neem een kost met twee termen, \(C_1(c)=\tfrac12(c-1)^2\) en \(C_2(c)=\tfrac12(c-3)^2\), en als kost hun gemiddelde. De volledige gradiënt is \(\tfrac12\big((c-1)+(c-3)\big)=c-2\). Het minimum ligt dus in \(c^*=2\). Start in \(c=0\) met \(\eta=\tfrac12\).</p>
-<p>Met de volledige gradiënt wordt \(c\) achtereenvolgens \(1\), \(1.5\), \(1.75\), enzovoort. De afstand tot \(2\) halveert elke stap.</p>
-<p>Gebruik je om beurt enkel \(C_1\) en enkel \(C_2\), dan wordt \(c\) achtereenvolgens</p>
-$$\begin{aligned}0-\tfrac12(0-1)&=0.5,\\ 0.5-\tfrac12(0.5-3)&=1.75,\\ 1.75-\tfrac12(1.75-1)&=1.375,\\ 1.375-\tfrac12(1.375-3)&=2.1875,\ \dots\end{aligned}$$
-<p>De rij blijft schommelen. Na een stap met \(C_1\) geldt \(c_a=\tfrac12(c_b+1)\), na een stap met \(C_2\) geldt \(c_b=\tfrac12(c_a+3)\). Los je dat op, dan vind je \(c_a=\tfrac53\) en \(c_b=\tfrac73\). Met een vaste \(\eta\) blijft de methode dus rond het minimum heen en weer springen. Ze komt niet exact in \(2\) uit.</p>
-
-<h2>Met of zonder teruglegging</h2>
-<p>De versie (11.25) is de eenvoudigste van een breed scala aan varianten. De index \(i\) in (11.25) wordt gekozen met een steekproef <b>met teruglegging</b>. Na gebruik gaat een trainingspunt terug in de trainingsset, en het is even waarschijnlijk als elk ander punt om in de volgende stap gekozen te worden.</p>
-<p>Je kan ook <b>zonder teruglegging</b> werken. Dan kies je elk van de \(N\) trainingspunten om beurt, in een willekeurige volgorde. \(N\) zulke stappen heten een <b>epoch</b>. Een epoch gaat als volgt.</p>
-<ol><li>Permuteer de indices \(\{1,2,3,\dots,N\}\) naar een nieuwe volgorde \(\{k_1,k_2,k_3,\dots,k_N\}\).</li>
+<p>Eén punt vertegenwoordigt telkens de volledige trainingsset. Een stap is minder goed gericht, maar voor dezelfde rekenkost zet je er veel meer.</p>
+<p>Zelfs met een kleine \(\eta\) verlaagt (11.25) de totale kost niet gegarandeerd. Daarom spreekt de cursus liever van stochastische gradiënt dan van stochastische steilste afdaling.</p><h2>Een klein voorbeeld met twee punten</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(C_1(c)=\tfrac12(c-1)^2\) en \(C_2(c)=\tfrac12(c-3)^2\), met als kost hun gemiddelde. Start in \(c=0\) met \(\eta=\tfrac12\).</p>
+<h4>1. De volledige gradiënt</h4>
+<p>De gradiënt is \(\tfrac12\big((c-1)+(c-3)\big)=c-2\), dus het minimum ligt in \(c^*=2\). De afstand tot \(2\) halveert elke stap.</p>
+$$0,\ 1,\ 1.5,\ 1.75,\ \dots\to2$$
+<h4>2. Om beurt enkel \(C_1\) en enkel \(C_2\)</h4>
+$$\begin{aligned}0-\tfrac12(0-1)&=0.5\\ 0.5-\tfrac12(0.5-3)&=1.75\\ 1.75-\tfrac12(1.75-1)&=1.375\\ 1.375-\tfrac12(1.375-3)&=2.1875\end{aligned}$$
+<p>Op den duur springt \(c\) tussen \(\tfrac53\) en \(\tfrac73\).</p>
+<p><b>Besluit.</b> Met een vaste \(\eta\) blijft de stochastische gradiënt rond het minimum schommelen.</p></div><div class="prose"><h2>Met of zonder teruglegging</h2>
+<p>In (11.25) kies je \(i\) <b>met teruglegging</b>. Een gebruikt punt kan in de volgende stap opnieuw gekozen worden.</p>
+<p><b>Zonder teruglegging</b> kies je elk van de \(N\) punten één keer, in een willekeurige volgorde. Zulke \(N\) stappen heten een <b>epoch</b>.</p><ol><li>Permuteer de indices \(\{1,2,3,\dots,N\}\) naar een nieuwe volgorde \(\{k_1,k_2,k_3,\dots,k_N\}\).</li>
 <li>Voor \(i=1\) tot \(N\) werk je bij met
 $$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big). \tag{11.26}$$</li></ol>
 
 <h2>Mini-batches</h2>
-<p>De stochastische gradiëntmethode benadert het gemiddelde (11.24) met één enkel punt. Een natuurlijk compromis is een klein steekproefgemiddelde. Neem een vast getal \(m\ll N\). Dan zet je stappen van de volgende vorm.</p>
-<ol><li>Kies \(m\) indices \(k_1,k_2,\dots,k_m\) uniform en willekeurig uit \(\{1,2,3,\dots,N\}\).</li>
+<p>Een compromis tussen één punt en alle punten is een klein steekproefgemiddelde, met een vast getal \(m\ll N\).</p><ol><li>Kies \(m\) indices \(k_1,k_2,\dots,k_m\) uniform en willekeurig uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk bij met
 $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big). \tag{11.27}$$</li></ol>
-<p>De verzameling \(\{x^{\{k_i\}}\}_{i=1}^m\) heet de <b>mini-batch</b>. Ook hier bestaat een versie zonder teruglegging. Stel dat \(N=Km\) voor een natuurlijk getal \(K\). Dan splits je de trainingsset willekeurig in \(K\) verschillende mini-batches, en doorloop je die na elkaar.</p>
-<h2>Demo, hoe groot maak je de mini-batch?</h2>
+<p>De verzameling \(\{x^{\{k_i\}}\}_{i=1}^m\) heet de <b>mini-batch</b>. Ook dit kan zonder teruglegging. Is \(N=Km\), dan splits je de trainingsset willekeurig in \(K\) mini-batches en doorloop je die na elkaar.</p><h2>Demo, hoe groot maak je de mini-batch?</h2>
 <p><b>De vraag.</b> We fitten een rechte \(c_0+c_1x\) aan \(N=40\) punten, met als kost de gemiddelde kwadratische afwijking en \(\eta=0.1\). Elke methode krijgt 15 epochs, dus 15 keer elk punt één keer. Zoek de kleinste mini-batchgrootte \(m\) waarbij de kost na 15 epochs minder dan \(10^{-3}\) boven het minimum ligt.</p>
 <p><b>Wat je ziet.</b> Links het pad van \((c_0,c_1)\) over de hoogtelijnen van de kost, vanuit \((-1.5,-1)\) (oranje) naar het minimum (groen). Rechts de kost min de minimale kost na elke stap, met de epochs op de horizontale as. Grijs is de volledige gradiënt, die per epoch één stap zet. Blauw is jouw mini-batch, zonder teruglegging. Met \(m=1\) is dat de stochastische gradiënt, met \(m=40\) de volledige gradiënt.</p>
 <p><b>Probeer dit.</b> Begin bij \(m=1\) en maak \(m\) groter. Let op hoe snel de blauwe curve eerst daalt en hoeveel ze daarna schommelt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
@@ -202,10 +191,8 @@ $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> In de eerste epochs daalt de kost bij kleine mini-batches veel sneller, omdat ze veel meer stappen zetten voor hetzelfde rekenwerk. Daarna blijft de stochastische gradiënt met \(m=1\) schommelen rond het minimum, net zoals in het voorbeeld met twee punten. Een gemiddelde over meer punten is minder toevallig, dus grotere mini-batches schommelen minder. Maar met te grote mini-batches zet je te weinig stappen en kom je niet ver. De volledige gradiënt zet in 15 epochs maar 15 stappen. De beste keuze ligt ertussen. Dat is het compromis van de mini-batches.</p>
-
-<h2>Keuzes in de praktijk</h2>
-<p>De keuzes binnen de stochastische gradiëntmethode, zoals de grootte van de mini-batches en de vorm van randomisatie, volgen vaak uit de eisen van de rekenarchitectuur. De methode wordt meestal toegepast op grootschalige berekeningen. Men kan die keuzes, samen met bijvoorbeeld de leersnelheid, ook laten veranderen tijdens het trainen, om de convergentie te versnellen. Zo past het algoritme zich aan de dataset en het trainingsproces aan. De beste parameters en hyperparameters vind je meestal door verschillende combinaties uit te proberen.</p></div>`,
+      tex`<div class="prose"><p><b>Wat je leert.</b> Kleine mini-batches dalen eerst sneller, want ze zetten meer stappen voor hetzelfde rekenwerk. Daarna blijven ze meer schommelen. Te grote mini-batches zetten te weinig stappen. De beste keuze ligt ertussen.</p><h2>Keuzes in de praktijk</h2>
+<p>De grootte van de mini-batches en de vorm van randomisatie volgen vaak uit de rekenarchitectuur. Men kan ze, samen met de leersnelheid, ook laten veranderen tijdens het trainen om sneller te convergeren. De beste parameters en hyperparameters vind je meestal door combinaties uit te proberen.</p></div>`,
     );
     ui.quiz(root, {
       q: "Je hebt \\(N=10^6\\) trainingspunten en gebruikt mini-batches van \\(m=100\\) zonder teruglegging. Hoeveel keer werk je \\(c\\) bij in één epoch?",

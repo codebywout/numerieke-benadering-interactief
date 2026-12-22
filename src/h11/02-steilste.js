@@ -9,38 +9,24 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een optimalisatie-algoritme maakt een rij punten \(x^{(0)},x^{(1)},x^{(2)},\ldots\). De functiewaarden \(f(x^{(k)})\) moeten steeds kleiner worden, zodat de punten naar een minimum bewegen.</p>
-<p>Elke stap bestaat uit twee aparte beslissingen. Eerst de <b>richting</b>. Welke kant ga je op? Dan de <b>stapgrootte</b>. Hoe ver ga je in die richting? De richting legt de rechte vast waarlangs je beweegt. De stapgrootte legt vast waar op die rechte je stopt. Een goede richting met een slechte stapgrootte geeft nog altijd een slechte stap.</p>
-<p>De methode van de <b>steilste afdaling</b> kiest als richting \(-\nabla f\). Uit les 1 weet je dat de functie in die richting het snelst daalt. Een <b>lijnzoekmethode</b> kiest daarna de stapgrootte.</p>
-
-<h2>Afdalingsmethodes</h2>
-<p>Een iteratieve methode verbetert een iteratiepunt \(x^{(k-1)}\) doorgaans met twee bewerkingen.</p>
-<ol><li>Bereken een <b>zoekrichting</b> \(p^{(k)}\) waarvoor \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\).</li>
+      tex`<div class="prose"><h2>Afdalingsmethodes</h2>
+<p>Een iteratieve methode maakt punten \(x^{(0)},x^{(1)},x^{(2)},\ldots\) met steeds kleinere functiewaarden. Elke stap heeft twee delen.</p><ol><li>Bereken een <b>zoekrichting</b> \(p^{(k)}\) waarvoor \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\).</li>
 <li>Zoek een <b>stapgrootte</b> \(\alpha^{(k)}\gt0\) zodat \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\) een voldoende lagere functiewaarde geeft dan \(x^{(k-1)}\).</li></ol>
-<p>De voorwaarde in stap 1 zegt dat de helling (11.1) in de richting \(p^{(k)}\) negatief is. Zo'n richting heet een <b>daalrichting</b>. Omdat elke stap de functiewaarde verlaagt, krijg je een monotoon dalende rij functiewaarden. Een methode van deze vorm heet een <b>afdalingsmethode</b>.</p>
-<p>Het algoritme van de steilste afdaling kiest</p>
-$$p^{(k)}=-\nabla f(x^{(k-1)}),\qquad\text{dus}\qquad x^{(k)}=x^{(k-1)}-\alpha^{(k)}\nabla f(x^{(k-1)}).$$
-<p>In die richting is de richtingsafgeleide het kleinst, zie Eigenschap 11.1. Het is ook zeker een daalrichting, want \(p^{(k)T}\nabla f=-\|\nabla f\|_2^2\lt0\) zolang de gradiënt niet nul is.</p>
-<p>Een daalrichting garandeert nog niet dat \(f(x^{(k-1)}+p^{(k)})\lt f(x^{(k-1)})\). De richting steunt op lokale informatie in \(x^{(k-1)}\), namelijk op een lineaire benadering van \(f\). Ver weg kan \(f\) heel anders zijn. Wel is</p>
-$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\lt f\big(x^{(k-1)}\big)\quad\text{voor voldoende kleine }\alpha\gt0.$$
-<p>Waarom? Noem \(F(\alpha)=f(x^{(k-1)}+\alpha p^{(k)})\). Volgens (11.1) is \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\). Een functie met negatieve afgeleide in \(0\) daalt net rechts van \(0\). Een methode om een geschikte \(\alpha\) te vinden heet een <b>lijnzoekmethode</b>. De cursus vermeldt twee klassen.</p>
-
-<h2>Exact lijnzoeken</h2>
+<p>Volgens stap 1 is de helling (11.1) in de richting \(p^{(k)}\) negatief. Zo'n richting heet een <b>daalrichting</b>. Een methode van deze vorm heet een <b>afdalingsmethode</b>.</p><p>De <b>steilste afdaling</b> kiest de richting met de kleinste helling, zie Eigenschap 11.1.</p>$$p^{(k)}=-\nabla f(x^{(k-1)}),\qquad\text{dus}\qquad x^{(k)}=x^{(k-1)}-\alpha^{(k)}\nabla f(x^{(k-1)}).$$
+<p>Dat is een daalrichting, want \(p^{(k)T}\nabla f=-\|\nabla f\|_2^2\lt0\) zolang de gradiënt niet nul is.</p>
+<p>Een daalrichting steunt enkel op lokale informatie. Een te grote stap kan \(f\) dus toch doen stijgen. Wel is</p>$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\lt f\big(x^{(k-1)}\big)\quad\text{voor voldoende kleine }\alpha\gt0.$$
+<p>Waarom? Noem \(F(\alpha)=f(x^{(k-1)}+\alpha p^{(k)})\). Volgens (11.1) is \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\), dus \(F\) daalt net rechts van \(0\). Een methode om een geschikte \(\alpha\) te vinden heet een <b>lijnzoekmethode</b>. Er zijn twee klassen.</p><h2>Exact lijnzoeken</h2>
 <p>Bij een <b>exacte lijnzoekmethode</b> neem je de beste \(\alpha\) langs de rechte als stapgrootte.</p>
 $$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
-<p>Dat lijkt de beste keuze, maar het geeft niet altijd een snelle convergentie. Verderop in deze les zie je waarom. Bovendien moet je in elke stap een optimalisatieprobleem in één veranderlijke oplossen. Voor de meeste doelfuncties gaat dat zelf iteratief, met veel functie-evaluaties.</p>
-
-<h2>Backtracking en de Armijo-voorwaarde</h2>
-<p>In de praktijk gebruikt men meestal <b>backtracking</b>. Je vertrekt van de stapgrootte \(\alpha=1\). Is die niet goed genoeg, dan maak je ze kleiner met een vaste factor, \(\alpha\leftarrow q\alpha\) met \(q\lt1\). Dat herhaal je tot \(f(x^{(k-1)}+\alpha p^{(k)})\) voldoende gedaald is. Een veelgebruikte eis is de <b>Armijo-voorwaarde</b>.</p>
-$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\le f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)} \tag{11.2}$$
+<p>Dat geeft niet altijd een snelle convergentie, zoals je verderop ziet. Bovendien los je in elke stap een optimalisatieprobleem in één veranderlijke op. Meestal gaat dat zelf iteratief, met veel functie-evaluaties.</p><h2>Backtracking en de Armijo-voorwaarde</h2>
+<p>In de praktijk gebruikt men meestal <b>backtracking</b>. Start met \(\alpha=1\) en verklein met een vaste factor, \(\alpha\leftarrow q\alpha\) met \(q\lt1\), tot \(f\) voldoende gedaald is. Een veelgebruikte eis is de <b>Armijo-voorwaarde</b>.</p>$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\le f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)} \tag{11.2}$$
 <p>Hier is \(\gamma\in(0,1)\) een parameter van het algoritme. Zodra (11.2) geldt, stel je \(\alpha^{(k)}=\alpha\).</p>
-<p>Zo lees je (11.2). De raaklijn aan \(F(\alpha)=f(x^{(k-1)}+\alpha p^{(k)})\) in \(\alpha=0\) is</p>
-$$f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha p^{(k)}.$$
-<p>Ze vertrekt in \(F(0)\) met helling \(F'(0)\lt0\). Het rechterlid van (11.2) is dezelfde rechte, maar met een helling die \(\gamma\) keer zo steil is. Die rechte daalt dus trager dan de raaklijn. Vlak bij \(\alpha=0\) ligt \(F\) onder die rechte, want daar volgt \(F\) de steilere raaklijn. Verder weg buigt \(F\) meestal omhoog en snijdt ze de rechte in een punt \(\alpha^*\). Voor \(\alpha\in(0,\alpha^*)\) is aan de Armijo-voorwaarde voldaan. Dat is Figuur 11.1 van de cursus, met \(\gamma=\tfrac13\).</p>
-<p>De Armijo-voorwaarde heeft twee voordelen. Ze garandeert monotoniciteit, \(f(x^{(k)})\lt f(x^{(k-1)})\), want het rechterlid van (11.2) ligt onder \(f(x^{(k-1)})\). En omdat backtracking stopt zodra de voorwaarde geldt, vermijd je veel te kleine stappen. Die zijn gevaarlijk, want dan kan de methode stilvallen voor ze een minimum bereikt. Voor meer details verwijst de cursus naar het boek van Nocedal en Wright [NW06].</p>
-
-<h2>Demo, Armijo op een parabool</h2>
+<p>De raaklijn aan \(F(\alpha)\) in \(\alpha=0\) is</p>$$f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha p^{(k)}.$$
+<p>Het rechterlid van (11.2) is dezelfde rechte, maar slechts \(\gamma\) keer zo steil. Vlak bij \(\alpha=0\) ligt \(F\) daaronder. Verder weg snijdt \(F\) de rechte in een punt \(\alpha^*\). Voor \(\alpha\in(0,\alpha^*)\) is aan (11.2) voldaan. Dat is Figuur 11.1 van de cursus, met \(\gamma=\tfrac13\).</p>
+<p>De Armijo-voorwaarde heeft twee voordelen.</p>
+<ul><li>De functiewaarde daalt in elke stap, \(f(x^{(k)})\lt f(x^{(k-1)})\).</li>
+<li>Je stopt zodra de voorwaarde geldt. Zo vermijd je veel te kleine stappen, waarbij de methode kan stilvallen vóór een minimum.</li></ul>
+<p>Voor meer details verwijst de cursus naar [NW06].</p><h2>Demo, Armijo op een parabool</h2>
 <p><b>De vraag.</b> Neem \(f(t)=t^2\) met start \(t=3\). Steilste afdaling kiest \(p=-f'(3)=-6\), dus \(F(\alpha)=(3-6\alpha)^2\). Backtracking probeert \(\alpha=1,\tfrac12,\tfrac14,\dots\) Zoek de grootste \(\gamma\) waarbij backtracking de stap \(\alpha=\tfrac12\) nog aanvaardt.</p>
 <p><b>Wat je ziet.</b> De blauwe curve is \(F(\alpha)\). De grijze stippellijn is de raaklijn \(9-36\alpha\). De oranje rechte is het rechterlid van (11.2), \(9-36\gamma\alpha\). Waar de blauwe curve onder de oranje rechte ligt, is aan (11.2) voldaan. Dat stuk is groen gemarkeerd op de as. De verticale streepjes zijn de pogingen van backtracking, rood als ze verworpen worden en groen als ze aanvaard worden. De tabel geeft de getallen.</p>
 <p><b>Probeer dit.</b> Maak \(\gamma\) groter en kijk hoe de oranje rechte steiler wordt en het groene stuk krimpt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
@@ -92,34 +78,27 @@ $$f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha p^{(k)}.$$
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Hier kan je de grens exact uitrekenen. Werk \(F(\alpha)=9-36\alpha+36\alpha^2\) uit en vul in in (11.2).</p>
-$$9-36\alpha+36\alpha^2\le9-36\gamma\alpha\iff36\alpha^2\le36(1-\gamma)\alpha\iff\alpha\le1-\gamma.$$
-<p>Dus \(\alpha^*=1-\gamma\). Met \(\gamma=\tfrac13\), zoals in Figuur 11.1, is \(\alpha^*=\tfrac23\). De stap \(\alpha=1\) wordt nooit aanvaard, want ze springt naar \(t=-3\) en daar is \(f\) even groot als in \(t=3\). De stap \(\alpha=\tfrac12\) wordt aanvaard zolang \(\gamma\le\tfrac12\). Een grotere \(\gamma\) maakt de eis strenger en de aanvaarde stap kleiner. Let ook op het volgende. Armijo vraagt niet dat je het exacte minimum langs de rechte haalt. Ze vraagt enkel voldoende daling. Dat \(\alpha=\tfrac12\) hier precies in het minimum \(t=0\) landt, is toeval.</p>
-
-<h2>Steilste afdaling met exacte lijnzoek</h2>
-<p>Nu combineren we de twee beslissingen in een voorbeeld met twee veranderlijken. Neem opnieuw \(f(x,y)=x^2+10y^2\) en start in \(z=(10,1)\). De gradiënt is \(g=\nabla f(z)=(2x,20y)=(20,20)\). Steilste afdaling gebruikt de richting \(-g\).</p>
-<p>Schrijf \(f\) als kwadratische vorm met \(z=(x,y)^T\) en \(H=\operatorname{diag}(2,20)\), de Hessiaan.</p>
-$$f(z)=x^2+10y^2=\tfrac12z^THz,\qquad H=\begin{bmatrix}2&0\\0&20\end{bmatrix}.$$
-<p>Omdat \(H\) symmetrisch is, geldt \(\nabla(\tfrac12z^THz)=Hz\), dus \(g=Hz\). Langs de zoekrechte bekijk je \(F(\alpha)=f(z-\alpha g)\). Werk het product uit.</p>
-$$\begin{aligned}F(\alpha)&=\tfrac12(z-\alpha g)^TH(z-\alpha g)\\&=\tfrac12z^THz-\alpha g^THz+\tfrac12\alpha^2g^THg.\end{aligned}$$
-<p>De twee kruistermen \(-\tfrac12\alpha g^THz\) en \(-\tfrac12\alpha z^THg\) zijn gelijk omdat \(H\) symmetrisch is. Samen geven ze \(-\alpha g^THz\). Leid nu af naar \(\alpha\) en gebruik \(Hz=g\), zodat \(g^THz=g^Tg\).</p>
-$$F'(\alpha)=-g^Tg+\alpha\,g^THg.$$
-<p>In het minimum langs de rechte is \(F'(\alpha)=0\). Omdat \(H\) positief definiet is, is \(g^THg\gt0\) zolang \(g\ne0\). Je mag er dus door delen.</p>
-$$\alpha=\frac{g^Tg}{g^THg}.$$
-<p>In het startpunt is \(g^Tg=20^2+20^2=800\) en \(g^THg=2\cdot20^2+20\cdot20^2=8800\). Dus \(\alpha=\tfrac1{11}\), en</p>
-$$z^{(1)}=(10,1)-\tfrac1{11}(20,20)=\left(\tfrac{90}{11},-\tfrac9{11}\right).$$
-<p>Daar is de gradiënt \((\tfrac{180}{11},-\tfrac{180}{11})\). Haar twee componenten zijn weer even groot. De formule geeft dus opnieuw \(\alpha=\tfrac1{11}\). Elke stap vermenigvuldigt \(x\) met \(\tfrac9{11}\) en \(y\) met \(-\tfrac9{11}\).</p>
-<table class="data" aria-label="eerste iteraties van steilste afdaling" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">stap \(k\)</th><th scope="col">\(x^{(k)}\)</th><th scope="col">\(y^{(k)}\)</th><th scope="col">\(f\)</th></tr></thead><tbody>
+      tex`<div class="prose"><p><b>Wat je leert.</b> De grens \(\alpha^*\) kan je hier exact uitrekenen. Vul \(F(\alpha)=9-36\alpha+36\alpha^2\) in in (11.2).</p>$$9-36\alpha+36\alpha^2\le9-36\gamma\alpha\iff36\alpha^2\le36(1-\gamma)\alpha\iff\alpha\le1-\gamma.$$
+<p>Dus \(\alpha^*=1-\gamma\). De stap \(\alpha=1\) wordt nooit aanvaard, de stap \(\alpha=\tfrac12\) zolang \(\gamma\le\tfrac12\). Een grotere \(\gamma\) maakt de eis strenger. Armijo vraagt enkel voldoende daling, niet het minimum langs de rechte.</p><h2>Steilste afdaling met exacte lijnzoek</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\) met start \(z=(10,1)^T\). Schrijf \(f\) met de Hessiaan \(H\).</p>$$f(z)=x^2+10y^2=\tfrac12z^THz,\qquad H=\begin{bmatrix}2&0\\0&20\end{bmatrix}.$$
+<h4>1. Schrijf \(f\) langs de zoekrechte</h4>
+<p>De gradiënt is \(g=Hz\), en de zoekrichting is \(-g\).</p>$$\begin{aligned}F(\alpha)&=\tfrac12(z-\alpha g)^TH(z-\alpha g)\\&=\tfrac12z^THz-\alpha g^THz+\tfrac12\alpha^2g^THg.\end{aligned}$$
+<h4>2. Zoek de beste stapgrootte</h4>
+<p>Leid af naar \(\alpha\), met \(Hz=g\).</p>$$F'(\alpha)=-g^Tg+\alpha\,g^THg.$$
+<p>Stel \(F'(\alpha)=0\). Je mag delen, want \(H\) is positief definiet.</p>$$\alpha=\frac{g^Tg}{g^THg}.$$
+<h4>3. De eerste stap</h4>
+<p>In het startpunt is \(g=(20,20)^T\).</p>
+$$\alpha=\frac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\frac{800}{8800}=\frac1{11}$$$$z^{(1)}=(10,1)-\tfrac1{11}(20,20)=\left(\tfrac{90}{11},-\tfrac9{11}\right).$$
+<h4>4. De volgende stappen</h4>
+<p>De nieuwe gradiënt is \((\tfrac{180}{11},-\tfrac{180}{11})\). Haar componenten zijn weer even groot, dus opnieuw is \(\alpha=\tfrac1{11}\). Elke stap vermenigvuldigt \(x\) met \(\tfrac9{11}\) en \(y\) met \(-\tfrac9{11}\).</p><div class="scroll-x"><table class="data" aria-label="eerste iteraties van steilste afdaling" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">stap \(k\)</th><th scope="col">\(x^{(k)}\)</th><th scope="col">\(y^{(k)}\)</th><th scope="col">\(f\)</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">0</td><td>10</td><td>1</td><td>110</td></tr>
 <tr><td style="text-align:left;font-family:inherit">1</td><td>90/11</td><td>−9/11</td><td>73.6</td></tr>
 <tr><td style="text-align:left;font-family:inherit">2</td><td>810/121</td><td>81/121</td><td>49.3</td></tr>
-<tr><td style="text-align:left;font-family:inherit">3</td><td>7290/1331</td><td>−729/1331</td><td>33.0</td></tr></tbody></table>
+<tr><td style="text-align:left;font-family:inherit">3</td><td>7290/1331</td><td>−729/1331</td><td>33.0</td></tr></tbody></table></div>
 <p>Na \(k\) stappen is</p>
 $$\big(x^{(k)},y^{(k)}\big)=\left(10\left(\tfrac9{11}\right)^k,\;(-1)^k\left(\tfrac9{11}\right)^k\right).$$
-<p>Het teken van \(y\) wisselt elke stap, dus het pad zigzagt. De afstand tot het minimum krimpt per stap met de factor \(\tfrac9{11}\approx0.82\), en \(f\) met \(\tfrac{81}{121}\approx0.67\). Dat is traag. Exact lijnzoeken vindt telkens het beste punt op de huidige rechte, maar niet de snelste weg naar het minimum.</p>
-<p><b>Waarom staan opeenvolgende stappen loodrecht?</b> Bij een exacte lijnzoek is \(F'(\alpha^{(k)})=0\) in het nieuwe punt. Volgens (11.1) is \(F'(\alpha^{(k)})=\nabla f(x^{(k)})^Tp^{(k)}\). De nieuwe gradiënt staat dus loodrecht op de vorige zoekrichting. De volgende zoekrichting is \(-\nabla f(x^{(k)})\). Twee opeenvolgende zoekrichtingen staan dus loodrecht op elkaar. In een smal dal steek je zo telkens het dal over in plaats van erlangs te lopen.</p>
-
-<h2>Demo, wanneer zigzagt steilste afdaling?</h2>
+<p><b>Besluit.</b> Het teken van \(y\) wisselt elke stap, dus het pad zigzagt. De afstand tot het minimum krimpt per stap maar met de factor \(\tfrac9{11}\approx0.82\), en \(f\) met \(\tfrac{81}{121}\approx0.67\).</p></div><div class="prose"><p><b>Waarom staan opeenvolgende stappen loodrecht?</b> Bij een exacte lijnzoek is \(F'(\alpha^{(k)})=\nabla f(x^{(k)})^Tp^{(k)}=0\). De nieuwe gradiënt, en dus de volgende zoekrichting, staat loodrecht op de vorige. In een smal dal steek je zo telkens het dal over in plaats van erlangs te lopen.</p><h2>Demo, wanneer zigzagt steilste afdaling?</h2>
 <p><b>De vraag.</b> Start steilste afdaling met exacte lijnzoek in \((10,y_0)\) op \(x^2+10y^2\). Zoek een startpunt waarbij de methode in één stap in het minimum zit.</p>
 <p><b>Wat je ziet.</b> Links het pad van de eerste stappen over de hoogtelijnen. De groene hoekjes tonen dat elke stap loodrecht staat op de vorige. Rechts de functiewaarde na elke stap, gedeeld door de startwaarde, op een logaritmische schaal. De stippellijn staat bij \(10^{-6}\). De zin eronder telt hoeveel stappen je nodig hebt om \(f\) een miljoen keer kleiner te maken.</p>
 <p><b>Probeer dit.</b> Begin bij \(y_0=1\), het voorbeeld hierboven. Verander \(y_0\) en kijk hoe het pad en het aantal stappen veranderen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
@@ -182,9 +161,7 @@ $$\big(x^{(k)},y^{(k)}\big)=\left(10\left(\tfrac9{11}\right)^k,\;(-1)^k\left(\tf
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel vanuit \((10,0)\) is de methode in één stap klaar. Daar ligt het startpunt op een as van de ellipsen, en wijst \(-\nabla f\) recht naar het midden. Vanuit elk ander startpunt zigzagt het pad. Vanuit \((10,\pm1)\) heb je 35 stappen nodig, want \(\left(\tfrac{81}{121}\right)^{35}\approx10^{-6}\). Van alle startpunten in de demo is dat het traagste. Daar is \(|x|=10|y|\), zodat de twee componenten van de gradiënt even groot zijn. Dat zigzaggen bedoelt de cursus als ze zegt dat een exacte lijnzoek niet altijd snel convergeert. Hoe langer de ellipsen, hoe erger het wordt. In de volgende les los je het op door de zoekrichting een beetje aan te passen.</p>
-
-<h2>Stappenplan</h2>
+      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel vanuit \((10,0)\), op een as van de ellipsen, is de methode in één stap klaar. Elders zigzagt het pad. Vanuit \((10,\pm1)\) is het het traagst, met 35 stappen, want \(\left(\tfrac{81}{121}\right)^{35}\approx10^{-6}\). Hoe langer de ellipsen, hoe erger. De volgende les lost dat op.</p><h2>Stappenplan</h2>
 <ol>
 <li>Bereken de gradiënt in het huidige punt, \(g=\nabla f(x^{(k-1)})\).</li>
 <li>Kies een daalrichting. Bij steilste afdaling is dat \(p^{(k)}=-g\).</li>
@@ -192,7 +169,7 @@ $$\big(x^{(k)},y^{(k)}\big)=\left(10\left(\tfrac9{11}\right)^k,\;(-1)^k\left(\tf
 <li>Werk het punt bij, \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\).</li>
 <li>Herhaal tot de gradiënt klein genoeg is of een ander stopcriterium geldt.</li>
 </ol>
-<p>Het verschil tussen de twee lijnzoekmethodes in één zin. Exact lijnzoeken zoekt het laagste punt op de gekozen rechte. Backtracking aanvaardt de eerste geteste stap die voldoende daling geeft.</p></div>`,
+<p>Exact lijnzoeken zoekt het laagste punt op de rechte. Backtracking aanvaardt de eerste geteste stap die voldoende daling geeft.</p></div>`,
     );
     ui.quiz(root, {
       q: "Backtracking met \\(q=\\tfrac12\\) start met \\(\\alpha=1\\). Wanneer stopt het halveren?",

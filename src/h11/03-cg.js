@@ -9,13 +9,8 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In de vorige les zigzagde steilste afdaling door een smal dal. Elke nieuwe richting stond loodrecht op de vorige. Daardoor deed elke stap een deel van het werk van de vorige stap weer teniet.</p>
-<p>Het algoritme van de <b>toegevoegde gradiënten</b> verandert maar één ding. De nieuwe zoekrichting is niet gewoon \(-\nabla f\). Ze is een combinatie van \(-\nabla f\) en de vorige zoekrichting. Het algoritme onthoudt dus waar het vandaan kwam. De factor waarmee de vorige richting meetelt, is zo gekozen dat de richtingen elkaar niet meer in de weg zitten. Voor een kwadratische functie in twee veranderlijken ben je dan na twee stappen exact in het minimum.</p>
-<p>Het algoritme is zeer eenvoudig te implementeren. Toch kan de winst in snelheid spectaculair zijn. In deze les zie je het algoritme. In de volgende les zie je waarom het zo goed werkt.</p>
-
-<h2>Principe en basisiteratie</h2>
-<p>Het algoritme vertrekt van steilste afdaling met een exacte lijnzoekmethode. Alleen de zoekrichting \(p^{(k)}\) in lijn 6 verandert. Ze is een lineaire combinatie van de richting van steilste afdaling \(-\nabla f(x^{(k)})\) en de vorige zoekrichting \(p^{(k-1)}\). Door de exacte lijnzoek staat die vorige richting loodrecht op \(\nabla f(x^{(k)})\). De factor \(\beta^{(k)}\) is gekozen om sneller te convergeren.</p></div>`,
+      tex`<div class="prose"><h2>Principe en basisiteratie</h2>
+<p>Steilste afdaling zigzagt, omdat elke nieuwe richting loodrecht op de vorige staat. De <b>toegevoegde gradiënten</b> veranderen enkel de zoekrichting \(p^{(k)}\), in lijn 6. Die wordt een combinatie van \(-\nabla f(x^{(k)})\) en de vorige richting \(p^{(k-1)}\). De factor \(\beta^{(k)}\) is zo gekozen dat de richtingen elkaar niet meer in de weg zitten.</p></div>`,
     );
     root.appendChild(
       ui.algo("Algoritme 10 · toegevoegde gradiënten (basis), vereist x⁽⁰⁾", [
@@ -31,18 +26,12 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Toepassing op stelsels</h2>
-<p>De methode wordt vaak gebruikt om stelsels op te lossen van de vorm</p>
-$$Ax=b, \tag{11.3}$$
-<p>met \(A\in\mathbb R^{m\times m}\) en \(b\in\mathbb R^m\). Daarbij is \(m\) zeer groot en is \(A\) symmetrisch positief definiet. Dat noteren we als \(A\gt0\). Onder die voorwaarde is de oplossing \(x=x^*\) het minimum van de kwadratische functie</p>
-$$f(x):=\tfrac12x^TAx-x^Tb. \tag{11.4}$$
+<p>De methode wordt vaak gebruikt voor stelsels</p>$$Ax=b, \tag{11.3}$$
+<p>met \(m\) zeer groot en \(A\in\mathbb R^{m\times m}\) symmetrisch positief definiet, genoteerd \(A\gt0\). De oplossing \(x^*\) is dan het minimum van</p>$$f(x):=\tfrac12x^TAx-x^Tb. \tag{11.4}$$
 <p>Dat volgt uit Stelling 11.1.2, want</p>
 $$\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A .$$
-<p>De gradiënt is nul precies als \(Ax=b\), en de Hessiaan \(A\) is positief definiet. Een stelsel oplossen en een kwadratische functie minimaliseren is hier dus hetzelfde probleem.</p>
-<p>We vullen nu de stappen van Algoritme 10 in voor (11.4). Daarbij noemen we</p>
-$$r^{(k)}=b-Ax^{(k)}$$
-<p>het <b>residu</b> in stap \(k\). Merk op dat \(\nabla f(x^{(k)})=-r^{(k)}\).</p>
-<p><b>Lijn 3.</b> Het minimum op de lijn \(x^{(k-1)}+\alpha p^{(k-1)}\) ligt waar de richtingsafgeleide in de richting \(p^{(k-1)}\) nul is.</p>
-$$p^{(k-1)T}\,\nabla f\big(x^{(k-1)}+\alpha^{(k)}p^{(k-1)}\big)=0$$
+<p>Een stelsel oplossen en een kwadratische functie minimaliseren is hier dus hetzelfde. We vullen Algoritme 10 in voor (11.4), met het <b>residu</b></p>$$r^{(k)}=b-Ax^{(k)}$$
+<p>Merk op dat \(\nabla f(x^{(k)})=-r^{(k)}\).</p><p><b>Lijn 3.</b> In het minimum langs de zoekrechte is de richtingsafgeleide nul.</p>$$p^{(k-1)T}\,\nabla f\big(x^{(k-1)}+\alpha^{(k)}p^{(k-1)}\big)=0$$
 <p>Met \(\nabla f(x)=Ax-b\) wordt dat \(p^{(k-1)T}\big(A(x^{(k-1)}+\alpha^{(k)}p^{(k-1)})-b\big)=0\). Daaruit volgt</p>
 $$\alpha^{(k)}=\frac{p^{(k-1)T}r^{(k-1)}}{p^{(k-1)T}Ap^{(k-1)}} . \tag{11.5}$$
 <p><b>Lijn 4.</b> Naast \(x\) werk je ook het residu bij.</p>
@@ -66,18 +55,22 @@ $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
     );
     add(
       root,
-      tex`<div class="prose"><h2>Een klein voorbeeld</h2>
-<p>Neem \(A=\operatorname{diag}(2,1)\) en \(b=(2,1)^T\). De oplossing is \(x^*=(1,1)^T\). Start met \(x^{(0)}=0\).</p>
-<p><b>Stap 1.</b> Er is \(r^{(0)}=p^{(0)}=(2,1)^T\). Dan is \(p^{(0)T}r^{(0)}=5\) en \(p^{(0)T}Ap^{(0)}=2\cdot4+1\cdot1=9\), dus \(\alpha^{(1)}=\tfrac59\). Dat geeft</p>
-$$x^{(1)}=\tfrac59(2,1)=\left(\tfrac{10}9,\tfrac59\right),\qquad r^{(1)}=b-Ax^{(1)}=\left(-\tfrac29,\tfrac49\right).$$
-<p><b>Nieuwe richting.</b> Er is \(r^{(1)T}r^{(1)}=\tfrac{4+16}{81}=\tfrac{20}{81}\), dus \(\beta^{(1)}=\tfrac{20/81}{5}=\tfrac4{81}\). De nieuwe zoekrichting is</p>
-$$p^{(1)}=r^{(1)}+\tfrac4{81}p^{(0)}=\left(-\tfrac{18}{81}+\tfrac8{81},\ \tfrac{36}{81}+\tfrac4{81}\right)=\left(-\tfrac{10}{81},\tfrac{40}{81}\right).$$
-<p><b>Stap 2.</b> Er is \(p^{(1)T}Ap^{(1)}=\tfrac{2\cdot100+1600}{6561}=\tfrac{1800}{6561}\) en \(p^{(1)T}r^{(1)}=\tfrac{20+160}{729}=\tfrac{180}{729}\). Dat geeft \(\alpha^{(2)}=\tfrac{180}{729}\cdot\tfrac{6561}{1800}=\tfrac9{10}\), en</p>
-$$x^{(2)}=\left(\tfrac{10}9,\tfrac59\right)+\tfrac9{10}\left(-\tfrac{10}{81},\tfrac{40}{81}\right)=\left(\tfrac{10}9-\tfrac19,\ \tfrac59+\tfrac49\right)=(1,1).$$
-<p>Na twee stappen is de oplossing exact. Steilste afdaling neemt in de tweede stap gewoon \(p=r^{(1)}\). Met \(\alpha=\tfrac{r^{(1)T}r^{(1)}}{r^{(1)T}Ar^{(1)}}=\tfrac{20/81}{24/81}=\tfrac56\) komt die in</p>
-$$\left(\tfrac{10}9,\tfrac59\right)+\tfrac56\left(-\tfrac29,\tfrac49\right)=\left(\tfrac{25}{27},\tfrac{25}{27}\right)$$
-<p>terecht. Dat is nog niet \((1,1)\), en daarna blijft het zigzaggen.</p>
-<h2>Demo, steilste afdaling naast toegevoegde gradiënten</h2>
+      tex`<div class="prose"><h2>Een klein voorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een stelsel met oplossing \(x^*=(1,1)^T\), en start \(x^{(0)}=0\).</p>
+$$A=\begin{bmatrix}2&0\\0&1\end{bmatrix},\qquad b=\begin{bmatrix}2\\1\end{bmatrix}$$
+<h4>1. Eerste stap</h4>
+<p>Start met \(r^{(0)}=p^{(0)}=b\).</p>
+$$\alpha^{(1)}=\frac{p^{(0)T}r^{(0)}}{p^{(0)T}Ap^{(0)}}=\frac{4+1}{2\cdot4+1\cdot1}=\frac59$$
+$$x^{(1)}=\frac59\begin{bmatrix}2\\1\end{bmatrix}=\begin{bmatrix}10/9\\5/9\end{bmatrix},\qquad r^{(1)}=b-Ax^{(1)}=\begin{bmatrix}-2/9\\4/9\end{bmatrix}$$
+<h4>2. Nieuwe richting</h4>
+$$\beta^{(1)}=\frac{r^{(1)T}r^{(1)}}{r^{(0)T}r^{(0)}}=\frac{20/81}{5}=\frac4{81}$$
+$$p^{(1)}=r^{(1)}+\frac4{81}p^{(0)}=\frac1{81}\begin{bmatrix}-10\\40\end{bmatrix}$$
+<h4>3. Tweede stap</h4>
+$$\alpha^{(2)}=\frac{p^{(1)T}r^{(1)}}{p^{(1)T}Ap^{(1)}}=\frac{180/729}{1800/6561}=\frac9{10}$$
+$$x^{(2)}=\begin{bmatrix}10/9\\5/9\end{bmatrix}+\frac9{10}\cdot\frac1{81}\begin{bmatrix}-10\\40\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}$$
+<h4>4. Vergelijk met steilste afdaling</h4>
+<p>Die neemt in de tweede stap gewoon \(p=r^{(1)}\), met \(\alpha=\tfrac56\). Ze komt uit in \(\left(\tfrac{25}{27},\tfrac{25}{27}\right)\) en blijft daarna zigzaggen.</p>
+<p><b>Besluit.</b> De toegevoegde gradiënten zijn na twee stappen exact, steilste afdaling niet.</p></div><div class="prose"><h2>Demo, steilste afdaling naast toegevoegde gradiënten</h2>
 <p><b>De vraag.</b> Neem \(A=\operatorname{diag}(\kappa,1)\) en kies waar de oplossing \(x^*\) ligt, dan is \(b=Ax^*\). Zoek de ligging van \(x^*\) waarvoor steilste afdaling de meeste stappen nodig heeft. Hoeveel stappen hebben de toegevoegde gradiënten dan nodig?</p>
 <p><b>Wat je ziet.</b> Links steilste afdaling, rechts de toegevoegde gradiënten, allebei vanuit \(x^{(0)}=0\) (oranje) op dezelfde hoogtelijnen van \(f\). Het groene punt is \(x^*\). Onder de figuren staan de stappen van de toegevoegde gradiënten met hun \(\alpha\) en \(\beta\). De laatste regel controleert Eigenschap 11.3 hieronder. De zin eronder telt de stappen tot \(\|r^{(k)}\|_2/\|b\|_2\lt10^{-6}\).</p>
 <p><b>Probeer dit.</b> Je start bij het voorbeeld hierboven, met \(\kappa=2\) en \(x^*=(1,1)\), dus \(b=(2,1)\). Draai \(x^*\) rond en maak \(\kappa\) groter. Lukt het niet, druk dan op "toon het slechtste geval".</p></div>`,
@@ -183,12 +176,12 @@ $$\left(\tfrac{10}9,\tfrac59\right)+\tfrac56\left(-\tfrac29,\tfrac49\right)=\lef
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Hoe je \(\kappa\) en \(x^*\) ook kiest, de toegevoegde gradiënten zijn na hoogstens twee stappen exact. Steilste afdaling heeft er soms tientallen nodig, en meer naarmate \(\kappa\) groter wordt. De eerste stap is voor beide methodes dezelfde. Pas vanaf de tweede stap neemt de nieuwe methode een stukje \(\beta^{(1)}p^{(0)}\) van de vorige richting mee, en dat volstaat. De twee getallen onder de tabel zijn telkens nul. Het nieuwe residu staat loodrecht op het vorige, en de twee zoekrichtingen zijn \(A\)-toegevoegd. Waarom dat altijd zo is, zegt Eigenschap 11.3. Waarom je dan na twee stappen klaar bent in \(\mathbb R^2\), zie je in de volgende les.</p></div>`,
+      tex`<div class="prose"><p><b>Wat je leert.</b> De toegevoegde gradiënten zijn altijd na hoogstens twee stappen exact. Steilste afdaling heeft er soms tientallen nodig, en meer bij een grotere \(\kappa\). De eerste stap is dezelfde. Pas vanaf de tweede stap telt \(\beta^{(1)}p^{(0)}\) mee. De twee getallen onder de tabel zijn telkens nul, zoals Eigenschap 11.3 zegt.</p></div>`,
     );
     add(
       root,
       tex`<div class="prose"><h2>Eigenschappen</h2>
-<p>De vectoren die Algoritme 11 maakt, hebben twee belangrijke eigenschappen. De eerste volgt rechtstreeks uit de stappen. Elke nieuwe \(x\), \(r\) en \(p\) is een combinatie van de vorige vectoren en één extra product met \(A\).</p></div>`,
+<p>De vectoren van Algoritme 11 hebben twee belangrijke eigenschappen. De eerste volgt rechtstreeks uit de stappen.</p></div>`,
     );
     add(
       root,
@@ -201,7 +194,7 @@ $$\begin{aligned}\mathcal K_k(A,b)&=\langle b,Ab,\dots,A^{k-1}b\rangle\\&=\langl
     );
     add(
       root,
-      tex`<div class="prose"><p>Waarom geldt (11.6)? Kijk naar de eerste stappen. Er is \(x^{(1)}=\alpha^{(1)}b\), \(r^{(0)}=p^{(0)}=b\) en \(r^{(1)}=b-\alpha^{(1)}Ab\). Daarna is \(p^{(1)}=r^{(1)}+\beta^{(1)}b\), een combinatie van \(b\) en \(Ab\). In elke volgende stap komt er hoogstens één factor \(A\) bij, namelijk in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus allemaal in \(\langle b,Ab,\dots,A^{k-1}b\rangle\). Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3 hieronder, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p></div>`,
+      tex`<div class="prose"><p>Waarom geldt (11.6)? In het begin is \(x^{(1)}=\alpha^{(1)}b\) en \(r^{(0)}=p^{(0)}=b\). Elke stap voegt hoogstens één factor \(A\) toe, in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus in \(\langle b,Ab,\dots,A^{k-1}b\rangle\). Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p></div>`,
     );
     add(
       root,
@@ -239,12 +232,13 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
     );
     add(
       root,
-      tex`<div class="prose"><p>In het voorbeeld hierboven kan je dat nagaan. De residu's zijn orthogonaal, want</p>
-$$r^{(0)T}r^{(1)}=2\cdot\left(-\tfrac29\right)+1\cdot\tfrac49=0 .$$
-<p>De zoekrichtingen voldoen aan (11.8), want</p>
-$$p^{(0)T}Ap^{(1)}=2\cdot2\cdot\left(-\tfrac{10}{81}\right)+1\cdot1\cdot\tfrac{40}{81}=0 .$$
-<p>Ook (11.6) klopt. Er is \(x^{(1)}\in\langle b\rangle=\mathcal K_1(A,b)\) en \(x^{(2)}\in\mathcal K_2(A,b)=\mathbb R^2\).</p>
-<p>De naam toegevoegde gradiënten komt van eigenschap (11.8). Men zegt dat de zoekrichtingen <b>\(A\)-toegevoegd</b> zijn. Dat is Opmerking 11.1 in de cursus.</p>
+      tex`<div class="prose"></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De vectoren uit het voorbeeld hierboven.</p>
+<h4>1. De residu's zijn orthogonaal (11.7)</h4>
+$$r^{(0)T}r^{(1)}=2\cdot\left(-\tfrac29\right)+1\cdot\tfrac49=0$$
+<h4>2. De zoekrichtingen voldoen aan (11.8)</h4>
+$$p^{(0)T}Ap^{(1)}=\begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2&0\\0&1\end{bmatrix}\begin{bmatrix}-10/81\\40/81\end{bmatrix}=\frac{-40+40}{81}=0$$
+</div><div class="prose"><p>De naam toegevoegde gradiënten komt van eigenschap (11.8). Men zegt dat de zoekrichtingen <b>\(A\)-toegevoegd</b> zijn. Dat is Opmerking 11.1 in de cursus.</p>
 
 <h2>De standaardvorm</h2>
 <p>Vervang je in lijn 3 van Algoritme 11 de teller met (11.11), en voeg je een stopcriterium toe, dan krijg je de standaardvorm van het algoritme.</p></div>`,
@@ -269,7 +263,7 @@ $$p^{(0)T}Ap^{(1)}=2\cdot2\cdot\left(-\tfrac{10}{81}\right)+1\cdot1\cdot\tfrac{4
     );
     add(
       root,
-      tex`<div class="prose"><p>Bij een implementatie heb je enkel producten van \(A\) met vectoren nodig, één per iteratie. Je hoeft \(A\) dus niet te ontbinden of zelfs maar op te slaan als volle matrix. Daardoor is de methode zeer geschikt wanneer \(m\) groot is en \(A\) veel nullen bevat.</p></div>`,
+      tex`<div class="prose"><p>Je hebt enkel producten van \(A\) met vectoren nodig, één per iteratie. Je hoeft \(A\) niet te ontbinden of als volle matrix op te slaan. De methode is dus zeer geschikt voor grote matrices met veel nullen.</p></div>`,
     );
     ui.quiz(root, {
       q: "Wat is het enige verschil tussen Algoritme 12 en steilste afdaling met exacte lijnzoek op (11.4)?",
