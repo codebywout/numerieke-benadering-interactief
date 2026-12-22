@@ -200,17 +200,8 @@ lessons.push({
   id: 'h3-norm', title: 'Norm en genormeerde ruimten',
   lead: 'Wat is een norm? Een lengte in een vectorruimte, vastgelegd door vier eisen. Elke norm geeft een afstand, maar niet elke afstand komt van een norm.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een afstand kan je op elke verzameling definiëren, ook als je met de elementen niet kan rekenen. Een <b>norm</b> vraagt meer: je moet de elementen kunnen optellen en met een getal kunnen vermenigvuldigen. Je werkt dus in een vectorruimte.</p>
-<p>Een norm \(\|\mathbf v\|\) is de <b>lengte</b> van één vector. Daaruit volgt meteen een afstand. De afstand tussen \(\mathbf u\) en \(\mathbf v\) is de lengte van hun verschil, zoals in het vlak:</p>
-$$\rho(\mathbf u,\mathbf v)=\|\mathbf u-\mathbf v\|.$$
-<p>Omgekeerd komt niet elke afstand van een norm. Een afstand die dat wel doet, heeft altijd deze twee eigenschappen:</p>
-<ul><li><b>Verschuiven verandert niets:</b> \(\rho(\mathbf u+\mathbf w,\mathbf v+\mathbf w)=\rho(\mathbf u,\mathbf v)\).</li>
-<li><b>Verdubbelen verdubbelt de afstand:</b> \(\rho(2\mathbf u,2\mathbf v)=2\,\rho(\mathbf u,\mathbf v)\).</li></ul>
-${normAfstandFig()}
-<p>Ontbreekt een van de twee, dan zit er geen norm achter de afstand. Neem de triviale afstand uit de vorige les. Die meet niet hoe ver twee punten uit elkaar liggen. Ze zegt alleen of ze verschillen: \(\rho(x,y)=0\) als \(x=y\), en \(\rho(x,y)=1\) als \(x\ne y\). Voor de getallen 1 en 3 is de gewone afstand \(|3-1|=2\), maar de triviale afstand is 1, want de getallen zijn verschillend. Verdubbel je ze, dan krijg je 2 en 6. Die zijn nog altijd verschillend, dus de triviale afstand blijft 1. Bij een afstand uit een norm zou ze verdubbeld zijn tot 2. De triviale afstand komt dus niet van een norm.</p>
-<h2>Vectorruimten</h2>
-<p>In de rest van het hoofdstuk is de ruimte \(V\) een vectorruimte, ook lineaire ruimte genoemd. We herhalen de definitie over een veld \(F\). In deze cursus is altijd \(F=\mathbb C\) of \(F=\mathbb R\).</p></div>`);
+    add(root, tex`<div class="prose"><h2>Vectorruimten</h2>
+<p>Een afstand kan je op elke verzameling definiëren. Voor een norm moet je de elementen kunnen optellen en met een getal vermenigvuldigen. Je werkt dus in een <b>vectorruimte</b> \(V\), ook lineaire ruimte genoemd. Ze staat over een veld \(F\), hier altijd \(\mathbb C\) of \(\mathbb R\).</p></div>`);
     add(root, B('definitie', ' 3.2.3: vectorruimte', tex`<p>Een <b>vectorruimte</b> \(V\) over het veld \(F\) is een verzameling elementen (vectoren) met een optelling en een scalaire vermenigvuldiging met elementen uit \(F\), die voldoen aan</p>
 <ol><li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(\mathbf u+\mathbf v\in V\) voor alle \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(0)}</div></li>
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(\mathbf u+(\mathbf v+\mathbf w)=(\mathbf u+\mathbf v)+\mathbf w\) voor alle \(\mathbf u,\mathbf v,\mathbf w\in V\);</span>${vectorEisFig(1)}</div></li>
@@ -222,17 +213,19 @@ ${normAfstandFig()}
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(1\mathbf v=\mathbf v\) voor alle \(\mathbf v\in V\), met \(1\) het eenheidselement van \(F\);</span>${vectorEisFig(7)}</div></li>
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\(f(\mathbf u+\mathbf v)=f\mathbf u+f\mathbf v\) voor alle \(f\in F\) en \(\mathbf u,\mathbf v\in V\);</span>${vectorEisFig(8)}</div></li>
 <li><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 10px"><span>\((f+g)\mathbf v=f\mathbf v+g\mathbf v\) voor alle \(f,g\in F\) en \(\mathbf v\in V\).</span>${vectorEisFig(9)}</div></li></ol>`));
-    add(root, tex`<div class="prose"><p>In hoofdstuk 2 zag je al twee vectorruimten, \(\mathbb C^m\) over \(\mathbb C\) en \(\mathbb R^m\) over \(\mathbb R\). Ook \(C[a,b]\) is een vectorruimte. De som van twee continue functies is continu, en een veelvoud van een continue functie ook. De nulvector is de nulfunctie. Vanaf nu noteren we elementen van een vectorruimte als vectoren, zoals \(\mathbf x\). Wat \(\mathbf x\) concreet is, hangt af van de ruimte. In \(\mathbb R^n\) is het een klassieke vector, in een functieruimte een functie.</p>
-${drieRuimtenFig()}
+    add(root, tex`<div class="prose"><p>In hoofdstuk 2 zag je al \(\mathbb C^m\) over \(\mathbb C\) en \(\mathbb R^m\) over \(\mathbb R\). Ook \(C[a,b]\) is een vectorruimte: een som en een veelvoud van continue functies zijn weer continu, en de nulvector is de nulfunctie.</p>
+<p>Vanaf nu noteren we elk element als een vector \(\mathbf x\). In \(\mathbb R^n\) is dat een klassieke vector, in een functieruimte een functie.</p>${drieRuimtenFig()}
 <h2>Het begrip norm</h2></div>`);
     add(root, B('definitie', ' 3.2.4: norm en genormeerde ruimte', tex`<p>Een <b>norm</b> over de vectorruimte \(V\) is een functionaal van \(V\) naar \(\mathbb R\) waarvan de beelden \(\|\mathbf x\|\) voldoen aan</p>
 $$\begin{aligned}&1.\ \ \|\mathbf x\|\ge0,\\&2.\ \ \|\mathbf x\|=0\ \text{als en slechts als}\ \mathbf x=\mathbf 0,\\&3.\ \ \|a\mathbf x\|=|a|\,\|\mathbf x\|,\\&4.\ \ \|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|.\end{aligned} \tag{3.19}$$
 <p>Een vectorruimte met een norm heet een <b>genormeerde ruimte</b>.</p>`));
-    add(root, tex`<div class="prose"><p>De eisen hebben elk een naam. De eerste twee samen zeggen dat de norm <b>positief definiet</b> is: een lengte is nooit negatief, en alleen de nulvector heeft lengte nul. De derde is de <b>homogeniteit</b>: maak je een vector \(a\) keer zo groot, dan wordt zijn lengte \(|a|\) keer zo groot. De vierde is de <b>driehoeksongelijkheid</b>: een zijde van een driehoek is nooit langer dan de andere twee samen.</p>
-${omgekeerdeDriehoekFig()}
+    add(root, tex`<div class="prose"><p>De norm \(\|\mathbf x\|\) is de <b>lengte</b> van \(\mathbf x\). De eisen hebben een naam.</p>
+<ul><li>Eisen 1 en 2: de norm is <b>positief definiet</b>. Alleen de nulvector heeft lengte nul.</li>
+<li>Eis 3: de <b>homogeniteit</b>. Een vector die \(a\) keer zo groot is, is \(|a|\) keer zo lang.</li>
+<li>Eis 4: de <b>driehoeksongelijkheid</b>. Een zijde van een driehoek is nooit langer dan de andere twee samen.</li></ul>${omgekeerdeDriehoekFig()}
 
 <h2>Verband met metrische ruimten</h2>
-<p>De klassieke norm in het vlak geeft ook een afstand tussen punten. Dat geldt voor elke norm. Omgekeerd komt niet elke afstand van een norm.</p></div>`);
+<p>Zoals in het vlak geeft elke norm een afstand: de lengte van het verschil. Omgekeerd komt niet elke afstand van een norm.</p></div>`);
     add(root, B('stelling', ' 3.2.1', tex`<p>Als een vectorruimte genormeerd is, dan is ze ook metrisch. De functie</p>
 $$\rho(\mathbf x,\mathbf y)=\|\mathbf x-\mathbf y\| \tag{3.21}$$
 <p>voldoet aan de definitie van afstand.</p>`));
@@ -245,23 +238,21 @@ $$\|\mathbf x-\mathbf y\|\le\|\mathbf x-\mathbf z\|+\|\mathbf z-\mathbf y\|. \ta
 Splits daarvoor de weg van \(\mathbf y\) naar \(\mathbf x\) op via \(\mathbf z\):
 $$\mathbf x-\mathbf y=(\mathbf x-\mathbf z)+(\mathbf z-\mathbf y).$$
 De driehoeksongelijkheid van de norm, toegepast op die twee termen, geeft meteen (3.22).</li></ol>`));
-    add(root, tex`<div class="prose"><p>In een willekeurige metrische ruimte kan je niet altijd een norm vinden die via (3.21) bij de afstand past. De ruimte moet minstens een vectorruimte zijn, een metrische vectorruimte dus. En de afstand moet nog twee extra eigenschappen hebben.</p></div>`);
+    add(root, tex`<div class="prose">${normAfstandFig()}
+<p>Wanneer hoort er bij een afstand omgekeerd een norm? De ruimte moet een vectorruimte zijn, en de afstand moet nog twee eigenschappen hebben: verschuiven verandert ze niet, en schalen schaalt ze mee.</p></div>`);
     add(root, B('stelling', ' 3.2.2', tex`<p>Een metrische vectorruimte kan genormeerd worden met een norm die voldoet aan (3.21), als en slechts als de afstand voldoet aan</p>
 <ol><li>\(\rho(\mathbf x,\mathbf y)=\rho(\mathbf x+\mathbf z,\mathbf y+\mathbf z)\) voor alle \(\mathbf x,\mathbf y,\mathbf z\in V\);${normVoorwaardeFig(0)}</li>
 <li>\(\rho(a\mathbf x,a\mathbf y)=a\,\rho(\mathbf x,\mathbf y)\) voor alle \(a\in\mathbb R^+\) en alle \(\mathbf x,\mathbf y\in V\).${normVoorwaardeFig(1)}</li></ol>`));
     add(root, tex`<div class="prose"><p>Een afstand met de eerste eigenschap heet <b>translatie-invariant</b> of supermetrisch. Een afstand met de tweede heet <b>homogeen</b>.</p></div>`);
-    add(root, tex`<div class="prose"><p>Met Stelling 3.2.2 kan je nu nagaan of een afstand van een norm komt. Daarvoor moet er aan drie dingen voldaan zijn: je kan met de elementen rekenen (een vectorruimte), verschuiven verandert de afstand niet, en schalen schaalt de afstand mee. Faalt er één, dan is er geen norm. Bij de volgende vier afstanden gaat het mis.</p>
-<ul><li><b>De chordale afstand.</b> Een koorde is nooit langer dan de middellijn van de bol. De afstand kan dus niet onbeperkt groeien. Bij een norm kan dat wel: maak \(x\) en \(y\) honderd keer groter, en hun afstand wordt ook honderd keer groter. De chordale afstand is dus niet homogeen.</li>
-<li><b>De triviale afstand</b> (3.6). Die is 1 voor elke twee verschillende punten. Neem \(x=1\) en \(y=3\): \(\rho(1,3)=1\). Verdubbeld is dat \(\rho(2,6)=1\), terwijl homogeniteit \(2\) vraagt. Ze is niet homogeen.</li>
-<li><b>De Silverman-afstand</b> (3.7). Hier zijn de punten verzamelingen. Je kan twee verzamelingen niet optellen of met een getal vermenigvuldigen zoals vectoren. Er is dus geen vectorruimte, en zonder vectorruimte kan er geen norm zijn.</li>
+    add(root, tex`<div class="prose"><p>Bij deze vier afstanden faalt een van de voorwaarden. Ze komen dus niet van een norm.</p>
+<ul><li><b>De chordale afstand</b> is niet homogeen. Een koorde is nooit langer dan de middellijn van de bol, dus de afstand kan niet onbeperkt meegroeien.</li>
+<li><b>De triviale afstand</b> (3.6) is niet homogeen. Zo is \(\rho(1,3)=1\), en verdubbeld nog altijd \(\rho(2,6)=1\) in plaats van \(2\).</li>
+<li><b>De Silverman-afstand</b> (3.7) werkt met verzamelingen. Die vormen geen vectorruimte.</li>
 <li><b>De afstand</b>
-$$\rho(x,y)=\frac{|x-y|}{1+|x-y|},\qquad x,y\in\mathbb R.$$
-Verschuiven mag hier wel: alleen het verschil \(x-y\) telt, en dat verandert niet als je bij beide hetzelfde optelt. Ze is dus supermetrisch. Schalen gaat mis. Zo is \(\rho(0,1)=\tfrac12\), maar \(\rho(0,2)=\tfrac23\) en niet \(2\cdot\tfrac12=1\). De breuk blijft altijd onder 1, dus ze is niet homogeen.</li></ul>
-<p>In een vectorruimte kan je veel normen en afstanden definiëren. Spreek je in een genormeerde ruimte over afstand, dan bedoel je altijd de afstand die via (3.21) bij de norm hoort. Die heet de <b>natuurlijke</b> of <b>geïnduceerde</b> afstand.</p>
-
+$$\rho(x,y)=\frac{|x-y|}{1+|x-y|},\qquad x,y\in\mathbb R,$$
+is wel supermetrisch, want alleen het verschil \(x-y\) telt. Maar ze is niet homogeen: \(\rho(0,1)=\tfrac12\) en \(\rho(0,2)=\tfrac23\), niet \(1\).</li></ul><p>De afstand die via (3.21) bij de norm hoort, heet de <b>natuurlijke</b> of <b>geïnduceerde</b> afstand. In een genormeerde ruimte bedoel je met "afstand" altijd die.</p>
 <h2>Voorbeelden van genormeerde ruimten</h2>
-<p>Hieronder staan de normen die je het vaakst tegenkomt. Eerst voor gewone vectoren, dan voor functies, dan voor rijen.</p>
-<h3>1. Koppels van \(n\) getallen</h3>
+<p>Eerst normen voor gewone vectoren, dan voor functies, dan voor rijen.</p><h3>1. Koppels van \(n\) getallen</h3>
 <p>Neem \(\mathbf x=(x_1,\dots,x_n)\) in \(\mathbb R^n\) of \(\mathbb C^n\). De lineaire algebra toont aan dat de volgende drie uitdrukkingen normen zijn.</p>
 <ul><li>De <b>maximumnorm</b> (of \(\infty\)-norm) kijkt enkel naar de grootste component:</p>
 $$\|\mathbf x\|_\infty=\max\{|x_1|,|x_2|,\dots,|x_n|\}. \tag{3.23}$$</li>
@@ -288,8 +279,8 @@ $$\|f\|_p=\Bigl(\int_a^bw(x)\,|f(x)|^p\,\mathrm dx\Bigr)^{1/p}. \tag{3.27}$$
 <p>Het moeilijke deel is de driehoeksongelijkheid \(\|f+g\|_p\le\|f\|_p+\|g\|_p\). Die heet de <b>ongelijkheid van Minkowski</b> en wordt in de analyse bewezen. Voor \(p=2\) volgt in de les over unitaire ruimten een eenvoudig bewijs.</p>
 ${normVb("lp")}
 <h3>5. De ruimten \(L^p[a,b]\)</h3>
-<p>Dezelfde formule werkt ook voor functies die niet continu zijn, bijvoorbeeld met een sprong. Daarbij hoort wel een afspraak. Stel dat \(f=0\) overal, en \(g=0\) overal behalve \(g(\tfrac12)=1\). Eén punt heeft geen oppervlakte, dus \(\|f-g\|_p=0\), hoewel \(f\ne g\). Bij een norm mag alleen de nulvector lengte nul hebben. Daarom tellen \(f\) en \(g\) als <b>dezelfde</b> functie. Algemeen geldt dat voor twee functies die alleen verschillen op een verzameling met maat nul: ze zijn “bijna overal” gelijk. Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de \(L^p\)-norm. Voor \(p=2\) spreek je van de kwadratische norm, met een ander gewicht van een gewogen \(L^p\)-norm.</p>
-${normVb("lpAB")}
+<p>Dezelfde formule werkt voor functies die niet continu zijn, met één afspraak. Twee functies die alleen verschillen op een verzameling met maat nul, tellen als <b>dezelfde</b> functie. Anders faalt eis 2. Neem \(f=0\) overal, en \(g=0\) overal behalve \(g(\tfrac12)=1\). Eén punt heeft geen oppervlakte, dus \(\|f-g\|_p=0\), hoewel \(f\ne g\).</p>
+<p>Met \(w\equiv1\) en \(1\le p\lt\infty\) heet (3.27) de <b>\(L^p\)-norm</b>. Voor \(p=2\) is dat de kwadratische norm, met een ander gewicht een gewogen \(L^p\)-norm.</p>${normVb("lpAB")}
 <h3>6. Begrensde rijen</h3>
 <p>De ruimte \(l^\infty\) bevat alle rijen waarvan de termen niet onbeperkt groeien. De norm is de kleinste bovengrens van die termen:</p>
 $$\|x\|_\infty=\sup_i|x_i|.$$
@@ -300,19 +291,20 @@ $$\|x\|_p=\Bigl(\sum_{i=1}^\infty|x_i|^p\Bigr)^{1/p},\quad1\le p\lt\infty. \tag{
 <p>De driehoeksongelijkheid is hier de discrete ongelijkheid van Minkowski.</p>
 ${normVb("lpRij")}
 <h3>8. Eindige dimensie: alle normen zijn gelijkwaardig</h3>
-<p>Neem nu een deelruimte met een eindige dimensie \(n\), bijvoorbeeld de veeltermen van graad hoogstens 2. Elke norm van hierboven is daar ook een norm.</p>
-<p>Verschillende normen geven dezelfde vector een verschillende lengte. In eindige dimensie kunnen die lengtes toch nooit onbeperkt uit elkaar lopen: de ene is altijd hoogstens een vast aantal keer de andere. Dat aantal hangt niet af van de vector. Zulke normen heten <b>equivalent</b>, en de stelling van de <b>equivalentie van normen</b> zegt dat in eindige dimensie alle normen equivalent zijn.</p>
-<p>In \(\mathbb R^2\) zie je dat zo:</p>
+<p>Neem een deelruimte met eindige dimensie, bijvoorbeeld de veeltermen van graad hoogstens 2. Elke norm van hierboven is daar ook een norm. Ze geven dezelfde vector een andere lengte, maar de ene is altijd hoogstens een vast aantal keer de andere. Zulke normen heten <b>equivalent</b>. De stelling van de <b>equivalentie van normen</b> zegt dat in eindige dimensie alle normen equivalent zijn.</p><p>In \(\mathbb R^2\) zie je dat zo:</p>
 $$\|\mathbf x\|_\infty\le\|\mathbf x\|_2\le\|\mathbf x\|_1\le2\,\|\mathbf x\|_\infty.$$
-<p>Lees dit van links naar rechts. De maximumnorm is de kleinste van de drie, de 1-norm de grootste. Maar de 1-norm is nooit meer dan twee keer de maximumnorm. Voor \(\mathbf x=(1,1)\) staat er \(1\le\sqrt2\le2\le2\). In \(\mathbb R^n\) wordt de factor 2 een factor \(n\).</p>
-<p>Het gevolg: wordt een vector klein in de ene norm, dan wordt hij ook klein in de andere. Een rij die convergeert in de ene norm, convergeert dus in elke norm.</p>
-<p>De figuur toont voor elke norm alle punten met lengte 1. De ruit ligt binnen de cirkel en de cirkel binnen het vierkant. Geen van de drie kan dus willekeurig ver van de andere afwijken.</p>
-${normVb("bollen")}
-<p><b>In oneindige dimensie geldt dit niet.</b> Neem de functies \(f_n(x)=x^n\) op \([0,1]\) en laat \(n\) groeien.</p>
-<ul><li>De <b>hoogste waarde</b> blijft 1, want \(f_n(1)=1\). Dus \(\|f_n\|_\infty=1\).</li>
-<li>De <b>oppervlakte</b> onder de grafiek wordt steeds kleiner. In de kwadratische norm is \(\|f_n\|_2=1/\sqrt{2n+1}\), en dat gaat naar 0.</li></ul>
-<p>In de kwadratische norm gaat de rij dus naar de nulfunctie, in de maximumnorm niet. Geen enkele vaste factor kan die twee normen aan elkaar koppelen. De demo toont hetzelfde met een smalle piek.</p>
-${normVb("machten")}</div>`);
+<p>Voor \(\mathbf x=(1,1)\) staat er \(1\le\sqrt2\le2\le2\). In \(\mathbb R^n\) wordt de factor 2 een factor \(n\).</p>
+<p>Gevolg: een rij die convergeert in de ene norm, convergeert in elke norm.</p><p>De figuur toont voor elke norm alle punten met lengte 1. De ruit ligt binnen de cirkel en de cirkel binnen het vierkant.</p>${normVb("bollen")}
+<p><b>In oneindige dimensie geldt dit niet.</b></p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De functies \(f_n(x)=x^n\) op \([0,1]\), met groeiende \(n\).</p>
+<h4>1. Maximumnorm</h4>
+<p>De hoogste waarde blijft \(f_n(1)=1\).</p>
+$$\|f_n\|_\infty=1$$
+<h4>2. Kwadratische norm</h4>
+<p>De oppervlakte onder de grafiek wordt steeds kleiner.</p>
+$$\|f_n\|_2=\frac1{\sqrt{2n+1}}\to0$$
+${normVb("machten")}
+<p><b>Besluit.</b> De rij gaat naar de nulfunctie in de ene norm, niet in de andere. Geen vaste factor koppelt die twee normen. De demo toont hetzelfde met een smalle piek.</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, hoog maar toch klein?</h2>
 <p>Sleep in de grafiek. Kan je een functie maken die hoogte 1 heeft, maar toch bijna lengte nul?</p></div>`);
     {

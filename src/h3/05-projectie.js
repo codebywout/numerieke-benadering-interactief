@@ -145,17 +145,15 @@ lessons.push({
   id: 'h3-projectie', title: 'Projecteren op functieruimten',
   lead: 'Hoe vind je de beste benadering in een unitaire ruimte? Door orthogonaal te projecteren, net als in hoofdstuk 2. Grammatrix, normaalstelsel, projector en Gram-Schmidt keren terug, met een integraal als scalair product.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>In hoofdstuk 2 vond je de beste benadering van een vector door <b>loodrecht te projecteren</b>: de fout staat loodrecht op de deelruimte. Dat werkt in elke unitaire ruimte, dus ook voor functies. Loodrecht betekent dan dat een integraal nul is.</p>
-<p><b>Voorbeeld.</b> Benader \(e^x\) door een rechte \(y=a+bx\). Je kiest \(a\) en \(b\) zo dat de fout \(e^x-y\) loodrecht staat op \(1\) en op \(x\):</p>
+    add(root, tex`<div class="prose"><h2>Zelfde idee als in hoofdstuk 2</h2>
+<p>De fout van de beste benadering staat <b>loodrecht op de deelruimte</b>. Voor functies betekent dat: een integraal is nul. Wil je bijvoorbeeld \(e^x\) benaderen door een rechte \(y=a+bx\), dan moet de fout loodrecht staan op \(1\) en op \(x\):</p>
 $$\int(e^x-y)\cdot1\,\mathrm dx=0\qquad\text{en}\qquad\int(e^x-y)\cdot x\,\mathrm dx=0.$$
-<p>Dat zijn twee vergelijkingen voor de twee onbekenden \(a\) en \(b\).</p>
-<p><b>Wat verandert er tegenover hoofdstuk 2?</b></p>
-<ul><li>De matrix \(A^*A\) heet nu de <b>grammatrix</b>. Het <b>normaalstelsel</b> houdt zijn naam.</li>
-<li><b>Gram-Schmidt</b> werkt nog, met integralen als scalair product.</li>
-<li><b>Householder en Givens</b> werken niet meer.</li>
-<li>Een <b>orthonormale basis</b> blijft veel beter dan het normaalstelsel. Met de gewone machten \(1,x,x^2,\dots\) is de grammatrix slecht geconditioneerd.</li></ul>
-<h2>De grammatrix van een stel vectoren</h2></div>`);
+<p>Dat zijn twee vergelijkingen voor de onbekenden \(a\) en \(b\).</p>
+<div class="scroll-x"><table class="overview" aria-label="Hoofdstuk 2 vergeleken met functieruimten"><thead><tr><th>hoofdstuk 2</th><th>nu, voor functies</th></tr></thead><tbody>
+<tr><td>\(A^*A\)</td><td><b>grammatrix</b> \(G\)</td></tr>
+<tr><td>normaalstelsel</td><td>blijft, maar slecht geconditioneerd met \(1,x,x^2,\dots\)</td></tr>
+<tr><td>Gram-Schmidt</td><td>blijft, met integralen als scalair product</td></tr>
+<tr><td>Householder en Givens</td><td>werken niet meer</td></tr></tbody></table></div><h2>De grammatrix van een stel vectoren</h2></div>`);
     add(root, B('definitie', ' 3.4.10: grammatrix', tex`<p>De <b>grammatrix</b> van een stel vectoren \(\{\mathbf a_1,\mathbf a_2,\dots,\mathbf a_n\}\) is de matrix</p>
 $$G=\begin{bmatrix}(\mathbf a_1,\mathbf a_1)&\cdots&(\mathbf a_1,\mathbf a_n)\\\vdots&\ddots&\vdots\\(\mathbf a_n,\mathbf a_1)&\cdots&(\mathbf a_n,\mathbf a_n)\end{bmatrix}. \tag{3.43}$$`));
     add(root, tex`<div class="prose"><p>Met deze matrix kan je nagaan of de vectoren \(\mathbf a_1,\dots,\mathbf a_n\) lineair onafhankelijk zijn.</p></div>`);
@@ -172,10 +170,12 @@ $$\hat v_1\mathbf a_1+\hat v_2\mathbf a_2+\dots+\hat v_n\mathbf a_n=\mathbf 0.$$
 
 <h2>De orthogonale projector</h2></div>`);
     add(root, B('definitie', ' 3.4.11: projector', tex`<p>Een <b>projector</b> is een lineaire operator \(P:V\to V\) die idempotent is, dat wil zeggen \(P(P\mathbf v)=P\mathbf v\).</p>`));
-    add(root, tex`<div class="prose"><p>Een operator beeldt een element van een ruimte af op een element van een (eventueel andere) ruimte. Een lineaire operator veralgemeent een matrix. Het beeld van \(\mathbf v\) noteren we \(P\mathbf v\). Elke vector \(\mathbf v\in V\) kan je ontbinden als</p>
-$$\mathbf v=P\mathbf v+(I-P)\mathbf v,$$
-<p>met \(I\) de identiteitsoperator. Zoals in hoofdstuk 2 ga je eenvoudig na dat \(P\mathbf v\in R(P)\) en \((I-P)\mathbf v\in N(P)\). Hier is \(R(P)=\{P\mathbf x:\mathbf x\in V\}\) en \(N(P)=\{\mathbf x\in V:P\mathbf x=\mathbf 0\}\). Bovendien is \(R(P)\cap N(P)=\{\mathbf 0\}\), is de ontbinding uniek en is \(N(P)=R(I-P)\). De operator \(P\) projecteert dus op \(R(P)\) volgens de richting van \(N(P)\).</p>
-${projectorOntbindingFig()}</div>`);
+    add(root, tex`<div class="prose"><p>Een lineaire operator veralgemeent een matrix: hij beeldt een element van een ruimte af op een element van een (eventueel andere) ruimte. Elke \(\mathbf v\in V\) kan je ontbinden als</p>$$\mathbf v=P\mathbf v+(I-P)\mathbf v,$$
+<p>met \(I\) de identiteitsoperator. Zoals in hoofdstuk 2 geldt:</p>
+<ul><li>\(P\mathbf v\) ligt in \(R(P)=\{P\mathbf x:\mathbf x\in V\}\);</li>
+<li>\((I-P)\mathbf v\) ligt in \(N(P)=\{\mathbf x\in V:P\mathbf x=\mathbf 0\}\), en \(N(P)=R(I-P)\);</li>
+<li>\(R(P)\cap N(P)=\{\mathbf 0\}\), dus de ontbinding is uniek.</li></ul>
+<p>De operator \(P\) projecteert op \(R(P)\) volgens de richting van \(N(P)\).</p>${projectorOntbindingFig()}</div>`);
     add(root, B('definitie', ' 3.4.12: orthogonale projector', tex`<p>Een projector \(P\) is <b>orthogonaal</b> als \(R(P)\) en \(N(P)\) onderling orthogonale ruimten zijn.</p>`));
     add(root, tex`<div class="prose"><p>Eigenschap 2.1 zei dat een projector \(P\in\mathbb C^{m\times m}\) orthogonaal is als en slechts als \(P=P^*\). Dat veralgemeent zo.</p></div>`);
     add(root, B('eigenschap', ' 3.1', tex`<p>Een projector \(P\) is orthogonaal als en slechts als</p>
@@ -214,38 +214,36 @@ $$c_i=\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2},\qquad i=1,\dots,n,$$
 $$P_D\mathbf v=\sum_{i=1}^n\frac{(\mathbf a_i,\mathbf v)}{\|\mathbf a_i\|^2}\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.51}$$
 <p>Is de basis bovendien orthonormaal, dan vallen ook de noemers weg, zoals in (2.16):</p>
 $$P_D\mathbf v=\sum_{i=1}^n(\mathbf a_i,\mathbf v)\,\mathbf a_i,\qquad\mathbf v\in V. \tag{3.52}$$
-<h3>Voorbeelden</h3>
-<p>Benader \(f\) door een rechte in \(L^2[-1,1]\), dus \(D=\langle1,x\rangle\) en \(w\equiv1\). De basis is orthogonaal met \((1,1)=2\) en \((x,x)=\tfrac23\). Met (3.51):</p>
+<h3>Voorbeeld, projecteren op de rechten</h3></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Benader \(f\) door een rechte in \(L^2[-1,1]\), dus \(D=\langle1,x\rangle\) en \(w\equiv1\).</p>
+<h4>1. De basis</h4>
+<p>Ze is orthogonaal, met \((1,1)=2\) en \((x,x)=\tfrac23\).</p>
+<h4>2. Vul in (3.51) in</h4>
 <div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto 10px">
 <tr><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(f\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\((1,f)\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\((x,f)\)</th><th style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(P_Df=\dfrac{(1,f)}{2}+\dfrac{(x,f)}{2/3}\,x\)</th></tr>
 <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(x^2\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/3\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(0\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(\tfrac13\)</td></tr>
 <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(x^3\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(0\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/5\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(\tfrac35x\)</td></tr>
 <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e^x\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(e-e^{-1}\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(2/e\)</td><td style="padding:8px 12px;border-bottom:1px solid var(--line);text-align:center">\(1{,}175+1{,}104\,x\)</td></tr>
 </table></div>
-${projectieVbFig()}
+${projectieVbFig()}</div><div class="prose">
 
 <h2>Orthogonalisatieprocedures</h2>
 <p>Vertrek van een basis \(\{\mathbf a_1,\dots,\mathbf a_n\}\) van een \(n\)-dimensionale deelruimte \(D\) van \(V\). Je wil die vervangen door een geneste orthonormale basis \(\{\mathbf q_1,\dots,\mathbf q_n\}\), zoals in (2.17). Dat betekent</p>
 $$\begin{aligned}\mathbf a_1&=r_{11}\mathbf q_1,\\\mathbf a_2&=r_{12}\mathbf q_1+r_{22}\mathbf q_2,\\\mathbf a_3&=r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\\&\ \ \vdots\\\mathbf a_n&=r_{1n}\mathbf q_1+r_{2n}\mathbf q_2+\dots+r_{nn}\mathbf q_n,\end{aligned} \tag{3.53}$$
-<p>met \(r_{ij}\in\mathbb C\), of \(r_{ij}\in\mathbb R\) bij een vectorruimte over \(\mathbb R\). Zo'n ontbinding veralgemeent de onvolledige QR-factorisatie van een matrix. Je berekent de basis en de coëfficiënten rechtstreeks uit de eis dat de nieuwe basis orthonormaal is.</p>
-<p>Algoritme 5 doet dat kolom per kolom. Het is de veralgemening van klassiek Gram-Schmidt. Ten opzichte van Algoritme 1 zijn de inproducten in \(\mathbb C^m\) vervangen door scalaire producten in \(V\). De Euclidische norm is vervangen door de natuurlijke norm \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
+<p>met \(r_{ij}\in\mathbb C\) of \(\mathbb R\). Dat veralgemeent de onvolledige QR-factorisatie van een matrix.</p>
+<p>Algoritme 5 is klassiek Gram-Schmidt, kolom per kolom. Tegenover Algoritme 1 veranderen twee dingen: het inproduct wordt het scalair product van \(V\), en de Euclidische norm wordt \(\|\cdot\|=\sqrt{(\cdot,\cdot)}\).</p></div>`);
     gramSchmidtFunctieSpeler(root);
-    add(root, tex`<div class="prose"><p>Ook de meetkundige uitleg uit hoofdstuk 2 blijft geldig. In de \(j\)-de stap bouwt Algoritme 5 de vector</p>
-$$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
-<p>De laatste stap volgt uit (3.52). Je begrijpt de procedure dus zo.</p>
-<ul><li>Je krijgt \(\mathbf q_1\) door \(\mathbf a_1\) te normaliseren.</li>
-<li>Voor \(\mathbf q_2\) projecteer je \(\mathbf a_2\) orthogonaal op \(\langle\mathbf q_1\rangle\). Trek die projectie af van \(\mathbf a_2\). De vector \(\mathbf v_2\) die overblijft staat loodrecht op \(\mathbf q_1\). Normaliseer hem tot \(\mathbf q_2\).</li>
-<li>Stel dat je \(\mathbf q_1,\dots,\mathbf q_{j-1}\) al hebt. Projecteer \(\mathbf a_j\) loodrecht op \(\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle\) en trek die projectie af. De vector \(\mathbf v_j\) staat dan loodrecht op die ruimte. Na normaliseren heb je \(\mathbf q_j\).</li></ul>
-<p>Hoeveel rekenwerk vraagt dat? In een functieruimte is elk scalair product een integraal, en dat is het duurste deel. Tel dus de scalaire producten. In stap \(j\) bereken je \(j-1\) coëfficiënten \(r_{ij}\), en één norm \(r_{jj}=\sqrt{(\mathbf v_j,\mathbf v_j)}\). Dat zijn \(j\) scalaire producten. Over alle \(n\) stappen samen is dat</p>
-$$\sum_{j=1}^nj=\frac{n(n+1)}2=O(n^2).$$
-<p>Voor veeltermen kan het goedkoper. In hoofdstuk 4 zie je dat orthogonale veeltermen voldoen aan een drietermsrecursie, met een vast aantal scalaire producten per nieuwe veelterm.</p>
-
+    add(root, tex`<div class="prose"><p>De meetkundige uitleg uit hoofdstuk 2 blijft geldig. In stap \(j\) bouwt Algoritme 5</p>$$\begin{aligned}\mathbf v_j&=\mathbf a_j-r_{1j}\mathbf q_1-\dots-r_{j-1,j}\mathbf q_{j-1}\\&=\mathbf a_j-(\mathbf q_1,\mathbf a_j)\mathbf q_1-\dots-(\mathbf q_{j-1},\mathbf a_j)\mathbf q_{j-1}\\&=\mathbf a_j-P_{\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle}\mathbf a_j.\end{aligned}$$
+<p>volgens (3.52). Je projecteert dus \(\mathbf a_j\) loodrecht op \(\langle\mathbf q_1,\dots,\mathbf q_{j-1}\rangle\) en trekt die projectie af. Wat overblijft staat loodrecht op alle vorige. Normaliseer het tot \(\mathbf q_j\).</p>
+<p><b>Rekenwerk.</b> Elk scalair product is een integraal, en dat is het duurste deel. Stap \(j\) vraagt \(j-1\) coëfficiënten \(r_{ij}\) en één norm \(r_{jj}\), samen \(j\) scalaire producten. In totaal is dat</p>$$\sum_{j=1}^nj=\frac{n(n+1)}2=O(n^2).$$
+<p>Voor veeltermen kan het goedkoper, met de drietermsrecursie uit hoofdstuk 4.</p>
 <h2>Voorbeeld 3.2, de Legendre-veeltermen</h2>
-<p>Pas Algoritme 5 toe op \(1,x,x^2,x^3\) in \(L^2[-1,1]\), met \((f,g)=\int_{-1}^1fg\,\mathrm dx\). Elke stap doet hetzelfde: <b>projectie aftrekken</b>, dan <b>normaliseren</b>.</p>
-${legendreStappenFig()}
-<p>Alle coëfficiënten samen:</p>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Pas Algoritme 5 toe op \(1,x,x^2,x^3\) in \(L^2[-1,1]\), met \((f,g)=\int_{-1}^1fg\,\mathrm dx\).</p>
+<h4>1. Elke stap: projectie aftrekken, dan normaliseren</h4>${legendreStappenFig()}
+<h4>2. Alle coëfficiënten samen</h4>
 $$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{\sqrt6}5\\0&0&\frac{2\sqrt2}{3\sqrt5}&0\\0&0&0&\frac{2\sqrt2}{5\sqrt7}\end{bmatrix}. \tag{3.54}$$
-<p>De nullen komen van de symmetrie: even en oneven functies staan loodrecht op elkaar.</p></div>`);
+<p><b>Besluit.</b> De nullen in \(\widehat R\) komen van de symmetrie: even en oneven functies staan loodrecht op elkaar.</p></div>`);
     {
       const xs = linspace(-1, 1, 201), L = (n, x) => { let a = 1, b = x; if (n === 0) return 1; for (let k = 2; k <= n; k++) [a, b] = [b, ((2 * k - 1) * x * b - (k - 1) * a) / k]; return b; };
       const COL = ['var(--accent)', 'var(--warm)', 'var(--ok)', 'var(--hot)'], NM = ['1', 'x', 'x²', 'x³'];
@@ -254,13 +252,13 @@ $$\widehat R=\begin{bmatrix}\sqrt2&0&\frac{\sqrt2}3&0\\0&\sqrt{\frac23}&0&\frac{
       add(root, tex`<figure class="fig-plot"><div class="split"><div><p style="margin:2px 0 0;text-align:center;font-weight:600">schuine basis 1, x, x², x³</p>${ui.plot({ x: [-1, 1], y: [-1.1, 1.1], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'monomen op [-1, 1]', series: left })}</div><div><p style="margin:2px 0 0;text-align:center;font-weight:600">orthonormale basis P₀, …, P₃</p>${ui.plot({ x: [-1, 1], y: [-2, 2], height: 220, xticks: [-1, -0.5, 0, 0.5, 1], aria: 'orthonormale Legendre-veeltermen', series: right })}</div></div></figure>`);
     }
     add(root, tex`<div class="prose">
-<p>Ook het gewijzigde Gram-Schmidt-algoritme (Algoritme 2) en herorthogonalisatie blijven bruikbaar. De aanpassingen zijn dezelfde als bij Algoritme 1.</p>
+<p>Ook gewijzigd Gram-Schmidt (Algoritme 2) en herorthogonalisatie blijven bruikbaar, met dezelfde aanpassingen.</p>
 <p><b>Opmerking 3.1.</b> Givens en Householder (§2.3.4) kan je hier niet gebruiken. In een functieruimte zijn de «kolommen» van \(A\) functies.</p>
 ${kolomRijFig()}
 <p>Kolommen combineren is gewoon functies optellen. Rijen combineren zou de waarden in verschillende punten \(x\) mengen. Er zijn oneindig veel rijen, en \(\widehat R\) blijft een matrix van getallen (Opmerking 2.2).</p>
 
 <h2>Beste benadering in een deelruimte</h2>
-<p>Stelling 3.2.3 toonde al aan dat de beste benadering van \(\mathbf v\in V\) in een \(n\)-dimensionale deelruimte \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\) bestaat en uniek is. Anders dan in het bewijs van Stelling 2.4.1 was daarvoor geen scalair product of orthogonaliteit nodig. Enkel een strikte norm was nodig, en de natuurlijke norm van een unitaire ruimte is strikt (Stelling 3.3.6). In een unitaire ruimte kan je een stap verder gaan.</p></div>`);
+<p>Volgens Stelling 3.2.3 bestaat de beste benadering van \(\mathbf v\in V\) in een \(n\)-dimensionale deelruimte \(D=\langle\mathbf a_1,\dots,\mathbf a_n\rangle\), en is ze uniek. Dat vroeg enkel een strikte norm, en de natuurlijke norm van een unitaire ruimte is strikt (Stelling 3.3.6). In een unitaire ruimte weet je ook <b>welke</b> vector het is.</p></div>`);
     add(root, B('stelling', ' 3.4.9: orthogonale projectiestelling', tex`<p>De beste benadering van een vector \(\mathbf v\) in een deelruimte \(D\) van een unitaire ruimte \(V\), voor de natuurlijke norm, is</p>
 $$\widehat{\mathbf y}=P_D\mathbf v,$$
 <p>met \(P_D\) de orthogonale projector op \(D\). Die wordt gegeven door (3.48)-(3.49) in het algemeen, door (3.51) voor een orthogonale basis en door (3.52) voor een orthonormale basis.</p>`));
@@ -268,8 +266,7 @@ $$\widehat{\mathbf y}=P_D\mathbf v,$$
 $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf y\|^2\ge\|\mathbf v-P_D\mathbf v\|^2,$$
 <p>met gelijkheid enkel als \(\mathbf y=P_D\mathbf v\).</p>`));
     add(root, tex`<div class="prose"><h2>Waarom niet gewoon het normaalstelsel?</h2>
-<p>Je kan de beste benadering berekenen met het normaalstelsel. Bij een «scheve» basis, waarvan de vectoren sterk op elkaar lijken, is dat onnauwkeurig: de grammatrix \(G\) is dan slecht geconditioneerd.</p>
-<p><b>Voorbeeld 3.3.</b> Neem de basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\). Het conditiegetal van de grammatrix \(G_n\) ontploft met de graad.</p></div>`);
+<p>Bij een «scheve» basis, waarvan de vectoren sterk op elkaar lijken, is \(G\) slecht geconditioneerd. Het normaalstelsel is dan onnauwkeurig.</p><p><b>Voorbeeld 3.3.</b> Neem de basis \(1,x,\dots,x^n\) in \(L^2[-1,1]\). Het conditiegetal van de grammatrix \(G_n\) ontploft met de graad.</p></div>`);
     add(root, tex`<figure class="fig-plot"><div class="scroll-x"><table class="data" aria-label="Tabel 3.1, conditiegetal van de grammatrix"><thead><tr><th style="text-align:left;font-family:inherit">\(n\)</th><th>3</th><th>6</th><th>9</th><th>12</th><th>15</th><th>18</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(\kappa(G_n)\)</td><td>\(6.760\cdot10^{1}\)</td><td>\(1.023\cdot10^{4}\)</td><td>\(1.685\cdot10^{6}\)</td><td>\(2.960\cdot10^{8}\)</td><td>\(5.285\cdot10^{10}\)</td><td>\(9.676\cdot10^{12}\)</td></tr></tbody></table></div></figure>`);
     add(root, tex`<div class="prose"><p>Per graad komt er ongeveer een factor 6 bij. Bij \(n=18\) verlies je zo'n 13 van je 16 beduidende cijfers.</p>
@@ -281,9 +278,12 @@ $$\|\mathbf v-\mathbf y\|^2=\|\mathbf v-P_D\mathbf v\|^2+\|P_D\mathbf v-\mathbf 
 <p>Waarom \(\widehat Rc=d\)? Vul (3.53) in en groepeer per \(\mathbf q_i\):</p>
 $$\sum_jc_j\mathbf a_j=\sum_i\Bigl(\underbrace{\sum_jr_{ij}c_j}_{=\,d_i}\Bigr)\mathbf q_i.$$
 <p>Het idee is hetzelfde als bij kleinste kwadraten in §2.4.2 (Opmerking 2.4).</p>
-<p><b>Voorbeeld 3.4.</b> Benader \(f\) door een veelterm van graad drie, met de Legendre-veeltermen uit Voorbeeld 3.2:</p>
-$$d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx,\qquad g(x)=\sum_{i=1}^4d_iP_{i-1}(x).$$
-<p>Wil je \(g(x)=\sum_{i=1}^4c_ix^{i-1}\), los dan \(\widehat Rc=d\) op met \(\widehat R\) uit (3.54). In de demo hieronder zoek je ze zelf.</p></div>`);
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Voorbeeld 3.4: benader \(f\) door een veelterm van graad drie, met de Legendre-veeltermen uit Voorbeeld 3.2.</p>
+<h4>1. Projecteer</h4>
+$$d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx,\qquad g(x)=\sum_{i=1}^4d_iP_{i-1}(x)$$
+<h4>2. Enkel als je machten van \(x\) wil</h4>
+<p>Voor \(g(x)=\sum_{i=1}^4c_ix^{i-1}\) los je \(\widehat Rc=d\) op, met \(\widehat R\) uit (3.54).</p></div>`);
     add(root, tex`<div class="prose"><h2>Demo, zoek zelf de beste veelterm</h2>
 <p>Benader \(f\) door een veelterm van graad drie. Het <b style="color:var(--ok)">groene streepje</b> is de beste waarde van die ene schuif, als de andere blijven staan. Druk op «één ronde» en vergelijk de twee basissen.</p></div>`);
     {

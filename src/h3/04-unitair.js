@@ -78,30 +78,19 @@ lessons.push({
   id: 'h3-unitair', title: 'Scalair product en orthogonaliteit',
   lead: 'Wat levert een scalair product op? Een norm, en daarmee een afstand en een begrip loodrecht. Enkel normen die aan de parallellogramgelijkheid voldoen komen zo tot stand, en die zijn altijd strikt.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Het idee in gewone woorden</h2>
-<p>Een norm meet <b>lengtes</b>, maar geen hoeken. Een <b>scalair product</b> doet dat wel: twee vectoren staan loodrecht op elkaar als hun scalair product nul is. Dat werkt ook voor functies. Daar is het scalair product bijvoorbeeld de integraal van hun product.</p>
-<p>Elk scalair product geeft een norm, \(\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)}\). Omgekeerd komt niet elke norm van een scalair product. Je test dat met de <b>parallellogramgelijkheid</b>: de kwadraten van de twee diagonalen zijn samen gelijk aan de kwadraten van de vier zijden.</p>
-$$\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2=2\|\mathbf x\|^2+2\|\mathbf y\|^2$$
-${ideeParallellogramFig()}
-<ul><li>De 2-norm voldoet hieraan.</li>
-<li>De 1-norm en de maximumnorm niet. Neem \(\mathbf x=(1,0)\) en \(\mathbf y=(0,1)\): rechts staat 4, maar links 8 in de 1-norm en 2 in de maximumnorm.</li></ul>
-<p>Een norm die van een scalair product komt, is altijd strikt. In een eindigdimensionale deelruimte is de beste benadering dan uniek.</p>
-<h2>Het begrip scalair product</h2>
-<p>Een <b>unitaire ruimte</b> is een vectorruimte met een scalair product. Voor een vectorruimte over \(\mathbb C\) is de definitie als volgt.</p></div>`);
+    add(root, tex`<div class="prose"><h2>Het begrip scalair product</h2>
+<p>Een norm meet <b>lengtes</b>, maar geen hoeken. Een <b>scalair product</b> doet dat wel. Een vectorruimte met een scalair product heet een <b>unitaire ruimte</b>. Eerst de definitie over \(\mathbb C\).</p></div>`);
     add(root, B('definitie', ' 3.3.7: scalair product en unitaire ruimte', tex`<p>Een vectorruimte \(V\) over de complexe getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een complex getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voor alle}\ a\in\mathbb C,\\&2.\ \ (\mathbf x+\mathbf y,\mathbf z)=(\mathbf x,\mathbf z)+(\mathbf y,\mathbf z),\\&3.\ \ (\mathbf x,\mathbf y)=\overline{(\mathbf y,\mathbf x)},\\&4.\ \ (\mathbf x,\mathbf x)\gt0\ \text{als}\ \mathbf x\ne\mathbf 0.\end{aligned} \tag{3.31}$$
 <p>Het getal \((\mathbf x,\mathbf y)\) heet het <b>scalair product</b> van \(\mathbf x\) en \(\mathbf y\).</p>${scalairEisFig()}`));
-    add(root, tex`<div class="prose"><p>Uit de derde eis volgt \((\mathbf x,\mathbf x)=\overline{(\mathbf x,\mathbf x)}\), dus \((\mathbf x,\mathbf x)\) is reëel. Daarom mag je in de vierde eis "\(\gt\)" schrijven. Uit de eerste en de derde eis volgt ook</p>
-$$(a\mathbf x,\mathbf y)=\overline{(\mathbf y,a\mathbf x)}=\overline{a\,(\mathbf y,\mathbf x)}=\bar a\,(\mathbf x,\mathbf y).$$
-<p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Voor een vectorruimte over \(\mathbb R\) is de definitie consistent.</p></div>`);
+    add(root, tex`<div class="prose"><p>Uit de derde eis volgt dat \((\mathbf x,\mathbf x)\) reëel is. Daarom mag je in de vierde eis "\(\gt\)" schrijven. Uit de eerste en de derde eis volgt</p>$$(a\mathbf x,\mathbf y)=\overline{(\mathbf y,a\mathbf x)}=\overline{a\,(\mathbf y,\mathbf x)}=\bar a\,(\mathbf x,\mathbf y).$$
+<p>Het scalair product is dus lineair in het tweede argument en toegevoegd lineair in het eerste. Over \(\mathbb R\) vallen de toevoegingen weg.</p></div>`);
     add(root, B('definitie', ' 3.3.8: scalair product en unitaire ruimte (reëel)', tex`<p>Een vectorruimte \(V\) over de reële getallen is <b>unitair</b> als met elk paar \(\mathbf x,\mathbf y\in V\) een reëel getal \((\mathbf x,\mathbf y)\) overeenstemt dat voldoet aan</p>
 $$\begin{aligned}&1.\ \ (\mathbf x,a\mathbf y)=a(\mathbf x,\mathbf y)\ \text{voor alle}\ a\in\mathbb R,\\&2.\ \ (\mathbf x+\mathbf y,\mathbf z)=(\mathbf x,\mathbf z)+(\mathbf y,\mathbf z),\\&3.\ \ (\mathbf x,\mathbf y)=(\mathbf y,\mathbf x),\\&4.\ \ (\mathbf x,\mathbf x)\gt0\ \text{als}\ \mathbf x\ne\mathbf 0.\end{aligned} \tag{3.32}$$${scalairEisFig(true)}`));
-    add(root, tex`<div class="prose"><p>Merk op dat het scalair product in een vectorruimte over \(\mathbb R\) symmetrisch is, in tegenstelling tot in een vectorruimte over \(\mathbb C\).</p>
-<p>In algemene unitaire ruimten geldt de zogenaamde <b>ongelijkheid van Cauchy-Schwarz</b>, die afgeleid kan worden uit de axioma's van het scalair product:</p>
-$$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
+    add(root, tex`<div class="prose"><p>Over \(\mathbb R\) is het scalair product symmetrisch, over \(\mathbb C\) niet.</p>
+<p>In elke unitaire ruimte geldt de <b>ongelijkheid van Cauchy-Schwarz</b>, die uit de axioma's volgt:</p>$$|(\mathbf x,\mathbf y)|\le\sqrt{(\mathbf x,\mathbf x)}\,\sqrt{(\mathbf y,\mathbf y)}. \tag{3.33}$$
 <h2>Verband met genormeerde ruimten</h2>
-<p>Elke unitaire ruimte is genormeerd, en elke genormeerde ruimte is metrisch. Omgekeerd niet. Een norm komt enkel van een scalair product als ze aan de parallellogramgelijkheid voldoet.</p>
-<p>De norm van een unitaire ruimte is bovendien altijd strikt. In een eindigdimensionale deelruimte bestaat de beste benadering dan en is ze uniek (Stelling 3.2.3).</p></div>`);
+<p>Elk scalair product geeft een norm. Omgekeerd komt een norm enkel van een scalair product als ze aan de <b>parallellogramgelijkheid</b> voldoet. Zo'n norm is bovendien altijd strikt, dus in een eindigdimensionale deelruimte is de beste benadering uniek (Stelling 3.2.3).</p></div>`);
     add(root, B('stelling', ' 3.3.4', tex`<p>Als een vectorruimte unitair is, dan is ze ook genormeerd. De functie</p>
 $$\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)} \tag{3.34}$$
 <p>voldoet aan de definitie van norm.</p>`));
@@ -118,18 +107,22 @@ $$\begin{aligned}&\|\mathbf x+\mathbf y\|^2+\|\mathbf x-\mathbf y\|^2\\&\quad=(\
 <p><b>Voldoende.</b> Voor een reële vectorruimte toon je aan dat</p>
 $$(\mathbf x,\mathbf y)=\tfrac14\bigl\{\|\mathbf x+\mathbf y\|^2-\|\mathbf x-\mathbf y\|^2\bigr\} \tag{3.36}$$
 <p>een scalair product is, en dat de natuurlijke norm ervan de gegeven norm is. Dat bewijs is technisch en de cursus laat het weg.</p>`));
-    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het Euclidische vlak zegt ze dat de som van de kwadraten van de twee diagonalen van een parallellogram gelijk is aan de som van de kwadraten van de vier zijden.</p></div>`);
+    add(root, tex`<div class="prose"><p>Formule (3.35) heet de <b>parallellogramgelijkheid</b>. In het vlak zegt ze dat de kwadraten van de twee diagonalen van een parallellogram samen gelijk zijn aan de kwadraten van de vier zijden.</p>
+${ideeParallellogramFig()}</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(\mathbf x=(1,0)\) en \(\mathbf y=(0,1)\). Klopt (3.35)? Alle lengtes zijn 1, dus rechts staat altijd 4.</p>
+<div class="scroll-x"><table class="data" aria-label="De parallellogramgelijkheid in drie normen"><thead><tr><th>norm</th><th>links</th><th>rechts</th></tr></thead><tbody>
+<tr><td>1-norm</td><td>\(2^2+2^2=8\)</td><td>4</td></tr>
+<tr><td>2-norm</td><td>\(2+2=4\)</td><td>4</td></tr>
+<tr><td>maximumnorm</td><td>\(1+1=2\)</td><td>4</td></tr></tbody></table></div>
+<p><b>Besluit.</b> Van deze drie komt enkel de 2-norm van een scalair product.</p></div>`);
     add(root, B('stelling', ' 3.3.6', tex`<p>De eenheidsbol in een unitaire ruimte is strikt convex.</p>`));
     add(root, P(tex`<p>Het volstaat (3.29) te bewijzen. Neem \(\mathbf x\ne\mathbf y\) met \(\|\mathbf x\|=1\) en \(\|\mathbf y\|=1\). Uit de parallellogramgelijkheid volgt</p>
 $$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=-\|\mathbf x-\mathbf y\|^2+2\bigl(\|\mathbf x\|^2+\|\mathbf y\|^2\bigr)\\&=-\|\mathbf x-\mathbf y\|^2+4\lt4.\end{aligned}$$
 <p>Dus \(\|\mathbf x+\mathbf y\|\lt2\).</p>`));
-    add(root, tex`<div class="prose"><p>In een unitaire ruimte kan je allerlei normen definiëren. We noemen (3.34) de <b>natuurlijke</b> of <b>geïnduceerde</b> norm. Spreek je in een unitaire ruimte over norm, dan bedoel je altijd die natuurlijke norm. Cauchy-Schwarz schrijf je vanaf nu als</p>
-$$|(\mathbf x,\mathbf y)|\le\|\mathbf x\|\,\|\mathbf y\|. \tag{3.37}$$
-<p>Spreek je over afstand, dan bedoel je de natuurlijke afstand van die natuurlijke norm. Unitaire ruimten zijn dus een speciaal geval van genormeerde ruimten, zoals genormeerde ruimten een speciaal geval zijn van metrische ruimten.</p>
-
+    add(root, tex`<div class="prose"><p>De norm (3.34) heet de <b>natuurlijke</b> of <b>geïnduceerde</b> norm. In een unitaire ruimte bedoel je met "norm" altijd die, en met "afstand" de afstand die erbij hoort. Cauchy-Schwarz wordt dan</p>$$|(\mathbf x,\mathbf y)|\le\|\mathbf x\|\,\|\mathbf y\|. \tag{3.37}$$
+<p>Elke unitaire ruimte is dus genormeerd, en elke genormeerde ruimte is metrisch. Omgekeerd niet.</p>
 <h2>Enkele voorbeelden</h2>
-<p>Een ruimte is unitair als haar norm van een scalair product komt. Is de parallellogramgelijkheid (3.35) ergens niet voldaan, dan kan dat niet.</p>
-<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto 14px"><tr><th style="padding:6px 12px;text-align:left">ruimte</th><th style="padding:6px 12px;text-align:left">wel unitair</th><th style="padding:6px 12px;text-align:left">niet unitair</th></tr>
+<p>Faalt de parallellogramgelijkheid (3.35) voor één paar vectoren, dan is de ruimte niet unitair.</p><div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto 14px"><tr><th style="padding:6px 12px;text-align:left">ruimte</th><th style="padding:6px 12px;text-align:left">wel unitair</th><th style="padding:6px 12px;text-align:left">niet unitair</th></tr>
 <tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">vectoren in \(\mathbb R^n\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">2-norm</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">\(p\)-norm, \(p\ne2\)</td></tr>
 <tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">rijen</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">\(l^2\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">\(l^p\), \(p\ne2\)</td></tr>
 <tr><td style="padding:6px 12px;border-bottom:1px solid var(--line)">continue functies</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ok);font-weight:700">met \(\int w\,fg\)</td><td style="padding:6px 12px;border-bottom:1px solid var(--line);color:var(--hot);font-weight:700">maximumnorm</td></tr>
@@ -142,10 +135,12 @@ $$(\mathbf x,\mathbf y)=\sum_{i=1}^n\sum_{j=1}^ng_{ij}x_iy_j=X^TGY. \tag{3.38}$$
 $$(\mathbf x,\mathbf y)=\sum_{i=1}^n\sum_{j=1}^ng_{ij}\bar x_iy_j=X^*GY. \tag{3.39}$$
 <ul><li>\(G\) heet de <b>fundamentele metrische matrix</b>. Ze is symmetrisch positief definiet (reëel) of Hermitisch positief definiet (complex). Dat volgt in de volgende les.</li>
 <li>Is de basis orthonormaal, dan is \(G\) de eenheidsmatrix. Dat is het <b>klassieke scalair product</b>. In \(\mathbb R^n\) hoort daar de 2-norm bij.</li></ul>
-<p><b>Voorbeeld.</b> Veeltermen van graad 1 op \([0,1]\), met basis \(1,x\) en \((f,g)=\int_0^1fg\,\mathrm dx\):</p>
-$$G=\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}.$$
-<p>Voor \(f=1+x\) is \(X=(1,1)^T\) en \(\|f\|^2=X^TGX=1+\tfrac12+\tfrac12+\tfrac13=\tfrac73\).</p>
-<p><b>Andere \(p\)-normen komen niet van een scalair product.</b> Neem \(\mathbf x=(1,1,0,\dots,0)\) en \(\mathbf y=(1,-1,0,\dots,0)\). Dan is \(\mathbf x+\mathbf y=(2,0,\dots,0)\) en \(\mathbf x-\mathbf y=(0,2,0,\dots,0)\). In (3.35) staat dan</p>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Veeltermen van graad 1 op \([0,1]\), met basis \(1,x\) en \((f,g)=\int_0^1fg\,\mathrm dx\). Bereken \(\|1+x\|^2\).</p>
+<h4>1. De matrix \(G\)</h4>
+$$G=\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}=\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}$$
+<h4>2. De norm van \(f=1+x\)</h4>
+$$\|f\|^2=X^TGX=\begin{bmatrix}1&1\end{bmatrix}\begin{bmatrix}1&1/2\\1/2&1/3\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\tfrac73$$</div><div class="prose"><p><b>Andere \(p\)-normen komen niet van een scalair product.</b> Neem \(\mathbf x=(1,1,0,\dots,0)\) en \(\mathbf y=(1,-1,0,\dots,0)\). Dan is \(\mathbf x+\mathbf y=(2,0,\dots,0)\) en \(\mathbf x-\mathbf y=(0,2,0,\dots,0)\). In (3.35) staat dan</p>
 $$\underbrace{2^2+2^2}_{\text{links}\,=\,8}\quad\text{tegenover}\quad\underbrace{2\bigl(2^{2/p}+2^{2/p}\bigr)}_{\text{rechts}\,=\,4\cdot2^{2/p}}.$$
 <p>Die zijn enkel gelijk als \(p=2\).</p>
 
@@ -168,19 +163,21 @@ $$(f,g)=\int_a^bw(x)\,f(x)\,g(x)\,\mathrm dx \tag{3.41}$$
 <p>De ruimten \(L^p[a,b]\) met \(p\ne2\) zijn niet unitair voor de \(L^p\)-norm: de parallellogramgelijkheid faalt.</p>
 
 <h2>Het begrip orthogonaliteit</h2>
-<p>Met het scalair product kan je het begrip loodrecht veralgemenen.</p></div>`);
+<p>Met het scalair product krijgt "loodrecht" ook betekenis voor functies.</p></div>`);
     add(root, B('definitie', ' 3.3.9: orthogonaliteit', tex`<p>Twee vectoren \(\mathbf x\) en \(\mathbf y\) in een unitaire ruimte \(V\) zijn <b>orthogonaal</b>, genoteerd \(\mathbf x\perp\mathbf y\), als \((\mathbf x,\mathbf y)=0\). Een vector \(\mathbf x\) is orthogonaal op een deelverzameling \(D\) van \(V\), genoteerd \(\mathbf x\perp D\), als \(\mathbf x\) orthogonaal is op alle vectoren van \(D\).</p>`));
     add(root, tex`<div class="prose"><p>Een gevolg is de stelling van Pythagoras, nu in elke unitaire ruimte.</p></div>`);
     add(root, B('stelling', ' 3.3.7: Pythagoras', tex`<p>Als \(\mathbf x\perp\mathbf y\) in een unitaire ruimte \(V\), dan geldt voor de natuurlijke norm</p>
 $$\|\mathbf x+\mathbf y\|^2=\|\mathbf x\|^2+\|\mathbf y\|^2. \tag{3.42}$$`));
     add(root, P(tex`$$\begin{aligned}\|\mathbf x+\mathbf y\|^2&=(\mathbf x,\mathbf x)+(\mathbf x,\mathbf y)+(\mathbf y,\mathbf x)+(\mathbf y,\mathbf y)\\&=\|\mathbf x\|^2+0+0+\|\mathbf y\|^2.\end{aligned}$$`));
-    add(root, tex`<div class="prose"><p><b>Voorbeeld.</b> Zijn de functies \(1\) en \(x\) loodrecht op \([-1,1]\)? Neem het scalair product zonder gewicht (\(w\equiv1\)) en reken na:</p>
-$$(1,x)=\int_{-1}^1x\,\mathrm dx=0.$$
-<p>Ja, dus \(1\perp x\). Dan moet Pythagoras kloppen:</p>
-$$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/3}.$$
-<p><b>Op een ander interval niet.</b> Op \([0,1]\) is \((1,x)=\int_0^1x\,\mathrm dx=\tfrac12\ne0\). Dezelfde twee functies staan daar niet loodrecht.</p>
-${intervalFig()}
-<p>Loodrecht is dus geen eigenschap van de functies alleen. Het hangt ook af van het interval en het gewicht.</p></div>`);
+    add(root, tex`<div class="prose"><p>Het voorbeeld toont dat voor functies.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De functies \(1\) en \(x\), met \(w\equiv1\). Staan ze loodrecht?</p>
+<h4>1. Op \([-1,1]\) wel</h4>
+$$(1,x)=\int_{-1}^1x\,\mathrm dx=0$$
+<p>Dan moet Pythagoras kloppen:</p>
+$$\underbrace{\|1+x\|^2}_{8/3}=\underbrace{\|1\|^2}_{2}+\underbrace{\|x\|^2}_{2/3}$$
+<h4>2. Op \([0,1]\) niet</h4>
+$$(1,x)=\int_0^1x\,\mathrm dx=\tfrac12\ne0$$${intervalFig()}
+<p><b>Besluit.</b> Loodrecht hangt niet alleen af van de functies, maar ook van het interval en het gewicht.</p></div>`);
     ui.quiz(root, { q: 'Welke norm komt van een scalair product?',
       opts: [String.raw`De maximumnorm op \(C[0,1]\)`, String.raw`\(\displaystyle\|f\|=\sqrt{\int_0^1e^x f(x)^2\,\mathrm dx}\)`, String.raw`\(\|\mathbf x\|_4\) op \(\mathbb R^3\)`], correct: 1,
       why: String.raw`Het tweede is de natuurlijke norm van het gewogen scalair product \((f,g)=\int_0^1e^xfg\,\mathrm dx\), met een positief gewicht. De andere twee schenden de parallellogramgelijkheid.` });
