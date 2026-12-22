@@ -3,8 +3,9 @@
    ===================================================================== */
 /* Figuur bij de geneste basis: a_k is een trap van r_1k q_1, r_2k q_2, ... en ligt in <q_1,...,q_k> */
 const nestFig = (fig) => {
-  fig.innerHTML = '<div class="controls"></div><div class="nest-svg"></div>';
-  const out = fig.children[1];
+  fig.innerHTML =
+    '<div class="nest-svg"></div><div class="nest-kies"></div><figcaption aria-live="polite"></figcaption>';
+  const [out, kies, cap] = fig.children;
   const S = 70; // schuine projectie: q₁ naar rechts, q₂ schuin naar achter, q₃ omhoog
   const P = ([x, y, z]) => [52 + S * (x + 0.55 * y), 186 - S * (0.38 * y + z)];
   const R = [
@@ -34,25 +35,6 @@ const nestFig = (fig) => {
   };
   const draw = (k) => {
     let s = "";
-    const T = "color-mix(in srgb, var(--accent) 14%, transparent)";
-    // de deelruimte <q_1,...,q_k>
-    if (k === 1)
-      s += (() => {
-        const [x1, y1] = P([-0.4, 0, 0]),
-          [x2, y2] = P([2.8, 0, 0]);
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${T};stroke-width:14;stroke-linecap:round"/>`;
-      })();
-    if (k >= 2)
-      s += `<polygon points="${[
-        [-0.4, -0.4, 0],
-        [2.8, -0.4, 0],
-        [2.8, 2.1, 0],
-        [-0.4, 2.1, 0],
-      ]
-        .map((q) => f(P(q)))
-        .join(
-          " ",
-        )}" style="fill:${k === 2 ? T : "var(--surface-2)"};stroke:var(--line);stroke-width:1"/>`;
     // assen en de vectoren q_i (lengte 1)
     const ax = [
       [2.8, 0, 0],
@@ -115,16 +97,16 @@ const nestFig = (fig) => {
           .join("") +
         `<text x="${(x1 + x2) / 2}" y="${y + 21}" text-anchor="middle" style="fill:${COL[0]};font-size:14px;font-style:italic">r₁₁</text>`;
       s +=
-        arrow([0, 0, 0], [1, 0, 0], "var(--surface)", 4.5) +
+        arrow([0, 0, 0], [1, 0, 0], "var(--bg)", 4.5) +
         arrow([0, 0, 0], [1, 0, 0], "var(--muted)", 1.8);
     }
     const lab = ["⟨q₁⟩", "⟨q₁, q₂⟩", "⟨q₁, q₂, q₃⟩"][k - 1];
-    s += `<text x="12" y="18" style="fill:var(--muted);font-size:13px">a${sub[k - 1]} ligt in ${lab}</text>`;
-    out.innerHTML = `<svg viewBox="0 0 340 ${k === 1 ? 228 : 208}" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
+    cap.textContent = `a${sub[k - 1]} is een som van ${["één stuk", "twee stukken", "drie stukken"][k - 1]} en ligt in ${lab}.`;
+    out.innerHTML = `<svg viewBox="20 0 320 228" width="100%" role="img" aria-label="a${sub[k - 1]} is de som van ${k} stukken langs q₁ tot q${sub[k - 1]}">${s}</svg>`;
   };
   ui.select(
-    fig.children[0],
-    "kolom",
+    kies,
+    "Kies zelf",
     [
       { v: 1, t: "a₁" },
       { v: 2, t: "a₂" },
@@ -956,7 +938,7 @@ lessons.push({
 <h2>Relatie met de QR-factorisatie</h2>
 <p>Zet een basis \(a_1,\ldots,a_n\) van een \(n\)-dimensionale deelruimte van \(\mathbb{C}^m\) in de \(m\times n\)-matrix \(A=[a_1\ a_2\ \ldots\ a_n]\). Je zoekt een orthonormale basis \(q_1,\ldots,q_n\) die <b>genest</b> is.</p>$$\begin{aligned}\langle a_1\rangle&=\langle q_1\rangle\\\langle a_1,a_2\rangle&=\langle q_1,q_2\rangle\\\langle a_1,a_2,a_3\rangle&=\langle q_1,q_2,q_3\rangle\\&\;\;\vdots\\\langle a_1,a_2,\ldots,a_n\rangle&=\langle q_1,q_2,\ldots,q_n\rangle\end{aligned} \tag{2.17}$$
 <p>Elke \(a_j\) is dus een combinatie van \(q_1,\ldots,q_j\).</p>$$\begin{aligned}a_1&=r_{11}q_1\\a_2&=r_{12}q_1+r_{22}q_2\\a_3&=r_{13}q_1+r_{23}q_2+r_{33}q_3\\&\;\;\vdots\\a_n&=r_{1n}q_1+r_{2n}q_2+\cdots+r_{nn}q_n\end{aligned}$$
-<figure class="fig-plot qr-nest" style="max-width:420px;margin-left:0"></figure>
+<figure class="fig-plot qr-nest"></figure>
 <p>In matrixvorm wordt dat</p>
 $$A=[q_1\ q_2\ \ldots\ q_n]\begin{bmatrix}r_{11}&r_{12}&r_{13}&\cdots&r_{1n}\\0&r_{22}&r_{23}&\cdots&r_{2n}\\0&0&r_{33}&\cdots&r_{3n}\\\vdots&\vdots&\vdots&\ddots&\vdots\\0&0&0&\cdots&r_{nn}\end{bmatrix}:=\hat Q\hat R, \tag{2.18}$$
 <p>met \(\hat Q\in\mathbb{C}^{m\times n}\) en \(\hat R\in\mathbb{C}^{n\times n}\). Die ontbinding heet de <b>onvolledige QR-factorisatie</b> van \(A\). Er geldt</p>

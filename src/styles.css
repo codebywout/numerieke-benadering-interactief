@@ -814,6 +814,9 @@ details.proof.in-th[open] > summary { color: var(--muted); }
 /* statische figuur (grafiek) in doorlopende tekst */
 .fig-plot { margin: 12px 0 16px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .fig-plot figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin-top: 4px; }
+/* kale figuur zonder kader, met de keuzeknoppen eronder */
+.fig-plot.qr-nest { max-width: 420px; margin: 12px auto 20px; padding: 0; border: 0; border-radius: 0; background: none; }
+.nest-kies { display: flex; justify-content: center; margin: 6px 0 8px; }
 .fig-plot.h1-fig16 { max-width: 680px; margin: 12px auto 16px; padding: 0; border: 0; border-radius: 0; background: none; }
 .h1-fig16 .grid, .h1-fig16 .axis, .h1-fig16 text { display: none; }
 
