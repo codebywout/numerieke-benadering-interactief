@@ -65,7 +65,7 @@ lessons.push({
   lead: 'Waarom zijn B-splines zo handig? Ze leven elk op k + 1 intervallen, zijn daar positief, volgen uit een eenvoudige recursie en tellen overal op tot 1.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Eigenschappen van B-splines</h2>
-<p>Met de differentietabel kan je \(M_{i,k+1}(x)\) en \(N_{i,k+1}(x)\) evalueren voor verschillende \(x\). De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\) met de knooppunten \(0,1,2,\dots\).</p></div>`);
+<p>De figuur toont de genormaliseerde B-splines \(N_{0,k+1}\) van graad \(k=1,2,3,4\), met de knooppunten \(0,1,2,\dots\). Je kan ze punt per punt berekenen met de differentietabel.</p></div>`);
     {
       const xs = linspace(0, 5, 501), cell = k => {
         const T = Array.from({ length: k + 2 }, (_, i) => i);
@@ -102,12 +102,13 @@ $$\begin{aligned}M_{i,k+1}(x)&=\Delta_t^{k+1}(t_i,\dots,t_{i+k+1})\bigl\{(t-x)_+
 <p>Nu gebruiken we de recursieve definitie van gedeelde differentie, om de differentie van orde \(k+1\) te schrijven als een lineaire combinatie van twee differenties van orde \(k\). Met de definitie van B-spline krijgen we</p>
 $$M_{i,k+1}(x)=\frac{M_{i+1,k}(x)-M_{i,k}(x)}{t_{i+k+1}-t_i}\cdot(t_{i+k+1}-x)+M_{i,k}(x).$$
 <p>Recursiebetrekking (5.26) volgt hieruit. Steunend op de definitie van \(N_{i,k+1}(x)\) werk je (5.26) gemakkelijk om tot de recursiebetrekking (5.27).</p>`));
-    add(root, tex`<div class="prose"><p>Zie het zo: elke B-spline is een gewogen som van twee B-splines van een graad lager. Het gewicht van de eerste stijgt, dat van de tweede daalt. Een voorbeeld met \(t_i=i\) in \(x=1.5\).</p>
-<p><b>Graad 1.</b> Beide hoedjes zijn daar de helft.</p>
-$$N_{0,2}(1.5)=N_{1,2}(1.5)=0.5.$$
-<p><b>Graad 2.</b> Met (5.27) is</p>
+    add(root, tex`<div class="prose"><p>Zie het zo: elke B-spline is een gewogen som van twee B-splines van een graad lager. Het gewicht van de eerste stijgt, dat van de tweede daalt.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(t_i=i\). Bereken \(N_{0,3}\) in \(x=1.5\).</p>
+<h4>1. Graad 1</h4>
+<p>Beide hoedjes zijn daar de helft.</p>$$N_{0,2}(1.5)=N_{1,2}(1.5)=0.5.$$
+<h4>2. Graad 2, met (5.27)</h4>
 $$N_{0,3}(1.5)=\frac{1.5-0}{2-0}\cdot0.5+\frac{3-1.5}{3-1}\cdot0.5=0.75.$$
-<p>Dat is het maximum van \(N_{0,3}\), in het midden van \([0,3]\).</p>
+<p>Dat is het maximum, in het midden van \([0,3]\).</p>
 ${splineSchets([
   [0, 1, x => x, true], [1, 2, x => 2 - x, true], [1, 2, x => x - 1, true], [2, 3, x => 3 - x, true],
   [0, 3, x => (x >= 3 ? 0 : Nrec([0, 1, 2, 3], 0, 3, x))]],
@@ -131,9 +132,7 @@ $$\sum_{i=j-k}^jN_{i,k+1}(x)=\sum_{i=j-(k-1)}^jN_{i,k}(x).$$
 <p>Ga zo verder.</p>
 $$\sum_{i=j-k}^jN_{i,k+1}(x)=\dots=\sum_{i=j-1}^jN_{i,2}(x)=N_{j,1}(x).$$
 <p>Voor \(x\in[t_j,t_{j+1})\) is het rechterlid 1. Dat bewijst de eigenschap voor alle \(x\in[t_0,t_n)\). Het geval \(x=t_n\) volgt uit de continuïteit van de som voor \(k\ge1\).</p>`));
-    add(root, tex`<div class="prose"><p>Zie het zo: waar het ene bultje daalt, stijgt de buur precies evenveel.</p>
-<p>Een voorbeeld met \(t_i=i\), graad 1 en \(x\in[1,2)\). Daar zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul, en hun som is 1.</p>
-${partitieSchets()}</div>`);
+    add(root, tex`<div class="prose"><p>Zie het zo: waar het ene bultje daalt, stijgt de buur precies evenveel. Voor \(t_i=i\), graad 1 en \(x\in[1,2)\) zijn enkel \(N_{0,2}=2-x\) en \(N_{1,2}=x-1\) niet nul. Hun som is 1.</p>${partitieSchets()}</div>`);
     add(root, B('eigenschap', ' 5.7: afgeleide', tex`<p>De (rechter)afgeleide van \(N_{i,k+1}(x)\) is</p>
 $$\begin{aligned}N_{i,k+1}'(x)&=k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr)\\&\qquad(k\ge1).\end{aligned} \tag{5.31}$$`));
     add(root, P(tex`<p>In het bewijs gebruik je</p>
@@ -143,16 +142,18 @@ $$\begin{aligned}N_{i,k+1}'(x)&=\frac{\mathrm d}{\mathrm dx}\Bigl\{(t_{i+k+1}-t_
 <p>In de vierde stap gebruik je (5.11), waarbij de factor \(t_{i+k+1}-t_i\) wegvalt. In de laatste stap gebruik je \(M_{i,k}=N_{i,k}/(t_{i+k}-t_i)\).</p>`));
     add(root, tex`<div class="prose"><p>Zie het zo: de afgeleide van een B-spline is een positief en een negatief bultje van een graad lager. Met \(t_i=i\) geeft (5.31)</p>
 $$N_{0,3}'(x)=N_{0,2}(x)-N_{1,2}(x).$$
-<p>Boven staat de B-spline, onder haar helling. Oranje is \(N_{0,2}\), groen is \(-N_{1,2}\) en blauw is hun som. Zolang de som positief is, stijgt de kromme. In \(x=1.5\) is ze nul en ligt de top. Daarna daalt de kromme.</p></div>`);
+<p>Boven staat de B-spline, onder haar helling: oranje is \(N_{0,2}\), groen \(-N_{1,2}\), blauw hun som. Waar de som positief is, stijgt de kromme. In \(x=1.5\) is ze nul, en daar ligt de top.</p></div>`);
     add(root, afgeleideSchets());
-    add(root, tex`<div class="prose"><p><b>Graad 1 gaat net zo.</b> Voor het hoedje \(N_{1,2}\) zijn de twee bultjes blokjes, \(N_{1,2}'=N_{1,1}-N_{2,1}\). Op \([1,2)\) is dat \(1\), op \([2,3)\) is dat \(-1\). Dat zijn de twee hellingen van het hoedje.</p>
-<h2>Voorbeeld 5.1, een niet-uniforme rij</h2>
-<p>Neem de knooppunten \(0\), \(0.1\), \(0.3\), \(0.5\), \(0.8\) en \(1\), dus \(n=5\). De ruimte van de kwadratische splines op deze knooppunten heeft dimensie \(n+k=7\). De ruimte van de kubische splines heeft dimensie 8.</p>
-<p>Voor een basis van kwadratische splines vul je de rij aan met twee knooppunten links en twee rechts, \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\). Dat geeft \(n+2k+1=10\) punten. Die bepalen 7 B-splines van graad twee, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>
-${basisFiguur(2, 'kwadratisch: 7 B-splines')}
-<p>Voor een basis van kubische splines vul je aan met \(-0.3\), \(-0.2\), \(-0.1\) en \(1.1\), \(1.2\), \(1.3\). Dat zijn 12 punten, die de 8 kubische B-splines \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\) vastleggen.</p>
-${basisFiguur(3, 'kubisch: 8 B-splines')}
-<p>Op de figuren zie je een aantal eigenschappen. Elke B-spline is maar op \(k+1\) intervallen verschillend van nul, en wordt bepaald door \(k+2\) knooppunten. In een punt van \([t_0,t_n]\) zijn hoogstens \(k+1\) B-splines niet nul. Het zijn er precies \(k+1\) als het punt geen knooppunt is. In een knooppunt zijn er maar \(k\) niet nul.</p></div>`);
+    add(root, tex`<div class="prose"><p><b>Graad 1 gaat net zo.</b> Voor het hoedje is \(N_{1,2}'=N_{1,1}-N_{2,1}\). Dat is \(1\) op \([1,2)\) en \(-1\) op \([2,3)\), de twee hellingen van het hoedje.</p><h2>Voorbeeld 5.1, een niet-uniforme rij</h2>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De knooppunten \(0,\ 0.1,\ 0.3,\ 0.5,\ 0.8,\ 1\), dus \(n=5\). Zoek een basis op \([0,1]\).</p>
+<h4>1. Kwadratische splines, dimensie \(n+k=7\)</h4>
+<p>Voeg links \(-0.2,\ -0.1\) toe en rechts \(1.1,\ 1.2\). Dat geeft \(n+2k+1=10\) knooppunten en 7 B-splines, \(N_{-2,3}(x),N_{-1,3}(x),\dots,N_{4,3}(x)\). Enkel hun stukken binnen \([0,1]\) zijn van belang.</p>${basisFiguur(2, 'kwadratisch: 7 B-splines')}
+<h4>2. Kubische splines, dimensie 8</h4>
+<p>Voeg links \(-0.3,\ -0.2,\ -0.1\) toe en rechts \(1.1,\ 1.2,\ 1.3\). Dat geeft 12 knooppunten en 8 B-splines, \(N_{-3,4}(x)\) tot \(N_{4,4}(x)\).</p>${basisFiguur(3, 'kubisch: 8 B-splines')}
+<h4>3. Wat zie je op de figuren?</h4>
+<ul><li>Elke B-spline is maar op \(k+1\) intervallen niet nul, en hangt af van \(k+2\) knooppunten.</li>
+<li>Tussen twee knooppunten zijn precies \(k+1\) B-splines niet nul, in een knooppunt maar \(k\).</li></ul></div>`);
     ui.quiz(root, { q: 'Op hoeveel deelintervallen is de kubische B-spline N₂,₄ niet nul?',
       opts: ['3', '4', '5'], correct: 1, why: 'De drager is [t₂, t₆]. Dat zijn k + 1 = 4 intervallen, bepaald door k + 2 = 5 knooppunten.' });
   },

@@ -179,12 +179,11 @@ lessons.push({
   lead: 'Hoe reken je met een spline in B-splinevorm? Het algoritme van de Boor evalueert hem door herhaald lineair te interpoleren tussen coëfficiënten. De afgeleide is opnieuw een spline, met coëfficiënten uit verschillen.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Operaties op splinefuncties in B-splinevoorstelling</h2>
-<p>Je kan een spline \(s(x)\) schrijven als een lineaire combinatie van \(n+k\) B-splines.</p>
+<p>Schrijf een spline \(s(x)\) als een lineaire combinatie van \(n+k\) B-splines.</p>
 $$s(x)=\sum_{i=-k}^{n-1}c_iN_{i,k+1}(x). \tag{5.32}$$
-<p>Die voorstelling leent zich goed tot een snelle evaluatie en differentiatie van de spline.</p>
-${lineaireCombinatie()}
+<p>In die vorm kan je hem snel evalueren en afleiden.</p>${lineaireCombinatie()}
 <h3>Het evalueren van een splinefunctie</h3>
-<p>Carl de Boor stelde in 1972 een zeer efficiënt en stabiel algoritme voor om \(s(x)\) te evalueren zonder eerst de B-splines apart uit te rekenen. Het algoritme steunt op de recursie voor genormaliseerde B-splines.</p></div>`);
+<p>Het algoritme van Carl de Boor (1972) is zeer efficiënt en stabiel. Je hoeft de B-splines niet apart uit te rekenen. Het steunt op de recursie voor genormaliseerde B-splines.</p></div>`);
     add(root, B('stelling', ' 5.3.3: de Boor', tex`<p>Zij \(x\in[t_j,t_{j+1})\). Dan is \(s(x)=c_j^{[k]}\). Hier is \(c_i^{[0]}=c_i\), en \(c_i^{[r]}\) volgt uit</p>
 $$\begin{aligned}c_i^{[r]}&=\alpha_{i,r}\,c_i^{[r-1]}+(1-\alpha_{i,r})\,c_{i-1}^{[r-1]}\quad\text{met}\\\alpha_{i,r}&=\frac{x-t_i}{t_{i+k+1-r}-t_i}.\end{aligned} \tag{5.33}$$`));
     add(root, P(tex`<p>Vul (5.27) in in (5.32) en vervang in de tweede som \(i+1\) door \(i\).</p>
@@ -194,17 +193,16 @@ $$c_i^{[1]}=\alpha_{i,1}\,c_i^{[0]}+(1-\alpha_{i,1})\,c_{i-1}^{[0]}\quad\text{me
 <p>Op dezelfde manier ga je verder.</p>
 $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[k]}N_{i,1}(x),$$
 <p>met \(c_i^{[r]}\) zoals in (5.33). Voor \(x\in[t_j,t_{j+1})\) zijn alle B-splines van orde 1 nul, behalve \(N_{j,1}(x)\), die er 1 is. Dus \(s(x)=c_j^{[k]}\).</p>`));
-    add(root, tex`<div class="prose"><p>Je ordent de berekeningen in een tabel. Enkel de \(k+1\) coëfficiënten \(c_{j-k},\dots,c_j\) van de B-splines die in \(x\) niet nul zijn, doen mee.</p>
+    add(root, tex`<div class="prose"><p>Je werkt in een tabel. Enkel de \(k+1\) coëfficiënten \(c_{j-k},\dots,c_j\) doen mee, want de andere B-splines zijn nul in \(x\).</p>
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
-<p>Wil je \(s(x)\) evalueren in het punt \(b\), dan voer je het algoritme uit met \(j=n-1\).</p>
-<p>In de tabel is \(0\le\alpha_{i,r}\le1\), want \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\) voor de betrokken indices. Elke nieuwe waarde is dus een convexe combinatie van de twee waarden links en linksboven. Daarom is het algoritme zo stabiel.</p>
-${convexFiguur()}
-<p>Hieronder enkele voorbeelden.</p>
+<p>In het punt \(b\) neem je \(j=n-1\).</p>
+<p><b>Waarom is dit zo stabiel?</b> Voor de betrokken indices is \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\), dus \(0\le\alpha_{i,r}\le1\). Elke nieuwe waarde is een convexe combinatie van de waarden links en linksboven, en ligt er dus tussenin.</p>${convexFiguur()}
+<p>Hieronder drie voorbeelden, van graad 1 tot 3.</p>
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) boorAnimatie(root, vb, deboorSchets);
     add(root, tex`<div class="prose">
 <h3>Het differentiëren van een splinefunctie</h3>
-<p>Met de afgeleide van een genormaliseerde B-spline (5.31) vind je ook een formule voor de afgeleiden van een spline in B-splinevoorstelling.</p></div>`);
+<p>Met (5.31) vind je ook de afgeleiden van een spline.</p></div>`);
     add(root, B('stelling', ' 5.3.4', tex`<p>De afgeleide van orde \(r\) van een spline \(s(x)\) is</p>
 $$s^{(r)}(x)=\sum_{i=-(k-r)}^{n-1}c_i^{(r)}N_{i,k+1-r}(x), \tag{5.35}$$
 <p>met \(c_i^{(0)}=c_i\) en</p>
@@ -214,9 +212,9 @@ $$c_i^{(r)}=(k+1-r)\,\frac{c_i^{(r-1)}-c_{i-1}^{(r-1)}}{t_{i+k+1-r}-t_i}. \tag{5
 $$\begin{aligned}s'(x)&=\sum_{i=-k}^{n-1}c_i^{(0)}N_{i,k+1}'(x)\\&=\sum_{i=-k}^{n-1}c_i^{(0)}\,k\Bigl(\frac{N_{i,k}(x)}{t_{i+k}-t_i}-\frac{N_{i+1,k}(x)}{t_{i+k+1}-t_{i+1}}\Bigr)\\&=\sum_{i=-(k-1)}^{n-1}c_i^{(1)}N_{i,k}(x),\end{aligned}$$
 <p>waarbij je in de tweede som \(i+1\) door \(i\) vervangt. De coëfficiënt is</p>
 $$c_i^{(1)}=k\,\frac{c_i^{(0)}-c_{i-1}^{(0)}}{t_{i+k}-t_i}. \tag{5.37}$$`));
-    add(root, tex`<div class="prose"><p>De \(r\)-de afgeleide van een spline van graad \(k\) is dus een spline van graad \(k-r\). Haar coëfficiënten volgen recursief uit (5.36). Wil je de afgeleide in een punt \(x\in[t_j,t_{j+1})\), dan zet je de coëfficiënten van de B-splines die in \(x\) niet nul zijn onder elkaar in een kolom. De berekeningen vormen dan een trapeziumvormige tabel. De laatste kolom geeft de coëfficiënten van de afgeleide.</p>
-$$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
-<p>Om de afgeleide te evalueren, vertrek je van de laatste kolom van die tabel en pas je er het schema van de Boor op toe, nu voor graad \(k-r\).</p>
+    add(root, tex`<div class="prose"><p>De \(r\)-de afgeleide van een spline van graad \(k\) is dus een spline van graad \(k-r\). In een punt \(x\in[t_j,t_{j+1})\) gaat dat in twee stappen.</p>
+<p><b>Stap 1.</b> Bereken de nieuwe coëfficiënten met (5.36). Je start met de coëfficiënten van de B-splines die in \(x\) niet nul zijn. De laatste kolom geeft de coëfficiënten van de afgeleide.</p>$$\begin{array}{llllll}c_{j-k}^{(0)}=c_{j-k}\\c_{j-k+1}^{(0)}=c_{j-k+1}&c_{j-k+1}^{(1)}\\c_{j-k+2}^{(0)}=c_{j-k+2}&c_{j-k+2}^{(1)}\\\ \vdots&\ \vdots&\ddots\\c_j^{(0)}=c_j&c_j^{(1)}&\cdots&c_{j-k+r}^{(r)}&\cdots&c_j^{(r)}\end{array}$$
+<p><b>Stap 2.</b> Pas op die laatste kolom het schema van de Boor toe, nu voor graad \(k-r\).</p>
 </div>`);
     boorAnimatie(root, BOOR_AFG, deboorAfgSchets);
     add(root, tex`<div class="prose"><h2>Demo, de Boor stap voor stap</h2></div>`);
