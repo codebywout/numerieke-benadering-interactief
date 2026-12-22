@@ -47,23 +47,27 @@ examLes({
         },
         {
           q: tex`Wat is de dimensie van de bijhorende splineruimte? Bewijs die formule.`,
-          a: tex`<p>De dimensie is \(n+3\), en in het algemeen \(n+k\) voor graad \(k\) (Stelling 5.2.1).</p>
-<p>Tellen. Er zijn \(n\) deelintervallen met elk een veelterm met 4 coëfficiënten, dus \(4n\) getallen. In elk van de \(n-1\) inwendige knooppunten leg je 3 voorwaarden op, namelijk continuïteit van \(s\), \(s'\) en \(s''\). Er blijven</p>
+          a: tex`<p><b>Antwoord.</b> De dimensie is \(n+3\), en in het algemeen \(n+k\) voor graad \(k\) (Stelling 5.2.1).</p>
+<h4>1. Tel de vrijheidsgraden</h4>
+<p>Er zijn \(n\) deelintervallen met elk een veelterm met 4 coëfficiënten, dus \(4n\) getallen. In elk van de \(n-1\) inwendige knooppunten leg je 3 voorwaarden op, namelijk continuïteit van \(s\), \(s'\) en \(s''\). Er blijven</p>
 $$4n-3(n-1)=n+3$$
 <p>vrijheidsgraden over.</p>
+<h4>2. De voorwaarden zijn onafhankelijk</h4>
 <p>Dat de voorwaarden onafhankelijk zijn, zie je door een basis te maken. Op \([t_0,t_1)\) is \(s\) een veelterm \(a_0+a_1x+a_2x^2+a_3x^3\). Op \([t_1,t_2)\) tel je er een correctie \(q(x)\) bij. Die moet nul zijn links van \(t_1\), een kubische veelterm rechts ervan, en samen met \(q'\) en \(q''\) nul in \(t_1\). Dan is \(q(x)=c_1(x-t_1)_+^3\) met één vrije constante. Zo verder voor elk knooppunt geeft</p>
 $$s(x)=\sum_{i=0}^3a_ix^i+\sum_{i=1}^{n-1}c_i(x-t_i)_+^3.$$
-<p>Dat zijn \(4+(n-1)=n+3\) lineair onafhankelijke functies die elke kubische spline voortbrengen.</p>`,
+<p><b>Besluit.</b> Dat zijn \(4+(n-1)=n+3\) lineair onafhankelijke functies die elke kubische spline voortbrengen.</p>`,
         },
         {
           q: tex`Definieer en teken een basis van afgeknotte machtsfuncties en een basis van B-splines.`,
-          a: () => tex`<p>De afgeknotte macht is</p>
+          a: () => tex`<h4>1. Afgeknotte machten</h4>
 $$(x-t)_+^3=\begin{cases}0&x\le t\\(x-t)^3&x>t.\end{cases}$$
 <p>Een basis is \(1,x,x^2,x^3,(x-t_1)_+^3,\ldots,(x-t_{n-1})_+^3\).</p>
 ${h5MachtFig()}
+<h4>2. B-splines</h4>
 <p>Voor de B-spline-basis voeg je 3 knopen links van \(t_0\) en 3 rechts van \(t_n\) toe. Dat geeft \(n+3\) B-splines \(N_{i,4}\) met \(i=-3,\ldots,n-1\). Je berekent ze met de recursie (5.27), vertrekkend van \(N_{i,1}=1\) op \([t_i,t_{i+1})\) en 0 elders,</p>
 $$N_{i,k+1}(x)=\frac{x-t_i}{t_{i+k}-t_i}N_{i,k}(x)+\frac{t_{i+k+1}-x}{t_{i+k+1}-t_{i+1}}N_{i+1,k}(x).$$
 ${h5BsplineFig(false)}
+<h4>3. Het verschil</h4>
 <p>Het grote verschil is lokaliteit. Een afgeknotte macht is nul links van haar knoop maar groeit rechts ervan onbegrensd, dus ze speelt mee op het hele rechterdeel. De basis is bijna afhankelijk en geeft slecht geconditioneerde stelsels. Een B-spline is enkel niet nul op 4 opeenvolgende intervallen.</p>`,
         },
         {
@@ -110,26 +114,34 @@ $$s(x)=\sum_{i=-k}^{n-1}c_i\,N_{i,k+1}(x). \tag{5.32}$$
         },
         {
           q: tex`Leg uit en bewijs hoe je deze splinefunctie efficiënt kan evalueren.`,
-          a: tex`<p>Met het algoritme van de Boor (Stelling 5.3.3). Zij \(x\in[t_j,t_{j+1})\). Stel \(c_i^{[0]}=c_i\) en reken voor \(r=1,\ldots,k\)</p>
+          a: tex`<h4>1. Het algoritme</h4>
+<p>Met het algoritme van de Boor (Stelling 5.3.3). Zij \(x\in[t_j,t_{j+1})\). Stel \(c_i^{[0]}=c_i\) en reken voor \(r=1,\ldots,k\)</p>
 $$c_i^{[r]}=\alpha_{i,r}\,c_i^{[r-1]}+(1-\alpha_{i,r})\,c_{i-1}^{[r-1]},\qquad \alpha_{i,r}=\frac{x-t_i}{t_{i+k+1-r}-t_i}.$$
 <p>Dan is \(s(x)=c_j^{[k]}\).</p>
-<p>Bewijs. Vul in (5.32) de recursie (5.27) in. Je krijgt twee sommen, een met \(N_{i,k}\) en een met \(N_{i+1,k}\). Verschuif de index in de tweede som, zodat beide over \(N_{i,k}\) lopen. De termen voor \(i=-k\) en \(i=n\) vallen weg omdat die B-splines op \([t_0,t_n]\) nul zijn. Wat overblijft is</p>
+<h4>2. Bewijs</h4>
+<p>Vul in (5.32) de recursie (5.27) in. Je krijgt twee sommen, een met \(N_{i,k}\) en een met \(N_{i+1,k}\). Verschuif de index in de tweede som, zodat beide over \(N_{i,k}\) lopen. De termen voor \(i=-k\) en \(i=n\) vallen weg omdat die B-splines op \([t_0,t_n]\) nul zijn. Wat overblijft is</p>
 $$\begin{aligned}s(x)&=\sum_{i=-(k-1)}^{n-1}\Bigl(c_i\frac{x-t_i}{t_{i+k}-t_i}+c_{i-1}\frac{t_{i+k}-x}{t_{i+k}-t_i}\Bigr)N_{i,k}(x)\\&=\sum_{i=-(k-1)}^{n-1}c_i^{[1]}N_{i,k}(x).\end{aligned}$$
 <p>Je hebt de graad met één verlaagd en nieuwe coëfficiënten \(c_i^{[1]}\) gekregen. Herhaal dit \(k\) keer, dan blijft \(s(x)=\sum_ic_i^{[k]}N_{i,1}(x)\) over. Voor \(x\in[t_j,t_{j+1})\) is enkel \(N_{j,1}(x)=1\) niet nul. Dus \(s(x)=c_j^{[k]}\).</p>
-<p>Waarom efficiënt? Je hebt enkel de \(k+1\) coëfficiënten \(c_{j-k},\ldots,c_j\) nodig, en de tabel vraagt \(k(k+1)/2\) bewerkingen van de vorm \(\alpha a+(1-\alpha)b\). Dat is onafhankelijk van \(n\). Je moet de B-splines niet apart uitrekenen. Omdat \(0\le\alpha_{i,r}\le1\) zijn het convexe combinaties, wat het algoritme ook stabiel maakt.</p>
-<p>Klein voorbeeld met \(k=2\), knopen \(t_i=i\), \(c_0=1\), \(c_1=3\), \(c_2=2\) en \(x=2.5\in[t_2,t_3)\).</p>
+<h4>3. Waarom efficiënt?</h4>
+<p>Je hebt enkel de \(k+1\) coëfficiënten \(c_{j-k},\ldots,c_j\) nodig, en de tabel vraagt \(k(k+1)/2\) bewerkingen van de vorm \(\alpha a+(1-\alpha)b\). Dat is onafhankelijk van \(n\). Je moet de B-splines niet apart uitrekenen.</p>
+<p>Omdat \(0\le\alpha_{i,r}\le1\) zijn het convexe combinaties, wat het algoritme ook stabiel maakt.</p>
+<h4>4. Voorbeeld</h4>
+<p>Neem \(k=2\), knopen \(t_i=i\), \(c_0=1\), \(c_1=3\), \(c_2=2\) en \(x=2.5\in[t_2,t_3)\).</p>
 $$\begin{aligned}c_1^{[1]}&=0.75\cdot3+0.25\cdot1=2.5,\\c_2^{[1]}&=0.25\cdot2+0.75\cdot3=2.75,\\c_2^{[2]}&=0.5\cdot2.75+0.5\cdot2.5=2.625.\end{aligned}$$
 <p>Ter controle is \(N_{0,3}(2.5)=0.125\), \(N_{1,3}(2.5)=0.75\) en \(N_{2,3}(2.5)=0.125\), en \(1\cdot0.125+3\cdot0.75+2\cdot0.125=2.625\).</p>`,
         },
         {
           q: tex`Wat verandert er als er samenvallende knooppunten gebruikt worden? Wanneer zou je dat gebruiken?`,
-          a: tex`<p>Je past eerst de definitie van de gedeelde differentie aan. Bij samenvallende punten gebruik je de afgeleide,</p>
+          a: tex`<h4>1. Pas de definitie aan</h4>
+<p>Je past eerst de definitie van de gedeelde differentie aan. Bij samenvallende punten gebruik je de afgeleide,</p>
 $$f[x_i,\ldots,x_j]=\frac{f^{(j-i)}(x_i)}{(j-i)!}\quad\text{als }x_i=\cdots=x_j. \tag{5.38}$$
-<p>Met die definitie blijven de B-splines, de recursie en het algoritme van de Boor gewoon werken. Wat verandert is de gladheid in de knoop.</p>
+<p>Met die definitie blijven de B-splines, de recursie en het algoritme van de Boor gewoon werken.</p>
+<h4>2. De gladheid verandert</h4>
 <ul><li>In een enkelvoudige knoop zijn de afgeleiden tot orde \(k-1\) continu.</li>
 <li>In een \(l\)-voudige knoop met \(l\le k\) zijn ze continu tot orde \(k-l\).</li>
 <li>In een \((k+1)\)-voudige knoop mag de spline zelf springen.</li>
 <li>Meervoudigheid \(k+2\) of hoger geeft een B-spline die overal nul is, dat sluit je uit.</li></ul>
+<h4>3. Wanneer gebruik je dat?</h4>
 <p>Bij een kubische spline geeft een dubbele knoop dus een sprong in de kromming, een drievoudige een knik en een viervoudige een sprong. Je gebruikt dit om functies of krommen te modelleren met een knik of een sprong op een bekende plaats, zoals een signaal dat plots verandert.</p>`,
         },
       ],

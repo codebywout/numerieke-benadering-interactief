@@ -32,6 +32,20 @@ function examLes({ id, title, lead, intro, vragen }) {
   });
 }
 
+/* Kleine meetkundige figuur: inhoud in een viewBox van b × h, met pijlpunten per kleur */
+function schets(b, h, aria, inhoud, cap) {
+  const id = 'ps' + Math.random().toString(36).slice(2, 8);
+  const kop = { a: 'var(--accent)', w: 'var(--warm)', h: 'var(--hot)' };
+  const defs = Object.entries(kop).map(([k, c]) => `<marker id="${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('');
+  const o = {
+    pijl: (x1, y1, x2, y2, k, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${kop[k]}" stroke-width="2.4"${dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#${id}${k})"/>`,
+    lijn: (x1, y1, x2, y2, c = 'var(--muted)', dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5"${dash ? ' stroke-dasharray="5 4"' : ''}/>`,
+    punt: (x, y, c = 'var(--ink)') => `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`,
+    tekst: (x, y, s, c = 'var(--ink)', anker = 'start') => `<text x="${x}" y="${y}" text-anchor="${anker}" font-size="14" fill="${c}">${s}</text>`,
+  };
+  return `<figure class="fig-plot"><svg viewBox="0 0 ${b} ${h}" width="${b}" style="max-width:100%;display:block;margin:auto" role="img" aria-label="${aria}"><defs>${defs}</defs>${inhoud(o)}</svg><figcaption>${cap}</figcaption></figure>`;
+}
+
 /* Pseudocode als vaste blok (ui.algo geeft een knoop terug, hier als HTML) */
 const algo = (title, lines) => ui.algo(title, lines).outerHTML;
 

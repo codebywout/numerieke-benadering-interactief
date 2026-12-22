@@ -130,7 +130,7 @@ $$\|e^{(k+1)}\|_A^2=\|e^{(k)}\|_A^2\Bigl(1-\frac{(r^Tr)^2}{(r^TAr)(r^TA^{-1}r)}\
 <h4>3. Begrens de breuk</h4>
 <p>Voor elke \(r\neq0\) is \(r^TAr\le\lambda_{\max}r^Tr\) en \(r^TA^{-1}r\le r^Tr/\lambda_{\min}\). De breuk is dus minstens \(\lambda_{\min}/\lambda_{\max}=1/\kappa\), en</p>
 $$\|e^{(k+1)}\|_A^2\le\Bigl(1-\frac1\kappa\Bigr)\|e^{(k)}\|_A^2.$$
-<p><b>Besluit.</b> De fout in de \(A\)-norm daalt elke stap met een vaste factor kleiner dan 1, dus \(x^{(k)}\to x^*\). Met de ongelijkheid van Kantorovich krijg je de scherpere factor uit de cursus, \(\|e^{(k+1)}\|_A\le\frac{\kappa-1}{\kappa+1}\|e^{(k)}\|_A\).</p>`,
+<p><b>Besluit.</b> De fout in de \(A\)-norm daalt elke stap met een vaste factor kleiner dan 1, dus \(x^{(k)}\to x^*\). Met de ongelijkheid van Kantorovich krijg je een scherpere factor, \(\|e^{(k+1)}\|_A\le\frac{\kappa-1}{\kappa+1}\|e^{(k)}\|_A\).</p>`,
         },
       ],
     },
@@ -232,7 +232,7 @@ x1 = s(1) * y(1)                                      % 0.7250783462684...
 <h4>2. Resultaat</h4>
 <p>Nu volstaan 16 iteraties. Met <code>pcg(A, b, 1e-15, 5000, spdiags(d,0,n,n))</code> zijn het er 17.</p>
 <h4>3. Waarom</h4>
-<p>\(\hat A\) heeft enen op de diagonaal. Elke rij van \(A\) heeft hoogstens 29 enen naast de diagonaal, en die worden gedeeld door \(\sqrt{p_ip_j}\). Voor bijna alle rijen is dat heel klein, omdat de priemgetallen snel groot worden. \(\hat A\) is dus een kleine verstoring van \(I\). De eigenwaarden liggen dicht bij 1 en \(\kappa(\hat A)\) is klein. Daarom convergeert toegevoegde gradiënten zo snel.</p>`,
+<p>\(\hat A\) heeft enen op de diagonaal. Elke rij van \(A\) heeft hoogstens 28 enen naast de diagonaal, en die worden gedeeld door \(\sqrt{p_ip_j}\). Voor bijna alle rijen is dat heel klein, omdat de priemgetallen snel groot worden. \(\hat A\) is dus een kleine verstoring van \(I\). De eigenwaarden liggen dicht bij 1 en \(\kappa(\hat A)\) is klein. Daarom convergeert toegevoegde gradiënten zo snel.</p>`,
         },
       ],
     },

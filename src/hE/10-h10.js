@@ -38,10 +38,12 @@ examLes({
         },
         {
           q: tex`Beschrijf in formulevorm de voorwaartse propagatie door dit netwerk. Let erop dat de dimensies van alle objecten duidelijk te benoemen zijn.`,
-          a: tex`<p>Elke laag past een affiene afbeelding toe en daarna de activatiefunctie \(\sigma\), element per element (10.10),</p>
+          a: tex`<h4>1. Laag per laag</h4>
+<p>Elke laag past een affiene afbeelding toe en daarna de activatiefunctie \(\sigma\), element per element (10.10),</p>
 $$\begin{aligned}a^{[1]}&=x\in\mathbb R^2,\\a^{[2]}&=\sigma\bigl(W^{[2]}a^{[1]}+b^{[2]}\bigr)\in\mathbb R^3,\\a^{[3]}&=\sigma\bigl(W^{[3]}a^{[2]}+b^{[3]}\bigr)\in\mathbb R^2.\end{aligned}$$
 <p>Samen is dat</p>
 $$F(x)=\sigma\Bigl(W^{[3]}\,\sigma\bigl(W^{[2]}x+b^{[2]}\bigr)+b^{[3]}\Bigr).$$
+<h4>2. Dimensies</h4>
 <p>De dimensies volgen uit het aantal neuronen. \(W^{[l]}\) heeft een rij per neuron van laag \(l\) en een kolom per neuron van laag \(l-1\).</p>
 <div class="scroll-x"><table class="tbl"><thead><tr><th style="text-align:left;font-family:inherit">object</th><th>dimensie</th><th>parameters</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(W^{[2]}\)</td><td>\(3\times2\)</td><td>6</td></tr>
@@ -53,13 +55,15 @@ $$F(x)=\sigma\Bigl(W^{[3]}\,\sigma\bigl(W^{[2]}x+b^{[2]}\bigr)+b^{[3]}\Bigr).$$
         },
         {
           q: tex`Met welke methode zou je dit neuraal netwerk trainen als je heel veel datapunten ter beschikking hebt? Leg uit welke hyperparameters (methodeparameters) je nog moet kiezen.`,
-          a: tex`<p>Trainen betekent de 17 parameters zo kiezen dat de kostfunctie minimaal is,</p>
+          a: tex`<h4>1. De kostfunctie</h4>
+<p>Trainen betekent de 17 parameters zo kiezen dat de kostfunctie minimaal is,</p>
 $$\text{Kost}(c)=\frac1N\sum_{i=1}^{N}\frac12\big\|y(x^{\{i\}})-a^{[3]}(x^{\{i\}})\big\|_2^2. \tag{10.14}$$
 <p>Dat is een niet-lineair kleinste-kwadratenprobleem. De basismethode is steilste afdaling,</p>
 $$c^{(k+1)}=c^{(k)}-\eta\,\nabla\text{Kost}\big(c^{(k)}\big). \tag{11.22}$$
+<h4>2. Stochastische gradiënt</h4>
 <p>Bij heel veel datapunten kost één gradiënt een doorgang door alle \(N\) punten. Daarom gebruik je de stochastische gradiëntmethode. Je neemt in elke stap een willekeurige mini-batch van \(m\ll N\) punten,</p>
 $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big). \tag{11.27}$$
-<p>Hyperparameters die je moet kiezen.</p>
+<h4>3. Hyperparameters</h4>
 <ul><li>De leersnelheid \(\eta\), eventueel afnemend tijdens de training.</li>
 <li>De grootte \(m\) van een mini-batch, en of je trekt met of zonder teruglegging.</li>
 <li>Het aantal iteraties of epochs, of een stopcriterium.</li>
@@ -69,20 +73,28 @@ $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\
         },
         {
           q: tex`Wat is backpropagation en waarom wordt het zo vaak gebruikt?`,
-          a: tex`<p>Backpropagation is een efficiënte manier om de gradiënt van de kost naar alle gewichten en biases te berekenen. Het is de kettingregel, systematisch toegepast van de uitvoer naar de invoer. Je doorloopt een gelineariseerde versie van het netwerk achterwaarts.</p>
+          a: tex`<h4>1. Wat het is</h4>
+<p>Backpropagation is een efficiënte manier om de gradiënt van de kost naar alle gewichten en biases te berekenen. Het is de kettingregel, systematisch toegepast van de uitvoer naar de invoer. Je doorloopt een gelineariseerde versie van het netwerk achterwaarts.</p>
+<h4>2. De formules</h4>
 <p>Eerst doe je een voorwaartse doorgang en bewaar je \(z^{[l]}=W^{[l]}a^{[l-1]}+b^{[l]}\) en \(a^{[l]}\). Dan bereken je de fout in de laatste laag en geef je die laag per laag terug,</p>
 $$\delta^{[3]}=\sigma'(z^{[3]})\circ(a^{[3]}-y),\qquad\delta^{[2]}=\sigma'(z^{[2]})\circ\bigl(W^{[3]T}\delta^{[3]}\bigr),$$
 <p>met \(\circ\) het product element per element. De afgeleiden volgen meteen,</p>
 $$\frac{\partial C}{\partial W^{[l]}}=\delta^{[l]}a^{[l-1]T},\qquad\frac{\partial C}{\partial b^{[l]}}=\delta^{[l]}.$$
-<p>Waarom zo populair? Eén achterwaartse doorgang kost ongeveer evenveel als één voorwaartse. Je krijgt dus de hele gradiënt, voor alle parameters samen, voor de prijs van twee doorgangen. Eindige differenties zouden per parameter een extra doorgang vragen, en netwerken hebben miljoenen parameters. Die goedkope gradiënt maakt steilste afdaling bruikbaar voor neurale netwerken.</p>
+<h4>3. Waarom zo populair?</h4>
+<p>Eén achterwaartse doorgang kost ongeveer evenveel als één voorwaartse. Je krijgt dus de hele gradiënt, voor alle parameters samen, voor de prijs van twee doorgangen. Eindige differenties zouden per parameter een extra doorgang vragen, en netwerken hebben miljoenen parameters. Die goedkope gradiënt maakt steilste afdaling bruikbaar voor neurale netwerken.</p>
 <p>De cursus benoemt backpropagation, maar werkt het niet uit. De formules hierboven zijn de standaardvorm, voor de kost van één datapunt \(C=\tfrac12\|y-a^{[3]}\|_2^2\).</p>`,
         },
         {
           q: tex`Waarom zou je de stochastische versie van steilste afdaling gebruiken?`,
-          a: tex`<p>De gradiënt van de kost is een gemiddelde over alle datapunten,</p>
+          a: tex`<h4>1. De volledige gradiënt is duur</h4>
+<p>De gradiënt van de kost is een gemiddelde over alle datapunten,</p>
 $$\nabla\text{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c). \tag{11.24}$$
-<p>Bij miljoenen datapunten is één exacte gradiënt al heel duur, en je hebt er duizenden nodig. Een stochastische stap gebruikt maar één punt of een kleine mini-batch. Het gemiddelde van die schatting is de echte gradiënt, dus je gaat gemiddeld de goede richting uit, voor een fractie van de prijs.</p>
-<p>Er zijn ook nadelen. Eén stap verlaagt de totale kost niet altijd, zelfs niet met een kleine \(\eta\). Mini-batches maken de schatting minder ruisig, en een dalende leersnelheid laat de iteratie toch tot rust komen. De ruis kan ook helpen om uit een slecht lokaal minimum te ontsnappen. Zo schaalt de training naar heel grote datasets en netwerken.</p>`,
+<p>Bij miljoenen datapunten is één exacte gradiënt al heel duur, en je hebt er duizenden nodig.</p>
+<h4>2. Een schatting volstaat</h4>
+<p>Een stochastische stap gebruikt maar één punt of een kleine mini-batch. Het gemiddelde van die schatting is de echte gradiënt, dus je gaat gemiddeld de goede richting uit, voor een fractie van de prijs.</p>
+<h4>3. Nadelen</h4>
+<p>Eén stap verlaagt de totale kost niet altijd, zelfs niet met een kleine \(\eta\). Mini-batches maken de schatting minder ruisig, en een dalende leersnelheid laat de iteratie toch tot rust komen.</p>
+<p>De ruis kan ook helpen om uit een slecht lokaal minimum te ontsnappen. Zo schaalt de training naar heel grote datasets en netwerken.</p>`,
         },
       ],
     },
