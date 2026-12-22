@@ -140,60 +140,78 @@ lessons.push({
   lead: 'Hoe werkt de methode van Forsythe in de praktijk? Je bouwt de orthogonale veeltermen met een drietermsrecursie en bewaart enkel hun waarden in de meetpunten. De coëfficiënten bereken je uit het residu, en de gewichten kies je volgens de meetfouten.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Het bepalen van de rij van orthogonale veeltermen</h2>
-<p>Neem een rij veeltermen \(p_0(x),p_1(x),p_2(x),\ldots\) van opeenvolgende graad. Ze staan orthogonaal op elkaar voor de som over de punten \(x_1,\ldots,x_N\). Ze hebben dus alle eigenschappen van §4.2, met het discrete scalair product (6.1). Zo staat elke \(p_k\) orthogonaal op alle veeltermen van lagere graad. De recursie wordt nu</p>
-$$\begin{aligned}&p_{-1}(x)\equiv0,\qquad p_0(x)\equiv\lambda_0,\\&p_k(x)=\lambda_k\bigl((x-\alpha_k)p_{k-1}(x)-\beta_kp_{k-2}(x)\bigr)\\&\qquad\text{voor}\quad k=1,2,\ldots\end{aligned} \tag{6.11}$$
+<p>Neem veeltermen \(p_0(x),p_1(x),p_2(x),\ldots\) van opeenvolgende graad die orthogonaal zijn voor het discrete scalair product (6.1). Ze hebben alle eigenschappen van §4.2. De recursie wordt nu</p>$$\begin{aligned}&p_{-1}(x)\equiv0,\qquad p_0(x)\equiv\lambda_0,\\&p_k(x)=\lambda_k\bigl((x-\alpha_k)p_{k-1}(x)-\beta_kp_{k-2}(x)\bigr)\\&\qquad\text{voor}\quad k=1,2,\ldots\end{aligned} \tag{6.11}$$
 <p>met</p>
 $$\begin{aligned}&\alpha_k=\frac{\sum_{i=1}^Nw_ix_ip_{k-1}(x_i)^2}{\sum_{i=1}^Nw_ip_{k-1}(x_i)^2}\quad\text{en}\\&\beta_k=\frac{\sum_{i=1}^Nw_ix_ip_{k-1}(x_i)p_{k-2}(x_i)}{\sum_{i=1}^Nw_ip_{k-2}(x_i)^2}.\end{aligned} \tag{6.12}$$
-<p>Dat zijn de formules van Stelling 4.2.3 uit §4.2 met \((f,g)=\sum_iw_if_ig_i\). Zo is \(\alpha_k=(xp_{k-1},p_{k-1})/(p_{k-1},p_{k-1})\) en \(\beta_k=(xp_{k-1},p_{k-2})/(p_{k-2},p_{k-2})\). Per veelterm \(p_k\) moet je maar 3 sommen berekenen. De noemer van \(\beta_k\) is immers ook de noemer van \(\alpha_{k-1}\). Die heb je dus al. De \(\lambda_k\) mag je vrij kiezen om de veeltermen op een of andere manier te normaliseren. Meestal neemt men ze monisch, dus \(\lambda_k=1\).</p>
-${h6RecursieFiguur()}
-<p>Een voorbeeld met de hand. Neem \(x_i=1,2,3\), \(w_i=1\) en monische veeltermen. Dan is \(p_0=1\) en \(\alpha_1=\tfrac{1+2+3}{3}=2\). Dus \(p_1=x-2\), met waarden \(-1,0,1\). Verder is</p>
-$$\begin{aligned}&\beta_2=\frac{1\cdot(-1)+2\cdot0+3\cdot1}{3}=\frac23\quad\text{en}\\&\alpha_2=\frac{1\cdot1+2\cdot0+3\cdot1}{1+0+1}=2.\end{aligned}$$
-<p>Dus \(p_2=(x-2)^2-\tfrac23\), met waarden \(\tfrac13,-\tfrac23,\tfrac13\). Controleer. \((p_0,p_1)=-1+0+1=0\), \((p_0,p_2)=\tfrac13-\tfrac23+\tfrac13=0\) en \((p_1,p_2)=-\tfrac13+0+\tfrac13=0\). Met \(w=(1,1,3)\) zou \(\alpha_1=\tfrac{1+2+9}{5}=\tfrac{12}5\) zijn. Het zware punt \(x=3\) trekt \(\alpha_1\) naar rechts.</p>
-${h6VoorbeeldVeeltermen()}
-${h6ZwaartepuntFiguur()}
+<p>Dat is Stelling 4.2.3 met een som in plaats van een integraal: \(\alpha_k=(xp_{k-1},p_{k-1})/(p_{k-1},p_{k-1})\) en \(\beta_k=(xp_{k-1},p_{k-2})/(p_{k-2},p_{k-2})\).</p>
+<ul><li>Per veelterm bereken je maar 3 sommen, want de noemer van \(\beta_k\) is die van \(\alpha_{k-1}\).</li>
+<li>De \(\lambda_k\) kies je vrij. Meestal neem je monische veeltermen, dus \(\lambda_k=1\).</li></ul>${h6RecursieFiguur()}
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(x_i=1,2,3\), \(w_i=1\) en monische veeltermen. Bereken \(p_1\) en \(p_2\).</p>
+<h4>1. Graad 1</h4>
+$$p_0=1,\qquad\alpha_1=\frac{1+2+3}3=2,\qquad p_1=x-2$$
+<p>De waarden van \(p_1\) zijn \(-1,0,1\).</p>
+<h4>2. Graad 2</h4>
+$$\begin{aligned}\alpha_2&=\frac{1\cdot1+2\cdot0+3\cdot1}{1+0+1}=2\\\beta_2&=\frac{1\cdot(-1)+2\cdot0+3\cdot1}{3}=\frac23\\p_2&=(x-2)^2-\tfrac23\end{aligned}$$
+<p>De waarden van \(p_2\) zijn \(\tfrac13,-\tfrac23,\tfrac13\).</p>
+<h4>3. Controle</h4>
+$$\begin{aligned}(p_0,p_1)&=-1+0+1=0\\(p_0,p_2)&=\tfrac13-\tfrac23+\tfrac13=0\\(p_1,p_2)&=-\tfrac13+0+\tfrac13=0\end{aligned}$$${h6VoorbeeldVeeltermen()}
+<h4>4. Met andere gewichten</h4>
+<p>Met \(w=(1,1,3)\) is \(\alpha_1=\tfrac{1+2+9}{5}=\tfrac{12}5\). Het zware punt \(x=3\) trekt \(\alpha_1\) naar rechts.</p>
+${h6ZwaartepuntFiguur()}</div><div class="prose">
 <h2>Het bepalen van de benadering</h2>
 <p>Volgens (4.7) is de discrete benadering</p>
 $$y_n(x)=\sum_{k=0}^na_kp_k(x)\quad\text{met}\quad a_k=\frac{\sum_{i=1}^Nw_ip_k(x_i)f_i}{\sum_{i=1}^Nw_ip_k(x_i)^2}. \tag{6.13}$$
-<p>De teller van \(a_k\) is nieuw. De noemer is die van \(\alpha_{k+1}\). Per graad \(k\) moet je dus in totaal maar drie sommen opbouwen.</p>
-<p>Voor grote \(k\) kunnen de waarden \(p_k(x_i)\) vrij groot worden, met afwisselend teken. Fouten op de \(f_i\) planten zich dan sterk voort. Daarom vervangt men (6.13) door</p>
-$$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_jp_j(x_i)\Bigr)}{\sum_{i=1}^Nw_ip_k(x_i)^2}\\&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\,r_{k-1,i}}{\sum_{i=1}^Nw_ip_k(x_i)^2}.\end{aligned} \tag{6.14}$$
-<p>Hier is \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dit hetzelfde als (6.13). De extra term in de teller is immers</p>
-$$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0,$$
-<p>want \(p_k\) staat orthogonaal op \(p_0,\ldots,p_{k-1}\). In de praktijk geeft (6.14) betere resultaten. De residuen \(r_{k-1,i}\) worden kleiner met toenemende \(k\). Zo daalt de invloed van afrondingsfouten sterk.</p>
-<p>Een voorbeeld. Neem \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Dan is \(p_0=1\), \(\alpha_1=1\) en \(p_1=x-1\), met waarden \(-1,0,1\). Uit (6.13) volgt \(a_0=\tfrac{1+2+2}{3}=\tfrac53\). Het residu is dan \(r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)\). Met (6.14) is \(a_1=\tfrac{2/3+1/3}{2}=\tfrac12\). Dus \(y_1=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\). Dat is dezelfde rechte als in de vorige les, zonder een stelsel op te lossen.</p>
-${h6ResiduGraadFiguur()}
+<p>Enkel de teller is nieuw, want de noemer is die van \(\alpha_{k+1}\). Per graad \(k\) heb je dus in totaal maar drie sommen nodig.</p>
+<p><b>Nauwkeuriger met het residu.</b> Voor grote \(k\) kunnen de \(p_k(x_i)\) groot worden met wisselend teken, en dan planten fouten op de \(f_i\) zich sterk voort. Daarom gebruikt men</p>$$\begin{aligned}a_k&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\Bigl(f_i-\sum_{j=0}^{k-1}a_jp_j(x_i)\Bigr)}{\sum_{i=1}^Nw_ip_k(x_i)^2}\\&=\frac{\sum_{i=1}^Nw_ip_k(x_i)\,r_{k-1,i}}{\sum_{i=1}^Nw_ip_k(x_i)^2}.\end{aligned} \tag{6.14}$$
+<p>met \(r_{k-1,i}\) het residu van de benadering van graad \(k-1\) in \(x_i\). In theorie is dat hetzelfde als (6.13), want de extra term is</p>$$\sum_{i=1}^Nw_ip_k(x_i)\sum_{j=0}^{k-1}a_jp_j(x_i)=\sum_{j=0}^{k-1}a_j\,(p_k,p_j)=0,$$
+<p>In de praktijk is (6.14) beter: de residuen worden kleiner met toenemende \(k\), en daarmee ook de invloed van afrondingsfouten.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(x_i=0,1,2\), \(f_i=1,2,2\) en \(w_i=1\). Zoek de beste rechte met Forsythe.</p>
+<h4>1. De veeltermen</h4>
+<p>\(p_0=1\), \(\alpha_1=1\) en \(p_1=x-1\), met waarden \(-1,0,1\).</p>
+<h4>2. Graad 0, met (6.13)</h4>
+$$a_0=\frac{1+2+2}{3}=\tfrac53,\qquad r_0=\bigl(-\tfrac23,\tfrac13,\tfrac13\bigr)$$
+<h4>3. Graad 1, met (6.14)</h4>
+$$a_1=\frac{\tfrac23+\tfrac13}{2}=\tfrac12$$${h6ResiduGraadFiguur()}
+<p><b>Besluit.</b> \(y_1=\tfrac53+\tfrac12(x-1)=\tfrac76+\tfrac12x\). Dat is dezelfde rechte als in de vorige les, zonder een stelsel op te lossen.</p></div><div class="prose">
 <h2>Het bewaren van de orthogonale veeltermen</h2>
-<p>Om de benadering op te bouwen, moet je de veeltermen \(p_k\) ergens bijhouden. Dat kan op twee manieren.</p>
+<p>Hoe hou je de veeltermen \(p_k\) bij? Dat kan op twee manieren.</p>
 <p><b>Manier 1: de coëfficiënten bewaren.</b> Je schrijft elke veelterm uit in machten van \(x\).</p>
 $$p_k(x)=b_{k0}+b_{k1}x+\cdots+b_{kk}x^k. \tag{6.15}$$
 ${h6DriehoekFiguur()}
-<p>De \(b_{kj}\) vind je door (6.15) in te vullen in de recursie (6.11) en de coëfficiënten van gelijke machten van \(x\) aan elkaar gelijk te stellen. Dat heeft twee nadelen.</p>
-<ul><li>De formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden \(p_k(x_i)\) nodig. Je moet elke veelterm dus nog in alle \(N\) punten evalueren. Dat is veel extra rekenwerk.</li>
-<li>De \(b_{kj}\) kunnen groot worden. Dan wordt het rekenen instabiel.</li></ul>
-<p><b>Manier 2: de waarden bewaren.</b> Dit is het voorstel van Forsythe. Je houdt van elke veelterm enkel de waarden in de punten bij. De nieuwe waarden volgen rechtstreeks uit de twee vorige, met de recursie in elk punt \(i=1,\ldots,N\).</p>
-$$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
+<p>De \(b_{kj}\) volgen uit de recursie (6.11). Er zijn twee nadelen.</p>
+<ul><li>De formules voor \(\alpha_k\), \(\beta_k\) en \(a_k\) hebben enkel de waarden \(p_k(x_i)\) nodig. Je moet elke veelterm dus nog in alle \(N\) punten evalueren.</li>
+<li>De \(b_{kj}\) kunnen groot worden. Dan wordt het rekenen instabiel.</li></ul><p><b>Manier 2: de waarden bewaren.</b> Dit is het voorstel van Forsythe. De nieuwe waarden volgen rechtstreeks uit de twee vorige, in elk punt \(i=1,\ldots,N\).</p>$$p_k(x_i)=\lambda_k\bigl((x_i-\alpha_k)p_{k-1}(x_i)-\beta_kp_{k-2}(x_i)\bigr) \tag{6.16}$$
 ${h6OverschrijfFiguur()}
-<p><b>Een voorbeeld.</b> Neem weer \(x_i=1,2,3\) met \(\alpha_2=2\) en \(\beta_2=\tfrac23\). Met (6.16) is, punt per punt, \(p_2(x_i)=(x_i-2)\,p_1(x_i)-\tfrac23\,p_0(x_i)\).</p>
-$$p_2:\ \bigl(\tfrac13,\,-\tfrac23,\,\tfrac13\bigr).$$
-<p>Voor \(p_3\) heb je enkel \(p_1\) en \(p_2\) nodig. Je bewaart dus altijd maar twee rijen van \(N\) getallen.</p>
-${h6GeheugenFiguur()}
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Weer \(x_i=1,2,3\), met \(\alpha_2=2\) en \(\beta_2=\tfrac23\). Bereken de waarden van \(p_2\).</p>
+$$p_2(x_i)=(x_i-2)\,p_1(x_i)-\tfrac23\,p_0(x_i)$$
+<div class="scroll-x"><table class="data" aria-label="De waarden van p₂ uit de twee vorige rijen"><thead><tr><th>\(x_i\)</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
+<tr><td>\(p_0\)</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>\(p_1\)</td><td>−1</td><td>0</td><td>1</td></tr>
+<tr><td>\(p_2\)</td><td>\(\tfrac13\)</td><td>\(-\tfrac23\)</td><td>\(\tfrac13\)</td></tr></tbody></table></div>${h6GeheugenFiguur()}
+<p><b>Besluit.</b> Voor \(p_3\) heb je enkel \(p_1\) en \(p_2\) nodig. Je bewaart dus altijd maar twee rijen van \(N\) getallen.</p></div><div class="prose">
 <p>Wil je \(y_n\) in een nieuw punt, gebruik dan het schema van Smith (§4.3.2) met \(a_k\), \(\alpha_k\) en \(\beta_k\). De cursus schrijft (6.16) zonder de buitenste haakjes; met \(\lambda_k=1\) maakt dat niets uit.</p>
 <h2>Keuze van de gewichten</h2>
-<p>De gewichten \(w_i\) kan je op statistische gronden kiezen. Stel dat je \(f_i\) in \(x_i\) niet één keer meet, maar \(m\) keer. Die metingen zijn toevallige waarden uit een statistische verdeling. Je krijgt waarden \(f_{i,k}\) met gemiddelde \(f_i\) en spreiding \(s_i\).</p>
-$$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
+<p>Meet \(f_i\) in \(x_i\) niet één keer, maar \(m\) keer. De waarden \(f_{i,k}\) hebben een gemiddelde \(f_i\) en een spreiding \(s_i\).</p>$$f_i=\sum_{k=1}^mf_{i,k}/m\quad\text{en}\quad s_i=\sqrt{\sum_{k=1}^m(f_{i,k}-f_i)^2/(m-1)}. \tag{6.17}$$
 <p>Men kan aantonen dat je een soort statistisch optimale benadering krijgt als</p>
 $$w_i=1/s_i^2. \tag{6.18}$$
 ${h6SpreidingFiguur()}
-<p>Een nauwkeurig punt heeft een kleine spreiding en dus een groot gewicht. Meestal berekent het programma de \(s_i^2\) niet zelf. De experimentator geeft ze op. Vaak kent die ze vooraf, door de apparatuur te testen.</p>
-<p>Een voorbeeld. Neem \((0,1)\), \((1,2)\), \((2,2)\) met \(s_i^2=1\), \(0.25\) en \(1\). Dan is \(w=(1,4,1)\). Het normaalstelsel voor een rechte wordt \(6c_0+6c_1=11\) en \(6c_0+8c_1=12\). Dus \(c_1=\tfrac12\) en \(c_0=\tfrac43\). Zonder gewichten was \(c_0=\tfrac76\). De rechte schuift op naar het betrouwbare middelste punt.</p>
-${h6GewogenFiguur()}
-<p>Ken je het statistische gedrag van de apparatuur niet, dan neem je bijvoorbeeld alle \(w_i=1\). Wil je een gelijkmatiger verloop van de fout over het interval, dan kan je bijvoorbeeld \(w_i=(1-x_i^2)^{-1/2}\) nemen. Je moet de punten dan wel eerst naar \([-1,1]\) herleiden. Dat gewicht hoort bij de Chebyshev-veeltermen uit hoofdstuk 4.</p>
-${h6ChebyshevFiguur()}
+<p>Een nauwkeurig punt heeft een kleine spreiding, en dus een groot gewicht. Meestal geeft de experimentator de \(s_i^2\) op, bijvoorbeeld uit een test van de apparatuur.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \((0,1)\), \((1,2)\), \((2,2)\) met \(s_i^2=1\), \(0.25\) en \(1\). Zoek de beste rechte.</p>
+<h4>1. De gewichten</h4>
+<p>\(w=(1,4,1)\).</p>
+<h4>2. Het normaalstelsel</h4>
+$$\begin{bmatrix}6&6\\6&8\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}11\\12\end{bmatrix}\quad\Rightarrow\quad c_1=\tfrac12,\ c_0=\tfrac43$$${h6GewogenFiguur()}
+<p><b>Besluit.</b> Zonder gewichten was \(c_0=\tfrac76\). De rechte schuift op naar het betrouwbare middelste punt.</p></div><div class="prose">
+<h3>Andere keuzes</h3>
+<ul><li><b>Je kent de spreiding niet.</b> Neem alle \(w_i=1\).</li>
+<li><b>Je wil een gelijkmatigere fout.</b> Neem \(w_i=(1-x_i^2)^{-1/2}\), het gewicht van Chebyshev uit hoofdstuk 4. Herleid de punten eerst naar \([-1,1]\).</li></ul>${h6ChebyshevFiguur()}
 <p><b>Relatieve fouten.</b> Een fout van \(1\) is veel bij \(f_i=2\), maar weinig bij \(f_i=100\).</p>
 ${h6RelatiefFiguur()}
 <p>Telt de fout tegenover de waarde zelf, dan deel je elke fout door \(f_i\).</p>
 $$\sum_{i=1}^Nw_i\left(\frac{f_i-y_n(x_i)}{f_i}\right)^2. \tag{6.19}$$
-<p>Dat is een gewone kleinste-kwadratenbenadering met nieuwe gewichten. Kleine waarden wegen dus zwaarder.</p>
+<p>Dat zijn gewone kleinste kwadraten met nieuwe gewichten. Kleine waarden wegen zwaarder.</p>
 $$w_i^\star=w_i/f_i^2. \tag{6.20}$$
 <p>Bij \(f_i=0\) kan je niet delen. Heeft de functie een nulpunt \(z\), eis dan \(y_n(z)=0\), bijvoorbeeld met \(y_n(x)=(x-z)\,q(x)\).</p></div>`);
     ui.quiz(root, { q: 'Waarom berekent men aₖ beter met het residu r_{k−1} dan met f?',

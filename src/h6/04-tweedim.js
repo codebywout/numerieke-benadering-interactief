@@ -353,92 +353,79 @@ lessons.push({
       root,
       tex`<div class="prose">
 <h2>Het benaderingsprobleem</h2>
-<p>We beperken ons tot het tweedimensionale probleem, dus tot het benaderen van oppervlakken. We bekijken bovendien enkel het eenvoudigste geval. De functiewaarden zijn gegeven op een regelmatig rechthoekig rooster. Dat rooster bestaat uit punten \((x_i,y_j)\) met \(i=1,\ldots,M\) en \(j=1,\ldots,N\). Ze liggen op de snijpunten van rechten evenwijdig met de assen.</p>
-${h6RoosterFiguur()}
-<p>In de roosterpunten zijn functiewaarden \(f_{i,j}\) of \(f(x_i,y_j)\) gegeven. Je zoekt een veeltermbenadering in \(x\) en \(y\),</p>
-$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
-<p>volgens het discrete kleinste-kwadratencriterium. Je maakt dus</p>
-$$\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\bigl(f_{i,j}-z(x_i,y_j)\bigr)^2 \tag{6.30}$$
-<p>minimaal. Neem voor de eenvoud aan dat je de gewichten kan schrijven als \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo een gewichtsfunctie heet separabel. Bij continue benadering in meer dimensies zou een separabele gewichtsfunctie de vorm \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) hebben.</p></div>`,
+<p>We benaderen een oppervlak, in het eenvoudigste geval: de functiewaarden zijn gegeven op een rechthoekig rooster. Dat zijn de snijpunten \((x_i,y_j)\) van rechten evenwijdig met de assen, met \(i=1,\ldots,M\) en \(j=1,\ldots,N\).</p>${h6RoosterFiguur()}
+<p>In elk roosterpunt ken je \(f_{i,j}=f(x_i,y_j)\). Je zoekt een veelterm</p>$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^nc_{k,l}\,x^ky^l, \tag{6.29}$$
+<p>met de kleinste</p>$$\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\bigl(f_{i,j}-z(x_i,y_j)\bigr)^2 \tag{6.30}$$
+<p>Neem aan dat de gewichten een product zijn, \(w_{i,j}=w_i^{(1)}w_j^{(2)}\). Zo'n gewicht heet <b>separabel</b>. Bij continue benadering zou dat \(w(x,y)=w^{(1)}(x)\,w^{(2)}(y)\) zijn.</p></div>`,
     );
     add(
       root,
       tex`<div class="prose">
-<p>Dit probleem verschilt in wezen niet van het eendimensionale. Stel dat basisveeltermen \(\varphi_{k,l}(x,y)\), met \(k=0,\ldots,m\) en \(l=0,\ldots,n\), de ruimte van veeltermen van graad \(m\) in \(x\) en \(n\) in \(y\) opspannen. Je kan bijvoorbeeld \(\varphi_{k,l}(x,y)=x^ky^l\) nemen. Zet de coëfficiënten in één vector met \((n+1)(m+1)\) componenten.</p>
-$$c=(c_{0,0},\ldots,c_{0,n},c_{1,0},\ldots,c_{1,n},\ldots,c_{m,0},\ldots,c_{m,n}).$$
+<p>Dit is in wezen hetzelfde als in één dimensie. Neem basisveeltermen \(\varphi_{k,l}(x,y)\), met \(k=0,\ldots,m\) en \(l=0,\ldots,n\), bijvoorbeeld \(x^ky^l\). Zet de coëfficiënten in één vector met \((n+1)(m+1)\) componenten.</p>$$c=(c_{0,0},\ldots,c_{0,n},c_{1,0},\ldots,c_{1,n},\ldots,c_{m,0},\ldots,c_{m,n}).$$
 <p>Het normaalstelsel \(Gc=b\) heeft dan \((n+1)(m+1)\) vergelijkingen en onbekenden, met</p>
 $$\begin{aligned}G_{u(n+1)+v+1,\,k(n+1)+l+1}&=(\varphi_{k,l},\varphi_{u,v})\\&=\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j),\end{aligned} \tag{6.31}$$
 $$b_{u(n+1)+v+1}=(f,\varphi_{u,v})=\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,f_{i,j}\,\varphi_{u,v}(x_i,y_j). \tag{6.32}$$
-<p>De index \(k(n+1)+l+1\) is gewoon de plaats van \(c_{k,l}\) in de vector \(c\). Met de klassieke basis \(x^ky^l\) is dit normaalstelsel opnieuw bijzonder slecht geconditioneerd. Daarom wil je veeltermen die orthogonaal zijn voor de som over alle punten. Dan is de matrix van het normaalstelsel bovendien diagonaal.</p>
-<h2>Gebruik van orthogonale veeltermen in twee veranderlijken</h2>
+<p>De index \(k(n+1)+l+1\) is gewoon de plaats van \(c_{k,l}\) in de vector \(c\). Met de basis \(x^ky^l\) is dit stelsel opnieuw zeer slecht geconditioneerd. Met orthogonale veeltermen wordt het diagonaal.</p><h2>Gebruik van orthogonale veeltermen in twee veranderlijken</h2>
 <p>De gezochte orthogonale veeltermen moeten voldoen aan</p>
 $$\begin{aligned}&\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j)=0,\\&\quad\text{tenzij}\ k=u\ \text{en}\ l=v.\end{aligned} \tag{6.33}$$
-<p>Het product van orthogonale veeltermen in elk van de twee veranderlijken is zo een veelterm. Neem namelijk</p>
-$$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
+<p>Een product van orthogonale veeltermen in \(x\) en in \(y\) voldoet daaraan. Neem</p>$$\varphi_{k,l}(x,y)=p_k(x)\,q_l(y), \tag{6.34}$$
 <p>van graad \(k\) in \(x\) en graad \(l\) in \(y\), waarbij de factoren voldoen aan</p>
 $$\begin{aligned}&\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)=0\ \ \text{als}\ k\ne u\quad\text{en}\\&\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)=0\ \ \text{als}\ l\ne v.\end{aligned}$$
 <p>Omdat het gewicht separabel is, valt de dubbele som uiteen in een product.</p>
 $$\begin{aligned}&\sum_{i=1}^M\sum_{j=1}^Nw_{i,j}\,\varphi_{k,l}(x_i,y_j)\,\varphi_{u,v}(x_i,y_j)\\&\quad=\Bigl(\sum_{i=1}^Mw_i^{(1)}p_k(x_i)p_u(x_i)\Bigr)\cdot\Bigl(\sum_{j=1}^Nw_j^{(2)}q_l(y_j)q_v(y_j)\Bigr).\end{aligned}$$
-<p>Dat werkt omdat het rooster rechthoekig is. De som loopt over alle paren \((i,j)\), dus \(i\) en \(j\) lopen onafhankelijk. Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede factor nul. Het product is dus nul, tenzij \(k=u\) en \(l=v\).</p>
-<p>Hieronder staan de veeltermen \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\), van linksboven tot rechtsonder, op het vierkant \([-1,1]^2\).</p>
+<p>Is \(k\ne u\), dan is de eerste factor nul. Is \(l\ne v\), dan is de tweede nul. Dat werkt enkel omdat het rooster rechthoekig is, zodat \(i\) en \(j\) onafhankelijk lopen.</p><p>Hieronder staan de veeltermen \(\varphi_{k,5}(x,y)\) voor \(k=0,1,\ldots,5\), van linksboven tot rechtsonder, op het vierkant \([-1,1]^2\).</p>
 ${h6PhiFiguur()}</div>`,
     );
     add(
       root,
       tex`<div class="prose">
-<p>Door die bijzondere vorm is benaderen op een rechthoekig rooster veel eenvoudiger dan op een willekeurig stel punten. Je schrijft de benadering als</p>
-$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y). \tag{6.35}$$
-<p>Het normaalstelsel is diagonaal. Elke coëfficiënt is dus \((f,\varphi_{k,l})/(\varphi_{k,l},\varphi_{k,l})\). Uitgeschreven is dat</p>
+<p>Schrijf de benadering in die basis.</p>$$z(x,y)=\sum_{k=0}^m\sum_{l=0}^na_{k,l}\,p_k(x)\,q_l(y). \tag{6.35}$$
+<p>Het normaalstelsel is diagonaal, dus \(a_{k,l}=(f,\varphi_{k,l})/(\varphi_{k,l},\varphi_{k,l})\). Uitgeschreven is dat</p>
 $$\begin{aligned}a_{k,l}&=\frac{\sum_{i=1}^M\sum_{j=1}^Nw_i^{(1)}w_j^{(2)}f_{i,j}\,p_k(x_i)\,q_l(y_j)}{\sum_{i=1}^M\sum_{j=1}^Nw_i^{(1)}w_j^{(2)}p_k(x_i)^2q_l(y_j)^2}\\&=\frac{\sum_{i=1}^M\sum_{j=1}^Nw_i^{(1)}w_j^{(2)}f_{i,j}\,p_k(x_i)\,q_l(y_j)}{\|p_k\|^2\,\|q_l\|^2}.\end{aligned} \tag{6.36}$$
-<p>De noemer splitst weer in een product, net zoals hierboven. De veeltermen \(p_k(x)\) en \(q_l(y)\) vind je met de methode van Forsythe.</p>
+<p>De \(p_k(x)\) en \(q_l(y)\) vind je met de methode van Forsythe.</p>
 <h2>Herhaalde eendimensionale benadering</h2>
-<p>Met (6.36) bereken je \((m+1)(n+1)\) dubbele sommen van \(MN\) getallen. Die kost kan sterk omlaag. Haal de som over \(i\) naar binnen. Dan kan je (6.36) schrijven als</p>
+<p>(6.36) vraagt \((m+1)(n+1)\) dubbele sommen van \(MN\) getallen. Dat kan veel goedkoper. Haal de som over \(i\) naar binnen:</p>
 $$a_{k,l}=\sum_{j=1}^Nw_j^{(2)}\left(\frac{\sum_{i=1}^Mw_i^{(1)}f_{i,j}\,p_k(x_i)}{\|p_k\|^2}\right)\frac{q_l(y_j)}{\|q_l\|^2} \tag{6.37}$$
 $$=\frac{\sum_{j=1}^Nw_j^{(2)}b_{k,j}\,q_l(y_j)}{\|q_l\|^2}\quad\text{met}\quad b_{k,j}=\frac{\sum_{i=1}^Mw_i^{(1)}f_{i,j}\,p_k(x_i)}{\|p_k\|^2}. \tag{6.38}$$
-<p>De berekening wordt zo een proces in twee stappen. Eerst bereken je voor elke \(j\) de benadering voor de \(M\) punten \((x_1,y_j),(x_2,y_j),\ldots,(x_M,y_j)\). Je bepaalt dus de kleinste-kwadratenbenadering van een doorsnede van het oppervlak met een vlak loodrecht op de \(y\)-as. Dat geeft \(N\) benaderingen van de vorm</p>
-$$g_j(x)=\sum_{k=0}^mb_{k,j}\,p_k(x)\quad\text{met}\quad b_{k,j}=\frac{\sum_{i=1}^Mw_i^{(1)}f_{i,j}\,p_k(x_i)}{\|p_k(x)\|^2}.$$
-<p>Daarna zet je de \(N\) coëfficiënten \(b_{k,1},b_{k,2},\ldots,b_{k,N}\) op een rij. Zo heb je \(m+1\) rijen. Je mag ze zien als rijen functiewaarden in de punten \(y_1,y_2,\ldots,y_N\). Elke rij benader je met een veelterm \(h_k(y)\) van graad \(n\).</p>
-$$h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y)\quad\text{met}\quad a_{k,l}=\frac{\sum_{j=1}^Nw_j^{(2)}b_{k,j}\,q_l(y_j)}{\|q_l\|^2}.$$
-<p>Die werkwijze is een herhaalde eendimensionale benadering.</p>
-<ul><li>Eerst bereken je \(N\) kleinste-kwadratenbenaderingen van graad \(m\) voor discrete functies van lengte \(M\), langs lijnen evenwijdig met de \(x\)-as.</li>
-<li>Daarna bereken je \(m+1\) kleinste-kwadratenbenaderingen van graad \(n\) voor discrete functies van lengte \(N\), langs lijnen evenwijdig met de \(y\)-as.</li></ul>
-<p>Je hoeft dus geen volledig nieuw programma te schrijven als je het algoritme van Forsythe al hebt. Je past het twee keer na elkaar toe, eerst voor alle \(b_{k,j}\) en dan voor de \(a_{k,l}\). Figuur 6.4 van de cursus toont de gegevensstructuren. De tabel \(f_{i,j}\) is \(M\times N\). De tabel \(b_{k,j}\) is \((m+1)\times N\). De tabel \(a_{k,l}\) is \((m+1)\times(n+1)\). Je spaart nog meer werk door de discrete orthogonale veeltermen maar één keer te berekenen. In elke rij en in elke kolom liggen immers dezelfde punten.</p>
-<p><b>Een klein voorbeeld.</b> Neem \(x_i,y_j\in\{0,1\}\), alle gewichten 1, \(m=n=1\) en deze waarden.</p>
-$$\begin{array}{c|cc}f_{i,j}&y=0&y=1\\\hline x=0&1&2\\x=1&3&4\end{array}$$
-<p>Forsythe geeft \(p_0=1\) en \(p_1=x-\tfrac12\), met \(\|p_0\|^2=2\) en \(\|p_1\|^2=\tfrac12\). In \(y\) liggen dezelfde punten, dus \(q_0=1\) en \(q_1=y-\tfrac12\).</p>
-<p><b>Stap 1, langs \(x\).</b> Benader elke kolom van de tabel door \(b_0p_0+b_1p_1\). Een rechte door twee punten geeft het gemiddelde en de helling.</p>
-<ul><li>\(y=0\), waarden \((1,3)\): \(b_{0,0}=2\) en \(b_{1,0}=2\).</li>
+<p>Zo krijg je twee stappen, telkens met eendimensionale benaderingen.</p>
+<p><b>Stap 1, langs \(x\).</b> Benader voor elke \(j\) de \(M\) waarden in \((x_1,y_j),(x_2,y_j),\ldots,(x_M,y_j)\). Dat is een doorsnede van het oppervlak loodrecht op de \(y\)-as. Je krijgt \(N\) benaderingen</p>$$g_j(x)=\sum_{k=0}^mb_{k,j}\,p_k(x)\quad\text{met}\quad b_{k,j}=\frac{\sum_{i=1}^Mw_i^{(1)}f_{i,j}\,p_k(x_i)}{\|p_k(x)\|^2}.$$
+<p><b>Stap 2, langs \(y\).</b> Zie elk van de \(m+1\) rijen \(b_{k,1},b_{k,2},\ldots,b_{k,N}\) als functiewaarden in \(y_1,y_2,\ldots,y_N\). Benader elke rij met een veelterm van graad \(n\):</p>$$h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y)\quad\text{met}\quad a_{k,l}=\frac{\sum_{j=1}^Nw_j^{(2)}b_{k,j}\,q_l(y_j)}{\|q_l\|^2}.$$
+<div class="scroll-x"><table class="data" aria-label="Herhaalde eendimensionale benadering, per stap"><thead><tr><th>stap</th><th>langs</th><th>aantal</th><th>graad</th><th>lengte</th><th>resultaat (Figuur 6.4)</th></tr></thead><tbody>
+<tr><td>1</td><td>\(x\)-as</td><td>\(N\)</td><td>\(m\)</td><td>\(M\)</td><td>\(b_{k,j}\), \((m+1)\times N\)</td></tr>
+<tr><td>2</td><td>\(y\)-as</td><td>\(m+1\)</td><td>\(n\)</td><td>\(N\)</td><td>\(a_{k,l}\), \((m+1)\times(n+1)\)</td></tr></tbody></table></div>
+<p>Je kan dus gewoon je programma voor Forsythe hergebruiken. De orthogonale veeltermen bereken je maar één keer, want in elke rij en elke kolom liggen dezelfde punten.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(x_i,y_j\in\{0,1\}\), alle gewichten 1, \(m=n=1\) en deze waarden.</p>$$\begin{array}{c|cc}f_{i,j}&y=0&y=1\\\hline x=0&1&2\\x=1&3&4\end{array}$$
+<h4>1. De veeltermen van Forsythe</h4>
+<p>\(p_0=1\) en \(p_1=x-\tfrac12\), met \(\|p_0\|^2=2\) en \(\|p_1\|^2=\tfrac12\). In \(y\) liggen dezelfde punten, dus \(q_0=1\) en \(q_1=y-\tfrac12\).</p>
+<h4>2. Langs \(x\): benader elke kolom</h4>
+<p>Een rechte \(b_0p_0+b_1p_1\) door twee punten geeft het gemiddelde en de helling.</p><ul><li>\(y=0\), waarden \((1,3)\): \(b_{0,0}=2\) en \(b_{1,0}=2\).</li>
 <li>\(y=1\), waarden \((2,4)\): \(b_{0,1}=3\) en \(b_{1,1}=2\).</li></ul>
 ${h6TweeFits([
   ["y = 0", "x", 1, 3, "b₀,₀ = 2", "helling b₁,₀ = 2"],
   ["y = 1", "x", 2, 4, "b₀,₁ = 3", "helling b₁,₁ = 2"],
 ])}
-<p><b>Stap 2, langs \(y\).</b> Benader nu elke rij \(b_{k,j}\) op dezelfde manier.</p>
+<h4>3. Langs \(y\): benader elke rij \(b_{k,j}\)</h4>
+<p>Benader nu elke rij \(b_{k,j}\) op dezelfde manier.</p>
 <ul><li>\(k=0\), waarden \((2,3)\): \(a_{0,0}=\tfrac52\) en \(a_{0,1}=1\).</li>
 <li>\(k=1\), waarden \((2,2)\): \(a_{1,0}=2\) en \(a_{1,1}=0\).</li></ul>
 ${h6TweeFits([
   ["k = 0", "y", 2, 3, "a₀,₀ = 5/2", "helling a₀,₁ = 1"],
   ["k = 1", "y", 2, 2, "a₁,₀ = 2", "helling a₁,₁ = 0"],
 ])}
-<p><b>Resultaat.</b></p>
+<h4>4. Het resultaat</h4>
 $$z(x,y)=\tfrac52+2\bigl(x-\tfrac12\bigr)+\bigl(y-\tfrac12\bigr)=1+2x+y.$$
 ${h6VlakFiguur()}
-<p>Die \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde coëfficiënten.</p>
-<h3>Evalueren met Smith</h3>
-<p>Ook het evalueren van (6.35) kan efficiënt met herhaalde eendimensionale evaluatie. De cursus vraagt om zelf na te gaan hoe dat gaat met het rekenschema van Smith (4.29). Schrijf (6.35) als</p>
-$$z(x,y)=\sum_{k=0}^mh_k(y)\,p_k(x)\quad\text{met}\quad h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y).$$
-<p>Voor een gegeven punt \((x,y)\) ga je dan zo te werk.</p>
-<ol><li>Voor elke \(k=0,\ldots,m\) bereken je het getal \(h_k(y)\) met Smith in de veranderlijke \(y\). Je gebruikt de coëfficiënten \(a_{k,0},\ldots,a_{k,n}\) en de recursieparameters van de \(q_l\). Dat zijn \(m+1\) eendimensionale evaluaties.</li>
-<li>Daarna bereken je \(z(x,y)\) met Smith in de veranderlijke \(x\). De coëfficiënten zijn nu de getallen \(h_0(y),\ldots,h_m(y)\), en je gebruikt de recursieparameters van de \(p_k\).</li></ol>
-<p>Je hebt dus \(m+2\) keer het eendimensionale schema nodig, en nooit de monomiale vorm van \(z\). Ook de uitbreiding naar meer dimensies ligt voor de hand. Figuur 6.5 van de cursus geeft een voorbeeld. Links staan de invoergegevens, \(41\times41\) datapunten. In het midden staat een benaderend oppervlak van graad 7 in \(x\) en \(y\), dus \(8\times8\) coëfficiënten. Rechts staat het residu van de benadering.</p></div>`,
+<p><b>Besluit.</b> \(z\) gaat door alle vier de waarden. Rechtstreeks met (6.36) vind je dezelfde coëfficiënten.</p></div><div class="prose"><h3>Evalueren met Smith</h3>
+<p>De cursus vraagt om zelf na te gaan hoe je (6.35) evalueert met het schema van Smith (4.29). Schrijf</p>$$z(x,y)=\sum_{k=0}^mh_k(y)\,p_k(x)\quad\text{met}\quad h_k(y)=\sum_{l=0}^na_{k,l}\,q_l(y).$$
+<ol><li><b>Smith in \(y\).</b> Bereken \(h_k(y)\) voor elke \(k=0,\ldots,m\), met de coëfficiënten \(a_{k,0},\ldots,a_{k,n}\) en de recursieparameters van de \(q_l\).</li>
+<li><b>Smith in \(x\).</b> Bereken \(z(x,y)\) met de coëfficiënten \(h_0(y),\ldots,h_m(y)\) en de recursieparameters van de \(p_k\).</li></ol><p>Dat is \(m+2\) keer het eendimensionale schema, zonder de monomiale vorm van \(z\). Uitbreiden naar meer dimensies gaat net zo.</p>
+<p>Figuur 6.5 van de cursus toont een voorbeeld: \(41\times41\) datapunten, een benaderend oppervlak van graad 7 in \(x\) en \(y\) (\(8\times8\) coëfficiënten), en het residu.</p></div>`,
     );
     add(
       root,
       tex`<div class="prose"><h2>Discrete splinebenadering in twee ruimtelijke dimensies</h2>
 <h3>Splinefuncties in meerdere veranderlijken</h3>
-<p>Wat je over splines in één veranderlijke leerde, kan je makkelijk uitbreiden naar splines in meerdere veranderlijken. We beperken ons tot bivariate splines op een regelmatig rechthoekig rooster van knooppunten. Die heten tensorproduct-splines.</p>
-<p>Je verdeelt het gebied dus met rechte lijnen in deelrechthoeken. Op elk daarvan is de spline een veelterm, en aan de randen sluiten die veeltermen glad op elkaar aan.</p>
-${h6CelFiguur()}</div>`,
+<p>We bekijken splines op een rechthoekig rooster van knooppunten, de <b>tensorproduct-splines</b>. In elke deelrechthoek is de spline een veelterm, en aan de randen sluiten die veeltermen glad op elkaar aan.</p>${h6CelFiguur()}</div>`,
     );
     add(
       root,
@@ -456,11 +443,12 @@ $$\begin{aligned}&a=\lambda_0\lt\lambda_1\lt\cdots\lt\lambda_g=b\quad\text{en}\\
       root,
       tex`<div class="prose"><p>Deze definitie gaat uit van knooppunten die niet samenvallen. De uitbreiding naar samenvallende knooppunten ligt voor de hand. In de meeste toepassingen in meer dimensies neemt men graad \(k=l=3\). In twee dimensies spreekt men dan van bikubische splines.</p>
 <h3>De dimensie</h3>
-<p>De dimensie van de splineruimte is \((g+k)\cdot(h+l)\). In één veranderlijke heeft de ruimte van graad \(k\) met \(g\) intervallen dimensie \(g+k\), en in \(y\) is dat \(h+l\). Elk product van een basisfunctie in \(x\) en een in \(y\) is een basisfunctie in twee veranderlijken.</p>
-<ul><li>Bikubisch, \(g=h=4\): \(7\cdot7=49\).</li>
-<li>Bilineair, \(g=h=3\): \(4\cdot4=16\).</li>
-<li>Bikubisch, \(g=h=3\): \(6\cdot6=36\). Losse veeltermen op de 9 cellen zouden \(9\cdot16=144\) coëfficiënten vragen. De gladheidsvoorwaarden laten er maar 36 vrij.</li></ul>
-<h3>Een B-splinebasis</h3>
+<p>In \(x\) is de dimensie \(g+k\), in \(y\) is ze \(h+l\). Elk product van een basisfunctie in \(x\) en een in \(y\) is een basisfunctie in twee veranderlijken. De dimensie is dus \((g+k)\cdot(h+l)\).</p>
+<div class="scroll-x"><table class="data" aria-label="Dimensie van enkele tensorproduct-splineruimten"><thead><tr><th>graad</th><th>intervallen</th><th>dimensie</th></tr></thead><tbody>
+<tr><td>bilineair</td><td>\(g=h=3\)</td><td>\(4\cdot4=16\)</td></tr>
+<tr><td>bikubisch</td><td>\(g=h=3\)</td><td>\(6\cdot6=36\)</td></tr>
+<tr><td>bikubisch</td><td>\(g=h=4\)</td><td>\(7\cdot7=49\)</td></tr></tbody></table></div>
+<p>Losse bikubische veeltermen op 9 cellen zouden \(9\cdot16=144\) coëfficiënten vragen. De gladheid laat er maar 36 vrij.</p><h3>Een B-splinebasis</h3>
 <p>Voor een B-splinebasis voeg je \(2k\) knooppunten toe in de \(x\)-richting,</p>
 $$\begin{aligned}&\lambda_{-k}\le\lambda_{-k+1}\le\cdots\le\lambda_{-1}\le\lambda_0=a\quad\text{en}\\& b=\lambda_g\le\lambda_{g+1}\le\cdots\le\lambda_{g+k},\end{aligned}$$
 <p>en \(2l\) knooppunten in de \(y\)-richting,</p>
@@ -474,14 +462,13 @@ ${h6BsplineFiguur()}</div>`,
       root,
       tex`<div class="prose">
 <h3>Herhaalde eendimensionale evaluatie</h3>
-<p>Ook evalueren en differentiëren doe je met herhaalde eendimensionale bewerkingen. Je wil \(s(x,y)\) in een punt \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\). Daar zijn enkel \(N_{r-k,k+1}^\lambda,\ldots,N_{r,k+1}^\lambda\) en \(N_{s-l,l+1}^\mu,\ldots,N_{s,l+1}^\mu\) niet nul. Van alle \(c_{i,j}\) doet dus maar een blok van \((k+1)\times(l+1)\) mee, bikubisch 16. Je schrijft (6.39) als</p>
-$$s(x,y)=\sum_{i=r-k}^ra_i\,N_{i,k+1}^\lambda(x), \tag{6.40}$$
+<p>Je wil \(s(x,y)\) in een punt \((x,y)\in[\lambda_r,\lambda_{r+1})\times[\mu_s,\mu_{s+1})\). Daar zijn maar \(k+1\) B-splines in \(x\) en \(l+1\) in \(y\) niet nul. Van alle \(c_{i,j}\) doet dus maar een blok van \((k+1)\times(l+1)\) mee, bikubisch 16. Schrijf (6.39) als</p>$$s(x,y)=\sum_{i=r-k}^ra_i\,N_{i,k+1}^\lambda(x), \tag{6.40}$$
 <p>met</p>
 $$a_i=\sum_{j=s-l}^sc_{i,j}\,N_{j,l+1}^\mu(y),\qquad i=r-k,\ldots,r. \tag{6.41}$$
 ${h6EvalFiguur()}
 <ol><li>Bereken elke \(a_i\) met een tabel van de Boor in \(y\). Dat zijn \(k+1\) tabellen, bikubisch 4.</li>
 <li>Bereken \(s(x,y)\) uit de \(a_i\) met nog één tabel in \(x\).</li></ol>
-<p>Op dezelfde manier kan je ook benaderen met splines in twee veranderlijken als herhaalde eendimensionale benadering.</p></div>`,
+<p>Differentiëren en benaderen kan op dezelfde manier, als herhaalde eendimensionale bewerking.</p></div>`,
     );
     ui.quiz(root, {
       q: "Waarom splitst de grammatrix van pₖ(x)q_l(y) in een product van twee eendimensionale sommen?",

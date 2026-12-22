@@ -112,64 +112,56 @@ lessons.push({
   lead: 'Hoe benader je meetpunten met een veelterm? Je vervangt de integraal door een gewogen som en lost een normaalstelsel op. De keuze van de basis bepaalt hoe goed dat stelsel geconditioneerd is.',
   build(root) {
     add(root, tex`<div class="prose"><h2>Een unitaire ruimte</h2>
-<p>In het discrete benaderingsprobleem bekijk je discrete functies. Dat zijn functies die enkel gedefinieerd zijn in abscissen \(a\le x_1\lt x_2\lt\cdots\lt x_{N-1}\lt x_N\le b\). De ruimte van discrete functies noteer je \(\ell_2(N)\). Hier is \(N\) de dimensie van de ruimte. Ze krijgt het discrete scalair product</p>
-$$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
-<p>met een gegeven, positieve discrete gewichtsfunctie.</p>
+<p>Een discrete functie is enkel gedefinieerd in de abscissen \(a\le x_1\lt x_2\lt\cdots\lt x_{N-1}\lt x_N\le b\). Al die functies samen vormen de ruimte \(\ell_2(N)\), met dimensie \(N\) en scalair product</p>$$(f,g)=\sum_{i=1}^Nw_if_ig_i, \tag{6.1}$$
+<p>met een gegeven, positieve gewichtsfunctie:</p>
 $$w_i\gt0\quad\text{voor}\quad i=1,\ldots,N. \tag{6.2}$$
-<p>Waarom moeten de gewichten positief zijn? Het getal \((f,f)=\|f\|^2\) is het kwadraat van de lengte van \(f\). Dat moet positief zijn voor elke \(f\ne0\). Neem \(f=(1,0,0)\).</p>
-<ul><li>Met \(w=(-1,1,1)\) is \((f,f)=-1\). Een kwadraat van een lengte kan niet negatief zijn.</li>
-<li>Met \(w=(0,1,1)\) is \((f,f)=0\). Dat zou betekenen dat \(f\) loodrecht op zichzelf staat en lengte nul heeft, terwijl \(f\) niet de nulfunctie is.</li></ul>
-${h6DiscreetFiguur(false)}
-<p>We blijven bij eindigdimensionale discrete ruimten. De ruimte \(\ell_2(N)\) is isomorf met \(\mathbb R^N\) met een gewogen Euclidisch scalair product. Ze is ook isomorf met \(\mathcal P_{N-1}[a,b]\), de ruimte van alle veeltermen van graad \(N-1\) of lager. Bij elke discrete functie hoort immers precies één veelterm, namelijk de interpolerende veelterm \(p\) met</p>
-$$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
+<p><b>Waarom positief?</b> \((f,f)=\|f\|^2\) is het kwadraat van een lengte, en moet dus positief zijn voor elke \(f\ne0\). Voor \(f=(1,0,0)\) gaat dat mis met</p>
+<ul><li>\(w=(-1,1,1)\): dan is \((f,f)=-1\);</li>
+<li>\(w=(0,1,1)\): dan is \((f,f)=0\), terwijl \(f\) niet de nulfunctie is.</li></ul>${h6DiscreetFiguur(false)}
+<p><b>Discrete functies zijn ook veeltermen.</b> Bij elke discrete functie hoort precies één interpolerende veelterm \(p\) van graad \(N-1\) of lager, met</p>$$p(x_i)=f_i\quad\text{voor}\quad i=1,\ldots,N.$$
 ${h6DiscreetFiguur(true)}
-<p>Omgekeerd geeft elke veelterm één discrete functie. Je evalueert hem gewoon in de abscissen. Veeltermen tot en met graad \(N-1\) mag je dus zien als elementen van de discrete ruimte. Zo kan je spreken over veeltermbenadering in de \(\ell_2\)-ruimte.</p>
-<h2>Opstellen van het normaalstelsel</h2>
-<p>Neem punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos. De ordinaten \(f_i\) kunnen meetfouten, afrondingsfouten of andere fouten bevatten. Je zoekt een veelterm die zo goed mogelijk tussen de punten door loopt. Het criterium zegt dat je onder alle veeltermen van graad \(n\) die neemt die de volgende uitdrukking minimaal maakt.</p>
-$$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
+<p>Omgekeerd geeft elke veelterm een discrete functie: je evalueert hem in de abscissen. Daarom kan je in \(\ell_2(N)\) over veeltermbenadering spreken. In vaktaal: \(\ell_2(N)\) is isomorf met \(\mathcal P_{N-1}[a,b]\), en ook met \(\mathbb R^N\) met een gewogen Euclidisch scalair product.</p><h2>Opstellen van het normaalstelsel</h2>
+<p>Gegeven zijn punten \((x_1,f_1),\ldots,(x_N,f_N)\). De abscissen \(x_i\) zijn foutloos, de ordinaten \(f_i\) kunnen fouten bevatten. Je zoekt de veelterm van graad \(n\) die het best tussen de punten door loopt, dus met de kleinste</p>$$\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2. \tag{6.3}$$
 ${h6ResiduFiguur()}
-<p>Om de kleinste-kwadratenbenadering te vinden, stel je het normaalstelsel (3.47) op in een of andere basis. Er zijn verschillende mogelijkheden.</p>
-<ul><li>De eenvoudigste keuze is de monomiale basis \(1,x,x^2,\ldots,x^n\). De coëfficiënten van \(y_n(x)=c_0+c_1x+c_2x^2+\cdots+c_nx^n\) volgen uit een stelsel met een volle matrix. Die basis heeft veel nadelen. Het stelsel is meestal slecht geconditioneerd. Het oplossen vraagt veel rekenwerk. Verander je de graad, dan moet je een groot deel van het werk opnieuw doen.</li>
-<li>Je kan ook klassieke orthogonale veeltermen als basis nemen, zoals de Legendre-veeltermen. Dan schrijf je \(y_n(x)=b_0P_0(x)+b_1P_1(x)+\cdots+b_nP_n(x)\). De elementen van het normaalstelsel worden
+<p>Daarvoor los je het normaalstelsel (3.47) op. Welke basis neem je?</p>
+<ul><li><b>Monomen</b> \(1,x,x^2,\ldots,x^n\), met \(y_n(x)=c_0+c_1x+c_2x^2+\cdots+c_nx^n\). Dat is eenvoudig, maar het stelsel is vol en meestal slecht geconditioneerd. Bij een andere graad moet je een groot deel opnieuw doen.</li>
+<li><b>Klassieke orthogonale veeltermen</b>, zoals Legendre, met \(y_n(x)=b_0P_0(x)+b_1P_1(x)+\cdots+b_nP_n(x)\). Dan is
 $$g_{kl}=(P_k,P_l)=\sum_{i=1}^Nw_iP_k(x_i)P_l(x_i). \tag{6.4}$$
-Die matrix is nog geen diagonaalmatrix. Orthogonaal betekent dat het scalair product nul is, maar dat hangt af van welk scalair product je neemt. Legendre-veeltermen zijn orthogonaal voor het continue scalair product, een integraal over heel \([-1,1]\). Hier gebruik je het discrete, een som over enkel de punten \(x_i\). Neem \(P_0=1\) en \(P_2(x)=\tfrac12(3x^2-1)\).
-$$\text{continu:}\quad\int_{-1}^1P_0P_2\,dx=0.$$
-$$\text{discreet, in }-1,0,1:\quad\sum_iP_0(x_i)P_2(x_i)=1-\tfrac12+1=\tfrac32\ne0.$$
-Het element \(g_{02}\) is dus niet nul. Liggen de punten \(x_i\) vrij regelmatig verspreid over \([-1,1]\) en zijn het er veel, dan benadert de som, op een constante factor na, de integraal. De elementen buiten de diagonaal zijn dan klein tegenover die op de diagonaal. De matrix is sterk diagonaaldominant en het stelsel is vrij goed geconditioneerd.</li>
-<li>Wil je echt een diagonaalmatrix, dan neem je veeltermen \(p_k\) die orthogonaal zijn voor de som.
+Die matrix is niet diagonaal, want Legendre is orthogonaal voor de integraal, niet voor de som. Met veel, vrij regelmatig verspreide punten lijkt de som wel op de integraal. Dan is de matrix sterk diagonaaldominant en vrij goed geconditioneerd.</li>
+<li><b>Veeltermen \(p_k\) die orthogonaal zijn voor de som.</b> Dan is de matrix diagonaal.
 $$\sum_{i=1}^Nw_ip_k(x_i)p_l(x_i)=0\quad\text{voor}\quad l\ne k. \tag{6.5}$$
-Je zoekt de benadering dan in de vorm
+Je zoekt de benadering in de vorm
 $$y_n(x)=a_0p_0(x)+a_1p_1(x)+\cdots+a_np_n(x). \tag{6.6}$$
-Householder stelde dat principe voor in 1953. Stiefel werkte het verder uit in 1955, en Forsythe zette het volledig op punt in 1957. Men noemt het bijna altijd de methode van Forsythe.</li></ul>
-${h6MatrixFiguur()}
-<p>Een voorbeeld met monomen. Zoek de rechte \(y=c_0+c_1x\) die het best past bij de punten \((0,1)\), \((1,2)\) en \((2,2)\), met alle \(w_i=1\).</p>
-<p><b>1. De basis.</b> Een rechte heeft twee basisfuncties, \(\varphi_0=1\) en \(\varphi_1=x\). Het normaalstelsel is dus een \(2\times2\)-stelsel.</p>
-$$\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}(1,f)\\(x,f)\end{bmatrix}.$$
-<p><b>2. De sommen.</b> Elk scalair product is een som over de drie punten.</p>
+Dat is de <b>methode van Forsythe</b> (1957), voorbereid door Householder (1953) en Stiefel (1955).</li></ul>${h6MatrixFiguur()}
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(P_0=1\) en \(P_2(x)=\tfrac12(3x^2-1)\). Zijn ze orthogonaal?</p>
+<h4>1. Voor de integraal wel</h4>
+$$\int_{-1}^1P_0P_2\,dx=0$$
+<h4>2. Voor de som in \(-1,0,1\) niet</h4>
+$$\sum_iP_0(x_i)P_2(x_i)=1-\tfrac12+1=\tfrac32$$
+<p><b>Besluit.</b> Het element \(g_{02}\) in (6.4) is niet nul.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De punten \((0,1)\), \((1,2)\) en \((2,2)\), met alle \(w_i=1\). Zoek de beste rechte \(y=c_0+c_1x\).</p>
+<h4>1. Het normaalstelsel voor de basis \(1,x\)</h4>$$\begin{bmatrix}(1,1)&(1,x)\\(x,1)&(x,x)\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}(1,f)\\(x,f)\end{bmatrix}.$$
+<h4>2. De sommen over de drie punten</h4>
 $$\begin{array}{c|ccc|c}&i=1&i=2&i=3&\text{som}\\\hline 1&1&1&1&3\\x_i&0&1&2&3\\x_i^2&0&1&4&5\\f_i&1&2&2&5\\x_if_i&0&2&4&6\end{array}$$
-<p><b>3. Het stelsel.</b> Vul de sommen in.</p>
-$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\quad\text{dus}\quad\left\{\begin{aligned}3c_0+3c_1&=5\\3c_0+5c_1&=6\end{aligned}\right.$$
-<p><b>4. Oplossen.</b> Trek de eerste vergelijking af van de tweede. Dan is \(2c_1=1\), dus \(c_1=\tfrac12\). Vul dat in de eerste vergelijking in. Dan is \(3c_0=5-\tfrac32=\tfrac72\), dus \(c_0=\tfrac76\).</p>
-<p>De gezochte rechte is \(y=\tfrac76+\tfrac12x\).</p>
-${h6RechteFiguur()}
+<h4>3. Vul in</h4>$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}\quad\text{dus}\quad\left\{\begin{aligned}3c_0+3c_1&=5\\3c_0+5c_1&=6\end{aligned}\right.$$
+<h4>4. Los op</h4>
+<p>Het verschil van de vergelijkingen is \(2c_1=1\), dus \(c_1=\tfrac12\). Dan is \(3c_0=5-\tfrac32=\tfrac72\), dus \(c_0=\tfrac76\).</p>${h6RechteFiguur()}
+<p><b>Besluit.</b> De beste rechte is \(y=\tfrac76+\tfrac12x\).</p></div><div class="prose">
 <h2>Een overgedetermineerd stelsel</h2>
-<p>Je kan het probleem ook vervangen door de eis dat \(y_n(x_i)=f_i\) voor \(i=1,\ldots,N\). In de monomiale basis geeft dat een overgedetermineerd stelsel in de onbekenden \(c_0,c_1,\ldots,c_n\).</p>
-$$\left\{\begin{aligned}c_0+c_1x_1+c_2x_1^2+\cdots+c_nx_1^n&=f_1\\c_0+c_1x_2+c_2x_2^2+\cdots+c_nx_2^n&=f_2\\&\ \,\vdots\\c_0+c_1x_N+c_2x_N^2+\cdots+c_nx_N^n&=f_N\end{aligned}\right. \tag{6.7}$$
+<p>Je kan ook eisen dat \(y_n(x_i)=f_i\) voor \(i=1,\ldots,N\). Met monomen zijn dat meer vergelijkingen dan onbekenden.</p>$$\left\{\begin{aligned}c_0+c_1x_1+c_2x_1^2+\cdots+c_nx_1^n&=f_1\\c_0+c_1x_2+c_2x_2^2+\cdots+c_nx_2^n&=f_2\\&\ \,\vdots\\c_0+c_1x_N+c_2x_N^2+\cdots+c_nx_N^n&=f_N\end{aligned}\right. \tag{6.7}$$
 ${h6OverFiguur()}
-<p>Noteer dit als \(Ac=f\). Zo een stelsel kan je enkel benaderend oplossen. Je zoekt bijvoorbeeld de vector \(c\) die</p>
-$$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2 \tag{6.8}$$
-<p>minimaal maakt. Hier is \(D\) meestal een diagonaalmatrix met strikt positieve diagonaalelementen. Neem de Euclidische norm en schrijf de diagonaalelementen van \(D\) als \(\sqrt{w_i}\). Het \(i\)-de element van \(D(Ac-f)\) is dan \(\sqrt{w_i}\bigl(y_n(x_i)-f_i\bigr)\). Kwadrateren en optellen geeft</p>
-$$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
-<p>Het minimalisatieprobleem (6.8) is dus hetzelfde als het discrete kleinste-kwadratenprobleem (6.3). De numerieke lineaire algebra toont aan dat de oplossing van (6.8) voldoet aan</p>
-$$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
-<p>Dit is het klassieke normaalstelsel uit de benaderingstheorie. In Sectie 2.4 zag je al numerieke methodes om het op te lossen, zoals QR op \(DA\). Die vermijden het slechte conditiegetal van \(A^TWA\).</p>
-${h6ProjectieFiguur()}
-<p><b>Een voorbeeld.</b> Zoek de rechte \(y=c_0+c_1x\) bij \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\). Het stelsel \(Ac=f\) heeft geen exacte oplossing. Links vermenigvuldigen met \(A^T\) geeft het normaalstelsel.</p>
-$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}c=\begin{bmatrix}1\\3\\3\end{bmatrix}\quad\Rightarrow\quad\begin{bmatrix}3&3\\3&5\end{bmatrix}c=\begin{bmatrix}7\\9\end{bmatrix}.$$
-<p>Dus \(c_1=1\) en \(c_0=\tfrac43\), de rechte is \(y=\tfrac43+x\). Het residu is</p>
-$$r=f-Ac=\bigl(-\tfrac13,\ \tfrac23,\ -\tfrac13\bigr)^T,\qquad\|r\|_2^2=\tfrac23.$$
-<p>Er geldt \(A^Tr=0\). Het residu staat dus loodrecht op de kolommen van \(A\), de meetkundige kern van kleinste kwadraten.</p>
-${h6ResiduVoorbeeld()}</div>`);
+<p>Noteer dit als \(Ac=f\). Je kan het enkel benaderend oplossen, bijvoorbeeld met de vector \(c\) die</p>$$\|Ac-f\|_2\quad\text{of}\quad\|D(Ac-f)\|_2 \tag{6.8}$$
+<p>minimaal maakt. Neem \(D\) diagonaal, met elementen \(\sqrt{w_i}\gt0\). Het \(i\)-de element van \(D(Ac-f)\) is \(\sqrt{w_i}\bigl(y_n(x_i)-f_i\bigr)\), dus</p>$$\|D(Ac-f)\|^2=\sum_{i=1}^Nw_i\bigl(y_n(x_i)-f_i\bigr)^2. \tag{6.9}$$
+<p>Dat is precies het kleinste-kwadratenprobleem (6.3). De oplossing voldoet aan het normaalstelsel</p>$$A^TWAc=A^TWf\quad\text{met}\quad W=D^2. \tag{6.10}$$
+<p>QR op \(DA\) (Sectie 2.4) vermijdt het slechte conditiegetal van \(A^TWA\).</p>${h6ProjectieFiguur()}
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De punten \((0,1)\), \((1,3)\) en \((2,3)\), met \(W=I\). Zoek de beste rechte \(y=c_0+c_1x\).</p>
+<h4>1. Vermenigvuldig \(Ac=f\) links met \(A^T\)</h4>$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}c=\begin{bmatrix}1\\3\\3\end{bmatrix}\quad\Rightarrow\quad\begin{bmatrix}3&3\\3&5\end{bmatrix}c=\begin{bmatrix}7\\9\end{bmatrix}.$$
+<p>Dus \(c_1=1\) en \(c_0=\tfrac43\), en de rechte is \(y=\tfrac43+x\).</p>
+<h4>2. Het residu</h4>$$r=f-Ac=\bigl(-\tfrac13,\ \tfrac23,\ -\tfrac13\bigr)^T,\qquad\|r\|_2^2=\tfrac23.$$
+${h6ResiduVoorbeeld()}
+<p><b>Besluit.</b> \(A^Tr=0\): het residu staat loodrecht op de kolommen van \(A\). Dat is de meetkundige kern van kleinste kwadraten.</p></div>`);
     ui.quiz(root, { q: 'Je fit een veelterm van graad 3 door 10 meetpunten. Hoe groot is het normaalstelsel?',
       opts: ['3 × 3', '4 × 4', '10 × 10'], correct: 1, why: 'Er zijn n + 1 = 4 onbekende coëfficiënten. N = 10 bepaalt enkel hoeveel termen elke som heeft.' });
   },
