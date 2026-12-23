@@ -204,50 +204,26 @@ ${step(3, "ŷ", "<span>x̂₁a₁ + x̂₂a₂ = " + v([3, 2, 0]) + "</span>", c
   draw();
 };
 
-/* Voorbeeld 2.11, i = 2: in het vlak <a₁,a₂> = <q₁,q₂> bereik je P b met de scheve en met de orthogonale basis. Beide panelen hebben dezelfde schaal.
-   Horizontaal: de richting van a₁ = q₁. Verticaal: de richting van q₂. Coördinaten in die orthonormale frame: a₁ = (1,0), a₂ = (1, 0.1414), P b = (1, 2.1213). */
+/* Voorbeeld 2.11, van i = 1 naar i = 2: twee wegen naar dezelfde P b in het vlak <a₁,a₂> = <q₁,q₂>, in één vaste figuur.
+   Horizontaal: de richting van a₁ = q₁. Verticaal: de richting van q₂. Coördinaten: a₂ = (1, 0.1414), P b = (1, 2.1213) = −14a₁ + 15a₂ = 1q₁ + 2.12q₂. */
 const kkUitbreidFig = (root) => {
-  const fig = add(root, '<figure class="fig-plot"></figure>');
-  const out = add(fig, "<div></div>");
-  const S = 34, X = (x) => 40 + S * (x + 15), W = 660, H = 340, h2 = 3 * Math.SQRT1_2, a2y = 0.1 * Math.SQRT2;
-  const fmt = (z) => String(z).replace("-", "−").replace(".", ",");
-  const arrow = (x1, y1, x2, y2, col, w) => {
-    const g = Math.atan2(y2 - y1, x2 - x1), L = 10, hh = 5, bx = x2 - L * Math.cos(g), by = y2 - L * Math.sin(g);
-    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + bx + '" y2="' + by + '" style="stroke:' + col + ';stroke-width:' + w + ';stroke-linecap:round"/><polygon points="' + x2 + "," + y2 + " " + (bx - hh * Math.sin(g)) + "," + (by + hh * Math.cos(g)) + " " + (bx + hh * Math.sin(g)) + "," + (by - hh * Math.cos(g)) + '" style="fill:' + col + '"/>';
+  const S = 28, X = (x) => 14 + S * (x + 14), Y = (y) => 92 - S * y, h2 = 3 * Math.SQRT1_2;
+  const SK = "var(--warm)", OR = "var(--accent)", OK = "var(--ok)";
+  // pijl van p naar q; gap laat plaats voor een punt in q
+  const arrow = (p, q, col, gap = 0) => {
+    const x1 = X(p[0]), y1 = Y(p[1]), g = Math.atan2(Y(q[1]) - y1, X(q[0]) - x1), c = Math.cos(g), s = Math.sin(g), L = 10, h = 5;
+    const x2 = X(q[0]) - gap * c, y2 = Y(q[1]) - gap * s, bx = x2 - L * c, by = y2 - L * s;
+    return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" style="stroke:${col};stroke-width:3"/><polygon points="${x2},${y2} ${bx - h * s},${by + h * c} ${bx + h * s},${by - h * c}" style="fill:${col}"/>`;
   };
-  const txt = (x, y, t, col, an, sz = 14) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (an || "start") + '" style="fill:' + col + ";font-size:" + sz + 'px;font-weight:700">' + t + "</text>";
-  const panel = (base, title, col, name, steps, i) => {
-    const Y = (y) => base - S * y;
-    let g = txt(8, base - 100, title, "var(--ink)", "start", 15);
-    g += '<line x1="12" y1="' + Y(0) + '" x2="' + (W - 8) + '" y2="' + Y(0) + '" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>';
-    g += '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="3.5" style="fill:var(--ink)"/>';
-    // het doel P b
-    g += '<circle cx="' + X(1) + '" cy="' + Y(h2) + '" r="6.5" style="fill:var(--ok)"/>' + txt(X(1) + 11, Y(h2) + 5, "P b", "var(--ok)", "start", 15);
-    if (i === 0) {
-      // de twee basisvectoren in de oorsprong
-      g += arrow(X(0), Y(0), X(steps.v1[0]), Y(steps.v1[1]), col, 3) + arrow(X(0), Y(0), X(steps.v2[0]), Y(steps.v2[1]), col, 3);
-      g += txt(X(steps.v1[0]) + 4, Y(steps.v1[1]) + 18, name + "₁", col) + txt(X(steps.v2[0]) + 8, Y(steps.v2[1]) - 6, name + "₂", col);
-    } else {
-      const t1 = [steps.c1 * steps.v1[0], steps.c1 * steps.v1[1]], t2 = [t1[0] + steps.c2 * steps.v2[0], t1[1] + steps.c2 * steps.v2[1]];
-      g += arrow(X(0), Y(0), X(t1[0]), Y(t1[1]), col, 3.2);
-      g += txt((X(0) + X(t1[0])) / 2, Y(0) + 20, fmt(steps.c1) + name + "₁", col, "middle");
-      if (i === 2) {
-        g += arrow(X(t1[0]), Y(t1[1]), X(t2[0]), Y(t2[1]), col, 3.2);
-        g += txt((X(t1[0]) + X(t2[0])) / 2 + 6, (Y(t1[1]) + Y(t2[1])) / 2 - 8, fmt(steps.c2) + name + "₂", col, "middle");
-      }
-    }
-    return g;
-  };
-  const skew = { c1: -14, c2: 15, v1: [1, 0], v2: [1, a2y] }, orth = { c1: 1, c2: +(3 * Math.SQRT1_2).toFixed(2), v1: [1, 0], v2: [0, 1] };
-  const cap = [
-    ["de twee basisvectoren", "de twee basisvectoren"],
-    ["eerste term: −14a₁", "eerste term: 1q₁"],
-    ["P b = −14a₁ + 15a₂", "P b = 1q₁ + 2,12q₂"],
-  ];
-  ui.stepper(fig, 3, (i) => {
-    out.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="P b in het vlak, met de scheve basis (boven) en de orthogonale basis (onder), zelfde schaal">' + panel(125, "scheve basis a₁, a₂", "var(--warm)", "a", skew, i) + '<line x1="8" y1="' + (H / 2 + 4) + '" x2="' + (W - 8) + '" y2="' + (H / 2 + 4) + '" style="stroke:var(--line)"/>' + panel(300, "orthogonale basis q₁, q₂", "var(--accent)", "q", orth, i) + "</svg>" +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-around;gap:4px 16px;font-size:14px"><span style="color:var(--warm);font-weight:600">scheef: ' + cap[i][0] + '</span><span style="color:var(--accent);font-weight:600">orthogonaal: ' + cap[i][1] + "</span></div>";
-  }, { label: "Stap", fmt: (k) => k + 1 });
+  const txt = (x, y, t, col, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="fill:${col};font-size:18px;font-weight:600">${t}</text>`;
+  const O = [0, 0], far = [-14, 0], old = [1, 0], goal = [1, h2];
+  add(root, `<figure class="fig-plot" style="max-width:640px;margin-inline:auto"><svg viewBox="0 0 520 124" width="100%" style="display:block" role="img" aria-label="Twee wegen van de oorsprong naar P b. Scheef: min 14 a1 ver naar links, dan 15 a2 terug. Orthogonaal: 1 q1 naar rechts, dan 2.12 q2 omhoog.">
+${arrow(O, far, SK)}${arrow(far, goal, SK, 6)}${arrow(O, old, OR, 5)}${arrow(old, goal, OR, 6)}
+<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--ink)"/>
+<circle cx="${X(1)}" cy="${Y(0)}" r="5" style="fill:var(--surface);stroke:${OK};stroke-width:2.5"/><circle cx="${X(1)}" cy="${Y(h2)}" r="6" style="fill:${OK}"/>
+${txt(X(-7), 114, "−14a₁", SK, "middle")}${txt(X(-6.5), 48, "15a₂", SK, "middle")}${txt(X(0.5), 114, "1q₁", OR, "middle")}${txt(X(1) + 11, 67, "2.12q₂", OR)}
+${txt(X(1) + 11, 98, "i = 1", OK)}${txt(X(1) + 11, 36, "i = 2", OK)}
+</svg><figcaption>De beste benadering (groen) voor \\(i=1\\) en \\(i=2\\).<br><b style="color:${OR}">Orthogonaal</b>: \\(1q_1\\) blijft staan, er komt enkel \\(2.12\\,q_2\\) bij.<br><b style="color:${SK}">Scheef</b>: \\(1a_1\\) wordt \\(-14a_1\\), en \\(15a_2\\) moet die omweg goedmaken.</figcaption></figure>`);
 };
 
 /* Klein voorbeeld bij QR: de rechte a + b·t door (0,1), (1,2), (2,2). Rechte y = 7/6 + t/2, residuen verticaal. */
@@ -401,18 +377,26 @@ $$\hat y=\sum_{j=1}^{n}\frac{a_j^*b}{a_j^*a_j}\,a_j. \tag{2.48}$$
     add(root, tex`<div class="prose">
 <p>Die formules zag je al in les 1, voor een \(v\) in \(\mathcal D\). Toegepast op een willekeurige \(b\) geven ze de beste benadering.</p>
 <p>Er is nog een voordeel. Breid je de ruimte uit met een extra basisvector, dan komt er in (2.48) enkel een term bij. Bij een scheve basis veranderen alle coëfficiënten.</p><h2>Voorbeeld 2.11, de ruimte uitbreiden</h2>
-<p>Neem opnieuw Voorbeeld 2.1 met \(\eta=0.1\), en breid de twee basissen uit tot</p>
+</div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> \(b=[1\ 1\ 2]^T\) en de basissen van Voorbeeld 2.1 met \(\eta=0.1\), uitgebreid met een derde vector.</p>
 $$a_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad a_2=\begin{bmatrix}1\\0.1\\0.1\end{bmatrix},\quad a_3=\begin{bmatrix}1\\0.1\\0.3\end{bmatrix}$$
-<p>en</p>
-$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad q_2=\begin{bmatrix}0\\1/\sqrt2\\1/\sqrt2\end{bmatrix},\quad q_3=\begin{bmatrix}0\\1/\sqrt2\\-1/\sqrt2\end{bmatrix}.$$
-<p>Beide bases spannen telkens dezelfde ruimte op, \(\langle a_1,\ldots,a_i\rangle=\langle q_1,\ldots,q_i\rangle\). Schrijf de beste benadering van \(b=[1\ 1\ 2]^T\) in beide bases.</p>$$\begin{aligned}P_{\langle a_1,\ldots,a_i\rangle}b&=c_1^{(i)}a_1+\cdots+c_i^{(i)}a_i\\&=d_1^{(i)}q_1+\cdots+d_i^{(i)}q_i,\qquad i\in\{1,2,3\}\end{aligned}$$
-<p>Dat geeft Tabel 2.2 van de cursus.</p></div>`);
-    kkUitbreidFig(root);
-    add(root, tex`<div class="scroll-x"><table class="data" aria-label="Tabel 2.2, ontbindingen in scheve en orthogonale basis" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left"></th><th scope="col">\(P_{\langle a_1,\ldots,a_i\rangle}b\)</th><th scope="col">scheve basis</th><th scope="col">orthogonale basis</th></tr></thead><tbody>
+$$q_1=\begin{bmatrix}1\\0\\0\end{bmatrix},\quad q_2=\begin{bmatrix}0\\1/\sqrt2\\1/\sqrt2\end{bmatrix},\quad q_3=\begin{bmatrix}0\\1/\sqrt2\\-1/\sqrt2\end{bmatrix}$$
+<p>Voor elke \(i\) is \(\langle a_1,\ldots,a_i\rangle=\langle q_1,\ldots,q_i\rangle\). De beste benadering \(P_ib\) in die ruimte is dus dezelfde, enkel de coëfficiënten verschillen.</p>
+<h4>1. Begin met één vector</h4>
+<p>Omdat \(a_1=q_1\), is \(P_1b=1a_1=1q_1=(1,0,0)^T\).</p>
+<h4>2. Voeg een tweede vector toe</h4>
+<p>Nu is \(P_2b=(1,\,1.5,\,1.5)^T\).</p>
+<p>Orthogonaal bereken je enkel \(d_2=q_2^Tb=3/\sqrt2\approx2.12\). Scheef los je het stelsel (2.46) opnieuw op, en dat geeft \(c_1=-14\) en \(c_2=15\).</p>
+<div class="kk-uitbreid"></div>
+<h4>3. Voeg een derde vector toe</h4>
+<p>De ruimte is nu heel \(\mathbb R^3\), dus \(P_3b=b\). Orthogonaal komt er enkel \(d_3=q_3^Tb=-1/\sqrt2\) bij. Scheef veranderen \(c_1\) en \(c_2\) opnieuw. Dat geeft Tabel 2.2 van de cursus.</p>
+<div class="scroll-x"><table class="data" aria-label="Tabel 2.2, ontbindingen in scheve en orthogonale basis" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left"></th><th scope="col">\(P_ib\)</th><th scope="col">scheve basis</th><th scope="col">orthogonale basis</th></tr></thead><tbody>
 <tr><td style="text-align:left;font-family:inherit">\(i=1\)</td><td>\((1,\,0,\,0)\)</td><td>\(c_1=1\)</td><td>\(d_1=1\)</td></tr>
 <tr><td style="text-align:left;font-family:inherit">\(i=2\)</td><td>\((1,\,1.5,\,1.5)\)</td><td>\(c_1=-14,\ c_2=15\)</td><td>\(d_1=1,\ d_2=3/\sqrt2\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">\(i=3\)</td><td>\((1,\,1,\,2)\)</td><td>\(c_1=-9,\ c_2=5,\ c_3=5\)</td><td>\(d_1=1,\ d_2=3/\sqrt2,\ d_3=-1/\sqrt2\)</td></tr></tbody></table></div>`);
-    add(root, tex`<div class="prose"><p>In de orthogonale basis blijven de vorige coëfficiënten staan. In de scheve basis veranderen ze allemaal, en worden ze groot met verschillende tekens.</p>
+<tr><td style="text-align:left;font-family:inherit">\(i=3\)</td><td>\((1,\,1,\,2)\)</td><td>\(c_1=-9,\ c_2=5,\ c_3=5\)</td><td>\(d_1=1,\ d_2=3/\sqrt2,\ d_3=-1/\sqrt2\)</td></tr></tbody></table></div>
+<p><b>Besluit.</b> In de orthogonale basis blijven de vorige coëfficiënten staan. In de scheve basis veranderen ze allemaal, en worden ze groot met verschillende tekens.</p></div>`);
+    kkUitbreidFig(root.querySelector('.kk-uitbreid'));
+    add(root, tex`<div class="prose">
 <h2>Oplossen via orthogonale transformaties</h2>
 <p>Het normaalstelsel rechtstreeks oplossen vermijd je best, omdat \(\kappa(A^*A)=\kappa(A)^2\), zie Tabel 2.1. Een unitaire transformatie is beter.</p><p>Vertrek van de volledige QR-factorisatie \(A=QR\), met \(Q\in\mathbb{C}^{m\times m}\) unitair en \(R\in\mathbb{C}^{m\times n}\) een pseudo-driehoeksmatrix,</p>
 $$R=\begin{bmatrix}\hat R\\0\end{bmatrix},$$
