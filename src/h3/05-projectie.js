@@ -284,69 +284,6 @@ $$\sum_jc_j\mathbf a_j=\sum_i\Bigl(\underbrace{\sum_jr_{ij}c_j}_{=\,d_i}\Bigr)\m
 $$d_i=(P_{i-1},f)=\int_{-1}^1P_{i-1}(x)\,f(x)\,\mathrm dx,\qquad g(x)=\sum_{i=1}^4d_iP_{i-1}(x)$$
 <h4>2. Enkel als je machten van \(x\) wil</h4>
 <p>Voor \(g(x)=\sum_{i=1}^4c_ix^{i-1}\) los je \(\widehat Rc=d\) op, met \(\widehat R\) uit (3.54).</p></div>`);
-    add(root, tex`<div class="prose"><h2>Demo, zoek zelf de beste veelterm</h2>
-<p>Benader \(f\) door een veelterm van graad drie. Het <b style="color:var(--ok)">groene streepje</b> is de beste waarde van die ene schuif, als de andere blijven staan. Druk op «één ronde» en vergelijk de twee basissen.</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const F = { exp: [Math.exp, 'eˣ'], abs: [Math.abs, '|x|'], sign: [x => Math.sign(x), 'sign(x)'], runge: [x => 1 / (1 + 25 * x * x), '1/(1 + 25x²)'] };
-      const BAS = {
-        leg: { phi: [0, 1, 2, 3].map(k => x => legendreOrtho(k, x)), naam: ['d₀ · P₀', 'd₁ · P₁', 'd₂ · P₂', 'd₃ · P₃'] },
-        mono: { phi: [0, 1, 2, 3].map(k => x => x ** k), naam: ['c₀ · 1', 'c₁ · x', 'c₂ · x²', 'c₃ · x³'] },
-      };
-      let fk = 'exp', bk = 'mono', co = [0, 0, 0, 0], rondes = 0, G, b, nf, min;
-      const ip = (u, v) => simpson(x => u(x) * v(x), -1, 1, 400);
-      out.innerHTML = '<div class="svgbox"></div><div class="rijen" style="display:grid;gap:4px;margin:6px 0"></div>'
-        + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="pbtn primary">één ronde</button><button type="button" class="pbtn">opnieuw</button></div><div class="stand" aria-live="polite"></div>';
-      const svgbox = $('.svgbox', out), rijen = $('.rijen', out), stand = $('.stand', out), [bRonde, bNul] = $$('button', out);
-      const rij = [0, 1, 2, 3].map(i => {
-        const node = el('<label style="display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center"><span></span>'
-          + '<span style="position:relative;display:block"><i style="position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ok);pointer-events:none;z-index:2"></i><input type="range" min="-3" max="3" step="0.01" value="0" style="width:100%;margin:0;display:block"></span><output style="text-align:right;font-variant-numeric:tabular-nums"></output></label>');
-        rijen.appendChild(node);
-        const inp = $('input', node);
-        inp.addEventListener('input', () => { co[i] = +inp.value; draw(); });
-        return { naam: node.firstElementChild, inp, merk: $('i', node), uit: $('output', node) };
-      });
-      // beste waarde van coëfficiënt i als de andere vast staan
-      const beste = i => (b[i] - co.reduce((s, v, j) => (j === i ? s : s + G[i][j] * v), 0)) / G[i][i];
-      const fout = () => nf - 2 * co.reduce((s, v, i) => s + v * b[i], 0) + co.reduce((s, v, i) => s + v * co.reduce((t, w, j) => t + w * G[i][j], 0), 0);
-      const draw = () => {
-        const f = F[fk][0], phi = BAS[bk].phi, g = x => co.reduce((s, v, i) => s + v * phi[i](x), 0);
-        const xs = linspace(-1, 1, 201), lo = fk === 'sign' ? -1.6 : -0.4, hi = fk === 'exp' ? 3 : fk === 'sign' ? 1.6 : 1.3;
-        const X = x => 320 + 300 * x, Y = y => 10 + 220 * (hi - Math.max(lo, Math.min(hi, y))) / (hi - lo);
-        const pts = h => xs.map(x => X(x) + ',' + Y(h(x))).join(' ');
-        svgbox.innerHTML = '<svg viewBox="0 0 640 240" width="100%" style="display:block" role="img" aria-label="f, de veelterm g en de fout ertussen">'
-          + '<path d="M20 ' + Y(0) + 'H620M320 10V230" stroke="var(--line)" fill="none"/>'
-          + '<polygon points="' + pts(f) + ' ' + xs.slice().reverse().map(x => X(x) + ',' + Y(g(x))).join(' ') + '" fill="var(--hot)" opacity=".25"/>'
-          + '<polyline points="' + pts(f) + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>'
-          + '<polyline points="' + pts(g) + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
-          + '<text x="30" y="24" fill="var(--ink)" font-size="14" font-weight="600">f = ' + F[fk][1] + '</text><text x="30" y="43" fill="var(--accent)" font-size="14" font-weight="600">g</text></svg>';
-        rij.forEach((r, i) => {
-          r.naam.textContent = BAS[bk].naam[i];
-          r.inp.value = co[i];
-          r.uit.textContent = nl(co[i], 2);
-          const p = (Math.max(-3, Math.min(3, beste(i))) + 3) / 6;
-          r.merk.style.left = 'calc(' + (100 * p) + '% + ' + (9 - 18 * p) + 'px)';
-        });
-        const e = Math.max(0, fout()), ok = e - min < 2e-4;
-        stand.innerHTML = DEMO.note('Fout ‖f − g‖² = ' + nl(e, 5) + ', kleinst mogelijk ' + nl(min, 5) + '. Rondes: ' + rondes + '.' + (ok ? ' Dit is de beste veelterm.' : ''), ok);
-      };
-      const start = () => {
-        const f = F[fk][0], phi = BAS[bk].phi;
-        G = phi.map(u => phi.map(v => ip(u, v))); b = phi.map(u => ip(u, f)); nf = ip(f, f);
-        min = Math.max(0, nf - [0, 1, 2, 3].reduce((s, k) => s + ip(BAS.leg.phi[k], f) ** 2, 0));
-        co = [0, 0, 0, 0]; rondes = 0; draw();
-      };
-      bRonde.addEventListener('click', () => { for (let i = 0; i < 4; i++) co[i] = beste(i); rondes++; draw(); });
-      bNul.addEventListener('click', start);
-      ui.select(c, 'f', Object.entries(F).map(([v, [, t]]) => ({ v, t })), v => { fk = v; start(); }, 'exp');
-      ui.select(c, 'basis', [{ v: 'mono', t: '1, x, x², x³' }, { v: 'leg', t: 'P₀ … P₃' }], v => { bk = v; start(); }, 'mono');
-      start();
-    }
-    add(root, tex`<div class="prose"><ul>
-<li><b>Orthonormale basis:</b> de streepjes blijven staan. Na één ronde ben je klaar, want \(d_k=(P_k,f)\) hangt niet af van de andere coëfficiënten.</li>
-<li><b>Monomen:</b> elke schuif verplaatst de streepjes van de andere. Je moet blijven bijsturen. Dat is het gekoppelde normaalstelsel \(Gc=b\).</li>
-</ul></div>`);
-    add(root, tex`<div class="prose"><p>Onthoud ook dat de beste benadering van de norm afhangt. De \(L^2\)-beste constante voor \(x^2\) op \([0,1]\) is \(\tfrac13\), terwijl de maximumnorm \(\tfrac12\) geeft. Kies dus één criterium en hou het vast.</p></div>`);
     ui.quiz(root, { q: String.raw`Je benadert \(f(x)=x^4\) in \(L^2[-1,1]\) met Legendre-veeltermen tot graad 5. Welke coëfficiënten \(d_k\) zijn nul?`,
       opts: [String.raw`\(d_0\), \(d_2\) en \(d_4\)`, String.raw`\(d_1\), \(d_3\) en \(d_5\)`, 'Geen enkele'], correct: 1,
       why: String.raw`\(x^4\) is even en \(P_1\), \(P_3\) en \(P_5\) zijn oneven. Dus is \((P_k,x^4)=\int_{-1}^1P_k(x)\,x^4\,\mathrm dx=0\) voor oneven \(k\). Bovendien ligt \(x^4\) in \(\mathcal P_4\), dus \(g=x^4\) exact.` });
