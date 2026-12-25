@@ -303,13 +303,22 @@ ${meervoudReeks(2, reeks('1111 2111 1211 1121 2211 3111 1311'), 4)}
 ${meervoudReeks(3, reeks('11111 21111 12111 11211 11121 22111 21211 12211 31111 13111 11311 32111 23111 41111 14111'), 5)}
 <h2>Een dubbel knooppunt geeft een knik</h2>
 </div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> \(k=2\) en de knooppunten \(0,1,1,2\).</p>
-<h4>1. Graad 1</h4>$$N_{0,2}(x)=x\ \text{ op }[0,1),\qquad N_{1,2}(x)=2-x\ \text{ op }[1,2).$$
-<h4>2. Recursie (5.27)</h4>
-$$N_{0,3}(x)=x\,N_{0,2}(x)+(2-x)\,N_{1,2}(x)=\begin{cases}x^2, & 0\le x\lt1,\\(2-x)^2, & 1\le x\lt2.\end{cases}$$
-<h4>3. Kijk in \(x=1\)</h4>
-<p>De waarde is links en rechts \(1\). De helling is links \(2\) en rechts \(-2\).</p>${knikFiguur()}
-<p><b>Besluit.</b> Enkel de waarde is continu (\(C^0\)): een knik.</p></div><div class="prose">
+<p><b>Gegeven.</b> \(k=2\) en de knooppunten \(t_0=0,\ t_1=1,\ t_2=1,\ t_3=2\). Het punt 1 staat er dus twee keer.</p>
+<p><b>Gevraagd.</b> Hoe ziet de B-spline \(N_{0,3}\) van graad 2 eruit? Je bouwt haar op uit twee B-splines van graad 1.</p>
+<h4>1. De twee B-splines van graad 1</h4>
+<p>Gewoonlijk is zo'n B-spline een hoedje over drie knooppunten: omhoog van 0 naar 1, dan omlaag naar 0. Hier valt één helft samen tot breedte nul.</p>
+<ul><li>\(N_{0,2}\) hoort bij \(0,1,1\). Ze stijgt van 0 tot 1, en de daling verdwijnt: \(N_{0,2}(x)=x\) op \([0,1)\).</li>
+<li>\(N_{1,2}\) hoort bij \(1,1,2\). De stijging verdwijnt, en ze daalt van 1 tot 2: \(N_{1,2}(x)=2-x\) op \([1,2)\).</li></ul>
+<h4>2. Combineer ze met de recursie (5.27)</h4>
+$$N_{0,3}(x)=\underbrace{\frac{x-t_0}{t_2-t_0}}_{=\,x}N_{0,2}(x)+\underbrace{\frac{t_3-x}{t_3-t_1}}_{=\,2-x}N_{1,2}(x)$$
+<p>Op elk interval is maar één van de twee verschillend van nul.</p>
+$$N_{0,3}(x)=\begin{cases}x\cdot x=x^2, & 0\le x\lt1,\\(2-x)\cdot(2-x)=(2-x)^2, & 1\le x\lt2.\end{cases}$$
+<h4>3. Passen de twee stukken in \(x=1\)?</h4>
+<div class="scroll-x"><table class="data" aria-label="Waarde en helling links en rechts van 1"><thead><tr><th></th><th>links: \(x^2\)</th><th>rechts: \((2-x)^2\)</th></tr></thead><tbody>
+<tr><td>waarde in 1</td><td>1</td><td>1</td></tr>
+<tr><td>helling in 1</td><td>\(2x=2\)</td><td>\(-2(2-x)=-2\)</td></tr></tbody></table></div>
+${knikFiguur()}
+<p><b>Besluit.</b> De waarde is continu, de helling springt: een knik. Bij een enkelvoudig knooppunt zou de helling ook continu zijn. Het dubbele knooppunt kost dus één orde gladheid.</p></div><div class="prose">
 <h2>Een (k+1)-voudig knooppunt geeft een sprong</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> \(k=1\) en de knooppunten \(0,0,1\).</p>
 <h4>1. Recursie (5.27)</h4>
