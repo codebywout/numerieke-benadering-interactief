@@ -136,6 +136,33 @@ function knikFiguur() {
   return '<svg viewBox="0 0 480 194" role="img" aria-label="de twee B-splines van graad 1 en de B-spline van graad 2 met een knik in 1" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto 18px">' + links + rechts + '</svg>';
 }
 
+/* een kwadratische spline met een dubbel knooppunt in 1, met haar coëfficiënten en daaronder de B-splines */
+function knikSplineFiguur() {
+  const T = [-2, -1, 0, 1, 1, 2, 3, 4], c = [1, 1.2, 3, 1.5, 2.5];
+  const X = x => 40 + (x + 2) * 70, Y = v => 180 - v * 48, Yb = v => 290 - v * 60;
+  const N = (i, x) => Nrec(T, i, 3, x);
+  const lijn = (x1, y1, x2, y2, stijl) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="' + stijl + '"/>';
+  const tekst = (x, y, t, kl) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">' + t + '</text>';
+  const pad = (a, b, fx, naarY, stijl) => '<polyline points="' + linspace(a, b, 30 * (b - a) + 1).map(x => X(x) + ',' + naarY(fx(x))).join(' ') + '" style="fill:none;' + stijl + '"/>';
+  const s = x => c.reduce((som, v, i) => som + v * N(i, x), 0);
+  const P = c.map((v, i) => [X((T[i + 1] + T[i + 2]) / 2), Y(v)]);
+  let g = lijn(20, 190, 480, 190, 'stroke:var(--line);stroke-width:2') + lijn(20, Yb(0), 480, Yb(0), 'stroke:var(--line);stroke-width:2')
+    + [-2, -1, 0, 1, 2, 3, 4].map(t => lijn(X(t), 185, X(t), 195, 'stroke:var(--muted);stroke-width:2') + tekst(X(t), 209, String(t).replace('-', '−'), 'var(--muted)')).join('')
+    + T.map((t, i) => '<circle cx="' + X(t) + '" cy="' + (Yb(0) + 10 + (T[i - 1] === t ? 9 : 0)) + '" r="3.5" style="fill:var(--hot)"/>').join('')
+    + lijn(X(1), Y(c[2]), X(1), 190, 'stroke:var(--hot);stroke-width:1.5;stroke-dasharray:3 4')
+    + '<polyline points="' + P.join(' ') + '" style="fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4"/>'
+    + pad(0, 2, s, Y, 'stroke:var(--accent);stroke-width:3.5')
+    + P.map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="5" style="fill:currentColor"/>' + tekst(x + [-16, 0, 0, 0, 18][i], y + [-9, 20, -12, 20, -9][i], String(c[i]), 'currentColor')).join('')
+    + tekst(X(1) + 44, Y(c[2]) + 2, 'knik', 'var(--hot)');
+  for (let i = 0; i < c.length; i++) {
+    const kl = i === 2 ? 'var(--warm)' : 'var(--muted)', fx = x => N(i, Math.min(x, T[i + 3] - 1e-9));
+    const top = i === 2 ? 1 : (T[i + 1] + T[i + 2]) / 2;
+    g += pad(T[i], T[i + 3], fx, Yb, 'stroke:' + kl + ';stroke-width:' + (i === 2 ? 3 : 1.4))
+      + tekst(X(top), Yb(N(i, top)) - 6, 'N<tspan dy="4" font-size="10">' + i + '</tspan>', kl);
+  }
+  return '<svg viewBox="0 0 500 316" role="img" aria-label="een kwadratische spline met een knik in 1, met daaronder de vijf B-splines" style="display:block;width:100%;max-width:560px;height:auto;margin:10px auto">' + g + '</svg>';
+}
+
 /* k = 1, knooppunten 0, 0, 1: N_{0,2} springt in 0 van 0 naar 1 */
 function sprongFiguur() {
   const X = x => 190 + x * 170, Y = v => 125 - v * 95;
@@ -318,7 +345,8 @@ $$N_{0,3}(x)=\begin{cases}x\cdot x=x^2, & 0\le x\lt1,\\(2-x)\cdot(2-x)=(2-x)^2, 
 <tr><td>waarde in 1</td><td>1</td><td>1</td></tr>
 <tr><td>helling in 1</td><td>\(2x=2\)</td><td>\(-2(2-x)=-2\)</td></tr></tbody></table></div>
 ${knikFiguur()}
-<p><b>Besluit.</b> De waarde is continu, de helling springt: een knik. Bij een enkelvoudig knooppunt zou de helling ook continu zijn. Het dubbele knooppunt kost dus één orde gladheid.</p></div><div class="prose">
+<p><b>Besluit.</b> De waarde is continu, de helling springt: een knik. Bij een enkelvoudig knooppunt zou de helling ook continu zijn. Het dubbele knooppunt kost dus één orde gladheid.</p>
+<p><b>In een hele spline.</b> Neem de knooppunten \(-2,-1,0,1,1,2,3,4\) en bovenaan het stuk op \([0,2]\). De oranje B-spline is die van hierboven. In 1 is zij als enige niet nul, en ze is er 1. De spline gaat dus door haar coëfficiënt 3, en maakt daar een knik.</p>${knikSplineFiguur()}</div><div class="prose">
 <h2>Een (k+1)-voudig knooppunt geeft een sprong</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> \(k=1\) en de knooppunten \(0,0,1\).</p>
 <h4>1. Recursie (5.27)</h4>
