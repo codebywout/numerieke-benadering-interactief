@@ -197,7 +197,7 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>In het punt \(b\) neem je \(j=n-1\).</p>
 <p><b>Waarom is dit zo stabiel?</b> Voor de betrokken indices is \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\), dus \(0\le\alpha_{i,r}\le1\). Elke nieuwe waarde is een convexe combinatie van de waarden links en linksboven, en ligt er dus tussenin.</p>${convexFiguur()}
-<p>Hieronder drie voorbeelden, van graad 1 tot 3.</p>
+<p>Hieronder drie voorbeelden, van graad 1 tot 3. Telkens zijn de knooppunten \(t_i=i\), en dat zijn de getallen op de horizontale as.</p>
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) boorAnimatie(root, vb, deboorSchets);
     add(root, tex`<div class="prose">
