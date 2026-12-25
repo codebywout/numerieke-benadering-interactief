@@ -22,7 +22,7 @@ const BOOR_VB = {
     meng: [[0, 1, 2]],
   },
   kwadratisch: {
-    x: 2.5, X: x => 30 + (x - 1) * 127, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3], as: [1, 2, 3, 4],
+    x: 2.5, X: x => 30 + x * 76, Y: y => 190 - (y - 0.6) * 46, knopen: [2, 3], as: [0, 1, 2, 3, 4, 5],
     P: [[1.5, 1], [2.5, 4], [3.5, 2], [2.25, 3.25], [2.75, 3.5], [2.5, 3.375]], niveau: [0, 0, 0, 1, 1, 2], naam: ['1', '4', '2', '3.25', '3.5', '3.375'],
     plek: [[-22, 5], [0, -17], [23, 5], [-34, -7], [34, -9], [30, 18]],
     spline: x => { const v = x - 2; return (1 - v) * (1 - v) / 2 * 1 + (0.5 + v - v * v) * 4 + v * v / 2 * 2; },
@@ -30,7 +30,7 @@ const BOOR_VB = {
     meng: [[0, 1, 3], [1, 2, 4], [3, 4, 5]],
   },
   kubisch: {
-    x: 3.5, X: x => 20 + (x - 1) * 80, Y: y => 250 - y * 32, h: 248, knopen: [3, 4], as: [1, 2, 3, 4, 5, 6],
+    x: 3.5, X: x => 20 + x * 57, Y: y => 250 - y * 32, h: 248, knopen: [3, 4], as: [0, 1, 2, 3, 4, 5, 6, 7],
     P: [[2, 1], [3, 7], [4, 1], [5, 7], [17 / 6, 6], [3.5, 4], [25 / 6, 2], [10 / 3, 4.5], [11 / 3, 3.5], [3.5, 4]],
     niveau: [0, 0, 0, 0, 1, 1, 1, 2, 2, 3],
     naam: ['1', '7', '1', '7', '6', '4', '2', '4.5', '3.5', '4'],
@@ -40,6 +40,24 @@ const BOOR_VB = {
     meng: [[0, 1, 4], [1, 2, 5], [2, 3, 6], [4, 5, 7], [5, 6, 8], [7, 8, 9]],
   },
 };
+/* onder de as: de B-splines N_i die bij de gegeven c_i horen, met hun waarde in x.
+   vb.as zijn alle knooppunten 0, 1, …, 2k+1; dik is het stuk op het interval van de spline */
+function deboorBsplines(vb, meng) {
+  const { X, x: xs, knopen } = vb, T = vb.as, orde = T.length / 2, as = vb.h || 218, basis = as + 96;
+  const Yb = v => basis - v * 52;
+  let g = '<line x1="20" y1="' + basis + '" x2="420" y2="' + basis + '" style="stroke:var(--line);stroke-width:2"/>', stippen = '', top = 0;
+  for (let i = 0; i < orde; i++) {
+    const kl = meng && i === meng[0] ? 'var(--warm)' : meng && i === meng[1] ? 'var(--ok)' : 'var(--muted)';
+    const N = x => Nrec(T, i, orde, x);
+    const pad = (a, b, dikte) => '<polyline points="' + linspace(a, b, 20 * Math.round(b - a) + 1).map(v => X(v) + ',' + Yb(N(Math.min(v, b - 1e-9)))).join(' ') + '" style="fill:none;stroke:' + kl + ';stroke-width:' + dikte + '"/>';
+    const midden = i + orde / 2;
+    g += pad(i, i + orde, 1.2) + pad(knopen[0], knopen[1], 3)
+      + '<text x="' + X(midden) + '" y="' + (Yb(N(midden)) - 6) + '" text-anchor="middle" style="fill:' + kl + ';font-size:13px;font-weight:700">N<tspan dy="4" font-size="10">' + i + '</tspan></text>';
+    stippen += '<circle cx="' + X(xs) + '" cy="' + Yb(N(xs)) + '" r="3.5" style="fill:var(--hot)"/>';
+    top = Math.max(top, N(xs));
+  }
+  return g + '<line x1="' + X(xs) + '" y1="' + basis + '" x2="' + X(xs) + '" y2="' + Yb(top) + '" style="stroke:var(--hot);stroke-width:1.5;stroke-dasharray:3 4"/>' + stippen;
+}
 /* de tekening in stap i: welke twee punten worden gemengd */
 function deboorSchets(vb, stap) {
   const { X, Y, P, naam, plek, x: xs, knopen } = vb, as = vb.h || 218; // knopen: het interval van de spline; vb.as: de knooppunten op de as
@@ -55,6 +73,7 @@ function deboorSchets(vb, stap) {
     + '<text x="' + X(xs) + '" y="' + (as + 19) + '" text-anchor="middle" style="fill:' + N + ';font-size:13px;font-weight:700">x = ' + xs + '</text>'
     + vb.lijnen.map(([p, q, vanaf]) => (stap >= vanaf && te(p) && te(q) ? lijn(p, q, dun) : '')).join('')
     + '<polyline points="' + kromme + '" style="fill:none;stroke:var(--accent);stroke-width:3.5"/>';
+  g += deboorBsplines(vb, meng);
   if (meng) {
     const [p, q] = meng;
     // het lijnstuk waarop gemengd wordt, met een gekleurde ring om zijn twee uiteinden
@@ -70,7 +89,7 @@ function deboorSchets(vb, stap) {
     g += '<g>' + schuif + '<circle cx="' + x + '" cy="' + y + '" r="' + (nieuw ? 7 : 5) + '" style="fill:' + kl + '"/>'
       + '<text x="' + (x + plek[i][0]) + '" y="' + (y + plek[i][1]) + '" text-anchor="middle" style="fill:' + kl + ';font-size:14px;font-weight:700">' + naam[i] + '</text></g>';
   });
-  return '<svg viewBox="0 0 440 ' + (as + 24) + '" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
+  return '<svg viewBox="0 0 440 ' + (as + 106) + '" style="display:block;width:100%;height:auto;margin:6px 0" role="img" aria-label="Het schema van de Boor, stap ' + stap + '">' + g + '</svg>';
 }
 /* rechts naast de tekening: de tabel van de Boor, die per stap een vakje verder is ingevuld.
    Elk nieuw punt komt in de rij van zijn rechterouder, in de kolom van zijn ronde. */
@@ -197,7 +216,7 @@ $$s(x)=\sum_{i=-(k-r)}^{n-1}c_i^{[r]}N_{i,k+1-r}(x)=\dots=\sum_{i=0}^{n-1}c_i^{[
 $$\begin{array}{llllll}c_{j-k}^{[0]}=c_{j-k}\\c_{j-k+1}^{[0]}=c_{j-k+1}&c_{j-k+1}^{[1]}\\c_{j-k+2}^{[0]}=c_{j-k+2}&c_{j-k+2}^{[1]}&c_{j-k+2}^{[2]}\\\ \vdots&\ \vdots&\ \vdots&\ddots\\c_{j-1}^{[0]}=c_{j-1}&c_{j-1}^{[1]}&\cdots&\cdots&c_{j-1}^{[k-1]}\\c_j^{[0]}=c_j&c_j^{[1]}&\cdots&\cdots&c_j^{[k-1]}&c_j^{[k]}=s(x)\end{array}$$
 <p>In het punt \(b\) neem je \(j=n-1\).</p>
 <p><b>Waarom is dit zo stabiel?</b> Voor de betrokken indices is \(t_i\le t_j\le x\lt t_{j+1}\le t_{i+k+1-r}\), dus \(0\le\alpha_{i,r}\le1\). Elke nieuwe waarde is een convexe combinatie van de waarden links en linksboven, en ligt er dus tussenin.</p>${convexFiguur()}
-<p>Hieronder drie voorbeelden, van graad 1 tot 3. Telkens zijn de knooppunten \(t_i=i\), en dat zijn de getallen op de horizontale as.</p>
+<p>Hieronder drie voorbeelden, van graad 1 tot 3. Telkens zijn de knooppunten \(t_i=i\), en dat zijn de getallen op de horizontale as. Onder de as staan de B-splines \(N_{i,k+1}\), elk bij zijn coëfficiënt \(c_i\). De eerste is \(c_0\).</p>
 </div>`);
     for (const vb of [BOOR_VB.lineair, BOOR_VB.kwadratisch, BOOR_VB.kubisch]) boorAnimatie(root, vb, deboorSchets);
     add(root, tex`<div class="prose">
