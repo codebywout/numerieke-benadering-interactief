@@ -17,19 +17,24 @@ const H10_filter = () => {
   return H10_svg(420, 180, "de filter met gewichten 1 en −1 schuift over x en geeft enkel op de sprong een waarde die niet nul is, namelijk −4", h);
 };
 
-/* randen in een beeld: verschil met de rechterbuur en met de onderbuur */
+/* randen in een beeld van 0 en 1: verschil met de rechterbuur en met de onderbuur */
 const H10_randen = () => {
-  const N = 10, c = 15, beeld = (r, k) => (r >= 3 && r <= 6 && k >= 2 && k <= 7 ? 1 : 0);
+  const N = 6, c = 27, beeld = (r, k) => (r >= 1 && r <= 4 && k >= 2 && k <= 4 ? 1 : 0);
   const paneel = (px, rijen, kol, f, t1, t2) => {
     let h = "";
-    for (let r = 0; r < rijen; r++) for (let k = 0; k < kol; k++)
-      h += `<rect x="${px + k * c}" y="${34 + r * c}" width="${c}" height="${c}" style="fill:${f(r, k) ? "var(--accent)" : "var(--surface)"};stroke:var(--line);stroke-width:.7"/>`;
-    return h + H10_tekst(px + 75, 16, t1) + H10_tekst(px + 75, 204, t2);
+    for (let r = 0; r < rijen; r++) for (let k = 0; k < kol; k++) {
+      const v = f(r, k), X = px + k * c, Y = 30 + r * c;
+      h += `<rect x="${X}" y="${Y}" width="${c}" height="${c}" style="fill:${v ? (v > 0 ? "var(--accent)" : "var(--warm)") : "var(--surface)"};fill-opacity:${v ? 0.55 : 1};stroke:var(--line);stroke-width:1"/>`
+        + `<text x="${X + c / 2}" y="${Y + 18}" text-anchor="middle" style="fill:${v ? "var(--ink)" : "var(--muted)"};font-size:12.5px;font-family:var(--font-mono)">${String(v).replace("-", "−")}</text>`;
+    }
+    return h + H10_tekst(px + (kol * c) / 2, 18, t1) + H10_tekst(px + (kol * c) / 2, 214, t2);
   };
-  return H10_svg(570, 212, "links een beeld met een rechthoek, midden enkel de staande randen, rechts enkel de liggende randen",
-    paneel(10, N, N, beeld, "beeld", "")
-    + paneel(210, N, N - 1, (r, k) => beeld(r, k) !== beeld(r, k + 1), "min de rechterbuur", "staande randen")
-    + paneel(410, N - 1, N, (r, k) => beeld(r, k) !== beeld(r + 1, k), "min de onderbuur", "liggende randen"));
+  const kader = (px, r, k, b, h) => `<rect x="${px + k * c}" y="${30 + r * c}" width="${b * c}" height="${h * c}" style="fill:none;stroke:var(--hot);stroke-width:3"/>`;
+  return H10_svg(570, 222, "een beeld met een blok enen; het verschil met de rechterbuur geeft de staande randen, het verschil met de onderbuur de liggende randen",
+    paneel(6, N, N, beeld, "beeld", "")
+    + paneel(210, N, N - 1, (r, k) => beeld(r, k) - beeld(r, k + 1), "min rechterbuur", "staande randen")
+    + paneel(402, N - 1, N, (r, k) => beeld(r, k) - beeld(r + 1, k), "min onderbuur", "liggende randen")
+    + kader(6, 2, 1, 2, 1) + kader(210, 2, 1, 1, 1));
 };
 
 lessons.push({
@@ -54,8 +59,13 @@ $$D=\begin{bmatrix}1&-1&&&&\\&1&-1&&&\\&&1&-1&&\\&&&1&-1&\\&&&&1&-1\end{bmatrix}
 <p><b>Besluit.</b> \(Dx=[0\ \ 0\ \ {-4}\ \ 0\ \ 0]^T\). De filter reageert enkel waar \(x\) springt.</p></div><div class="prose">
 <p>Een CNN is dus een gewoon netwerk met een speciale \(W\): bijna overal nul, en met telkens dezelfde gewichten.</p>
 <h2>In een beeld vindt de filter randen</h2>
-<p>Trek van elke pixel zijn buur af. Waar de kleur gelijk blijft, krijg je nul. Op een rand niet.</p><figure class="fig-plot">${H10_randen()}</figure>
-<p>Andere filters reageren op krommen of op kleurvlekken. Je kiest ze niet zelf: jij legt enkel vast hoe groot de filter is, en het netwerk <b>leert de gewichten</b> tijdens het trainen.</p>
+<p>Een beeld is een rooster van getallen. Hier is \(1\) een blok, en \(0\) de achtergrond. Schuif dezelfde filter \([1\ \ {-1}]\) over elke rij: elke pixel min zijn rechterbuur.</p><figure class="fig-plot">${H10_randen()}</figure>
+<ul>
+<li><b>Geen rand:</b> twee buren zijn gelijk, dus het verschil is \(0\).</li>
+<li><b>Wel een rand:</b> twee buren verschillen, dus je krijgt \(1\) of \(-1\). In het rode kader is dat \(0-1=-1\).</li>
+<li><b>Andere richting:</b> schuif je de filter over de kolommen, dan vind je de liggende randen.</li>
+</ul>
+<p>Hier kozen we de gewichten \(1\) en \(-1\) zelf. In een CNN leg je enkel de grootte van de filter vast, en <b>leert het netwerk de gewichten</b> tijdens het trainen. Zo kan het ook filters vinden die reageren op krommen of kleurvlekken.</p>
 <h2>Hoeveel gewichten spaar je uit?</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> Het kleurenbeeld van \(200\times200\) pixels, en 32 filters van \(3\times3\) pixels.</p>
 <h4>1. Met filters</h4>
