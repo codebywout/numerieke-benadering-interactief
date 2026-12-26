@@ -33,13 +33,12 @@ lessons.push({
     const patroon = (titel, M) => `<div style="text-align:center;font-size:14px;line-height:1.4"><svg viewBox="0 0 108 124" style="width:100%;max-width:118px;display:block;margin:0 auto 4px" role="img" aria-label="${titel}"><path d="M10,4H3V120H10M98,4H105V120H98" style="fill:none;stroke:var(--muted);stroke-width:1.6"/>`
       + M.map((r, i) => [...r].map((c, j) => label(24 + 30 * j, 24 + 28 * i, c === 'x' ? '×' : '0', c === 'n' ? 'var(--hot)' : c === '0' ? 'var(--muted)' : 'var(--ink)', 'middle', c === 'n' ? 18 : 16)).join('')).join('') + `</svg>${titel}</div>`;
 
-    /* logaritmische as van 10⁻²⁰ tot 1: ligt de gezochte eigenwaarde boven de rekenfout? */
+    /* steekt het gezochte getal boven de rekenfout uit? hoogte = 12 per macht van tien vanaf 10⁻²⁰ */
     const ruis = () => {
-      const X = e => 540 + e * 26;
-      return `<svg viewBox="0 0 560 150" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="via A*A ligt de gezochte 10⁻¹⁸ onder de rekenfout 10⁻¹⁶, via H ligt 10⁻⁹ er ver boven">`
-        + `<rect x="${X(-20)}" y="22" width="${X(-16) - X(-20)}" height="96" style="fill:var(--hot);fill-opacity:.14"/>` + label((X(-20) + X(-16)) / 2, 14, 'rekenfout', 'var(--hot)')
-        + [[48, -18, '10⁻¹⁸', 'via A*A: verdwijnt in de rekenfout', 'var(--hot)'], [96, -9, '10⁻⁹', 'via H: goed zichtbaar', 'var(--ok)']].map(([y, e, g, t, kl]) => `<line x1="${X(-20)}" x2="${X(0)}" y1="${y}" y2="${y}" style="stroke:var(--line);stroke-width:1.4"/><circle cx="${X(e)}" cy="${y}" r="6" style="fill:${kl}"/>` + label(X(e), y - 12, g, kl) + label(e === -18 ? X(-15) : X(-8), y - 10, t, kl, 'start')).join('')
-        + label(X(-16), 138, '10⁻¹⁶', 'var(--muted)', 'middle', 13) + label(X(0), 138, '1', 'var(--muted)', 'middle', 13) + '</svg>';
+      const G = 196, F = G - 48;
+      return `<svg viewBox="0 52 540 180" style="width:100%;max-width:560px;display:block;margin:0 auto" role="img" aria-label="via A*A zit 10⁻¹⁸ onder de rekenfout, via H steekt 10⁻⁹ er ver boven uit">`
+        + [[140, 24, 'var(--hot)', 'σ₂² = 10⁻¹⁸', 'via A*A: onzichtbaar'], [400, 132, 'var(--ok)', 'σ₂ = 10⁻⁹', 'via H: zichtbaar']].map(([x, b, kl, g, t]) => `<rect x="${x - 100}" y="${F}" width="200" height="48" style="fill:var(--muted);fill-opacity:.2"/><line x1="${x - 100}" x2="${x + 100}" y1="${F}" y2="${F}" style="stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4"/><rect x="${x - 17}" y="${G - b}" width="34" height="${b}" rx="2" style="fill:${kl}"/>`
+          + label(x - 96, F - 8, 'rekenfout', 'var(--muted)', 'start', 13) + label(x + 24, G - b + 15, g, kl, 'start', 13) + label(x, 222, t, 'var(--ink)')).join('') + '</svg>';
     };
 
     add(root, tex`<div class="prose"><h2>Waar gaat dit hoofdstuk over?</h2>
@@ -150,7 +149,7 @@ $$A=\underbrace{Q_l\begin{bmatrix}U_0\\0\end{bmatrix}}_{U}\,\Sigma_0\,\underbrac
 <p>Hier is \(U\) maar \(m\times n\), want de nulrijen van \(\Sigma\) zijn weggelaten. Dat heet de <b>dunne SVD</b>.</p>
 <h2>Waarom niet via \(A^*A\)?</h2>
 <p>Met de hand gebruik je \(A^TA\). Een computer doet dat beter niet, want <b>kwadrateren maakt kleine getallen nog kleiner</b>.</p>
-<p>Neem \(\sigma_1=1\) en \(\sigma_2=10^{-9}\). Een computer maakt op elke eigenwaarde een fout van ongeveer \(10^{-16}\) keer de norm van de matrix:</p><figure class="fig-plot">${ruis()}</figure>
+<p>Neem \(\sigma_1=1\) en \(\sigma_2=10^{-9}\). Een computer maakt op elke eigenwaarde een fout van ongeveer \(10^{-16}\) keer de norm van de matrix. Je ziet dus enkel wat daarboven uitsteekt:</p><figure class="fig-plot">${ruis()}</figure>
 <ul><li><b>Via \(A_0^*A_0\)</b> zoek je \(\sigma_2^2=10^{-18}\). Dat is honderd keer kleiner dan de fout, dus \(\sigma_2\) is verloren.</li>
 <li><b>Via een matrix \(H\)</b> met eigenwaarden \(\pm\sigma_i\) zoek je \(10^{-9}\) zelf. Dan blijven er ongeveer 7 juiste cijfers over.</li></ul>
 <p>Die matrix is</p>
