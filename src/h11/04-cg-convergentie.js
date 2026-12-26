@@ -39,7 +39,6 @@ lessons.push({
 <p>Hoeveel stappen je nodig hebt, hangt af van waar de <b>eigenwaarden</b> van \(A\) liggen. Drie stelsels van \(60\times60\), met hun eigenwaarden als punten:</p><figure class="fig-plot">${stroken()}</figure>
 <p><b>Eén stap kan één eigenwaarde wegwerken</b>, en een smal groepje bijna in één keer. Hoe minder groepjes, hoe sneller.</p>
 <p>Je ziet eerst waarom. Daarna breng je met een <b>preconditioner</b> de eigenwaarden zelf dichter bij elkaar.</p>
-<p class="small">Geteld tot het residu \(10^8\) keer kleiner is dan bij de start.</p>
 <h2>Elke stap geeft het beste punt</h2>
 <p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${contourSVG({
         f: (x, y) => 0.5 * ((x - 10) ** 2 + 10 * (y - 1) ** 2), x: [-1, 11.6], yc: 0.9, W: 560, H: 204, grid: 150, levels: [1.51, 6.01, 14.01, 24.66, 36.83, 55.01],
