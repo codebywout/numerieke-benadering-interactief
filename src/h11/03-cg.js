@@ -73,6 +73,17 @@ lessons.push({
         ruimte("h11ha", "Residu's", "loodrecht op elkaar", { pijlen: drie("r", "var(--hot)"), hoeken: h }),
         ruimte("h11hb", "Zoekrichtingen", "loodrecht in het uitgerekte dal", { pijlen: drie("p", "var(--accent)"), hoeken: h }));
     };
+    /* één stap van Algoritme 12 als keten; enkel het eerste blok is duur */
+    const keten = () => {
+      const blok = [["Ap", "", "var(--warm)"], ["α", "lijn 3"], ["x en r", "lijn 4, 5"], ["r klein?", "lijn 6–8", "var(--ok)"], ["β", "lijn 9"], ["p", "lijn 10"]], b = 76, g = 20, x = (i) => 2 + i * (b + g),
+        T = (px, y, t, kl, fs = 13, w = 400) => `<text x="${px}" y="${y}" text-anchor="middle" style="font-size:${fs}px;font-weight:${w};fill:${kl}">${t}</text>`,
+        streep = (d, kl) => `<path d="${d}" style="fill:none;stroke:${kl};stroke-width:1.6" marker-end="url(#h11kt)"/>`;
+      return `<svg viewBox="0 0 560 158" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="één stap: Ap, dan α, dan x en r, dan testen of r klein is, dan β en p, en opnieuw"><defs><marker id="h11kt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>`
+        + blok.map(([t, lijn, kl], i) => `<rect x="${x(i)}" y="50" width="${b}" height="40" rx="8" style="fill:none;stroke:${kl || "var(--accent)"};stroke-width:1.8"/>` + T(x(i) + b / 2, 75, t, "var(--ink)", 16, 600) + T(x(i) + b / 2, 108, lijn, "var(--muted)") + (i < 5 ? streep(`M${x(i) + b + 2},70H${x(i + 1) - 2}`, "var(--muted)") : "")).join("")
+        + T(x(0) + b / 2, 108, "het dure werk", "var(--warm)", 13, 600)
+        + streep(`M${x(3) + b / 2},50V24`, "var(--ok)") + T(x(3) + b / 2, 16, "ja: klaar", "var(--ok)", 13, 600) + T(x(3) + b + g / 2, 43, "nee", "var(--muted)", 12)
+        + streep(`M${x(5) + b / 2},116V134H${x(0) + b / 2}V115`, "var(--muted)") + T(280, 152, "volgende stap", "var(--muted)") + "</svg>";
+    };
     /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
       const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
@@ -263,9 +274,12 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
       tex`<div class="prose"><p><b>In het voorbeeld</b> is \(r^{(1)T}r^{(0)}=\frac{90}{11}(10-10)=0\), zoals (11.7) zegt.</p>
 <p><b>Gevolg: het stopt vanzelf.</b> In een ruimte van dimensie \(m\) passen hoogstens \(m\) vectoren die loodrecht op elkaar staan. Na hoogstens \(m\) stappen is er geen plaats meer voor een nieuw residu, dus het residu is nul en je hebt de oplossing. In het voorbeeld was \(m=2\), en daarom was je klaar na twee stappen.</p>
 <h2>De standaardvorm</h2>
-<p>In de praktijk gebruik je Algoritme 12. Er zijn twee verschillen met Algoritme 11:</p>
-<ul><li><b>Lijn 3:</b> de teller van \(\alpha^{(k)}\) is \(r^{(k-1)T}r^{(k-1)}\). Door (11.11) in het bewijs is dat hetzelfde getal, en je hebt het toch al nodig voor \(\beta\).</li>
-<li><b>Lijn 6 tot 8:</b> je stopt zodra het residu klein genoeg is.</li></ul></div>`,
+<p>In de praktijk gebruik je Algoritme 12. Dat is Algoritme 11 met twee aanpassingen.</p>
+<p><b>1. Een goedkopere teller voor \(\alpha\) (lijn 3).</b> In (11.5) staat \(p^Tr\) in de teller. Dat is hetzelfde getal als \(r^Tr\). In de eerste stap is dat duidelijk, want \(p^{(0)}=r^{(0)}\). Daarna schrijf je \(p\) uit met lijn 7 van Algoritme 11:</p>
+$$p^{(k-1)T}r^{(k-1)}=r^{(k-1)T}r^{(k-1)}+\beta^{(k-1)}\underbrace{p^{(k-2)T}r^{(k-1)}}_{=\,0}$$
+<p>De laatste term is nul: in de landing staat het nieuwe residu loodrecht op de richting waarlangs je kwam. Dat zag je op de figuur bij de stapgrootte. Het getal \(r^Tr\) heb je al, want je berekende het voor \(\beta\).</p>
+<p><b>In het voorbeeld</b> is \(p^{(1)T}r^{(1)}=r^{(1)T}r^{(1)}\approx133.9\).</p>
+<p><b>2. Een stopcriterium (lijn 6 tot 8).</b> De fout \(x^{(k)}-x^*\) ken je niet, want \(x^*\) zoek je net. Het residu ken je wel. Je stopt zodra \(\|r^{(k)}\|_2\lt\varepsilon\). Lukt dat niet, dan stop je na \(k_{\max}\) stappen.</p></div>`,
     );
     root.appendChild(
       ui.algo(
@@ -287,7 +301,9 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
     );
     add(
       root,
-      tex`<div class="prose"><p>Per stap heb je maar <b>één product van \(A\) met een vector</b> nodig. Je hoeft \(A\) niet te ontbinden. Daarom is de methode zo geschikt voor grote matrices met veel nullen.</p></div>`,
+      tex`<div class="prose"><h3>Wat kost één stap?</h3></div><figure class="fig-plot">${keten()}</figure><div class="prose">
+<p>Enkel het product \(Ap\) is duur, en je hebt het maar <b>één keer per stap</b> nodig: je gebruikt het in lijn 3 en opnieuw in lijn 5. De rest zijn inwendige producten en sommen van vectoren.</p>
+<p>Je hoeft \(A\) ook niet te ontbinden. Daarom is de methode zo geschikt voor <b>grote matrices met veel nullen</b>, want de nullen kan je in \(Ap\) overslaan. Heeft \(A\) bijvoorbeeld 1000 rijen met elk 5 getallen die niet nul zijn, dan kost \(Ap\) maar 5000 vermenigvuldigingen in plaats van een miljoen.</p></div>`,
     );
     ui.quiz(root, {
       q: "Wat is het enige verschil tussen Algoritme 12 en steilste afdaling met exacte lijnzoek op (11.4)?",
