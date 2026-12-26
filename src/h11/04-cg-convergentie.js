@@ -53,8 +53,17 @@ lessons.push({
 <h2>Elke stap geeft het beste punt</h2>
 <p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${besteFig()}</figure>
 <p>Op \(\mathcal K_1\) ligt het beste punt waar de rechte de laagste hoogtelijn raakt (blauw). In \(\mathcal K_2\) is dat het minimum zelf.</p>
-<p>"Beste" betekent: de kleinste fout \(e^{(k)}=x^{(k)}-x^*\) in de <b>\(A\)-norm</b></p>$$\|x\|_A=\sqrt{x^TAx}.$$
-<p>Die meet hoe hoog je nog boven het minimum zit, want \(f(x)-f(x^*)=\tfrac12\|x-x^*\|_A^2\). In het voorbeeld is \(\|e^{(k)}\|_A^2\) achtereenvolgens \(110\), \(73.6\) en \(0\).</p></div>`,
+<h3>Wat betekent "beste"?</h3>
+<p>Het beste punt is het <b>laagste</b> punt: daar is \(f\) het kleinst. Hoe hoog je nog boven het minimum zit, bereken je uit de fout \(e=x-x^*\):</p>
+$$\underbrace{f(x)-f(x^*)}_{\text{hoogte boven het minimum}}=\tfrac12\,e^TAe$$
+<p>In het voorbeeld is \(e^TAe=e_1^2+10\,e_2^2\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">punt</th><th>fout \(e\)</th><th>\(e^TAe\)</th><th>hoogte</th></tr></thead><tbody>
+<tr><td style="text-align:left">start</td><td>\(({-}10,\ {-}1)\)</td><td>\(100+10=110\)</td><td>\(55\)</td></tr>
+<tr><td style="text-align:left">\(x^{(1)}\)</td><td>\(({-}8.18,\ 0.82)\)</td><td>\(66.9+6.7=73.6\)</td><td>\(36.8\)</td></tr>
+<tr><td style="text-align:left">\(x^{(2)}\)</td><td>\((0,\ 0)\)</td><td>\(0\)</td><td style="color:var(--ok)">\(0\)</td></tr></tbody></table></div>
+<p>De wortel uit \(e^TAe\) heet de <b>\(A\)-norm</b> van de fout:</p>
+$$\|e\|_A=\sqrt{e^TAe}$$
+<p>Laagste punt en kleinste fout in de \(A\)-norm zijn dus hetzelfde. In die norm staat de stelling:</p></div>`,
     );
     add(
       root,
