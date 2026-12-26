@@ -61,6 +61,7 @@ const H10_kaarten = (p) => {
             ? `<circle cx="${cx}" cy="${cy}" r="3.6" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`
             : `<path d="M${cx - 3.2},${cy - 3.2}l6.4,6.4m-6.4,0l6.4,-6.4" style="stroke:var(--warm);stroke-width:1.8"/>`;
         });
+      s += `<circle cx="${x0 + 0.3 * Z}" cy="${y0 + 0.6 * Z}" r="4" style="fill:var(--hot);stroke:var(--surface);stroke-width:1.2"/>`;
     }
     s += H10_tekst(X(l) + Z / 2, 340, "laag " + (l + 1));
   }
@@ -118,9 +119,12 @@ $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
 $$3(2x+1)-4=6x-1$$
 <p>Met matrices gaat het net zo: \(W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\) is opnieuw van de vorm \(Wx+b\). Hoeveel lagen je ook neemt, de grens tussen A en B blijft een rechte. Met \(\sigma\) tussen de lagen kan ze krom worden.</p><figure class="fig-plot"><div class="split"><div>${gebied(recht)}</div><div>${gebied(getraind)}</div></div></figure>
 <h2>Wat elk neuron ziet</h2>
-<p>Dit is het getrainde netwerk van Figuur 10.3. In elk neuron staat een kaartje van het hele vlak. <b>Hoe blauwer een plek, hoe dichter de uitvoer van dat neuron daar bij \(1\) ligt.</b></p><figure class="fig-plot">${H10_kaarten(getraind)}</figure>
+<p>De invoer van het netwerk is <b>één punt</b> van het vlak, dus twee getallen \(x_1\) en \(x_2\). Neem het punt \((0.3,\,0.4)\), een cirkel. Het getrainde netwerk van Figuur 10.3 geeft dan:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>laag 1 (invoer)</th><th>laag 2</th><th>laag 3</th><th>laag 4 (uitvoer)</th></tr></thead><tbody>
+<tr>${NN.forward(getraind, [0.3, 0.4]).map((a) => `<td>${a.map((v) => v.toFixed(2)).join("<br>")}</td>`).join("")}</tr></tbody></table></div>
+<p>Doe dat nu voor <b>elk</b> punt van het vlak, en kleur dat punt in elk neuron volgens de uitvoer: donker bij \(0\), blauw bij \(1\). Zo krijgt elk neuron een kaartje. De rode stip is telkens het punt \((0.3,\,0.4)\).</p><figure class="fig-plot">${H10_kaarten(getraind)}</figure>
 <ul>
-<li><b>Laag 1</b> geeft enkel de coördinaten door: \(x_1\) stijgt naar rechts, \(x_2\) naar boven.</li>
+<li><b>Laag 1</b> rekent niets uit. Het bovenste neuron geeft \(x_1\) door, dus het kaartje wordt blauwer naar rechts. Het onderste geeft \(x_2\) door, dus blauwer naar boven.</li>
 <li><b>Laag 2</b>: elk neuron is één schakelaar. Ze slaat om langs een <b>rechte</b>.</li>
 <li><b>Laag 3</b> combineert die twee schakelaars. Zo ontstaan <b>kromme</b> grenzen.</li>
 <li><b>Laag 4</b> combineert opnieuw. Het bovenste neuron is blauw bij de cirkels (A), het onderste bij de kruisjes (B).</li>
