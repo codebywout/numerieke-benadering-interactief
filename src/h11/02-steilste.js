@@ -40,6 +40,13 @@ ${[[1 / 12, "1/12"], [0.5, "1/2"], [1, "1"]].map(([a, l]) => `<text x="${X(a)}" 
 <text x="42" y="${Y(9) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">9</text><text x="42" y="194" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text><text x="60" y="20" style="font-size:13px;fill:var(--muted)">hoogte F(α)</text>
 ${punt(0, "var(--ink)", "start", 12, -8, "start")}${punt(1 / 12, "var(--warm)", "te klein", 13, 2, "start")}${punt(0.5, "var(--ok)", "goed", 0, -14, "middle")}${punt(1, "var(--hot)", "te groot", -14, -8, "end")}</svg>`;
     };
+    /* exact lijnzoeken op dezelfde kaart: de rechte raakt in het beste punt een hoogtelijn */
+    const raakt = () => `<svg viewBox="0 0 420 185" style="width:100%;max-width:520px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="de zoekrechte raakt in het beste punt een hoogtelijn"><g transform="translate(20 0)">${[1211, 3500, 6800, 11400, 17500].map((f, i) => `<ellipse cx="85" cy="92" rx="${Math.sqrt(f).toFixed(1)}" ry="${Math.sqrt(f / 2).toFixed(1)}" style="fill:none;stroke:${i ? "var(--muted)" : "var(--ok)"};stroke-width:${i ? 0.9 : 2.2};opacity:${i ? 0.65 : 1}"/>`).join("")}
+<line x1="165" y1="42" x2="58" y2="175.8" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4"/>
+<circle cx="165" cy="42" r="5.5" style="fill:var(--ink);stroke:var(--surface);stroke-width:1.5"/><circle cx="115.3" cy="104.1" r="6.5" style="fill:var(--ok);stroke:var(--surface);stroke-width:1.5"/>
+<text x="232" y="46" style="font-size:13.5px;font-weight:600;fill:var(--ink)">start</text><line x1="174" x2="227" y1="42" y2="42" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="232" y="101" style="font-size:13.5px;font-weight:600;fill:var(--ok)">hier stop je: de rechte</text><text x="232" y="118" style="font-size:13.5px;font-weight:600;fill:var(--ok)">raakt een hoogtelijn</text><line x1="125" x2="227" y1="104" y2="104" style="stroke:var(--muted);stroke-width:0.8"/>
+<text x="232" y="164" style="font-size:13.5px;font-weight:600;fill:var(--muted)">verder ga je weer omhoog</text><line x1="72" x2="227" y1="160" y2="160" style="stroke:var(--muted);stroke-width:0.8"/></g></svg>`;
     const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
@@ -57,9 +64,13 @@ $$F(\alpha)=f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
 <li><b>Een grote stap kan over het dal springen.</b></li></ul>
 <p>Een <b>lijnzoekmethode</b> zoekt een goede \(\alpha\). Er zijn twee soorten.</p>
 <h2>Soort 1: exact lijnzoeken</h2>
-<p>Neem de <b>beste</b> \(\alpha\), het laagste punt van \(F\):</p>
-$$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
-<p>In het voorbeeld is dat \(\alpha=\tfrac12\). Meestal is dit duur: je lost in elke stap een apart optimalisatieprobleem op, met veel functie-evaluaties. En zelfs dan convergeert de methode niet altijd snel, zoals je verderop ziet.</p>
+<p>Ga langs de rechte tot het <b>laagste punt</b>:</p>
+$$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$<figure class="fig-plot">${raakt()}</figure>
+<p>Op de bodem van \(F\) is de helling nul. Je zoekt dus \(F'(\alpha)=0\). In het voorbeeld:</p>
+$$F(\alpha)=(3-6\alpha)^2\;\Rightarrow\;F'(\alpha)=-12(3-6\alpha)=0\;\Rightarrow\;\alpha=\tfrac12$$
+<ul><li><b>Voordeel:</b> je haalt het meeste uit elke richting.</li>
+<li><b>Nadeel 1:</b> het is meestal duur. In elke stap los je een apart optimalisatieprobleem op, met veel functie-evaluaties.</li>
+<li><b>Nadeel 2:</b> de beste stap nu is niet altijd de beste weg. De methode kan toch traag zijn, zoals het voorbeeld verderop toont.</li></ul>
 <h2>Soort 2: backtracking met Armijo</h2>
 <p>In de praktijk neem je meestal een stap die <b>goed genoeg</b> is. Start met \(\alpha=1\). Is de daling te klein, maak \(\alpha\) dan kleiner met een vaste factor \(q\lt1\), en probeer opnieuw.</p>
 <p>Wanneer is de daling groot genoeg? De raaklijn in \(\alpha=0\) belooft een bepaalde daling. Je eist minstens een deel \(\gamma\) daarvan, met \(\gamma\in(0,1)\):</p><figure class="fig-plot">${ui.plot({
