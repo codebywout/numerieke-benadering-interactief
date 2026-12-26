@@ -199,9 +199,15 @@ $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\
 <p>Je past een rechte \(c_0+c_1x\) aan 40 punten aan. Elke methode mag <b>600 gradiënten</b> berekenen, dus elk punt 15 keer gebruiken. Het rekenwerk is dan gelijk, maar het aantal stappen niet:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 12px">${pad3(0, "Eén punt", "var(--warm)", "<b>600 stappen</b><br>snel bij het minimum,<br>maar blijft schommelen")}${pad3(1, "Groepjes van 5", "var(--accent)", "<b>120 stappen</b><br>komt aan en<br>schommelt weinig")}${pad3(2, "Alle 40 punten", "var(--ink)", "<b>15 stappen</b><br>geen geschommel,<br>maar nog niet aangekomen")}</div></figure><div class="prose">
 <p><b>De mini-batch combineert het beste van beide:</b> genoeg stappen om aan te komen, en elke stap is precies genoeg om weinig te schommelen.</p>
 <h2>Keuzes in de praktijk</h2>
-<ul><li>De grootte van de mini-batches en de manier van kiezen hangen vaak af van de computer waarop je rekent.</li>
-<li>Je kan die keuzes en de learning rate ook aanpassen tijdens het trainen, om sneller te convergeren.</li>
-<li>De beste combinatie vind je meestal door uit te proberen.</li></ul></div>`,
+<p>Het netwerk leert zijn gewichten en biases zelf. De instellingen van de training kies jij. Ze heten <b>hyperparameters</b>:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">keuze</th><th style="text-align:left">te klein</th><th style="text-align:left">te groot</th></tr></thead><tbody>
+<tr><td style="text-align:left">learning rate \(\eta\)</td><td style="text-align:left">traag</td><td style="text-align:left">springt weg</td></tr>
+<tr><td style="text-align:left">grootte \(m\) van de mini-batch</td><td style="text-align:left">schommelt</td><td style="text-align:left">weinig stappen</td></tr></tbody></table></div>
+<p>Je kiest ook of je de punten met of zonder teruglegging trekt.</p>
+<p><b>Hoe kies je?</b></p>
+<ul><li><b>Kijk naar je computer.</b> Die bepaalt vaak welke \(m\) en welke manier van trekken het vlotst rekenen.</li>
+<li><b>Probeer uit.</b> Train met verschillende combinaties en hou de beste.</li>
+<li><b>Pas aan tijdens het trainen</b>, bijvoorbeeld \(\eta\), om sneller te convergeren.</li></ul></div>`,
     );
     ui.quiz(root, {
       q: "Je hebt \\(N=10^6\\) trainingspunten en gebruikt mini-batches van \\(m=100\\) zonder teruglegging. Hoeveel keer werk je \\(c\\) bij in één epoch?",
