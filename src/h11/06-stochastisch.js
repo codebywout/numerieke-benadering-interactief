@@ -68,19 +68,16 @@ lessons.push({
       });
       return t + "</svg>";
     };
-    /* stappen op f(t) = t² vanuit t = 3 */
-    const parabool = (eta, titel, kleur, onder) => {
-      const ts = [3];
-      for (let k = 0; k < 5; k++) ts.push(ts[k] * (1 - 2 * eta));
-      const zicht = ts.filter((v) => Math.abs(v) <= 4.6);
-      return `<div style="text-align:center;font-size:13.5px;line-height:1.45"><b style="color:${kleur}">${titel}</b>${ui.plot({
-        x: [-4.6, 4.6], y: [0, 20], xticks: [-3, 0, 3], xlabel: "t", width: 230, height: 190, aria: titel,
-        series: [
-          { pts: linspace(-4.6, 4.6, 93).map((v) => [v, v * v]).filter((q) => q[1] <= 20), color: "var(--muted)", width: 1.4 },
-          { pts: zicht.map((v) => [v, v * v]), color: kleur, width: 1.8, marker: true, r: 3.5 },
-          { pts: [[3, 9]], color: "var(--ink)", marker: true, r: 4.5, noLine: true },
-        ],
-      })}<span style="color:var(--muted)">${onder}</span></div>`;
+    /* stappen op f(t) = t² vanuit t = 3, zonder assen: enkel het dal, de sprongen en het minimum */
+    const parabool = (eta, stappen, titel, kleur, onder) => {
+      const X = (t) => 110 + 22 * t, Y = (t) => 148 - 6.6 * t * t, ts = [3], id = "h11lr" + String(eta).replace(".", "");
+      for (let k = 0; k < stappen; k++) ts.push(ts[k] * (1 - 2 * eta));
+      const sprong = ts.slice(1).map((t, k) => {
+        const x1 = X(ts[k]), y1 = Y(ts[k]), dx = X(t) - x1, dy = Y(t) - y1, d = Math.hypot(dx, dy), pijl = d > 26, q = pijl ? (d - 6) / d : 1;
+        return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x1 + q * dx).toFixed(1)}" y2="${(y1 + q * dy).toFixed(1)}" style="stroke:${kleur};stroke-width:2.2"${pijl ? ` marker-end="url(#${id})"` : ""}/>`;
+      }).join("");
+      const T = (x, y, t, kl, an) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
+      return `<div style="text-align:center;font-size:14.5px;line-height:1.45"><b style="color:${kleur}">${titel}</b><svg viewBox="0 0 220 176" style="width:100%;max-width:260px;display:block;margin:4px auto" role="img" aria-label="${titel}: ${ts.map((t) => nl(t, 2)).join(", ")}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs><polyline points="${linspace(-4.55, 4.55, 61).map((t) => `${X(t).toFixed(1)},${Y(t).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>${sprong}${ts.slice(1).map((t) => `<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="4" style="fill:${kleur}"/>`).join("")}<circle cx="${X(0)}" cy="${Y(0)}" r="3.5" style="fill:var(--muted)"/><circle cx="${X(3)}" cy="${Y(3)}" r="5" style="fill:var(--ink)"/>${T(X(3) + 9, Y(3) + 6, "start", "var(--ink)", "start")}${T(X(0), 169, "minimum", "var(--muted)", "middle")}</svg>${onder}</div>`;
     };
     /* C₁ = ½(c − 1)², C₂ = ½(c − 3)², η = ½: volledige gradiënt en om beurt één punt */
     const vol = [0], om = [0];
@@ -100,10 +97,14 @@ lessons.push({
 <li>Je stopt bij een stopcriterium, of na een maximaal aantal iteraties.</li>
 <li>De gradiënt bereken je efficiënt met <b>backpropagation</b>: de kettingregel, van achter naar voor door het netwerk. De cursus legt dat niet verder uit.</li></ul>
 <h2>Hoe groot mag de learning rate zijn?</h2>
-<p>Neem \(f(t)=t^2\), met \(f'(t)=2t\) en start \(t=3\). Eén stap van (11.22) is</p>
-$$t\leftarrow t-\eta\cdot2t=(1-2\eta)\,t .$$
-<p>Elke stap vermenigvuldigt \(t\) dus met dezelfde factor:</p><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${parabool(0.05, "η = 0.05, traag", "var(--warm)", "factor 0.9<br>3, 2.7, 2.43, …")}${parabool(0.25, "η = 0.25, goed", "var(--ok)", "factor 0.5<br>3, 1.5, 0.75, …")}${parabool(1.1, "η = 1.1, loopt weg", "var(--hot)", "factor −1.2<br>3, −3.6, 4.32, …")}</div></figure>
-<p>De methode convergeert enkel als \(|1-2\eta|\lt1\), dus voor \(0\lt\eta\lt1\). Die grens hangt af van de kromming \(f''=2\). Bij een netwerk ken je die niet, dus moet je \(\eta\) uitproberen.</p>
+<p>De learning rate \(\eta\) bepaalt hoe groot je stappen zijn. Te klein, en het gaat traag. Te groot, en je springt steeds verder van het minimum weg. Bekijk het op \(f(t)=t^2\), met minimum \(t=0\) en start \(t=3\).</p>
+<p>De helling is \(f'(t)=2t\), dus in de start \(6\). Met \(\eta=0.25\) is de eerste stap:</p>
+$$t=3-0.25\cdot6=1.5$$
+<p>Zo ga je verder, telkens met de helling in je nieuwe punt:</p><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 12px">${parabool(0.05, 5, "η = 0.05, te klein", "var(--warm)", "3 → 2.7 → 2.43 → …<br>elke stap × 0.9")}${parabool(0.25, 4, "η = 0.25, goed", "var(--ok)", "3 → 1.5 → 0.75 → …<br>elke stap × 0.5")}${parabool(1.1, 2, "η = 1.1, te groot", "var(--hot)", "3 → −3.6 → 4.32 → …<br>elke stap × (−1.2)")}</div></figure>
+<p>Je vermenigvuldigt \(t\) dus telkens met hetzelfde getal. Dat zie je ook in de formule:</p>
+$$t-\eta\cdot2t=(1-2\eta)\,t$$
+<p>Je komt enkel dichter bij \(0\) als die factor tussen \(-1\) en \(1\) ligt. Hier is dat voor \(0\lt\eta\lt1\).</p>
+<p><b>Bij een netwerk</b> ken je die grens niet, want ze hangt af van hoe steil het dal is. Daar probeer je \(\eta\) dus uit.</p>
 <h2>De gradiënt is een gemiddelde</h2>
 <p>Noem de fout op trainingspunt \(i\)</p>$$C_{x^{\{i\}}}=\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2 . \tag{11.23}$$
 <p>De gradiënt van de kost is dan het gemiddelde van de gradiënten per punt:</p>
