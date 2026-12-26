@@ -29,17 +29,17 @@ lessons.push({
         aria: nr === 1 ? "eerste stap van (0,0) naar x(1), daar wijst het residu schuin over het dal" : "r(1) plus β p(0) geeft p(1), dat recht door het minimum gaat",
       }).replace("</svg>", labels + "</svg>");
     };
-    /* zelfde start, zelfde dal: boven de weg van steilste afdaling, daaronder die van de toegevoegde gradiënten */
-    const wedloop = (wie) => {
-      const sd = wie === "sd", kl = sd ? "var(--hot)" : "var(--accent)", W = 560, H = 184, s = (W - 36) / 12.6, top = 0.9 + (H - 28) / s / 2,
+    /* beide wegen in één beeld: stap 1 is gemeenschappelijk, daarna zigzag (rood) of recht naar het minimum (blauw) */
+    const wedloop = () => {
+      const W = 560, H = 214, s = (W - 36) / 12.6, top = 0.75 + (H - 28) / s / 2,
         T = (x, y, t, k, an = "middle") => `<text x="${(30 + (x + 1) * s).toFixed(1)}" y="${(6 + (top - y) * s).toFixed(1)}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${k};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
-      const labels = T(0, -0.55, "start", "var(--ink)") + T(10, 1.35, "minimum", "var(--ok)")
-        + (sd ? T(0.75, 1.25, "stap 1", kl, "end") + T(2.75, 1.25, "2", kl, "start") + T(3.75, 1.15, "3", kl, "end") + T(5.2, 1.3, "4", kl, "start") : T(0.75, 1.25, "stap 1", kl, "end") + T(5.7, 1.65, "stap 2", kl));
-      return `<div style="margin:0 0 16px"><div style="text-align:center;font-size:15px;margin-bottom:4px"><b style="color:${kl}">${sd ? "Steilste afdaling" : "Toegevoegde gradiënten"}</b>: ${sd ? "35 stappen tot op 0.01, telkens het dal over" : "2 stappen, recht langs het dal"}</div>${contourSVG({
-        f: kom, x: [-1, 11.6], yc: 0.9, W, H, grid: 150, levels: niveaus,
-        paths: [{ pts: sd ? SD : CG, color: kl, width: 2.4 }], points: eind, xl: "x₁", yl: "x₂",
-        aria: sd ? "steilste afdaling zigzagt vanuit (0,0) naar (10,1)" : "toegevoegde gradiënten gaan in twee stappen van (0,0) naar (10,1)",
-      }).replace("</svg>", labels + "</svg>")}</div>`;
+      return contourSVG({
+        f: kom, x: [-1, 11.6], yc: 0.75, W, H, grid: 150, levels: niveaus,
+        paths: [{ pts: SD.slice(1), color: "var(--hot)", width: 2 }, { pts: [X1, [10, 1]], color: "var(--accent)", width: 3 }, { pts: [[0, 0], X1], color: "var(--ink)", width: 2.6 }],
+        points: [...eind, { at: X1, color: "var(--ink)" }], xl: "x₁", yl: "x₂",
+        aria: "stap 1 is dezelfde; daarna zigzagt steilste afdaling in 35 stappen naar (10,1), de toegevoegde gradiënten gaan er in stap 2 recht naartoe",
+      }).replace("</svg>", T(0, -0.55, "start", "var(--ink)") + T(0.75, 1.25, "stap 1", "var(--ink)", "end") + T(10.2, 1.4, "minimum", "var(--ok)")
+        + T(5.6, 2.05, "toegevoegde gradiënten: klaar in stap 2", "var(--accent)") + T(5.6, -0.25, "steilste afdaling: 35 stappen", "var(--hot)") + "</svg>");
     };
     /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
@@ -61,8 +61,8 @@ lessons.push({
       root,
       tex`<div class="prose"><h2>Het idee</h2>
 <p>Bij steilste afdaling staat elke nieuwe richting loodrecht op de vorige. Daardoor steek je telkens het dal over. De <b>toegevoegde gradiënten</b> buigen de richting bij, zodat je erlangs loopt:</p>
-$$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdaling}}+\underbrace{\beta^{(k)}\,p^{(k-1)}}_{\text{stukje vorige richting}}$$<figure class="fig-plot">${wedloop("sd")}${wedloop("cg")}</figure>
-<p>De eerste stap is dezelfde. Vanaf de tweede stap maakt \(\beta\) het verschil. Dit voorbeeld wordt verderop nagerekend.</p>
+$$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdaling}}+\underbrace{\beta^{(k)}\,p^{(k-1)}}_{\text{stukje vorige richting}}$$<figure class="fig-plot">${wedloop()}</figure>
+<p>De eerste stap is dezelfde. Vanaf de tweede stap maakt \(\beta\) het verschil. Steilste afdaling heeft 35 stappen nodig om tot op 0.01 van het minimum te komen. Dit voorbeeld wordt verderop nagerekend.</p>
 <h2>Het algoritme</h2>
 <p>De rest blijft zoals bij steilste afdaling met exact lijnzoeken. Enkel lijn 5 en 6 zijn nieuw:</p></div>`,
     );
