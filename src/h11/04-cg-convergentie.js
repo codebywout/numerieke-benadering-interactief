@@ -66,6 +66,9 @@ lessons.push({
 <p>Het beste punt ligt het <b>laagst in het dal</b>. In het voorbeeld zak je in twee stappen van hoogte 55 naar 0:</p><figure class="fig-plot">${hoogtes()}</figure>
 <p>Die hoogte volgt uit de <b>fout</b> \(e=x-x^*\), de afstand die je in elke richting nog moet afleggen:</p>
 $$\text{hoogte}=f(x)-f(x^*)=\tfrac12\,e^TAe=\tfrac12\,(e_1^2+10\,e_2^2)$$
+${P(tex`<p>Vul \(x=x^*+e\) in \(f(x)=\tfrac12x^TAx-b^Tx\) in en werk uit. Omdat \(A\) symmetrisch is, zijn de twee gemengde termen gelijk:</p>
+$$\begin{aligned}f(x)&=\tfrac12(x^*+e)^TA(x^*+e)-b^T(x^*+e)\\&=\underbrace{\tfrac12x^{*T}Ax^*-b^Tx^*}_{f(x^*)}+e^T\underbrace{(Ax^*-b)}_{=\,0}+\tfrac12e^TAe\end{aligned}$$
+<p>De middelste term is nul, want \(x^*\) is de oplossing van \(Ax=b\). Dus \(f(x)-f(x^*)=\tfrac12e^TAe\).</p>`, "Waar komt deze formule vandaan?")}
 <p>Voor \(x^{(1)}\) is \(e=(1.82,\ 1.82)-(10,\ 1)=({-}8.18,\ 0.82)\), dus de hoogte is \(\tfrac12(66.9+6.7)=36.8\).</p>
 <p>De \(10\) komt uit \(A\): het dal is steiler in de richting \(x_2\), dus een fout in \(x_2\) telt zwaarder. De gewone lengte van \(e\) houdt daar geen rekening mee. Daarom meet je de fout met de <b>\(A\)-norm</b>:</p>
 $$\|e\|_A=\sqrt{e^TAe},\qquad\text{dus}\qquad\text{hoogte}=\tfrac12\,\|e\|_A^2$$
