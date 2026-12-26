@@ -74,6 +74,15 @@ ${[[0, "0"], [0.5, "½"], [2 / 3, "α* = ⅔"], [1, "1"]].map(([v, t]) => T(v, -
         points: [{ at: [10, 1], color: "var(--ink)", r: 5 }, { at: A, color: "var(--ok)", r: 5.5 }], xl: "x", yl: "y", aria: "de eerste stap van (10, 1) naar (8.18, −0.82), waar de rechte een hoogtelijn raakt",
       }).replace("</svg>", `<polyline points="${hoek.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>` + T(9.88, 1.1, "start (10, 1)", "var(--ink)", "end") + T(9.32, 0.1, "stap 1", "var(--accent)") + T(8.32, -0.93, "(8.18, −0.82)", "var(--ok)") + T(7.3, -0.12, "stap 2", "var(--muted)", "end") + "</svg>");
     };
+    /* x² + κy² vanuit de slechtste start (evenredig met (κ, 1)); f krimpt per stap met ((κ − 1)/(κ + 1))², stappen tot 10⁻⁶: 1, 10 en 35 */
+    const dal = (kap, titel, kleur, stappen) => {
+      const st = kap === 1 ? [2.6, 1.1] : [3, 3 / kap], f0 = st[0] ** 2 + kap * st[1] ** 2;
+      return `<div style="text-align:center;font-size:14.5px;line-height:1.5"><b>${titel}</b>${contourSVG({
+        f: (x, y) => x * x + kap * y * y, x: [-1.2, 3.6], yc: 0, W: 220, H: 180, levels: [0.12, 0.3, 0.55, 0.8, 1].map((t) => t * f0 + 0.003),
+        paths: [{ pts: sdExact([2, 2 * kap], st, 14), color: kleur, width: 2 }],
+        points: [{ at: st, color: "var(--ink)" }, { at: [0, 0], color: "var(--ok)", r: 4 }], aria: titel + ": " + stappen,
+      })}<span style="color:${kleur};font-weight:600">${stappen}</span></div>`;
+    };
     const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
@@ -140,12 +149,13 @@ $$x^{(1)}=\begin{bmatrix}10\\1\end{bmatrix}+\frac1{11}\begin{bmatrix}-20\\-20\en
 <tr><td style="text-align:left">3</td><td>\((5.48,\ {-}0.55)\)</td><td>\(33.0\)</td><td>67%</td></tr></tbody></table></div>
 <p><b>Besluit.</b> Het pad zigzagt. Per stap blijft \(\left(\tfrac9{11}\right)^2\approx67\%\) van \(f\) over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig, ook al is elke stap de beste langs zijn rechte.</p></div><div class="prose"><p><b>Sneller rekenen.</b> Voor een kwadratische \(f\) met Hessiaan \(H\) en gradiënt \(g\) is de beste stap van steilste afdaling altijd</p>$$\alpha=\frac{g^Tg}{g^THg}.$$<p>Hier geeft dat \(\dfrac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\dfrac{800}{8800}=\dfrac1{11}\), hetzelfde als in stap 2.</p>
 <h2>Waarom zigzagt het?</h2>
-<p>Je stopt pas als je langs de rechte niet meer daalt. Daar is</p>
-$$\nabla f(x^{(k)})^Tp^{(k)}=0 .$$
-<p>De nieuwe gradiënt staat dus <b>loodrecht</b> op de vorige richting. Elke stap maakt een hoek van \(90^\circ\) met de vorige. In een smal dal steek je zo telkens het dal over, in plaats van erlangs te lopen.</p>
-<ul><li>Hoe langgerekter de ellipsen, hoe erger het wordt.</li>
-<li>Start je op een as van de ellipsen, bijvoorbeeld in \((10,0)\), dan wijst \(-\nabla f\) recht naar het minimum. Dan is één stap genoeg.</li></ul>
-<p>De volgende les kiest betere richtingen.</p></div>`,
+<p><b>Elke bocht is \(90^\circ\).</b> Je stopt in het laagste punt langs de rechte. Daar is de helling in de richting \(p^{(k)}\) nul:</p>
+$$\nabla f(x^{(k)})^Tp^{(k)}=0$$
+<p>De nieuwe gradiënt staat dus <b>loodrecht</b> op de vorige richting, en de volgende stap ook.</p>
+<p><b>Hoe smaller het dal, hoe meer bochten.</b> In een rond dal wijst \(-\nabla f\) recht naar het minimum. In een smal dal wijst hij vooral naar de overkant:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px">${dal(1, "rond: x² + y²", "var(--ok)", "1 stap")}${dal(3, "ovaal: x² + 3y²", "var(--warm)", "10 stappen")}${dal(10, "smal: x² + 10y²", "var(--hot)", "35 stappen")}</div></figure><div class="prose">
+<p>Dat is het aantal stappen om \(f\) een miljoen keer kleiner te maken, telkens vanuit de slechtste start.</p>
+<p><b>Geluk hebben kan ook.</b> Start je op een as van de ellipsen, bijvoorbeeld in \((10,0)\), dan wijst \(-\nabla f\) wel recht naar het minimum. Eén stap is dan genoeg.</p>
+<p>De volgende les kiest betere richtingen, zodat je niet meer zigzagt.</p></div>`,
     );
     ui.quiz(root, {
       q: "Backtracking met \\(q=\\tfrac12\\) start met \\(\\alpha=1\\). Wanneer stopt het halveren?",
