@@ -47,20 +47,21 @@ ${punt(0, "var(--ink)", "start", 12, -8, "start")}${punt(1 / 12, "var(--warm)", 
 <text x="232" y="46" style="font-size:13.5px;font-weight:600;fill:var(--ink)">start</text><line x1="174" x2="227" y1="42" y2="42" style="stroke:var(--muted);stroke-width:0.8"/>
 <text x="232" y="101" style="font-size:13.5px;font-weight:600;fill:var(--ok)">hier stop je: de rechte</text><text x="232" y="118" style="font-size:13.5px;font-weight:600;fill:var(--ok)">raakt een hoogtelijn</text><line x1="125" x2="227" y1="104" y2="104" style="stroke:var(--muted);stroke-width:0.8"/>
 <text x="232" y="164" style="font-size:13.5px;font-weight:600;fill:var(--muted)">verder ga je weer omhoog</text><line x1="72" x2="227" y1="160" y2="160" style="stroke:var(--muted);stroke-width:0.8"/></g></svg>`;
-    /* Armijo met γ = 1/3 op F(α) = (3 − 6α)²: raaklijn 9 − 36α, grens 9 − 12α, snijpunt α* = 2/3 */
-    const armijo = () => {
-      const X = (v) => 40 + v * 460, Y = (y) => 24 + (10.5 - y) * 15.5,
+    /* Armijo in drie kaartjes, met γ = 1/3 op F(α) = (3 − 6α)²: raaklijn 9 − 36α, grens 9 − 12α */
+    const armijo = (nr, titel, uitleg) => {
+      const X = (v) => 24 + v * 165, Y = (v) => 14 + (10.5 - v) * 11.4,
         L = (x1, y1, x2, y2, st) => `<line x1="${X(x1).toFixed(1)}" y1="${Y(y1).toFixed(1)}" x2="${X(x2).toFixed(1)}" y2="${Y(y2).toFixed(1)}" style="${st}"/>`,
-        T = (x, y, t, kl, an = "start", w = 600) => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13.5px;font-weight:${w};fill:${kl}">${t}</text>`,
-        stip = (x, y, kl) => `<circle cx="${X(x)}" cy="${Y(y)}" r="6.5" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`;
-      return `<svg viewBox="0 0 560 306" style="width:100%;max-width:640px;display:block;margin:0 auto" role="img" aria-label="Armijo met γ = 1/3: α = 1 ligt boven de grens, α = 1/2 eronder">
-<rect x="${X(0)}" y="${Y(10.5)}" width="${(X(2 / 3) - X(0)).toFixed(1)}" height="${Y(-5) - Y(10.5)}" style="fill:var(--ok);opacity:0.12"/>${T(1 / 3, 9.5, "goed genoeg", "var(--ok)", "middle")}
-${L(0, 0, 1.1, 0, "stroke:var(--muted);stroke-width:1")}${L(0, 10.5, 0, -5, "stroke:var(--muted);stroke-width:1")}${L(2 / 3, 10.5, 2 / 3, -5, "stroke:var(--ok);stroke-width:1.4;stroke-dasharray:4 4")}
-${L(0, 9, 14 / 36, -5, "stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4")}${L(0, 9, 1.1, -4.2, "stroke:var(--warm);stroke-width:2.4")}
-<polyline points="${linspace(0, 1.04, 105).map((v) => `${X(v).toFixed(1)},${Y(F(v)).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.6"/>
-${L(1, 9, 1, -3, "stroke:var(--hot);stroke-width:1.6;stroke-dasharray:2 3")}${L(0.5, 0, 0.5, 3, "stroke:var(--ok);stroke-width:1.6;stroke-dasharray:2 3")}${stip(0, 9, "var(--ink)")}${stip(1, 9, "var(--hot)")}${stip(0.5, 0, "var(--ok)")}
-${T(0.97, 8.7, "α = 1: erboven", "var(--hot)", "end")}${T(0.5, -1.5, "α = ½: eronder", "var(--ok)", "middle")}${T(0.27, 6.4, "grens, helling −12", "var(--warm)")}${T(0.4, -4.4, "raaklijn, helling −36", "var(--muted)")}${T(0.87, 2.6, "F(α)", "var(--accent)")}
-${[[0, "0"], [0.5, "½"], [2 / 3, "α* = ⅔"], [1, "1"]].map(([v, t]) => T(v, -6.1, t, "var(--muted)", "middle", 400)).join("")}<text x="30" y="${Y(9) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">9</text><text x="30" y="${Y(0) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text>${T(1.1, -6.1, "α", "var(--muted)", "middle", 400)}</svg>`;
+        T = (x, y, t, kl, an = "middle", w = 700) => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:12.5px;font-weight:${w};fill:${kl}">${t}</text>`,
+        stip = (x, y, kl, r = 6) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${r}" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`;
+      return `<div style="text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;font-size:14px;line-height:24px">${nr}</span><b>${titel}</b></div>
+<svg viewBox="0 0 215 210" style="width:100%;max-width:300px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}">
+${L(0, 0, 1.12, 0, "stroke:var(--muted);stroke-width:1")}${nr === 3 ? "" : T(0, -6.2, "0", "var(--muted)", "middle", 400) + T(1, -6.2, "1", "var(--muted)", "middle", 400)}
+<polyline points="${linspace(0, 1.04, 105).map((v) => `${X(v).toFixed(1)},${Y(F(v)).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>
+${nr < 3 ? L(0, 9, 14 / 36, -5, `stroke:var(--muted);stroke-width:${nr === 1 ? 2.4 : 1.6};stroke-dasharray:5 4`) : ""}${nr > 1 ? L(0, 9, 1.12, -4.44, "stroke:var(--warm);stroke-width:2.4") : ""}
+${nr === 1 ? T(0.43, -3.6, "raaklijn", "var(--muted)", "start") + T(0.82, 6, "F(α)", "var(--accent)", "end") : ""}${nr === 2 ? T(0.4, 5.6, "grens", "var(--warm)", "start") : ""}
+${nr === 3 ? L(1, 9, 1, -3, "stroke:var(--hot);stroke-width:1.8;stroke-dasharray:2 3") + L(0.5, 0, 0.5, 3, "stroke:var(--ok);stroke-width:1.8;stroke-dasharray:2 3") + stip(1, 9, "var(--hot)") + stip(0.5, 0, "var(--ok)") + T(0.93, 8.7, "te hoog", "var(--hot)", "end") + T(0.5, -1.9, "goed", "var(--ok)") + T(1, -6.2, "α = 1", "var(--hot)") + T(0.5, -6.2, "α = ½", "var(--ok)") : ""}
+${stip(0, 9, "var(--ink)", 5)}</svg>
+<div style="font-size:14.5px;line-height:1.55;margin-top:8px">${uitleg}</div></div>`;
     };
     /* eerste stap op x² + 10y² vanuit (10, 1), ingezoomd, met namen; zelfde schaal als contourSVG (x 6 tot 11, W 460, H 250) */
     const eersteStap = () => {
@@ -108,17 +109,15 @@ $$F(\alpha)=(3-6\alpha)^2\;\Rightarrow\;F'(\alpha)=-12(3-6\alpha)=0\;\Rightarrow
 <li><b>Nadeel 1:</b> het is meestal duur. In elke stap los je een apart optimalisatieprobleem op, met veel functie-evaluaties.</li>
 <li><b>Nadeel 2:</b> de beste stap nu is niet altijd de beste weg. De methode kan toch traag zijn, zoals het voorbeeld verderop toont.</li></ul>
 <h2>Soort 2: backtracking met Armijo</h2>
-<p>De beste stap zoeken is duur. Neem daarom een stap die <b>goed genoeg</b> is: probeer \(\alpha=1\), en halveer tot het goed is.</p>
-<p><b>Goed genoeg</b> betekent: je landt <b>onder de oranje grens</b>.</p><figure class="fig-plot">${armijo()}</figure>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">probeer</th><th>je landt op</th><th>grens</th><th>besluit</th></tr></thead><tbody>
-<tr><td style="text-align:left">\(\alpha=1\)</td><td>\(9\)</td><td>\(-3\)</td><td style="color:var(--hot)">te hoog, halveer</td></tr>
-<tr><td style="text-align:left">\(\alpha=\tfrac12\)</td><td>\(0\)</td><td>\(3\)</td><td style="color:var(--ok)">goed, stop</td></tr></tbody></table></div>
-<p><b>Hoe teken je de grens?</b> Vertrek op de starthoogte \(9\). De raaklijn daalt daar met helling \(F'(0)=-36\). Neem een deel \(\gamma\) van die helling, dat je zelf kiest tussen \(0\) en \(1\). Met \(\gamma=\tfrac13\) is dat \(-12\):</p>
-$$\text{grens}=9-12\alpha$$
-<p>In het algemeen heet dit de <b>Armijo-voorwaarde</b>:</p>$$\underbrace{f\big(x^{(k-1)}+\alpha p^{(k)}\big)}_{\text{waar je landt}}\le \underbrace{f\big(x^{(k-1)}\big)}_{\text{starthoogte}}+\gamma\,\alpha\,\underbrace{\nabla f(x^{(k-1)})^Tp^{(k)}}_{\text{helling }F'(0)} \tag{11.2}$$
-<ul><li><b>Je daalt altijd</b>, want de grens ligt onder de starthoogte.</li>
-<li><b>Je stap wordt niet nodeloos klein</b>, want je stopt zodra het goed is. Met veel te kleine stappen kan je stilvallen vóór een minimum.</li></ul>
-<p>In plaats van te halveren mag je ook een andere vaste factor \(q\lt1\) nemen. De voorwaarde geldt van \(0\) tot het snijpunt \(\alpha^*\), hier \(\tfrac23\) (Figuur 11.1 van de cursus).</p></div>`,
+<p>De beste stap zoeken is duur. Doe het daarom simpeler: <b>probeer een grote stap, en halveer hem zolang \(f\) niet genoeg daalt.</b></p>
+<p><b>Wat is "genoeg"?</b> Enkel "lager dan de start" is te zwak. Met \(\alpha=0.99\) land je in het voorbeeld op \(8.64\), amper onder de starthoogte \(9\), na een enorme sprong. Daarom geldt: <b>hoe groter je stap, hoe lager je moet landen.</b> Je tekent dus een dalende grens:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px">${armijo(1, "Raaklijn", tex`helling in de start:<br>\(F'(0)=-36\)`)}${armijo(2, "Minder steil", tex`neem een deel, hier \(\tfrac13\):<br>helling \(-12\)`)}${armijo(3, "Probeer", tex`land je onder de grens,<br>dan stop je`)}</div></figure><div class="prose">
+<p>In getallen, met grens \(9-12\alpha\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">probeer</th><th>je landt op \(F(\alpha)\)</th><th>grens</th><th>besluit</th></tr></thead><tbody>
+<tr><td style="text-align:left">\(\alpha=1\)</td><td>\(9\)</td><td>\(9-12=-3\)</td><td style="color:var(--hot)">te hoog, halveer</td></tr>
+<tr><td style="text-align:left">\(\alpha=\tfrac12\)</td><td>\(0\)</td><td>\(9-6=3\)</td><td style="color:var(--ok)">eronder, stop</td></tr></tbody></table></div>
+<p>Het deel \(\tfrac13\) heet \(\gamma\). Je kiest het zelf tussen \(0\) en \(1\). In symbolen is "onder de grens" de <b>Armijo-voorwaarde</b>:</p>$$\underbrace{f\big(x^{(k-1)}+\alpha p^{(k)}\big)}_{\text{waar je landt}}\le \underbrace{f\big(x^{(k-1)}\big)}_{\text{start: }9}+\underbrace{\gamma}_{1/3}\,\alpha\,\underbrace{\nabla f(x^{(k-1)})^Tp^{(k)}}_{\text{helling: }-36} \tag{11.2}$$
+<p>Zo daalt \(f\) in elke stap, en wordt je stap niet kleiner dan nodig.</p>
+<p style="color:var(--muted);font-size:14.5px">Details: in plaats van te halveren mag je een andere vaste factor \(q\lt1\) nemen. De voorwaarde geldt tot het snijpunt \(\alpha^*\) van \(F\) met de grens, hier \(\tfrac23\) (Figuur 11.1 van de cursus). Veel te kleine stappen vermijd je, omdat je dan kan stilvallen vóór een minimum.</p></div>`,
     );
     add(
       root,
