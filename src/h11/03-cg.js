@@ -14,6 +14,18 @@ lessons.push({
       X1 = [20 / 11, 20 / 11],
       CG = [[0, 0], X1, [10, 1]],
       eind = [{ at: [0, 0], color: "var(--warm)" }, { at: [10, 1], color: "var(--ok)" }];
+    /* waarom de helling nul is: in het laagste punt langs p staat de gradiënt loodrecht op p (zelfde schaal als contourSVG) */
+    const laagste = () => {
+      const u = 424 / 5.2, X = (x) => 30 + (x + 0.6) * u, Y = (y) => 122 - (y - 1.15) * u, h = 0.12,
+        T = (x, y, t, kl, an = "start") => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        hoek = [[X1[0] - h, X1[1] - h], [X1[0] - 2 * h, X1[1]], [X1[0] - h, X1[1] + h]];
+      return contourSVG({
+        f: kom, x: [-0.6, 4.6], yc: 1.15, W: 460, H: 260, grid: 120, levels: [18.01, 24.66, 30.01, 36.83, 45.01, 55.01, 66.01],
+        paths: [{ pts: [X1, [2.5, 2.5]], color: "var(--accent)", width: 1.6, dash: "5 4", marker: false }],
+        arrows: [{ from: [0, 0], to: X1, color: "var(--accent)" }, { from: X1, to: [X1[0] - 0.6, X1[1] + 0.6], color: "var(--warm)" }],
+        points: [{ at: [0, 0], color: "var(--ink)", r: 5 }, { at: X1, color: "var(--ok)", r: 5.5 }], xl: "x₁", yl: "x₂", aria: "in het laagste punt langs p staat de gradiënt loodrecht op p",
+      }).replace("</svg>", `<polyline points="${hoek.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>` + T(0.14, -0.06, "hier sta je", "var(--ink)") + T(1.05, 0.8, "αp", "var(--accent)") + T(1.98, 1.74, "hier land je: laagste punt langs p", "var(--ok)") + T(1.12, 2.3, "∇f", "var(--warm)", "end") + "</svg>");
+    };
     add(
       root,
       tex`<div class="prose"><h2>Het idee</h2>
@@ -48,9 +60,14 @@ $$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdalin
 <p>De gradiënt is nul precies als \(Ax=b\). Omdat \(A\gt0\), is dat punt een minimum (Stelling 11.1.2). <b>Het minimum van \(f\) is dus de oplossing \(x^*\) van het stelsel.</b></p>
 <h2>Het algoritme voor stelsels</h2>
 <p>Het <b>residu</b> \(r^{(k)}=b-Ax^{(k)}\) zegt hoeveel er nog scheelt. Het is ook de steilste richting omlaag, want \(r^{(k)}=-\nabla f(x^{(k)})\). Vul dat in in Algoritme 10:</p>
-<p><b>De stapgrootte (lijn 3).</b> In het laagste punt langs de rechte is de helling nul:</p>
-$$p^{(k-1)T}\underbrace{\Big(A\big(x^{(k-1)}+\alpha^{(k)}p^{(k-1)}\big)-b\Big)}_{-r^{(k-1)}+\alpha^{(k)}Ap^{(k-1)}}=0$$
-<p>Los op naar \(\alpha^{(k)}\):</p>
+<p><b>De stapgrootte (lijn 3).</b> Je gaat vanuit \(x\) in de richting \(p\), tot het laagste punt. Daar daalt of stijgt \(f\) niet meer langs \(p\): de helling \(p^T\nabla f\) is nul. De gradiënt staat er dus loodrecht op \(p\):</p><figure class="fig-plot">${laagste()}</figure>
+<p>Zo vind je \(\alpha\) (met \(x\), \(p\) en \(r\) uit stap \(k-1\)):</p>
+<ol><li><b>Waar land je?</b> In \(x+\alpha p\).</li>
+<li><b>Wat is de gradiënt daar?</b> Vul dat punt in in \(\nabla f(x)=Ax-b\):
+$$A(x+\alpha p)-b=\underbrace{Ax-b}_{-r}+\alpha Ap=-r+\alpha Ap$$</li>
+<li><b>Loodrecht op \(p\)</b> betekent: het product met \(p\) is nul.
+$$p^T(-r+\alpha Ap)=0\quad\Rightarrow\quad\alpha\,p^TAp=p^Tr$$</li></ol>
+<p>Deel door \(p^TAp\). Dat mag, want \(A\gt0\) en \(p\ne0\). Met de indices erbij:</p>
 $$\alpha^{(k)}=\frac{p^{(k-1)T}r^{(k-1)}}{p^{(k-1)T}Ap^{(k-1)}} . \tag{11.5}$$
 <p><b>De stap (lijn 4).</b> Werk naast \(x\) ook het residu bij. Het product \(Ap^{(k-1)}\) heb je al van bij \(\alpha^{(k)}\):</p>
 $$x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k-1)},\qquad r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}$$
