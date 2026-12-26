@@ -10,25 +10,18 @@ lessons.push({
   build(root) {
     /* drie diagonaalmatrices 60×60 met b = 1; stappen tot relatief residu < 1e-8 (nagerekend): 3, 13 en 27 */
     const rijen = [
-      ["3 waarden, elk 20 keer", [1, 5.5, 10], "3 stappen", "var(--ok)"],
-      ["3 smalle groepjes van 20", [1, 5.5, 10].flatMap((c) => linspace(-0.01, 0.01, 20).map((u) => c * (1 + u))), "13 stappen", "var(--accent)"],
-      ["60 waarden, gelijk verspreid", linspace(1, 10, 60), "27 stappen", "var(--hot)"],
+      ["3 waarden", [1, 5.5, 10], "3 stappen", "var(--ok)"],
+      ["3 smalle groepjes", [1, 5.5, 10].flatMap((c) => linspace(-0.01, 0.01, 20).map((u) => c * (1 + u))), "13 stappen", "var(--accent)"],
+      ["verspreid", linspace(1, 10, 60), "27 stappen", "var(--hot)"],
     ];
     const stroken = () => {
-      const X = (l) => 14 + l * 26, B0 = 330, bs = 3.3,
-        T = (x, y, t, kl, an = "start", fs = 13, w = 400) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:${fs}px;font-weight:${w};fill:${kl}">${t}</text>`;
-      let t = '<svg viewBox="0 0 560 226" style="width:100%;max-width:640px;display:block;margin:0 auto" role="img" aria-label="ligging van de eigenwaarden van drie matrices, met het aantal stappen: 3, 13 en 27, tegenover hoogstens 60">';
-      t += T(14, 14, "Waar liggen de eigenwaarden?", "var(--ink)", "start", 13.5, 700) + T(B0, 14, "Hoeveel stappen?", "var(--ink)", "start", 13.5, 700);
-      rijen.forEach(([naam, lam, st, kl], i) => {
-        const y = 66 + i * 54, n = parseInt(st, 10);
-        t += T(14, y - 18, naam, kl, "start", 13, 600) + `<line x1="${X(0)}" x2="${X(10.8)}" y1="${y}" y2="${y}" style="stroke:var(--line);stroke-width:1.4"/>`;
-        t += lam.map((l) => `<circle cx="${X(l).toFixed(1)}" cy="${y}" r="${i === 0 ? 4.5 : i === 1 ? 2.2 : 2.6}" style="fill:${kl}"/>`).join("");
-        if (i === 1) t += [1, 5.5, 10].map((l) => `<ellipse cx="${X(l)}" cy="${y}" rx="11" ry="8" style="fill:none;stroke:${kl};stroke-width:1.4"/>`).join("");
-        t += `<rect x="${B0}" y="${y - 8}" width="${(n * bs).toFixed(1)}" height="16" rx="3" style="fill:${kl}"/>` + T(B0 + n * bs + 8, y + 5, n, kl, "start", 15, 700);
-      });
-      [0, 1, 5.5, 10].forEach((l) => (t += T(X(l), 198, l, "var(--muted)", "middle", 12)));
-      t += T(X(5.5), 218, "eigenwaarde λ", "var(--muted)", "middle", 12.5);
-      return t + `<line x1="${B0 + 60 * bs}" x2="${B0 + 60 * bs}" y1="44" y2="184" style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 4"/>` + T(556, 198, "hoogstens 60", "var(--muted)", "end", 12) + "</svg>";
+      const X = (l) => 150 + l * 28,
+        T = (x, y, t, kl, an, w = 400) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:14px;font-weight:${w};fill:${kl}">${t}</text>`;
+      return '<svg viewBox="0 0 560 112" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="3 eigenwaarden: 3 stappen, 3 smalle groepjes: 13 stappen, 60 verspreide eigenwaarden: 27 stappen">'
+        + rijen.map(([naam, lam, st, kl], i) => {
+          const y = 18 + i * 38;
+          return T(4, y + 5, naam, "var(--ink)", "start") + lam.map((l) => `<circle cx="${X(l).toFixed(1)}" cy="${y}" r="${i === 2 ? 2.6 : 5}" style="fill:${kl}"/>`).join("") + T(556, y + 5, st, kl, "end", 700);
+        }).join("") + "</svg>";
     };
     /* Voorbeeld 11.2: aantal eigenwaarden (van 1000) per interval van breedte 0.1, gedeeld door de mediaan, van 0.4 tot 1.8 */
     const hist = (n, kl, titel, onder) => {
@@ -43,11 +36,10 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het idee</h2>
-<p>Bij een stelsel van \(60\times60\) ben je na hoogstens 60 stappen klaar. Meestal gaat het veel sneller. Hoeveel sneller, dat hangt af van <b>waar de 60 eigenwaarden van \(A\) liggen</b>. Hieronder stop je zodra het residu \(10^8\) keer kleiner is dan bij de start:</p><figure class="fig-plot">${stroken()}</figure>
-<ul><li><b>Een stap kan één eigenwaarde wegwerken</b>, ook als die 20 keer voorkomt. Bij 3 waarden ben je dus klaar na 3 stappen.</li>
-<li><b>Een smal groepje telt bijna als één waarde.</b> Omdat de waarden niet helemaal gelijk zijn, heb je hier wel 13 stappen nodig in plaats van 3.</li>
-<li><b>Liggen ze verspreid</b>, dan kan je ze niet samen wegwerken en duurt het langer.</li></ul>
-<p>Deze les toont eerst waarom dat zo is. Daarna breng je met een <b>preconditioner</b> verspreide eigenwaarden zelf dichter bij elkaar.</p>
+<p>Hoeveel stappen je nodig hebt, hangt af van waar de <b>eigenwaarden</b> van \(A\) liggen. Drie stelsels van \(60\times60\), met hun eigenwaarden als punten:</p><figure class="fig-plot">${stroken()}</figure>
+<p><b>Eén stap kan één eigenwaarde wegwerken</b>, en een smal groepje bijna in één keer. Hoe minder groepjes, hoe sneller.</p>
+<p>Je ziet eerst waarom. Daarna breng je met een <b>preconditioner</b> de eigenwaarden zelf dichter bij elkaar.</p>
+<p class="small">Geteld tot het residu \(10^8\) keer kleiner is dan bij de start.</p>
 <h2>Elke stap geeft het beste punt</h2>
 <p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${contourSVG({
         f: (x, y) => 0.5 * ((x - 10) ** 2 + 10 * (y - 1) ** 2), x: [-1, 11.6], yc: 0.9, W: 560, H: 204, grid: 150, levels: [1.51, 6.01, 14.01, 24.66, 36.83, 55.01],
