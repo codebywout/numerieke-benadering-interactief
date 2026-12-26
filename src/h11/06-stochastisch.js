@@ -129,7 +129,6 @@ $$\frac13\left(\begin{bmatrix}1\\4\end{bmatrix}+\begin{bmatrix}4\\0\end{bmatrix}
 <p>Met \(N\) punten wordt dat:</p>
 $$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c) \tag{11.24}$$
 <p><b>Dat is duur.</b> Bij een miljoen punten bereken je een miljoen gradiënten voor één enkele stap.</p>
-<p style="color:var(--muted);font-size:14.5px">Detail: in de kost (10.14) staat nog een factor \(\tfrac12\), die de cursus hier weglaat. Dat verandert enkel de schaal van \(\eta\). In (11.24) schrijft de cursus \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p>
 <h2>De stochastische gradiëntmethode</h2>
 <p>Wacht niet op het gemiddelde. Neem de gradiënt van <b>één willekeurig punt</b> en zet meteen een stap:</p><ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk \(c\) bij met
