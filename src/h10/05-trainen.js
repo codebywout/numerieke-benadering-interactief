@@ -5,58 +5,79 @@
 lessons.push({
   id: "h10-trainen",
   title: "Trainen, een niet-lineair kleinste-kwadratenprobleem",
-  lead: "Hoe kies je de 23 gewichten en biases? Je minimaliseert een kostfunctie die meet hoe ver het netwerk van de labels zit. Dat heet trainen, en het is een niet-lineair kleinste-kwadratenprobleem.",
+  lead: "Hoe kies je de 23 gewichten en biases? Je meet met één getal hoe fout het netwerk zit, de kost. Daarna maak je die kost zo klein mogelijk. Dat heet trainen.",
   build(root) {
+    const CASES = {
+      f4: { t: "Figuur 10.4, tien punten", seed: 3, extra: false },
+      f5: { t: "Figuur 10.5, extra kruisje", seed: 3, extra: true },
+      lok: { t: "Andere start, lokaal minimum", seed: 1, extra: false },
+    };
+    const cache = {};
+    const run = (k) => {
+      if (cache[k]) return cache[k];
+      const o = CASES[k];
+      const X = NN_X.slice(),
+        L = NN_LAB.slice();
+      if (o.extra) {
+        X.push(NN_EXTRA);
+        L.push(1);
+      }
+      const Y = L.map((l) => (l === 0 ? [1, 0] : [0, 1]));
+      return (cache[k] = {
+        X,
+        L,
+        snaps: NN.train([2, 2, 3, 2], o.seed, X, Y, 4000, 100),
+      });
+    };
+    /* kaart van het netwerk na 'it' iteraties, met de foute punten in rood en een regel tekst eronder */
+    const kaart = (k, it, titel) => {
+      const { X, L, snaps } = run(k), sn = snaps.find((q) => q.it === it);
+      const pts = X.map((x, n) => { const F = NN.out(sn.p, x); return [x[0], x[1], L[n], F[0] > F[1] === (L[n] === 0)]; });
+      const goed = pts.filter((q) => q[3]).length;
+      const kost = sn.C >= 0.001 ? sn.C.toFixed(3) : sn.C.toFixed(6);
+      return `<div style="text-align:center;font-size:13.5px;line-height:1.45"><b>${titel}</b>${NN_region(sn.p, pts)}<span style="color:var(--muted)">kost ${kost}<br>${goed} van ${X.length} juist</span></div>`;
+    };
+    const naast = (...k) => `<figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(${k.length},minmax(0,1fr));gap:14px;max-width:${k.length * 230}px;margin:0 auto">${k.join("")}</div></figure>`;
     add(
       root,
-      tex`<div class="prose"><h2>Labels en kostfunctie</h2>
-<p>Verzamel alle gewichten en biases in één vector \(c\in\mathbb R^{23}\), en schrijf \(F(x;c)\). We willen dat \(F(x;c)\) dicht bij \([1\ \ 0]^T\) ligt voor categorie A, en dicht bij \([0\ \ 1]^T\) voor categorie B. Een nieuw punt gaat naar A als \(F_1(x;c)\gt F_2(x;c)\), en anders naar B.</p><p>Noem de tien punten van Figuur 10.1 \(x^{\{1\}},\dots,x^{\{10\}}\). Hun gewenste uitvoer is</p>
+      tex`<div class="prose"><h2>Wat moet het netwerk geven?</h2>
+<p>Zet alle 23 gewichten en biases in één vector \(c\in\mathbb R^{23}\), en schrijf het netwerk als \(F(x;c)\). Hier is \(x\) het punt dat je invoert, en \(c\) wat je zoekt.</p>
+<p>Voor elk van de tien punten \(x^{\{1\}},\dots,x^{\{10\}}\) van Figuur 10.1 ken je de gewenste uitvoer:</p>
 $$y(x^{\{i\}})=\begin{cases}[1\ \ 0]^T&\text{als }x^{\{i\}}\text{ in categorie A ligt},\\ [0\ \ 1]^T&\text{als }x^{\{i\}}\text{ in categorie B ligt}.\end{cases} \tag{10.12}$$
-<p>Daarmee definieer je de kostfunctie</p>
-$$\mathrm{Kost}(c)=\frac{1}{10}\sum_{i=1}^{10}\frac12\big\|y(x^{\{i\}})-F(x^{\{i\}};c)\big\|_2^2 . \tag{10.13}$$
-<ul><li>De factor \(\tfrac12\) valt weg bij het afleiden.</li>
-<li>De factor \(\tfrac1{10}\) maakt er een gemiddelde van. Dat verandert de waarde van de kost, maar niet de beste \(c\).</li>
-<li>De datapunten liggen vast. De kost is enkel een functie van \(c\).</li></ul><p>Met \(N\) trainingspunten en een netwerk met \(L\) lagen, met uitvoer \(a^{[L]}\), wordt dat</p>
+<p>Een nieuw punt gaat naar A als \(F_1(x;c)\gt F_2(x;c)\), en naar B als \(F_1(x;c)\lt F_2(x;c)\).</p>
+<h2>De kost: hoe fout zit het netwerk?</h2>
+<p>Voor één punt neem je \(\tfrac12\|y-F\|_2^2\), het verschil tussen gewenst en gekregen. Voor een punt van A, dus \(y=[1\ \ 0]^T\), geeft dat bijvoorbeeld:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">\(F\)</th><th>keuze</th><th>\(\tfrac12\|y-F\|_2^2\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">\([0.9\ \ 0.1]^T\)</td><td>A, juist</td><td>\(\tfrac12(0.1^2+0.1^2)=0.01\)</td></tr>
+<tr><td style="text-align:left">\([0.7\ \ 0.3]^T\)</td><td>A, juist</td><td>\(\tfrac12(0.3^2+0.3^2)=0.09\)</td></tr>
+<tr><td style="text-align:left">\([0.2\ \ 0.8]^T\)</td><td>B, fout</td><td>\(\tfrac12(0.8^2+0.8^2)=0.64\)</td></tr></tbody></table></div>
+<p>Een fout punt kost veel. Een juist punt kost ook nog iets, tot het netwerk helemaal zeker is.</p>
+<p>De <b>kostfunctie</b> is het gemiddelde over de tien punten:</p>
+$$\mathrm{Kost}(c)=\frac{1}{10}\sum_{i=1}^{10}\frac12\big\|y(x^{\{i\}})-F(x^{\{i\}};c)\big\|_2^2 \tag{10.13}$$
+<p>De punten liggen vast, dus de kost hangt enkel af van \(c\). De factor \(\tfrac12\) valt weg bij het afleiden. De factor \(\tfrac1{10}\) verandert de waarde van de kost, maar niet de beste \(c\).</p>
+<p>Voor \(N\) punten en een netwerk met \(L\) lagen, met uitvoer \(a^{[L]}\), wordt dat</p>
 $$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\frac12\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2 . \tag{10.14}$$
-<p>De gewichten en biases zo kiezen dat de kost minimaal is, heet het netwerk <b>trainen</b>. Het is een niet-lineair kleinste-kwadratenprobleem, want de parameters zitten binnen de sigmoïdes.</p>
-<h2>Een klein voorbeeld</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Een punt van categorie A, dus \(y=[1\ \ 0]^T\). Het netwerk geeft \(F=[0.7\ \ 0.3]^T\).</p>
-<h4>1. De categorie</h4>
-<p>\(0.7\gt0.3\), dus het punt is juist ingedeeld.</p>
-<h4>2. De bijdrage tot de kost</h4>
-$$\tfrac12\|y-F\|_2^2=\tfrac12\big((1-0.7)^2+(0-0.3)^2\big)=0.09$$
-<p><b>Besluit.</b> De bijdrage is niet nul. Trainen duwt \(F\) dus nog verder naar \([1\ \ 0]^T\).</p></div><div class="prose"><h2>Figuur 10.4 en 10.5 in een speler</h2>
-<p>De cursus minimaliseert de kost met <span class="mono">lsqnonlin</span> uit MATLAB. De speler gebruikt een gradiëntmethode uit hoofdstuk 11, met een gelijkaardig resultaat. Elke stap telt 100 iteraties. In het gekleurde gebied kiest het netwerk categorie A, en een rood omrand punt ligt aan de verkeerde kant.</p>
-<p>Kies een van drie situaties.</p>
-<ul><li>Figuur 10.4, met de tien punten.</li>
-<li>Figuur 10.5, met een extra punt van categorie B op \((0.3,0.7)\).</li>
-<li>Andere beginwaarden voor de gewichten. Dan blijft de training steken.</li></ul></div>`,
+<h2>Trainen: maak de kost klein</h2>
+<p><b>Trainen</b> is de \(c\) zoeken waarvoor de kost minimaal is. Dat is een kleinste-kwadratenprobleem, en het is niet-lineair omdat \(c\) binnen de sigmoïdes zit. Je hebt dus een iteratieve methode nodig: start met willekeurige gewichten, en verbeter ze stap voor stap.</p>
+${naast(kaart("f4", 0, "start"), kaart("f4", 100, "na 100 iteraties"), kaart("f4", 200, "na 200 iteraties"))}
+<p>In het blauwe gebied kiest het netwerk A. Rode punten liggen aan de verkeerde kant. Terwijl de kost daalt, schuift de grens naar de juiste plaats.</p>
+<h2>Een punt erbij: Figuur 10.4 en 10.5</h2>
+<p>Voeg een kruisje toe op \((0.3,\,0.7)\). Het eerste netwerk zou dat punt bij A zetten. Train je opnieuw met elf punten, dan verschuift de grens zodat ook het nieuwe punt juist ligt.</p>
+${naast(kaart("f4", 4000, "Figuur 10.4, tien punten"), kaart("f5", 4000, "Figuur 10.5, elf punten"))}
+<h2>Waarom trainen moeilijk is</h2>
+<p>De kost is <b>niet convex</b>: ze heeft meerdere lokale minima, zoals de putjes in les 1. Waar je uitkomt, hangt af van de start. Hier zijn dezelfde tien punten getraind vanuit twee verschillende startwaarden:</p>
+${naast(kaart("f4", 4000, "start 1"), kaart("lok", 4000, "start 2, blijft steken"))}
+<ul>
+<li>Je kan niet alle \(c\) uitproberen. Met maar \(10\) waarden per parameter zijn dat al \(10^{23}\) combinaties.</li>
+<li>Je bent nooit zeker dat je het laagste minimum hebt.</li>
+<li>Echte netwerken hebben geen 23 parameters, maar miljoenen tot miljarden.</li>
+</ul>
+<p>De cursus traint met <span class="mono">lsqnonlin</span> uit MATLAB, en ook die vindt niet altijd een goede oplossing. De figuren hier komen van een gradiëntmethode. Hoofdstuk 11 behandelt zulke methodes.</p></div>`,
     );
     /* speler: training van het 2 → 2 → 3 → 2 netwerk, met drie situaties */
     {
-      const CASES = {
-        f4: { t: "Figuur 10.4, tien punten", seed: 3, extra: false },
-        f5: { t: "Figuur 10.5, extra kruisje", seed: 3, extra: true },
-        lok: { t: "Andere start, lokaal minimum", seed: 1, extra: false },
-      };
-      const cache = {};
-      const run = (k) => {
-        if (cache[k]) return cache[k];
-        const o = CASES[k];
-        const X = NN_X.slice(),
-          L = NN_LAB.slice();
-        if (o.extra) {
-          X.push(NN_EXTRA);
-          L.push(1);
-        }
-        const Y = L.map((l) => (l === 0 ? [1, 0] : [0, 1]));
-        return (cache[k] = {
-          X,
-          L,
-          snaps: NN.train([2, 2, 3, 2], o.seed, X, Y, 4000, 100),
-        });
-      };
-      const box = add(root, '<figure class="fig-plot"></figure>');
+      const uitklap = add(root, P('<p>Kies een situatie en schuif door de iteraties. Rood is een punt aan de verkeerde kant.</p>', "Zelf elke iteratie bekijken"));
+      const box = add(uitklap.lastElementChild, '<figure class="fig-plot"></figure>');
       const ctl = add(
         box,
         '<div class="controls" style="margin-bottom:10px"></div>',
@@ -109,12 +130,6 @@ $$\tfrac12\|y-F\|_2^2=\tfrac12\big((1-0.7)^2+(0-0.3)^2\big)=0.09$$
       );
       build();
     }
-    add(
-      root,
-      tex`<div class="prose"><h2>Waarom trainen moeilijk is</h2>
-<p>Moderne netwerken hebben miljoenen tot miljarden parameters. Zelfs met 23 is het probleem al moeilijk. De kost is niet convex, je kan niet exhaustief zoeken in 23 dimensies, en je bent nooit zeker van het globale minimum.</p>
-<p>De derde situatie in de speler toont dat. De methode belandt in een lokaal minimum met een kost rond \(8\cdot10^{-2}\) en één fout punt. Ook <span class="mono">lsqnonlin</span> vindt volgens de cursus niet altijd een aanvaardbare oplossing. Hoofdstuk 11 behandelt zulke optimalisatiemethodes, en ook backpropagation, waarmee je de gradiënt efficiënt berekent.</p></div>`,
-    );
     ui.quiz(root, {
       q: "Je traint hetzelfde netwerk twee keer op dezelfde data, met andere beginwaarden. Je krijgt een andere eindkost. Hoe kan dat?",
       opts: [
