@@ -50,7 +50,7 @@ function knikFiguur() {
       + [0, 1, 2].map(c => lasTekst(X(c), Y(0) + 18, c, 'var(--muted)')).join('')
       + lasKromme(g, begin, eind, X, Y, 'stroke:var(--accent);stroke-width:2.8')
       + '<circle cx="' + X(min) + '" cy="' + Y(g(min)) + '" r="6" style="fill:var(--warm)"/>'
-      + lasTekst(X(0.7), 170, 'minimum in c = ' + min, 'var(--warm)');
+      + lasTekst(X(0.7), 170, 'ĉ = ' + chat + ': minimum in c = ' + min, 'var(--warm)');
   });
   return lasSvg(178, 'links ligt het minimum in c = 1, rechts in de knik c = 0', h);
 }
@@ -82,16 +82,22 @@ lessons.push({
 $$\begin{aligned}E_{\text{reg},\ell_1}&=\|D(Ac-f)\|_2^2+\lambda\|c\|_1\\&=\sum_{i=1}^Nw_i\bigl(f_i-y_n(x_i)\bigr)^2+\lambda\sum_{k=0}^n|c_k|.\end{aligned} \tag{7.16}$$
 <p>\(|c_k|\) is niet afleidbaar in \(0\), dus je krijgt geen lineair stelsel meer. Een veelgebruikte methode is <b>coördinaatafdaling</b>: je optimaliseert telkens één coëfficiënt.</p>
 <h3>Waarom er nullen ontstaan</h3>
-<p>Neem één coëfficiënt en minimaliseer \(g(c)=(c-\hat c)^2+\lambda|c|\), met \(\hat c\gt0\) de oplossing zonder straf.</p>
-<ul><li>Voor \(c\gt0\) is \(g'(c)=2(c-\hat c)+\lambda\). Dat is nul in \(c=\hat c-\tfrac\lambda2\), als dat positief is.</li>
-<li>Voor \(c\lt0\) is \(g'(c)=2(c-\hat c)-\lambda\lt0\), dus daar daalt \(g\).</li>
-<li>Is \(\hat c\le\tfrac\lambda2\), dan daalt \(g\) links van \(0\) en stijgt \(g\) rechts van \(0\). Het minimum ligt in de knik \(c=0\).</li></ul>
-<p>Hieronder met \(\lambda=1\). Links is \(\hat c=1.5\), rechts \(\hat c=0.2\).</p>
+<p>Neem één coëfficiënt. Zonder straf is de beste waarde \(\hat c\), hier positief. Met straf minimaliseer je</p>
+$$g(c)=\underbrace{(c-\hat c)^2}_{\text{wil naar }\hat c}+\underbrace{\lambda|c|}_{\text{wil naar }0}.$$
+<p>De vraag is: loont het om vanuit \(c=0\) een klein stapje \(h\gt0\) naar rechts te zetten?</p>
+<ul><li>De fout \((c-\hat c)^2\) <b>daalt</b> dan met ongeveer \(2\hat c\,h\).</li>
+<li>De straf \(\lambda|c|\) <b>stijgt</b> met \(\lambda h\).</li></ul>
+<p>Je vertrekt dus enkel uit nul als de winst groter is dan de kost: \(2\hat c\gt\lambda\), of \(\hat c\gt\tfrac\lambda2\). Anders blijft het minimum in \(c=0\). Een stap naar links loont nooit, want dan worden fout en straf allebei groter.</p>
+<p>Met \(\lambda=1\):</p>
+<div class="scroll-x"><table class="data" aria-label="Winst en kost van een stapje weg van nul"><thead><tr><th>\(\hat c\)</th><th>winst \(2\hat c\)</th><th>kost \(\lambda\)</th><th>besluit</th></tr></thead><tbody>
+<tr><td>1.5</td><td>3</td><td>1</td><td>vertrek uit nul</td></tr>
+<tr><td>0.2</td><td>0.4</td><td>1</td><td>blijf in nul</td></tr></tbody></table></div>
 ${knikFiguur()}
-<p>Samen is</p>
+<p>Vertrek je uit nul, dan ligt het minimum waar de helling nul is: \(2(c-\hat c)+\lambda=0\), dus \(c=\hat c-\tfrac\lambda2\). Voor \(\hat c=1.5\) is dat \(c=1\). Beide gevallen samen:</p>
 $$c^*=\max\bigl(\hat c-\tfrac\lambda2,\,0\bigr).$$
 <ul><li><b>LASSO</b> schuift elke coëfficiënt \(\tfrac\lambda2\) naar nul. Wie die grens niet haalt, wordt nul.</li>
-<li><b>Ridge</b>, met straf \(\lambda c^2\), geeft \(c^*=\hat c/(1+\lambda)\). Dat verkleint alleen en is nooit nul.</li></ul>${drempelFiguur()}
+<li><b>Ridge</b>, met straf \(\lambda c^2\), geeft \(c^*=\hat c/(1+\lambda)\). Een stapje \(h\) kost hier maar \(\lambda h^2\), bijna niets. De winst \(2\hat c\,h\) is altijd groter, dus \(c^*\) is nooit nul als \(\hat c\ne0\).</li></ul>
+<p>Voor negatieve \(\hat c\) gaat alles gespiegeld, zoals de figuur toont.</p>${drempelFiguur()}
 <p>Dit geldt ook per coëfficiënt als de kolommen van \(DA\) orthonormaal zijn.</p></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> \(\hat c=(1.5,\ 0.2)\) en \(\lambda=1\), met orthonormale kolommen.</p>
 <div class="scroll-x"><table class="data" aria-label="LASSO en ridge op twee coëfficiënten"><thead><tr><th></th><th>formule</th><th>\(c_1^*\)</th><th>\(c_2^*\)</th></tr></thead><tbody>
