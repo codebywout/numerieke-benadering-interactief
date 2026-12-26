@@ -100,7 +100,15 @@ $$c=\arg\min_c F(c), \tag{10.6}$$
 <h2>Waarom is niet-lineair moeilijker?</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> Het model \(y(t)=a\sin(\omega t)\) en \(25\) metingen op \(t=0,\,0.5,\dots,12\). Ze komen van \(1.5\sin(1.2\,t)\) met wat ruis, maar we doen alsof we \(a\) en \(\omega\) niet kennen.</p>
 <h4>1. Zoek enkel \(a\): een lineair probleem</h4>
-<p>Hou \(\omega=1.2\) vast. De kwadratensom \(\sum_i(y_i-a\sin(1.2\,t_i))^2\) is dan een parabool in \(a\).</p><figure class="fig-plot">${ui.plot({
+<p>Stel dat je \(\omega=1.2\) al kent. Dan kan je \(s_i=\sin(1.2\,t_i)\) in elk meetpunt gewoon uitrekenen. Dat zijn getallen, net als de metingen \(y_i\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>\(t_i\)</th><th>\(s_i=\sin(1.2\,t_i)\)</th><th>\(y_i\)</th></tr></thead><tbody>
+<tr><td>\(0.5\)</td><td>\(0.565\)</td><td>\(0.837\)</td></tr>
+<tr><td>\(1\)</td><td>\(0.932\)</td><td>\(1.256\)</td></tr>
+<tr><td>\(1.5\)</td><td>\(0.974\)</td><td>\(1.472\)</td></tr>
+<tr><td>\(\vdots\)</td><td>\(\vdots\)</td><td>\(\vdots\)</td></tr></tbody></table></div>
+<p>Het model zegt \(y_i\approx a\,s_i\). Je zoekt dus één getal \(a\) dat in alle \(25\) punten zo goed mogelijk past. De fout in punt \(i\) is \(y_i-a\,s_i\). Tel de kwadraten van die fouten op en werk uit:</p>
+$$\begin{aligned}F(a)&=\sum_i(y_i-a\,s_i)^2\\&=\sum_iy_i^2-2a\sum_is_iy_i+a^2\sum_is_i^2\\&\approx29.64-38.26\,a+12.65\,a^2\end{aligned}$$
+<p>De sommen zijn gewone getallen. Er blijft een tweedegraadsfunctie van \(a\) over, dus een parabool.</p><figure class="fig-plot">${ui.plot({
         x: [-1, 4],
         y: [0, 80],
         xlabel: "a",
@@ -111,11 +119,13 @@ $$c=\arg\min_c F(c), \tag{10.6}$$
           { pts: H10_SIN.parabool, color: "var(--accent)" },
           { pts: [[H10_SIN.fitA(1.2), H10_SIN.resid(1.2)]], color: "var(--ok)", marker: true, r: 5, noLine: true },
         ],
-      })}<figcaption>Eén bodem, bij \(a\approx1.51\).</figcaption></figure>
-<p>Met \(s_i=\sin(\omega t_i)\) geeft de afgeleide gelijk aan nul meteen de bodem, voor elke vaste \(\omega\):</p>
-$$a(\omega)=\frac{\sum_is_iy_i}{\sum_is_i^2}$$
+      })}<figcaption>De kwadratensom \(F(a)\) heeft één bodem, bij \(a\approx1.51\).</figcaption></figure>
+<p>In de bodem is de helling nul. Leid dus af naar \(a\) en stel gelijk aan nul:</p>
+$$F'(a)=-2\sum_is_iy_i+2a\sum_is_i^2=0\quad\Longrightarrow\quad a=\frac{\sum_is_iy_i}{\sum_is_i^2}\approx\frac{19.13}{12.65}\approx1.51$$
+<p>Eén deling en je bent klaar. Je hoeft niet te zoeken en hebt geen startwaarde nodig. De echte waarde was \(1.5\), het verschil komt door de ruis.</p>
+<p>Dit werkt voor elke vaste \(\omega\), niet enkel voor \(1.2\). Met een andere \(\omega\) krijg je andere \(s_i\), en dus een andere beste \(a\). Die noemen we \(a(\omega)\).</p>
 <h4>2. Zoek ook \(\omega\): een niet-lineair probleem</h4>
-<p>Neem voor elke \(\omega\) die beste \(a\), en teken de kwadratensom die overblijft.</p><figure class="fig-plot">${ui.plot({
+<p>Nu ken je \(\omega\) niet. Neem voor elke \(\omega\) de beste \(a(\omega)\) uit stap 1, en teken de kwadratensom die overblijft.</p><figure class="fig-plot">${ui.plot({
         x: [0, 6],
         y: [0, 35],
         xlabel: "ω",
