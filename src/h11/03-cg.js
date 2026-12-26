@@ -275,11 +275,9 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
 <p><b>Gevolg: het stopt vanzelf.</b> In een ruimte van dimensie \(m\) passen hoogstens \(m\) vectoren die loodrecht op elkaar staan. Na hoogstens \(m\) stappen is er geen plaats meer voor een nieuw residu, dus het residu is nul en je hebt de oplossing. In het voorbeeld was \(m=2\), en daarom was je klaar na twee stappen.</p>
 <h2>De standaardvorm</h2>
 <p>In de praktijk gebruik je Algoritme 12. Dat is Algoritme 11 met twee aanpassingen.</p>
-<p><b>1. Een goedkopere teller voor \(\alpha\) (lijn 3).</b> In (11.5) staat \(p^Tr\) in de teller. Dat is hetzelfde getal als \(r^Tr\). In de eerste stap is dat duidelijk, want \(p^{(0)}=r^{(0)}\). Daarna schrijf je \(p\) uit met lijn 7 van Algoritme 11:</p>
-$$p^{(k-1)T}r^{(k-1)}=r^{(k-1)T}r^{(k-1)}+\beta^{(k-1)}\underbrace{p^{(k-2)T}r^{(k-1)}}_{=\,0}$$
-<p>De laatste term is nul: in de landing staat het nieuwe residu loodrecht op de richting waarlangs je kwam. Dat zag je op de figuur bij de stapgrootte. Het getal \(r^Tr\) heb je al, want je berekende het voor \(\beta\).</p>
-<p><b>In het voorbeeld</b> is \(p^{(1)T}r^{(1)}=r^{(1)T}r^{(1)}\approx133.9\).</p>
-<p><b>2. Een stopcriterium (lijn 6 tot 8).</b> De fout \(x^{(k)}-x^*\) ken je niet, want \(x^*\) zoek je net. Het residu ken je wel. Je stopt zodra \(\|r^{(k)}\|_2\lt\varepsilon\). Lukt dat niet, dan stop je na \(k_{\max}\) stappen.</p></div>`,
+<p><b>1. Goedkopere teller voor \(\alpha\) (lijn 3).</b> Vervang \(p^Tr\) door \(r^Tr\), dat je al hebt van \(\beta\). Dat mag, want \(p=r+\beta\,p_{\text{vorig}}\) en het residu staat loodrecht op de vorige richting:</p>
+$$p^Tr=r^Tr+\beta\,\underbrace{p_{\text{vorig}}^T\,r}_{=\,0}=r^Tr$$
+<p><b>2. Stopcriterium (lijn 6 tot 8).</b> Stop zodra het residu klein genoeg is, of na \(k_{\max}\) stappen.</p></div>`,
     );
     root.appendChild(
       ui.algo(
@@ -302,8 +300,7 @@ $$p^{(k-1)T}r^{(k-1)}=r^{(k-1)T}r^{(k-1)}+\beta^{(k-1)}\underbrace{p^{(k-2)T}r^{
     add(
       root,
       tex`<div class="prose"><h3>Wat kost één stap?</h3></div><figure class="fig-plot">${keten()}</figure><div class="prose">
-<p>Enkel het product \(Ap\) is duur, en je hebt het maar <b>één keer per stap</b> nodig: je gebruikt het in lijn 3 en opnieuw in lijn 5. De rest zijn inwendige producten en sommen van vectoren.</p>
-<p>Je hoeft \(A\) ook niet te ontbinden. Daarom is de methode zo geschikt voor <b>grote matrices met veel nullen</b>, want de nullen kan je in \(Ap\) overslaan. Heeft \(A\) bijvoorbeeld 1000 rijen met elk 5 getallen die niet nul zijn, dan kost \(Ap\) maar 5000 vermenigvuldigingen in plaats van een miljoen.</p></div>`,
+<p>Enkel \(Ap\) is duur, en je berekent het maar <b>één keer per stap</b>. Nullen in \(A\) sla je daarbij over. Daarom is de methode zo geschikt voor <b>grote matrices met veel nullen</b>.</p></div>`,
     );
     ui.quiz(root, {
       q: "Wat is het enige verschil tussen Algoritme 12 en steilste afdaling met exacte lijnzoek op (11.4)?",
