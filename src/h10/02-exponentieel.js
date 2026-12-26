@@ -57,19 +57,14 @@ lessons.push({
       })}</div></div></figure>
 <p>Het lijkt dus slim om de punten \((t_i,\log y_i)\) te nemen en daar een rechte door te trekken met lineaire kleinste kwadraten. Dat noemen we hier de <b>log-fit</b>.</p>
 <h2>Opmerking 10.1, waarom dat vaak geen goed idee is</h2>
-<p>Zonder meetfouten vind je zo de juiste \(a\) en \(\lambda\). Maar metingen hebben fouten, en de logaritme vervormt die. Stel dat elke meting er hoogstens \(0.5\) naast zit.</p><figure class="fig-plot"><div class="split"><div>${ui.plot({
+<p>De logaritme vervormt de meetfouten. Stel dat elke meting er hoogstens \(0.5\) naast zit:</p><figure class="fig-plot"><div class="split"><div>${ui.plot({
         x: [-0.3, 2.3], y: [0, 5], xlabel: "t", ylabel: "y", height: 200, aria: "op y zijn de drie foutbalken even lang", series: staven((v) => v),
       })}</div><div>${ui.plot({
         x: [-0.3, 2.3], y: [-1, 2], xlabel: "t", ylabel: "ln y", height: 200, aria: "op ln y is de foutbalk bij de kleinste y veel langer", series: staven(Math.log),
-      })}</div></div><figcaption>Rood: waar de meting kan liggen. Links zijn de drie balken even lang. Rechts is de balk bij de kleine \(y\) veel langer.</figcaption></figure>
-<p>Meet je telkens \(0.5\) te weinig, dan wordt de fout op \(\ln y\):</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>echte \(y\)</th><th>gemeten</th><th>fout op \(y\)</th><th>fout op \(\ln y\)</th></tr></thead><tbody>
-<tr><td>\(4\)</td><td>\(3.5\)</td><td>\(-0.5\)</td><td>\(-0.13\)</td></tr>
-<tr><td>\(2\)</td><td>\(1.5\)</td><td>\(-0.5\)</td><td>\(-0.29\)</td></tr>
-<tr><td>\(1\)</td><td>\(0.5\)</td><td>\(-0.5\)</td><td>\(-0.69\)</td></tr></tbody></table></div>
-<p>In het algemeen geldt voor een kleine fout \(\delta\), omdat de afgeleide van \(\ln y\) gelijk is aan \(1/y\):</p>
-$$\ln(y+\delta)-\ln y\approx\frac\delta y.$$
-<p>Hoe kleiner \(y\), hoe groter de fout wordt. Gewone kleinste kwadraten veronderstelt net dat alle fouten ongeveer even groot zijn. De log-fit doet dus te veel moeite voor de punten met kleine \(y\).</p>
+      })}</div></div><figcaption>Rood: waar de meting kan liggen. Links op \(y\), rechts op \(\ln y\).</figcaption></figure>
+<p>Op \(y\) zijn de balken even lang, op \(\ln y\) niet meer. Meet je \(0.5\) te weinig, dan is de fout op \(\ln y\) maar \(-0.13\) bij \(y=4\), en \(-0.69\) bij \(y=1\). Voor een kleine fout \(\delta\) geldt:</p>
+$$\ln(y+\delta)-\ln y\approx\frac\delta y$$
+<p>Kleine \(y\) geeft dus een grote fout. Maar kleinste kwadraten veronderstelt dat alle fouten ongeveer even groot zijn. Daardoor <b>let de log-fit te veel op de punten met kleine \(y\)</b>.</p>
 <h2>Een rekenvoorbeeld</h2></div><div class="voorbeeld vb">
 <p><b>Gegeven.</b> Het model \(y=a\,e^{-\lambda t}\) en de punten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\). Het zijn de punten van hierboven, maar de laatste meting is \(0.5\) te laag. Zonder die fout was \(a=4\) en \(\lambda=\ln2\approx0.693\).</p>
 <h4>1. De log-fit</h4>
