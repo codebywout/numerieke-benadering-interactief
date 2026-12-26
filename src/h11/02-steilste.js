@@ -7,7 +7,7 @@ lessons.push({
   title: "Steilste afdaling en lijnzoeken",
   lead: "Zo zoek je stap voor stap een minimum: kies een richting omlaag, en beslis dan hoe ver je gaat. Steilste afdaling neemt telkens de steilste richting. Een lijnzoekmethode kiest de afstand.",
   build(root) {
-    const F = (a) => (3 - 6 * a) ** 2, Fkromme = linspace(0, 1.08, 109).map((a) => [a, F(a)]);
+    const F = (a) => (3 - 6 * a) ** 2;
     /* het recept in drie kaartjes: hoogtelijnen van u² + 2v² (in pixels, minimum in (85, 92)), start (80, 50), exacte stap langs −∇f */
     const kaart = (nr, titel, tekening, uitleg) => {
       const pijl = (a, b, kl, w = 2.8) => `<line x1="${85 + a[0]}" y1="${92 - a[1]}" x2="${85 + b[0]}" y2="${92 - b[1]}" style="stroke:${kl};stroke-width:${w}" marker-end="url(#h11r${nr})"/>`,
@@ -47,6 +47,21 @@ ${punt(0, "var(--ink)", "start", 12, -8, "start")}${punt(1 / 12, "var(--warm)", 
 <text x="232" y="46" style="font-size:13.5px;font-weight:600;fill:var(--ink)">start</text><line x1="174" x2="227" y1="42" y2="42" style="stroke:var(--muted);stroke-width:0.8"/>
 <text x="232" y="101" style="font-size:13.5px;font-weight:600;fill:var(--ok)">hier stop je: de rechte</text><text x="232" y="118" style="font-size:13.5px;font-weight:600;fill:var(--ok)">raakt een hoogtelijn</text><line x1="125" x2="227" y1="104" y2="104" style="stroke:var(--muted);stroke-width:0.8"/>
 <text x="232" y="164" style="font-size:13.5px;font-weight:600;fill:var(--muted)">verder ga je weer omhoog</text><line x1="72" x2="227" y1="160" y2="160" style="stroke:var(--muted);stroke-width:0.8"/></g></svg>`;
+    /* Armijo met γ = 1/3 op F(α) = (3 − 6α)²: raaklijn 9 − 36α, grens 9 − 12α, snijpunt α* = 2/3 */
+    const armijo = () => {
+      const X = (v) => 40 + v * 460, Y = (y) => 24 + (10.5 - y) * 15.5,
+        L = (x1, y1, x2, y2, st) => `<line x1="${X(x1).toFixed(1)}" y1="${Y(y1).toFixed(1)}" x2="${X(x2).toFixed(1)}" y2="${Y(y2).toFixed(1)}" style="${st}"/>`,
+        T = (x, y, t, kl, an = "start", w = 600) => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13.5px;font-weight:${w};fill:${kl}">${t}</text>`,
+        stip = (x, y, kl) => `<circle cx="${X(x)}" cy="${Y(y)}" r="6.5" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`;
+      return `<svg viewBox="0 0 560 306" style="width:100%;max-width:640px;display:block;margin:0 auto" role="img" aria-label="Armijo met γ = 1/3: α = 1 ligt boven de grens, α = 1/2 eronder">
+<rect x="${X(0)}" y="${Y(10.5)}" width="${(X(2 / 3) - X(0)).toFixed(1)}" height="${Y(-5) - Y(10.5)}" style="fill:var(--ok);opacity:0.12"/>${T(1 / 3, 9.5, "hier is de stap goed", "var(--ok)", "middle")}
+${L(0, 0, 1.1, 0, "stroke:var(--muted);stroke-width:1")}${L(0, 10.5, 0, -5, "stroke:var(--muted);stroke-width:1")}${L(2 / 3, 10.5, 2 / 3, -5, "stroke:var(--ok);stroke-width:1.4;stroke-dasharray:4 4")}
+${L(0, 9, 14 / 36, -5, "stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4")}${L(0, 9, 1.1, -4.2, "stroke:var(--warm);stroke-width:2.4")}
+<polyline points="${linspace(0, 1.04, 105).map((v) => `${X(v).toFixed(1)},${Y(F(v)).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.6"/>
+${stip(0, 9, "var(--ink)")}${stip(1, 9, "var(--hot)")}${stip(0.5, 0, "var(--ok)")}
+${T(0.97, 8.7, "α = 1: boven de grens", "var(--hot)", "end")}${T(0.5, -1.5, "α = ½: onder de grens", "var(--ok)", "middle")}${T(0.27, 6.4, "grens: ⅓ van de belofte", "var(--warm)")}${T(0.4, -4.4, "raaklijn: de belofte", "var(--muted)")}${T(0.87, 2.6, "F(α)", "var(--accent)")}
+${[[0, "0"], [0.5, "½"], [2 / 3, "α* = ⅔"], [1, "1"]].map(([v, t]) => T(v, -6.1, t, "var(--muted)", "middle", 400)).join("")}<text x="30" y="${Y(9) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">9</text><text x="30" y="${Y(0) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text>${T(1.1, -6.1, "α", "var(--muted)", "middle", 400)}</svg>`;
+    };
     const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
@@ -72,24 +87,18 @@ $$F(\alpha)=(3-6\alpha)^2\;\Rightarrow\;F'(\alpha)=-12(3-6\alpha)=0\;\Rightarrow
 <li><b>Nadeel 1:</b> het is meestal duur. In elke stap los je een apart optimalisatieprobleem op, met veel functie-evaluaties.</li>
 <li><b>Nadeel 2:</b> de beste stap nu is niet altijd de beste weg. De methode kan toch traag zijn, zoals het voorbeeld verderop toont.</li></ul>
 <h2>Soort 2: backtracking met Armijo</h2>
-<p>In de praktijk neem je meestal een stap die <b>goed genoeg</b> is. Start met \(\alpha=1\). Is de daling te klein, maak \(\alpha\) dan kleiner met een vaste factor \(q\lt1\), en probeer opnieuw.</p>
-<p>Wanneer is de daling groot genoeg? De raaklijn in \(\alpha=0\) belooft een bepaalde daling. Je eist minstens een deel \(\gamma\) daarvan, met \(\gamma\in(0,1)\):</p><figure class="fig-plot">${ui.plot({
-        x: [0, 1.1], y: [-5, 11], xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: "stapgrootte α", ylabel: "F(α)", height: 270, aria: "de Armijo-voorwaarde met γ = 1/3: α = 1 wordt verworpen, α = 1/2 aanvaard",
-        series: [
-          { pts: [[0, 9], [0.385, 9 - 36 * 0.385]], color: "var(--muted)", width: 1.4, dash: "4 3", label: "raaklijn: beloofde daling" },
-          { pts: [[0, 9], [1.1, 9 - 12 * 1.1]], color: "var(--warm)", width: 2, label: "grens, met γ = 1/3" },
-          { pts: Fkromme, color: "var(--accent)", width: 2.4, label: "F(α)" },
-          { pts: [[0, -4.4], [2 / 3, -4.4]], color: "var(--ok)", width: 7, label: "aanvaard" },
-          { pts: [[1, 9]], color: "var(--hot)", marker: true, r: 6, noLine: true },
-          { pts: [[0.5, 0]], color: "var(--ok)", marker: true, r: 6, noLine: true },
-        ],
-      })}</figure>
-<p>Een stap is goed als \(F(\alpha)\) <b>onder de oranje grens</b> ligt. Hier is de grens \(9-\tfrac13\cdot36\alpha=9-12\alpha\). Met \(q=\tfrac12\):</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">poging</th><th>\(F(\alpha)\)</th><th>grens</th><th>goed?</th></tr></thead><tbody>
-<tr><td style="text-align:left">\(\alpha=1\)</td><td>\(9\)</td><td>\(-3\)</td><td style="color:var(--hot)">nee, halveer</td></tr>
-<tr><td style="text-align:left">\(\alpha=\tfrac12\)</td><td>\(0\)</td><td>\(3\)</td><td style="color:var(--ok)">ja, stop</td></tr></tbody></table></div>
-<p>In het algemeen is dat de <b>Armijo-voorwaarde</b>:</p>$$\underbrace{f\big(x^{(k-1)}+\alpha p^{(k)}\big)}_{F(\alpha)}\le \underbrace{f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)}}_{\text{grens}} \tag{11.2}$$
-<p>Ze geldt voor alle \(\alpha\) tussen \(0\) en het snijpunt \(\alpha^*\) (hier \(\tfrac23\), uit \((3-6\alpha)^2=9-12\alpha\)). Dat is Figuur 11.1 van de cursus. Ze heeft twee voordelen:</p>
+<p>De beste stap zoeken is duur. In de praktijk is een stap die <b>goed genoeg</b> is meestal voldoende:</p>
+<ol><li>Probeer \(\alpha=1\).</li>
+<li>Daalt \(f\) genoeg? Dan stop je.</li>
+<li>Zo niet, maak \(\alpha\) kleiner met een vaste factor \(q\lt1\), bijvoorbeeld \(q=\tfrac12\). Ga terug naar 2.</li></ol>
+<p><b>Wat is "genoeg"?</b> De raaklijn in \(\alpha=0\) belooft een daling. In het voorbeeld is \(F'(0)=-36\), dus belooft ze \(36\alpha\). Je eist een vast deel \(\gamma\in(0,1)\) van die belofte. Met \(\gamma=\tfrac13\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">poging</th><th>beloofd</th><th>geëist</th><th>echte daling</th><th>genoeg?</th></tr></thead><tbody>
+<tr><td style="text-align:left">\(\alpha=1\)</td><td>\(36\)</td><td>\(12\)</td><td>\(9-9=0\)</td><td style="color:var(--hot)">nee, halveer</td></tr>
+<tr><td style="text-align:left">\(\alpha=\tfrac12\)</td><td>\(18\)</td><td>\(6\)</td><td>\(9-0=9\)</td><td style="color:var(--ok)">ja, stop</td></tr></tbody></table></div>
+<p>Op de grafiek: een stap is goed als \(F(\alpha)\) <b>onder de oranje grens</b> \(9-12\alpha\) ligt.</p><figure class="fig-plot">${armijo()}</figure>
+<p>In het algemeen is dat de <b>Armijo-voorwaarde</b>:</p>$$\underbrace{f\big(x^{(k-1)}+\alpha p^{(k)}\big)}_{\text{waar je landt}}\le \underbrace{f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)}}_{\text{grens}} \tag{11.2}$$
+<p>Ze geldt van \(0\) tot het snijpunt \(\alpha^*\). Hier is dat \(\tfrac23\), uit \((3-6\alpha)^2=9-12\alpha\). Dat is Figuur 11.1 van de cursus.</p>
+<p><b>Waarom werkt dit goed?</b></p>
 <ul><li><b>\(f\) daalt in elke stap</b>, want de grens ligt onder de startwaarde.</li>
 <li><b>De stappen worden niet nodeloos klein</b>, want je stopt zodra de voorwaarde geldt. Met veel te kleine stappen kan de methode stilvallen vóór een minimum.</li></ul></div>`,
     );
