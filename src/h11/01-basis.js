@@ -94,58 +94,6 @@ $$\begin{aligned}s=\begin{bmatrix}1\\0\end{bmatrix}:\quad&s^T\nabla^2f\,s=2\\s=\
       ),
     );
     add(root, tex`<div class="prose"><p>Een symmetrische matrix is precies dan positief definiet als al haar eigenwaarden positief zijn. Bij \(x^2+10y^2\) zijn die \(2\) en \(20\), dus de oorsprong is een minimum. Bij \(x^2-y^2\) zijn ze \(2\) en \(-2\), dus daar niet.</p></div>`);
-    {
-      const box = add(add(root, P(tex`<p>Draai de richting door de oorsprong. Onder elke kaart zie je de doorsnede van \(f\) in die richting. Zoek waar \(x^2-y^2\) omlaag buigt.</p>`, "Zelf een doorsnede draaien")).lastElementChild, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'),
-        out = add(box, "<div></div>");
-      const F1 = (x, y) => x * x + 10 * y * y,
-        F2 = (x, y) => x * x - y * y;
-      const panel = (f, lev, kr, name, cs, sn) => {
-        const col = kr > 1e-9 ? "var(--accent)" : kr < -1e-9 ? "var(--hot)" : "var(--ok)";
-        const sl = linspace(-2, 2, 81).map((a) => [a, f(a * cs, a * sn)]);
-        return `<div><div style="font:600 13px var(--font-body);color:var(--muted);text-align:center">${name}</div>${contourSVG({
-          f,
-          x: [-2.2, 2.2],
-          yc: 0,
-          W: 260,
-          H: 200,
-          levels: lev,
-          paths: [{ pts: [[-2.2 * cs, -2.2 * sn], [2.2 * cs, 2.2 * sn]], color: col, width: 2.2, marker: false }],
-          points: [{ at: [0, 0], color: "var(--warm)" }],
-          xl: "x",
-          yl: "y",
-          aria: "hoogtelijnen van " + name,
-        })}${ui.plot({
-          x: [-2, 2],
-          y: [-4.5, 8],
-          xticks: [-2, -1, 0, 1, 2],
-          xlabel: "α",
-          ylabel: "F(α)",
-          width: 360,
-          height: 200,
-          aria: "doorsnede van " + name,
-          series: [{ pts: sl, color: col, width: 2.4 }, { pts: [[0, 0]], color: "var(--warm)", marker: true, r: 5, noLine: true }],
-        })}<p style="text-align:center;margin:0;font:600 14px var(--font-mono);color:${col}">kromming ${nl(kr, 2)}</p></div>`;
-      };
-      const draw = (d) => {
-        const t = (d * Math.PI) / 180,
-          cs = Math.cos(t),
-          sn = Math.sin(t),
-          k1 = 2 * cs * cs + 20 * sn * sn,
-          k2 = 2 * cs * cs - 2 * sn * sn,
-          k2r = Math.abs(k2) < 1e-9 ? 0 : k2;
-        const note =
-          k2r < 0
-            ? `Gevonden. Langs deze richting buigt x² − y² omlaag, met kromming ${nl(k2r, 2)}. Vanuit de oorsprong daalt f dan aan beide kanten. De oorsprong is een zadelpunt, geen minimum. De kom heeft in dezelfde richting kromming ${nl(k1, 2)} en blijft omhoog buigen.`
-            : k2r === 0
-              ? "Bij 45° is de doorsnede van x² − y² helemaal vlak, met kromming 0. Draai nog wat verder."
-              : `Beide doorsneden buigen omhoog. De krommingen zijn ${nl(k1, 2)} en ${nl(k2r, 2)}. In deze richting lijkt de oorsprong voor beide functies een minimum. Draai verder.`;
-        out.innerHTML = `<div class="split">${panel(F1, [0.5, 2, 5, 10, 20, 35], k1, "x² + 10y²", cs, sn)}${panel(F2, [-3, -1.5, -0.5, 0.5, 1.5, 3], k2, "x² − y²", cs, sn)}</div>` + noteP(note, k2r < 0);
-      };
-      const sl = ui.slider(c, { label: "richting θ", min: 0, max: 180, step: 5, value: 0, fmt: (v) => v + "°" }, draw);
-      answerBtn(c, "toon een richting omlaag", () => setSlider(sl, 90));
-      draw(0);
-    }
     add(
       root,
       tex`<div class="prose"><h2>De Jacobiaan</h2>
