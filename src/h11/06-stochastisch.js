@@ -97,6 +97,15 @@ lessons.push({
           }).join("") + T(556, y + 5, gevolg, kl, "end");
         }).join("") + "</svg>";
     };
+    /* 12 punten in willekeurige volgorde, verdeeld in 3 mini-batches van 4 */
+    const batches = () => {
+      const T = (x, y, t, kl, fs = 13) => `<text x="${x}" y="${y}" text-anchor="middle" style="font-size:${fs}px;font-weight:600;fill:${kl}">${t}</text>`;
+      return '<svg viewBox="0 0 560 84" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="12 punten verdeeld in 3 mini-batches van 4, elke mini-batch is één stap">'
+        + [[5, 2, 9, 11], [7, 12, 1, 4], [10, 3, 8, 6]].map((rij, b) => {
+          const x = 4 + b * 188;
+          return `<rect x="${x}" y="4" width="176" height="48" rx="10" style="fill:none;stroke:var(--accent);stroke-width:2"/>` + rij.map((n, k) => `<circle cx="${x + 28 + k * 40}" cy="28" r="15" style="fill:none;stroke:var(--muted);stroke-width:1.4"/>` + T(x + 28 + k * 40, 32.5, n, "var(--ink)")).join("") + T(x + 88, 76, `stap ${b + 1}`, "var(--accent)", 14);
+        }).join("") + "</svg>";
+    };
     /* C₁ = ½(c − 1)², C₂ = ½(c − 3)², η = ½: volledige gradiënt en om beurt één punt */
     const vol = [0], om = [0];
     for (let k = 0; k < 10; k++) {
@@ -170,10 +179,14 @@ $$0-\tfrac12\,(0-2)=1 .$$
 <li>Doorloop ze in die volgorde. Voor \(i=1\) tot \(N\):
 $$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big) \tag{11.26}$$</li></ol>
 <h2>Mini-batches</h2>
-<p>Het compromis: neem het gemiddelde over <b>een klein groepje</b> van \(m\ll N\) punten.</p><ol><li>Kies \(m\) indices \(k_1,k_2,\dots,k_m\) uniform en willekeurig uit \(\{1,2,3,\dots,N\}\).</li>
+<p>Eén punt per stap is goedkoop maar ruw. Alle punten samen is precies maar duur. Het compromis is het gemiddelde over <b>een klein groepje</b> punten, een <b>mini-batch</b>.</p>
+<p>Trek je bijvoorbeeld de punten 5, 2, 9 en 11, dan is de stap:</p>
+$$c-\eta\cdot\tfrac14\big(\nabla C_{x^{\{5\}}}+\nabla C_{x^{\{2\}}}+\nabla C_{x^{\{9\}}}+\nabla C_{x^{\{11\}}}\big)$$
+<p>In het algemeen, met \(m\) punten per stap en \(m\) veel kleiner dan \(N\):</p><ol><li>Kies \(m\) indices \(k_1,k_2,\dots,k_m\) uniform en willekeurig uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk bij met
 $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big). \tag{11.27}$$</li></ol>
-<p>Het groepje \(\{x^{\{k_i\}}\}_{i=1}^m\) heet de <b>mini-batch</b>. Ook dit kan zonder teruglegging. Is \(N=Km\), splits de trainingsset dan willekeurig in \(K\) mini-batches en doorloop ze na elkaar. Eén epoch is dan \(K\) stappen.</p>
+<p><b>Ook dit kan zonder teruglegging.</b> Verdeel alle punten willekeurig in groepjes en doorloop die na elkaar. Met \(N=12\) punten en \(m=4\):</p><figure class="fig-plot">${batches()}</figure>
+<p>Na 3 stappen is elk punt één keer gebruikt. Algemeen is \(N=Km\): je hebt \(K\) mini-batches, dus een epoch telt \(K\) stappen.</p>
 <h2>De drie vergeleken</h2>
 <p>Fit een rechte \(c_0+c_1x\) aan \(N=40\) punten, met \(\eta=0.1\). Elke methode krijgt 15 epochs, dus evenveel rekenwerk. Dit zijn de paden van \((c_0,c_1)\), van de start linksonder naar het minimum (groen):</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${[["één punt", "600 stappen", "var(--warm)"], ["mini-batch, m = 5", "120 stappen", "var(--accent)"], ["alle punten", "15 stappen", "var(--muted)"]].map(([naam, st, kl], i) => `<div style="text-align:center;font-size:13.5px"><b style="color:${kl === "var(--muted)" ? "var(--ink)" : kl}">${naam}</b>${contourSVG({
         f: (a, b) => cost([a, b]), x: [-2, 1.6], yc: 0.25, W: 220, H: 220, levels: levelsFor(fopt, cost([-1.5, -1]) * 1.2, 8),
