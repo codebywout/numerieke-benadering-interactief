@@ -146,8 +146,7 @@ $$x^{(1)}=\begin{bmatrix}10\\1\end{bmatrix}+\frac1{11}\begin{bmatrix}-20\\-20\en
 <tr><td style="text-align:left">1</td><td>\((8.18,\ {-}0.82)\)</td><td>\(73.6\)</td><td>67%</td></tr>
 <tr><td style="text-align:left">2</td><td>\((6.69,\ 0.67)\)</td><td>\(49.3\)</td><td>67%</td></tr>
 <tr><td style="text-align:left">3</td><td>\((5.48,\ {-}0.55)\)</td><td>\(33.0\)</td><td>67%</td></tr></tbody></table></div>
-<p><b>Besluit.</b> Het pad zigzagt. Per stap blijft \(\left(\tfrac9{11}\right)^2\approx67\%\) van \(f\) over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig, ook al is elke stap de beste langs zijn rechte.</p></div><div class="prose"><p><b>Sneller rekenen.</b> Voor een kwadratische \(f\) met Hessiaan \(H\) en gradiënt \(g\) is de beste stap van steilste afdaling altijd</p>$$\alpha=\frac{g^Tg}{g^THg}.$$<p>Hier geeft dat \(\dfrac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\dfrac{800}{8800}=\dfrac1{11}\), hetzelfde als in stap 2.</p>
-<h2>Waarom zigzagt het?</h2>
+<p><b>Besluit.</b> Het pad zigzagt. Per stap blijft \(\left(\tfrac9{11}\right)^2\approx67\%\) van \(f\) over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig, ook al is elke stap de beste langs zijn rechte.</p></div><div class="prose"><h2>Waarom zigzagt het?</h2>
 <p><b>Elke bocht is \(90^\circ\).</b> Je stopt in het laagste punt langs de rechte. Daar is de helling in de richting \(p^{(k)}\) nul:</p>
 $$\nabla f(x^{(k)})^Tp^{(k)}=0$$
 <p>De nieuwe gradiënt staat dus <b>loodrecht</b> op de vorige richting, en de volgende stap ook.</p>
