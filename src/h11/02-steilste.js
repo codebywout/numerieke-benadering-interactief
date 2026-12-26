@@ -17,6 +17,29 @@ lessons.push({
 <svg viewBox="0 0 220 185" style="width:100%;max-width:300px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}"><defs><marker id="h11r${nr}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${[1211, 3500, 6800, 11400, 17500].map((f) => `<ellipse cx="85" cy="92" rx="${Math.sqrt(f).toFixed(1)}" ry="${Math.sqrt(f / 2).toFixed(1)}" style="fill:none;stroke:var(--muted);stroke-width:0.9;opacity:0.65"/>`).join("")}${tekening(pijl, lijn, stip)}</svg>
 <div style="font-size:14.5px;line-height:1.55;margin-top:8px">${uitleg}</div></div>`;
     };
+    /* f(t) = t² vanuit t = 3 met richting −6: waar land je na een stap α? */
+    const sprong = (a, titel, kleur, uitleg) => {
+      const X = (t) => 105 + t * 26, Y = (y) => 142 - y * 10.5, t1 = 3 - 6 * a;
+      return `<div style="text-align:center;font-size:14.5px;line-height:1.5"><b style="color:${kleur}">${titel}</b>
+<svg viewBox="0 0 210 180" style="width:100%;max-width:300px;display:block;margin:4px auto 6px;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}: van t = 3 naar t = ${t1}"><defs><marker id="h11s${a === 1 ? 3 : a === 0.5 ? 2 : 1}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>
+<polyline points="${linspace(-3.5, 3.5, 71).map((t) => `${X(t).toFixed(1)},${Y(t * t).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>
+<line x1="8" x2="202" y1="142" y2="142" style="stroke:var(--muted);stroke-width:1"/>
+${[3, t1].map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${Y(t * t)}" y2="156" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>`).join("")}
+<line x1="${X(3)}" x2="${X(t1)}" y1="156" y2="156" style="stroke:${kleur};stroke-width:3" marker-end="url(#h11s${a === 1 ? 3 : a === 0.5 ? 2 : 1})"/>
+<circle cx="${X(3)}" cy="${Y(9)}" r="5.5" style="fill:var(--ink);stroke:var(--surface);stroke-width:1.5"/><circle cx="${X(t1)}" cy="${Y(t1 * t1)}" r="6.5" style="fill:${kleur};stroke:var(--surface);stroke-width:1.5"/>
+<text x="${X(3) + 1}" y="175" text-anchor="middle" style="font-size:12px;fill:var(--muted)">3</text>${a < 0.2 ? "" : `<text x="${X(t1)}" y="175" text-anchor="middle" style="font-size:12px;fill:var(--muted)">${t1 < 0 ? "−3" : t1}</text>`}</svg>${uitleg}</div>`;
+    };
+    /* dezelfde drie stappen op de grafiek van F(α), met de namen erbij */
+    const hoogte = () => {
+      const X = (a) => 52 + a * 420, Y = (y) => 190 - y * 16;
+      const punt = (a, kl, naam, dx, dy, anker) => `<circle cx="${X(a)}" cy="${Y(F(a))}" r="6.5" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/><text x="${X(a) + dx}" y="${Y(F(a)) + dy}" text-anchor="${anker}" style="font-size:13.5px;font-weight:600;fill:${kl}">${naam}</text>`;
+      return `<svg viewBox="0 0 560 232" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="F(α) = (3 − 6α)² met de start, een te kleine, een goede en een te grote stap">
+<line x1="52" x2="540" y1="190" y2="190" style="stroke:var(--muted)"/><line x1="52" x2="52" y1="14" y2="190" style="stroke:var(--muted)"/><line x1="52" x2="${X(1)}" y1="${Y(9)}" y2="${Y(9)}" style="stroke:var(--muted);stroke-dasharray:4 4"/>
+<polyline points="${linspace(0, 1.04, 105).map((a) => `${X(a).toFixed(1)},${Y(F(a)).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>
+${[[1 / 12, "1/12"], [0.5, "1/2"], [1, "1"]].map(([a, l]) => `<text x="${X(a)}" y="207" text-anchor="middle" style="font-size:12px;fill:var(--muted)">${l}</text>`).join("")}<text x="${X(0.5)}" y="227" text-anchor="middle" style="font-size:13px;fill:var(--muted)">stapgrootte α</text>
+<text x="42" y="${Y(9) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">9</text><text x="42" y="194" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text><text x="60" y="20" style="font-size:13px;fill:var(--muted)">hoogte F(α)</text>
+${punt(0, "var(--ink)", "start", 12, -8, "start")}${punt(1 / 12, "var(--warm)", "te klein", 13, 2, "start")}${punt(0.5, "var(--ok)", "goed", 0, -14, "middle")}${punt(1, "var(--hot)", "te groot", -14, -8, "end")}</svg>`;
+    };
     const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
@@ -24,19 +47,13 @@ lessons.push({
 <p>Je staat in \(x^{(k-1)}\) en wil lager. Een <b>afdalingsmethode</b> herhaalt drie stappen, tot de gradiënt klein genoeg is:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px">${kaart(1, "Kies een richting", (pijl, lijn, stip) => '<polygon points="465,282 -135,-198 -455,202 145,682" style="fill:var(--ok);opacity:0.16"/>' + pijl(R0, [50, 12.5], "var(--accent)") + stip(R0, "var(--ink)"), tex`\(p^{(k)}\) is een <b>daalrichting</b>:<br>ze wijst naar de groene kant`)}${kaart(2, "Kies hoe ver", (pijl, lijn, stip) => lijn(R0, [-27, -83.8], "var(--accent)") + stip(R0, "var(--ink)") + stip([68.8, 36], "var(--warm)") + stip(R1, "var(--ok)") + stip([-19.4, -74.2], "var(--hot)"), tex`stapgrootte \(\alpha^{(k)}\gt0\):<br><span style="color:var(--warm)">te klein</span>, <span style="color:var(--ok)">goed</span>, <span style="color:var(--hot)">te groot</span>`)}${kaart(3, "Zet de stap", (pijl, lijn, stip) => pijl(R0, [32.8, -9], "var(--accent)") + pijl(R1, [8.5, 5.3], "var(--muted)", 2) + stip(R0, "var(--ink)") + stip(R1, "var(--ok)"), tex`\(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\)<br>en begin opnieuw bij 1`)}</div></figure><div class="prose">
 <p>Aan de groene kant is de helling negatief: \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\). Elke richting daar is goed. De <b>steilste afdaling</b> neemt de steilste (Eigenschap 11.1), zoals op de tekening:</p>$$p^{(k)}=-\nabla f(x^{(k-1)})$$
 <h2>Hoe ver ga je?</h2>
-<p>Langs de gekozen richting is \(f\) een functie van enkel \(\alpha\):</p>
+<p>Neem \(f(t)=t^2\) en sta in \(t=3\). De richting is \(p=-f'(3)=-6\). Je landt dus in \(t=3-6\alpha\):</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px">${sprong(1 / 12, "te klein", "var(--warm)", tex`\(\alpha=\tfrac1{12}\), land in \(2.5\)<br>nog ver van de bodem`)}${sprong(0.5, "goed", "var(--ok)", tex`\(\alpha=\tfrac12\), land in \(0\)<br>op de bodem`)}${sprong(1, "te groot", "var(--hot)", tex`\(\alpha=1\), land in \(-3\)<br>over het dal, even hoog`)}</div></figure><div class="prose">
+<p>Zet nu voor <b>elke</b> \(\alpha\) uit hoe hoog je landt. Dat is de functie \(F(\alpha)=(3-6\alpha)^2\):</p><figure class="fig-plot">${hoogte()}</figure>
+<p>Zo'n functie van enkel \(\alpha\) heb je altijd, ook met veel veranderlijken:</p>
 $$F(\alpha)=f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
-<p><b>Voorbeeld.</b> Neem \(f(t)=t^2\) en start in \(t=3\). De richting is \(p=-f'(3)=-6\), dus \(F(\alpha)=(3-6\alpha)^2\).</p><figure class="fig-plot">${ui.plot({
-        x: [0, 1.1], y: [0, 11], xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: "stapgrootte α", ylabel: "F(α)", height: 220, aria: "F(α) met een te kleine, een goede en een te grote stap",
-        series: [
-          { pts: Fkromme, color: "var(--accent)", width: 2.4 },
-          { pts: [[1 / 12, F(1 / 12)]], color: "var(--warm)", marker: true, r: 6, noLine: true, label: "te klein: nog ver van de bodem" },
-          { pts: [[0.5, 0]], color: "var(--ok)", marker: true, r: 6, noLine: true, label: "goed" },
-          { pts: [[1, 9]], color: "var(--hot)", marker: true, r: 6, noLine: true, label: "te groot: even hoog als de start" },
-        ],
-      })}</figure>
-<p>In een daalrichting begint \(F\) altijd met dalen, want \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\). Een <b>voldoende kleine</b> stap verlaagt \(f\) dus zeker. Een grote stap kan over het dal springen.</p>
-<p>Een methode die een goede \(\alpha\) zoekt, heet een <b>lijnzoekmethode</b>. Er zijn twee soorten.</p>
+<ul><li><b>Een voldoende kleine stap verlaagt \(f\) altijd.</b> In een daalrichting begint \(F\) met dalen, want \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\).</li>
+<li><b>Een grote stap kan over het dal springen.</b></li></ul>
+<p>Een <b>lijnzoekmethode</b> zoekt een goede \(\alpha\). Er zijn twee soorten.</p>
 <h2>Soort 1: exact lijnzoeken</h2>
 <p>Neem de <b>beste</b> \(\alpha\), het laagste punt van \(F\):</p>
 $$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
