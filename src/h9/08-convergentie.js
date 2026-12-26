@@ -144,15 +144,28 @@ $$\min_{p\in\mathcal M_k}\left\|X\begin{bmatrix}p(\lambda_1)&&\\&\ddots&\\&&p(\l
     );
     add(
       root,
-      V(tex`<p><b>Gegeven.</b> \(A=\operatorname{diag}(1,2,3,4)\), \(b=[1\ 1\ 1\ 1]^T\) en \(k=2\). Dan is \(p(A)b=[p(1)\ \ p(2)\ \ p(3)\ \ p(4)]^T\).</p>
-<h4>1. Nulpunten op twee eigenwaarden</h4>
-<p>Neem \(p(z)=(z-1)(z-4)\).</p>
-$$p(A)b=[0\ \ {-2}\ \ {-2}\ \ 0]^T,\qquad\|p(A)b\|_2=\sqrt{8}\approx2.83$$
-<h4>2. Nulpunten in de Ritz-waarden</h4>
-<p>Neem \(p(z)=\det(zI-H_2)=z^2-5z+5\), met nulpunten \(1.38\) en \(3.62\).</p>
-$$p(A)b=[1\ \ {-1}\ \ {-1}\ \ 1]^T,\qquad\|p(A)b\|_2=2$$
-<figure class="fig-plot">${figMonisch()}<figcaption>De bolletjes zijn de elementen \(p(1),\dots,p(4)\) van \(p(A)b\).</figcaption></figure>
-<p><b>Besluit.</b> Het is beter om \(|p|\) overal klein te houden dan enkele eigenwaarden exact te raken. De karakteristieke veelterm van \(H_2\) doet dat het best.</p>`),
+      V(tex`<p><b>Gegeven.</b> \(A=\operatorname{diag}(1,2,3,4)\), \(b=[1\ 1\ 1\ 1]^T\) en \(k=2\).</p>
+<p><b>Gevraagd.</b> Welke veelterm \(p(z)=z^2+c_1z+c_0\) maakt \(\|p(A)b\|_2\) zo klein mogelijk? Je mag dus twee nulpunten kiezen, maar er zijn vier eigenwaarden.</p>
+<h4>1. Wat is \(p(A)b\)?</h4>
+<p>\(A\) is diagonaal, dus \(p(A)\) heeft \(p(1),p(2),p(3),p(4)\) op de diagonaal. Maal \(b\), met enkel enen, geeft</p>
+$$p(A)b=\begin{bmatrix}p(1)\\p(2)\\p(3)\\p(4)\end{bmatrix},\qquad\|p(A)b\|_2^2=p(1)^2+p(2)^2+p(3)^2+p(4)^2.$$
+<p>Je zoekt dus een \(p\) die in de vier eigenwaarden samen klein is.</p>
+<h4>2. Poging: nulpunten op twee eigenwaarden</h4>
+<p>Leg de nulpunten op \(1\) en \(4\), dus \(p(z)=(z-1)(z-4)\). Daar is \(p\) nul, maar in \(2\) en \(3\) niet.</p>
+<h4>3. De keuze van Arnoldi: nulpunten in de Ritz-waarden</h4>
+<p>Twee stappen Arnoldi geven</p>
+$$H_2=\begin{bmatrix}2.5&\sqrt{1.25}\\\sqrt{1.25}&2.5\end{bmatrix},\qquad\det(zI-H_2)=(z-2.5)^2-1.25=z^2-5z+5.$$
+<p>De nulpunten zijn de Ritz-waarden \(1.38\) en \(3.62\). Ze liggen naast de eigenwaarden.</p>
+<h4>4. Vergelijk</h4>
+<div class="scroll-x"><table class="data" aria-label="De waarden van beide veeltermen in de vier eigenwaarden"><thead><tr><th>\(p(z)\)</th><th>\(p(1)\)</th><th>\(p(2)\)</th><th>\(p(3)\)</th><th>\(p(4)\)</th><th>som van kwadraten</th><th>norm</th></tr></thead><tbody>
+<tr><td>\((z-1)(z-4)\)</td><td>0</td><td>−2</td><td>−2</td><td>0</td><td>8</td><td>2.83</td></tr>
+<tr><td>\(z^2-5z+5\)</td><td>1</td><td>−1</td><td>−1</td><td>1</td><td>4</td><td><b>2</b></td></tr></tbody></table></div>
+<figure class="fig-plot">${figMonisch()}<figcaption>De bolletjes zijn de waarden in de eigenwaarden \(1,2,3,4\). Hoe dichter ze samen bij \(0\) liggen, hoe kleiner de norm. De blauwe raken \(0\) nergens, maar liggen er nooit verder dan \(1\) vandaan.</figcaption></figure>
+<h4>5. Kan het nog beter?</h4>
+<p>Nee. Het residu \(p(A)b=[1\ \ {-1}\ \ {-1}\ \ 1]^T\) staat loodrecht op \(b=[1\ 1\ 1\ 1]^T\) en op \(Ab=[1\ 2\ 3\ 4]^T\):</p>
+$$1-1-1+1=0,\qquad1-2-3+4=0.$$
+<p>Dat is precies de voorwaarde uit het bewijs hierboven.</p>
+<p><b>Besluit.</b> Twee eigenwaarden exact raken kost te veel in de andere twee. De karakteristieke veelterm van \(H_2\) verdeelt de fout over alle vier en geeft de kleinste norm.</p>`),
     );
     add(root, tex`<div class="prose"><h2>Voorbeeld 9.5</h2></div>`);
     add(
