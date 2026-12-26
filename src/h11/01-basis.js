@@ -60,64 +60,6 @@ $$\frac{\mathrm dF(\alpha)}{\mathrm d\alpha}=\sum_{i=1}^n\frac{\partial f(x)}{\p
         aria: "de richting −∇f in (10, 1) wijst niet naar het minimum in de oorsprong",
       })}</figure></div>`,
     );
-    {
-      const P0 = [10, 1],
-        g = [20, 20],
-        ng = Math.hypot(...g),
-        tan = [-1 / Math.SQRT2, 1 / Math.SQRT2],
-        L = 2.6;
-      const box = add(add(root, P(tex`<p>Draai de richting \(s\). Links zie je haar op de kaart, rechts de helling in die richting. Zoek waar \(f\) het snelst daalt.</p>`, "Zelf een richting kiezen")).lastElementChild, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'),
-        out = add(box, "<div></div>");
-      const curve = linspace(0, 360, 181).map((d) => [d, 20 * Math.cos((d * Math.PI) / 180) + 20 * Math.sin((d * Math.PI) / 180)]);
-      const draw = (d) => {
-        const t = (d * Math.PI) / 180,
-          s = [Math.cos(t), Math.sin(t)],
-          h = g[0] * s[0] + g[1] * s[1],
-          hr = Math.abs(h) < 1e-9 ? 0 : h,
-          ang = Math.round((Math.acos(Math.max(-1, Math.min(1, h / ng))) * 180) / Math.PI);
-        const col = hr > 0 ? "var(--warm)" : hr < 0 ? "var(--accent)" : "var(--ok)";
-        const note =
-          d === 225
-            ? "Gevonden. Dit is de richting van −∇f. De helling is −28.28 = −‖∇f‖₂, de kleinste van alle richtingen. Hier daalt f het snelst."
-            : d === 45
-              ? "Dit is de richting van ∇f zelf. De helling is +28.28 = ‖∇f‖₂, de grootste. Hier stijgt f het snelst. Draai de andere kant op."
-              : hr === 0
-                ? "De helling is nul. De richting s ligt op de stippellijn, dus ze raakt aan de hoogtelijn. De gradiënt staat er loodrecht op."
-                : `De hoek tussen s en ∇f is ${ang}°. Die is ${ang < 90 ? "kleiner" : "groter"} dan 90°, dus de helling ${nl(hr, 2)} is ${hr > 0 ? "positief en f stijgt" : "negatief en f daalt"}. ${hr < 0 ? "Het kan nog steiler." : ""}`;
-        out.innerHTML =
-          `<div class="split"><div>${contourSVG({
-            f: (x, y) => x * x + 10 * y * y,
-            x: [5.5, 14.5],
-            yc: 1,
-            levels: [60, 85, 110, 140, 175],
-            paths: [{ pts: [[P0[0] - 4 * tan[0], P0[1] - 4 * tan[1]], [P0[0] + 4 * tan[0], P0[1] + 4 * tan[1]]], color: "var(--muted)", width: 1.4, dash: "4 3", marker: false }],
-            arrows: [
-              { from: P0, to: [P0[0] + (L * g[0]) / ng, P0[1] + (L * g[1]) / ng], color: "var(--muted)" },
-              { from: P0, to: [P0[0] + L * s[0], P0[1] + L * s[1]], color: col },
-            ],
-            points: [{ at: P0, color: "var(--warm)" }],
-            xl: "x",
-            yl: "y",
-            aria: "richting s en gradiënt in het punt (10, 1)",
-          })}</div><div>${ui.plot({
-            x: [0, 360],
-            y: [-32, 32],
-            xticks: [0, 45, 135, 225, 315, 360],
-            xlabel: "φ in graden",
-            ylabel: "helling ∇fᵀs",
-            width: 400,
-            height: 250,
-            series: [
-              { pts: curve, color: "var(--muted)", width: 1.8, label: "helling voor elke φ" },
-              { pts: [[d, hr]], color: col, marker: true, r: 6, noLine: true, label: "jouw richting" },
-            ],
-          })}</div></div>` + noteP(note, d === 225);
-      };
-      const sl = ui.slider(c, { label: "hoek φ", min: 0, max: 355, step: 5, value: 0, fmt: (v) => v + "°" }, draw);
-      answerBtn(c, "toon −∇f", () => setSlider(sl, 225));
-      draw(0);
-    }
     add(
       root,
       tex`<div class="prose"><h2>De Hessiaan en de kromming</h2>
