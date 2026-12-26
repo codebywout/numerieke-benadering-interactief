@@ -19,6 +19,21 @@ function afbreekFiguur() {
   return cvSvg(182, "links steekt A maal q k uit de Krylov-ruimte en is er een nieuwe richting, rechts ligt hij er al in", h);
 }
 
+/* componenten van b volgens de vier eigenvectoren: links maar twee, rechts alle vier */
+function startvectorFiguur() {
+  let h = "";
+  [["breekt af na 2 stappen", [1, 1, 0, 0], "var(--warm)"], ["willekeurige b: breekt niet af", [0.7, 1, 0.45, 0.85], "var(--accent)"]].forEach(([titel, d, kl], p) => {
+    const x = 30 + p * 240;
+    h += cvTekst(x + 90, 18, titel, "var(--muted)") + cvLijn(x, 104, x + 180, 104);
+    d.forEach((v, i) => {
+      const m = x + 24 + i * 44;
+      h += v ? '<rect x="' + (m - 12) + '" y="' + (104 - v * 66) + '" width="24" height="' + v * 66 + '" style="fill:' + kl + '"/>' : cvTekst(m, 97, "0", "var(--hot)");
+      h += cvTekst(m, 124, "v" + "₁₂₃₄"[i], "var(--muted)");
+    });
+  });
+  return cvSvg(134, "links bevat b enkel de eigenvectoren v1 en v2, rechts bevat b ze alle vier", h);
+}
+
 lessons.push({
   id: "h9-afbreken",
   title: "Afbreken van de iteratie",
@@ -43,14 +58,19 @@ $$h_{21}\neq0,\quad h_{32}\neq0,\quad\dots,\quad h_{k,k-1}\neq0,\quad h_{k+1,k}=
 <p>De laatste term van (9.8) valt weg.</p>
 $$AQ_k=Q_kH_k$$
 <p>Elke \(Aq_j\) is dus een combinatie van \(q_1,\dots,q_k\). Met andere woorden, \(\mathcal K_k(A,b)\) is een <b>\(A\)-invariante</b> deelruimte. Zo heet een deelruimte \(\mathcal D\) met \(A\mathcal D\subseteq\mathcal D\).</p>
-<h2>Wat je dan weet</h2>
-<p>Men kan aantonen dat elke \(A\)-invariante deelruimte opgespannen wordt door eigenvectoren en eventueel hoofdvectoren van \(A\). We veronderstellen dat \(A\) diagonaliseerbaar is, dus</p>
-$$\mathcal K_k(A,b)=\langle v_1,\dots,v_k\rangle , \tag{9.9}$$
-<p>met \(v_1,\dots,v_k\) eigenvectoren van \(A\). Daaruit volgen twee dingen.</p>
-<ul>
-<li><b>De Ritz-waarden zijn exact.</b> Ze vallen samen met de eigenwaarden bij \(v_1,\dots,v_k\).</li>
-<li><b>De startvector is bijzonder.</b> \(q_1\) is een veelvoud van \(b\), dus \(b=\sum_{i=1}^kd_iv_i\). Afbreken kan enkel als \(b\) maar componenten heeft volgens een beperkt aantal eigenvectoren. Bij een willekeurig gekozen startvector is de kans daarop nul.</li>
-</ul>
+<h2>Gevolg 1: de Ritz-waarden zijn exact</h2>
+<p>Neem een Ritz-waarde \(\lambda\), dus \(H_ky=\lambda y\) met \(y\ne0\). Vermenigvuldig \(AQ_k=Q_kH_k\) rechts met \(y\):</p>
+$$A(Q_ky)=Q_kH_ky=\lambda\,(Q_ky).$$
+<p>Dus is \(\lambda\) een echte eigenwaarde van \(A\), met eigenvector \(Q_ky\). Zonder afbreken staat er rechts nog een extra term uit (9.8), en is \(\lambda\) maar een benadering.</p>
+<h2>Gevolg 2: de startvector is bijzonder</h2>
+<p>We veronderstellen dat \(A\) diagonaliseerbaar is. Dan wordt elke \(A\)-invariante deelruimte opgespannen door eigenvectoren van \(A\). (Is \(A\) niet diagonaliseerbaar, dan kunnen er ook hoofdvectoren bij zitten.) Hier zijn het er \(k\), want de ruimte heeft dimensie \(k\):</p>
+$$\mathcal K_k(A,b)=\langle v_1,\dots,v_k\rangle . \tag{9.9}$$
+<p>De startvector \(b\) zit zelf in die ruimte. Hij is dus een combinatie van maar \(k\) eigenvectoren, in plaats van alle \(m\):</p>
+$$b=\sum_{i=1}^kd_iv_i .$$
+<p>Hieronder zie je hoeveel \(b\) van elke eigenvector bevat, voor \(m=4\) en vier verschillende eigenwaarden.</p>
+${startvectorFiguur()}
+<p>Vermenigvuldigen met \(A\) rekt elk stuk \(d_iv_i\) enkel uit. Een eigenvector die niet in \(b\) zit, komt er dus nooit bij. Links kan Arnoldi na twee stappen geen nieuwe richting meer vinden.</p>
+<p>Kies je \(b\) willekeurig, dan is de kans nul dat zo'n stuk precies \(0\) is. In de praktijk zie je prematuur afbreken dus zelden.</p>
 <h2>Een voorbeeld</h2></div>`,
     );
     add(
