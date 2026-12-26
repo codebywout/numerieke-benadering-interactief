@@ -2,6 +2,23 @@
    Hoofdstuk 9 · stap 9: Afbreken van de iteratie (§9.1.3.3)
    ===================================================================== */
 
+/* links blijft er een rest over na aftrekken, rechts ligt Aq_k al in de Krylov-ruimte */
+function afbreekFiguur() {
+  let h = "";
+  [["rest ≠ 0: ga verder", true], ["rest = 0: stop", false]].forEach(([titel, rest], p) => {
+    const x = p * 240, O = [x + 50, 128], V = [x + 160, 128], D = [x + 160, rest ? 48 : 128];
+    const pijl = (a, b, kl) => {
+      const t = Math.atan2(b[1] - a[1], b[0] - a[0]), q = (u) => (b[0] - 11 * Math.cos(t + u)).toFixed(1) + "," + (b[1] - 11 * Math.sin(t + u)).toFixed(1);
+      return cvLijn(a[0], a[1], b[0] - 7 * Math.cos(t), b[1] - 7 * Math.sin(t), "stroke:" + kl + ";stroke-width:2.6") + '<polygon points="' + b[0] + "," + b[1] + " " + q(0.45) + " " + q(-0.45) + '" style="fill:' + kl + '"/>';
+    };
+    h += '<polygon points="' + [[14, 152], [186, 152], [222, 104], [50, 104]].map(([a, b]) => x + a + "," + b).join(" ") + '" style="fill:var(--accent);fill-opacity:0.12;stroke:var(--accent)"/>';
+    if (rest) h += cvLijn(O[0], O[1], V[0], V[1], "stroke:var(--accent);stroke-dasharray:5 4") + pijl(V, D, "var(--hot)") + cvTekst(x + 170, 80, "rest v", "var(--hot)", "start");
+    h += pijl(O, D, "var(--warm)") + (rest ? cvTekst(x + 92, 78, "Aqₖ", "var(--warm)") : cvTekst(x + 105, 120, "Aqₖ", "var(--warm)"));
+    h += cvTekst(x + 118, 20, titel, "var(--muted)") + cvTekst(x + 100, 172, "⟨q₁, …, qₖ⟩", "var(--accent)");
+  });
+  return cvSvg(182, "links steekt A maal q k uit de Krylov-ruimte en is er een nieuwe richting, rechts ligt hij er al in", h);
+}
+
 lessons.push({
   id: "h9-afbreken",
   title: "Afbreken van de iteratie",
@@ -10,9 +27,18 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Prematuur afbreken</h2>
-<p>Stel dat bij Algoritme 6, met \(k\lt m\), blijkt dat</p>
+<p>In stap \(k\) zoekt Algoritme 6 een nieuwe basisvector \(q_{k+1}\). Dat gaat zo.</p>
+<ol>
+<li>Bereken \(Aq_k\).</li>
+<li>Trek alles af wat al in de richtingen \(q_1,\dots,q_k\) ligt. Wat overblijft, noemen we de rest \(v\).</li>
+<li>Regel 8: \(h_{k+1,k}=\|v\|_2\), de <b>lengte van de rest</b>.</li>
+<li>Regel 9: \(q_{k+1}=v/h_{k+1,k}\), zodat de nieuwe vector lengte 1 heeft.</li>
+</ol>
+<p>Is \(h_{k+1,k}=0\), dan is er geen rest: \(Aq_k\) lag al volledig in de ruimte die je had. Er is geen nieuwe richting, en in regel 9 zou je door nul delen.</p>
+${afbreekFiguur()}
+<p>Gebeurt dat voor het eerst in een stap \(k\lt m\), dan stopt de iteratie vroeger dan de \(m\) stappen die normaal mogelijk zijn. Dat heet <b>prematuur afbreken</b>. In symbolen:</p>
 $$h_{21}\neq0,\quad h_{32}\neq0,\quad\dots,\quad h_{k,k-1}\neq0,\quad h_{k+1,k}=0 .$$
-<p>In regel 9 zou je dan door nul delen. De iteratie kan niet verder. Dat heet <b>prematuur afbreken</b>.</p>
+<p>Het klinkt als een mislukking, maar het is goed nieuws: je Ritz-waarden zijn dan exact. Hieronder zie je waarom.</p>
 <h2>De Krylov-ruimte is invariant</h2>
 <p>De laatste term van (9.8) valt weg.</p>
 $$AQ_k=Q_kH_k$$
