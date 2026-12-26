@@ -74,7 +74,6 @@ $$32\cdot27=864\ \text{gewichten}$$
 <h4>2. Met 32 gewone neuronen</h4>
 $$32\cdot120\,000=3\,840\,000\ \text{gewichten}$$
 <p><b>Besluit.</b> Met filters heb je ruim 4000 keer minder gewichten. Voor een groter beeld blijven het er \(864\), want de filter schuift gewoon verder.</p></div><div class="prose">
-<p>Het addendum vermeldt \(288=3\cdot3\cdot32\) gewichten. Daarin zijn de 3 kleuren vergeten.</p>
 <h2>Waarom "convolutioneel"?</h2>
 <p>Zo'n schuivende filter is een <b>convolutie</b>. Voor \(x\in\mathbb R^p\) en een filter \(g_{1-p},\dots,g_{p-1}\) is component \(k\)</p>
 $$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
