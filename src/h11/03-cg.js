@@ -14,17 +14,21 @@ lessons.push({
       X1 = [20 / 11, 20 / 11],
       CG = [[0, 0], X1, [10, 1]],
       eind = [{ at: [0, 0], color: "var(--warm)" }, { at: [10, 1], color: "var(--ok)" }];
-    /* waarom de helling nul is: in het laagste punt langs p staat de gradiënt loodrecht op p (zelfde schaal als contourSVG) */
+    /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
-      const u = 424 / 5.2, X = (x) => 30 + (x + 0.6) * u, Y = (y) => 122 - (y - 1.15) * u, h = 0.12,
-        T = (x, y, t, kl, an = "start") => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
-        hoek = [[X1[0] - h, X1[1] - h], [X1[0] - 2 * h, X1[1]], [X1[0] - h, X1[1] + h]];
-      return contourSVG({
-        f: kom, x: [-0.6, 4.6], yc: 1.15, W: 460, H: 260, grid: 120, levels: [18.01, 24.66, 30.01, 36.83, 45.01, 55.01, 66.01],
-        paths: [{ pts: [X1, [2.5, 2.5]], color: "var(--accent)", width: 1.6, dash: "5 4", marker: false }],
-        arrows: [{ from: [0, 0], to: X1, color: "var(--accent)" }, { from: X1, to: [X1[0] - 0.6, X1[1] + 0.6], color: "var(--warm)" }],
-        points: [{ at: [0, 0], color: "var(--ink)", r: 5 }, { at: X1, color: "var(--ok)", r: 5.5 }], xl: "x₁", yl: "x₂", aria: "in het laagste punt langs p staat de gradiënt loodrecht op p",
-      }).replace("</svg>", `<polyline points="${hoek.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>` + T(0.14, -0.06, "hier sta je", "var(--ink)") + T(1.05, 0.8, "αp", "var(--accent)") + T(1.98, 1.74, "hier land je: laagste punt langs p", "var(--ok)") + T(1.12, 2.3, "∇f", "var(--warm)", "end") + "</svg>");
+      const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        stip = (x, y, kl, r = 6.5) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`,
+        pijl = (x1, y1, x2, y2, kl, id) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${kl};stroke-width:2.8" marker-end="url(#${id})"/>`,
+        doos = (titel, id, binnen, onder) => `<div style="text-align:center;font-size:14.5px"><b>${titel}</b><svg viewBox="0 0 300 215" style="width:100%;max-width:380px;display:block;margin:6px auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${binnen}</svg>${onder}</div>`;
+      const kaart = [1211, 3500, 6800, 11400].map((f, k) => `<ellipse cx="110" cy="105" rx="${(1.35 * Math.sqrt(f)).toFixed(1)}" ry="${(1.35 * Math.sqrt(f / 2)).toFixed(1)}" style="fill:none;stroke:${k ? "var(--muted)" : "var(--ok)"};stroke-width:${k ? 0.9 : 2.2};opacity:${k ? 0.6 : 1}"/>`).join("")
+        + '<line x1="151" y1="121.3" x2="101" y2="183.8" style="stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4"/><polyline points="158.4,111.9 167.8,119.4 160.3,128.8" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>'
+        + pijl(218, 37.5, 154.6, 116.7, "var(--accent)", "h11la") + pijl(151, 121.3, 197, 158, "var(--warm)", "h11la")
+        + stip(218, 37.5, "var(--ink)") + stip(151, 121.3, "var(--ok)") + stip(110, 105, "var(--muted)", 3.5)
+        + T(227, 34, "start", "var(--ink)") + T(196, 86, "stap αp", "var(--accent)") + T(204, 166, "∇f", "var(--warm)") + T(117, 158, "landing", "var(--ok)", "end") + T(108, 97, "minimum", "var(--muted)", "middle");
+      const lijn = (a, b) => linspace(a, b, 41).map((x) => `${x.toFixed(1)},${(155 - 0.0105 * (x - 150) ** 2).toFixed(1)}`).join(" ");
+      const snede = `<polyline points="${lijn(40, 150)}" style="fill:none;stroke:var(--accent);stroke-width:2.8"/><polyline points="${lijn(150, 245)}" style="fill:none;stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 4"/><line x1="95" x2="205" y1="155" y2="155" style="stroke:var(--ok);stroke-width:2.2"/>`
+        + stip(40, 28, "var(--ink)") + stip(150, 155, "var(--ok)") + T(50, 26, "start", "var(--ink)") + T(93, 92, "daalt", "var(--accent)") + T(207, 92, "stijgt weer", "var(--muted)", "end") + T(150, 178, "landing: helling nul", "var(--ok)", "middle") + T(290, 206, "verder langs p →", "var(--muted)", "end");
+      return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 16px">${doos("Van opzij, langs p", "h11lb", snede, "de helling langs p is nul")}${doos("Van bovenaf", "h11la", kaart, "∇f staat loodrecht op p")}</div>`;
     };
     add(
       root,
