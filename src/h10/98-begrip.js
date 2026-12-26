@@ -31,8 +31,6 @@ lessons.push({
       { h: "Trainen en uitbreidingen" },
       { q: String.raw`Waarom heeft een convolutielaag veel minder gewichten dan een gewone laag op een beeld van \(200\times200\) pixels?`,
         a: String.raw`Een gewone laag verbindt elk neuron met alle \(200\cdot200\cdot3=120\,000\) invoerwaarden. De gewichtsmatrix heeft dan \(120\,000\) kolommen. Een convolutielaag past telkens dezelfde kleine filter toe op stukjes van het beeld. Je leert enkel de gewichten van die filters. Hun aantal hangt af van de grootte en het aantal filters, niet van het aantal pixels. De gewichtsmatrix is daardoor uiterst ijl en sterk gestructureerd.` },
-      { q: String.raw`Je voegt de strafterm \(\tfrac{\lambda}{N}\|W\|_F^2\) toe aan de kost. Wat verandert er aan een gradiëntstap met stapgrootte \(\alpha\)?`,
-        a: String.raw`De afgeleide van de strafterm is \(\tfrac{2\lambda}{N}W\). De stap wordt dus \(W\leftarrow\bigl(1-\tfrac{2\alpha\lambda}{N}\bigr)W-\alpha\nabla_W\mathrm{Kost}_{\text{data}}\). Elke stap krimpt eerst alle gewichten met een vaste factor, en zet dan de gewone stap. Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) krimpen ze 1 procent per stap. Zo blijven de gewichten klein en wordt de grens gladder, net als bij ridge in hoofdstuk 7.` },
     ]);
   },
 });

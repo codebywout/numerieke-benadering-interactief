@@ -37,40 +37,11 @@ const H10_randen = () => {
     + kader(6, 2, 1, 2, 1) + kader(210, 2, 1, 1, 1));
 };
 
-/* kost = fout + straf voor twee netwerken, met λ/N = 0.01 */
-const H10_straf = () => {
-  const M = 270, X0 = 150, H = 34;
-  const rij = (y, t1, t2, fout, straf) => {
-    const blok = (x, v, kleur) => v ? `<rect x="${x}" y="${y}" width="${v * M}" height="${H}" style="fill:${kleur};fill-opacity:.55;stroke:${kleur};stroke-width:1.5"/><text x="${x + (v * M) / 2}" y="${y + 22}" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-family:var(--font-mono)">${v.toFixed(2)}</text>` : "";
-    return H10_tekst(70, y + 14, t1, "var(--ink)") + H10_tekst(70, y + 31, t2)
-      + blok(X0, fout, "var(--accent)") + blok(X0 + fout * M, straf, "var(--warm)")
-      + H10_tekst(X0 + (fout + straf) * M + 46, y + 22, "kost " + (fout + straf).toFixed(2), "var(--ink)");
-  };
-  const legende = (x, kleur, t) => `<rect x="${x}" y="122" width="13" height="13" style="fill:${kleur};fill-opacity:.55;stroke:${kleur}"/><text x="${x + 20}" y="133" style="fill:var(--muted);font-size:13px">${t}</text>`;
-  return H10_svg(520, 142, "netwerk 1 met gewichten 6 en 8 heeft kost 1.00, netwerk 2 met gewichten 3 en 4 heeft kost 0.45",
-    rij(8, "netwerk 1", "gewichten 6 en 8", 0, 1) + rij(62, "netwerk 2", "gewichten 3 en 4", 0.2, 0.25)
-    + legende(X0, "var(--accent)", "fout op de data") + legende(X0 + 140, "var(--warm)", "straf"));
-};
-
 lessons.push({
   id: "h10-uitbreidingen",
   title: "Uitbreidingen, CNN's en regularisatie",
   lead: "Twee manieren om een neuraal netwerk beter te maken. Een convolutioneel netwerk heeft veel minder gewichten nodig. Regularisatie houdt de gewichten klein, zodat het netwerk beter veralgemeent.",
   build(root) {
-    const sw = (w) => Array.from({ length: 201 }, (_, i) => -0.3 + i * 0.003).map((x) => [x, sigm(w * x)]);
-    /* twee bijna gelijke punten; de rode balk is het verschil in uitvoer */
-    const sprong = (w, kleur, titel) => {
-      const a = sigm(-0.05 * w), b = sigm(0.05 * w);
-      return `<div style="text-align:center;font-size:13.5px"><b>${titel}</b><br><span style="color:var(--hot)">verschil ${(b - a).toFixed(2)}</span>${ui.plot({
-        x: [-0.3, 0.3], y: [0, 1.05], xlabel: "x", height: 200, aria: titel + ": het verschil in uitvoer tussen twee bijna gelijke punten",
-        series: [
-          { pts: sw(w), color: kleur },
-          { pts: [[0.05, a], [0.05, b]], color: "var(--hot)", width: 4 },
-          { pts: [[-0.05, a], [0.05, a]], color: "var(--hot)", width: 1.2, dash: "4 3" },
-          { pts: [[-0.05, a], [0.05, b]], color: kleur, marker: true, r: 5, noLine: true },
-        ],
-      })}</div>`;
-    };
     add(
       root,
       tex`<div class="prose"><h2>Het probleem: beelden zijn te groot</h2>
@@ -109,19 +80,9 @@ $$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
 $$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
 <p>Voor beelden bestaat hetzelfde in meer dimensies. Het beeld is dan een driedimensionale tensor (hoogte, breedte, kleur) en de filter een kleine tensor. Zulke producten kan je heel snel berekenen met snelle transformaties.</p>
 <h2>Overfitting vermijden met regularisatie</h2>
-<p><b>Overfitting</b>: het netwerk volgt de trainingspunten perfect, maar werkt slecht op nieuwe punten. Vaak zijn de gewichten dan te groot.</p>
-<h3>Groot gewicht, grote sprong</h3>
-<p>Neem twee bijna gelijke punten, \(x=-0.05\) en \(x=0.05\). Hoeveel verschilt de uitvoer?</p><figure class="fig-plot"><div class="split"><div>${sprong(1, "var(--accent)", "klein gewicht, σ(x)")}</div><div>${sprong(50, "var(--warm)", "groot gewicht, σ(50x)")}</div></div></figure>
-<p>Met een groot gewicht kan een nieuw punt, vlak naast een trainingspunt, dus een heel ander antwoord krijgen.</p>
-<h3>De oplossing: een straf op de gewichten</h3>
-<p>Tel bij de kost een straf op: \(\tfrac\lambda N\) keer de som van de kwadraten van alle gewichten. Met \(\tfrac\lambda N=0.01\):</p><figure class="fig-plot">${H10_straf()}</figure>
-<p>Netwerk 1 maakt geen fout, maar krijgt een zware straf. <b>Netwerk 2 wint</b>: een kleine fout, met kleinere gewichten. In formulevorm:</p>
-$$\mathrm{Kost}=\underbrace{\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2}_{\text{fout op de data}}+\underbrace{\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2}_{\text{straf}} \tag{10.16}$$
-<ul>
-<li>\(\lambda\gt0\) is de <b>regularisatieparameter</b>: hoe groter, hoe zwaarder de straf.</li>
-<li>\(\|W^{[l]}\|_2^2\) is hier de som van de kwadraten van alle gewichten in laag \(l\) (Frobeniusnorm).</li>
-<li>Biases krijgen meestal geen straf: ze maken de sigmoïde niet steiler.</li>
-</ul>
+<p>Ook een netwerk kan de trainingsdata nauwkeurig volgen en toch slecht veralgemenen. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Dezelfde technieken helpen. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 , \tag{10.16}$$
+<p>met \(\lambda\gt0\) de <b>regularisatieparameter</b>. Grote gewichten maken neuronen gevoelig voor hun invoer, en dus minder betrouwbaar op nieuwe gegevens. Voor de biases speelt dat minder, die staan meestal niet in de strafterm.</p>
+<p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), niet de matrix-2-norm. De factor \(\tfrac12\) uit (10.14) is weggelaten. Dat verandert enkel de schaal van \(\lambda\).</p>
 <h2>Het effect van \(\lambda\)</h2>
 <p>Hier is een groter netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen, drie keer getraind op de elf punten van Figuur 10.5. \(\|W\|\) is de wortel uit de som van de kwadraten van alle gewichten.</p><figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div></figure>
 <p>Hoe groter \(\lambda\), hoe kleiner de gewichten. Is \(\lambda\) te groot, dan geeft het netwerk een punt op. Je kiest \(\lambda\) best met validatiedata, zoals in hoofdstuk 7.</p></div>`,
