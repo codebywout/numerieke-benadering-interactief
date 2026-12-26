@@ -2,6 +2,19 @@
    Hoofdstuk 9 · stap 13: Eén iteratiestap van het QR-algoritme (§9.2.2.2)
    ===================================================================== */
 
+/* de uitstulping schuift langs de diagonaal naar buiten (m = 5, ℓ = 1) */
+function uitstulpingFiguur() {
+  const s = 15;
+  let h = "";
+  [["start", null], ["Q₁", [2, 0]], ["Q₂,₃", [3, 1]], ["Q₃,₄", [4, 2]], ["Q₄,₅", null]].forEach(([titel, u], k) => {
+    const x = 4 + k * 99;
+    h += hesRooster(x, 34, 5, s, titel, (i, j) => (u && i === u[0] && j === u[1] ? ["var(--hot)", "+", "var(--hot)"] : i > j + 1 ? [null] : ["var(--accent)"]));
+    if (k < 4) h += cvLijn(x + 79, 72, x + 90, 72, "stroke:var(--muted)") + `<polygon points="${x + 97},72 ${x + 89},68 ${x + 89},76" style="fill:var(--muted)"/>`;
+  });
+  return cvSvg(136, "de eerste reflectie maakt een uitstulping in kolom 1, de volgende schuiven ze naar kolom 2 en 3, en de laatste duwt ze uit de matrix",
+    h + cvTekst(142, 130, "maakt ze", "var(--hot)") + cvTekst(290, 130, "schuift ze op", "var(--hot)") + cvTekst(438, 130, "weg", "var(--accent)"));
+}
+
 lessons.push({
   id: "h9-qr-stap",
   title: "Eén stap van het impliciet verschoven QR-algoritme",
@@ -9,37 +22,52 @@ lessons.push({
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Wat moet één stap doen?</h2>
-<p>Je vertrekt van een Hessenberg-matrix \(A^{(k-1)}\) en kiest \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), met \(m\gt\ell\). Ze bepalen \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Eén stap berekent</p>
+      tex`<div class="prose"><h2>Het idee</h2>
+<p>In de vorige les vroeg elke stap een volledig product met \(p(A)\) en een QR-factorisatie. Dat kost \(\mathcal O(m^3)\) bewerkingen per stap. Het <b>impliciet</b> verschoven QR-algoritme doet wiskundig hetzelfde, maar berekent \(p(A)\) nooit. Het gebruikt er enkel de <b>eerste kolom</b> van.</p>
+<ol>
+<li>Bereken die eerste kolom, \(x\).</li>
+<li>Pas een reflectie toe die bij \(x\) hoort. Dat verstoort de Hessenberg-vorm een beetje.</li>
+<li>Herstel de Hessenberg-vorm met kleine reflecties.</li>
+</ol>
+<p>Elke reflectie mengt maar enkele rijen en kolommen. Een volledige stap kost zo maar \(\mathcal O(m^2)\) bewerkingen.</p>
+<h2>Wat moet één stap doen?</h2>
+<p>Je vertrekt van een Hessenberg-matrix \(A^{(k-1)}\) en kiest \(\ell\) verschuivingen \(\rho_1^{(k)},\dots,\rho_\ell^{(k)}\), met \(m\gt\ell\). Voor \(\ell=1\) neem je bijvoorbeeld het element rechtsonder in \(A^{(k-1)}\). Ze bepalen \(p^{(k)}(z)=(z-\rho_1^{(k)})\cdots(z-\rho_\ell^{(k)})\). Eén stap berekent</p>
 $$A^{(k)}={Q^{(k)}}^*A^{(k-1)}Q^{(k)}, \tag{9.18}$$
 <p>met drie eigenschappen.</p>
 <ol>
 <li>\(A^{(k)}\) heeft <b>dezelfde eigenwaarden</b> als \(A^{(k-1)}\), want \(Q^{(k)}\) is unitair.</li>
-<li>\(A^{(k)}\) is <b>opnieuw een Hessenberg-matrix</b>.</li>
+<li>\(A^{(k)}\) is <b>opnieuw een Hessenberg-matrix</b>, zodat de volgende stap weer goedkoop is.</li>
 <li><b>De eerste kolom van \(Q^{(k)}\)</b> is \(\gamma\,p^{(k)}(A^{(k-1)})e_1\), met \(\gamma\) een schaalfactor. Daar komt de convergentie vandaan, zoals de volgende les toont.</li>
 </ol>
 <p>Hieronder laten we de index \(k\) weg.</p>
 <h2>Stap 1. De vector x</h2>
-<p>Bereken \(x\) door \(e_1\) met één factor per keer te vermenigvuldigen. Kies \(\gamma\gt0\) zodat \(\|x\|_2=1\).</p>
+<p>\(x\) is de eerste kolom van \(p(A)\), geschaald tot lengte 1 met \(\gamma\gt0\).</p>
 $$x=\gamma\,(A-\rho_1I)(A-\rho_2I)\cdots(A-\rho_\ell I)\,e_1$$
-<p>Door de Hessenberg-structuur voegt elke factor hoogstens één element toe. Enkel de eerste \(\ell+1\) elementen van \(x\) zijn dus verschillend van nul. Noem die samen \(\tilde x\in\mathbb C^{\ell+1}\). Voor \(m=5\) en \(\ell=2\) is dat</p>
+<p>Voor \(\ell=1\) is dat gewoon de eerste kolom van \(A-\rho_1I\). Daar staan maar twee getallen, want \(A\) is Hessenberg. Bij meer verschuivingen vermenigvuldig je met één factor per keer. Elke factor voegt hoogstens één element toe. Voor \(m=5\) en \(\ell=2\) is dat</p>
 $$\begin{bmatrix}\times\\0\\0\\0\\0\end{bmatrix}\xrightarrow{A-\rho_2I}\begin{bmatrix}\times\\\times\\0\\0\\0\end{bmatrix}\xrightarrow{A-\rho_1I}\begin{bmatrix}\times\\\times\\\times\\0\\0\end{bmatrix}.$$
+<p>Enkel de eerste \(\ell+1\) elementen van \(x\) zijn dus verschillend van nul. Noem die samen \(\tilde x\in\mathbb C^{\ell+1}\).</p>
 <h2>Stap 2. De eerste reflectie</h2>
 <p>Kies een Householder-transformatie \(Q_{1,\ell+1}\in\mathbb C^{(\ell+1)\times(\ell+1)}\) met \(Q_{1,\ell+1}^*\tilde x=e_1\), en vul aan met de eenheidsmatrix.</p>
 $$Q_1=\begin{bmatrix}Q_{1,\ell+1}&0\\0&I_{m-(\ell+1)}\end{bmatrix}$$
-<p>De eerste kolom van \(Q_1\) is dan \(x\). Bereken \(Q_1^*AQ_1\). Dat mengt de eerste \(\ell+1\) rijen en kolommen, en daardoor verschijnen er elementen onder de subdiagonaal. Voor \(m=5\) en \(\ell=1\) is dat er één.</p>
+<p>De eerste kolom van \(Q_1\) is dan \(x\). Bereken \(Q_1^*AQ_1\). Voor \(m=5\) en \(\ell=1\) krijg je</p>
 $$Q_1^*AQ_1=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\\color{red}{+}&\times&\times&\times&\times\\0&0&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
-<p>Dat rode element heet de <b>uitstulping</b>, of <b>bulge</b>.</p>
+<p>Dat rode element heet de <b>uitstulping</b>, of <b>bulge</b>. <b>Waar komt het vandaan?</b> Rechts vermenigvuldigen met \(Q_1\) mengt kolom 1 en 2. Kolom 2 heeft een getal op rij 3, namelijk \(a_{32}\). Een stuk daarvan komt nu in kolom 1 terecht.</p>
+<p>Voor \(\ell=2\) mengt \(Q_1\) de eerste drie kolommen, en bestaat de uitstulping uit drie elementen.</p>
 <h2>Stap 3. De uitstulping wegduwen</h2>
-<p>Een reflectie \(Q_{2,3}\) op rij en kolom 2 en 3 maakt de uitstulping nul. Ze mengt ook kolom 2 en 3, en daardoor verschijnt er een nieuwe uitstulping in kolom 2.</p>
-$$Q_{2,3}^*\,Q_1^*AQ_1\,Q_{2,3}=\begin{bmatrix}\times&\times&\times&\times&\times\\\times&\times&\times&\times&\times\\0&\times&\times&\times&\times\\0&\color{red}{+}&\times&\times&\times\\0&0&0&\times&\times\end{bmatrix}$$
-<p>Zo schuift ze telkens één plaats op langs de diagonaal, tot ze uit de matrix valt. In het algemeen is</p>
+<p>Je herstelt de Hessenberg-vorm zoals in Algoritme 8, kolom per kolom. Voor \(\ell=1\) gaat dat zo.</p>
+<ol>
+<li>Een reflectie \(Q_{2,3}\) op rij 2 en 3 maakt de uitstulping in kolom 1 nul.</li>
+<li>Rechts vermenigvuldigen mengt dan kolom 2 en 3. Om dezelfde reden als daarnet verschijnt er een nieuwe uitstulping, nu in kolom 2.</li>
+<li>Herhaal met \(Q_{3,4}\), \(Q_{4,5}\), enzovoort. Bij de laatste is er geen volgende rij meer, en is de uitstulping weg.</li>
+</ol>
+${uitstulpingFiguur()}
+<p>In het algemeen is</p>
 $$Q_2=Q_{2,\ell+2}\,Q_{3,\ell+3}\cdots Q_{m-1,m} ,$$
 <p>waarbij je elke tweede index begrenst op \(m\).</p>
 <h2>Klopt de eerste kolom nog?</h2>
-<p>Ja. \(Q_2\) werkt niet in op de eerste rij, dus \(Q_2e_1=e_1\). Voor \(Q=Q_1Q_2\) is dan</p>
+<p>Ja. Alle reflecties in \(Q_2\) beginnen pas bij rij 2. De eerste kolom van \(Q_2\) is dus nog \(e_1\). Voor \(Q=Q_1Q_2\) is dan</p>
 $$Qe_1=Q_1(Q_2e_1)=Q_1e_1=x=\gamma\,p(A)e_1 .$$
-<h2>De speler</h2>
+<h2>Volg zelf een stap</h2>
 <p>Eén stap op een \(6\times6\) Hessenberg-matrix. Rood is de uitstulping. De gele band toont welke rijen en kolommen de reflectie mengt, en een groene rand welk element nul wordt.</p></div>`,
     );
     /* speler: bulge chasing op een 6×6 Hessenberg-matrix, met controle van de drie eisen
@@ -264,13 +292,13 @@ $$A^{(0)}=H\approx\begin{bmatrix}3.35&-1.56&-0.23&1.40\\-7.23&2.38&6.44&2.61\\0&
 <p>Normaliseer de eerste kolom van \(A^{(0)}-\rho I\).</p>
 $$\begin{bmatrix}0.98\\-7.23\\0\\0\end{bmatrix}\quad\Longrightarrow\quad x\approx\begin{bmatrix}0.13\\-0.99\\0\\0\end{bmatrix}$$
 <h4>2. De eerste reflectie maakt een uitstulping</h4>
-<p>\(Q_1\) mengt rij en kolom 1 en 2.</p>
+<p>\(Q_1\) mengt rij en kolom 1 en 2. De uitstulping is het element \(-1.17\) uit kolom 2, maal \(-0.99\), het tweede element van \(x\).</p>
 $$Q_1^TA^{(0)}Q_1\approx\begin{bmatrix}3.57&-7.20&-6.41&-2.40\\-1.53&2.17&-0.64&-1.74\\\color{red}{1.16}&0.16&2.88&1.73\\0&0&0.19&2.38\end{bmatrix}$$
 <h4>3. De uitstulping schuift op</h4>
-<p>\(Q_{2,3}\) mengt rij en kolom 2 en 3.</p>
+<p>\(Q_{2,3}\) mengt rij en kolom 2 en 3. De \(1.16\) wordt nul, en in kolom 2 verschijnt \(0.11\).</p>
 $$Q_{2,3}^TQ_1^TA^{(0)}Q_1Q_{2,3}\approx\begin{bmatrix}3.57&1.86&-9.46&-2.40\\1.92&2.66&0.81&2.43\\0&0.01&2.39&0.32\\0&\color{red}{0.11}&0.15&2.38\end{bmatrix}$$
 <h4>4. De uitstulping verdwijnt</h4>
-<p>\(Q_{3,4}\) mengt rij en kolom 3 en 4. Er is geen kolom 5, dus er komt geen nieuwe.</p>
+<p>\(Q_{3,4}\) mengt rij en kolom 3 en 4. De \(0.11\) wordt nul. Er is geen rij 5, dus er komt geen nieuwe uitstulping.</p>
 $$A^{(1)}\approx\begin{bmatrix}3.57&1.86&3.48&9.12\\1.92&2.66&-2.51&-0.52\\0&-0.11&2.43&0.14\\0&0&0.32&2.34\end{bmatrix}$$
 <p><b>Besluit.</b> \(A^{(1)}\) is weer een Hessenberg-matrix met dezelfde eigenwaarden. De eerste kolom van \(Q^{(1)}=Q_1Q_{2,3}Q_{3,4}\) is \(x\).</p>
 $$Q^{(1)}\approx\begin{bmatrix}0.13&0.79&0.07&0.59\\-0.99&0.11&0.01&0.08\\0&0.60&-0.09&-0.79\\0&0&-0.99&0.12\end{bmatrix}$$`),
