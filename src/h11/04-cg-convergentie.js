@@ -34,6 +34,15 @@ lessons.push({
         + T(X(0) + 12, Y(0) + 16, "start", "var(--ink)") + T(146, 42, "K₁: een rechte", "var(--warm)", "end") + T(X(a) + 14, Y(a) + 5, "x⁽¹⁾, het beste punt op K₁", "var(--accent)")
         + T(X(10), 104, "x⁽²⁾ = x*", "var(--ok)", "middle") + T(30, 227, "K₂: het hele vlak", "var(--ok)") + "</svg>";
     };
+    /* hoogte boven het minimum voor start, x(1) en x(2): 55, 36.8 en 0 */
+    const hoogtes = () => {
+      const X = (h, t = -1) => 330 + t * 34 * Math.sqrt(h), Y = (h) => 168 - 2.5 * h,
+        T = (x, y, t, kl, an = "start") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        dal = linspace(-7.8, 5, 65).map((u) => `${(330 + 34 * u).toFixed(1)},${Y(u * u).toFixed(1)}`).join(" "),
+        punt = (h, kl) => `<line x1="${X(h)}" x2="${X(h)}" y1="${Y(h)}" y2="168" style="stroke:${kl};stroke-width:2;stroke-dasharray:5 4"/><circle cx="${X(h)}" cy="${Y(h)}" r="6" style="fill:${kl}"/>`;
+      return `<svg viewBox="0 0 540 196" style="width:100%;max-width:560px;display:block;margin:0 auto" role="img" aria-label="hoogte boven het minimum: start 55, x(1) 36.8, x(2) 0"><line x1="40" x2="520" y1="168" y2="168" style="stroke:var(--line);stroke-width:1.4"/><polyline points="${dal}" style="fill:none;stroke:var(--muted);stroke-width:2"/>${punt(55, "var(--warm)")}${punt(36.8, "var(--accent)")}${punt(0, "var(--ok)")}`
+        + T(X(55) + 14, Y(55) + 2, "start", "var(--warm)") + T(X(55) - 8, 120, "55", "var(--warm)", "end") + T(X(36.8) + 14, Y(36.8) + 2, "x⁽¹⁾", "var(--accent)") + T(X(36.8) + 8, 130, "36.8", "var(--accent)") + T(330, 190, "x⁽²⁾ = x*, hoogte 0", "var(--ok)", "middle") + "</svg>";
+    };
     /* Voorbeeld 11.2: aantal eigenwaarden (van 1000) per interval van breedte 0.1, gedeeld door de mediaan, van 0.4 tot 1.8 */
     const hist = (n, kl, titel, onder) => {
       const X = (v) => 24 + (v - 0.4) * 180, Y = (c) => 150 - c * 0.26;
@@ -54,16 +63,13 @@ lessons.push({
 <p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${besteFig()}</figure>
 <p>Op \(\mathcal K_1\) ligt het beste punt waar de rechte de laagste hoogtelijn raakt (blauw). In \(\mathcal K_2\) is dat het minimum zelf.</p>
 <h3>Wat betekent "beste"?</h3>
-<p>Het beste punt is het <b>laagste</b> punt: daar is \(f\) het kleinst. Hoe hoog je nog boven het minimum zit, bereken je uit de fout \(e=x-x^*\):</p>
-$$\underbrace{f(x)-f(x^*)}_{\text{hoogte boven het minimum}}=\tfrac12\,e^TAe$$
-<p>In het voorbeeld is \(e^TAe=e_1^2+10\,e_2^2\):</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">punt</th><th>fout \(e\)</th><th>\(e^TAe\)</th><th>hoogte</th></tr></thead><tbody>
-<tr><td style="text-align:left">start</td><td>\(({-}10,\ {-}1)\)</td><td>\(100+10=110\)</td><td>\(55\)</td></tr>
-<tr><td style="text-align:left">\(x^{(1)}\)</td><td>\(({-}8.18,\ 0.82)\)</td><td>\(66.9+6.7=73.6\)</td><td>\(36.8\)</td></tr>
-<tr><td style="text-align:left">\(x^{(2)}\)</td><td>\((0,\ 0)\)</td><td>\(0\)</td><td style="color:var(--ok)">\(0\)</td></tr></tbody></table></div>
-<p>De wortel uit \(e^TAe\) heet de <b>\(A\)-norm</b> van de fout:</p>
-$$\|e\|_A=\sqrt{e^TAe}$$
-<p>Laagste punt en kleinste fout in de \(A\)-norm zijn dus hetzelfde. In die norm staat de stelling:</p></div>`,
+<p>Het beste punt ligt het <b>laagst in het dal</b>. In het voorbeeld zak je in twee stappen van hoogte 55 naar 0:</p><figure class="fig-plot">${hoogtes()}</figure>
+<p>Die hoogte volgt uit de <b>fout</b> \(e=x-x^*\), de afstand die je in elke richting nog moet afleggen:</p>
+$$\text{hoogte}=f(x)-f(x^*)=\tfrac12\,e^TAe=\tfrac12\,(e_1^2+10\,e_2^2)$$
+<p>Voor \(x^{(1)}\) is \(e=(1.82,\ 1.82)-(10,\ 1)=({-}8.18,\ 0.82)\), dus de hoogte is \(\tfrac12(66.9+6.7)=36.8\).</p>
+<p>De \(10\) komt uit \(A\): het dal is steiler in de richting \(x_2\), dus een fout in \(x_2\) telt zwaarder. De gewone lengte van \(e\) houdt daar geen rekening mee. Daarom meet je de fout met de <b>\(A\)-norm</b>:</p>
+$$\|e\|_A=\sqrt{e^TAe},\qquad\text{dus}\qquad\text{hoogte}=\tfrac12\,\|e\|_A^2$$
+<p><b>Het beste punt is dus het punt met de kleinste fout in de \(A\)-norm.</b> Zo zegt de stelling het:</p></div>`,
     );
     add(
       root,
