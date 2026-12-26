@@ -5,12 +5,28 @@
 lessons.push({
   id: "h11-cg",
   title: "Toegevoegde gradiënten",
-  lead: "Kan steilste afdaling sneller met bijna geen extra werk? Ja. Neem in de nieuwe zoekrichting een stukje van de vorige richting mee. Dat is het algoritme van de toegevoegde gradiënten.",
+  lead: "Steilste afdaling zigzagt. Neem in elke nieuwe richting een stukje van de vorige richting mee, en het zigzaggen stopt. Dat kost bijna geen extra werk.",
   build(root) {
+    /* doorlopend voorbeeld: A = diag(1, 10), b = (10, 10), x* = (10, 1) */
+    const kom = (x, y) => 0.5 * ((x - 10) ** 2 + 10 * (y - 1) ** 2),
+      niveaus = [1.51, 6.01, 14.01, 24.66, 36.83, 55.01],
+      SD = sdExact([1, 10], [-10, -1], 14).map((q) => [q[0] + 10, q[1] + 1]),
+      X1 = [20 / 11, 20 / 11],
+      CG = [[0, 0], X1, [10, 1]],
+      eind = [{ at: [0, 0], color: "var(--warm)" }, { at: [10, 1], color: "var(--ok)" }];
+    const legende = (...r) => `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:4px;font-size:13.5px">${r.map(([k, t]) => `<span style="color:${k};font-weight:600">${t}</span>`).join("")}</div>`;
     add(
       root,
-      tex`<div class="prose"><h2>Principe en basisiteratie</h2>
-<p>Steilste afdaling zigzagt, omdat elke nieuwe richting loodrecht op de vorige staat. De <b>toegevoegde gradiënten</b> veranderen enkel de zoekrichting \(p^{(k)}\), in lijn 6. Die wordt een combinatie van \(-\nabla f(x^{(k)})\) en de vorige richting \(p^{(k-1)}\). De factor \(\beta^{(k)}\) is zo gekozen dat de richtingen elkaar niet meer in de weg zitten.</p></div>`,
+      tex`<div class="prose"><h2>Het idee</h2>
+<p>Bij steilste afdaling staat elke nieuwe richting loodrecht op de vorige. Daardoor steek je telkens het dal over. De <b>toegevoegde gradiënten</b> buigen de richting bij, zodat je erlangs loopt:</p>
+$$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdaling}}+\underbrace{\beta^{(k)}\,p^{(k-1)}}_{\text{stukje vorige richting}}$$<figure class="fig-plot">${contourSVG({
+        f: kom, x: [-1, 11.6], yc: 0.9, W: 560, H: 184, grid: 150, levels: niveaus,
+        paths: [{ pts: SD, color: "var(--hot)", width: 1.8 }, { pts: CG, color: "var(--accent)", width: 2.6 }],
+        points: eind, xl: "x₁", yl: "x₂", aria: "vanuit (0,0) zigzagt steilste afdaling naar (10,1), de toegevoegde gradiënten komen er in twee stappen",
+      })}${legende(["var(--hot)", "steilste afdaling"], ["var(--accent)", "toegevoegde gradiënten: 2 stappen"])}</figure>
+<p>De eerste stap is dezelfde. Vanaf de tweede stap maakt \(\beta\) het verschil. Dit voorbeeld wordt verderop nagerekend.</p>
+<h2>Het algoritme</h2>
+<p>De rest blijft zoals bij steilste afdaling met exact lijnzoeken. Enkel lijn 5 en 6 zijn nieuw:</p></div>`,
     );
     root.appendChild(
       ui.algo("Algoritme 10 · toegevoegde gradiënten (basis), vereist x⁽⁰⁾", [
@@ -25,27 +41,29 @@ lessons.push({
     );
     add(
       root,
-      tex`<div class="prose"><h2>Toepassing op stelsels</h2>
-<p>De methode wordt vaak gebruikt voor stelsels</p>$$Ax=b, \tag{11.3}$$
-<p>met \(m\) zeer groot en \(A\in\mathbb R^{m\times m}\) symmetrisch positief definiet, genoteerd \(A\gt0\). De oplossing \(x^*\) is dan het minimum van</p>$$f(x):=\tfrac12x^TAx-x^Tb. \tag{11.4}$$
-<p>Dat volgt uit Stelling 11.1.2, want</p>
-$$\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A .$$
-<p>Een stelsel oplossen en een kwadratische functie minimaliseren is hier dus hetzelfde. We vullen Algoritme 10 in voor (11.4), met het <b>residu</b></p>$$r^{(k)}=b-Ax^{(k)}$$
-<p>Merk op dat \(\nabla f(x^{(k)})=-r^{(k)}\).</p><p><b>Lijn 3.</b> In het minimum langs de zoekrechte is de richtingsafgeleide nul.</p>$$p^{(k-1)T}\,\nabla f\big(x^{(k-1)}+\alpha^{(k)}p^{(k-1)}\big)=0$$
-<p>Met \(\nabla f(x)=Ax-b\) wordt dat \(p^{(k-1)T}\big(A(x^{(k-1)}+\alpha^{(k)}p^{(k-1)})-b\big)=0\). Daaruit volgt</p>
+      tex`<div class="prose"><p>Met \(\beta^{(k)}=0\) krijg je gewoon steilste afdaling terug.</p>
+<h2>Een stelsel oplossen is een minimum zoeken</h2>
+<p>De methode dient vooral voor grote stelsels</p>$$Ax=b, \tag{11.3}$$
+<p>met \(A\in\mathbb R^{m\times m}\) symmetrisch positief definiet, genoteerd \(A\gt0\). Bekijk daarvoor de functie</p>$$f(x):=\tfrac12x^TAx-x^Tb. \tag{11.4}$$
+<p>Haar gradiënt en Hessiaan zijn</p>$$\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A .$$
+<p>De gradiënt is nul precies als \(Ax=b\). Omdat \(A\gt0\), is dat punt een minimum (Stelling 11.1.2). <b>Het minimum van \(f\) is dus de oplossing \(x^*\) van het stelsel.</b></p>
+<h2>Het algoritme voor stelsels</h2>
+<p>Het <b>residu</b> \(r^{(k)}=b-Ax^{(k)}\) zegt hoeveel er nog scheelt. Het is ook de steilste richting omlaag, want \(r^{(k)}=-\nabla f(x^{(k)})\). Vul dat in in Algoritme 10:</p>
+<p><b>De stapgrootte (lijn 3).</b> In het laagste punt langs de rechte is de helling nul:</p>
+$$p^{(k-1)T}\underbrace{\Big(A\big(x^{(k-1)}+\alpha^{(k)}p^{(k-1)}\big)-b\Big)}_{-r^{(k-1)}+\alpha^{(k)}Ap^{(k-1)}}=0$$
+<p>Los op naar \(\alpha^{(k)}\):</p>
 $$\alpha^{(k)}=\frac{p^{(k-1)T}r^{(k-1)}}{p^{(k-1)T}Ap^{(k-1)}} . \tag{11.5}$$
-<p><b>Lijn 4.</b> Naast \(x\) werk je ook het residu bij.</p>
+<p><b>De stap (lijn 4).</b> Werk naast \(x\) ook het residu bij. Het product \(Ap^{(k-1)}\) heb je al van bij \(\alpha^{(k)}\):</p>
 $$x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k-1)},\qquad r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}$$
-<p>Het product \(Ap^{(k-1)}\) heb je al nodig voor \(\alpha^{(k)}\). Je gebruikt het dus twee keer.</p>
-<p><b>Lijn 5.</b> Omdat \(\nabla f(x^{(k)})=-r^{(k)}\), wordt de factor</p>
+<p><b>De factor (lijn 5).</b> De gradiënten worden residu's:</p>
 $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
-<p>Kies je ten slotte \(x^{(0)}=0\) als startwaarde, dan is \(r^{(0)}=b\). Zo kom je tot Algoritme 11.</p></div>`,
+<p>Start je in \(x^{(0)}=0\), dan is \(r^{(0)}=b\). Dat geeft Algoritme 11:</p></div>`,
     );
     root.appendChild(
       ui.algo("Algoritme 11 · toegevoegde gradiënten voor stelsels (basis)", [
         "p⁽⁰⁾ = r⁽⁰⁾ = b,  x⁽⁰⁾ = 0",
         "for k = 1, 2, … do",
-        "  α⁽ᵏ⁾ = p⁽ᵏ⁻¹⁾ᵀr⁽ᵏ⁻¹⁾/p⁽ᵏ⁻¹⁾ᵀAp⁽ᵏ⁻¹⁾",
+        "    α⁽ᵏ⁾ = p⁽ᵏ⁻¹⁾ᵀr⁽ᵏ⁻¹⁾/p⁽ᵏ⁻¹⁾ᵀAp⁽ᵏ⁻¹⁾",
         "    x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + α⁽ᵏ⁾ p⁽ᵏ⁻¹⁾",
         "    r⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ − α⁽ᵏ⁾ A p⁽ᵏ⁻¹⁾",
         "    β⁽ᵏ⁾ = r⁽ᵏ⁾ᵀ r⁽ᵏ⁾ / r⁽ᵏ⁻¹⁾ᵀ r⁽ᵏ⁻¹⁾",
@@ -55,133 +73,53 @@ $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
     );
     add(
       root,
-      tex`<div class="prose"><h2>Een klein voorbeeld</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Een stelsel met oplossing \(x^*=(1,1)^T\), en start \(x^{(0)}=0\).</p>
-$$A=\begin{bmatrix}2&0\\0&1\end{bmatrix},\qquad b=\begin{bmatrix}2\\1\end{bmatrix}$$
+      tex`<div class="prose"><h2>Voorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het stelsel van de eerste figuur, met oplossing \(x^*=(10,1)^T\).</p>
+$$A=\begin{bmatrix}1&0\\0&10\end{bmatrix},\qquad b=\begin{bmatrix}10\\10\end{bmatrix}$$
 <h4>1. Eerste stap</h4>
-<p>Start met \(r^{(0)}=p^{(0)}=b\).</p>
-$$\alpha^{(1)}=\frac{p^{(0)T}r^{(0)}}{p^{(0)T}Ap^{(0)}}=\frac{4+1}{2\cdot4+1\cdot1}=\frac59$$
-$$x^{(1)}=\frac59\begin{bmatrix}2\\1\end{bmatrix}=\begin{bmatrix}10/9\\5/9\end{bmatrix},\qquad r^{(1)}=b-Ax^{(1)}=\begin{bmatrix}-2/9\\4/9\end{bmatrix}$$
+<p>Start met \(x^{(0)}=0\) en \(p^{(0)}=r^{(0)}=b\).</p>
+$$\alpha^{(1)}=\frac{p^{(0)T}r^{(0)}}{p^{(0)T}Ap^{(0)}}=\frac{100+100}{100+1000}=\frac2{11}$$
+$$x^{(1)}=\frac2{11}\begin{bmatrix}10\\10\end{bmatrix}=\frac{20}{11}\begin{bmatrix}1\\1\end{bmatrix}$$
+$$r^{(1)}=\begin{bmatrix}10\\10\end{bmatrix}-\frac2{11}\begin{bmatrix}10\\100\end{bmatrix}=\frac{90}{11}\begin{bmatrix}1\\-1\end{bmatrix}$$
 <h4>2. Nieuwe richting</h4>
-$$\beta^{(1)}=\frac{r^{(1)T}r^{(1)}}{r^{(0)T}r^{(0)}}=\frac{20/81}{5}=\frac4{81}$$
-$$p^{(1)}=r^{(1)}+\frac4{81}p^{(0)}=\frac1{81}\begin{bmatrix}-10\\40\end{bmatrix}$$
+$$\beta^{(1)}=\frac{r^{(1)T}r^{(1)}}{r^{(0)T}r^{(0)}}=\frac{2\cdot(90/11)^2}{200}=\frac{81}{121}$$
+$$p^{(1)}=r^{(1)}+\beta^{(1)}p^{(0)}=\frac{90}{11}\begin{bmatrix}1\\-1\end{bmatrix}+\frac{81}{121}\begin{bmatrix}10\\10\end{bmatrix}=\frac{180}{121}\begin{bmatrix}10\\-1\end{bmatrix}$$
+<p>Het stukje vorige richting draait de pijl recht naar het minimum (alle pijlen op halve lengte):</p><figure class="fig-plot">${contourSVG({
+        f: kom, x: [-0.6, 11.4], yc: -0.1, W: 460, H: 236, grid: 130, levels: niveaus,
+        paths: [{ pts: [[0, 0], X1], color: "var(--muted)", width: 1.8 }],
+        arrows: [
+          { from: X1, to: [X1[0] + 45 / 11, X1[1] - 45 / 11], color: "var(--hot)" },
+          { from: [X1[0] + 45 / 11, X1[1] - 45 / 11], to: [X1[0] + 900 / 121, X1[1] - 90 / 121], color: "var(--warm)" },
+          { from: X1, to: [X1[0] + 900 / 121, X1[1] - 90 / 121], color: "var(--accent)" },
+        ],
+        points: [{ at: X1, color: "var(--ink)" }, { at: [10, 1], color: "var(--ok)" }], xl: "x₁", yl: "x₂", aria: "vanuit x(1): r(1) plus β p(0) geeft p(1), dat naar het minimum wijst",
+      })}${legende(["var(--hot)", "r⁽¹⁾"], ["var(--warm)", "β⁽¹⁾p⁽⁰⁾"], ["var(--accent)", "som p⁽¹⁾"], ["var(--ok)", "minimum x*"])}</figure>
 <h4>3. Tweede stap</h4>
-$$\alpha^{(2)}=\frac{p^{(1)T}r^{(1)}}{p^{(1)T}Ap^{(1)}}=\frac{180/729}{1800/6561}=\frac9{10}$$
-$$x^{(2)}=\begin{bmatrix}10/9\\5/9\end{bmatrix}+\frac9{10}\cdot\frac1{81}\begin{bmatrix}-10\\40\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}$$
+$$\alpha^{(2)}=\frac{p^{(1)T}r^{(1)}}{p^{(1)T}Ap^{(1)}}=\frac{11}{20}$$
+$$x^{(2)}=\frac{20}{11}\begin{bmatrix}1\\1\end{bmatrix}+\frac{11}{20}\cdot\frac{180}{121}\begin{bmatrix}10\\-1\end{bmatrix}=\begin{bmatrix}10\\1\end{bmatrix}=x^*$$
 <h4>4. Vergelijk met steilste afdaling</h4>
-<p>Die neemt in de tweede stap gewoon \(p=r^{(1)}\), met \(\alpha=\tfrac56\). Ze komt uit in \(\left(\tfrac{25}{27},\tfrac{25}{27}\right)\) en blijft daarna zigzaggen.</p>
-<p><b>Besluit.</b> De toegevoegde gradiënten zijn na twee stappen exact, steilste afdaling niet.</p></div><div class="prose"><h2>Demo, steilste afdaling naast toegevoegde gradiënten</h2>
-<p><b>De vraag.</b> Neem \(A=\operatorname{diag}(\kappa,1)\) en kies waar de oplossing \(x^*\) ligt, dan is \(b=Ax^*\). Zoek de ligging van \(x^*\) waarvoor steilste afdaling de meeste stappen nodig heeft. Hoeveel stappen hebben de toegevoegde gradiënten dan nodig?</p>
-<p><b>Wat je ziet.</b> Links steilste afdaling, rechts de toegevoegde gradiënten, allebei vanuit \(x^{(0)}=0\) (oranje) op dezelfde hoogtelijnen van \(f\). Het groene punt is \(x^*\). Onder de figuren staan de stappen van de toegevoegde gradiënten met hun \(\alpha\) en \(\beta\). De laatste regel controleert Eigenschap 11.3 hieronder. De zin eronder telt de stappen tot \(\|r^{(k)}\|_2/\|b\|_2\lt10^{-6}\).</p>
-<p><b>Probeer dit.</b> Je start bij het voorbeeld hierboven, met \(\kappa=2\) en \(x^*=(1,1)\), dus \(b=(2,1)\). Draai \(x^*\) rond en maak \(\kappa\) groter. Lukt het niet, druk dan op "toon het slechtste geval".</p></div>`,
-    );
-    {
-      const KS = [1, 2, 5, 10, 20];
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'),
-        out = add(box, "<div></div>");
-      let ki = 1,
-        deg = 45;
-      const solve = (kap, d, cg) => {
-        const t = (d * Math.PI) / 180,
-          xs = [Math.SQRT2 * Math.cos(t), Math.SQRT2 * Math.sin(t)],
-          b = [kap * xs[0], xs[1]],
-          Av = (v) => [kap * v[0], v[1]],
-          nb = Math.hypot(...b);
-        let x = [0, 0],
-          r = b.slice(),
-          p = b.slice(),
-          rr = dotv(r, r);
-        const pts = [x.slice()],
-          rows = [],
-          rs = [r.slice()],
-          ps = [p.slice()];
-        for (let k = 1; k <= 3000 && Math.sqrt(rr) / nb > 1e-6; k++) {
-          const d0 = cg ? p : r,
-            Ad = Av(d0),
-            a = rr / dotv(d0, Ad);
-          x = [x[0] + a * d0[0], x[1] + a * d0[1]];
-          r = [r[0] - a * Ad[0], r[1] - a * Ad[1]];
-          const rn = dotv(r, r),
-            be = rn / rr;
-          if (cg) p = [r[0] + be * p[0], r[1] + be * p[1]];
-          rows.push({ a, be, x: x.slice(), rn: Math.sqrt(rn) / nb });
-          rr = rn;
-          pts.push(x.slice());
-          rs.push(r.slice());
-          ps.push(p.slice());
-        }
-        return { xs, pts, rows, rs, ps, kap, steps: rows.length };
-      };
-      const worst = (kap) => {
-        let bd = 0,
-          bn = -1;
-        for (let d = 0; d <= 90; d += 5) {
-          const n = solve(kap, d, false).steps;
-          if (n > bn) {
-            bn = n;
-            bd = d;
-          }
-        }
-        return bd;
-      };
-      const pic = (S, col, name) =>
-        `<div><div style="font:600 13px var(--font-body);color:var(--muted);text-align:center">${name}</div>${contourSVG({
-          f: (x, y) => 0.5 * (S.kap * (x - S.xs[0]) ** 2 + (y - S.xs[1]) ** 2),
-          x: [-0.4, 1.8],
-          yc: 0.7,
-          W: 300,
-          H: 260,
-          levels: levelsFor(0, 0.5 * (S.kap * S.xs[0] ** 2 + S.xs[1] ** 2) * 1.6, 9),
-          paths: [{ pts: S.pts.slice(0, 40), color: col, width: 2 }],
-          points: [{ at: [0, 0], color: "var(--warm)" }, { at: S.xs, color: "var(--ok)", r: 4 }],
-          xl: "x₁",
-          yl: "x₂",
-          aria: "pad van " + name,
-        })}</div>`;
-      const draw = () => {
-        const kap = KS[ki],
-          SD = solve(kap, deg, false),
-          CG = solve(kap, deg, true),
-          w = worst(kap),
-          hit = deg === w && kap > 1;
-        const f3 = (v) => nl(v, 3);
-        const rows = CG.rows.map((q, k) => [k + 1, f3(q.a), k + 1 < CG.rows.length ? f3(q.be) : "", `(${nl(q.x[0], 2)}, ${nl(q.x[1], 2)})`]);
-        const chk = CG.steps >= 2 ? `<div class="readout"><span class="chip good"><b>r⁽⁰⁾ᵀr⁽¹⁾</b>${nl(Math.abs(dotv(CG.rs[0], CG.rs[1])) < 1e-12 ? 0 : dotv(CG.rs[0], CG.rs[1]), 3)}</span><span class="chip good"><b>p⁽⁰⁾ᵀAp⁽¹⁾</b>${nl(Math.abs(kap * CG.ps[0][0] * CG.ps[1][0] + CG.ps[0][1] * CG.ps[1][1]) < 1e-12 ? 0 : kap * CG.ps[0][0] * CG.ps[1][0] + CG.ps[0][1] * CG.ps[1][1], 3)}</span></div>` : "";
-        const note =
-          kap === 1
-            ? "Met κ = 1 is A = I. De hoogtelijnen zijn cirkels, −∇f wijst altijd naar x*, en beide methodes zijn in één stap klaar. Maak κ groter."
-            : CG.steps === 1
-              ? `Hier ligt x* op een as. Dan is b een eigenvector van A en zijn beide methodes in één stap klaar. Draai x* weg van de as.`
-              : hit
-                ? `Gevonden. Bij κ = ${kap} heeft steilste afdaling met x* onder ${deg}° het meeste werk, ${SD.steps} stappen. De toegevoegde gradiënten hebben er nog altijd maar 2 nodig.`
-                : `Steilste afdaling heeft ${SD.steps} stappen nodig, de toegevoegde gradiënten 2. Zoek een ligging van x* waarbij steilste afdaling nog trager is.`;
-        out.innerHTML = `<div class="split">${pic(SD, "var(--hot)", "steilste afdaling")}${pic(CG, "var(--accent)", "toegevoegde gradiënten")}</div>` + stepTable(["k", "α⁽ᵏ⁾", "β⁽ᵏ⁾", "x⁽ᵏ⁾"], rows, rows.length - 1, "stappen van de toegevoegde gradiënten") + chk + noteP(note, hit);
-      };
-      ui.slider(c, { label: "κ", min: 0, max: KS.length - 1, step: 1, value: ki, fmt: (v) => KS[v] }, (v) => {
-        ki = v;
-        draw();
-      });
-      const sl = ui.slider(c, { label: "hoek van x*", min: 0, max: 90, step: 5, value: deg, fmt: (v) => v + "°" }, (v) => {
-        deg = v;
-        draw();
-      });
-      answerBtn(c, "toon het slechtste geval", () => {
-        if (KS[ki] === 1) ki = 3;
-        c.querySelector("input").value = ki;
-        c.querySelector("output").textContent = KS[ki];
-        setSlider(sl, worst(KS[ki]));
-      });
-      draw();
-    }
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> De toegevoegde gradiënten zijn altijd na hoogstens twee stappen exact. Steilste afdaling heeft er soms tientallen nodig, en meer bij een grotere \(\kappa\). De eerste stap is dezelfde. Pas vanaf de tweede stap telt \(\beta^{(1)}p^{(0)}\) mee. De twee getallen onder de tabel zijn telkens nul, zoals Eigenschap 11.3 zegt.</p></div>`,
-    );
-    add(
-      root,
-      tex`<div class="prose"><h2>Eigenschappen</h2>
-<p>De vectoren van Algoritme 11 hebben twee belangrijke eigenschappen. De eerste volgt rechtstreeks uit de stappen.</p></div>`,
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap</th><th>steilste afdaling</th><th>toegevoegde gradiënten</th></tr></thead><tbody>
+<tr><td style="text-align:left">1</td><td>\((1.82,\ 1.82)\)</td><td>\((1.82,\ 1.82)\)</td></tr>
+<tr><td style="text-align:left">2</td><td>\((3.31,\ 0.33)\)</td><td style="color:var(--ok)">\((10,\ 1)\), klaar</td></tr>
+<tr><td style="text-align:left">3</td><td>\((4.52,\ 1.55)\)</td><td></td></tr></tbody></table></div>
+<p><b>Besluit.</b> De toegevoegde gradiënten zijn exact na twee stappen. Steilste afdaling blijft zigzaggen.</p></div><div class="prose"><h2>Waarom werkt het?</h2>
+<p>Rek de \(x_2\)-as uit met een factor \(\sqrt{10}\), dan worden de ellipsen cirkels:</p></div><figure class="fig-plot"><div class="split">${[
+        ["gewoon", kom, 1.6, 1],
+        ["uitgerekt", (x, y) => kom(x, y / Math.sqrt(10)), 3.2, Math.sqrt(10)],
+      ].map(([naam, f, yc, q]) => `<div><div style="text-align:center;font-size:13.5px;font-weight:600;color:var(--muted)">${naam}</div>${contourSVG({
+        f, x: [-1.5, 12.5], yc, W: 300, H: 250, levels: niveaus,
+        arrows: [
+          { from: [0, 0], to: [X1[0], X1[1] * q], color: "var(--warm)" },
+          { from: [X1[0], X1[1] * q], to: [10, q], color: "var(--accent)" },
+        ],
+        points: [{ at: [10, q], color: "var(--ok)" }], aria: "de twee stappen, " + naam,
+      })}</div>`).join("")}</div>${legende(["var(--warm)", "stap 1, langs p⁽⁰⁾"], ["var(--accent)", "stap 2, langs p⁽¹⁾"])}</figure><div class="prose">
+<p>Rechts staan de twee richtingen <b>loodrecht</b> op elkaar. De eerste stap stopt waar hij een cirkel raakt, en loodrecht op een raaklijn ligt het middelpunt. De tweede stap komt dus recht in het minimum uit.</p>
+<p>In de gewone coördinaten betekent dat \(p^{(1)T}Ap^{(0)}=0\). Zulke richtingen heten <b>\(A\)-toegevoegd</b>. Daar komt de naam vandaan. Nagerekend:</p>
+$$p^{(1)T}Ap^{(0)}=\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}\begin{bmatrix}10\\100\end{bmatrix}=\frac{180}{121}(100-100)=0$$
+<p>Opmerking 11.1 in de cursus noemt de residu's \(A\)-toegevoegd, maar (11.8) hieronder gaat over de zoekrichtingen.</p>
+<h2>De eigenschappen</h2>
+<p>Ook bij meer stappen blijft dit gelden. De residu's staan onderling loodrecht, en de richtingen zijn onderling \(A\)-toegevoegd. Een nieuwe stap maakt een vorige dus nooit ongedaan. De cursus begint met de ruimte waarin alles gebeurt:</p></div>`,
     );
     add(
       root,
@@ -194,7 +132,12 @@ $$\begin{aligned}\mathcal K_k(A,b)&=\langle b,Ab,\dots,A^{k-1}b\rangle\\&=\langl
     );
     add(
       root,
-      tex`<div class="prose"><p>Waarom geldt (11.6)? In het begin is \(x^{(1)}=\alpha^{(1)}b\) en \(r^{(0)}=p^{(0)}=b\). Elke stap voegt hoogstens één factor \(A\) toe, in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus in \(\langle b,Ab,\dots,A^{k-1}b\rangle\). Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p></div>`,
+      P(tex`<p>In het begin is \(r^{(0)}=p^{(0)}=b\) en \(x^{(1)}=\alpha^{(1)}b\). Elke stap voegt hoogstens één factor \(A\) toe, in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus in \(\langle b,Ab,\dots,A^{k-1}b\rangle\).</p>
+<p>Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p>`, "Waarom klopt dit?"),
+    );
+    add(
+      root,
+      tex`<div class="prose"><p>In woorden: na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) uit hoofdstuk 9. De \(x\)'en, de \(p\)'s en de \(r\)'en spannen allemaal diezelfde ruimte op.</p></div>`,
     );
     add(
       root,
@@ -232,16 +175,11 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
     );
     add(
       root,
-      tex`<div class="prose"></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> De vectoren uit het voorbeeld hierboven.</p>
-<h4>1. De residu's zijn orthogonaal (11.7)</h4>
-$$r^{(0)T}r^{(1)}=2\cdot\left(-\tfrac29\right)+1\cdot\tfrac49=0$$
-<h4>2. De zoekrichtingen voldoen aan (11.8)</h4>
-$$p^{(0)T}Ap^{(1)}=\begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2&0\\0&1\end{bmatrix}\begin{bmatrix}-10/81\\40/81\end{bmatrix}=\frac{-40+40}{81}=0$$
-</div><div class="prose"><p>De naam toegevoegde gradiënten komt van eigenschap (11.8). Men zegt dat de zoekrichtingen <b>\(A\)-toegevoegd</b> zijn. Opmerking 11.1 in de cursus zegt dat van de residu's, maar (11.8) gaat over de zoekrichtingen.</p>
-
+      tex`<div class="prose"><p>In het voorbeeld klopt (11.7) ook: \(r^{(1)T}r^{(0)}=\tfrac{90}{11}(10-10)=0\).</p>
 <h2>De standaardvorm</h2>
-<p>Vervang je in lijn 3 van Algoritme 11 de teller met (11.11), en voeg je een stopcriterium toe, dan krijg je de standaardvorm van het algoritme.</p></div>`,
+<p>In de praktijk gebruik je Algoritme 12. Er zijn twee verschillen met Algoritme 11:</p>
+<ul><li><b>Lijn 3:</b> de teller van \(\alpha^{(k)}\) is \(r^{(k-1)T}r^{(k-1)}\). Door (11.11) in het bewijs is dat hetzelfde getal, en je hebt het toch al nodig voor \(\beta\).</li>
+<li><b>Lijn 6 tot 8:</b> je stopt zodra het residu klein genoeg is.</li></ul></div>`,
     );
     root.appendChild(
       ui.algo(
@@ -249,7 +187,7 @@ $$p^{(0)T}Ap^{(1)}=\begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2&0\\0&1\end{bm
         [
           "p⁽⁰⁾ = r⁽⁰⁾ = b,  x⁽⁰⁾ = 0",
           "for k = 1, 2, …, k_max do",
-          "  α⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ᵀr⁽ᵏ⁻¹⁾/p⁽ᵏ⁻¹⁾ᵀAp⁽ᵏ⁻¹⁾",
+          "    α⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ᵀr⁽ᵏ⁻¹⁾/p⁽ᵏ⁻¹⁾ᵀAp⁽ᵏ⁻¹⁾",
           "    x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + α⁽ᵏ⁾ p⁽ᵏ⁻¹⁾",
           "    r⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ − α⁽ᵏ⁾ A p⁽ᵏ⁻¹⁾",
           "    if ‖r⁽ᵏ⁾‖₂ < ε then",
@@ -263,7 +201,7 @@ $$p^{(0)T}Ap^{(1)}=\begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2&0\\0&1\end{bm
     );
     add(
       root,
-      tex`<div class="prose"><p>Je hebt enkel producten van \(A\) met vectoren nodig, één per iteratie. Je hoeft \(A\) niet te ontbinden of als volle matrix op te slaan. De methode is dus zeer geschikt voor grote matrices met veel nullen.</p></div>`,
+      tex`<div class="prose"><p>Per stap heb je maar <b>één product van \(A\) met een vector</b> nodig. Je hoeft \(A\) niet te ontbinden. Daarom is de methode zo geschikt voor grote matrices met veel nullen.</p></div>`,
     );
     ui.quiz(root, {
       q: "Wat is het enige verschil tussen Algoritme 12 en steilste afdaling met exacte lijnzoek op (11.4)?",
