@@ -187,7 +187,7 @@ $$x^{(2)}=x^{(1)}+0.55\,p^{(1)}\approx\begin{bmatrix}1.82\\1.82\end{bmatrix}+\be
 <p><b>In een rond dal is het makkelijk.</b> De eerste stap stopt waar hij een cirkel raakt. Ga je daar loodrecht verder, dan kom je recht in het middelpunt uit, en dat is het minimum.</p>
 <p><b>Maak het dal dus rond.</b> Rek de \(x_2\)-as uit met een factor \(\sqrt{10}\), dan worden de ellipsen cirkels. Dezelfde twee stappen zien er dan zo uit:</p></div><figure class="fig-plot"><div class="split">${rond(1)}${rond(Math.sqrt(10))}</div></figure><div class="prose">
 <p>De dikke lijn is de hoogtelijn waar de eerste stap stopt. Rechts staat \(p^{(1)}\) loodrecht op \(p^{(0)}\). Daarom ben je na twee stappen klaar.</p>
-<p><b>Terug naar de gewone coördinaten.</b> Uitgerekt wordt een richting \((p_1,p_2)\) gelijk aan \((p_1,\sqrt{10}\,p_2)\). Loodrecht betekent dat het inwendig product nul is:</p>
+<p><b>Terug naar de gewone coördinaten.</b> Neem twee richtingen \(p=(p_1,p_2)\) en \(q=(q_1,q_2)\), bijvoorbeeld \(p=p^{(1)}\) en \(q=p^{(0)}\). Uitgerekt worden ze \((p_1,\sqrt{10}\,p_2)\) en \((q_1,\sqrt{10}\,q_2)\). Ze staan dan loodrecht op elkaar als hun inwendig product nul is:</p>
 $$p_1q_1+\sqrt{10}\,p_2\cdot\sqrt{10}\,q_2=p_1q_1+10\,p_2q_2=p^TAq=0$$
 <p>De matrix \(A\) doet dus het uitrekken voor jou. Richtingen met \(p^TAq=0\) heten <b>\(A\)-toegevoegd</b>, en daar komt de naam vandaan.</p>
 <p><b>Nagerekend</b> voor de twee richtingen uit het voorbeeld:</p>
