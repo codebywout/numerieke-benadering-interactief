@@ -43,7 +43,6 @@ lessons.push({
     const recht = NN.train([2, 2], 3, NN_X, Yt, 3000, 3000).at(-1).p;
     const getraind = NN.train([2, 2, 3, 2], 3, NN_X, Yt, 3000, 3000).at(-1).p;
     const juist = (p, n) => { const F = NN.out(p, NN_X[n]); return (F[0] > F[1] ? 0 : 1) === NN_LAB[n]; };
-    const fout = (p) => NN_X.filter((_, n) => !juist(p, n)).length;
     const gebied = (p) => NN_region(p, NN_X.map((x, n) => [x[0], x[1], NN_LAB[n], juist(p, n)]));
     add(
       root,
@@ -83,7 +82,7 @@ $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
 <h2>Waarom \(\sigma\) nodig is</h2>
 <p>Zonder \(\sigma\) smelten twee lagen samen tot één. Neem eerst \(2x+1\), en daarna \(3\) keer dat, min \(4\):</p>
 $$3(2x+1)-4=6x-1$$
-<p>Met matrices gaat het net zo: \(W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\) is opnieuw van de vorm \(Wx+b\). Hoeveel lagen je ook neemt, de grens tussen A en B blijft een rechte. Met \(\sigma\) tussen de lagen kan ze krom worden.</p><figure class="fig-plot"><div class="split"><div>${gebied(recht)}</div><div>${gebied(getraind)}</div></div><figcaption>Links zonder \(\sigma\) tussen de lagen: een rechte grens, met ${fout(recht)} punten fout (rood). Rechts het netwerk van Figuur 10.3: een kromme grens, alles juist.</figcaption></figure>
+<p>Met matrices gaat het net zo: \(W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\) is opnieuw van de vorm \(Wx+b\). Hoeveel lagen je ook neemt, de grens tussen A en B blijft een rechte. Met \(\sigma\) tussen de lagen kan ze krom worden.</p><figure class="fig-plot"><div class="split"><div>${gebied(recht)}</div><div>${gebied(getraind)}</div></div></figure>
 <h2>Een punt door het netwerk</h2>
 <p>Hier reken je \(F(x)\) laag per laag uit voor \(x=\begin{bmatrix}0.3\\0.4\end{bmatrix}\), een punt van categorie A. De gewichten zijn al getraind. In elk bolletje staat de uitvoer van dat neuron.</p></div>`,
     );
