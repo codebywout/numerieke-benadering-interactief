@@ -57,8 +57,8 @@ lessons.push({
     /* één epoch met 12 punten: elk kader is één stap */
     const epoch = () => {
       let t = '<svg viewBox="0 0 560 132" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="één epoch met 12 punten: 1, 3 of 12 stappen">';
-      [["alle punten", 12, "1 stap", "var(--muted)"], ["mini-batch, m = 4", 4, "3 stappen", "var(--accent)"], ["één punt", 1, "12 stappen", "var(--warm)"]].forEach(([naam, m, st, kl], i) => {
-        const y = 24 + i * 42, X = (j) => 162 + j * 25;
+      [["alle 12 samen", 12, "1 precieze stap", "var(--ok)"], ["groepjes van 4", 4, "3 stappen", "var(--accent)"], ["punt per punt", 1, "12 ruwe stappen", "var(--warm)"]].forEach(([naam, m, st, kl], i) => {
+        const y = 24 + i * 42, X = (j) => 132 + j * 25;
         t += `<text x="4" y="${y + 4}" style="font-size:13px;fill:var(--ink)">${naam}</text>`;
         for (let j = 0; j < 12; j += m) t += `<rect x="${X(j) - 10}" y="${y - 13}" width="${(m - 1) * 25 + 20}" height="26" rx="7" style="fill:none;stroke:${kl};stroke-width:1.8"/>`;
         for (let j = 0; j < 12; j++) t += `<circle cx="${X(j)}" cy="${y}" r="4.5" style="fill:${kl}"/>`;
@@ -89,7 +89,9 @@ lessons.push({
     add(
       root,
       tex`<div class="prose"><h2>Het idee</h2>
-<p>De kost is een gemiddelde over alle \(N\) trainingspunten. Voor de juiste gradiënt moet je dus alle punten langs. Je kan de gradiënt ook <b>schatten</b> met minder punten. Dan is een stap minder precies, maar zet je er veel meer voor hetzelfde rekenwerk. Hier is \(N=12\), en elk kader is één stap:</p><figure class="fig-plot">${epoch()}</figure>
+<p>Je traint een netwerk met 12 trainingspunten. Elk punt geeft een eigen gradiënt: die zegt hoe je de gewichten best aanpast voor dat ene punt. De gradiënt van de kost is het <b>gemiddelde van die 12</b>.</p>
+<p>Je hoeft niet op alle 12 te wachten voor je een stap zet. Met hetzelfde rekenwerk kan je kiezen (elk kader is één stap):</p><figure class="fig-plot">${epoch()}</figure>
+<p><b>Minder punten per stap: minder precies, maar meer stappen.</b> Bij een miljoen punten is dat een groot verschil: anders moet je ze allemaal langs voor één stap.</p>
 <h2>Steilste afdaling op de kost</h2>
 <p>Zet alle gewichten en biases in één vector \(c\in\mathbb R^n\). Voor het netwerk van Figuur 10.3 is \(n=23\). De kost (10.14) heet dan \(\mathrm{Kost}(c)\), met \(\mathrm{Kost}:\mathbb R^n\to\mathbb R\). Bij diepe netwerken gebruikt men vooral steilste afdaling, of varianten daarop:</p>$$c^{(k+1)}=c^{(k)}-\eta\,\nabla\mathrm{Kost}\big(c^{(k)}\big) \tag{11.22}$$
 <ul><li>\(\eta\) is een kleine, vaste stapgrootte: de <b>learning rate</b> of leersnelheid. Je doet dus geen lijnzoeken.</li>
