@@ -1,97 +1,87 @@
 /* =====================================================================
    Bijlage A · stap 3: Inwendig product, orthogonaliteit, normen (§A.3)
    ===================================================================== */
-const pnorm = (v, p) => (p === Infinity ? Math.max(...v.map(Math.abs)) : v.reduce((s, x) => s + Math.abs(x) ** p, 0) ** (1 / p));
-const pball = (p, r = 1, N = 360) => Array.from({ length: N }, (_, k) => { const t = 2 * Math.PI * k / N, u = [Math.cos(t), Math.sin(t)], n = pnorm(u, p); return [r * u[0] / n, r * u[1] / n]; });
-
 lessons.push({
   id: 'hA-normen', title: 'Inwendig product, orthogonaliteit en normen',
-  lead: 'Hoe meet je lengtes en hoeken in ℂᵐ? Met het inwendig product, waarin een complex toegevoegde zit. Daarna komen orthogonale en unitaire matrices, vectornormen, matrixnormen, en waarom unitaire matrices normen bewaren.',
+  lead: 'Hoe meet je lengtes en hoeken met complexe getallen? En hoe groot is een matrix?',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Inwendig product</h2>
-<p>Het <b>inwendig product</b> van twee vectoren \(x,y\in\mathbb C^m\) is het product van de complex toegevoegd getransponeerde van \(x\) met \(y\).</p>
-$$(x,y)=x^*y=\sum_{i=1}^m\bar x_iy_i$$
-<p>Bij reële vectoren wordt dat gewoon \((x,y)=x^Ty\). De <b>Euclidische lengte</b> van een vector \(x\in\mathbb C^m\) is</p>
+    /* D = ⟨(3,4)⟩ en het orthogonaal complement */
+    const complement = () => {
+      const X = x => 270 + 22 * x, Y = y => 96 - 22 * y;
+      return fig(190, 'de rechte D en de rechte loodrecht erop', lijn(X(-2.9), Y(-3.87), X(2.9), Y(3.87), 'var(--accent)', 2.2) + lijn(X(4.6), Y(-3.45), X(-4.6), Y(3.45), 'var(--warm)', 2.2)
+        + `<polyline points="${X(0.55)},${Y(0.73)} ${X(-0.18)},${Y(1.28)} ${X(-0.73)},${Y(0.55)}" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>` + T(X(2.9) + 10, Y(3.87) + 12, 'D', 'var(--accent)', 'start', 16) + T(X(-4.6) - 8, Y(3.45) + 6, 'D⊥', 'var(--warm)', 'end', 16));
+    };
+    /* alle vectoren met norm 1 */
+    const bollen = () => {
+      const r = 50, vorm = [cx => `<polygon points="${cx - r},76 ${cx},${76 - r} ${cx + r},76 ${cx},${76 + r}" `, cx => `<circle cx="${cx}" cy="76" r="${r}" `, cx => `<rect x="${cx - r}" y="${76 - r}" width="${2 * r}" height="${2 * r}" `];
+      return fig(164, 'de vectoren met norm 1: een ruit, een cirkel en een vierkant', ['‖x‖₁ = 1', '‖x‖₂ = 1', '‖x‖∞ = 1'].map((t, i) => { const cx = 90 + 180 * i; return lijn(cx - 70, 76, cx + 70, 76, 'var(--line)') + lijn(cx, 8, cx, 144, 'var(--line)') + vorm[i](cx) + 'style="fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:2.2"/>' + T(cx, 160, t, 'var(--ink)'); }).join(''));
+    };
+    /* A = [3 0; 4 5]: de cirkel wordt een ellips, de langste pijl heeft lengte σ₁ */
+    const rek = () => {
+      const w = Math.SQRT1_2, el = NUM.linspace(0, 2 * Math.PI, 91).map(t => `${(410 + 11.5 * 3 * Math.cos(t)).toFixed(1)},${(96 - 11.5 * (4 * Math.cos(t) + 5 * Math.sin(t))).toFixed(1)}`).join(' ');
+      return fig(204, 'de vector van lengte 1 die het meest uitgerekt wordt, krijgt lengte 6.71', `<circle cx="130" cy="96" r="50" style="fill:var(--accent);fill-opacity:.1;stroke:var(--muted);stroke-width:1.5"/>` + pijl(130, 96, 130 + 50 * w, 96 - 50 * w, 'var(--accent)') + T(130, 196, 'lengte 1', 'var(--ink)')
+        + pijl(236, 96, 304, 96, 'var(--muted)', 2.2) + T(270, 84, 'A', 'var(--muted)') + `<polygon points="${el}" style="fill:var(--accent);fill-opacity:.1;stroke:var(--muted);stroke-width:1.5"/>` + pijl(410, 96, 410 + 11.5 * 3 * w, 96 - 11.5 * 9 * w, 'var(--accent)') + T(410, 196, 'hoogstens lengte 6.71', 'var(--ink)'));
+    };
+    add(root, tex`<div class="prose"><h2>Inwendig product en lengte</h2>
+<p>Neem \(x=(1,\mathrm i)^T\) en bereken de lengte. Met \(x^Tx\) loopt het mis:</p>
+$$x^Tx=\begin{bmatrix}1&\mathrm i\end{bmatrix}\begin{bmatrix}1\\\mathrm i\end{bmatrix}=1+\mathrm i^2=0,\qquad x^*x=\begin{bmatrix}1&-\mathrm i\end{bmatrix}\begin{bmatrix}1\\\mathrm i\end{bmatrix}=1+1=2$$
+<p>Een vector die niet nul is, mag geen lengte nul hebben. <b>Daarom gebruik je \(x^*\)</b>, met het complex toegevoegde. Het <b>inwendig product</b> van \(x,y\in\mathbb C^m\) is</p>
+$$(x,y)=x^*y=\sum_{i=1}^m\bar x_iy_i,$$
+<p>en de <b>Euclidische lengte</b> is</p>
 $$\|x\|=\sqrt{x^*x}=\sqrt{\sum_{i=1}^m|x_i|^2}. \tag{A.3}$$
-<p>De complex toegevoegde is nodig. Zo is elke term \(\bar x_ix_i=|x_i|^2\) positief. Zonder toegevoegde zou \(x=(\mathrm i)\) een lengte in het kwadraat van \(\mathrm i^2=-1\) hebben.</p><h2>Orthogonaliteit</h2>
-<ul><li>Twee vectoren zijn <b>orthogonaal</b> als \((x,y)=x^*y=0\).</li>
-<li>Een vector \(x\) is orthogonaal tot een verzameling \(\mathcal D\subset\mathbb C^m\), genoteerd \(x\perp\mathcal D\), als \(x^*y=0\) voor alle \(y\in\mathcal D\). Twee verzamelingen zijn orthogonaal als elke vector van de ene orthogonaal is tot elke vector van de andere.</li>
-<li>Een verzameling \(\{x_1,\dots,x_n\}\) is zelf <b>orthogonaal</b> als \(x_i^*x_j=0\) voor \(i\neq j\).</li>
-<li>Ze is <b>orthonormaal</b> als bovendien elke vector lengte 1 heeft.</li></ul>
-<p>Orthonormaal schrijf je kort als \(x_i^*x_j=\delta_{ij}\), met de Kronecker-delta</p>$$\delta_{ij}=\begin{cases}0&\text{als }i\neq j,\\1&\text{als }i=j.\end{cases}$$
-<p>Een vierkante matrix \(U\in\mathbb C^{m\times m}\) is <b>unitair</b> als ze orthonormale kolommen heeft. Dan is \(U^*U=I\), dus \(U^{-1}=U^*\) en ook \(UU^*=I\). Een reële unitaire matrix heet een <b>orthogonale matrix</b>. Let op de naam, want ook haar kolommen zijn ortho<i>normaal</i>.</p></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Een matrix met kolommen \(c_1\) en \(c_2\).</p>
-$$U=\frac1{\sqrt2}\begin{bmatrix}1&1\\\mathrm i&-\mathrm i\end{bmatrix}$$
-<h4>1. De lengte van de kolommen</h4>
-$$\|c_j\|^2=\tfrac12\big(1+|\mathrm i|^2\big)=1$$
-<h4>2. Het inwendig product van de kolommen</h4>
-$$c_1^*c_2=\tfrac12\big(1\cdot1+\bar{\mathrm i}\cdot(-\mathrm i)\big)=\tfrac12(1+\mathrm i^2)=0$$
-<p><b>Besluit.</b> De kolommen zijn orthonormaal, dus \(U\) is unitair. Zonder complex toegevoegde zou je \(c_1^Tc_2=1\) vinden.</p></div><div class="prose"><p>Gegeven een deelruimte \(\mathcal D\) van \(\mathbb C^m\), heet</p>
+<p>Voor reële vectoren is dat gewoon \(x^Ty\).</p>
+<h2>Orthogonaal en orthonormaal</h2>
+<ul><li>Twee vectoren zijn <b>orthogonaal</b> als \(x^*y=0\).</li>
+<li>\(x\) staat loodrecht op een verzameling \(\mathcal D\), of \(x\perp\mathcal D\), als \(x^*y=0\) voor elke \(y\in\mathcal D\). Twee verzamelingen zijn orthogonaal als elke vector van de ene loodrecht staat op elke vector van de andere.</li>
+<li>Een verzameling \(\{x_1,\dots,x_n\}\) is orthogonaal als haar vectoren onderling loodrecht staan.</li>
+<li>Ze is <b>orthonormaal</b> als elke vector ook lengte 1 heeft.</li></ul>
+<p>Orthonormaal schrijf je kort met de Kronecker-delta:</p>
+$$x_i^*x_j=\delta_{ij}=\begin{cases}0&\text{als }i\neq j\\1&\text{als }i=j\end{cases}$$
+<h2>Unitaire matrices</h2>
+<p>Een vierkante matrix \(U\) is <b>unitair</b> als haar kolommen orthonormaal zijn. Bijvoorbeeld</p>
+$$U^*U=\frac1{\sqrt2}\begin{bmatrix}1&-\mathrm i\\1&\mathrm i\end{bmatrix}\frac1{\sqrt2}\begin{bmatrix}1&1\\\mathrm i&-\mathrm i\end{bmatrix}=\frac12\begin{bmatrix}2&0\\0&2\end{bmatrix}=I.$$
+<p>Dan is \(U^{-1}=U^*\): <b>de inverse krijg je gratis</b>. Ook \(UU^*=I\), dus de rijen zijn ook orthonormaal.</p>
+<p>Een reële unitaire matrix heet een <b>orthogonale matrix</b>: \(Q^TQ=I\). Let op de naam: ook haar kolommen zijn ortho<i>normaal</i>.</p>
+<h2>Orthogonaal complement</h2>
+<p>Neem de rechte \(\mathcal D\) door \((3,4)^T\). Alles wat er loodrecht op staat, is de rechte door \((-4,3)^T\):</p>${complement()}
+<p>Het <b>orthogonaal complement</b> van een deelruimte \(\mathcal D\) van \(\mathbb C^m\) zijn alle vectoren die loodrecht staan op \(\mathcal D\):</p>
 $$\mathcal D^\perp=\{x\in\mathbb C^m:x\perp\mathcal D\}=\{x\in\mathbb C^m:x^*y=0,\ \forall y\in\mathcal D\}$$
-<p>het <b>orthogonaal complement</b> van \(\mathcal D\). Stel dat \(\mathcal D=\langle a_1,\dots,a_n\rangle\) een deelruimte van dimensie \(n\lt m\) is, en dat \(A=[a_1\ \cdots\ a_n]=QR\) een volledige QR-factorisatie is, met \(Q=[q_1\ \cdots\ q_m]\). Dan is</p>
-$$\mathcal D^\perp=\langle q_{n+1},\dots,q_m\rangle.$$
-<p>De eerste \(n\) kolommen van \(Q\) spannen namelijk \(\mathcal D\) op. De overige kolommen staan loodrecht op die eerste \(n\), en dus op heel \(\mathcal D\).</p>
-
+<p>Je vindt het met een volledige QR-factorisatie:</p>
+$$\begin{bmatrix}3\\4\end{bmatrix}=\underbrace{\frac15\begin{bmatrix}3&-4\\4&3\end{bmatrix}}_{Q=[q_1\ q_2]}\begin{bmatrix}5\\0\end{bmatrix}$$
+<p>Hier is \(q_1\) de richting van \(\mathcal D\) en \(q_2\) die van \(\mathcal D^\perp\). In het algemeen, met \(\mathcal D=\langle a_1,\dots,a_n\rangle\) van dimensie \(n\lt m\) en \([a_1\ \cdots\ a_n]=QR\):</p>
+$$\mathcal D^\perp=\langle q_{n+1},\dots,q_m\rangle$$
 <h2>Vectornormen</h2>
-<p>Belangrijke vectornormen voor \(x\in\mathbb C^m\) zijn</p>
-$$\|x\|_1=\sum_{i=1}^m|x_i|,\qquad\|x\|_2=\sqrt{\sum_{i=1}^m|x_i|^2}=\sqrt{x^*x},\qquad\|x\|_\infty=\max_{1\le i\le m}|x_i|.$$
-<p>Meer algemeen is de vector-\(p\)-norm, voor \(p\in[1,\infty)\),</p>
-$$\|x\|_p=\Bigl(\sum_{i=1}^m|x_i|^p\Bigr)^{1/p}.$$
+<p>Hoe groot is \(x=(3,-4)^T\)? Dat hangt af van de norm:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>norm</th><th>formule</th><th>voor \((3,-4)^T\)</th></tr></thead><tbody>
+<tr><td>1-norm</td><td>\(\|x\|_1=\sum_{i=1}^m|x_i|\)</td><td>\(3+4=7\)</td></tr>
+<tr><td>2-norm</td><td>\(\|x\|_2=\sqrt{\sum_{i=1}^m|x_i|^2}=\sqrt{x^*x}\)</td><td>\(\sqrt{9+16}=5\)</td></tr>
+<tr><td>∞-norm</td><td>\(\|x\|_\infty=\max_{1\le i\le m}|x_i|\)</td><td>\(\max(3,4)=4\)</td></tr></tbody></table></div>
+<p>Teken alle vectoren met norm 1, dan zie je het verschil:</p>${bollen()}
+<p>De 1-norm en de 2-norm zijn gevallen van de <b>\(p\)-norm</b>, met \(p\in[1,\infty)\):</p>
+$$\|x\|_p=\Bigl(\sum_{i=1}^m|x_i|^p\Bigr)^{1/p}$$
 <p>De 2-norm hoort bij het inwendig product, zie (A.3).</p>
-<p><b>Voorbeeld.</b> Voor \(x=(2,-1,2)^T\) is \(\|x\|_1=5\), \(\|x\|_2=\sqrt{4+1+4}=3\) en \(\|x\|_\infty=2\).</p><h2>Matrixnormen</h2>
-<p>Elke vector-\(p\)-norm bepaalt een matrix-\(p\)-norm via de formule</p>
-$$\|A\|_p=\max_{x\neq0}\frac{\|Ax\|_p}{\|x\|_p}.$$
-<p>Deze <b>geïnduceerde</b> matrixnorm is de grootste versterking die \(A\) geeft, gemeten in de vector-\(p\)-norm. De meest gebruikte is de 2-norm of <b>spectrale norm</b>.</p>$$\|A\|_2=\max_{x\neq0}\frac{\|Ax\|_2}{\|x\|_2}$$
-<div class="scroll-x"><table class="overview"><thead><tr><th>norm</th><th>hoe je ze berekent</th></tr></thead><tbody>
-<tr><td>\(\|A\|_1\)</td><td>grootste kolomsom van de absolute waarden</td></tr>
-<tr><td>\(\|A\|_2\)</td><td>grootste singuliere waarde \(\sigma_1\)</td></tr>
-<tr><td>\(\|A\|_\infty\)</td><td>grootste rijsom van de absolute waarden</td></tr></tbody></table></div><p>De <b>Frobenius-norm</b> is</p>
-$$\|A\|_F=\sqrt{\sum_{i=1}^m\sum_{j=1}^n|a_{ij}|^2}.$$
-<p>Dat is de 2-norm van alle elementen in één lange vector. De Frobenius-norm is <b>geen</b> geïnduceerde norm. Voor een geïnduceerde norm is altijd \(\|I\|=1\), maar \(\|I_n\|_F=\sqrt n\).</p></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b></p>
-$$A=\begin{bmatrix}1&-2\\0&3\end{bmatrix}$$
-<h4>1. Kolomsommen \(1\) en \(5\)</h4>
-$$\|A\|_1=5$$
-<h4>2. Rijsommen \(3\) en \(3\)</h4>
-$$\|A\|_\infty=3$$
-<h4>3. Alle elementen samen</h4>
-$$\|A\|_F=\sqrt{1+4+0+9}=\sqrt{14}\approx3.74$$
-<p><b>Besluit.</b> Elke norm meet iets anders. De spectrale norm is hier \(\|A\|_2=\sigma_1\approx3.65\).</p></div><div class="prose"><h2>Unitaire matrices bewaren normen</h2>
-<p>Een unitaire transformatie bewaart de 2-norm en de Frobenius-norm. Voor matrices en vectoren met passende dimensies geldt</p>
-$$U\in\mathbb C^{m\times m},\ U^*U=I\ \Rightarrow\ \|Ux\|_2=\|x\|_2,\quad\|UA\|_2=\|A\|_2,\quad\|UA\|_F=\|A\|_F.$$
-<ol><li>\(\|Ux\|_2^2=(Ux)^*(Ux)=x^*U^*Ux=x^*x=\|x\|_2^2\).</li>
-<li>Dus is \(\|UAx\|_2=\|Ax\|_2\) voor elke \(x\), en verandert de grootste versterking niet.</li>
-<li>De kolommen \(Ua_j\) van \(UA\) hebben dezelfde lengte als \(a_j\), dus ook \(\|\cdot\|_F\) verandert niet.</li></ol>
-<p>Voor reële matrices betekent dit dat een orthogonale transformatie beide normen bewaart.</p><h2>Demo, eenheidsbol en geïnduceerde norm</h2>
-<p><b>De vraag.</b> Neem opnieuw de matrix \(A\) uit het voorbeeld. Voor welke \(p\) is de geïnduceerde norm \(\|A\|_p\) het grootst?</p><p><b>Wat je ziet.</b> De eenheidsbol \(\{x:\|x\|_p=1\}\) (blauw) en zijn beeld onder \(A\) (oranje). De gestippelde bol heeft straal \(\|A\|_p\). Het is de kleinste \(p\)-bol die het beeld omvat. De pijlen tonen een \(x\) waar de versterking maximaal is, en \(Ax\).</p>
-<p><b>Probeer dit.</b> Loop alle waarden van \(p\) af en vergelijk de straal van de gestippelde bol. Probeer daarna de rotatie. Lukt het niet, druk dan op "toon het antwoord".</p></div>`);
-    {
-      const { c, out } = DEMO.fig(root);
-      const mats = { vb: [[1, -2], [0, 3]], sym: [[2, 1], [1, 2]], rot: [[0.8, -0.6], [0.6, 0.8]], diag: [[2, 0], [0, 0.5]] };
-      const PS = ['1', '1.5', '2', '4', 'inf'], pv = k => (k === 'inf' ? Infinity : +k), pl = k => (k === 'inf' ? '∞' : k);
-      let mk = 'vb', pk = '2';
-      const normP = (A, k) => { const p = pv(k); return Math.max(...pball(p, 1, 720).map(([x, y]) => pnorm([A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y], p))); };
-      const draw = () => {
-        const A = mats[mk], p = pv(pk), ball = pball(p, 1, 720);
-        const img = ball.map(([x, y]) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y]);
-        let best = 0, bi = 0; img.forEach((v, i) => { const n = pnorm(v, p); if (n > best) { best = n; bi = i; } });
-        const R = Math.max(1.5, Math.ceil(1.1 * Math.max(...img.flat().map(Math.abs), best)));
-        const all = PS.map(k => normP(A, k)), mx = Math.max(...all), ok = best >= mx - 1e-3 && all.some(v => v < mx - 1e-3);
-        out.innerHTML = plane({ R, label: 'eenheidsbol en beeld', polys: [{ pts: ball, fill: 'var(--accent)', c: 'var(--accent)' }, { pts: img, fill: 'var(--warm)', c: 'var(--warm)' }, { pts: pball(p, best, 360), c: 'var(--muted)', w: 1.2, dash: '4 3' }],
-          arrows: [{ v: ball[bi], c: 'var(--accent)', t: 'x' }, { v: img[bi], c: 'var(--hot)', t: 'Ax' }] })
-          + `<p class="caption">${PS.map((k, i) => `‖A‖${k === 'inf' ? '∞' : k.replace(/\d/g, q => '₀₁₂₃₄₅₆₇₈₉'[q])} = ${nl(all[i], 2)}`).join(' · ')}</p>`
-          + DEMO.note(ok
-            ? `Gevonden. Voor deze matrix is ‖A‖ het grootst bij p = ${pl(pk)}, met ${nl(best, 3)}.`
-            : `Bij p = ${pl(pk)} is ‖A‖ = ${nl(best, 3)}.${all.every(v => v > mx - 1e-3) ? ' Voor deze matrix is de norm voor elke p gelijk.' : ''}`, ok);
-      };
-      const sel = ui.select(c, 'matrix A', [{ v: 'vb', t: 'rijen (1,−2), (0,3)' }, { v: 'sym', t: 'symmetrisch' }, { v: 'rot', t: 'rotatie' }, { v: 'diag', t: 'diag(2, 0.5)' }], v => { mk = v; draw(); }, mk);
-      const selP = ui.select(c, 'norm p', PS.map(k => ({ v: k, t: k === 'inf' ? 'p = ∞' : 'p = ' + k })), v => { pk = v; draw(); }, pk);
-      DEMO.answer(c, 'toon het antwoord', () => { const A = mats[mk], all = PS.map(k => normP(A, k)); DEMO.setSelect(selP, PS[all.indexOf(Math.max(...all))]); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Voor deze \(A\) is \(\|A\|_1=5\) het grootst. Bij \(p=1\) ligt het maximum altijd in een hoekpunt \(\pm e_j\) van de ruit, en dat geeft de grootste kolomsom. Bij \(p=\infty\) ligt het in een hoekpunt \((\pm1,\pm1)\) van het vierkant, en dat geeft de grootste rijsom. Voor de rotatie is \(\|Q\|_2=1\), maar met \(p=1\) of \(p=\infty\) is dezelfde rotatie wel een versterking.</p></div>`);
+<h2>Matrixnormen</h2>
+<p>De norm van een matrix is de <b>grootste versterking</b>: hoeveel keer langer kan \(A\) een vector maken? Voor \(A=\begin{bmatrix}3&0\\4&5\end{bmatrix}\) (de ellips is verkleind getekend):</p>${rek()}
+<p>Dus \(\|A\|_2\approx6.71\). In het algemeen geeft elke vectornorm zo een <b>geïnduceerde</b> matrixnorm:</p>
+$$\|A\|_p=\max_{x\neq0}\frac{\|Ax\|_p}{\|x\|_p}$$
+<p>De meest gebruikte is die met \(p=2\), de <b>spectrale norm</b>. Ze is gelijk aan de grootste singuliere waarde: \(\|A\|_2=\sigma_1\).</p>
+<p>De <b>Frobeniusnorm</b> werkt anders. Zet alle elementen in één lange vector en neem daarvan de 2-norm:</p>
+$$\|A\|_F=\sqrt{\sum_{i=1}^m\sum_{j=1}^n|a_{ij}|^2}$$
+<p>Dat is geen geïnduceerde norm. Voor dezelfde matrix \(A\) krijg je:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th>norm</th><th>hoe berekenen</th><th>waarde</th></tr></thead><tbody>
+<tr><td>\(\|A\|_1\)</td><td>grootste kolomsom van \(|a_{ij}|\)</td><td>\(\max(7,5)=7\)</td></tr>
+<tr><td>\(\|A\|_\infty\)</td><td>grootste rijsom van \(|a_{ij}|\)</td><td>\(\max(3,9)=9\)</td></tr>
+<tr><td>\(\|A\|_2\)</td><td>grootste singuliere waarde</td><td>\(\sqrt{45}\approx6.71\)</td></tr>
+<tr><td>\(\|A\|_F\)</td><td>alle elementen samen</td><td>\(\sqrt{9+0+16+25}\approx7.07\)</td></tr></tbody></table></div>
+<h2>Unitaire matrices bewaren normen</h2>
+<p>Een unitaire matrix draait of spiegelt, maar rekt niet uit. Voor elke unitaire \(U\) is</p>
+$$\|Ux\|_2=\|x\|_2,\qquad\|UA\|_2=\|A\|_2,\qquad\|UA\|_F=\|A\|_F.$$
+<p>Voor reële matrices geldt dat dus voor elke orthogonale matrix.</p>
+${P(tex`<ol><li>\(\|Ux\|_2^2=(Ux)^*(Ux)=x^*U^*Ux=x^*x=\|x\|_2^2\).</li>
+<li>Dus is \(\|UAx\|_2=\|Ax\|_2\) voor elke \(x\). De grootste versterking verandert niet.</li>
+<li>Kolom \(j\) van \(UA\) is \(Ua_j\), even lang als \(a_j\). De som van alle kwadraten verandert dus niet.</li></ol>`, 'Waarom klopt dit?')}</div>`);
     ui.quiz(root, { q: 'Q is een reële orthogonale n×n-matrix. Wat is ‖Q‖_F?',
       opts: ['√n', '1', 'n', 'hangt van Q af'], correct: 0,
-      why: 'Door de unitaire invariantie is ‖Q‖_F = ‖Q·I‖_F = ‖I‖_F = √n. Anders gezegd, Q heeft n kolommen van lengte 1. De spectrale norm is wel 1.' });
+      why: 'Q heeft n kolommen van lengte 1. De som van alle kwadraten is dus n, en ‖Q‖_F = √n. De spectrale norm is wel 1, want Q rekt niets uit.' });
   },
 });
