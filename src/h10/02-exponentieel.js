@@ -66,14 +66,23 @@ lessons.push({
 $$\ln(y+\delta)-\ln y\approx\frac\delta y$$
 <p>Kleine \(y\) geeft dus een grote fout. Maar kleinste kwadraten veronderstelt dat alle fouten ongeveer even groot zijn. Daardoor <b>let de log-fit te veel op de punten met kleine \(y\)</b>.</p>
 <h2>Een rekenvoorbeeld</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Het model \(y=a\,e^{-\lambda t}\) en de punten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\). Het zijn de punten van hierboven, maar de laatste meting is \(0.5\) te laag. Zonder die fout was \(a=4\) en \(\lambda=\ln2\approx0.693\).</p>
-<h4>1. De log-fit</h4>
-<p>Noem \(c=\ln a\). Je wil \(c-\lambda t_i\approx\ln y_i\) in elk punt. De eerste kolom hoort bij \(c\), de tweede (met de \(t_i\)) bij \(-\lambda\).</p>$$\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}\approx\begin{bmatrix}\ln4\\\ln2\\\ln\tfrac12\end{bmatrix}=\begin{bmatrix}2\ln2\\\ln2\\-\ln2\end{bmatrix}$$
-<p>Vermenigvuldig links met \(A^T\). Dat geeft het normaalstelsel:</p>$$\begin{bmatrix}3&3\\3&5\end{bmatrix}\begin{bmatrix}c\\-\lambda\end{bmatrix}=\begin{bmatrix}2\ln2\\-\ln2\end{bmatrix}$$
-<p>Trek de eerste vergelijking van de tweede af: \(-2\lambda=-3\ln2\), dus \(\lambda=\tfrac32\ln2\approx1.040\). Invullen in de eerste geeft \(c=\tfrac{13}6\ln2\approx1.502\), dus \(a=e^c\approx4.49\).</p>
-<h4>2. De kleinste-kwadratenoplossing</h4>
-<p>Minimaliseer nu rechtstreeks \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\). Dat is niet-lineair, dus het vraagt een iteratieve methode uit hoofdstuk 11. Je vindt \(\lambda\approx0.831\) en \(a\approx4.05\).</p>
-<h4>3. Vergelijk</h4><figure class="fig-plot">${ui.plot({
+<p><b>Gegeven.</b> Het model \(y=a\,e^{-\lambda t}\) en de punten \((0,4)\), \((1,2)\) en \((2,\tfrac12)\). De laatste meting is fout: ze had \(1\) moeten zijn. Dan was \(a=4\) en \(\lambda=\ln2\approx0.693\).</p>
+<h4>1. Neem de logaritme van elke \(y_i\)</h4>
+<div class="scroll-x"><table class="data"><thead><tr><th>\(t_i\)</th><th>\(y_i\)</th><th>\(\ln y_i\)</th></tr></thead><tbody>
+<tr><td>\(0\)</td><td>\(4\)</td><td>\(1.386\)</td></tr>
+<tr><td>\(1\)</td><td>\(2\)</td><td>\(0.693\)</td></tr>
+<tr><td>\(2\)</td><td>\(0.5\)</td><td>\(-0.693\)</td></tr></tbody></table></div>
+<h4>2. Trek een rechte door de punten \((t_i,\ln y_i)\)</h4>
+<p>De rechte is \(\ln y=c+mt\), met \(c=\ln a\) en \(m=-\lambda\). In matrixvorm:</p>$$\underbrace{\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}}_{A}\begin{bmatrix}c\\m\end{bmatrix}\approx\begin{bmatrix}1.386\\0.693\\-0.693\end{bmatrix}$$
+<p>Links vermenigvuldigen met \(A^T\) geeft het normaalstelsel:</p>$$\begin{aligned}3c+3m&=1.386\\3c+5m&=-0.693\end{aligned}$$
+<p>Trek de eerste vergelijking van de tweede af: \(2m=-2.079\), dus \(m=-1.040\). Uit de eerste volgt dan \(c=1.502\).</p>
+<h4>3. Keer terug naar \(a\) en \(\lambda\)</h4>
+$$\lambda=-m=1.040,\qquad a=e^c=e^{1.502}\approx4.49$$
+<h4>4. Vergelijk met de echte kleinste kwadraten</h4>
+<p>Die minimaliseert \(\sum_i(y_i-a\,e^{-\lambda t_i})^2\) rechtstreeks, met een iteratieve methode uit hoofdstuk 11.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">methode</th><th>\(\lambda\)</th><th>\(a\)</th><th>kwadratensom op \(y\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">log-fit</td><td>\(1.040\)</td><td>\(4.49\)</td><td>\(0.414\)</td></tr>
+<tr><td style="text-align:left">kleinste kwadraten</td><td>\(0.831\)</td><td>\(4.05\)</td><td>\(\mathbf{0.130}\)</td></tr></tbody></table></div><figure class="fig-plot">${ui.plot({
         x: [0, 2.5], y: [0, 5], xlabel: "t", ylabel: "y", height: 230, aria: "de log-fit gaat bijna door het laatste punt maar mist de eerste twee",
         series: [
           { pts: E.kromme(E.aLog, E.lLog), color: "var(--muted)", dash: "5 4", label: "log-fit" },
@@ -81,12 +90,7 @@ $$\ln(y+\delta)-\ln y\approx\frac\delta y$$
           { pts: E.t.map((s, i) => [s, E.y[i]]), noLine: true, marker: true, r: 5, label: "data" },
         ],
       })}<figcaption>De log-fit gaat bijna door het laatste punt, en mist daardoor de twee andere.</figcaption></figure>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">methode</th><th>\(y\) bij \(t=0,1,2\)</th><th>som \(y\)</th><th>som \(\ln y\)</th></tr></thead><tbody>
-<tr><td style="text-align:left">data</td><td>\(4,\ 2,\ 0.5\)</td><td></td><td></td></tr>
-<tr><td style="text-align:left">log-fit</td><td>\(4.49,\ 1.59,\ 0.56\)</td><td>\(0.414\)</td><td>\(\mathbf{0.080}\)</td></tr>
-<tr><td style="text-align:left">kleinste kwadraten</td><td>\(4.05,\ 1.77,\ 0.77\)</td><td>\(\mathbf{0.130}\)</td><td>\(0.201\)</td></tr></tbody></table></div>
-<p>De laatste kolommen geven de kwadratensom van de fouten op \(y\) en op \(\ln y\). Elke methode wint op haar eigen maatstaf. Maar je wou \(y\) benaderen, niet \(\ln y\).</p>
-<p><b>Besluit.</b> De log-fit is niet de kleinste-kwadratenoplossing van de oorspronkelijke data. Hier ligt haar \(\lambda=1.040\) ook verder van de echte \(0.693\) dan \(0.831\).</p></div><div class="prose">
+<p><b>Besluit.</b> De log-fit volgt vooral het kleinste punt, net het punt met de fout. Haar kwadratensom is ruim drie keer zo groot, en haar \(\lambda\) ligt verder van de echte \(0.693\).</p></div><div class="prose">
 <h2>Wanneer is de log-fit wel nuttig?</h2>
 <ul>
 <li><b>Als startwaarde.</b> Een iteratieve methode heeft een goede start nodig (vorige les). De log-fit geeft er snel een.</li>
