@@ -121,7 +121,7 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
       root,
       P(tex`
 <p>Voer je \(m\) iteraties van het algoritme uit, dan wordt (9.8) gelijk aan \(AQ_m=Q_mH_m\), met \(Q_m\) unitair. Neem verder \(k\lt m\).</p>
-<p><b>Herformuleer als kleinste kwadraten.</b> Voor \(p\in\mathcal M_k\) is \(p(A)b=A^kb\) plus een combinatie van \(b,Ab,\ldots,A^{k-1}b\). Omdat \(\mathcal R(Q_k)=\langle b,Ab,\ldots,A^{k-1}b\rangle\), kan je dat schrijven als \(A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Dus wordt (9.10)</p>
+<p><b>Herformuleer als kleinste kwadraten.</b> Voor \(p\in\mathcal M_k\) is \(p(A)b=A^kb\) plus een combinatie van \(b,Ab,\ldots,A^{k-1}b\). Omdat \(\mathcal R(Q_k)=\langle b,Ab,\ldots,A^{k-1}b\rangle\), kan je die combinatie schrijven als \(Q_kz\). Noem nu \(y=-z\). Dan is \(p(A)b=A^kb+Q_kz=A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Het minteken verandert dus niets, het geeft enkel de gewone vorm van kleinste kwadraten: doel min benadering. Dus wordt (9.10)</p>
 $$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
 <p>\(Q_k\) heeft volle kolomrang, dus de oplossing is uniek.</p>
 <p><b>Neem de kandidaat.</b> Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en kies \(\hat y\) zodat \(\hat p(A)b=A^kb-Q_k\hat y\). Volgens Cayley-Hamilton is \(\hat p(H_k)=0\). Daaruit volgt</p>
