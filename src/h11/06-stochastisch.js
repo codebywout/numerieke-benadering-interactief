@@ -85,6 +85,18 @@ lessons.push({
         T = (x, y, t, kl) => `<text x="${x}" y="${y}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
       return `<svg viewBox="0 0 340 232" style="width:100%;max-width:360px;display:block;margin:0 auto" role="img" aria-label="de gradiënten van drie punten en hun gemiddelde"><defs><marker id="h11gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${[[1, 4], [4, 0], [1, -1]].map((g) => pijl(g, "var(--muted)", 2)).join("")}${pijl([2, 1], "var(--accent)", 4)}<circle cx="${O[0]}" cy="${O[1]}" r="4" style="fill:var(--ink)"/>${T(138, 26, "punt 1", "var(--muted)")}${T(258, 181, "punt 2", "var(--muted)")}${T(138, 224, "punt 3", "var(--muted)")}${T(178, 134, "gemiddelde", "var(--accent)")}</svg>`;
     };
+    /* vier trekkingen uit de punten 1 tot 4, met en zonder teruglegging */
+    const trekking = () => {
+      const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${kl}">${t}</text>`;
+      return '<svg viewBox="0 0 560 108" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="met teruglegging: 3, 1, 3, 4, dus 3 dubbel en 2 nooit; zonder teruglegging: 2, 4, 1, 3, elk punt één keer">'
+        + [["met teruglegging", [3, 1, 3, 4], "3 dubbel, 2 nooit", "var(--warm)"], ["zonder teruglegging", [2, 4, 1, 3], "elk punt één keer", "var(--ok)"]].map(([naam, rij, gevolg, kl], i) => {
+          const y = 26 + i * 54;
+          return T(4, y + 5, naam, "var(--ink)") + rij.map((n, k) => {
+            const vet = i === 1 || n === 3;
+            return `<circle cx="${190 + k * 50}" cy="${y}" r="17" style="fill:none;stroke:${vet ? kl : "var(--muted)"};stroke-width:${vet ? 2.2 : 1.4}"/>` + T(190 + k * 50, y + 5, n, "var(--ink)", "middle");
+          }).join("") + T(556, y + 5, gevolg, kl, "end");
+        }).join("") + "</svg>";
+    };
     /* C₁ = ½(c − 1)², C₂ = ½(c − 3)², η = ½: volledige gradiënt en om beurt één punt */
     const vol = [0], om = [0];
     for (let k = 0; k < 10; k++) {
@@ -152,13 +164,11 @@ $$0-\tfrac12\,(0-2)=1 .$$
 <p><b>Besluit.</b> Met één punt per stap kom je snel in de buurt van het minimum, maar met een vaste \(\eta\) blijf je eromheen schommelen.</p></div><div class="prose">
 <p>De kost daalt dus niet gegarandeerd in elke stap, zelfs niet met een kleine \(\eta\). Daarom zegt de cursus stochastische <b>gradiënt</b>, en niet stochastische steilste <b>afdaling</b>.</p>
 <h2>Met of zonder teruglegging</h2>
-<p>Je kan de punten op twee manieren kiezen. Bijvoorbeeld met \(N=4\):</p>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">manier</th><th>volgorde</th><th>gevolg</th></tr></thead><tbody>
-<tr><td style="text-align:left">met teruglegging</td><td>\(3,\ 1,\ 3,\ 4\)</td><td>dubbels mogelijk</td></tr>
-<tr><td style="text-align:left">zonder teruglegging</td><td>\(2,\ 4,\ 1,\ 3\)</td><td>elk punt één keer</td></tr></tbody></table></div>
-<p>In (11.25) kies je met teruglegging. Zonder teruglegging heten \(N\) stappen samen een <b>epoch</b>:</p><ol><li>Permuteer de indices \(\{1,2,3,\dots,N\}\) naar een nieuwe volgorde \(\{k_1,k_2,k_3,\dots,k_N\}\).</li>
-<li>Voor \(i=1\) tot \(N\) werk je bij met
-$$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big). \tag{11.26}$$</li></ol>
+<p>In elke stap trek je één punt, zoals een genummerd balletje uit een zak. Leg je het daarna terug of niet? Vier stappen met \(N=4\) punten:</p><figure class="fig-plot">${trekking()}</figure>
+<p><b>Met teruglegging</b> is elk punt in elke stap even waarschijnlijk. Zo werkt (11.25). Je kan een punt dus dubbel trekken en een ander overslaan.</p>
+<p><b>Zonder teruglegging</b> komt elk punt precies één keer aan de beurt. Die \(N\) stappen samen heten een <b>epoch</b>:</p><ol><li>Zet de indices \(\{1,2,3,\dots,N\}\) in een willekeurige volgorde \(\{k_1,k_2,k_3,\dots,k_N\}\). In de figuur is dat \(\{2,4,1,3\}\).</li>
+<li>Doorloop ze in die volgorde. Voor \(i=1\) tot \(N\):
+$$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\big) \tag{11.26}$$</li></ol>
 <h2>Mini-batches</h2>
 <p>Het compromis: neem het gemiddelde over <b>een klein groepje</b> van \(m\ll N\) punten.</p><ol><li>Kies \(m\) indices \(k_1,k_2,\dots,k_m\) uniform en willekeurig uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk bij met
