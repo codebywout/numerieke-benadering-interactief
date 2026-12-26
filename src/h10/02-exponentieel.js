@@ -54,7 +54,7 @@ lessons.push({
           { pts: [[0, Math.log(4)], [2.5, -0.5 * Math.log(2)]], color: "var(--accent)" },
           { pts: [[0, Math.log(4)], [1, Math.log(2)], [2, 0]], noLine: true, marker: true, r: 5 },
         ],
-      })}</div></div><figcaption>De punten \((0,4)\), \((1,2)\) en \((2,1)\) liggen op \(4\,e^{-\ln(2)\,t}\). Na de logaritme liggen ze op een rechte.</figcaption></figure>
+      })}</div></div></figure>
 <p>Het lijkt dus slim om de punten \((t_i,\log y_i)\) te nemen en daar een rechte door te trekken met lineaire kleinste kwadraten. Dat noemen we hier de <b>log-fit</b>.</p>
 <h2>Opmerking 10.1, waarom dat vaak geen goed idee is</h2>
 <p>Zonder meetfouten vind je zo de juiste \(a\) en \(\lambda\). Maar metingen hebben fouten, en de logaritme vervormt die. Stel dat elke meting er hoogstens \(0.5\) naast zit.</p><figure class="fig-plot"><div class="split"><div>${ui.plot({
