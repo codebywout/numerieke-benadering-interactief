@@ -49,6 +49,30 @@ lessons.push({
         points: [{ at: M, color: "var(--ok)" }], aria: is1 ? "gewone coördinaten: de twee stappen maken een hoek van 129 graden" : "uitgerekte coördinaten: de twee stappen staan loodrecht op elkaar",
       }).replace("</svg>", labels + "</svg>")}</div>`;
     };
+    /* kaartjes met pijlen vanuit O: de groeiende zoekruimte (11.6) en de rechte hoeken (11.7), (11.8) */
+    const ruimte = (id, titel, onder, { vlak = "", pijlen, hoeken = [] }) => {
+      const O = [95, 98], naar = { a: [22, 126], b: [172, 122], c: [95, 22] },
+        plus = (d, e, m) => { const n = (k, l) => { const v = [naar[k][0] - O[0], naar[k][1] - O[1]], g = Math.hypot(...v); return [(v[0] / g) * l, (v[1] / g) * l]; }, p = n(d, m), q = n(e, m); return `<polyline points="${O[0] + p[0]},${O[1] + p[1]} ${O[0] + p[0] + q[0]},${O[1] + p[1] + q[1]} ${O[0] + q[0]},${O[1] + q[1]}" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>`; },
+        bij = { a: [26, 144, "middle"], b: [168, 142, "middle"], c: [104, 30, "start"] };
+      return `<div style="text-align:center;font-size:14.5px"><b>${titel}</b><svg viewBox="0 0 200 152" style="width:100%;max-width:230px;display:block;margin:6px auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${vlak}${hoeken.map(([d, e]) => plus(d, e, 13)).join("")}${pijlen.map(([k, t, kl]) => `<line x1="${O[0]}" y1="${O[1]}" x2="${naar[k][0]}" y2="${naar[k][1]}" style="stroke:${kl};stroke-width:2.6" marker-end="url(#${id})"/><text x="${bij[k][0]}" y="${bij[k][1]}" text-anchor="${bij[k][2]}" style="font-size:14px;font-weight:600;fill:${kl}">${t}</text>`).join("")}<circle cx="${O[0]}" cy="${O[1]}" r="3" style="fill:var(--ink)"/></svg>${onder}</div>`;
+    };
+    const raster = (min, ...k) => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${min}px,1fr));gap:18px 14px">${k.join("")}</div>`;
+    const groei = () => {
+      const m = "var(--muted)", w = "var(--warm)", vulling = "fill:var(--accent);opacity:.16",
+        lijn = '<line x1="8.7" y1="131.1" x2="181.3" y2="64.9" style="stroke:var(--accent);stroke-width:7;opacity:.25"/>',
+        vloer = `<polygon points="95,98 22,126 99,150 172,122" style="${vulling}"/>`,
+        blok = `<polygon points="95,98 22,126 99,150 172,122" style="${vulling}"/><polygon points="95,98 22,126 22,50 95,22" style="${vulling}"/><polygon points="95,98 172,122 172,46 95,22" style="${vulling}"/>`;
+      return raster(150,
+        ruimte("h11ga", "Na stap 1", "een rechte", { vlak: lijn, pijlen: [["a", "b", w]] }),
+        ruimte("h11gb", "Na stap 2", "een vlak", { vlak: vloer, pijlen: [["a", "b", m], ["b", "Ab", w]] }),
+        ruimte("h11gc", "Na stap 3", "een ruimte van dimensie 3", { vlak: blok, pijlen: [["a", "b", m], ["b", "Ab", m], ["c", "A²b", w]] }));
+    };
+    const haaks = () => {
+      const h = [["a", "b"], ["a", "c"], ["b", "c"]], drie = (l, kl) => ["a", "b", "c"].map((k, i) => [k, l + "⁽" + "⁰¹²"[i] + "⁾", kl]);
+      return raster(210,
+        ruimte("h11ha", "Residu's", "loodrecht op elkaar", { pijlen: drie("r", "var(--hot)"), hoeken: h }),
+        ruimte("h11hb", "Zoekrichtingen", "loodrecht in het uitgerekte dal", { pijlen: drie("p", "var(--accent)"), hoeken: h }));
+    };
     /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
       const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
@@ -171,7 +195,12 @@ $$p^{(1)T}Ap^{(0)}=\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}\begin{bmatri
 <p>Dat is geen toeval: met de factor \(\beta\) uit het algoritme komt hier altijd nul uit (Eigenschap 11.3 hieronder).</p>
 <p class="small">Opmerking 11.1 in de cursus noemt de residu's \(A\)-toegevoegd, maar (11.8) hieronder gaat over de zoekrichtingen.</p>
 <h2>De eigenschappen</h2>
-<p>Ook bij meer stappen blijft dit gelden. De residu's staan onderling loodrecht, en de richtingen zijn onderling \(A\)-toegevoegd. Een nieuwe stap maakt een vorige dus nooit ongedaan. De cursus begint met de ruimte waarin alles gebeurt:</p></div>`,
+<p>Het voorbeeld had maar twee stappen nodig. Bij een groter stelsel zijn er meer, en dan gelden twee eigenschappen:</p>
+<ul><li><b>Elke stap zoekt in een grotere ruimte</b> (Eigenschap 11.2).</li>
+<li><b>Elke nieuwe richting staat los van alle vorige</b>, dus je doet nooit dubbel werk (Eigenschap 11.3).</li></ul>
+<h3>Waar zoek je?</h3>
+<p>Je start met enkel \(b\). In elke stap vermenigvuldig je één keer met \(A\), en daardoor komt er één richting bij:</p></div><figure class="fig-plot">${groei()}</figure><div class="prose">
+<p>Dat is de Krylov-ruimte \(\mathcal K_k(A,b)\) uit hoofdstuk 9. De punten \(x\), de richtingen \(p\) en de residu's \(r\) spannen allemaal diezelfde ruimte op:</p></div>`,
     );
     add(
       root,
@@ -184,26 +213,30 @@ $$\begin{aligned}\mathcal K_k(A,b)&=\langle b,Ab,\dots,A^{k-1}b\rangle\\&=\langl
     );
     add(
       root,
-      P(tex`<p>In het begin is \(r^{(0)}=p^{(0)}=b\) en \(x^{(1)}=\alpha^{(1)}b\). Elke stap voegt hoogstens één factor \(A\) toe, in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\). Met inductie liggen \(x^{(k)}\), \(r^{(k-1)}\) en \(p^{(k-1)}\) dus in \(\langle b,Ab,\dots,A^{k-1}b\rangle\).</p>
-<p>Zolang \(r^{(k-1)}\ne0\), spannen ze die hele ruimte op. Dat volgt uit Eigenschap 11.3, want orthogonale vectoren die niet nul zijn, zijn lineair onafhankelijk.</p>`, "Waarom klopt dit?"),
+      P(tex`<p><b>Ze liggen erin.</b> Je start met \(r^{(0)}=p^{(0)}=b\) en \(x^{(1)}=\alpha^{(1)}b\). Enkel in \(r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}\) komt er een factor \(A\) bij, en dat is er één per stap. Na \(k-1\) keer heb je dus hoogstens \(A^{k-1}b\).</p>
+<p><b>Ze vullen de hele ruimte.</b> De residu's \(r^{(0)},\dots,r^{(k-1)}\) zijn niet nul en staan loodrecht op elkaar (Eigenschap 11.3). Dan zijn ze lineair onafhankelijk. Het zijn er \(k\), dus ze spannen de hele ruimte op. Voor de \(p\)'s en de \(x\)'en gaat het net zo.</p>`, "Waarom klopt dit?"),
     );
     add(
       root,
-      tex`<div class="prose"><p>In woorden: na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) uit hoofdstuk 9. De \(x\)'en, de \(p\)'s en de \(r\)'en spannen allemaal diezelfde ruimte op.</p></div>`,
+      tex`<div class="prose"><h3>Waarom doe je nooit dubbel werk?</h3>
+<p>In het voorbeeld stond \(p^{(1)}\) loodrecht op \(p^{(0)}\) in het uitgerekte dal. Dat blijft zo bij meer stappen, en niet enkel tegenover de vorige richting maar tegenover <b>alle</b> vorige. De residu's staan zelfs zonder uitrekken loodrecht op elkaar:</p></div><figure class="fig-plot">${haaks()}</figure>`,
     );
     add(
       root,
       B(
         "eigenschap",
         "11.3",
-        tex`<p>Is \(r^{(k-1)}\ne0\), dan voldoen de residu's en de zoekrichtingen van Algoritme 11 aan</p>
-$$r^{(k)T}r^{(j)}=0,\qquad j=0,\dots,k-1, \tag{11.7}$$
-$$p^{(k)T}Ap^{(j)}=0,\qquad j=0,\dots,k-1. \tag{11.8}$$`,
+        tex`<p>Is \(r^{(k-1)}\ne0\), dan geldt in Algoritme 11 voor elke vorige stap \(j=0,\dots,k-1\):</p>
+$$r^{(k)T}r^{(j)}=0\qquad\text{(residu's loodrecht)} \tag{11.7}$$
+$$p^{(k)T}Ap^{(j)}=0\qquad\text{(richtingen \(A\)-toegevoegd)} \tag{11.8}$$`,
       ),
     );
     add(
       root,
-      P(tex`<p>Het bewijs gaat met inductie op \(k\). Neem eerst \(k=1\). Er is \(r^{(1)}=b-\alpha^{(1)}Ab\) met \(\alpha^{(1)}=b^Tb/b^TAb\). Dan is</p>
+      P(tex`<p>Het bewijs gaat met inductie op \(k\). Het plan is voor beide relaties hetzelfde:</p>
+<ul><li>Voor oudere stappen, \(j\lt k-1\), is het product nul door de inductiehypothese.</li>
+<li>Voor de vorige stap, \(j=k-1\), is het nul door de keuze van \(\alpha^{(k)}\) in (11.7) en van \(\beta^{(k)}\) in (11.8).</li></ul>
+<p><b>Start, \(k=1\).</b> Er is \(r^{(1)}=b-\alpha^{(1)}Ab\) met \(\alpha^{(1)}=b^Tb/b^TAb\). Dan is</p>
 $$r^{(1)T}r^{(0)}=b^Tb-\alpha^{(1)}b^TAb=b^Tb-b^Tb=0.$$
 <p>Verder is \(p^{(1)}=r^{(1)}+\beta^{(1)}b\). Uit \(r^{(1)}=b-\alpha^{(1)}Ab\) volgt \(Ab=(b-r^{(1)})/\alpha^{(1)}\). Dus</p>
 $$p^{(1)T}Ap^{(0)}=\frac{(r^{(1)}+\beta^{(1)}b)^T(b-r^{(1)})}{\alpha^{(1)}}=\frac{-r^{(1)T}r^{(1)}+\beta^{(1)}b^Tb}{\alpha^{(1)}}=0,$$
@@ -227,7 +260,8 @@ $$\begin{aligned}r^{(k-1)T}r^{(k-1)}&=r^{(k-1)T}\big(r^{(k)}+\alpha^{(k)}Ap^{(k-
     );
     add(
       root,
-      tex`<div class="prose"><p>In het voorbeeld klopt (11.7) ook: \(r^{(1)T}r^{(0)}=\tfrac{90}{11}(10-10)=0\).</p>
+      tex`<div class="prose"><p><b>In het voorbeeld</b> is \(r^{(1)T}r^{(0)}=\frac{90}{11}(10-10)=0\), zoals (11.7) zegt.</p>
+<p><b>Gevolg: het stopt vanzelf.</b> In een ruimte van dimensie \(m\) passen hoogstens \(m\) vectoren die loodrecht op elkaar staan. Na hoogstens \(m\) stappen is er geen plaats meer voor een nieuw residu, dus het residu is nul en je hebt de oplossing. In het voorbeeld was \(m=2\), en daarom was je klaar na twee stappen.</p>
 <h2>De standaardvorm</h2>
 <p>In de praktijk gebruik je Algoritme 12. Er zijn twee verschillen met Algoritme 11:</p>
 <ul><li><b>Lijn 3:</b> de teller van \(\alpha^{(k)}\) is \(r^{(k-1)T}r^{(k-1)}\). Door (11.11) in het bewijs is dat hetzelfde getal, en je hebt het toch al nodig voor \(\beta\).</li>
