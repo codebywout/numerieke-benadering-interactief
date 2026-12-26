@@ -326,7 +326,7 @@ const ui = {
   },
   autoTerms(root) {
     const used = new Set($$('.term', root).map(t => t.dataset.key));
-    const skip = 'h1,h2,h3,.demo,.controls,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
+    const skip = 'svg,h1,h2,h3,.demo,.controls,.quiz,.algo,.box-title,.th-head,.nt-head,a,button,summary,.term,table.data,mjx-container,code,.pager';
     const list = [];
     Object.entries(TERM_WORDS).forEach(([k, ws]) => ws.forEach(w => list.push([k, w])));
     list.sort((a, b) => b[1].length - a[1].length);
