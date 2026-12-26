@@ -26,7 +26,7 @@ lessons.push({
       return (cache[k] = {
         X,
         L,
-        snaps: NN.train([2, 2, 3, 2], o.seed, X, Y, 4000, 100),
+        snaps: NN.train([2, 2, 3, 2], o.seed, X, Y, 4000, 20),
       });
     };
     /* kaart van het netwerk na 'it' iteraties, met de foute punten in rood en een regel tekst eronder */
@@ -74,61 +74,38 @@ ${naast(kaart("f4", 4000, "start 1"), kaart("lok", 4000, "start 2, blijft steken
 </ul>
 <p>De cursus traint met <span class="mono">lsqnonlin</span> uit MATLAB, en ook die vindt niet altijd een goede oplossing. De figuren hier komen van een gradiëntmethode. Hoofdstuk 11 behandelt zulke methodes.</p></div>`,
     );
-    /* speler: training van het 2 → 2 → 3 → 2 netwerk, met drie situaties */
+    /* animatie zonder knoppen: de drie situaties spelen na elkaar af en beginnen dan opnieuw */
     {
-      const uitklap = add(root, P('<p>Kies een situatie en schuif door de iteraties. Rood is een punt aan de verkeerde kant.</p>', "Zelf elke iteratie bekijken"));
-      const box = add(uitklap.lastElementChild, '<figure class="fig-plot"></figure>');
-      const ctl = add(
-        box,
-        '<div class="controls" style="margin-bottom:10px"></div>',
-      );
-      const out = add(box, "<div></div>");
-      const host = add(box, "<div></div>");
-      let cur = "f4";
-      const show = (k) => {
-        const { X, L, snaps } = run(cur),
-          sn = snaps[k];
-        const pts = X.map((x, n) => {
-          const F = NN.out(sn.p, x);
-          return [x[0], x[1], L[n], F[0] > F[1] === (L[n] === 0)];
-        });
-        const ok = pts.filter((q) => q[3]).length;
-        const cost = snaps
-          .slice(0, k + 1)
-          .map((s) => [s.it, Math.max(s.C, 1e-8)]);
-        out.innerHTML = `<div class="split"><div style="text-align:center">${NN_region(sn.p, pts)}</div><div>${ui.plot(
-          {
-            x: [0, 4000],
-            y: [1e-6, 1],
-            ylog: true,
-            xlabel: "iteratie",
-            ylabel: "kost",
-            height: 220,
-            series: [{ pts: cost, label: "kost (10.13)" }],
-          },
-        )}<p style="margin:6px 0 0;font-size:14px">Na ${sn.it} iteraties is de kost ${sn.C.toExponential(2)}. ${ok} van de ${X.length} punten liggen aan de juiste kant.</p></div></div>`;
+      add(root, tex`<div class="prose"><h2>Het trainen in beweging</h2><p>Links verschuift de grens, rechts daalt de kost. De drie situaties van hierboven komen na elkaar.</p></div>`);
+      const out = add(root, '<figure class="fig-plot"></figure>');
+      const VOLG = [["f4", "Figuur 10.4, tien punten"], ["f5", "Figuur 10.5, extra kruisje"], ["lok", "Andere start, blijft steken"]];
+      const LAATSTE = 50, PAUZE = 22; /* 50 beelden van 20 iteraties, daarna even stilstaan */
+      let nr = 0, k = 0, timer = null;
+      const teken = () => {
+        const { X, L, snaps } = run(VOLG[nr][0]), sn = snaps[Math.min(k, LAATSTE)];
+        const pts = X.map((x, n) => { const F = NN.out(sn.p, x); return [x[0], x[1], L[n], F[0] > F[1] === (L[n] === 0)]; });
+        const lijn = snaps.slice(0, Math.min(k, LAATSTE) + 1).map((q) => [q.it, q.C]);
+        const kop = VOLG.map(([, t], i) => `<span style="padding:3px 10px;border-radius:99px;border:1px solid ${i === nr ? "var(--accent)" : "var(--line)"};color:${i === nr ? "var(--ink)" : "var(--muted)"}">${t}</span>`).join("");
+        out.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;font-size:13px;margin-bottom:12px">${kop}</div>
+          <div class="split"><div>${NN_region(sn.p, pts)}</div><div>${ui.plot({
+            x: [0, 1000], y: [1e-5, 1], ylog: true, xlabel: "iteratie", ylabel: "kost", height: 240, aria: "de kost tijdens het trainen",
+            series: [
+              { pts: lijn, color: "var(--accent)" },
+              { pts: [lijn[lijn.length - 1]], color: "var(--warm)", marker: true, r: 5, noLine: true },
+            ],
+          })}<p style="margin:6px 0 0;font-size:14px;text-align:center">iteratie ${sn.it}, kost ${sn.C.toFixed(4)}<br>${pts.filter((q) => q[3]).length} van ${X.length} punten juist</p></div></div>`;
       };
-      let st = null;
-      const build = () => {
-        host.innerHTML = "";
-        const n = run(cur).snaps.length;
-        st = ui.stepper(host, n, show, {
-          label: "iteratie",
-          fmt: (i) => run(cur).snaps[i].it,
-          speed: 120,
-          start: n - 1,
-        });
+      const stap = () => {
+        if (++k > LAATSTE + PAUZE) { k = 0; nr = (nr + 1) % VOLG.length; }
+        if (k <= LAATSTE) teken();
       };
-      ui.select(
-        ctl,
-        "situatie",
-        Object.entries(CASES).map(([v, o]) => ({ v, t: o.t })),
-        (v) => {
-          cur = v;
-          build();
-        },
-      );
-      build();
+      teken();
+      /* enkel afspelen als de figuur in beeld is */
+      new IntersectionObserver((e) => {
+        const zichtbaar = e[e.length - 1].isIntersecting;
+        if (zichtbaar && !timer) timer = setInterval(stap, 110);
+        if (!zichtbaar && timer) { clearInterval(timer); timer = null; }
+      }).observe(out);
     }
     ui.quiz(root, {
       q: "Je traint hetzelfde netwerk twee keer op dezelfde data, met andere beginwaarden. Je krijgt een andere eindkost. Hoe kan dat?",
