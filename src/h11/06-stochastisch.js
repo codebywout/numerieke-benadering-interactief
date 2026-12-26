@@ -54,6 +54,8 @@ lessons.push({
       return { path, curve, end: cost(c) - fopt };
     };
     const runs = MS.map((m, i) => run(m, [5, 8, 12][i]));
+    /* verwijzing met de figuur zelf in de uitlegballon */
+    const fig103 = `<span class="term" style="white-space:nowrap" tabindex="0" role="button" aria-label="Figuur 10.3: toon de figuur">Figuur 10.3<span class="tip" hidden>${ui.netwerk([2, 2, 3, 2]).replaceAll("stroke:var(--line)", "stroke:var(--muted)")}<span style="display:block;text-align:center;margin-top:4px">16 gewichten (lijnen) + 7 biases = <b>23</b><br>Laag 1 is de invoer en heeft geen bias.</span></span></span>`;
     /* één epoch met 12 punten: elk kader is één stap */
     const epoch = () => {
       let t = '<svg viewBox="0 0 560 132" style="width:100%;max-width:620px;display:block;margin:0 auto" role="img" aria-label="één epoch met 12 punten: 1, 3 of 12 stappen">';
@@ -93,7 +95,7 @@ lessons.push({
 <p>Je hoeft niet op alle 12 te wachten voor je een stap zet. Met hetzelfde rekenwerk kan je kiezen (elk kader is één stap):</p><figure class="fig-plot">${epoch()}</figure>
 <p><b>Minder punten per stap: minder precies, maar meer stappen.</b> Bij een miljoen punten is dat een groot verschil: anders moet je ze allemaal langs voor één stap.</p>
 <h2>Steilste afdaling op de kost</h2>
-<p>Zet alle gewichten en biases in één vector \(c\in\mathbb R^n\). Voor het netwerk van Figuur 10.3 is \(n=23\). De kost (10.14) heet dan \(\mathrm{Kost}(c)\), met \(\mathrm{Kost}:\mathbb R^n\to\mathbb R\). Bij diepe netwerken gebruikt men vooral steilste afdaling, of varianten daarop:</p>$$c^{(k+1)}=c^{(k)}-\eta\,\nabla\mathrm{Kost}\big(c^{(k)}\big) \tag{11.22}$$
+<p>Zet alle gewichten en biases in één vector \(c\in\mathbb R^n\). Voor het netwerk van ${fig103} is \(n=23\). De kost (10.14) heet dan \(\mathrm{Kost}(c)\), met \(\mathrm{Kost}:\mathbb R^n\to\mathbb R\). Bij diepe netwerken gebruikt men vooral steilste afdaling, of varianten daarop:</p>$$c^{(k+1)}=c^{(k)}-\eta\,\nabla\mathrm{Kost}\big(c^{(k)}\big) \tag{11.22}$$
 <ul><li>\(\eta\) is een kleine, vaste stapgrootte: de <b>learning rate</b> of leersnelheid. Je doet dus geen lijnzoeken.</li>
 <li>Je stopt bij een stopcriterium, of na een maximaal aantal iteraties.</li>
 <li>De gradiënt bereken je efficiënt met <b>backpropagation</b>: de kettingregel, van achter naar voor door het netwerk. De cursus legt dat niet verder uit.</li></ul>
