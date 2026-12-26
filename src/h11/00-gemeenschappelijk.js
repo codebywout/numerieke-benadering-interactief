@@ -112,6 +112,8 @@ function contourSVG(o) {
     s += `<text x="${ml + 4}" y="${mt + 12}" style="font-size:11px;fill:var(--ink)">${o.yl}</text>`;
   return s + "</svg>";
 }
+/* gekleurde legende onder een figuur: legende([kleur, tekst], …) */
+const legende = (...r) => `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:4px;font-size:13.5px">${r.map(([k, t]) => `<span style="color:${k};font-weight:600">${t}</span>`).join("")}</div>`;
 /* niveaus: f_min + (f_max−f_min)·t² voor gelijkmatig ogende hoogtelijnen */
 const levelsFor = (fmin, fmax, n = 12) =>
   Array.from(

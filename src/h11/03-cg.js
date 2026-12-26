@@ -14,7 +14,6 @@ lessons.push({
       X1 = [20 / 11, 20 / 11],
       CG = [[0, 0], X1, [10, 1]],
       eind = [{ at: [0, 0], color: "var(--warm)" }, { at: [10, 1], color: "var(--ok)" }];
-    const legende = (...r) => `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:4px;font-size:13.5px">${r.map(([k, t]) => `<span style="color:${k};font-weight:600">${t}</span>`).join("")}</div>`;
     add(
       root,
       tex`<div class="prose"><h2>Het idee</h2>
