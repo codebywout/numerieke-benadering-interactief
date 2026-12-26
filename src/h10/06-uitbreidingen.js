@@ -2,63 +2,94 @@
    Hoofdstuk 10 · stap 6: Uitbreidingen, CNN's en regularisatie (§10.3)
    ===================================================================== */
 
+/* de filter [1 −1] schuift over x; het venster staat op de sprong */
+const H10_filter = () => {
+  const x = [1, 1, 1, 5, 5, 5], C = 52, X = (k) => 70 + k * C;
+  const vak = (px, py, t, kleur, dik) =>
+    `<rect x="${px}" y="${py}" width="${C}" height="40" style="fill:var(--surface);stroke:${kleur};stroke-width:${dik}"/><text x="${px + C / 2}" y="${py + 26}" text-anchor="middle" style="fill:var(--ink);font-size:15px;font-family:var(--font-mono)">${t}</text>`;
+  let h = H10_tekst(35, 46, "x") + H10_tekst(35, 156, "Dx");
+  x.forEach((v, k) => (h += vak(X(k), 20, v, "var(--line)", 1.5)));
+  x.slice(1).forEach((v, k) => (h += vak(X(k) + C / 2, 130, String(x[k] - v).replace("-", "−"), "var(--line)", 1.5)));
+  h += vak(X(2), 20, 1, "var(--accent)", 3) + vak(X(3), 20, 5, "var(--accent)", 3) + vak(X(2) + C / 2, 130, "−4", "var(--accent)", 3);
+  [[2, "· 1", -1], [3, "· (−1)", 1]].forEach(([k, t, r]) => {
+    h += `<line x1="${X(k) + C / 2}" y1="62" x2="${X(3) + r * 6}" y2="127" style="stroke:var(--accent);stroke-width:2"/>` + H10_tekst(X(k) + C / 2 + r * 26, 98, t, "var(--accent)");
+  });
+  return H10_svg(420, 180, "de filter met gewichten 1 en −1 schuift over x en geeft enkel op de sprong een waarde die niet nul is, namelijk −4", h);
+};
+
+/* randen in een beeld: verschil met de rechterbuur en met de onderbuur */
+const H10_randen = () => {
+  const N = 10, c = 15, beeld = (r, k) => (r >= 3 && r <= 6 && k >= 2 && k <= 7 ? 1 : 0);
+  const paneel = (px, rijen, kol, f, t1, t2) => {
+    let h = "";
+    for (let r = 0; r < rijen; r++) for (let k = 0; k < kol; k++)
+      h += `<rect x="${px + k * c}" y="${34 + r * c}" width="${c}" height="${c}" style="fill:${f(r, k) ? "var(--accent)" : "var(--surface)"};stroke:var(--line);stroke-width:.7"/>`;
+    return h + H10_tekst(px + 75, 16, t1) + H10_tekst(px + 75, 204, t2);
+  };
+  return H10_svg(570, 212, "links een beeld met een rechthoek, midden enkel de staande randen, rechts enkel de liggende randen",
+    paneel(10, N, N, beeld, "beeld", "")
+    + paneel(210, N, N - 1, (r, k) => beeld(r, k) !== beeld(r, k + 1), "min de rechterbuur", "staande randen")
+    + paneel(410, N - 1, N, (r, k) => beeld(r, k) !== beeld(r + 1, k), "min de onderbuur", "liggende randen"));
+};
+
 lessons.push({
   id: "h10-uitbreidingen",
   title: "Uitbreidingen, CNN's en regularisatie",
-  lead: "Hoe hou je een neuraal netwerk hanteerbaar? Een convolutioneel netwerk gebruikt weinig gewichten met een vaste structuur. Regularisatie houdt de gewichten klein, zodat het netwerk beter veralgemeent.",
+  lead: "Twee manieren om een neuraal netwerk beter te maken. Een convolutioneel netwerk heeft veel minder gewichten nodig. Regularisatie houdt de gewichten klein, zodat het netwerk beter veralgemeent.",
   build(root) {
+    const sw = (w) => Array.from({ length: 201 }, (_, i) => -1 + i / 100).map((x) => [x, sigm(w * x)]);
     add(
       root,
-      tex`<div class="prose"><h2>Waarom gewone lagen niet schalen</h2>
-<p>Neem een kleurenbeeld van \(200\times200\) pixels, elk met een rode, groene en blauwe component. Dat is een invoervector van dimensie</p>
-$$n_1=200\cdot200\cdot3=120\,000 .$$
-<p>De gewichtsmatrix \(W^{[2]}\) heeft dan \(120\,000\) kolommen. Dat is onhaalbaar met algemene gewichten.</p>
-<p><b>Convolutionele neurale netwerken</b>, kort CNN's, passen daarom telkens dezelfde kleine lineaire <b>filter</b>, of kernel, toe op stukjes van de invoer. De gewichtsmatrices zijn dan uiterst ijl en sterk gestructureerd.</p><h2>Een filter die verschillen neemt</h2>
-</div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een vector \(x\in\mathbb R^6\) met een trede, en de matrix</p>$$D=\begin{bmatrix}1&-1&&&&\\&1&-1&&&\\&&1&-1&&\\&&&1&-1&\\&&&&1&-1\end{bmatrix}\in\mathbb R^{5\times6}. \tag{10.15}$$
-<h4>1. Wat doet \(D\)?</h4>
-<p>Component \(k\) van \(Dx\) is \(x_k-x_{k+1}\), het verschil tussen twee buren.</p>
-<h4>2. Pas toe</h4>$$x=\begin{bmatrix}1\\1\\1\\5\\5\\5\end{bmatrix},\qquad Dx=\begin{bmatrix}1-1\\1-1\\1-5\\5-5\\5-5\end{bmatrix}=\begin{bmatrix}0\\0\\-4\\0\\0\end{bmatrix}$$
-<p><b>Besluit.</b> Alleen op de plaats van de sprong is de uitvoer niet nul. De absolute waarde \(4\) is de hoogte van de trede.</p></div><div class="prose">
-<p>De tweedimensionale versie detecteert <b>randen</b> in een beeld. Andere filters sporen krommen of kleurvlekken op. Bij een CNN leg je enkel het ijlheidspatroon vast. De waarden van de gewichten leert het netwerk zelf tijdens de training.</p><h2>Waarom convolutioneel</h2>
-<p>De lineaire transformaties van een CNN kan je schrijven als een <b>convolutie</b>. In één dimensie is component \(k\) van de convolutie van \(x\in\mathbb R^p\) met de filter \(g_{1-p},g_{2-p},\dots,g_{p-2},g_{p-1}\) gelijk aan</p>
-$$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
-<p>De matrix \(D\) hoort bij de filter met \(g_0=1\), \(g_{-1}=-1\) en alle andere \(g_k=0\). Enkel \(n=k\) en \(n=k+1\) blijven dan over in de som.</p>
-$$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
-<p>Elke rij van \(D\) bevat dezelfde twee gewichten, één plaats verder geschoven. In een volle laag is elk element een eigen parameter.</p><h2>Beelden</h2>
-<p>Een beeld is een driedimensionale tensor, met twee ruimtelijke coördinaten en drie kleurwaarden per pixel. De filter is dan een kleine tensor. De matrix-vectorproducten in het netwerk kunnen heel efficiënt met snelle transformaties.</p></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Een kleurenbeeld van \(200\times200\) pixels, en 32 filters van \(3\times3\) pixels in alle 3 kleurkanalen.</p>
-<h4>1. De convolutielaag</h4>
-$$32\cdot(3\cdot3\cdot3)=32\cdot27=864\ \text{gewichten}$$
-<h4>2. Een volle laag met 32 neuronen</h4>
+      tex`<div class="prose"><h2>Het probleem: beelden zijn te groot</h2>
+<p>Een kleurenbeeld van \(200\times200\) pixels heeft per pixel een rode, groene en blauwe waarde. De invoer is dus een vector met</p>
+$$200\cdot200\cdot3=120\,000$$
+<p>getallen. In een gewone laag heeft elk neuron een gewicht per invoer. Dan heeft <b>één</b> neuron van laag 2 al \(120\,000\) gewichten, en \(W^{[2]}\) heeft \(120\,000\) kolommen. Dat is onhaalbaar.</p>
+<h2>Het idee: een kleine filter die schuift</h2>
+<p>Een <b>convolutioneel neuraal netwerk</b> (CNN) gebruikt een kleine <b>filter</b>, of kernel, met maar enkele gewichten. Die schuift over de invoer en doet overal dezelfde berekening.</p></div><div class="voorbeeld vb"><p><b>Gegeven.</b> \(x=[1\ \ 1\ \ 1\ \ 5\ \ 5\ \ 5]^T\) en de filter met gewichten \(1\) en \(-1\).</p>
+<h4>1. Schuif de filter over \(x\)</h4>
+<p>Op elke plaats bereken je \(1\cdot x_k-1\cdot x_{k+1}\), het verschil tussen twee buren.</p><figure class="fig-plot">${H10_filter()}</figure>
+<h4>2. Schrijf het als matrix</h4>
+$$D=\begin{bmatrix}1&-1&&&&\\&1&-1&&&\\&&1&-1&&\\&&&1&-1&\\&&&&1&-1\end{bmatrix}\in\mathbb R^{5\times6} \tag{10.15}$$
+<p>Elke rij bevat dezelfde twee gewichten, telkens één plaats verder. De rest is nul.</p>
+<p><b>Besluit.</b> \(Dx=[0\ \ 0\ \ {-4}\ \ 0\ \ 0]^T\). De filter reageert enkel waar \(x\) springt.</p></div><div class="prose">
+<p>Een CNN is dus een gewoon netwerk met een speciale \(W\): bijna overal nul, en met telkens dezelfde gewichten.</p>
+<h2>In een beeld vindt de filter randen</h2>
+<p>Trek van elke pixel zijn buur af. Waar de kleur gelijk blijft, krijg je nul. Op een rand niet.</p><figure class="fig-plot">${H10_randen()}</figure>
+<p>Andere filters reageren op krommen of op kleurvlekken. Je kiest ze niet zelf: jij legt enkel vast hoe groot de filter is, en het netwerk <b>leert de gewichten</b> tijdens het trainen.</p>
+<h2>Hoeveel gewichten spaar je uit?</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het kleurenbeeld van \(200\times200\) pixels, en 32 filters van \(3\times3\) pixels.</p>
+<h4>1. Met filters</h4>
+<p>Elke filter kijkt naar de 3 kleuren tegelijk, en heeft dus \(3\cdot3\cdot3=27\) gewichten.</p>
+$$32\cdot27=864\ \text{gewichten}$$
+<h4>2. Met 32 gewone neuronen</h4>
 $$32\cdot120\,000=3\,840\,000\ \text{gewichten}$$
-<p><b>Besluit.</b> De volle laag heeft ruim 4000 keer meer gewichten. Bij de convolutielaag hangt het aantal niet af van de grootte van het beeld.</p></div>`,
-    );
-    add(
-      root,
-      tex`<div class="prose"><p>Het addendum vermeldt \(288=3\cdot3\cdot32\) gewichten. Daarin zijn de 3 kleurkanalen vergeten.</p></div>`,
-    );
-    add(
-      root,
-      tex`<div class="prose"><h2>Overfitting vermijden met regularisatie</h2>
-<p>Ook een netwerk kan de trainingsdata nauwkeurig volgen en toch slecht veralgemenen. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Dezelfde technieken helpen. Je kan de kostfunctie (10.14) bijvoorbeeld uitbreiden tot</p>$$\mathrm{Kost}=\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2+\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2 , \tag{10.16}$$
-<p>met \(\lambda\gt0\) de <b>regularisatieparameter</b>. Grote gewichten maken neuronen gevoelig voor hun invoer, en dus minder betrouwbaar op nieuwe gegevens. Voor de biases speelt dat minder, die staan meestal niet in de strafterm.</p></div>`,
-    );
-    add(
-      root,
-      tex`<div class="prose"><p>Met \(\|W^{[l]}\|_2^2\) bedoelt (10.16) de Frobeniusnorm \(\|W\|_F^2=\sum_{i,j}w_{ij}^2\), niet de matrix-2-norm. De factor \(\tfrac12\) uit (10.14) is weggelaten. Dat verandert enkel de schaal van \(\lambda\).</p></div>`,
-    );
-    add(
-      root,
-      tex`<div class="prose"><h2>Wat de strafterm met een gradiëntstap doet</h2>
-<p>De strafterm vraagt maar een kleine en goedkope wijziging. De gradiënt krijgt één extra term.</p>$$\frac{\partial\,\mathrm{Kost}}{\partial W^{[l]}}=\frac{\partial\,\mathrm{Kost}_{\text{data}}}{\partial W^{[l]}}+\frac{2\lambda}{N}\,W^{[l]}$$
-<p>Een gradiëntstap met stapgrootte \(\alpha\) wordt dan</p>
-$$W\leftarrow\Big(1-\frac{2\alpha\lambda}{N}\Big)W-\alpha\,\nabla_{\!W}\mathrm{Kost}_{\text{data}} .$$
-<p>Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) is de factor \(0.99\). Elke stap verkleint alle gewichten dus eerst met 1 procent.</p>
-<p>De figuur toont het effect op een ruimer netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen, getraind op de elf punten van Figuur 10.5.</p>
-<ul><li>Zonder strafterm volgt de grens elk punt, ook het extra kruisje.</li>
-<li>Met een strafterm wordt de grens gladder.</li>
-<li>Is \(\lambda\) te groot, dan geeft het netwerk een punt op.</li></ul>
-<p>Zoals in hoofdstuk 7 kies je \(\lambda\) best met validatiedata.</p><figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div><figcaption>Het gekleurde gebied is waar het netwerk categorie A kiest. De training gebruikt de kost met de factor \(\tfrac12\), dus de strafterm \(\frac{\lambda}{2N}\sum_l\|W^{[l]}\|_F^2\). Onder elk beeld staat \(\|W\|\), de wortel uit de som van de kwadraten van alle gewichten.</figcaption></figure></div>`,
+<p><b>Besluit.</b> Met filters heb je ruim 4000 keer minder gewichten. Voor een groter beeld blijven het er \(864\), want de filter schuift gewoon verder.</p></div><div class="prose">
+<p>Het addendum vermeldt \(288=3\cdot3\cdot32\) gewichten. Daarin zijn de 3 kleuren vergeten.</p>
+<h2>Waarom "convolutioneel"?</h2>
+<p>Zo'n schuivende filter is een <b>convolutie</b>. Voor \(x\in\mathbb R^p\) en een filter \(g_{1-p},\dots,g_{p-1}\) is component \(k\)</p>
+$$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
+<p>In het voorbeeld is \(g_0=1\), \(g_{-1}=-1\), en al de rest nul. Enkel \(n=k\) en \(n=k+1\) blijven over:</p>
+$$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
+<p>Voor beelden bestaat hetzelfde in meer dimensies. Het beeld is dan een driedimensionale tensor (hoogte, breedte, kleur) en de filter een kleine tensor. Zulke producten kan je heel snel berekenen met snelle transformaties.</p>
+<h2>Overfitting vermijden met regularisatie</h2>
+<p>Een netwerk kan de trainingspunten perfect volgen en toch slecht werken op nieuwe punten. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Grote gewichten werken dat in de hand.</p><figure class="fig-plot">${ui.plot({
+        x: [-1, 1], y: [0, 1.05], xlabel: "x", height: 200, aria: "met gewicht 50 springt de sigmoïde rond nul, met gewicht 1 verandert ze nauwelijks",
+        series: [
+          { pts: sw(1), color: "var(--accent)", label: "σ(x), klein gewicht" },
+          { pts: sw(50), color: "var(--warm)", label: "σ(50x), groot gewicht" },
+        ],
+      })}</figure>
+<p>Laat \(x\) een klein beetje veranderen, van \(-0.05\) naar \(0.05\). Met gewicht \(1\) gaat de uitvoer van \(0.49\) naar \(0.51\). Met gewicht \(50\) springt ze van \(0.08\) naar \(0.92\). Een neuron met grote gewichten is dus onbetrouwbaar op nieuwe punten.</p>
+<p>De oplossing is dezelfde als in hoofdstuk 7: <b>geef een straf voor grote gewichten</b>.</p>$$\mathrm{Kost}=\underbrace{\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2}_{\text{pas bij de data}}+\underbrace{\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2}_{\text{hou de gewichten klein}} \tag{10.16}$$
+<ul>
+<li>\(\lambda\gt0\) is de <b>regularisatieparameter</b>. Hoe groter \(\lambda\), hoe zwaarder de straf.</li>
+<li>\(\|W\|_2^2\) is hier de som van de kwadraten van alle gewichten, \(\sum_{i,j}w_{ij}^2\). Dat is de Frobeniusnorm, niet de matrix-2-norm.</li>
+<li>De biases staan er meestal niet in. Ze verschuiven de sigmoïde, maar maken haar niet steiler.</li>
+<li>De factor \(\tfrac12\) uit (10.14) is weggelaten. Dat verandert enkel de schaal van \(\lambda\).</li>
+</ul>
+<h2>Het effect van \(\lambda\)</h2>
+<p>Hier is een groter netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen, drie keer getraind op de elf punten van Figuur 10.5. \(\|W\|\) is de wortel uit de som van de kwadraten van alle gewichten.</p><figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div></figure>
+<p>Hoe groter \(\lambda\), hoe kleiner de gewichten. Is \(\lambda\) te groot, dan geeft het netwerk een punt op. Je kiest \(\lambda\) best met validatiedata, zoals in hoofdstuk 7.</p></div>`,
     );
     {
       const host = root.querySelector(".h10-reg");
@@ -81,6 +112,13 @@ $$W\leftarrow\Big(1-\frac{2\alpha\lambda}{N}\Big)W-\alpha\,\nabla_{\!W}\mathrm{K
         );
       });
     }
+    add(
+      root,
+      P(tex`<p>De strafterm voegt aan de gradiënt één eenvoudige term toe:</p>$$\frac{\partial\,\mathrm{Kost}}{\partial W^{[l]}}=\frac{\partial\,\mathrm{Kost}_{\text{data}}}{\partial W^{[l]}}+\frac{2\lambda}{N}\,W^{[l]}$$
+<p>Een gradiëntstap met stapgrootte \(\alpha\) wordt dan</p>
+$$W\leftarrow\Big(1-\frac{2\alpha\lambda}{N}\Big)W-\alpha\,\nabla_{\!W}\mathrm{Kost}_{\text{data}} .$$
+<p>Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) is de factor \(0.99\). Elke stap maakt alle gewichten dus eerst \(1\%\) kleiner, en doet daarna de gewone stap. Dat kost bijna niets extra.</p>`, "Wat verandert er aan een gradiëntstap?"),
+    );
     ui.quiz(root, {
       q: "Een convolutielaag past 16 filters van \\(5\\times5\\) toe op een grijswaardenbeeld met 1 kanaal. Hoeveel gewichten heeft die laag, zonder biases?",
       opts: ["\\(16\\)", "\\(400\\)", "\\(1200\\)"],
