@@ -31,32 +31,6 @@ function svdJacobi(A) {
 }
 /* rang-k reconstructie uit de SVD */
 const lowRank = (S, k) => S.U.map(u => S.V.map(v => { let t = 0; for (let i = 0; i < k; i++) t += u[i] * S.s[i] * v[i]; return t; }));
-/* QR met kolomverwisselingen (gewijzigde Gram-Schmidt): A P = Q R, eerste k stappen */
-function qrPivot(A, k) {
-  const m = A.length, n = A[0].length, C = Array.from({ length: n }, (_, j) => A.map(r => r[j])), perm = [...Array(n).keys()], Q = [], R = Array.from({ length: k }, () => new Array(n).fill(0));
-  for (let j = 0; j < k; j++) {
-    let best = j, bn = -1;
-    for (let l = j; l < n; l++) { const v = dotv(C[l], C[l]); if (v > bn) { bn = v; best = l; } }
-    [C[j], C[best]] = [C[best], C[j]]; [perm[j], perm[best]] = [perm[best], perm[j]];
-    for (let i = 0; i < j; i++) [R[i][j], R[i][best]] = [R[i][best], R[i][j]];
-    const r = Math.sqrt(bn); R[j][j] = r; const q = C[j].map(v => (r > 0 ? v / r : 0)); Q.push(q);
-    for (let l = j + 1; l < n; l++) { const h = dotv(q, C[l]); R[j][l] = h; C[l] = C[l].map((v, i) => v - h * q[i]); }
-  }
-  return { Q, R, perm };
-}
-/* Q_k R_k Pᵀ terug naar m×n */
-function qrApprox(F, k, m, n) {
-  const M = Array.from({ length: m }, () => new Array(n).fill(0));
-  for (let jj = 0; jj < n; jj++) { const col = F.perm[jj]; for (let i = 0; i < m; i++) { let t = 0; for (let l = 0; l < k; l++) t += F.Q[l][i] * F.R[l][jj]; M[i][col] = t; } }
-  return M;
-}
-/* 2-norm via de methode van de machten op MᵀM */
-function norm2(M, it = 40) {
-  const n = M[0].length; let x = Array.from({ length: n }, (_, i) => 1 + 0.01 * i), s = 0;
-  for (let k = 0; k < it; k++) { const y = M.map(r => dotv(r, x)), z = x.map((_, j) => M.reduce((q, r, i) => q + r[j] * y[i], 0)); const nz = Math.hypot(...z); if (!nz) return 0; x = z.map(v => v / nz); s = Math.sqrt(nz); }
-  return s;
-}
-
 /* synthetisch grijswaardenbeeld (0..255), N×N: lucht, zon, heuvels, een bootje en wat textuur */
 function makeImage(N = 96) {
   const r = rng(12), img = [];
@@ -87,10 +61,3 @@ function imgTag(M, label = 'beeld', size = 160) {
   return `<img src="${cv.toDataURL()}" alt="${label}" style="width:100%;max-width:${size}px;image-rendering:pixelated;display:block;margin:0 auto;border-radius:6px">`;
 }
 const clamp255 = M => M.map(r => r.map(v => Math.max(0, Math.min(255, Math.round(v)))));
-/* demo meteen opengeklapt tonen (zoals de inleidende demo's van les 1 en 2) */
-function openDemo(body) {
-  const s = body.closest('.demo');
-  s.classList.remove('folded');
-  s.querySelector('.demo-head').setAttribute('aria-expanded', 'true');
-  s.querySelector('.fold-txt').textContent = 'Inklappen';
-}
