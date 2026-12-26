@@ -42,7 +42,8 @@ lessons.push({
   title: "Uitbreidingen, CNN's en regularisatie",
   lead: "Twee manieren om een neuraal netwerk beter te maken. Een convolutioneel netwerk heeft veel minder gewichten nodig. Regularisatie houdt de gewichten klein, zodat het netwerk beter veralgemeent.",
   build(root) {
-    const sw = (w) => Array.from({ length: 201 }, (_, i) => -1 + i / 100).map((x) => [x, sigm(w * x)]);
+    const sw = (w) => Array.from({ length: 201 }, (_, i) => -0.3 + i * 0.003).map((x) => [x, sigm(w * x)]);
+    const tw = (w) => [-0.05, 0.05].map((x) => [x, sigm(w * x)]);
     add(
       root,
       tex`<div class="prose"><h2>Het probleem: beelden zijn te groot</h2>
@@ -81,21 +82,37 @@ $$y_k=\sum_{n=1}^{p}x_n\,g_{k-n}.$$
 $$y_k=x_k\,g_0+x_{k+1}\,g_{-1}=x_k-x_{k+1}$$
 <p>Voor beelden bestaat hetzelfde in meer dimensies. Het beeld is dan een driedimensionale tensor (hoogte, breedte, kleur) en de filter een kleine tensor. Zulke producten kan je heel snel berekenen met snelle transformaties.</p>
 <h2>Overfitting vermijden met regularisatie</h2>
-<p>Een netwerk kan de trainingspunten perfect volgen en toch slecht werken op nieuwe punten. Dat is <b>overfitting</b>, zoals in hoofdstuk 7. Grote gewichten werken dat in de hand.</p><figure class="fig-plot">${ui.plot({
-        x: [-1, 1], y: [0, 1.05], xlabel: "x", height: 200, aria: "met gewicht 50 springt de sigmoïde rond nul, met gewicht 1 verandert ze nauwelijks",
+<p><b>Overfitting</b> ken je uit hoofdstuk 7: het netwerk volgt de trainingspunten perfect, maar werkt slecht op nieuwe punten. Bij een netwerk herken je dat vaak aan <b>grote gewichten</b>.</p>
+<h3>Waarom zijn grote gewichten gevaarlijk?</h3>
+<p>Neem twee punten die bijna gelijk zijn, \(x=-0.05\) en \(x=0.05\). Je verwacht bijna dezelfde uitvoer.</p><figure class="fig-plot">${ui.plot({
+        x: [-0.3, 0.3], y: [0, 1.05], xlabel: "x", height: 210, aria: "met gewicht 50 liggen de twee uitvoeren ver uit elkaar, met gewicht 1 bijna gelijk",
         series: [
-          { pts: sw(1), color: "var(--accent)", label: "σ(x), klein gewicht" },
-          { pts: sw(50), color: "var(--warm)", label: "σ(50x), groot gewicht" },
+          { pts: sw(1), color: "var(--accent)", label: "gewicht 1" },
+          { pts: sw(50), color: "var(--warm)", label: "gewicht 50" },
+          { pts: tw(1), color: "var(--accent)", marker: true, r: 5, noLine: true },
+          { pts: tw(50), color: "var(--warm)", marker: true, r: 5, noLine: true },
         ],
       })}</figure>
-<p>Laat \(x\) een klein beetje veranderen, van \(-0.05\) naar \(0.05\). Met gewicht \(1\) gaat de uitvoer van \(0.49\) naar \(0.51\). Met gewicht \(50\) springt ze van \(0.08\) naar \(0.92\). Een neuron met grote gewichten is dus onbetrouwbaar op nieuwe punten.</p>
-<p>De oplossing is dezelfde als in hoofdstuk 7: <b>geef een straf voor grote gewichten</b>.</p>$$\mathrm{Kost}=\underbrace{\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2}_{\text{pas bij de data}}+\underbrace{\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2}_{\text{hou de gewichten klein}} \tag{10.16}$$
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">neuron</th><th>uitvoer in \(-0.05\)</th><th>uitvoer in \(0.05\)</th><th>verschil</th></tr></thead><tbody>
+<tr><td style="text-align:left">\(\sigma(x)\)</td><td>\(0.4875\)</td><td>\(0.5125\)</td><td>\(0.025\)</td></tr>
+<tr><td style="text-align:left">\(\sigma(50x)\)</td><td>\(0.076\)</td><td>\(0.924\)</td><td>\(0.848\)</td></tr></tbody></table></div>
+<p>Met een groot gewicht springt de uitvoer bij de kleinste verandering. Op een nieuw punt, vlak naast een trainingspunt, kan het netwerk dus iets heel anders zeggen.</p>
+<h3>De oplossing: een straf</h3>
+<p>Tel bij de kost een straf op die groeit met de gewichten:</p>
+$$\text{kost}=\text{fout op de data}+\frac\lambda N\cdot\sum(\text{gewicht})^2$$
+<p>Een voorbeeld met twee gewichten en \(\tfrac\lambda N=0.001\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">gewichten</th><th>fout op de data</th><th>straf</th><th>kost</th></tr></thead><tbody>
+<tr><td style="text-align:left">\(30\) en \(40\)</td><td>\(0\)</td><td>\(0.001\,(30^2+40^2)=2.5\)</td><td>\(2.5\)</td></tr>
+<tr><td style="text-align:left">\(3\) en \(4\)</td><td>\(0.02\)</td><td>\(0.001\,(3^2+4^2)=0.025\)</td><td>\(\mathbf{0.045}\)</td></tr></tbody></table></div>
+<p>Zonder straf wint het eerste netwerk, want het maakt geen fout. Met straf wint het tweede: het maakt een kleine fout, maar heeft veel kleinere gewichten.</p>
+<h3>De formule</h3>
+$$\mathrm{Kost}=\underbrace{\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2}_{\text{fout op de data}}+\underbrace{\frac{\lambda}{N}\sum_{l=2}^{L}\big\|W^{[l]}\big\|_2^2}_{\text{straf}} \tag{10.16}$$
 <ul>
-<li>\(\lambda\gt0\) is de <b>regularisatieparameter</b>. Hoe groter \(\lambda\), hoe zwaarder de straf.</li>
-<li>\(\|W\|_2^2\) is hier de som van de kwadraten van alle gewichten, \(\sum_{i,j}w_{ij}^2\). Dat is de Frobeniusnorm, niet de matrix-2-norm.</li>
-<li>De biases staan er meestal niet in. Ze verschuiven de sigmoïde, maar maken haar niet steiler.</li>
-<li>De factor \(\tfrac12\) uit (10.14) is weggelaten. Dat verandert enkel de schaal van \(\lambda\).</li>
+<li>\(\lambda\gt0\) is de <b>regularisatieparameter</b>. Jij kiest ze: hoe groter \(\lambda\), hoe zwaarder de straf.</li>
+<li>\(\|W^{[l]}\|_2^2\) is hier de som van de kwadraten van alle gewichten in laag \(l\) (de Frobeniusnorm in het kwadraat).</li>
+<li>De biases krijgen meestal geen straf. Ze verschuiven de sigmoïde, maar maken haar niet steiler.</li>
 </ul>
+<p>De factor \(\tfrac12\) uit (10.14) staat er niet meer bij. Dat verandert enkel de schaal van \(\lambda\).</p>
 <h2>Het effect van \(\lambda\)</h2>
 <p>Hier is een groter netwerk, met lagen van \(2\), \(6\), \(6\) en \(2\) neuronen, drie keer getraind op de elf punten van Figuur 10.5. \(\|W\|\) is de wortel uit de som van de kwadraten van alle gewichten.</p><figure class="fig-plot"><div class="h10-reg" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px"></div></figure>
 <p>Hoe groter \(\lambda\), hoe kleiner de gewichten. Is \(\lambda\) te groot, dan geeft het netwerk een punt op. Je kiest \(\lambda\) best met validatiedata, zoals in hoofdstuk 7.</p></div>`,
