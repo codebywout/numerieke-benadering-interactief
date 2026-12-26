@@ -63,8 +63,11 @@ $$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdalin
 <p>Haar gradiënt en Hessiaan zijn</p>$$\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A .$$
 <p>De gradiënt is nul precies als \(Ax=b\). Omdat \(A\gt0\), is dat punt een minimum (Stelling 11.1.2). <b>Het minimum van \(f\) is dus de oplossing \(x^*\) van het stelsel.</b></p>
 <h2>Het algoritme voor stelsels</h2>
-<p>Het <b>residu</b> \(r^{(k)}=b-Ax^{(k)}\) zegt hoeveel er nog scheelt. Het is ook de steilste richting omlaag, want \(r^{(k)}=-\nabla f(x^{(k)})\). Vul dat in in Algoritme 10:</p>
-<p><b>De stapgrootte (lijn 3).</b> Je gaat vanuit \(x\) in de richting \(p\), tot het laagste punt. Daar daalt of stijgt \(f\) niet meer langs \(p\): de helling \(p^T\nabla f\) is nul. De gradiënt staat er dus loodrecht op \(p\):</p><figure class="fig-plot">${laagste()}</figure>
+<p>Het <b>residu</b> \(r^{(k)}=b-Ax^{(k)}\) vertelt je twee dingen:</p>
+<ul><li><b>Hoeveel er nog scheelt.</b> Is \(r^{(k)}=0\), dan is het stelsel opgelost.</li>
+<li><b>Waar het het steilst omlaag gaat.</b> Want \(\nabla f(x)=Ax-b\), dus \(r^{(k)}=-\nabla f(x^{(k)})\).</li></ul>
+<p>Vervang dus in Algoritme 10 overal \(-\nabla f\) door \(r\). Dan kan je elke lijn uitrekenen.</p>
+<p><b>De stapgrootte (lijn 3).</b> Loop vanuit \(x\) langs \(p\) tot het laagste punt. Daar is de helling langs \(p\) nul: \(p^T\nabla f=0\). De gradiënt staat er dus loodrecht op \(p\):</p><figure class="fig-plot">${laagste()}</figure>
 <p>Schrijf dat uit, met \(x\), \(p\) en \(r\) uit stap \(k-1\):</p>
 $$\begin{aligned}0&=p^T\,\nabla f(x+\alpha p)&&\text{helling nul in de landing}\\&=p^T\big(A(x+\alpha p)-b\big)&&\text{want }\nabla f(x)=Ax-b\\&=p^T(-r+\alpha Ap)&&\text{want }Ax-b=-r\end{aligned}$$
 <p>Los op naar \(\alpha\):</p>
