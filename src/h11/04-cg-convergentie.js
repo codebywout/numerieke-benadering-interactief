@@ -23,6 +23,17 @@ lessons.push({
           return T(4, y + 5, naam, "var(--ink)", "start") + lam.map((l) => `<circle cx="${X(l).toFixed(1)}" cy="${y}" r="${i === 2 ? 2.6 : 5}" style="fill:${kl}"/>`).join("") + T(556, y + 5, st, kl, "end", 700);
         }).join("") + "</svg>";
     };
+    /* voorbeeld van les 3, schaal 41 per eenheid, x* = (10, 1): K1 is een rechte, K2 het hele vlak */
+    const besteFig = () => {
+      const X = (x) => 50 + 41 * x, Y = (y) => 120 - 41 * (y - 1), a = 20 / 11, R = 41 * Math.sqrt((a - 10) ** 2 + 10 * (a - 1) ** 2),
+        T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        stip = (x, y, kl) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="6" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`,
+        el = (r, dik) => `<ellipse cx="${X(10)}" cy="${Y(1)}" rx="${r.toFixed(1)}" ry="${(r / Math.sqrt(10)).toFixed(1)}" style="fill:none;stroke:${dik ? "var(--accent)" : "var(--muted)"};stroke-width:${dik ? 2 : 0.9};opacity:${dik ? 1 : 0.6}"/>`;
+      return `<svg viewBox="0 0 560 240" style="width:100%;max-width:640px;display:block;margin:0 auto" role="img" aria-label="x(1) ligt waar de rechte K1 de laagste hoogtelijn raakt; in het hele vlak K2 is het minimum x* het beste punt"><defs><clipPath id="h11kk"><rect x="1" y="1" width="558" height="238" rx="10"/></clipPath></defs><rect x="1" y="1" width="558" height="238" rx="10" style="fill:var(--ok);fill-opacity:.07;stroke:var(--line)"/><g clip-path="url(#h11kk)">${[85, 175, 265].map((r) => el(r)).join("")}${el(R, true)}<line x1="${X(-1)}" y1="${Y(-1)}" x2="${X(3.7)}" y2="${Y(3.7)}" style="stroke:var(--warm);stroke-width:2.8"/></g>`
+        + stip(0, 0, "var(--ink)") + stip(a, a, "var(--accent)") + stip(10, 1, "var(--ok)")
+        + T(X(0) + 12, Y(0) + 16, "start", "var(--ink)") + T(146, 42, "K₁: een rechte", "var(--warm)", "end") + T(X(a) + 14, Y(a) + 5, "x⁽¹⁾, het beste punt op K₁", "var(--accent)")
+        + T(X(10), 104, "x⁽²⁾ = x*", "var(--ok)", "middle") + T(30, 227, "K₂: het hele vlak", "var(--ok)") + "</svg>";
+    };
     /* Voorbeeld 11.2: aantal eigenwaarden (van 1000) per interval van breedte 0.1, gedeeld door de mediaan, van 0.4 tot 1.8 */
     const hist = (n, kl, titel, onder) => {
       const X = (v) => 24 + (v - 0.4) * 180, Y = (c) => 150 - c * 0.26;
@@ -40,12 +51,8 @@ lessons.push({
 <p><b>Eén stap kan één eigenwaarde wegwerken</b>, en een smal groepje bijna in één keer. Hoe minder groepjes, hoe sneller.</p>
 <p>Je ziet eerst waarom. Daarna breng je met een <b>preconditioner</b> de eigenwaarden zelf dichter bij elkaar.</p>
 <h2>Elke stap geeft het beste punt</h2>
-<p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${contourSVG({
-        f: (x, y) => 0.5 * ((x - 10) ** 2 + 10 * (y - 1) ** 2), x: [-1, 11.6], yc: 0.9, W: 560, H: 204, grid: 150, levels: [1.51, 6.01, 14.01, 24.66, 36.83, 55.01],
-        paths: [{ pts: [[-1, -1], [2.9, 2.9]], color: "var(--warm)", width: 2, marker: false }],
-        points: [{ at: [0, 0], color: "var(--ink)" }, { at: [20 / 11, 20 / 11], color: "var(--accent)", r: 5 }, { at: [10, 1], color: "var(--ok)", r: 5 }],
-        xl: "x₁", yl: "x₂", aria: "op de rechte K1 is x(1) het punt met de kleinste f",
-      })}${legende(["var(--warm)", "K₁"], ["var(--accent)", "x⁽¹⁾, het beste punt op K₁"], ["var(--ok)", "x⁽²⁾ = x*"])}</figure>
+<p>Na \(k\) stappen heb je gezocht in de Krylov-ruimte \(\mathcal K_k(A,b)\) (Eigenschap 11.2). In het voorbeeld van de vorige les is \(\mathcal K_1\) een rechte, en \(\mathcal K_2\) het hele vlak:</p><figure class="fig-plot">${besteFig()}</figure>
+<p>Op \(\mathcal K_1\) ligt het beste punt waar de rechte de laagste hoogtelijn raakt (blauw). In \(\mathcal K_2\) is dat het minimum zelf.</p>
 <p>"Beste" betekent: de kleinste fout \(e^{(k)}=x^{(k)}-x^*\) in de <b>\(A\)-norm</b></p>$$\|x\|_A=\sqrt{x^TAx}.$$
 <p>Die meet hoe hoog je nog boven het minimum zit, want \(f(x)-f(x^*)=\tfrac12\|x-x^*\|_A^2\). In het voorbeeld is \(\|e^{(k)}\|_A^2\) achtereenvolgens \(110\), \(73.6\) en \(0\).</p></div>`,
     );
