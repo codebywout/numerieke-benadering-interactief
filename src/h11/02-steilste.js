@@ -5,36 +5,62 @@
 lessons.push({
   id: "h11-steilste",
   title: "Steilste afdaling en lijnzoeken",
-  lead: "Hoe zoek je stap voor stap een minimum? Je kiest een richting waarin de functie daalt, en daarna hoe ver je in die richting gaat. Steilste afdaling neemt de steilste richting bergaf. Een lijnzoekmethode kiest de stapgrootte.",
+  lead: "Zo zoek je stap voor stap een minimum: kies een richting omlaag, en beslis dan hoe ver je gaat. Steilste afdaling neemt telkens de steilste richting. Een lijnzoekmethode kiest de afstand.",
   build(root) {
+    const F = (a) => (3 - 6 * a) ** 2, Fkromme = linspace(0, 1.08, 109).map((a) => [a, F(a)]);
     add(
       root,
-      tex`<div class="prose"><h2>Afdalingsmethodes</h2>
-<p>Een iteratieve methode maakt punten \(x^{(0)},x^{(1)},x^{(2)},\ldots\) met steeds kleinere functiewaarden. Elke stap heeft twee delen.</p><ol><li>Bereken een <b>zoekrichting</b> \(p^{(k)}\) waarvoor \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\).</li>
-<li>Zoek een <b>stapgrootte</b> \(\alpha^{(k)}\gt0\) zodat \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\) een voldoende lagere functiewaarde geeft dan \(x^{(k-1)}\).</li></ol>
-<p>Volgens stap 1 is de helling (11.1) in de richting \(p^{(k)}\) negatief. Zo'n richting heet een <b>daalrichting</b>. Een methode van deze vorm heet een <b>afdalingsmethode</b>.</p><p>De <b>steilste afdaling</b> kiest de richting met de kleinste helling, zie Eigenschap 11.1.</p>$$p^{(k)}=-\nabla f(x^{(k-1)}),\qquad\text{dus}\qquad x^{(k)}=x^{(k-1)}-\alpha^{(k)}\nabla f(x^{(k-1)}).$$
-<p>Dat is een daalrichting, want \(p^{(k)T}\nabla f=-\|\nabla f\|_2^2\lt0\) zolang de gradiënt niet nul is.</p>
-<p>Een daalrichting steunt enkel op lokale informatie. Een te grote stap kan \(f\) dus toch doen stijgen. Wel is</p>$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\lt f\big(x^{(k-1)}\big)\quad\text{voor voldoende kleine }\alpha\gt0.$$
-<p>Waarom? Noem \(F(\alpha)=f(x^{(k-1)}+\alpha p^{(k)})\). Volgens (11.1) is \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\), dus \(F\) daalt net rechts van \(0\). Een methode om een geschikte \(\alpha\) te vinden heet een <b>lijnzoekmethode</b>. Er zijn twee klassen.</p><h2>Exact lijnzoeken</h2>
-<p>Bij een <b>exacte lijnzoekmethode</b> neem je de beste \(\alpha\) langs de rechte als stapgrootte.</p>
+      tex`<div class="prose"><h2>Het recept</h2>
+<p>Je staat in \(x^{(k-1)}\) en wil lager. Elke stap gaat zo:</p>
+<ol><li><b>Kies een richting</b> \(p^{(k)}\) waarin \(f\) daalt. Dat is een <b>daalrichting</b>, met negatieve helling: \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\).</li>
+<li><b>Kies een stapgrootte</b> \(\alpha^{(k)}\gt0\) die \(f\) voldoende verlaagt.</li>
+<li><b>Zet de stap:</b> \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\).</li>
+<li><b>Herhaal</b> tot de gradiënt klein genoeg is.</li></ol>
+<p>Zo'n methode heet een <b>afdalingsmethode</b>. De <b>steilste afdaling</b> kiest in punt 1 de richting met de kleinste helling, zie Eigenschap 11.1:</p>$$p^{(k)}=-\nabla f(x^{(k-1)})$$
+<h2>Hoe ver ga je?</h2>
+<p>Langs de gekozen richting is \(f\) een functie van enkel \(\alpha\):</p>
+$$F(\alpha)=f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
+<p><b>Voorbeeld.</b> Neem \(f(t)=t^2\) en start in \(t=3\). De richting is \(p=-f'(3)=-6\), dus \(F(\alpha)=(3-6\alpha)^2\).</p><figure class="fig-plot">${ui.plot({
+        x: [0, 1.1], y: [0, 11], xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: "stapgrootte α", ylabel: "F(α)", height: 220, aria: "F(α) met een te kleine, een goede en een te grote stap",
+        series: [
+          { pts: Fkromme, color: "var(--accent)", width: 2.4 },
+          { pts: [[1 / 12, F(1 / 12)]], color: "var(--warm)", marker: true, r: 6, noLine: true, label: "te klein: nog ver van de bodem" },
+          { pts: [[0.5, 0]], color: "var(--ok)", marker: true, r: 6, noLine: true, label: "goed" },
+          { pts: [[1, 9]], color: "var(--hot)", marker: true, r: 6, noLine: true, label: "te groot: even hoog als de start" },
+        ],
+      })}</figure>
+<p>In een daalrichting begint \(F\) altijd met dalen, want \(F'(0)=\nabla f(x^{(k-1)})^Tp^{(k)}\lt0\). Een <b>voldoende kleine</b> stap verlaagt \(f\) dus zeker. Een grote stap kan over het dal springen.</p>
+<p>Een methode die een goede \(\alpha\) zoekt, heet een <b>lijnzoekmethode</b>. Er zijn twee soorten.</p>
+<h2>Soort 1: exact lijnzoeken</h2>
+<p>Neem de <b>beste</b> \(\alpha\), het laagste punt van \(F\):</p>
 $$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
-<p>Dat geeft niet altijd een snelle convergentie, zoals je verderop ziet. Bovendien los je in elke stap een optimalisatieprobleem in één veranderlijke op. Meestal gaat dat zelf iteratief, met veel functie-evaluaties.</p><h2>Backtracking en de Armijo-voorwaarde</h2>
-<p>In de praktijk gebruikt men meestal <b>backtracking</b>. Start met \(\alpha=1\) en verklein met een vaste factor, \(\alpha\leftarrow q\alpha\) met \(q\lt1\), tot \(f\) voldoende gedaald is. Een veelgebruikte eis is de <b>Armijo-voorwaarde</b>.</p>$$f\big(x^{(k-1)}+\alpha p^{(k)}\big)\le f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)} \tag{11.2}$$
-<p>Hier is \(\gamma\in(0,1)\) een parameter van het algoritme. Zodra (11.2) geldt, stel je \(\alpha^{(k)}=\alpha\).</p>
-<p>De raaklijn aan \(F(\alpha)\) in \(\alpha=0\) is</p>$$f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha p^{(k)}.$$
-<p>Het rechterlid van (11.2) is dezelfde rechte, maar slechts \(\gamma\) keer zo steil. Vlak bij \(\alpha=0\) ligt \(F\) daaronder. Verder weg snijdt \(F\) de rechte in een punt \(\alpha^*\). Voor \(\alpha\in(0,\alpha^*)\) is aan (11.2) voldaan. Dat is Figuur 11.1 van de cursus, met \(\gamma=\tfrac13\).</p>
-<p>De Armijo-voorwaarde heeft twee voordelen.</p>
-<ul><li>De functiewaarde daalt in elke stap, \(f(x^{(k)})\lt f(x^{(k-1)})\).</li>
-<li>Je stopt zodra de voorwaarde geldt. Zo vermijd je veel te kleine stappen, waarbij de methode kan stilvallen vóór een minimum.</li></ul>
-<p>Voor meer details verwijst de cursus naar [NW06].</p><h2>Demo, Armijo op een parabool</h2>
-<p><b>De vraag.</b> Neem \(f(t)=t^2\) met start \(t=3\). Steilste afdaling kiest \(p=-f'(3)=-6\), dus \(F(\alpha)=(3-6\alpha)^2\). Backtracking probeert \(\alpha=1,\tfrac12,\tfrac14,\dots\) Zoek de grootste \(\gamma\) waarbij backtracking de stap \(\alpha=\tfrac12\) nog aanvaardt.</p>
-<p><b>Wat je ziet.</b> De blauwe curve is \(F(\alpha)\). De grijze stippellijn is de raaklijn \(9-36\alpha\). De oranje rechte is het rechterlid van (11.2), \(9-36\gamma\alpha\). Waar de blauwe curve onder de oranje rechte ligt, is aan (11.2) voldaan. Dat stuk is groen gemarkeerd op de as. De verticale streepjes zijn de pogingen van backtracking, rood als ze verworpen worden en groen als ze aanvaard worden. De tabel geeft de getallen.</p>
-<p><b>Probeer dit.</b> Maak \(\gamma\) groter en kijk hoe de oranje rechte steiler wordt en het groene stuk krimpt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+<p>In het voorbeeld is dat \(\alpha=\tfrac12\). Meestal is dit duur: je lost in elke stap een apart optimalisatieprobleem op, met veel functie-evaluaties. En zelfs dan convergeert de methode niet altijd snel, zoals je verderop ziet.</p>
+<h2>Soort 2: backtracking met Armijo</h2>
+<p>In de praktijk neem je meestal een stap die <b>goed genoeg</b> is. Start met \(\alpha=1\). Is de daling te klein, maak \(\alpha\) dan kleiner met een vaste factor \(q\lt1\), en probeer opnieuw.</p>
+<p>Wanneer is de daling groot genoeg? De raaklijn in \(\alpha=0\) belooft een bepaalde daling. Je eist minstens een deel \(\gamma\) daarvan, met \(\gamma\in(0,1)\):</p><figure class="fig-plot">${ui.plot({
+        x: [0, 1.1], y: [-5, 11], xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: "stapgrootte α", ylabel: "F(α)", height: 270, aria: "de Armijo-voorwaarde met γ = 1/3: α = 1 wordt verworpen, α = 1/2 aanvaard",
+        series: [
+          { pts: [[0, 9], [0.385, 9 - 36 * 0.385]], color: "var(--muted)", width: 1.4, dash: "4 3", label: "raaklijn: beloofde daling" },
+          { pts: [[0, 9], [1.1, 9 - 12 * 1.1]], color: "var(--warm)", width: 2, label: "grens, met γ = 1/3" },
+          { pts: Fkromme, color: "var(--accent)", width: 2.4, label: "F(α)" },
+          { pts: [[0, -4.4], [2 / 3, -4.4]], color: "var(--ok)", width: 7, label: "aanvaard" },
+          { pts: [[1, 9]], color: "var(--hot)", marker: true, r: 6, noLine: true },
+          { pts: [[0.5, 0]], color: "var(--ok)", marker: true, r: 6, noLine: true },
+        ],
+      })}</figure>
+<p>Een stap is goed als \(F(\alpha)\) <b>onder de oranje grens</b> ligt. Hier is de grens \(9-\tfrac13\cdot36\alpha=9-12\alpha\). Met \(q=\tfrac12\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">poging</th><th>\(F(\alpha)\)</th><th>grens</th><th>goed?</th></tr></thead><tbody>
+<tr><td style="text-align:left">\(\alpha=1\)</td><td>\(9\)</td><td>\(-3\)</td><td style="color:var(--hot)">nee, halveer</td></tr>
+<tr><td style="text-align:left">\(\alpha=\tfrac12\)</td><td>\(0\)</td><td>\(3\)</td><td style="color:var(--ok)">ja, stop</td></tr></tbody></table></div>
+<p>In het algemeen is dat de <b>Armijo-voorwaarde</b>:</p>$$\underbrace{f\big(x^{(k-1)}+\alpha p^{(k)}\big)}_{F(\alpha)}\le \underbrace{f\big(x^{(k-1)}\big)+\nabla f(x^{(k-1)})^T\alpha\gamma p^{(k)}}_{\text{grens}} \tag{11.2}$$
+<p>Ze geldt voor alle \(\alpha\) tussen \(0\) en het snijpunt \(\alpha^*\) (hier \(\tfrac23\)). Dat is Figuur 11.1 van de cursus. Ze heeft twee voordelen:</p>
+<ul><li><b>\(f\) daalt in elke stap</b>, want de grens ligt onder de startwaarde.</li>
+<li><b>De stappen worden niet nodeloos klein</b>, want je stopt zodra de voorwaarde geldt. Met veel te kleine stappen kan de methode stilvallen vóór een minimum.</li></ul></div>`,
     );
     {
       const GS = [0.1, 0.2, 1 / 3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9],
         GT = ["0.1", "0.2", "1/3", "0.4", "0.5", "0.6", "0.7", "0.75", "0.8", "0.9"];
-      const box = add(root, '<figure class="fig-plot"></figure>');
+      const box = add(add(root, P(tex`<p>De grens \(\alpha^*\) kan je hier uitrekenen. Vul \(F(\alpha)=9-36\alpha+36\alpha^2\) in in (11.2):</p>$$9-36\alpha+36\alpha^2\le9-36\gamma\alpha\iff\alpha\le1-\gamma .$$<p>Dus \(\alpha^*=1-\gamma\). Hoe groter \(\gamma\), hoe strenger de eis. Zoek de grootste \(\gamma\) waarbij \(\alpha=\tfrac12\) nog aanvaard wordt.</p>`, "Zelf γ kiezen")).lastElementChild, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'),
         out = add(box, "<div></div>");
       const F = (a) => (3 - 6 * a) ** 2,
@@ -78,33 +104,38 @@ $$f\big(x^{(k-1)}+\alpha^{(k)}p^{(k)}\big)=\min_{\alpha\gt0}f\big(x^{(k-1)}+\alp
     }
     add(
       root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> De grens \(\alpha^*\) kan je hier exact uitrekenen. Vul \(F(\alpha)=9-36\alpha+36\alpha^2\) in in (11.2).</p>$$9-36\alpha+36\alpha^2\le9-36\gamma\alpha\iff36\alpha^2\le36(1-\gamma)\alpha\iff\alpha\le1-\gamma.$$
-<p>Dus \(\alpha^*=1-\gamma\). De stap \(\alpha=1\) wordt nooit aanvaard, de stap \(\alpha=\tfrac12\) zolang \(\gamma\le\tfrac12\). Een grotere \(\gamma\) maakt de eis strenger. Armijo vraagt enkel voldoende daling, niet het minimum langs de rechte.</p><h2>Steilste afdaling met exacte lijnzoek</h2>
+      tex`<div class="prose"><h2>Voorbeeld met exact lijnzoeken</h2>
 </div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\) met start \(z=(10,1)^T\). Schrijf \(f\) met de Hessiaan \(H\).</p>$$f(z)=x^2+10y^2=\tfrac12z^THz,\qquad H=\begin{bmatrix}2&0\\0&20\end{bmatrix}.$$
-<h4>1. Schrijf \(f\) langs de zoekrechte</h4>
-<p>De gradiënt is \(g=Hz\), en de zoekrichting is \(-g\).</p>$$\begin{aligned}F(\alpha)&=\tfrac12(z-\alpha g)^TH(z-\alpha g)\\&=\tfrac12z^THz-\alpha g^THz+\tfrac12\alpha^2g^THg.\end{aligned}$$
-<h4>2. Zoek de beste stapgrootte</h4>
-<p>Leid af naar \(\alpha\), met \(Hz=g\).</p>$$F'(\alpha)=-g^Tg+\alpha\,g^THg.$$
-<p>Stel \(F'(\alpha)=0\). Je mag delen, want \(H\) is positief definiet.</p>$$\alpha=\frac{g^Tg}{g^THg}.$$
-<h4>3. De eerste stap</h4>
-<p>In het startpunt is \(g=(20,20)^T\).</p>
-$$\alpha=\frac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\frac{800}{8800}=\frac1{11}$$$$z^{(1)}=(10,1)-\tfrac1{11}(20,20)=\left(\tfrac{90}{11},-\tfrac9{11}\right).$$
-<h4>4. De volgende stappen</h4>
-<p>De nieuwe gradiënt is \((\tfrac{180}{11},-\tfrac{180}{11})\). Haar componenten zijn weer even groot, dus opnieuw is \(\alpha=\tfrac1{11}\). Elke stap vermenigvuldigt \(x\) met \(\tfrac9{11}\) en \(y\) met \(-\tfrac9{11}\).</p><div class="scroll-x"><table class="data" aria-label="eerste iteraties van steilste afdaling" style="margin:8px auto"><thead><tr><th scope="col" style="text-align:left">stap \(k\)</th><th scope="col">\(x^{(k)}\)</th><th scope="col">\(y^{(k)}\)</th><th scope="col">\(f\)</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">0</td><td>10</td><td>1</td><td>110</td></tr>
-<tr><td style="text-align:left;font-family:inherit">1</td><td>90/11</td><td>−9/11</td><td>73.6</td></tr>
-<tr><td style="text-align:left;font-family:inherit">2</td><td>810/121</td><td>81/121</td><td>49.3</td></tr>
-<tr><td style="text-align:left;font-family:inherit">3</td><td>7290/1331</td><td>−729/1331</td><td>33.0</td></tr></tbody></table></div>
-<p>Na \(k\) stappen is</p>
-$$\big(x^{(k)},y^{(k)}\big)=\left(10\left(\tfrac9{11}\right)^k,\;(-1)^k\left(\tfrac9{11}\right)^k\right).$$
-<p><b>Besluit.</b> Het teken van \(y\) wisselt elke stap, dus het pad zigzagt. De afstand tot het minimum krimpt per stap maar met de factor \(\tfrac9{11}\approx0.82\), en \(f\) met \(\tfrac{81}{121}\approx0.67\).</p></div><div class="prose"><p><b>Waarom staan opeenvolgende stappen loodrecht?</b> Bij een exacte lijnzoek is \(F'(\alpha^{(k)})=\nabla f(x^{(k)})^Tp^{(k)}=0\). De nieuwe gradiënt, en dus de volgende zoekrichting, staat loodrecht op de vorige. In een smal dal steek je zo telkens het dal over in plaats van erlangs te lopen.</p><h2>Demo, wanneer zigzagt steilste afdaling?</h2>
-<p><b>De vraag.</b> Start steilste afdaling met exacte lijnzoek in \((10,y_0)\) op \(x^2+10y^2\). Zoek een startpunt waarbij de methode in één stap in het minimum zit.</p>
-<p><b>Wat je ziet.</b> Links het pad van de eerste stappen over de hoogtelijnen. De groene hoekjes tonen dat elke stap loodrecht staat op de vorige. Rechts de functiewaarde na elke stap, gedeeld door de startwaarde, op een logaritmische schaal. De stippellijn staat bij \(10^{-6}\). De zin eronder telt hoeveel stappen je nodig hebt om \(f\) een miljoen keer kleiner te maken.</p>
-<p><b>Probeer dit.</b> Begin bij \(y_0=1\), het voorbeeld hierboven. Verander \(y_0\) en kijk hoe het pad en het aantal stappen veranderen. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
+<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\), met start \(z=(10,1)^T\) en Hessiaan \(H=\begin{bmatrix}2&0\\0&20\end{bmatrix}\).</p>
+<h4>1. De richting</h4>
+<p>De gradiënt is \(g=Hz=(20,20)^T\). Je stapt dus in de richting \(-g\).</p>
+<h4>2. De stapgrootte</h4>
+<p>In het laagste punt langs de rechte is de helling in de richting \(g\) nul. De gradiënt is er \(H(z-\alpha g)=g-\alpha Hg\), dus</p>
+$$g^T(g-\alpha Hg)=0\quad\Longrightarrow\quad\alpha=\frac{g^Tg}{g^THg}=\frac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\frac{800}{8800}=\frac1{11}$$
+<h4>3. De stap</h4>
+$$z^{(1)}=\begin{bmatrix}10\\1\end{bmatrix}-\frac1{11}\begin{bmatrix}20\\20\end{bmatrix}=\begin{bmatrix}90/11\\-9/11\end{bmatrix}=\frac9{11}\begin{bmatrix}10\\-1\end{bmatrix}$$
+<h4>4. Herhaal</h4>
+<p>Je staat in hetzelfde soort punt, enkel gespiegeld en \(\tfrac9{11}\) keer zo ver. Elke volgende stap doet dus hetzelfde: \(x\) krijgt een factor \(\tfrac9{11}\), \(y\) een factor \(-\tfrac9{11}\).</p><figure class="fig-plot">${contourSVG({
+        f: (x, y) => x * x + 10 * y * y, x: [-0.8, 10.8], y: [-1.9, 1.9], W: 520, H: 200, levels: [1.01, 5.01, 12.01, 25.01, 49.3, 73.6, 110.01],
+        paths: [{ pts: sdExact([2, 20], [10, 1], 12), color: "var(--accent)", width: 2 }],
+        points: [{ at: [10, 1], color: "var(--warm)" }, { at: [0, 0], color: "var(--ok)", r: 4 }], xl: "x", yl: "y",
+        aria: "het pad van steilste afdaling zigzagt naar het minimum",
+      })}</figure>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap \(k\)</th><th>\(x^{(k)}\)</th><th>\(y^{(k)}\)</th><th>\(f\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">0</td><td>\(10\)</td><td>\(1\)</td><td>\(110\)</td></tr>
+<tr><td style="text-align:left">1</td><td>\(8.18\)</td><td>\(-0.82\)</td><td>\(73.6\)</td></tr>
+<tr><td style="text-align:left">2</td><td>\(6.69\)</td><td>\(0.67\)</td><td>\(49.3\)</td></tr>
+<tr><td style="text-align:left">3</td><td>\(5.48\)</td><td>\(-0.55\)</td><td>\(33.0\)</td></tr></tbody></table></div>
+<p><b>Besluit.</b> Het pad zigzagt. Per stap houdt \(f\) nog \(\left(\tfrac9{11}\right)^2\approx67\%\) van haar waarde over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig.</p></div><div class="prose"><h2>Waarom zigzagt het?</h2>
+<p>Je stopt pas als je langs de rechte niet meer daalt. Daar is</p>
+$$\nabla f(x^{(k)})^Tp^{(k)}=0 .$$
+<p>De nieuwe gradiënt staat dus <b>loodrecht</b> op de vorige richting. Elke stap maakt een hoek van \(90^\circ\) met de vorige. In een smal dal steek je zo telkens het dal over, in plaats van erlangs te lopen.</p>
+<ul><li>Hoe langgerekter de ellipsen, hoe erger het wordt.</li>
+<li>Start je op een as van de ellipsen, bijvoorbeeld in \((10,0)\), dan wijst \(-\nabla f\) recht naar het minimum. Dan is één stap genoeg.</li></ul>
+<p>De volgende les kiest betere richtingen.</p></div>`,
     );
     {
-      const box = add(root, '<figure class="fig-plot"></figure>');
+      const box = add(add(root, P(tex`<p>Start in \((10,y_0)\). Rechts zie je hoeveel \(f\) per stap daalt. Zoek een startpunt waarbij de methode in één stap klaar is.</p>`, "Zelf een startpunt kiezen")).lastElementChild, '<figure class="fig-plot"></figure>');
       const c = add(box, '<div class="controls"></div>'),
         out = add(box, "<div></div>");
       const fv = (z) => z[0] * z[0] + 10 * z[1] * z[1];
@@ -159,18 +190,6 @@ $$\big(x^{(k)},y^{(k)}\big)=\left(10\left(\tfrac9{11}\right)^k,\;(-1)^k\left(\tf
       answerBtn(c, "toon het antwoord", () => setSlider(sl, 0));
       draw(1);
     }
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Enkel vanuit \((10,0)\), op een as van de ellipsen, is de methode in één stap klaar. Elders zigzagt het pad. Vanuit \((10,\pm1)\) is het het traagst, met 35 stappen, want \(\left(\tfrac{81}{121}\right)^{35}\approx10^{-6}\). Hoe langer de ellipsen, hoe erger. De volgende les lost dat op.</p><h2>Stappenplan</h2>
-<ol>
-<li>Bereken de gradiënt in het huidige punt, \(g=\nabla f(x^{(k-1)})\).</li>
-<li>Kies een daalrichting. Bij steilste afdaling is dat \(p^{(k)}=-g\).</li>
-<li>Bepaal de stapgrootte \(\alpha^{(k)}\), met een exacte lijnzoek of met backtracking en de Armijo-voorwaarde.</li>
-<li>Werk het punt bij, \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\).</li>
-<li>Herhaal tot de gradiënt klein genoeg is of een ander stopcriterium geldt.</li>
-</ol>
-<p>Exact lijnzoeken zoekt het laagste punt op de rechte. Backtracking aanvaardt de eerste geteste stap die voldoende daling geeft.</p></div>`,
-    );
     ui.quiz(root, {
       q: "Backtracking met \\(q=\\tfrac12\\) start met \\(\\alpha=1\\). Wanneer stopt het halveren?",
       opts: ["Zodra \\(f(x+\\alpha p)\\lt f(x)\\).", "Zodra de Armijo-voorwaarde (11.2) geldt.", "Zodra \\(\\alpha\\) het minimum langs de rechte bereikt."],
