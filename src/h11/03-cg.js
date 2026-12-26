@@ -202,7 +202,7 @@ $$x^{(2)}=x^{(1)}+0.55\,p^{(1)}\approx\begin{bmatrix}1.82\\1.82\end{bmatrix}+\be
 $$p_1q_1+\sqrt{10}\,p_2\cdot\sqrt{10}\,q_2=p_1q_1+10\,p_2q_2=p^TAq=0$$
 <p>De matrix \(A\) doet dus het uitrekken voor jou. Richtingen met \(p^TAq=0\) heten <b>\(A\)-toegevoegd</b>, en daar komt de naam vandaan.</p>
 <p><b>Nagerekend</b> voor de twee richtingen uit het voorbeeld:</p>
-$$p^{(1)T}Ap^{(0)}=\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}\begin{bmatrix}10\\100\end{bmatrix}=\frac{180}{121}(100-100)=0$$
+$$\begin{aligned}p^{(1)T}Ap^{(0)}&=\underbrace{\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}}_{p^{(1)T}}\underbrace{\begin{bmatrix}1&0\\0&10\end{bmatrix}}_{A}\underbrace{\begin{bmatrix}10\\10\end{bmatrix}}_{p^{(0)}}\\&=\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}\begin{bmatrix}10\\100\end{bmatrix}\\&=\frac{180}{121}(100-100)=0\end{aligned}$$
 <p>Dat is geen toeval: met de factor \(\beta\) uit het algoritme komt hier altijd nul uit (Eigenschap 11.3 hieronder).</p>
 <p class="small">Opmerking 11.1 in de cursus noemt de residu's \(A\)-toegevoegd, maar (11.8) hieronder gaat over de zoekrichtingen.</p>
 <h2>De eigenschappen</h2>
