@@ -91,6 +91,16 @@ lessons.push({
       vol.push(vol[k] - 0.5 * (vol[k] - 2));
       om.push(om[k] - 0.5 * (om[k] - (k % 2 ? 3 : 1)));
     }
+    /* c per stap: alle punten samen gaat naar 2, om beurt één punt blijft rond 2 schommelen */
+    const slinger = () => {
+      const X = (k) => 40 + 36 * k, Y = (c) => 190 - 56 * c,
+        T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        streep = (c, kl, w, d) => `<line x1="${X(0)}" x2="${X(10) + 8}" y1="${Y(c)}" y2="${Y(c)}" style="stroke:${kl};stroke-width:${w}${d ? `;stroke-dasharray:${d}` : ""}"/>`,
+        pad = (v, kl) => `<polyline points="${v.map((c, k) => `${X(k)},${Y(c).toFixed(1)}`).join(" ")}" style="fill:none;stroke:${kl};stroke-width:2.2"/>` + v.map((c, k) => `<circle cx="${X(k)}" cy="${Y(c).toFixed(1)}" r="3.6" style="fill:${kl}"/>`).join("");
+      return `<svg viewBox="0 0 540 214" style="width:100%;max-width:600px;display:block;margin:0 auto" role="img" aria-label="met alle punten gaat c naar 2, met één punt per stap blijft c rond 2 schommelen">${streep(1, "var(--line)", 1.4, "4 4")}${streep(3, "var(--line)", 1.4, "4 4")}${streep(2, "var(--ok)", 1.6)}${pad(vol, "var(--accent)")}${pad(om, "var(--warm)")}<circle cx="${X(0)}" cy="${Y(0)}" r="5" style="fill:var(--ink)"/>`
+        + T(X(10) + 16, Y(3) + 5, "punt 2 wil 3", "var(--muted)") + T(X(10) + 16, Y(2) + 5, "minimum 2", "var(--ok)") + T(X(10) + 16, Y(1) + 5, "punt 1 wil 1", "var(--muted)") + T(X(0) + 10, Y(0) + 5, "start", "var(--ink)")
+        + T(X(4) + 6, Y(2.42), "één punt per stap", "var(--warm)") + T(X(1) - 8, Y(1.2), "alle punten", "var(--accent)", "end") + T(X(10), 210, "stap →", "var(--muted)", "end") + "</svg>";
+    };
     add(
       root,
       tex`<div class="prose"><h2>Het idee</h2>
@@ -121,30 +131,27 @@ $$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c) \tag{11.24}$
 <p><b>Dat is duur.</b> Bij een miljoen punten bereken je een miljoen gradiënten voor één enkele stap.</p>
 <p style="color:var(--muted);font-size:14.5px">Detail: in de kost (10.14) staat nog een factor \(\tfrac12\), die de cursus hier weglaat. Dat verandert enkel de schaal van \(\eta\). In (11.24) schrijft de cursus \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p>
 <h2>De stochastische gradiëntmethode</h2>
-<p>Vervang het gemiddelde door <b>één willekeurig punt</b>:</p><ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
+<p>Wacht niet op het gemiddelde. Neem de gradiënt van <b>één willekeurig punt</b> en zet meteen een stap:</p><ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk \(c\) bij met
 $$c^{(k+1)}=c^{(k)}-\eta\,\nabla C_{x^{\{i\}}}\big(c^{(k)}\big). \tag{11.25}$$</li></ol>
-<p>Een stap is nu \(N\) keer goedkoper. Maar wat goed is voor één punt, is niet altijd goed voor het geheel.</p></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Twee trainingspunten, met start \(c=0\) en \(\eta=\tfrac12\). De kost is het gemiddelde van</p>
+<p>Een stap is nu \(N\) keer goedkoper. Maar je volgt telkens maar één punt, en dat trekt niet altijd de goede kant op.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Eén parameter \(c\) en twee trainingspunten. Punt 1 wil \(c=1\), punt 2 wil \(c=3\):</p>
 $$C_1(c)=\tfrac12(c-1)^2,\qquad C_2(c)=\tfrac12(c-3)^2$$
-<p>Punt 1 trekt \(c\) naar \(1\), punt 2 trekt \(c\) naar \(3\). Het minimum van de kost ligt ertussen, in \(c^*=2\).</p>
-<h4>1. Met de volledige gradiënt</h4>
-<p>De gradiënt is \(\tfrac12\big((c-1)+(c-3)\big)=c-2\). De afstand tot \(2\) halveert elke stap:</p>
-$$0,\ 1,\ 1.5,\ 1.75,\ \dots\to2$$
+<p>De kost is het gemiddelde, met minimum ertussen: \(c^*=2\). Start in \(c=0\) met \(\eta=\tfrac12\).</p>
+<h4>1. Met alle punten</h4>
+<p>De gradiënten zijn \(c-1\) en \(c-3\), met gemiddelde \(c-2\). De eerste stap is</p>
+$$0-\tfrac12\,(0-2)=1 .$$
+<p>Je staat dan halfweg naar \(2\). Elke stap halveert de afstand opnieuw: \(0,\ 1,\ 1.5,\ 1.75,\ \dots\)</p>
 <h4>2. Met één punt per stap</h4>
-<p>Neem voor het gemak om beurt punt 1 en punt 2:</p>
-$$\begin{aligned}\text{punt 1:}\quad&0-\tfrac12(0-1)=0.5\\ \text{punt 2:}\quad&0.5-\tfrac12(0.5-3)=1.75\\ \text{punt 1:}\quad&1.75-\tfrac12(1.75-1)=1.375\\ \text{punt 2:}\quad&1.375-\tfrac12(1.375-3)=2.1875\end{aligned}$$
-<p>De derde stap gaat <b>weg</b> van het minimum, want punt 1 trekt naar \(1\).</p>
-<h4>3. Vergelijk</h4><figure class="fig-plot">${ui.plot({
-        x: [0, 10], y: [0, 3], xticks: [0, 2, 4, 6, 8, 10], yticks: [0, 1, 2, 3], xlabel: "stap k", ylabel: "c", width: 560, height: 230, aria: "de volledige gradiënt gaat naar 2, met één punt per stap blijft c rond 2 schommelen",
-        series: [
-          { pts: [[0, 2], [10, 2]], color: "var(--ok)", width: 1.4, dash: "5 4", label: "minimum" },
-          { pts: vol.map((v, k) => [k, v]), color: "var(--muted)", width: 2, marker: true, r: 3, label: "volledige gradiënt" },
-          { pts: om.map((v, k) => [k, v]), color: "var(--warm)", width: 2, marker: true, r: 3, label: "één punt per stap" },
-        ],
-      })}</figure>
-<p><b>Besluit.</b> Met een vaste \(\eta\) kom je snel in de buurt, maar blijf je schommelen, hier tussen \(\tfrac53\) en \(\tfrac73\).</p></div><div class="prose">
-<p>Zelfs met een kleine \(\eta\) daalt de totale kost dus niet gegarandeerd in elke stap. Daarom spreekt de cursus van stochastische <b>gradiënt</b>, en niet van stochastische steilste <b>afdaling</b>.</p>
+<p>Nu ga je telkens halfweg naar wat <b>dat ene punt</b> wil. Neem voor het gemak om beurt punt 1 en punt 2:</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap</th><th>punt</th><th>berekening</th><th>afstand tot \(2\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">1</td><td>1</td><td>\(0-\tfrac12(0-1)=0.5\)</td><td>\(1.5\)</td></tr>
+<tr><td style="text-align:left">2</td><td>2</td><td>\(0.5-\tfrac12(0.5-3)=1.75\)</td><td>\(0.25\)</td></tr>
+<tr><td style="text-align:left">3</td><td>1</td><td>\(1.75-\tfrac12(1.75-1)=1.375\)</td><td style="color:var(--hot)">\(0.625\), verder weg</td></tr></tbody></table></div>
+<p>In stap 3 trekt punt 1 je terug naar \(1\), weg van het minimum.</p>
+<h4>3. Vergelijk</h4><figure class="fig-plot">${slinger()}</figure>
+<p><b>Besluit.</b> Met één punt per stap kom je snel in de buurt van het minimum, maar met een vaste \(\eta\) blijf je eromheen schommelen.</p></div><div class="prose">
+<p>De kost daalt dus niet gegarandeerd in elke stap, zelfs niet met een kleine \(\eta\). Daarom zegt de cursus stochastische <b>gradiënt</b>, en niet stochastische steilste <b>afdaling</b>.</p>
 <h2>Met of zonder teruglegging</h2>
 <p>Je kan de punten op twee manieren kiezen. Bijvoorbeeld met \(N=4\):</p>
 <div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">manier</th><th>volgorde</th><th>gevolg</th></tr></thead><tbody>
