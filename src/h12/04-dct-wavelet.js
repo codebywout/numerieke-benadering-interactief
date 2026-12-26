@@ -5,25 +5,6 @@
 const dctMat = n => Array.from({ length: n }, (_, k) => Array.from({ length: n }, (_, i) => (k ? Math.sqrt(2 / n) : 1 / Math.sqrt(n)) * Math.cos((i + 0.5) * k * Math.PI / n)));
 const matMul = (X, Y) => X.map(r => Y[0].map((_, j) => r.reduce((s, v, l) => s + v * Y[l][j], 0)));
 const tr = X => X[0].map((_, j) => X.map(r => r[j]));
-/* orthonormale Haar-transformatie in 2D, `lev` niveaus */
-function haar2(A, lev) {
-  const M = A.map(r => r.slice()); let s = M.length;
-  for (let L = 0; L < lev; L++, s /= 2) {
-    const h = s / 2, T = M.slice(0, s).map(r => r.slice(0, s));
-    for (let i = 0; i < s; i++) for (let j = 0; j < h; j++) { const a = T[i][2 * j], b = T[i][2 * j + 1]; M[i][j] = (a + b) / Math.SQRT2; M[i][h + j] = (a - b) / Math.SQRT2; }
-    for (let j = 0; j < s; j++) { const col = M.slice(0, s).map(r => r[j]); for (let i = 0; i < h; i++) { M[i][j] = (col[2 * i] + col[2 * i + 1]) / Math.SQRT2; M[h + i][j] = (col[2 * i] - col[2 * i + 1]) / Math.SQRT2; } }
-  }
-  return M;
-}
-function ihaar2(W, lev) {
-  const M = W.map(r => r.slice()), n = M.length;
-  for (let L = lev - 1; L >= 0; L--) {
-    const s = n / 2 ** L, h = s / 2;
-    for (let j = 0; j < s; j++) { const col = M.slice(0, s).map(r => r[j]); for (let i = 0; i < h; i++) { M[2 * i][j] = (col[i] + col[h + i]) / Math.SQRT2; M[2 * i + 1][j] = (col[i] - col[h + i]) / Math.SQRT2; } }
-    for (let i = 0; i < s; i++) { const row = M[i].slice(0, s); for (let j = 0; j < h; j++) { M[i][2 * j] = (row[j] + row[h + j]) / Math.SQRT2; M[i][2 * j + 1] = (row[j] - row[h + j]) / Math.SQRT2; } }
-  }
-  return M;
-}
 /* hou de K grootste (in absolute waarde), zet de rest op nul */
 function keepLargest(M, K) {
   const v = M.flat().map(Math.abs).sort((a, b) => b - a), t = v[Math.min(K, v.length) - 1];
@@ -32,237 +13,108 @@ function keepLargest(M, K) {
 }
 /* gemiddelde over blokken van b×b, terug opgeblazen tot volle grootte */
 const blockAvg = (A, b) => A.map((r, i) => r.map((_, j) => { const i0 = i - i % b, j0 = j - j % b; let s = 0; for (let p = 0; p < b; p++) for (let q = 0; q < b; q++) s += A[i0 + p][j0 + q]; return s / (b * b); }));
-let H12F = null;
-function h12Freq() {
-  if (H12F) return H12F;
-  const I = h12Image(), C = dctMat(96), Bd = matMul(matMul(C, I.A), tr(C)), Hw = haar2(I.A, 5);
-  H12F = { I, C, Bd, Hw };
-  return H12F;
-}
 /* de 64 basisbeelden van de 8×8-DCT, met een witte rand ertussen */
 function dctBasisImg() {
   const C = dctMat(8), N = 8 * 9 + 1, M = Array.from({ length: N }, () => new Array(N).fill(255));
-  for (let k = 0; k < 8; k++) for (let l = 0; l < 8; l++) for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) M[1 + 9 * k + i][1 + 9 * l + j] = 128 + 127 * C[k][i] * C[l][j] / (k || l ? 0.25 : 0.125);
-  return imgTag(M, '64 basisbeelden van de 8×8-DCT', 220);
+  for (let k = 0; k < 8; k++) for (let l = 0; l < 8; l++) for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) M[1 + 9 * k + i][1 + 9 * l + j] = 128 + 127 * C[k][i] * C[l][j] / (k && l ? 0.25 : k || l ? 0.1768 : 0.25);
+  return imgTag(M, '64 basisbeelden van de 8×8-DCT', 240);
 }
-
 
 lessons.push({
   id: 'h12-dct', title: 'Fourier en wavelets',
-  lead: 'Kan een andere basis een beeld ijl maken? Ja. Na een discrete cosinustransformatie of een wavelettransformatie zijn de meeste coëfficiënten klein. Wie enkel de grootste bewaart, comprimeert vaak beter dan met lage rang. Dat is het idee achter JPEG en JPEG 2000.',
+  lead: 'Schrijf een beeld als een som van vaste patronen. Bij een gewoon beeld tellen maar enkele patronen echt mee, dus je bewaart enkel die. Zo werken JPEG en JPEG 2000.',
   build(root) {
-    add(root, tex`<div class="prose"><h2>Vaste patronen</h2>
-<p>Bij een lage-rangbenadering haal je de patronen uit de data. Hier kies je ze vooraf. Elk beeld is dan een gewogen som van die patronen. De gewichten heten <b>coëfficiënten</b>.</p>
-<div class="scroll-x"><table class="overview"><thead><tr><th></th><th>patronen</th><th>standaard</th></tr></thead><tbody>
+    const D = h12Image();
+    const T = (x, y, t, kl, an = 'middle', fs = 14) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:${fs}px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
+    const tegels = L => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px 12px">${L.map(([M, t, o]) => `<div style="text-align:center;font-size:14px;line-height:1.45">${imgTag(M, t, 185)}<b style="display:block;margin-top:6px">${t}</b>${o}</div>`).join('')}</div>`;
+
+    /* de vier golven voor n = 4, met de coëfficiënten van (1,2,3,4) */
+    const golven = () => `<svg viewBox="0 0 540 136" style="width:100%;max-width:580px;display:block;margin:0 auto" role="img" aria-label="vier golven met hun coëfficiënten 5, −2.23, 0 en −0.16">${['5', '−2.23', '0', '−0.16'].map((b, k) => {
+      const x0 = 20 + 134 * k, W = 98, y = u => (56 - 26 * Math.cos(k * Math.PI * u)).toFixed(1), kl = k < 2 ? 'var(--accent)' : 'var(--muted)';
+      return `<line x1="${x0}" x2="${x0 + W}" y1="56" y2="56" style="stroke:var(--line);stroke-width:1.2"/><polyline points="${linspace(0, 1, 61).map(u => `${(x0 + W * u).toFixed(1)},${y(u)}`).join(' ')}" style="fill:none;stroke:${kl};stroke-width:2.2"/>`
+        + [0, 1, 2, 3].map(i => `<circle cx="${x0 + W * (i + 0.5) / 4}" cy="${y((i + 0.5) / 4)}" r="4" style="fill:${kl}"/>`).join('') + T(x0 + W / 2, 16, 'golf ' + k, 'var(--muted)', 'middle', 13) + T(x0 + W / 2, 118, b, kl, 'middle', 18);
+    }).join('')}</svg>`;
+
+    /* SVD en DCT met evenveel getallen */
+    const vergelijk = () => {
+      const k = 5, K = 193 * k, C = dctMat(96), Bk = matMul(matMul(C, D.A), tr(C)), R = matMul(matMul(tr(C), keepLargest(Bk, K)), C), Z = lowRank(D.S, k);
+      const fout = M => `fout ${nl(100 * fro(M.map((r, i) => r.map((v, j) => v - D.A[i][j]))) / D.nA, 1)}%`;
+      return tegels([[D.A, 'origineel', '9216 getallen'], [clamp255(Z), 'SVD, rang 5', fout(Z)], [clamp255(R), 'DCT', fout(R)]]);
+    };
+
+    /* de Haar-functie en twee kopieën */
+    const moeder = () => `<svg viewBox="0 0 540 108" style="width:100%;max-width:580px;display:block;margin:0 auto" role="img" aria-label="de Haar-functie, een smallere kopie en een verschoven kopie">${[['mother wavelet', 0, 1], ['geschaald', 0, 0.5], ['geschaald en verschoven', 0.5, 0.5]].map(([t, a, w], i) => {
+      const x0 = 20 + 184 * i, W = 132, X = u => x0 + 12 + (W - 24) * u;
+      return `<path d="M${x0},46H${X(a)}V18H${X(a + w / 2)}V74H${X(a + w)}V46H${x0 + W}" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>` + T(x0 + W / 2, 100, t, 'var(--muted)', 'middle', 13);
+    }).join('')}</svg>`;
+
+    add(root, tex`<div class="prose"><h2>Het idee</h2>
+<p>Bij de SVD haal je de patronen uit het beeld zelf. Hier liggen de patronen <b>vooraf vast</b>. Je bewaart enkel hoeveel je van elk patroon nodig hebt. Die getallen heten <b>coëfficiënten</b>.</p>
+<p>Bij een gewoon beeld zijn de meeste coëfficiënten bijna nul. Zet die op nul en je houdt een <b>ijle</b> voorstelling over.</p>
+<div class="scroll-x"><table class="overview"><thead><tr><th>methode</th><th>patronen</th><th>gebruikt in</th></tr></thead><tbody>
 <tr><td>discrete cosinustransformatie (DCT)</td><td>golven</td><td>JPEG</td></tr>
-<tr><td>wavelets</td><td>blokjes op verschillende schalen</td><td>JPEG 2000</td></tr></tbody></table></div>
-<p>Er zijn evenveel patronen als pixels en ze vormen een orthonormale basis. Er gaat dus niets verloren. De winst is dat bij een gewoon beeld bijna alle coëfficiënten heel klein zijn. De voorstelling is <b>ijl</b>. Een foto verandert meestal geleidelijk, en lijkt dus op een som van enkele trage golven.</p><h2>Eerst in één dimensie</h2>
-<p>Neem een signaal \(a\in\mathbb R^n\), bijvoorbeeld één rij pixels. Nummer de elementen vanaf nul, dus \(a=(a_0,\dots,a_{n-1})\). De DCT-matrix \(C_n\) heeft in rij \(k\) een bemonsterde cosinus.</p>
-$$(C_n)_{ki}=c_k\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}n\Bigr),\qquad c_0=\tfrac1{\sqrt n},\quad c_k=\sqrt{\tfrac2n}\ \ (k\ge1).$$
-<p>Rij \(k\) maakt \(k\) halve golven over het signaal. Rij 0 is constant. De rijen zijn orthonormaal, dus \(C_n^TC_n=I\), en</p>$$b=C_na,\qquad a=C_n^Tb.$$
-<p>Het signaal is dus een som van de rijen van \(C_n\), gewogen met de \(b_k\). Een ijle benadering \(\tilde a\) bewaart enkel de grootste \(b_k\). Omdat \(C_n\) lengtes bewaart, is de fout</p>$$\|a-\tilde a\|_2^2=\sum_{k\ \text{weggelaten}}b_k^2.$$
-
-<h2>Een rekenvoorbeeld met twee waarden</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Het signaal \(a\) en de DCT-matrix voor \(n=2\).</p>
-$$a=\begin{bmatrix}3\\1\end{bmatrix},\qquad C_2=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$$
+<tr><td>wavelets</td><td>blokjes van verschillende grootte</td><td>JPEG 2000</td></tr></tbody></table></div>
+<h2>De DCT op een rij getallen</h2>
+<p>Neem vier getallen, bijvoorbeeld een rij pixels: \(a=(1,2,3,4)^T\). Schrijf ze als een som van vier golven. Onder elke golf staat haar coëfficiënt:</p><figure class="fig-plot">${golven()}</figure>
+<p>Golf 0 is vlak, golf 1 is de traagste, golf 3 de snelste. <b>De eerste twee doen bijna al het werk</b>, want \(a\) verandert geleidelijk. De min bij golf 1 draait haar om, zodat ze stijgt.</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> De vector \(a=(1,2,3,4)^T\). Rij \(k\) van \(C_4\) bevat de vier punten op golf \(k\), geschaald tot lengte 1.</p>
 <h4>1. Bereken de coëfficiënten</h4>
-$$b=C_2a=\begin{bmatrix}2\sqrt2\\\sqrt2\end{bmatrix}$$
-<h4>2. Zet \(b_1\) op nul en reken terug</h4>
-$$\tilde a=C_2^T\begin{bmatrix}2\sqrt2\\0\end{bmatrix}=\begin{bmatrix}2\\2\end{bmatrix}$$
-<p><b>Besluit.</b> Het gemiddelde blijft over. De fout is \(\|(1,-1)\|_2=\sqrt2=|b_1|\). Van de energie \(\|a\|^2=10\) zit 8 in \(b_0\).</p></div><div class="prose">
-<h2>Een rekenvoorbeeld met vier waarden</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> De helling \(a=(1,2,3,4)^T\) en</p>
-$$C_4\approx\begin{bmatrix}0.5&0.5&0.5&0.5\\0.653&0.271&-0.271&-0.653\\0.5&-0.5&-0.5&0.5\\0.271&-0.653&0.653&-0.271\end{bmatrix}.$$
-<h4>1. Bereken de coëfficiënten</h4>
-$$\begin{aligned}b_0&=0.5\,(1+2+3+4)=5\\b_1&=0.6533\,(1-4)+0.2706\,(2-3)\approx-2.2304\\b_2&=0.5\,(1-2-3+4)=0\\b_3&=0.2706\,(1-4)-0.6533\,(2-3)\approx-0.1585\end{aligned}$$
-<h4>2. Bewaar enkel \(b_0\) en \(b_1\)</h4>
-$$\tilde a=C_4^T\tilde b\approx(1.043,\ 1.896,\ 3.104,\ 3.957)^T$$
-<h4>3. Bepaal de fout</h4>
-<p>De fout is de weggelaten coëfficiënt, \(\|a-\tilde a\|_2=|b_3|\approx0.1585\).</p>
-<p><b>Besluit.</b> Met de helft van de getallen behoud je \(29.975/30\approx99.9\%\) van de energie. Een traag veranderend signaal heeft vooral lage frequenties nodig.</p></div><div class="prose"><h2>Demo, bewaar de grootste coëfficiënten</h2>
-<p><b>De vraag.</b> Voor welke signalen zijn bijna alle DCT-coëfficiënten klein? En wat zie je als je de kleine op nul zet?</p>
-<p><b>Wat je ziet.</b> Bovenaan een signaal van 16 waarden (oranje), de reconstructie \(\tilde a\) (blauw) en de fout per punt (rood). Onderaan de 16 DCT-coëfficiënten als staven, elk met zijn golf eronder. De \(K\) grootste zijn bewaard (blauw), de rest is nul (grijs).</p><p><b>Probeer dit.</b> Begin met het gladde signaal en \(K=4\). Bijna alle grote staven staan links, bij de trage golven. Kies dan de sprong en zoek hoe groot \(K\) moet zijn om de sprong goed te volgen. Kies ten slotte het signaal met ruis en vergelijk de staven met die van het gladde signaal.</p></div>`);
-    {
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      const C16 = dctMat(16), rC = rng(5), noise = Array.from({ length: 16 }, () => 0.5 * gauss(rC));
-      const sig = {
-        glad: i => { const t = (i + 0.5) / 16; return 4 + 3 * Math.exp(-(((t - 0.35) / 0.2) ** 2)) + 1.5 * t; },
-        helling: i => i + 1,
-        sprong: i => (i < 7 ? 2 : 7),
-        ruis: i => sig.glad(i) + noise[i],
-      };
-      let kind = 'glad', K = 4;
-      const draw = () => {
-        const a = [...Array(16).keys()].map(sig[kind]), b = C16.map(r => dotv(r, a));
-        const keep = new Set(b.map((v, k) => k).sort((p, q) => Math.abs(b[q]) - Math.abs(b[p])).slice(0, K));
-        const bt = b.map((v, k) => (keep.has(k) ? v : 0)), at = a.map((_, i) => C16.reduce((q, r, k) => q + r[i] * bt[k], 0));
-        const err = Math.hypot(...a.map((v, i) => v - at[i])), en = b.reduce((q, v) => q + v * v, 0);
-        const lo = Math.floor(Math.min(...a, ...at) - 1), hi = Math.ceil(Math.max(...a, ...at) + 1);
-        const bm = Math.max(...b.slice(1).map(Math.abs), 1e-9) * 1.15;
-        /* getekend op de echte breedte (ui._respBox), zodat de tekst ook op een gsm 12 px blijft */
-        const barsSvg = (o, W, H) => {
-        const ml = 30, mr = 8, mt = 22, mb = 80;
-        const X = k => ml + (k + 0.5) / 16 * (W - ml - mr), Y = v => mt + (H - mt - mb) * (1 - (v + bm) / (2 * bm)), bw = (W - ml - mr) / 16 * 0.62;
-        let bars = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="DCT-coëfficiënten"><line class="axis" x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
-        b.forEach((v, k) => {
-          const vc = Math.max(-bm, Math.min(bm, v)), y0 = Y(Math.max(vc, 0)), h = Math.abs(Y(vc) - Y(0));
-          bars += `<rect x="${(X(k) - bw / 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0.8).toFixed(1)}" style="fill:${keep.has(k) ? 'var(--accent)' : 'var(--line)'}"/><text x="${X(k).toFixed(1)}" y="${H - 58}" text-anchor="middle">${k}</text>`;
-          const gw = (W - ml - mr) / 16 * 0.8;
-          bars += `<polyline points="${[...Array(61).keys()].map(q => { const u = q / 60; return `${(X(k) - gw / 2 + u * gw).toFixed(1)},${(H - 34 - 10 * Math.cos(u * k * Math.PI)).toFixed(1)}`; }).join(' ')}" style="fill:none;stroke:${keep.has(k) ? 'var(--accent)' : 'var(--muted)'};stroke-width:1.5;opacity:${keep.has(k) ? 1 : 0.5}"/>`;
-          if (vc !== v) bars += `<text x="${(X(k) + bw / 2 + 3).toFixed(1)}" y="${(v > 0 ? mt + 10 : H - mb - 2).toFixed(1)}" style="font-size:12px;fill:var(--muted)">${nl(v, 1)} (afgekapt)</text>`;
-        });
-        bars += `<text x="${ml + (W - ml - mr) / 2}" y="${H - 6}" text-anchor="middle">${W < 420 ? 'k, met zijn golf (k halve golven)' : 'k, met onder elke staaf zijn golf (k halve golven)'}</text></svg>`;
-        return bars;
-        };
-        const bars = ui._respBox({ width: 560 }, barsSvg, (o, w) => ({ w: Math.max(220, Math.round(w)), h: 250 }));
-        out.innerHTML = ui.plot({ x: [-0.5, 15.5], y: [lo, hi], xlabel: 'i', width: 560, height: 230, xticks: [0, 3, 6, 9, 12, 15],
-          series: [...a.map((v, i) => ({ pts: [[i, v], [i, at[i]]], color: 'var(--hot)', width: 2, label: i ? undefined : 'fout' })), { pts: a.map((v, i) => [i, v]), color: 'var(--warm)', marker: true, noLine: true, r: 4.5, label: 'signaal a' }, { pts: at.map((v, i) => [i, v]), color: 'var(--accent)', marker: true, r: 3, label: `reconstructie met ${K} coëfficiënten` }] })
-          + `<p class="caption" style="margin:6px 0 0">DCT-coëfficiënten bₖ (blauw is bewaard)</p>${bars}`
-          + `<div class="readout"><span class="chip"><b>bewaard</b>${K} van 16</span><span class="chip"><b>fout ‖a − ã‖₂</b>${nl(err, 4)}</span><span class="chip ${err * err / en < 1e-3 ? 'good' : ''}"><b>behouden energie</b>${nl(100 * (1 - err * err / en), 2)}%</span></div>`;
-      };
-      ui.select(c, 'signaal', [{ v: 'glad', t: 'glad' }, { v: 'helling', t: 'helling 1, 2, …, 16' }, { v: 'sprong', t: 'sprong' }, { v: 'ruis', t: 'glad met ruis' }], v => { kind = v; draw(); }, kind);
-      ui.slider(c, { label: 'bewaar K', min: 1, max: 16, step: 1, value: K, fmt: v => v }, v => { K = v; draw(); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij het gladde signaal en de helling geven vier coëfficiënten al meer dan 99,9% van de energie. Een sprong heeft er veel nodig. Ruis verspreidt zich over alle coëfficiënten. Bewaar je enkel de grootste, dan gooi je een deel van de ruis weg.</p><h2>In twee dimensies, beelden</h2>
-<p>Neem een beeld \(A\in\mathbb R^{m\times n}\). Pas de 1D-DCT toe op elke kolom én op elke rij. Dan is \(A\) een som van periodieke basisfuncties.</p>$$\begin{aligned}A_{ij}&=\sum_{k=0}^{m-1}\sum_{l=0}^{n-1}c_kd_lB_{kl}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr),\\&\qquad0\le i\le m-1,\ 0\le j\le n-1.\end{aligned} \tag{12.11}$$
-<p>Hier is \(c_0=1/\sqrt m\), \(c_k=\sqrt{2/m}\) voor \(k\ge1\), en analoog \(d_0=1/\sqrt n\), \(d_l=\sqrt{2/n}\). De coëfficiënten volgen uit</p>
+$$b=C_4a\approx\begin{bmatrix}0.50&0.50&0.50&0.50\\0.65&0.27&-0.27&-0.65\\0.50&-0.50&-0.50&0.50\\0.27&-0.65&0.65&-0.27\end{bmatrix}\begin{bmatrix}1\\2\\3\\4\end{bmatrix}\approx\begin{bmatrix}5\\-2.23\\0\\-0.16\end{bmatrix}$$
+<h4>2. Bewaar enkel de twee grootste en reken terug</h4>
+$$\tilde a=C_4^T\begin{bmatrix}5\\-2.23\\0\\0\end{bmatrix}\approx\begin{bmatrix}1.04\\1.90\\3.10\\3.96\end{bmatrix}$$
+<p><b>Besluit.</b> Met twee getallen in plaats van vier krijg je \((1,2,3,4)\) bijna terug. De fout \(\|a-\tilde a\|_2\approx0.16\) is precies de weggelaten coëfficiënt.</p></div><div class="prose">
+<p>In het algemeen, voor \(n\) getallen \(a_0,\dots,a_{n-1}\) (tel vanaf nul):</p>
+$$(C_n)_{ki}=c_k\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}n\Bigr),\qquad c_k=\begin{cases}\sqrt{1/n},&k=0\\\sqrt{2/n},&\text{anders}\end{cases}$$
+<p>Hier is \(k\) het nummer van de golf en \(i\) de plaats. De factor \(c_k\) geeft elke rij lengte 1. De rijen staan ook loodrecht op elkaar, dus \(C_n\) is orthogonaal. Daarom reken je terug met \(C_n^T\), en verandert de lengte van een fout niet.</p>
+<h2>De DCT op een beeld</h2>
+<p>Een beeld is een matrix \(A\in\mathbb R^{m\times n}\). Doe de DCT op elke kolom én op elke rij: \(B=C_mAC_n^T\). Voor een blokje van \(2\times2\):</p>
+$$B=\underbrace{\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}}_{C_2}\underbrace{\begin{bmatrix}8&4\\6&2\end{bmatrix}}_{A}\underbrace{\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}}_{C_2^T}=\begin{bmatrix}10&4\\2&0\end{bmatrix}$$
+<p>Terugrekenen doe je met \(A=C_m^TBC_n\). Schrijf je dat uit, dan staat er een som van patronen, elk met zijn coëfficiënt \(B_{kl}\):</p>
+$$\begin{aligned}A_{ij}&=\sum_{k=0}^{m-1}\sum_{l=0}^{n-1}c_kd_lB_{kl}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr),\\&\qquad0\le i\le m-1,\ 0\le j\le n-1\end{aligned} \tag{12.11}$$
+<p>Hier is \(c_k\) de factor van daarnet met \(m\) in plaats van \(n\), en \(d_l\) dezelfde factor met \(n\). De coëfficiënten zijn</p>
 $$\begin{aligned}B_{kl}&=c_kd_l\sum_{i=0}^{m-1}\sum_{j=0}^{n-1}A_{ij}\\&\qquad\cdot\cos\Bigl(\bigl(i+\tfrac12\bigr)\frac{k\pi}m\Bigr)\cos\Bigl(\bigl(j+\tfrac12\bigr)\frac{l\pi}n\Bigr).\end{aligned}$$
-<p>In matrixvorm is dat \(B=C_mAC_n^T\) en \(A=C_m^TBC_n\). De indices beginnen hier bij nul. \(B_{00}\) hoort bij de constante basisfunctie en heet de DC-component. De indices \(k\) en \(l\) tellen de halve golven verticaal en horizontaal. Dicht bij \((0,0)\) staan trage patronen, verder weg fijne details.</p></div>`);
-    add(root, `<figure class="fig-plot">${dctBasisImg()}<figcaption>De 64 basisbeelden van de 8×8-DCT. Linksboven het constante beeld (k = l = 0). Naar rechts stijgt l, naar onder stijgt k.</figcaption></figure>`);
-    add(root, tex`<div class="prose"><p>De meeste \(B_{kl}\) zijn vaak heel klein. De cursus houdt van het beeld uit Voorbeeld 12.1 enkel de \(64\times64=4096\) grootste coëfficiënten. Het resultaat is duidelijk beter dan een lage-rangbenadering met evenveel getallen. Een rang-\(k\)-benadering combineert enkel strepen, de DCT trage golven in elke richting.</p><p>Zijn \(m\) en \(n\) machten van twee, dan rekent een algoritme gebaseerd op de Fast Fourier Transform (FFT) de DCT en haar inverse snel uit. De oorspronkelijke <b>JPEG</b>-standaard past de DCT toe op blokken van \(8\times8\) pixels.</p>
-
+<p>Bij \(8\times8\) pixels zijn er 64 patronen. Linksboven staat het effen patroon. Zijn coëfficiënt \(B_{00}\) heet de <b>DC-component</b>. Naar rechts en naar onder worden de patronen fijner:</p><figure class="fig-plot">${dctBasisImg()}</figure>
+<h3>Beter dan lage rang</h3>
+<p>Bewaar enkel de grootste coëfficiënten, zet de rest op nul en reken terug. Hier krijgen de SVD en de DCT elk 965 getallen (de plaatsen van de coëfficiënten niet meegeteld):</p><figure class="fig-plot">${vergelijk()}</figure>
+<p><b>Voor beelden is de DCT duidelijk efficiënter dan lage rang.</b> De cursus doet hetzelfde met de vissersboot uit Voorbeeld 12.1 en houdt \(64\times64=4096\) coëfficiënten over.</p>
+<h3>In de praktijk</h3>
+<ul><li>Zijn \(m\) en \(n\) machten van twee, dan reken je de DCT en haar inverse uit met een algoritme gebaseerd op de Fast Fourier Transform (FFT).</li>
+<li>De oorspronkelijke <b>JPEG</b>-standaard verdeelt het beeld in blokken van \(8\times8\) pixels en past de DCT toe op elk blok.</li></ul>
 <h2>Wavelets</h2>
-<p>Een <b>wavelettransformatie</b> ontbindt een beeld volgens resolutie. Alle basisfuncties zijn geschaalde en verschoven kopieën van één functie die enkel op een eindig interval verschilt van nul, de <b>mother wavelet</b>. De eenvoudigste is de <b>Haar</b>-wavelet. Neem \(m=n\) een macht van twee.</p>
-<ol><li>Neem het gemiddelde over elk blok van \(2\times2\) pixels. Dat geeft een beeld op halve resolutie.</li>
-<li>Bewaar per blok ook drie verschillen, horizontaal, verticaal en diagonaal. Met die \(3m^2/4\) details krijg je het origineel exact terug.</li>
-<li>Herhaal op het beeld van gemiddelden, tot over alle pixels uitgemiddeld is.</li></ol>
-<p>Dat is handig bij het doorsturen van een beeld. Eerst stuur je de gemiddelden, een grof beeld. Elke volgende reeks details verdubbelt de resolutie. De cursus toont het beeld van Voorbeeld 12.1 na drie stappen. De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p><h2>Een Haar-stap op één blok</h2>
-</div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Eén blok van \(2\times2\) pixels.</p>
+<p>Een <b>wavelettransformatie</b> splitst een beeld op volgens resolutie: eerst het grove beeld, dan steeds fijnere details.</p>
+<p>Alle patronen zijn kopieën van één functie, de <b>mother wavelet</b>. Die is enkel op een eindig stuk verschillend van nul. De eenvoudigste is die van <b>Haar</b>:</p><figure class="fig-plot">${moeder()}</figure>
+<h3>Eén stap op een blokje</h3>
+<p>Vervang vier pixels door hun <b>gemiddelde</b> en drie <b>verschillen</b>:</p></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een blok van \(2\times2\) pixels.</p>
 $$\begin{bmatrix}8&4\\6&2\end{bmatrix}$$
-<h4>1. Gemiddelde en details</h4>$$\begin{aligned}\text{gemiddelde}&=(8+4+6+2)/4=5,\\\text{horizontaal}&=\bigl((8+6)-(4+2)\bigr)/4=2,\\\text{verticaal}&=\bigl((8+4)-(6+2)\bigr)/4=1,\\\text{diagonaal}&=\bigl((8+2)-(4+6)\bigr)/4=0.\end{aligned}$$
-<p>Horizontaal is links min rechts, verticaal is boven min onder, diagonaal vergelijkt de twee diagonalen.</p>
+<h4>1. Bereken de vier getallen</h4>
+$$\begin{aligned}\text{gemiddelde}&=\tfrac14\,(8+4+6+2)=5\\\text{links min rechts}&=\tfrac14\bigl((8+6)-(4+2)\bigr)=2\\\text{boven min onder}&=\tfrac14\bigl((8+4)-(6+2)\bigr)=1\\\text{de twee diagonalen}&=\tfrac14\bigl((8+2)-(4+6)\bigr)=0\end{aligned}$$
 <h4>2. Reken terug</h4>
-$$\begin{bmatrix}5+2+1+0&5-2+1-0\\5+2-1-0&5-2-1+0\end{bmatrix}=\begin{bmatrix}8&4\\6&2\end{bmatrix}$$
-<p><b>Besluit.</b> Het gemiddelde alleen geeft een effen blok met waarde 5. De drie details herstellen het origineel. Een detail dat nul is, kost niets.</p></div><div class="prose"><h2>Twee Haar-stappen op een beeld van 4×4 pixels</h2>
-</div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Het beeld</p>
-$$A=\left[\begin{array}{cc|cc}9&7&4&4\\8&8&5&3\\\hline6&6&2&2\\6&6&1&3\end{array}\right].$$
-<h4>1. Eerste stap, op vier blokken</h4>
-<div class="scroll-x"><table class="data"><thead><tr><th>blok</th><th>gemiddelde</th><th>hor.</th><th>vert.</th><th>diag.</th></tr></thead><tbody>
-<tr><td>linksboven</td><td>8</td><td>0.5</td><td>0</td><td>0.5</td></tr>
-<tr><td>rechtsboven</td><td>4</td><td>0.5</td><td>0</td><td>−0.5</td></tr>
-<tr><td>linksonder</td><td>6</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td>rechtsonder</td><td>2</td><td>−0.5</td><td>0</td><td>0.5</td></tr></tbody></table></div>
-<h4>2. Tweede stap, op de gemiddelden</h4>
-<p>De gemiddelden vormen precies het blok van daarnet, met gemiddelde 5 en details 2, 1 en 0. Van de 16 getallen zijn er nu zeven nul.</p>
-<h4>3. Zet de details van stap 1 op nul</h4>
+$$5\begin{bmatrix}1&1\\1&1\end{bmatrix}+2\begin{bmatrix}1&-1\\1&-1\end{bmatrix}+1\begin{bmatrix}1&1\\-1&-1\end{bmatrix}+0\begin{bmatrix}1&-1\\-1&1\end{bmatrix}=\begin{bmatrix}8&4\\6&2\end{bmatrix}$$
+<p><b>Besluit.</b> Er gaat niets verloren. Zijn de pixels in een blok bijna gelijk, dan zijn de verschillen bijna nul.</p></div><div class="prose">
+<h3>Herhalen op een beeld</h3>
+<p>Neem een vierkant beeld van \(m\times m\) pixels, met \(m\) een macht van twee.</p>
+<ol><li>Doe de stap op elk blok van \(2\times2\). De gemiddelden vormen een kleiner beeld van \(\tfrac m2\times\tfrac m2\). De andere \(3m^2/4\) getallen zijn verschillen.</li>
+<li>Doe hetzelfde met het kleinere beeld.</li>
+<li>Herhaal, eventueel tot er één gemiddelde overblijft.</li></ol></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Een beeld van \(4\times4\) pixels, verdeeld in vier blokken.</p>
+$$A=\left[\begin{array}{cc|cc}9&7&4&4\\8&8&5&3\\\hline6&6&2&2\\6&6&1&3\end{array}\right]$$
+<h4>1. Eerste stap</h4>
+<p>Zet de vier gemiddelden linksboven, en de verschillen errond (links min rechts, boven min onder, diagonalen):</p>
+$$\left[\begin{array}{cc|cc}\mathbf8&\mathbf4&0.5&0.5\\\mathbf6&\mathbf2&0&-0.5\\\hline0&0&0.5&-0.5\\0&0&0&0.5\end{array}\right]$$
+<h4>2. Tweede stap, enkel op de gemiddelden</h4>
+<p>Linksboven staat het blok uit het vorige voorbeeld. Het wordt \(5\), \(2\), \(1\) en \(0\):</p>
+$$\left[\begin{array}{cc|cc}\mathbf5&2&0.5&0.5\\1&0&0&-0.5\\\hline0&0&0.5&-0.5\\0&0&0&0.5\end{array}\right]$$
+<h4>3. Laat de kleine verschillen weg</h4>
+<p>Zet elke \(\pm0.5\) op nul en reken terug:</p>
 $$\tilde A=\begin{bmatrix}8&8&4&4\\8&8&4&4\\6&6&2&2\\6&6&2&2\end{bmatrix}$$
-<p>Elk van de zes details \(\pm0.5\) verandert vier pixels met 0.5, en draagt \(4\cdot0.25=1\) bij tot de kwadratensom van de fout.</p>
-<p><b>Besluit.</b> De fout is \(\|A-\tilde A\|_F=\sqrt6\approx2.449\). Met \(\|A\|_F^2=486\) is dat relatief \(\sqrt6/\sqrt{486}=1/9\approx11\%\).</p></div><div class="prose"><h2>Demo, Haar stap voor stap</h2>
-<p><b>De vraag.</b> Hoe wordt een beeld ijl na de Haar-transformatie, en wat doet een drempel?</p>
-<p><b>Wat je ziet.</b> Tabel 1 is het originele beeld van \(8\times8\). Tabel 2 toont de coëfficiënten na \(L\) stappen, met de gemiddelden linksboven (blauw) en daarrond de details. Oranje details zijn niet nul. Details met \(|d|\le\tau\) zet je op nul en worden doorstreept. Tabel 3 rekent het beeld terug, met een rode rand rond elke veranderde pixel.</p><p><b>Probeer dit.</b> Laat \(\tau=0\) en zet \(L\) op 1. Tel hoeveel coëfficiënten nul zijn, en zoek waar de details staan. Verhoog dan \(\tau\) naar 0.5. Kijk welke pixels in tabel 3 veranderen. Zet daarna \(L\) op 2 en 3.</p></div>`);
-    {
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      const IMG8 = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => 2 + (i >= 2 && i <= 5 && j >= 1 && j <= 4 ? 6 : 0) + (j >= 6 ? 2 : 0) + (i === 6 && j === 2 ? 1 : 0) + (i === 1 && j === 6 ? -1 : 0)));
-      const step = (M, s) => {
-        const h = s / 2, T = M.map(r => r.slice());
-        for (let i = 0; i < h; i++) for (let j = 0; j < h; j++) {
-          const a = M[2 * i][2 * j], b = M[2 * i][2 * j + 1], cc = M[2 * i + 1][2 * j], d = M[2 * i + 1][2 * j + 1];
-          T[i][j] = (a + b + cc + d) / 4; T[i][h + j] = (a + cc - b - d) / 4; T[h + i][j] = (a + b - cc - d) / 4; T[h + i][h + j] = (a + d - b - cc) / 4;
-        }
-        return T;
-      };
-      const back = (T, s) => {
-        const h = s / 2, M = T.map(r => r.slice());
-        for (let i = 0; i < h; i++) for (let j = 0; j < h; j++) {
-          const m = T[i][j], Hd = T[i][h + j], Vd = T[h + i][j], D = T[h + i][h + j];
-          M[2 * i][2 * j] = m + Hd + Vd + D; M[2 * i][2 * j + 1] = m - Hd + Vd - D; M[2 * i + 1][2 * j] = m + Hd - Vd - D; M[2 * i + 1][2 * j + 1] = m - Hd - Vd + D;
-        }
-        return M;
-      };
-      const f2 = v => { const z = Math.abs(v) < 1e-12 ? 0 : v; return Number.isInteger(z) ? String(z) : String(+z.toFixed(2)); };
-      const grid = (M, title, cls) => `<div style="min-width:0"><div class="caption" style="margin-bottom:4px;text-align:center">${title}</div><table aria-label="${title}" style="border-collapse:collapse;margin:0 auto">${M.map((r, i) => `<tr>${r.map((v, j) => `<td style="width:28px;height:26px;padding:0;text-align:center;border:1px solid var(--line);font:${f2(v).length > 4 ? 8.5 : f2(v).length > 3 ? 9.5 : 11}px var(--font-mono);${cls(i, j, v)}">${f2(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
-      const grey = v => { const g = Math.round(255 - 22 * Math.max(0, Math.min(10, v))); return `background:rgb(${g},${g},${g});color:${g < 140 ? '#fff' : '#111'}`; };
-      let L = 1, tau = 0;
-      const draw = () => {
-        let W = IMG8.map(r => r.slice());
-        for (let l = 0; l < L; l++) W = step(W, 8 >> l);
-        const sm = 8 >> L, Wt = W.map((r, i) => r.map((v, j) => ((i < sm && j < sm) || Math.abs(v) > tau ? v : 0)));
-        let R = Wt.map(r => r.slice());
-        for (let l = L - 1; l >= 0; l--) R = back(R, 8 >> l);
-        const flat = W.flat(), flatT = Wt.flat();
-        const nz = flatT.filter(v => Math.abs(v) > 1e-12).length, dropped = flat.filter((v, q) => Math.abs(v) > 1e-12 && Math.abs(flatT[q]) < 1e-12).length;
-        const err = fro(R.map((r, i) => r.map((v, j) => v - IMG8[i][j]))) / fro(IMG8);
-        const coef = (i, j, v) => (i < sm && j < sm ? 'background:var(--accent-soft);font-weight:600' : Math.abs(v) < 1e-12 ? 'color:var(--muted)' : Math.abs(v) <= tau ? 'color:var(--muted);text-decoration:line-through' : 'background:var(--warm-soft);font-weight:600');
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px;align-items:start">${grid(IMG8, '1. origineel', (i, j, v) => grey(v))}${grid(W, L ? `2. coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}` : '2. geen stap', L ? coef : (i, j, v) => grey(v))}${grid(R, '3. teruggerekend', (i, j, v) => grey(v) + (Math.abs(v - IMG8[i][j]) > 1e-9 ? ';outline:2.5px solid var(--hot);outline-offset:-3px' : ''))}</div>`
-          + `<p class="caption" style="margin:8px 0;text-align:center">blauw zijn gemiddelden (${sm}×${sm}), oranje zijn bewaarde details, doorstreept zijn details onder de drempel. Een rode rand in 3 betekent dat die pixel veranderd is.</p>`
-          + `<p style="margin:4px 0 8px;font-weight:600">${tau === 0 ? `Zonder drempel is het teruggerekende beeld exact gelijk aan het origineel. Toch zijn ${64 - nz} van de 64 coëfficiënten nul.` : dropped ? `Je zet ${dropped} ${dropped === 1 ? 'detail' : 'details'} op nul. Je bewaart nog ${nz} getallen, en de relatieve fout is ${nl(100 * err, 1)}%.` : 'Geen enkel detail ligt onder deze drempel. Er verandert nog niets.'}</p>`
-          + `<div class="readout"><span class="chip"><b>getallen verschillend van nul</b>${nz} van 64</span><span class="chip ${dropped ? 'warn' : ''}"><b>weggelaten details</b>${dropped}</span><span class="chip ${err < 1e-12 ? 'good' : ''}"><b>relatieve fout</b>${nl(err, 4)}</span></div>`;
-      };
-      ui.slider(c, { label: 'stappen L', min: 0, max: 3, step: 1, value: L, fmt: v => v }, v => { L = v; draw(); });
-      ui.slider(c, { label: 'drempel τ', min: 0, max: 3, step: 0.25, value: tau, fmt: v => nl(v, 2) }, v => { tau = v; draw(); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Zonder drempel is de reconstructie exact. Toch zijn veel coëfficiënten nul, want binnen een blok zijn de pixels vaak gelijk. Enkel waar een rand door een blok loopt, verschijnt een detail. De losse pixels in rij 1 en rij 6 geven kleine details, die als eerste verdwijnen.</p><h2>Demo, resolutie per stap</h2>
-<p><b>De vraag.</b> Wat blijft er van een echt beeld over als je na enkele Haar-stappen alle details weggooit?</p>
-<p><b>Wat je ziet.</b> Links het origineel van \(96\times96\) pixels. In het midden het beeld uit enkel de gemiddelden na \(L\) stappen. Rechts alle coëfficiënten, met de gemiddelden in het blauwe vierkant. Bij de details betekent middelgrijs nul.</p><p><b>Probeer dit.</b> Schuif \(L\) van 0 naar 5 en kijk naar het middelste beeld. Bij welke \(L\) herken je het bootje nog? Kijk daarna rechts waar de details niet grijs zijn.</p></div>`);
-    {
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      let L = 3;
-      const draw = () => {
-        const F = h12Freq(), A = F.I.A, b = 2 ** L, Ab = blockAvg(A, b), W = haar2(A, L), s = 96 / b;
-        const show = W.map((r, i) => r.map((v, j) => (i < s && j < s ? v / b : 128 + 1.2 * v)));
-        // raster over de coëfficiënten: per stap de grens tussen gemiddelden en details
-        let grid = '';
-        for (let l = 1; l <= L; l++) { const h = 96 / 2 ** l; grid += `<path d="M${h},0V${2 * h}M0,${h}H${2 * h}" style="fill:none;stroke:var(--warm);stroke-width:0.7"/>`; }
-        if (L) grid += `<rect x="0.4" y="0.4" width="${s - 0.8}" height="${s - 0.8}" style="fill:none;stroke:var(--accent);stroke-width:1.4"/>`;
-        const over = `<div style="position:relative;max-width:220px;margin:0 auto">${imgTag(clamp255(show), 'Haar-coëfficiënten', 220)}<svg viewBox="0 0 96 96" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">${grid}</svg></div>`;
-        const err = fro(Ab.map((r, i) => r.map((v, j) => v - A[i][j]))) / F.I.nA;
-        const tile = (h, t) => `<div>${h}<p class="caption" style="text-align:center">${t}</p></div>`;
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start">${tile(imgTag(A, 'origineel', 220), 'origineel, 96×96 pixels')}${tile(imgTag(Ab, 'beeld op lagere resolutie', 220), L ? `enkel de ${s}×${s} gemiddelden, blokken van ${b}×${b}` : 'nog geen stap')}${tile(over, L ? `alle coëfficiënten na ${L} ${L === 1 ? 'stap' : 'stappen'}` : 'coëfficiënten = pixels')}</div>`
-          + `<p style="margin:8px 0 6px;font-weight:600">${L === 0 ? 'Zonder stap zijn de coëfficiënten gewoon de pixels.' : `Na ${L} ${L === 1 ? 'stap' : 'stappen'} staan de gemiddelden in het blauwe vierkant linksboven. De oranje lijnen scheiden de details van elke stap. Gooi je alle details weg, dan hou je ${s * s} van de ${96 * 96} getallen over (${nl(100 * s * s / 9216, 1)}%).`}</p>`
-          + `<div class="readout"><span class="chip"><b>gemiddelden</b>${s * s} van ${96 * 96}</span><span class="chip ${err < 0.1 ? 'good' : err > 0.2 ? 'warn' : ''}"><b>relatieve fout zonder details</b>${nl(err, 4)}</span></div>`;
-      };
-      ui.slider(c, { label: 'stappen L', min: 0, max: 5, step: 1, value: L, fmt: v => v }, v => { L = v; draw(); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij drie stappen hou je 144 van de 9216 getallen, en het beeld is nog herkenbaar. De details zijn bijna overal nul, behalve langs randen zoals de horizon en het bootje.</p><h2>Demo, drie methodes met evenveel getallen</h2>
-<p><b>De vraag.</b> Welke methode geeft het beste beeld als je evenveel getallen mag bewaren?</p>
-<p><b>Wat je ziet.</b> Het origineel en drie benaderingen met elk \(k(2n+1)=193k\) getallen, namelijk rang \(k\), de grootste DCT-coëfficiënten en de grootste Haar-coëfficiënten. De beste is groen. De grafiek toont de relatieve fout voor elke \(k\) van 1 tot 20.</p><p><b>Probeer dit.</b> Begin bij \(k=4\) en vergelijk de drie beelden. Let op de randen van het bootje en de zon. Schuif dan naar \(k=20\) en kijk of de volgorde in de grafiek verandert.</p></div>`);
-    {
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const c = add(box, '<div class="controls"></div>'), out = add(box, '<div></div>');
-      let k = 4, curves = null;
-      // fout na het bewaren van de K grootste coëfficiënten in een orthonormale basis = norm van de rest
-      const tailErr = (M, nA) => { const sq = M.flat().map(v => v * v).sort((p, q) => q - p), tail = new Float64Array(sq.length + 1); for (let i = sq.length - 1; i >= 0; i--) tail[i] = tail[i + 1] + sq[i]; return K => Math.sqrt(tail[Math.min(K, sq.length)]) / nA; };
-      const draw = () => {
-        const F = h12Freq(), n = 96, K = k * (2 * n + 1), A = F.I.A, nA = F.I.nA;
-        if (!curves) {
-          const eD = tailErr(F.Bd, nA), eH = tailErr(F.Hw, nA), sv = F.I.S.s;
-          const eS = kk => Math.sqrt(sv.slice(kk).reduce((q, v) => q + v * v, 0)) / nA;
-          curves = [...Array(20).keys()].map(i => i + 1).map(kk => ({ kk, d: eD(kk * 193), h: eH(kk * 193), s: eS(kk) }));
-        }
-        const cur = curves[k - 1], ed = cur.d, eh = cur.h, es = cur.s, best = Math.min(ed, eh, es);
-        const Ad = clamp255(matMul(matMul(tr(F.C), keepLargest(F.Bd, K)), F.C)), Ah = clamp255(ihaar2(keepLargest(F.Hw, K), 5)), As = clamp255(lowRank(F.I.S, k));
-        const tile = (M, t, e) => `<div>${imgTag(M, t, 200)}<p class="caption" style="text-align:center;margin-bottom:0">${t}</p>${e < 0 ? '' : `<p style="text-align:center;margin:0;font:600 13px var(--font-mono);color:${e === best ? 'var(--ok)' : 'var(--muted)'}">fout ${nl(100 * e, 1)}%${e === best ? ', de beste' : ''}</p>`}</div>`;
-        const name = ed === best ? 'de DCT' : eh === best ? 'Haar' : 'de SVD';
-        out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:start">${tile(A, 'origineel', -1)}${tile(Ad, `DCT, ${K} coëfficiënten`, ed)}${tile(Ah, `Haar, ${K} coëfficiënten`, eh)}${tile(As, `SVD, rang ${k}`, es)}</div>`
-          + ui.plot({ x: [1, 20], y: [0, Math.max(...curves.map(q => Math.max(q.d, q.h, q.s))) * 1.05], xlabel: 'rang k (DCT en Haar bewaren k·193 getallen)', ylabel: 'relatieve fout', width: 560, height: 260, xticks: [1, 5, 10, 15, 20],
-            series: [{ pts: curves.map(q => [q.kk, q.d]), color: 'var(--accent)', width: 2, label: 'DCT' }, { pts: curves.map(q => [q.kk, q.h]), color: 'var(--warm)', width: 2, label: 'Haar' }, { pts: curves.map(q => [q.kk, q.s]), color: 'var(--hot)', width: 2, label: 'SVD' },
-              { pts: [[k, 0], [k, 1]], color: 'var(--muted)', width: 1, dash: '3 3' }, { pts: [[k, ed]], color: 'var(--accent)', marker: true, noLine: true, r: 5 }, { pts: [[k, eh]], color: 'var(--warm)', marker: true, noLine: true, r: 5 }, { pts: [[k, es]], color: 'var(--hot)', marker: true, noLine: true, r: 5 }] })
-          + `<p style="margin:6px 0;font-weight:600">Met ${K} van de ${n * n} getallen (${nl(100 * K / (n * n), 1)}%) geeft ${name} hier de kleinste fout.</p>`;
-      };
-      ui.slider(c, { label: 'rang k', min: 1, max: 20, step: 1, value: k, fmt: v => `${v} (${v * 193} getallen)` }, v => { k = v; draw(); });
-      draw();
-    }
-    add(root, tex`<div class="prose"><p><b>Wat je leert.</b> Bij weinig opslag wint een vaste basis van de SVD. Haar is goed bij scherpe randen, maar geeft zichtbare blokjes. Bij DCT en Haar moet je wel ook bijhouden welke coëfficiënten je bewaart. JPEG lost dat op met vaste blokken van \(8\times8\) en een vaste volgorde.</p></div>`);
+<p><b>Besluit.</b> Drie getallen (5, 2 en 1) in plaats van 16 geven al een goed beeld. Geen enkele pixel zit er meer dan 1 naast.</p></div><div class="prose">
+<h3>Wat zie je na elke stap?</h3>
+<p>Bewaar enkel de gemiddelden, dan zakt de resolutie per stap met een factor 2 in elke richting:</p><figure class="fig-plot">${tegels([[D.A, 'origineel', '96 × 96'], ...[1, 2, 3].map(s => [blockAvg(D.A, 2 ** s), s === 1 ? '1 stap' : s + ' stappen', `${96 / 2 ** s} × ${96 / 2 ** s}`])])}</figure>
+<p>Dat is handig om een beeld door te sturen. Stuur eerst het grove beeld. Met elke reeks verschillen verdubbelt de ontvanger de resolutie, tot het origineel er staat.</p>
+<p>In de cursus wordt de vissersboot van \(512\times512\) na drie stappen een beeld van \(64\times64\). De <b>JPEG 2000</b>-standaard gebruikt de Daubechies-wavelets.</p></div>`);
     ui.quiz(root, { q: 'Waarom is de fout van een ijle DCT-benadering gelijk aan de norm van de weggelaten coëfficiënten?',
       opts: ['Omdat de DCT-basis orthonormaal is', 'Omdat de DCT lineair is', 'Omdat de coëfficiënten positief zijn', 'Omdat B₀₀ het gemiddelde is'], correct: 0,
-      why: 'B = C A Cᵀ met C orthogonaal bewaart de Frobeniusnorm. De fout in A is dus even groot als de fout in B, en dat is de norm van wat je op nul zet. Daarom is het bewaren van de K grootste de beste keuze van K coëfficiënten in die basis.' });
+      why: 'B = C A Cᵀ met C orthogonaal bewaart de Frobeniusnorm. De fout in A is dus even groot als de fout in B, en dat is de norm van wat je op nul zet. Daarom bewaar je best de grootste coëfficiënten.' });
   },
 });
