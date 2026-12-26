@@ -79,7 +79,7 @@ const NN = {
 
 /* ---------- beslissingsgebied: gekleurd waar het netwerk A kiest (p = null: enkel de punten) ---------- */
 const NN_region = (p, pts, S = 300, G = 40) => {
-  let s = `<svg class="plot" viewBox="0 0 ${S} ${S}" style="max-width:340px" role="img" aria-label="beslissingsgebied">`;
+  let s = `<svg class="plot" viewBox="0 0 ${S} ${S}" style="max-width:340px;margin:0 auto" role="img" aria-label="beslissingsgebied">`;
   const h = S / G;
   for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
     if (!p) break;
@@ -100,7 +100,7 @@ const NN_diagram = (sizes, vals = null, active = -1) => {
   const W = 360, H = 230, L = sizes.length, r = 19;
   const X = (l) => 30 + (l * (W - 60)) / (L - 1);
   const Y = (l, i) => 100 + (i - (sizes[l] - 1) / 2) * 58;
-  let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:420px" role="img" aria-label="neuraal netwerk met ${sizes.join(", ")} neuronen per laag">`;
+  let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" style="max-width:420px;margin:0 auto" role="img" aria-label="neuraal netwerk met ${sizes.join(", ")} neuronen per laag">`;
   for (let l = 1; l < L; l++)
     for (let i = 0; i < sizes[l]; i++)
       for (let j = 0; j < sizes[l - 1]; j++)

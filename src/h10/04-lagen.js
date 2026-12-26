@@ -3,40 +3,84 @@
    (§10.2.2, §10.2.3)
    ===================================================================== */
 
+/* bouwstenen voor de kleine figuren van deze les */
+const H10_bol = (x, y, t, kleur = "var(--muted)") =>
+  `<circle cx="${x}" cy="${y}" r="22" style="fill:var(--surface);stroke:${kleur};stroke-width:2"/><text x="${x}" y="${y + 5}" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-family:var(--font-mono)">${t}</text>`;
+const H10_lijn = (x1, y1, x2, y2, kleur = "var(--muted)") => {
+  const d = Math.hypot(x2 - x1, y2 - y1), u = ((x2 - x1) / d) * 23, v = ((y2 - y1) / d) * 23;
+  return `<line x1="${x1 + u}" y1="${y1 + v}" x2="${x2 - u}" y2="${y2 - v}" style="stroke:${kleur};stroke-width:2"/>`;
+};
+const H10_tekst = (x, y, t, kleur = "var(--muted)") =>
+  `<text x="${x}" y="${y}" text-anchor="middle" style="fill:${kleur};font-size:13.5px;font-weight:600">${t}</text>`;
+const H10_svg = (w, h, label, inhoud) =>
+  `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" style="display:block;width:100%;max-width:${w}px;height:auto;margin:10px auto">${inhoud}</svg>`;
+
+/* één neuron: invoer 1 en 2, gewichten 0.5 en 0.5, bias −1 */
+const H10_neuron = () => H10_svg(460, 190, "een neuron maakt van de invoer 1 en 2 het getal 0.62",
+  H10_lijn(50, 50, 220, 95) + H10_lijn(50, 140, 220, 95) + H10_lijn(220, 95, 390, 95, "var(--accent)")
+  + H10_tekst(135, 60, "× 0.5") + H10_tekst(135, 142, "× 0.5") + H10_tekst(220, 145, "bias = −1") + H10_tekst(305, 85, "σ", "var(--accent)")
+  + H10_tekst(50, 182, "invoer") + H10_tekst(220, 182, "som + bias") + H10_tekst(390, 182, "uitvoer")
+  + H10_bol(50, 50, "1") + H10_bol(50, 140, "2") + H10_bol(220, 95, "0.5") + H10_bol(390, 95, "0.62", "var(--accent)"));
+
+/* een laag: twee neuronen met dezelfde invoer, elk met eigen gewichten */
+const H10_laag = () => {
+  const A = "var(--accent)", W = "var(--warm)";
+  return H10_svg(420, 210, "twee neuronen krijgen dezelfde invoer maar hebben eigen gewichten",
+    H10_lijn(50, 40, 280, 40, A) + H10_lijn(50, 150, 280, 40, A) + H10_lijn(50, 40, 280, 150, W) + H10_lijn(50, 150, 280, 150, W)
+    + H10_tekst(165, 32, "1", A) + H10_tekst(226, 84, "−1", A) + H10_tekst(226, 115, "0.5", W) + H10_tekst(165, 169, "0.5", W)
+    + H10_bol(50, 40, "1") + H10_bol(50, 150, "2") + H10_bol(280, 40, "0.27", A) + H10_bol(280, 150, "0.62", W)
+    + H10_tekst(350, 45, "neuron 1", A) + H10_tekst(350, 155, "neuron 2", W)
+    + H10_tekst(50, 202, "vorige laag") + H10_tekst(280, 202, "huidige laag"));
+};
+
 lessons.push({
   id: "h10-lagen",
   title: "Lagen van neuronen",
-  lead: "Wat doet één laag van een neuraal netwerk? Ze vermenigvuldigt met een matrix, telt er een vector bij op en past de activatiefunctie toe. Een netwerk zet zulke lagen achter elkaar.",
+  lead: "Een neuron maakt van enkele getallen één nieuw getal. Zet je neuronen naast elkaar, dan heb je een laag. Zet je lagen achter elkaar, dan heb je een netwerk.",
   build(root) {
     add(
       root,
-      tex`<div class="prose"><h2>Neuronen en lagen</h2>
-<p>Elk bolletje is een <b>neuron</b> en geeft één reëel getal af. Elke kolom is een <b>laag</b>. Een neuron doet drie dingen met de getallen van de vorige laag.</p>
-<ol><li>Het maakt een gewogen som.</li><li>Het telt er zijn bias bij op.</li><li>Het past de activatiefunctie toe, hier de sigmoïde.</li></ol><figure class="fig-plot" style="text-align:center">${NN_diagram([2, 2, 3, 2])}<figcaption>Figuur 10.3. Een netwerk met 4 lagen. Laag 1 is de invoerlaag, laag 4 de uitvoerlaag.</figcaption></figure>
-
-<h2>Eén laag in formules</h2>
-<p>Zet de uitvoer van de vorige laag in een vector \(x\). De uitvoer van de huidige laag is dan</p>$$\sigma(Wx+b), \tag{10.10}$$
-<p>met \(W\) een matrix en \(b\) een vector. De matrix \(W\) bevat de <b>gewichten</b> en de vector \(b\) de <b>bias</b>. Neuron \(i\) berekent dus</p>
+      tex`<div class="prose"><h2>Eén neuron</h2>
+<p>In de vorige les had de schakelaar één invoer: \(\sigma(ax+b)\), met \(\sigma\) de sigmoïde. Een <b>neuron</b> doet hetzelfde met meerdere getallen. Het doet drie dingen:</p>
+<ol><li>Vermenigvuldig elke invoer met een <b>gewicht</b> en tel op.</li><li>Tel de <b>bias</b> erbij.</li><li>Pas \(\sigma\) toe.</li></ol><figure class="fig-plot">${H10_neuron()}<figcaption>\(0.5\cdot1+0.5\cdot2-1=0.5\), en \(\sigma(0.5)\approx0.62\).</figcaption></figure>
+<h2>Een laag is een matrix</h2>
+<p>In een <b>laag</b> krijgt elk neuron dezelfde invoer, maar elk heeft zijn eigen gewichten en bias.</p></div><div class="voorbeeld vb"><p><b>Gegeven.</b> De invoer is \(x=\begin{bmatrix}1\\2\end{bmatrix}\). Neuron 1 heeft gewichten \(1\) en \(-1\), en bias \(0\). Neuron 2 is het neuron van hierboven.</p>
+<h4>1. Reken elk neuron apart uit</h4><figure class="fig-plot">${H10_laag()}</figure>
+$$\begin{aligned}\text{neuron 1:}\quad&\sigma(1\cdot1-1\cdot2+0)=\sigma(-1)\approx0.27\\\text{neuron 2:}\quad&\sigma(0.5\cdot1+0.5\cdot2-1)=\sigma(0.5)\approx0.62\end{aligned}$$
+<h4>2. Schrijf het als matrix</h4>
+<p>Zet de gewichten van neuron 1 in rij 1, en die van neuron 2 in rij 2. De biases vormen een vector.</p>
+$$W=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\qquad b=\begin{bmatrix}0\\-1\end{bmatrix}$$
+<h4>3. Reken alles in één keer uit</h4>
+$$\sigma(Wx+b)=\sigma\left(\begin{bmatrix}-1\\0.5\end{bmatrix}\right)\approx\begin{bmatrix}0.27\\0.62\end{bmatrix}$$
+<p><b>Besluit.</b> Eén laag is: vermenigvuldig met \(W\), tel \(b\) op, en pas \(\sigma\) toe op elke component.</p></div><div class="prose">
+<p>In het algemeen is de uitvoer van een laag</p>$$\sigma(Wx+b), \tag{10.10}$$
+<p>met \(x\) de uitvoer van de vorige laag. Component \(i\) is de uitvoer van neuron \(i\):</p>
 $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
-<p>Op een vector werkt \(\sigma\) component per component. Een laag van \(n_{\text{in}}\) naar \(n_{\text{uit}}\) neuronen heeft \(W\in\mathbb R^{n_{\text{uit}}\times n_{\text{in}}}\) en \(b\in\mathbb R^{n_{\text{uit}}}\). Dat zijn \(n_{\text{uit}}n_{\text{in}}+n_{\text{uit}}\) parameters.</p><h2>Een laag uitrekenen</h2>
-</div><div class="voorbeeld vb"><p><b>Gegeven.</b> Een laag met twee neuronen en de sigmoïde.</p>$$x=\begin{bmatrix}1\\2\end{bmatrix},\qquad W=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\qquad b=\begin{bmatrix}0\\-1\end{bmatrix}$$
-<h4>1. De gewogen som plus de bias</h4>
-$$Wx+b=\begin{bmatrix}1-2+0\\0.5+1-1\end{bmatrix}=\begin{bmatrix}-1\\0.5\end{bmatrix}$$
-<h4>2. De activatiefunctie</h4>
-$$\sigma(Wx+b)=\begin{bmatrix}\sigma(-1)\\\sigma(0.5)\end{bmatrix}\approx\begin{bmatrix}0.269\\0.622\end{bmatrix}$$
-<p><b>Besluit.</b> Deze twee getallen zijn de invoer van de volgende laag.</p></div><div class="prose">
-<h2>Waarom een activatiefunctie nodig is</h2><p>Zonder activatiefunctie zou een netwerk niets winnen bij meer lagen. Twee lagen geven dan</p>
-$$\begin{aligned}&W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}\\&\quad=(W^{[2]}W^{[1]})\,x+(W^{[2]}b^{[1]}+b^{[2]}).\end{aligned}$$
-<p>Dat is opnieuw één laag van de vorm \(Wx+b\). Enkel dankzij de niet-lineaire functie ertussen maken meer lagen het netwerk rijker.</p><h2>Het netwerk van Figuur 10.3</h2>
-<p>De invoerlaag heeft twee neuronen, één per coördinaat van een punt. De lagen zijn genummerd vanaf 1, dus de eerste gewichten heten \(W^{[2]}\).</p><div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left;font-family:inherit">laag</th><th>neuronen</th><th>gewichten</th><th>bias</th></tr></thead><tbody>
-<tr><td style="text-align:left;font-family:inherit">1, invoer</td><td>2</td><td></td><td></td></tr>
-<tr><td style="text-align:left;font-family:inherit">2</td><td>2</td><td>\(W^{[2]}\in\mathbb R^{2\times2}\)</td><td>\(b^{[2]}\in\mathbb R^2\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">3</td><td>3</td><td>\(W^{[3]}\in\mathbb R^{3\times2}\)</td><td>\(b^{[3]}\in\mathbb R^3\)</td></tr>
-<tr><td style="text-align:left;font-family:inherit">4, uitvoer</td><td>2</td><td>\(W^{[4]}\in\mathbb R^{2\times3}\)</td><td>\(b^{[4]}\in\mathbb R^2\)</td></tr></tbody></table></div>
-<p>De uitvoer van het hele netwerk is</p>$$F(x)=\sigma\Big(W^{[4]}\,\sigma\big(W^{[3]}\,\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)+b^{[4]}\Big)\in\mathbb R^2. \tag{10.11}$$
-<p>Reken die formule uit van binnen naar buiten, laag per laag. \(F\) heeft 23 parameters.</p>$$\underbrace{2\cdot2+2}_{\text{laag 2}}+\underbrace{3\cdot2+3}_{\text{laag 3}}+\underbrace{2\cdot3+2}_{\text{laag 4}}=6+9+8=23$$
-<p>In de volgende les kiezen we die zo dat \(F\) de punten van Figuur 10.1 goed scheidt.</p><h2>De speler</h2>
-<p>De speler rekent \(F(x)\) laag per laag uit voor het punt \(x=[0.3\ \ 0.4]^T\) van categorie A, met al getrainde gewichten. In elk bolletje staat het getal dat het neuron afgeeft.</p></div>`,
+<p>De afmetingen volgen uit het aantal neuronen:</p>
+<ul>
+<li><b>Rijen van \(W\)</b>: één per neuron in de huidige laag. Ook \(b\) heeft zoveel componenten.</li>
+<li><b>Kolommen van \(W\)</b>: één per neuron in de vorige laag.</li>
+</ul>
+<h2>Het netwerk van Figuur 10.3</h2>
+<p>In een netwerk is de uitvoer van elke laag de invoer van de volgende.</p><figure class="fig-plot">${NN_diagram([2, 2, 3, 2])}<figcaption>Figuur 10.3. Een netwerk met 4 lagen. Elk bolletje is een neuron, elke kolom een laag.</figcaption></figure>
+<ul>
+<li><b>Laag 1, de invoerlaag</b>, rekent niets uit. Ze geeft de twee coördinaten van een punt door.</li>
+<li><b>Laag 4, de uitvoerlaag</b>, geeft twee getallen: één voor categorie A en één voor B. Het grootste wint.</li>
+</ul>
+<p>Laag 1 heeft dus geen gewichten. Daarom heet de eerste matrix \(W^{[2]}\): het getal tussen haakjes is de laag waar ze bij hoort.</p><div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">laag</th><th>uitvoer</th><th>\(W\)</th><th>\(b\)</th><th>parameters</th></tr></thead><tbody>
+<tr><td style="text-align:left">2</td><td>\(a^{[2]}=\sigma(W^{[2]}x+b^{[2]})\)</td><td>\(2\times2\)</td><td>\(2\)</td><td>\(4+2=6\)</td></tr>
+<tr><td style="text-align:left">3</td><td>\(a^{[3]}=\sigma(W^{[3]}a^{[2]}+b^{[3]})\)</td><td>\(3\times2\)</td><td>\(3\)</td><td>\(6+3=9\)</td></tr>
+<tr><td style="text-align:left">4</td><td>\(F(x)=\sigma(W^{[4]}a^{[3]}+b^{[4]})\)</td><td>\(2\times3\)</td><td>\(2\)</td><td>\(6+2=8\)</td></tr></tbody></table></div>
+<p>Vul je die drie regels in elkaar in, dan krijg je het hele netwerk in één formule:</p>$$F(x)=\sigma\Big(W^{[4]}\,\sigma\big(W^{[3]}\,\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)+b^{[4]}\Big)\in\mathbb R^2. \tag{10.11}$$
+<p>Lees ze van binnen naar buiten: eerst laag 2, dan 3, dan 4. \(F\) heeft \(6+9+8=23\) parameters. Hoe je die kiest, zie je in de volgende les.</p>
+<h2>Waarom \(\sigma\) nodig is</h2>
+<p>Laat \(\sigma\) weg, en neem twee lagen met elk één neuron: eerst \(2x+1\), daarna \(3(\cdot)-4\). Samen geeft dat</p>
+$$3(2x+1)-4=6x-1 .$$
+<p>Dat is gewoon weer één laag. Met matrices gebeurt hetzelfde:</p>
+$$\begin{aligned}&W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\\&\quad=\underbrace{(W^{[3]}W^{[2]})}_{\text{nieuwe }W}x+\underbrace{(W^{[3]}b^{[2]}+b^{[3]})}_{\text{nieuwe }b}.\end{aligned}$$
+<p>Zonder \(\sigma\) win je dus niets met extra lagen. De grens tussen A en B blijft dan een rechte, en die volstond niet.</p>
+<h2>Een punt door het netwerk</h2>
+<p>Hier reken je \(F(x)\) laag per laag uit voor \(x=\begin{bmatrix}0.3\\0.4\end{bmatrix}\), een punt van categorie A. De gewichten zijn al getraind. In elk bolletje staat de uitvoer van dat neuron.</p></div>`,
     );
     /* speler: voorwaartse doorgang door het getrainde 2 → 2 → 3 → 2 netwerk */
     {
