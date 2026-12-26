@@ -36,8 +36,7 @@ lessons.push({
     const run = (bs, seed) => {
       const r = rng(seed);
       let c = [-1.5, -1];
-      const path = [c.slice()],
-        curve = [[0, cost(c) - fopt]];
+      const path = [c.slice()];
       for (let e = 1; e <= E; e++) {
         const perm = all.slice();
         for (let i = N - 1; i > 0; i--) {
@@ -48,10 +47,9 @@ lessons.push({
           const g = grad(c, perm.slice(s, s + bs));
           c = [c[0] - eta * g[0], c[1] - eta * g[1]];
           path.push(c.slice());
-          curve.push([e - 1 + (s + bs) / N, Math.max(cost(c) - fopt, 1e-8)]);
         }
       }
-      return { path, curve, end: cost(c) - fopt };
+      return path;
     };
     const runs = MS.map((m, i) => run(m, [5, 8, 12][i]));
     /* verwijzing met de figuur zelf in de uitlegballon */
@@ -105,6 +103,16 @@ lessons.push({
           const x = 4 + b * 188;
           return `<rect x="${x}" y="4" width="176" height="48" rx="10" style="fill:none;stroke:var(--accent);stroke-width:2"/>` + rij.map((n, k) => `<circle cx="${x + 28 + k * 40}" cy="28" r="15" style="fill:none;stroke:var(--muted);stroke-width:1.4"/>` + T(x + 28 + k * 40, 32.5, n, "var(--ink)")).join("") + T(x + 88, 76, `stap ${b + 1}`, "var(--accent)", 14);
         }).join("") + "</svg>";
+    };
+    /* pad van (c₀, c₁) over de hoogtelijnen van de kost, zonder assen */
+    const pad3 = (i, naam, kl, onder) => {
+      const X = (a) => 30 + ((a + 2) / 3.6) * 184, Y = (b) => 6 + ((0.25 - b) / 3.6) * 184 + 96,
+        T = (p, dy, t, kleur) => `<text x="${X(p[0]).toFixed(1)}" y="${(Y(p[1]) + dy).toFixed(1)}" text-anchor="middle" style="font-size:12.5px;font-weight:600;fill:${kleur};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
+      return `<div style="text-align:center;font-size:14.5px;line-height:1.45"><b style="color:${kl}">${naam}</b>${contourSVG({
+        f: (a, b) => cost([a, b]), x: [-2, 1.6], yc: 0.25, W: 220, H: 220, levels: levelsFor(fopt, cost([-1.5, -1]) * 1.2, 6),
+        paths: [{ pts: runs[i], color: kl, width: 1.6, marker: i === 2 }],
+        points: [{ at: [-1.5, -1], color: "var(--ink)" }, { at: opt, color: "var(--ok)", r: 4.5 }], aria: "pad met " + naam.toLowerCase(),
+      }).replace(/<text[\s\S]*?<\/text>/g, "").replace('viewBox="0 0 220 220"', 'viewBox="29 5 186 194"').replace("</svg>", T([-1.5, -1], 20, "start", "var(--ink)") + T(opt, -14, "minimum", "var(--ok)") + "</svg>")}${onder}</div>`;
     };
     /* C₁ = ½(c − 1)², C₂ = ½(c − 3)², η = ½: volledige gradiënt en om beurt één punt */
     const vol = [0], om = [0];
@@ -188,22 +196,8 @@ $$c^{(k+1)}=c^{(k)}-\eta\,\frac1m\sum_{i=1}^m\nabla C_{x^{\{k_i\}}}\big(c^{(k)}\
 <p><b>Ook dit kan zonder teruglegging.</b> Verdeel alle punten willekeurig in groepjes en doorloop die na elkaar. Met \(N=12\) punten en \(m=4\):</p><figure class="fig-plot">${batches()}</figure>
 <p>Na 3 stappen is elk punt één keer gebruikt. Algemeen is \(N=Km\): je hebt \(K\) mini-batches, dus een epoch telt \(K\) stappen.</p>
 <h2>De drie vergeleken</h2>
-<p>Fit een rechte \(c_0+c_1x\) aan \(N=40\) punten, met \(\eta=0.1\). Elke methode krijgt 15 epochs, dus evenveel rekenwerk. Dit zijn de paden van \((c_0,c_1)\), van de start linksonder naar het minimum (groen):</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${[["één punt", "600 stappen", "var(--warm)"], ["mini-batch, m = 5", "120 stappen", "var(--accent)"], ["alle punten", "15 stappen", "var(--muted)"]].map(([naam, st, kl], i) => `<div style="text-align:center;font-size:13.5px"><b style="color:${kl === "var(--muted)" ? "var(--ink)" : kl}">${naam}</b>${contourSVG({
-        f: (a, b) => cost([a, b]), x: [-2, 1.6], yc: 0.25, W: 220, H: 220, levels: levelsFor(fopt, cost([-1.5, -1]) * 1.2, 8),
-        paths: [{ pts: runs[i].path, color: kl === "var(--muted)" ? "var(--ink)" : kl, width: 1.3, marker: i === 2 }],
-        points: [{ at: [-1.5, -1], color: "var(--ink)" }, { at: opt, color: "var(--ok)", r: 4 }], xl: "c₀", yl: "c₁", aria: "pad met " + naam,
-      })}<span style="color:var(--muted)">${st}</span></div>`).join("")}</div></figure><div class="prose">
-<p>En zo ver ligt de kost nog boven het minimum:</p><figure class="fig-plot">${ui.plot({
-        x: [0, E], y: [1e-5, 10], ylog: true, xticks: [0, 5, 10, 15], xlabel: "epoch", ylabel: "kost − minimale kost", height: 270, aria: "kost per epoch voor m = 1, 5 en 40",
-        series: [
-          { pts: runs[0].curve, color: "var(--warm)", width: 1.2, label: "één punt" },
-          { pts: runs[2].curve, color: "var(--muted)", width: 2, marker: true, r: 2.5, label: "alle punten" },
-          { pts: runs[1].curve, color: "var(--accent)", width: 2.2, label: "mini-batch, m = 5" },
-        ],
-      })}</figure>
-<ul><li><b>Eén punt</b> daalt het snelst in het begin, maar blijft daarna sterk schommelen.</li>
-<li><b>Alle punten</b> daalt netjes, maar zet te weinig stappen.</li>
-<li><b>De mini-batch</b> combineert beide: snel genoeg, met minder geschommel.</li></ul>
+<p>Je past een rechte \(c_0+c_1x\) aan 40 punten aan. Elke methode mag <b>600 gradiënten</b> berekenen, dus elk punt 15 keer gebruiken. Het rekenwerk is dan gelijk, maar het aantal stappen niet:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 12px">${pad3(0, "Eén punt", "var(--warm)", "<b>600 stappen</b><br>snel bij het minimum,<br>maar blijft schommelen")}${pad3(1, "Groepjes van 5", "var(--accent)", "<b>120 stappen</b><br>komt aan en<br>schommelt weinig")}${pad3(2, "Alle 40 punten", "var(--ink)", "<b>15 stappen</b><br>geen geschommel,<br>maar nog niet aangekomen")}</div></figure><div class="prose">
+<p><b>De mini-batch combineert het beste van beide:</b> genoeg stappen om aan te komen, en elke stap is precies genoeg om weinig te schommelen.</p>
 <h2>Keuzes in de praktijk</h2>
 <ul><li>De grootte van de mini-batches en de manier van kiezen hangen vaak af van de computer waarop je rekent.</li>
 <li>Je kan die keuzes en de learning rate ook aanpassen tijdens het trainen, om sneller te convergeren.</li>
