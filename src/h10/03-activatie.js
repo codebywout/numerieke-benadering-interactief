@@ -60,26 +60,36 @@ ${rij("ReLU", [[() => 0, -4, 0], [(x) => x / 2, 0, 3.4]], "\\(\\max(0,x)\\)", "\
 <li>Bij de <b>sigmoïde</b> is er overal een helling. Een kleine verandering heeft altijd een klein effect.</li>
 </ul>
 <h2>De afgeleide van de sigmoïde</h2>
-<p>Voor een gradiëntmethode heb je veel afgeleiden nodig. Bij de sigmoïde zijn die goedkoop:</p>
+<p>De afgeleide zegt hoe steil de sigmoïde is. Ze volgt rechtstreeks uit \(f(x)\) zelf:</p>
 $$f'(x)=f(x)\big(1-f(x)\big) \tag{10.9}$$
-<p>Ken je \(f(x)\) al, dan kost \(f'(x)\) nog één aftrekking en één vermenigvuldiging. Je moet geen nieuwe \(e\)-macht uitrekenen.</p>
-<div class="scroll-x"><table class="data"><thead><tr><th>\(x\)</th><th>\(f(x)\)</th><th>\(1-f(x)\)</th><th>\(f'(x)\)</th></tr></thead><tbody>
-<tr><td>\(0\)</td><td>\(0.5\)</td><td>\(0.5\)</td><td>\(0.25\)</td></tr>
-<tr><td>\(2\)</td><td>\(0.881\)</td><td>\(0.119\)</td><td>\(0.105\)</td></tr>
-<tr><td>\(5\)</td><td>\(0.993\)</td><td>\(0.007\)</td><td>\(0.007\)</td></tr></tbody></table></div><figure class="fig-plot">${ui.plot({
-        x: [-6, 6], y: [0, 1.1], xlabel: "x", height: 200, aria: "de sigmoïde en haar afgeleide, die een bult is met top 0.25 bij x = 0",
+<p><b>Voorbeeld.</b> In \(x=2\) is \(f(2)=0.881\). Dan is \(f'(2)=0.881\cdot(1-0.881)=0.881\cdot0.119\approx0.105\).</p><figure class="fig-plot"><div class="split"><div>${ui.plot({
+        x: [-6, 6], y: [0, 1.1], xlabel: "x", ylabel: "f(x)", height: 200, aria: "de sigmoïde met raaklijnen in x = 0, 2 en 5",
         series: [
-          { pts: sig(1, 0), color: "var(--accent)", label: "f(x)" },
-          { pts: sig(1, 0).map(([x, v]) => [x, v * (1 - v)]), color: "var(--warm)", label: "f′(x)" },
+          { pts: sig(1, 0), color: "var(--accent)" },
+          ...[0, 2, 5].map((x) => { const v = sigm(x), h = v * (1 - v), d = 0.85; return { pts: [[x - d, v - d * h], [x + d, v + d * h]], color: "var(--warm)", width: 3 }; }),
+          { pts: [0, 2, 5].map((x) => [x, sigm(x)]), color: "var(--warm)", marker: true, r: 4, noLine: true },
         ],
-      })}<figcaption>De helling is het grootst in het midden, namelijk \(\tfrac14\). Ver van nul is de sigmoïde bijna vlak.</figcaption></figure></div>`,
+      })}</div><div>${ui.plot({
+        x: [-6, 6], y: [0, 0.3], xlabel: "x", ylabel: "f′(x)", height: 200, aria: "de afgeleide is een bult met top 0.25 in x = 0",
+        series: [
+          { pts: sig(1, 0).map(([x, v]) => [x, v * (1 - v)]), color: "var(--warm)" },
+          { pts: [0, 2, 5].map((x) => [x, sigm(x) * (1 - sigm(x))]), color: "var(--warm)", marker: true, r: 4, noLine: true },
+        ],
+      })}</div></div><figcaption>Links de sigmoïde met raaklijnen in \(x=0\), \(2\) en \(5\). Rechts de helling van die raaklijnen: \(0.25\), \(0.105\) en \(0.007\).</figcaption></figure>
+<ul>
+<li><b>Goedkoop.</b> Een gradiëntmethode heeft heel veel afgeleiden nodig. Ken je \(f(x)\) al, dan kost \(f'(x)\) enkel nog één aftrekking en één vermenigvuldiging.</li>
+<li><b>Steilst in het midden.</b> Daar is \(f(0)=\tfrac12\), dus \(f'(0)=\tfrac12\cdot\tfrac12=\tfrac14\).</li>
+<li><b>Bijna vlak ver van nul.</b> Daar is \(f(x)\) bijna \(0\) of bijna \(1\), dus één van beide factoren is bijna nul. Een gradiëntmethode vordert daar maar traag.</li>
+</ul></div>`,
     );
     add(
       root,
-      P(tex`<p>Schrijf \(f(x)=(1+e^{-x})^{-1}\) en gebruik de kettingregel.</p>
-$$f'(x)=\frac{e^{-x}}{(1+e^{-x})^2}=\frac{1}{1+e^{-x}}\cdot\frac{e^{-x}}{1+e^{-x}}$$
-<p>De eerste factor is \(f(x)\). Voor de tweede tel je in de teller \(1\) bij en trek je \(1\) af:</p>
-$$\frac{e^{-x}}{1+e^{-x}}=\frac{(1+e^{-x})-1}{1+e^{-x}}=1-f(x).$$`, "Bewijs van (10.9)"),
+      P(tex`<p>Schrijf \(f(x)=(1+e^{-x})^{-1}\). De afgeleide van \(1+e^{-x}\) is \(-e^{-x}\). De kettingregel geeft dus</p>
+$$f'(x)=-(1+e^{-x})^{-2}\cdot(-e^{-x})=\frac{e^{-x}}{(1+e^{-x})^2}.$$
+<p>Splits dat in twee factoren:</p>
+$$f'(x)=\underbrace{\frac{1}{1+e^{-x}}}_{f(x)}\cdot\frac{e^{-x}}{1+e^{-x}}$$
+<p>De tweede factor is \(1-f(x)\), want</p>
+$$1-f(x)=\frac{1+e^{-x}}{1+e^{-x}}-\frac{1}{1+e^{-x}}=\frac{e^{-x}}{1+e^{-x}}.$$`, "Bewijs van (10.9)"),
     );
     add(
       root,
