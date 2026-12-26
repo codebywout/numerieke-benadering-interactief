@@ -33,6 +33,40 @@ const H10_laag = () => {
     + H10_tekst(50, 202, "vorige laag") + H10_tekst(280, 202, "huidige laag"));
 };
 
+/* het netwerk van Figuur 10.3, met in elk neuron een kaart van zijn uitvoer over het vierkant */
+const H10_kaarten = (p) => {
+  const Z = 92, G = 23, h = Z / G, maten = [2, 2, 3, 2];
+  const X = (l) => 4 + l * 164, Y = (l, i) => 158 + (i - (maten[l] - 1) / 2) * 108 - Z / 2;
+  const uit = Array.from({ length: G }, (_, r) => Array.from({ length: G }, (_, k) => NN.forward(p, [(k + 0.5) / G, 1 - (r + 0.5) / G])));
+  let s = "";
+  for (let l = 1; l < 4; l++) for (let i = 0; i < maten[l]; i++) for (let j = 0; j < maten[l - 1]; j++)
+    s += `<line x1="${X(l - 1) + Z}" y1="${Y(l - 1, j) + Z / 2}" x2="${X(l)}" y2="${Y(l, i) + Z / 2}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  for (let l = 0; l < 4; l++) {
+    for (let i = 0; i < maten[l]; i++) {
+      const x0 = X(l), y0 = Y(l, i);
+      s += `<rect x="${x0}" y="${y0}" width="${Z}" height="${Z}" style="fill:var(--surface)"/>`;
+      for (let r = 0; r < G; r++)
+        for (let k = 0; k < G; ) { /* buurvakjes met dezelfde tint samen tekenen */
+          const v = Math.round(uit[r][k][l][i] * 12);
+          let e = k + 1;
+          while (e < G && Math.round(uit[r][e][l][i] * 12) === v) e++;
+          if (v) s += `<rect x="${x0 + k * h}" y="${y0 + r * h}" width="${(e - k) * h}" height="${h}" shape-rendering="crispEdges" style="fill:var(--accent);fill-opacity:${((v / 12) * 0.85).toFixed(2)}"/>`;
+          k = e;
+        }
+      s += `<rect x="${x0}" y="${y0}" width="${Z}" height="${Z}" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>`;
+      if (l === 3)
+        NN_X.forEach(([a, b], n) => {
+          const cx = x0 + a * Z, cy = y0 + (1 - b) * Z;
+          s += NN_LAB[n] === 0
+            ? `<circle cx="${cx}" cy="${cy}" r="3.6" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`
+            : `<path d="M${cx - 3.2},${cy - 3.2}l6.4,6.4m-6.4,0l6.4,-6.4" style="stroke:var(--warm);stroke-width:1.8"/>`;
+        });
+    }
+    s += H10_tekst(X(l) + Z / 2, 340, "laag " + (l + 1));
+  }
+  return H10_svg(592, 348, "het netwerk van Figuur 10.3 met in elk neuron een kaart van zijn uitvoer: rechte grenzen in laag 2, kromme in laag 3 en 4", s);
+};
+
 lessons.push({
   id: "h10-lagen",
   title: "Lagen van neuronen",
@@ -83,53 +117,15 @@ $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
 <p>Zonder \(\sigma\) smelten twee lagen samen tot één. Neem eerst \(2x+1\), en daarna \(3\) keer dat, min \(4\):</p>
 $$3(2x+1)-4=6x-1$$
 <p>Met matrices gaat het net zo: \(W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\) is opnieuw van de vorm \(Wx+b\). Hoeveel lagen je ook neemt, de grens tussen A en B blijft een rechte. Met \(\sigma\) tussen de lagen kan ze krom worden.</p><figure class="fig-plot"><div class="split"><div>${gebied(recht)}</div><div>${gebied(getraind)}</div></div></figure>
-<h2>Een punt door het netwerk</h2>
-<p>Hier reken je \(F(x)\) laag per laag uit voor \(x=\begin{bmatrix}0.3\\0.4\end{bmatrix}\), een punt van categorie A. De gewichten zijn al getraind. In elk bolletje staat de uitvoer van dat neuron.</p></div>`,
+<h2>Wat elk neuron ziet</h2>
+<p>Dit is het getrainde netwerk van Figuur 10.3. In elk neuron staat een kaartje van het hele vlak. <b>Hoe blauwer een plek, hoe dichter de uitvoer van dat neuron daar bij \(1\) ligt.</b></p><figure class="fig-plot">${H10_kaarten(getraind)}</figure>
+<ul>
+<li><b>Laag 1</b> geeft enkel de coördinaten door: \(x_1\) stijgt naar rechts, \(x_2\) naar boven.</li>
+<li><b>Laag 2</b>: elk neuron is één schakelaar. Ze slaat om langs een <b>rechte</b>.</li>
+<li><b>Laag 3</b> combineert die twee schakelaars. Zo ontstaan <b>kromme</b> grenzen.</li>
+<li><b>Laag 4</b> combineert opnieuw. Het bovenste neuron is blauw bij de cirkels (A), het onderste bij de kruisjes (B).</li>
+</ul></div>`,
     );
-    /* speler: voorwaartse doorgang door het getrainde 2 → 2 → 3 → 2 netwerk */
-    {
-      const P = getraind;
-      const x = [0.3, 0.4],
-        a = NN.forward(P, x);
-      const z = P.W.map((M, l) =>
-        M.map((row, i) => row.reduce((s, w, j) => s + w * a[l][j], P.b[l][i])),
-      );
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const pic = add(box, '<div style="text-align:center"></div>');
-      const txt = add(
-        box,
-        '<div style="margin-top:10px;font-size:14px"></div>',
-      );
-      const host = add(box, "<div></div>");
-      const v = (q) => `[${q.map((t) => t.toFixed(3)).join(", ")}]`;
-      const show = (k) => {
-        pic.innerHTML = NN_diagram([2, 2, 3, 2], a, k);
-        if (k === 0)
-          txt.innerHTML = `<p style="margin:0">Laag 1 geeft de invoer door, x = ${v(a[0])}.</p>`;
-        else {
-          const W = P.W[k - 1],
-            b = P.b[k - 1];
-          txt.innerHTML =
-            `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;overflow-x:auto">` +
-            ui.matrix(W, { d: 2, label: `W<sup>[${k + 1}]</sup> =` }) +
-            ui.matrix(
-              b.map((t) => [t]),
-              { d: 2, label: `b<sup>[${k + 1}]</sup> =` },
-            ) +
-            `</div><p style="margin:8px 0 0">Laag ${k + 1} berekent z = W<sup>[${k + 1}]</sup>a + b<sup>[${k + 1}]</sup> = ${v(z[k - 1])} en geeft σ(z) = ${v(a[k])} door.` +
-            (k === 3
-              ? ` Dat is F(x). De eerste component is de grootste, dus het netwerk kiest categorie A, zoals het hoort.`
-              : "") +
-            `</p>`;
-        }
-        ui.typeset(txt);
-      };
-      ui.stepper(host, 4, show, {
-        label: "laag",
-        fmt: (i) => i + 1,
-        speed: 1600,
-      });
-    }
     ui.quiz(root, {
       q: "Een laag gaat van 5 naar 3 neuronen. Welke afmetingen hebben \\(W\\) en \\(b\\)?",
       opts: [
