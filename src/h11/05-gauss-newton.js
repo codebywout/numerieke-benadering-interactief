@@ -2,132 +2,92 @@
    Hoofdstuk 11 · stap 5: De methode van Gauss-Newton (§11.4)
    ===================================================================== */
 
-/* metingen van een dalende exponentiële, zoals Voorbeeld 10.2: ongeveer 2e^{−1.2t} plus wat ruis */
-const GN_T = [0, 0.5, 1, 1.5, 2, 2.5, 3];
-const GN_Y = [2.03, 1.06, 0.62, 0.36, 0.16, 0.11, 0.04];
-const GN_F = (c) => GN_T.map((t, i) => GN_Y[i] - c[0] * Math.exp(-c[1] * t));
-const GN_run = (c0, K) => {
-  const out = [c0.slice()];
-  let c = c0.slice();
-  for (let k = 0; k < K; k++) {
-    const F = GN_F(c);
-    const J = GN_T.map((t) => [
-      -Math.exp(-c[1] * t),
-      c[0] * t * Math.exp(-c[1] * t),
-    ]);
-    const p = LA.lstsq(
-      J,
-      F.map((v) => -v),
-    );
-    c = [c[0] + p[0], c[1] + p[1]];
-    if (!c.every(Number.isFinite)) break;
-    out.push(c);
-  }
-  return out;
-};
-
 lessons.push({
   id: "h11-gauss-newton",
   title: "De methode van Gauss-Newton",
-  lead: "Hoe fit je een model dat niet-lineair afhangt van zijn parameters? Je vervangt het model rond de huidige schatting door een lineaire benadering. Die los je op als een gewoon kleinste-kwadratenprobleem, en dat herhaal je.",
+  lead: "Hoe fit je een model dat niet-lineair afhangt van zijn parameters? Maak het model lineair rond je huidige schatting, los dat op met gewone kleinste kwadraten, en herhaal.",
   build(root) {
+    /* doorlopend voorbeeld: g(t, c) = c₁e^(−c₂t) door (0,4), (1,2), (2,1), start c = (4, 0) */
+    const kromme = (c) => linspace(0, 2.2, 67).map((t) => [t, c[0] * Math.exp(-c[1] * t)]),
+      punten = { pts: [[0, 4], [1, 2], [2, 1]], color: "var(--ink)", marker: true, r: 5.5, noLine: true, label: "metingen" },
+      C1 = [23 / 6, 3 / 8],
+      C2 = [3.9787, 0.63028];
     add(
       root,
-      tex`<div class="prose"><h2>Niet-lineaire kleinste kwadraten</h2>
-<p>In Voorbeeld 2.10 vereffenden we meetgegevens \(\{(t_i,y_i)\}_{i=1}^m\) met een lineaire combinatie van \(n\) basisfuncties. Dat gaf een overgedetermineerd stelsel, dat je in één keer oplost.</p>
-<p>Nu hangt het model \(g(t_i,c_1,\dots,c_n)\) niet-lineair af van zijn parameters. Je minimaliseert opnieuw de som van de kwadraten van de afwijkingen.</p>$$\min_{c_1,\dots,c_n}\sum_{i=1}^m\big(y_i-g(t_i,c_1,\dots,c_n)\big)^2$$
-<p>Dat is een speciaal geval van het optimalisatieprobleem</p>
+      tex`<div class="prose"><h2>Het probleem</h2>
+<p>Je hebt metingen \((t_i,y_i)\) en een model \(g\) met parameters \(c_1,\dots,c_n\). Je zoekt de parameters met de kleinste som van kwadraten:</p>$$\min_{c_1,\dots,c_n}\sum_{i=1}^m\big(y_i-g(t_i,c_1,\dots,c_n)\big)^2$$
+<ul><li><b>Lineair in \(c\)</b>, zoals \(c_1+c_2t\): los je in één keer op met kleinste kwadraten (Voorbeeld 2.10).</li>
+<li><b>Niet-lineair in \(c\)</b>, zoals \(c_1e^{-c_2t}\): dat gaat niet, want \(c_2\) zit in de exponent.</li></ul>
+<p>Zet alle afwijkingen onder elkaar in één vector:</p>
+$$F(c)=\begin{bmatrix}y_1-g(t_1,c_1,\dots,c_n)\\ \vdots\\ y_m-g(t_m,c_1,\dots,c_n)\end{bmatrix}$$
+<p>Dan staat er</p>
 $$\min_c\|F(c)\|_2^2 , \tag{11.20}$$
-<p>met \(F:\mathbb R^n\to\mathbb R^m\) en \(m\gt n\). Voor het vereffenen is \(c=[c_1\ \cdots\ c_n]^T\) en</p>
-$$F(c)=\begin{bmatrix}y_1-g(t_1,c_1,\dots,c_n)\\ \vdots\\ y_m-g(t_m,c_1,\dots,c_n)\end{bmatrix}.$$
-<p>Een voorbeeld is \(g(t,c)=c_1e^{-c_2t}\) uit Voorbeeld 10.2. De parameter \(c_2\) zit in de exponent, dus het probleem is niet-lineair.</p><h2>De methode</h2>
-<p>Je hebt een benadering \(c^{(k-1)}\) van een oplossing van (11.20). Binnen de norm vervang je \(F\) door haar linearisatie rond \(c^{(k-1)}\).</p>
-$$F(c)\approx F\big(c^{(k-1)}\big)+J_F\big(c^{(k-1)}\big)\big(c-c^{(k-1)}\big)$$
-<p>Hier is \(J_F\) de Jacobiaan van \(F\) uit les 1. Met \(p=c-c^{(k-1)}\) los je op</p>$$\min_p\Big\|F\big(c^{(k-1)}\big)+J_F\big(c^{(k-1)}\big)p\Big\|_2^2 \tag{11.21}$$
-<p>Noem de oplossing \(p^{(k)}\), en stel \(c^{(k)}=c^{(k-1)}+p^{(k)}\).</p>
-<p>Dat is een lineair kleinste-kwadratenprobleem \(\min_p\|Ap-b\|_2^2\) met \(A=J_F(c^{(k-1)})\) en \(b=-F(c^{(k-1)})\). Je lost het op met de methode van §2.4.2.</p>
-<figure class="fig-plot">${ui.plot({ x: [0.8, 2.3], y: [-1, 4.5], width: 460, height: 220, xlabel: "c", ylabel: "F(c)", xticks: [1, 1.25, 2],
-  series: [
-    { pts: Array.from({ length: 41 }, (_, i) => { const c = 0.8 + 0.0375 * i; return [c, c * c - 1]; }), label: "F" },
-    { pts: [[1, -1], [2.3, 4.2]], color: "var(--warm)", dash: "5 4", label: "linearisatie" },
-    { pts: [[2, 3]], color: "var(--muted)", marker: true, r: 5, label: "huidige schatting" },
-    { pts: [[1.25, 0]], color: "var(--hot)", marker: true, r: 5, label: "nieuwe schatting" },
-  ] })}<figcaption>Eén parameter, met \(F(c)=c^2-1\). De raaklijn in \(c^{(0)}=2\) is nul in \(c^{(1)}=1.25\), al dichter bij het minimum \(c=1\) van \(F^2\).</figcaption></figure>
-<p>Convergeert de iteratie, dan is de limiet een lokaal minimum van (11.20). Een convergentieanalyse valt buiten de cursus.</p><h2>Een klein voorbeeld</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Een functie met minimum in \(c=(1,1)\), want daar is \(F=0\). Start in \(c^{(0)}=(\tfrac12,0)\).</p>
-$$F(c)=\begin{bmatrix}c_1^2-c_2\\c_1-1\end{bmatrix},\qquad J_F(c)=\begin{bmatrix}2c_1&-1\\1&0\end{bmatrix}$$
-<p>Hier is \(J_F\) vierkant en inverteerbaar. Je lost dus gewoon \(J_Fp=-F\) op.</p>
-<h4>1. Eerste stap</h4>
-$$\begin{bmatrix}1&-1\\1&0\end{bmatrix}p=\begin{bmatrix}-1/4\\1/2\end{bmatrix}\;\Rightarrow\;p=\begin{bmatrix}1/2\\3/4\end{bmatrix},\quad c^{(1)}=\begin{bmatrix}1\\3/4\end{bmatrix}$$
-<h4>2. Tweede stap</h4>
-$$\begin{bmatrix}2&-1\\1&0\end{bmatrix}p=\begin{bmatrix}-1/4\\0\end{bmatrix}\;\Rightarrow\;p=\begin{bmatrix}0\\1/4\end{bmatrix},\quad c^{(2)}=\begin{bmatrix}1\\1\end{bmatrix}$$
-<p><b>Besluit.</b> De norm \(\|F\|_2\) daalt van \(0.56\) naar \(0.25\) naar \(0\). Na twee stappen is het minimum bereikt.</p></div><div class="prose"><h2>Een exponentieel model fitten</h2>
-<p>De demo past de methode toe op \(g(t,c)=c_1e^{-c_2t}\), met zeven metingen op \(t=0,\,0.5,\dots,3\) van ongeveer \(2e^{-1.2t}\). De residu's zijn \(F_i(c)=y_i-c_1e^{-c_2t_i}\). Rij \(i\) van de Jacobiaan is</p>$$\left[\frac{\partial F_i}{\partial c_1}\ \ \frac{\partial F_i}{\partial c_2}\right]=\left[-e^{-c_2t_i}\ \ \ c_1t_ie^{-c_2t_i}\right].$$
-<p>De linearisatie is enkel goed dicht bij \(c^{(k-1)}\). Start je ver van de oplossing, dan kan de eerste stap veel te groot zijn.</p><h2>Demo, waar mag je starten?</h2>
-<p><b>De vraag.</b> Start Gauss-Newton in \(c^{(0)}=(1,\,c_2^{(0)})\). Zoek de grootste startwaarde \(c_2^{(0)}\) waarbij de methode nog naar de beste fit convergeert.</p>
-<p><b>Wat je ziet.</b> Links de zeven metingen (oranje) en het model \(c_1e^{-c_2t}\) na elke stap. Vroege stappen zijn licht, latere donkerder. De dikke blauwe curve is de laatste stap. Rechts de kwadratensom \(\|F(c^{(k)})\|_2^2\) na elke stap, op een logaritmische schaal. De tabel geeft \(c^{(k)}\) per stap.</p>
-<p><b>Probeer dit.</b> Begin bij \(c_2^{(0)}=1\). Maak \(c_2^{(0)}\) stap voor stap groter en kijk wanneer het misloopt. Lukt het niet, druk dan op "toon het antwoord".</p></div>`,
-    );
-    {
-      const K = 8;
-      const box = add(root, '<figure class="fig-plot"></figure>');
-      const ctl = add(box, '<div class="controls"></div>'),
-        out = add(box, "<div></div>");
-      const tt = linspace(0, 3, 121),
-        ss = (c) => GN_F(c).reduce((s, v) => s + v * v, 0),
-        best = [2.018, 1.212];
-      const draw = (c2) => {
-        const path = GN_run([1, c2], K),
-          last = path[path.length - 1],
-          ok = Math.abs(last[0] - best[0]) < 0.01 && Math.abs(last[1] - best[1]) < 0.01,
-          n = ok ? path.findIndex((c) => Math.abs(c[0] - last[0]) < 1e-4 && Math.abs(c[1] - last[1]) < 1e-4) : -1,
-          bad = path.findIndex((c) => c[1] < 0);
-        const curves = path.map((c, k) => ({
-          pts: tt.map((t) => [t, Math.max(-0.5, Math.min(3.5, c[0] * Math.exp(-c[1] * t)))]),
-          color: k === path.length - 1 ? "var(--accent)" : `color-mix(in srgb, var(--accent) ${Math.round(15 + (60 * k) / path.length)}%, transparent)`,
-          width: k === path.length - 1 ? 2.6 : 1.3,
-        }));
-        const rows = path.map((c, k) => {
-          const v = ss(c);
-          return [k, nl(c[0], 3), nl(c[1], 3), v > 1e4 ? v.toExponential(1) : nl(v, 4)];
-        });
-        const hit = Math.abs(c2 - 2.25) < 1e-9;
-        const note = ok
-          ? hit
-            ? `Gevonden. Vanuit (1, 2.25) convergeert de methode nog, in ${n} stappen, naar c ≈ (2.018, 1.212). Vanuit (1, 2.5) loopt ze al weg.`
-            : `Vanuit (1, ${nl(c2, 2)}) convergeert de methode in ${n} stappen naar de beste fit c ≈ (2.018, 1.212). Probeer een grotere startwaarde.`
-          : `Vanuit (1, ${nl(c2, 2)}) loopt het mis. ${bad >= 0 ? `In stap ${bad} wordt c₂ negatief. Het model groeit dan exponentieel, en de kwadratensom ontploft.` : "De iteratie komt niet bij de beste fit uit."} Maak c₂⁽⁰⁾ kleiner.`;
-        out.innerHTML =
-          `<div class="split"><div>${ui.plot({
-            x: [0, 3],
-            y: [-0.5, 3.5],
-            xlabel: "t",
-            ylabel: "y",
-            width: 400,
-            height: 240,
-            aria: "metingen en model na elke stap",
-            series: [...curves, { pts: GN_T.map((t, i) => [t, GN_Y[i]]), color: "var(--warm)", marker: true, r: 4.5, noLine: true, label: "metingen" }],
-          })}</div><div>${ui.plot({
-            x: [0, K],
-            y: [1e-3, 1e8],
-            ylog: true,
-            xlabel: "stap k",
-            ylabel: "kwadratensom",
-            width: 400,
-            height: 240,
-            aria: "kwadratensom per stap",
-            series: [{ pts: path.map((c, k) => [k, Math.min(Math.max(ss(c), 1e-3), 1e8)]), color: ok ? "var(--accent)" : "var(--hot)", width: 2, marker: true, r: 3 }],
-          })}</div></div>` +
-          stepTable(["k", "c₁⁽ᵏ⁾", "c₂⁽ᵏ⁾", "kwadratensom"], rows, rows.length - 1, "iteraties van Gauss-Newton") +
-          noteP(note, hit);
-      };
-      const sl = ui.slider(ctl, { label: "c₂⁽⁰⁾", min: -1, max: 4, step: 0.25, value: 1, fmt: (v) => nl(v, 2) }, draw);
-      answerBtn(ctl, "toon het antwoord", () => setSlider(sl, 2.25));
-      draw(1);
-    }
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Tot \(c_2^{(0)}=2.25\) vindt de methode in drie tot zeven stappen dezelfde fit, \(c\approx(2.018,\ 1.212)\). Vanaf \(c_2^{(0)}=2.5\) is het model bij de start zo plat dat de eerste stap veel te groot is. Dan wordt \(c_2\) negatief en convergeert de methode niet meer. Gauss-Newton heeft dus een goede startwaarde nodig.</p></div>`,
+<p>met \(F:\mathbb R^n\to\mathbb R^m\) en \(m\gt n\): meer metingen dan parameters.</p>
+<h2>Het idee</h2>
+<p>Je hebt een schatting van \(c\), maar ze past nog niet goed. <b>Vervang het model door zijn lineaire benadering rond die schatting.</b> Dat lineaire model kan je wel in één keer fitten. Hier is dat voor \(c_1e^{-c_2t}\), met start \(c=(4,0)\):</p><figure class="fig-plot">${ui.plot({
+        x: [0, 2.2], y: [0, 4.6], xticks: [0, 1, 2], xlabel: "t", ylabel: "y", height: 270, aria: "startmodel, beste lineaire benadering en nieuw model",
+        series: [
+          { pts: [[0, 4], [2.2, 4]], color: "var(--muted)", width: 2, label: "start" },
+          { pts: [[0, 23 / 6], [2.2, 23 / 6 - 3.3]], color: "var(--warm)", width: 2, dash: "5 4", label: "lineair model, best gefit" },
+          { pts: kromme(C1), color: "var(--accent)", width: 2.6, label: "nieuw model, zelfde parameters" },
+          punten,
+        ],
+      })}</figure>
+<p>De nieuwe parameters geven een veel beter model. Doe hetzelfde opnieuw rond die nieuwe schatting, tot er niets meer verandert.</p>
+<h2>De methode</h2>
+<p>Start met een schatting \(c^{(0)}\). Doe in stap \(k\):</p>
+<ol><li><b>Lineariseer.</b> Bereken in \(c^{(k-1)}\) de afwijkingen \(F\) en de Jacobiaan \(J_F\) (les 1). Voor een kleine verandering \(p\) geldt \(F(c^{(k-1)}+p)\approx F(c^{(k-1)})+J_F(c^{(k-1)})\,p\).</li>
+<li><b>Los het lineaire probleem op</b> naar \(p\):$$\min_p\Big\|F\big(c^{(k-1)}\big)+J_F\big(c^{(k-1)}\big)p\Big\|_2^2 \tag{11.21}$$</li>
+<li><b>Pas de schatting aan:</b> \(c^{(k)}=c^{(k-1)}+p^{(k)}\).</li></ol>
+<p>Punt 2 is een gewoon kleinste-kwadratenprobleem \(\min_p\|Ap-b\|_2^2\) (§2.4.2), met</p>
+$$A=J_F\big(c^{(k-1)}\big),\qquad b=-F\big(c^{(k-1)}\big).$$
+<p>Convergeert de iteratie, dan kom je uit in een (lokaal) minimum van (11.20). De analyse daarvan valt buiten de cursus.</p>
+<h2>Voorbeeld</h2></div><div class="voorbeeld vb">
+<p><b>Gegeven.</b> Het model \(g(t,c)=c_1e^{-c_2t}\), start \(c^{(0)}=(4,0)\), en drie metingen:</p>
+<div class="scroll-x"><table class="data"><tbody><tr><th style="text-align:left">\(t_i\)</th><td>0</td><td>1</td><td>2</td></tr><tr><th style="text-align:left">\(y_i\)</th><td>4</td><td>2</td><td>1</td></tr></tbody></table></div>
+<h4>1. De afwijkingen</h4>
+<p>Met \(c_2=0\) voorspelt het model overal \(4\):</p>
+$$F=\begin{bmatrix}4-4\\2-4\\1-4\end{bmatrix}=\begin{bmatrix}0\\-2\\-3\end{bmatrix}$$
+<h4>2. De Jacobiaan</h4>
+<p>Leid \(F_i=y_i-c_1e^{-c_2t_i}\) af naar \(c_1\) en \(c_2\). Dat geeft rij \(i\):</p>
+$$\begin{bmatrix}-e^{-c_2t_i}&c_1t_ie^{-c_2t_i}\end{bmatrix}\quad\Rightarrow\quad J_F=\begin{bmatrix}-1&0\\-1&4\\-1&8\end{bmatrix}$$
+<h4>3. Kleinste kwadraten</h4>
+<p>Los de normaalvergelijkingen \(J_F^TJ_F\,p=-J_F^TF\) op:</p>
+$$\begin{bmatrix}3&-12\\-12&80\end{bmatrix}p=\begin{bmatrix}-5\\32\end{bmatrix}\quad\Rightarrow\quad p^{(1)}=\begin{bmatrix}-1/6\\3/8\end{bmatrix}$$
+<h4>4. De nieuwe schatting</h4>
+$$c^{(1)}=\begin{bmatrix}4\\0\end{bmatrix}+\begin{bmatrix}-1/6\\3/8\end{bmatrix}\approx\begin{bmatrix}3.833\\0.375\end{bmatrix}$$
+<h4>5. Herhaal</h4><figure class="fig-plot">${ui.plot({
+        x: [0, 2.2], y: [0, 4.6], xticks: [0, 1, 2], xlabel: "t", ylabel: "y", width: 560, height: 230, aria: "het model na 0, 1 en 2 stappen",
+        series: [
+          { pts: [[0, 4], [2.2, 4]], color: "var(--muted)", width: 1.8, label: "start" },
+          { pts: kromme(C1), color: "var(--accent)", width: 2.2, label: "na 1 stap" },
+          { pts: kromme(C2), color: "var(--ok)", width: 2.2, label: "na 2 stappen" },
+          punten,
+        ],
+      })}</figure>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap \(k\)</th><th>\(c_1^{(k)}\)</th><th>\(c_2^{(k)}\)</th><th>\(\|F\|_2^2\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">0</td><td>4</td><td>0</td><td>13</td></tr>
+<tr><td style="text-align:left">1</td><td>3.833</td><td>0.375</td><td>1.09</td></tr>
+<tr><td style="text-align:left">2</td><td>3.979</td><td>0.630</td><td>0.031</td></tr>
+<tr><td style="text-align:left">3</td><td>3.999</td><td>0.690</td><td>0.00005</td></tr>
+<tr><td style="text-align:left">4</td><td>4.000</td><td>0.693</td><td>\(2\cdot10^{-10}\)</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De methode vindt \(c=(4,\ln2)\), dus \(g(t)=4\cdot2^{-t}\). Dat gaat precies door de drie punten.</p></div><div class="prose"><h2>Je hebt een goede start nodig</h2>
+<p>De lineaire benadering klopt enkel <b>dicht bij</b> je schatting. Start in \(c^{(0)}=(4,3)\), en kijk wat het model in \(t=1\) voorspelt als je \(c_2\) verandert:</p><figure class="fig-plot">${ui.plot({
+        x: [-7, 4], y: [0, 5], xticks: [-6, -4, -2, 0, 3], xlabel: "c₂", ylabel: "voorspelling in t = 1", height: 260, aria: "de raaklijn in c₂ = 3 is bijna vlak en haalt de waarde 2 pas bij c₂ = −6",
+        series: [
+          { pts: [[-7, 2], [4, 2]], color: "var(--muted)", width: 1.4, dash: "3 4", label: "meting: 2" },
+          { pts: linspace(-0.3, 4, 87).map((c) => [c, 4 * Math.exp(-c)]), color: "var(--accent)", width: 2.4, label: "echt model" },
+          { pts: [-7, 4].map((c) => [c, 4 * Math.exp(-3) * (4 - c)]), color: "var(--warm)", width: 2, dash: "5 4", label: "lineaire benadering" },
+          { pts: [[3, 4 * Math.exp(-3)]], color: "var(--ink)", marker: true, r: 5, noLine: true, label: "start" },
+          { pts: [[4 - Math.exp(3) / 2, 2]], color: "var(--hot)", marker: true, r: 5.5, noLine: true, label: "volgens de benadering" },
+          { pts: [[Math.LN2, 2]], color: "var(--ok)", marker: true, r: 5.5, noLine: true, label: "juist" },
+        ],
+      })}</figure>
+<p>Bij de start is de curve bijna vlak. De benadering denkt daarom dat \(c_2\) enorm moet veranderen, tot ongeveer \(-6\). Met alle metingen samen geeft stap 1 \(c_2=-6.4\):</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">start \(c^{(0)}\)</th><th>\(c_2\) na stap 1</th><th>\(\|F\|_2^2\) na stap 1</th></tr></thead><tbody>
+<tr><td style="text-align:left">\((4,\ 1)\)</td><td>0.62</td><td style="color:var(--ok)">0.05</td></tr>
+<tr><td style="text-align:left">\((4,\ 3)\)</td><td>−6.4</td><td style="color:var(--hot)">\(2.5\cdot10^{12}\)</td></tr></tbody></table></div>
+<p>Met \(c_2\lt0\) groeit het model exponentieel, en ontploft de fout. Kies dus een start die al ongeveer past, bijvoorbeeld de log-fit uit hoofdstuk 10.</p></div>`,
     );
     ui.quiz(root, {
       q: "Welk lineair kleinste-kwadratenprobleem los je op in één stap van Gauss-Newton?",
