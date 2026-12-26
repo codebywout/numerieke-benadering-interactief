@@ -2,6 +2,8 @@
 
 ## Tekst
 
+Zorg dat je de teksten die je schrijf bondig houdt zonder de essentiële informatie uit het oog te verliezen.
+
 - Schrijf bondig: korte zinnen, één idee per alinea.
 - Geef eerst een concreet voorbeeld met getallen, dan pas de formule.
 - Leg elk symbool uit op de plaats waar het voor het eerst voorkomt.
