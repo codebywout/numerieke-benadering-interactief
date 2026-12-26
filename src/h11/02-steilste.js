@@ -62,6 +62,18 @@ ${stip(0, 9, "var(--ink)")}${stip(1, 9, "var(--hot)")}${stip(0.5, 0, "var(--ok)"
 ${T(0.97, 8.7, "α = 1: boven de grens", "var(--hot)", "end")}${T(0.5, -1.5, "α = ½: onder de grens", "var(--ok)", "middle")}${T(0.27, 6.4, "grens: ⅓ van de belofte", "var(--warm)")}${T(0.4, -4.4, "raaklijn: de belofte", "var(--muted)")}${T(0.87, 2.6, "F(α)", "var(--accent)")}
 ${[[0, "0"], [0.5, "½"], [2 / 3, "α* = ⅔"], [1, "1"]].map(([v, t]) => T(v, -6.1, t, "var(--muted)", "middle", 400)).join("")}<text x="30" y="${Y(9) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">9</text><text x="30" y="${Y(0) + 4}" text-anchor="end" style="font-size:12px;fill:var(--muted)">0</text>${T(1.1, -6.1, "α", "var(--muted)", "middle", 400)}</svg>`;
     };
+    /* eerste stap op x² + 10y² vanuit (10, 1), ingezoomd, met namen; zelfde schaal als contourSVG (x 6 tot 11, W 460, H 250) */
+    const eersteStap = () => {
+      const u = 424 / 5, X = (x) => 30 + (x - 6) * u, Y = (y) => 6 + 111 - (y - 0.05) * u,
+        T = (x, y, t, kl, an = "start") => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        A = [90 / 11, -9 / 11], h = 0.19, hoek = [[A[0] + h, A[1] + h], [A[0], A[1] + 2 * h], [A[0] - h, A[1] + h]];
+      return contourSVG({
+        f: (x, y) => x * x + 10 * y * y, x: [6, 11], yc: 0.05, W: 460, H: 250, grid: 120, levels: [49.31, 60.01, 73.64, 90.01, 110.01, 135.01],
+        paths: [{ pts: [A, [810 / 121, 81 / 121]], color: "var(--muted)", width: 2, dash: "5 4", marker: false }],
+        arrows: [{ from: [10, 1], to: A, color: "var(--accent)" }],
+        points: [{ at: [10, 1], color: "var(--ink)", r: 5 }, { at: A, color: "var(--ok)", r: 5.5 }], xl: "x", yl: "y", aria: "de eerste stap van (10, 1) naar (8.18, −0.82), waar de rechte een hoogtelijn raakt",
+      }).replace("</svg>", `<polyline points="${hoek.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>` + T(9.88, 1.1, "start (10, 1)", "var(--ink)", "end") + T(9.32, 0.1, "stap 1", "var(--accent)") + T(8.32, -0.93, "(8.18, −0.82)", "var(--ok)") + T(7.3, -0.12, "stap 2", "var(--muted)", "end") + "</svg>");
+    };
     const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
@@ -106,27 +118,31 @@ $$F(\alpha)=(3-6\alpha)^2\;\Rightarrow\;F'(\alpha)=-12(3-6\alpha)=0\;\Rightarrow
       root,
       tex`<div class="prose"><h2>Voorbeeld met exact lijnzoeken</h2>
 </div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\), met start \(z=(10,1)^T\) en Hessiaan \(H=\begin{bmatrix}2&0\\0&20\end{bmatrix}\).</p>
-<h4>1. De richting</h4>
-<p>De gradiënt is \(g=Hz=(20,20)^T\). Je stapt dus in de richting \(-g\).</p>
-<h4>2. De stapgrootte</h4>
-<p>In het laagste punt langs de rechte is de helling in de richting \(g\) nul. De gradiënt is er \(H(z-\alpha g)=g-\alpha Hg\), dus</p>
-$$g^T(g-\alpha Hg)=0\quad\Longrightarrow\quad\alpha=\frac{g^Tg}{g^THg}=\frac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\frac{800}{8800}=\frac1{11}$$
-<h4>3. De stap</h4>
-$$z^{(1)}=\begin{bmatrix}10\\1\end{bmatrix}-\frac1{11}\begin{bmatrix}20\\20\end{bmatrix}=\begin{bmatrix}90/11\\-9/11\end{bmatrix}=\frac9{11}\begin{bmatrix}10\\-1\end{bmatrix}$$
+<p><b>Gegeven.</b> \(f(x,y)=x^2+10y^2\), met start \((10,1)\). Het minimum ligt in \((0,0)\).</p>
+<h4>1. Kies de richting</h4>
+<p>Ga recht tegen de gradiënt in:</p>
+$$\nabla f=\begin{bmatrix}2x\\20y\end{bmatrix}=\begin{bmatrix}20\\20\end{bmatrix}\quad\Rightarrow\quad p^{(1)}=\begin{bmatrix}-20\\-20\end{bmatrix}$$
+<h4>2. Kies hoe ver</h4>
+<p>Na een stap \(\alpha\) sta je in \((10-20\alpha,\ 1-20\alpha)\). Vul dat in in \(f\), en zoek waar de helling nul is:</p>
+$$F(\alpha)=(10-20\alpha)^2+10(1-20\alpha)^2$$
+$$F'(\alpha)=-800+8800\,\alpha=0\quad\Rightarrow\quad\alpha^{(1)}=\frac1{11}$$
+<h4>3. Zet de stap</h4>
+$$x^{(1)}=\begin{bmatrix}10\\1\end{bmatrix}+\frac1{11}\begin{bmatrix}-20\\-20\end{bmatrix}=\frac9{11}\begin{bmatrix}10\\-1\end{bmatrix}\approx\begin{bmatrix}8.18\\-0.82\end{bmatrix}$$
+<p>Je stopt waar de rechte een hoogtelijn raakt. De volgende stap staat loodrecht op de vorige:</p><figure class="fig-plot">${eersteStap()}</figure>
 <h4>4. Herhaal</h4>
-<p>Je staat in hetzelfde soort punt, enkel gespiegeld en \(\tfrac9{11}\) keer zo ver. Elke volgende stap doet dus hetzelfde: \(x\) krijgt een factor \(\tfrac9{11}\), \(y\) een factor \(-\tfrac9{11}\).</p><figure class="fig-plot">${contourSVG({
-        f: (x, y) => x * x + 10 * y * y, x: [-0.8, 10.8], y: [-1.9, 1.9], W: 520, H: 200, levels: [1.01, 5.01, 12.01, 25.01, 49.3, 73.6, 110.01],
-        paths: [{ pts: sdExact([2, 20], [10, 1], 12), color: "var(--accent)", width: 2 }],
-        points: [{ at: [10, 1], color: "var(--warm)" }, { at: [0, 0], color: "var(--ok)", r: 4 }], xl: "x", yl: "y",
+<p>Vergelijk \(\tfrac9{11}(10,-1)\) met de start \((10,1)\). Het is hetzelfde punt, maar <b>gespiegeld</b> en \(\tfrac9{11}\) keer zo ver. Elke volgende stap doet dus weer hetzelfde:</p><figure class="fig-plot">${contourSVG({
+        f: (x, y) => x * x + 10 * y * y, x: [-0.8, 10.8], yc: 0, W: 560, H: 200, grid: 140, levels: [1.01, 5.01, 12.01, 25.01, 49.31, 73.64, 110.01],
+        paths: [{ pts: sdExact([2, 20], [10, 1], 14), color: "var(--accent)", width: 2 }],
+        points: [{ at: [10, 1], color: "var(--ink)" }, { at: [0, 0], color: "var(--ok)", r: 5 }], xl: "x", yl: "y",
         aria: "het pad van steilste afdaling zigzagt naar het minimum",
       })}</figure>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap \(k\)</th><th>\(x^{(k)}\)</th><th>\(y^{(k)}\)</th><th>\(f\)</th></tr></thead><tbody>
-<tr><td style="text-align:left">0</td><td>\(10\)</td><td>\(1\)</td><td>\(110\)</td></tr>
-<tr><td style="text-align:left">1</td><td>\(8.18\)</td><td>\(-0.82\)</td><td>\(73.6\)</td></tr>
-<tr><td style="text-align:left">2</td><td>\(6.69\)</td><td>\(0.67\)</td><td>\(49.3\)</td></tr>
-<tr><td style="text-align:left">3</td><td>\(5.48\)</td><td>\(-0.55\)</td><td>\(33.0\)</td></tr></tbody></table></div>
-<p><b>Besluit.</b> Het pad zigzagt. Per stap houdt \(f\) nog \(\left(\tfrac9{11}\right)^2\approx67\%\) van haar waarde over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig.</p></div><div class="prose"><h2>Waarom zigzagt het?</h2>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap</th><th>punt</th><th>\(f\)</th><th>\(f\) t.o.v. vorige</th></tr></thead><tbody>
+<tr><td style="text-align:left">0</td><td>\((10,\ 1)\)</td><td>\(110\)</td><td></td></tr>
+<tr><td style="text-align:left">1</td><td>\((8.18,\ {-}0.82)\)</td><td>\(73.6\)</td><td>67%</td></tr>
+<tr><td style="text-align:left">2</td><td>\((6.69,\ 0.67)\)</td><td>\(49.3\)</td><td>67%</td></tr>
+<tr><td style="text-align:left">3</td><td>\((5.48,\ {-}0.55)\)</td><td>\(33.0\)</td><td>67%</td></tr></tbody></table></div>
+<p><b>Besluit.</b> Het pad zigzagt. Per stap blijft \(\left(\tfrac9{11}\right)^2\approx67\%\) van \(f\) over. Om \(f\) een miljoen keer kleiner te maken, heb je 35 stappen nodig, ook al is elke stap de beste langs zijn rechte.</p></div><div class="prose"><p><b>Sneller rekenen.</b> Voor een kwadratische \(f\) met Hessiaan \(H\) en gradiënt \(g\) is de beste stap van steilste afdaling altijd</p>$$\alpha=\frac{g^Tg}{g^THg}.$$<p>Hier geeft dat \(\dfrac{20^2+20^2}{2\cdot20^2+20\cdot20^2}=\dfrac{800}{8800}=\dfrac1{11}\), hetzelfde als in stap 2.</p>
+<h2>Waarom zigzagt het?</h2>
 <p>Je stopt pas als je langs de rechte niet meer daalt. Daar is</p>
 $$\nabla f(x^{(k)})^Tp^{(k)}=0 .$$
 <p>De nieuwe gradiënt staat dus <b>loodrecht</b> op de vorige richting. Elke stap maakt een hoek van \(90^\circ\) met de vorige. In een smal dal steek je zo telkens het dal over, in plaats van erlangs te lopen.</p>
