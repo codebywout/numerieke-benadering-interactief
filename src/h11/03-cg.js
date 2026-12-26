@@ -29,6 +29,26 @@ lessons.push({
         aria: nr === 1 ? "eerste stap van (0,0) naar x(1), daar wijst het residu schuin over het dal" : "r(1) plus β p(0) geeft p(1), dat recht door het minimum gaat",
       }).replace("</svg>", labels + "</svg>");
     };
+    /* de twee stappen in het gewone dal (q = 1) en in het uitgerekte, ronde dal (q = √10) */
+    const rond = (q) => {
+      const W = 300, H = 250, s = (W - 36) / 14, is1 = q === 1, yc = is1 ? 1.6 : 3.2, top = yc + (H - 28) / s / 2, laag = 2 * yc - top,
+        X = (x) => 30 + (x + 1.5) * s, Y = (y) => 6 + (top - y) * s, V = [X1[0], X1[1] * q], M = [10, q],
+        T = (x, y, t, kl, an = "middle") => `<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        R = Math.hypot(V[0] - 10, (V[1] - q) * Math.sqrt(10) / q),
+        boog = linspace(0, 2 * Math.PI, 181).map((t) => [10 + R * Math.cos(t), q + (R * q * Math.sin(t)) / Math.sqrt(10)]).filter((p) => p[0] < 12.5 && p[1] < top && p[1] > laag);
+      /* hoek in x(1): boogje tussen de weg terug en de weg vooruit, of een haakje als hij recht is */
+      const een = (a, b) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / n, (b[1] - a[1]) / n]; },
+        u = een(V, [0, 0]), v = een(V, M), d = is1 ? 1.1 : 0.85, pt = (a, b) => `${X(V[0] + a * u[0] + b * v[0]).toFixed(1)},${Y(V[1] + a * u[1] + b * v[1]).toFixed(1)}`,
+        hoek = `<path d="${is1 ? `M${pt(d, 0)}A${(d * s).toFixed(1)},${(d * s).toFixed(1)} 0 0 0 ${pt(0, d)}` : `M${pt(d, 0)}L${pt(d, d)}L${pt(0, d)}`}" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`;
+      const labels = hoek + T(0, -1.15, "start", "var(--ink)") + T(10, q - 1.2, "minimum", "var(--ok)")
+        + (is1 ? T(2.7, 0.15, "129°", "var(--ink)", "start") + T(0.4, 1.7, "p⁽⁰⁾", "var(--warm)", "end") + T(6, 2, "p⁽¹⁾", "var(--accent)") : T(2.7, 3.6, "90°", "var(--ink)", "start") + T(0.5, 3.2, "p⁽⁰⁾", "var(--warm)", "end") + T(6.4, 5, "p⁽¹⁾", "var(--accent)"));
+      return `<div><div style="text-align:center;font-size:14.5px"><b>${is1 ? "Gewoon" : "Uitgerekt"}</b>: ${is1 ? "niet loodrecht" : "loodrecht"}</div>${contourSVG({
+        f: (x, y) => kom(x, y / q), x: [-1.5, 12.5], yc, W, H, levels: niveaus.filter((n) => n !== 36.83),
+        paths: [{ pts: boog, color: "var(--ink)", width: 1.3, marker: false }],
+        arrows: [{ from: [0, 0], to: V, color: "var(--warm)" }, { from: V, to: M, color: "var(--accent)" }],
+        points: [{ at: M, color: "var(--ok)" }], aria: is1 ? "gewone coördinaten: de twee stappen maken een hoek van 129 graden" : "uitgerekte coördinaten: de twee stappen staan loodrecht op elkaar",
+      }).replace("</svg>", labels + "</svg>")}</div>`;
+    };
     /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
       const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
@@ -140,21 +160,16 @@ $$x^{(2)}=x^{(1)}+0.55\,p^{(1)}\approx\begin{bmatrix}1.82\\1.82\end{bmatrix}+\be
 <tr><td style="text-align:left">10</td><td>\((8.66,\ 0.87)\)</td><td>–</td></tr>
 <tr><td style="text-align:left">35</td><td>minder dan 0.01 van \(x^*\)</td><td>–</td></tr></tbody></table></div>
 <p><b>Besluit.</b> De eerste stap is dezelfde. Door \(\beta\) wijst de tweede richting recht naar het minimum, en ben je na twee stappen klaar. Steilste afdaling heeft er 35 nodig om tot op 0.01 te komen.</p></div><div class="prose"><h2>Waarom werkt het?</h2>
-<p>Rek de \(x_2\)-as uit met een factor \(\sqrt{10}\), dan worden de ellipsen cirkels:</p></div><figure class="fig-plot"><div class="split">${[
-        ["gewoon", kom, 1.6, 1],
-        ["uitgerekt", (x, y) => kom(x, y / Math.sqrt(10)), 3.2, Math.sqrt(10)],
-      ].map(([naam, f, yc, q]) => `<div><div style="text-align:center;font-size:13.5px;font-weight:600;color:var(--muted)">${naam}</div>${contourSVG({
-        f, x: [-1.5, 12.5], yc, W: 300, H: 250, levels: niveaus,
-        arrows: [
-          { from: [0, 0], to: [X1[0], X1[1] * q], color: "var(--warm)" },
-          { from: [X1[0], X1[1] * q], to: [10, q], color: "var(--accent)" },
-        ],
-        points: [{ at: [10, q], color: "var(--ok)" }], aria: "de twee stappen, " + naam,
-      })}</div>`).join("")}</div>${legende(["var(--warm)", "stap 1, langs p⁽⁰⁾"], ["var(--accent)", "stap 2, langs p⁽¹⁾"])}</figure><div class="prose">
-<p>Rechts staan de twee richtingen <b>loodrecht</b> op elkaar. De eerste stap stopt waar hij een cirkel raakt, en loodrecht op een raaklijn ligt het middelpunt. De tweede stap komt dus recht in het minimum uit.</p>
-<p>In de gewone coördinaten betekent dat \(p^{(1)T}Ap^{(0)}=0\). Zulke richtingen heten <b>\(A\)-toegevoegd</b>. Daar komt de naam vandaan. Nagerekend:</p>
+<p><b>In een rond dal is het makkelijk.</b> De eerste stap stopt waar hij een cirkel raakt. Ga je daar loodrecht verder, dan kom je recht in het middelpunt uit, en dat is het minimum.</p>
+<p><b>Maak het dal dus rond.</b> Rek de \(x_2\)-as uit met een factor \(\sqrt{10}\), dan worden de ellipsen cirkels. Dezelfde twee stappen zien er dan zo uit:</p></div><figure class="fig-plot"><div class="split">${rond(1)}${rond(Math.sqrt(10))}</div></figure><div class="prose">
+<p>De dikke lijn is de hoogtelijn waar de eerste stap stopt. Rechts staat \(p^{(1)}\) loodrecht op \(p^{(0)}\). Daarom ben je na twee stappen klaar.</p>
+<p><b>Terug naar de gewone coördinaten.</b> Uitgerekt wordt een richting \((p_1,p_2)\) gelijk aan \((p_1,\sqrt{10}\,p_2)\). Loodrecht betekent dat het inwendig product nul is:</p>
+$$p_1q_1+\sqrt{10}\,p_2\cdot\sqrt{10}\,q_2=p_1q_1+10\,p_2q_2=p^TAq=0$$
+<p>De matrix \(A\) doet dus het uitrekken voor jou. Richtingen met \(p^TAq=0\) heten <b>\(A\)-toegevoegd</b>, en daar komt de naam vandaan.</p>
+<p><b>Nagerekend</b> voor de twee richtingen uit het voorbeeld:</p>
 $$p^{(1)T}Ap^{(0)}=\frac{180}{121}\begin{bmatrix}10&-1\end{bmatrix}\begin{bmatrix}10\\100\end{bmatrix}=\frac{180}{121}(100-100)=0$$
-<p>Opmerking 11.1 in de cursus noemt de residu's \(A\)-toegevoegd, maar (11.8) hieronder gaat over de zoekrichtingen.</p>
+<p>Dat is geen toeval: met de factor \(\beta\) uit het algoritme komt hier altijd nul uit (Eigenschap 11.3 hieronder).</p>
+<p class="small">Opmerking 11.1 in de cursus noemt de residu's \(A\)-toegevoegd, maar (11.8) hieronder gaat over de zoekrichtingen.</p>
 <h2>De eigenschappen</h2>
 <p>Ook bij meer stappen blijft dit gelden. De residu's staan onderling loodrecht, en de richtingen zijn onderling \(A\)-toegevoegd. Een nieuwe stap maakt een vorige dus nooit ongedaan. De cursus begint met de ruimte waarin alles gebeurt:</p></div>`,
     );
