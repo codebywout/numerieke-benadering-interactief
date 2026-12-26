@@ -92,17 +92,22 @@ $$\lambda=-m=1.040,\qquad a=e^c=e^{1.502}\approx4.49$$
       })}<figcaption>De log-fit gaat bijna door het laatste punt, en mist daardoor de twee andere.</figcaption></figure>
 <p><b>Besluit.</b> De log-fit volgt vooral het kleinste punt, net het punt met de fout. Haar kwadratensom is ruim drie keer zo groot, en haar \(\lambda\) ligt verder van de echte \(0.693\).</p></div><div class="prose">
 <h2>Wanneer is de log-fit wel nuttig?</h2>
-<ul>
-<li><b>Als startwaarde.</b> Een iteratieve methode heeft een goede start nodig (vorige les). De log-fit geeft er snel een.</li>
-<li><b>Als de fouten evenredig zijn met \(y\),</b> bijvoorbeeld telkens \(5\%\). Dan is \(\delta/y\) overal ongeveer even groot, en past de log-fit net wel.</li>
-</ul>
-<p>Alle \(y_i\) moeten dan wel positief zijn, anders bestaat de logaritme niet.</p></div>`,
+<p>In twee gevallen, als alle \(y_i\) positief zijn (anders bestaat \(\ln y_i\) niet).</p>
+<p><b>1. Als startwaarde.</b> De echte kleinste kwadraten zoek je met een iteratieve methode, en die moet ergens beginnen. In het voorbeeld start je dan bij \(\lambda=1.040\) en \(a=4.49\). Dat ligt al dicht bij de oplossing \(0.831\) en \(4.05\).</p>
+<p><b>2. Als de fout een vast percentage van \(y\) is.</b> Meet je bijvoorbeeld telkens \(5\%\) te veel, dan is</p>
+$$\ln(1.05\,y)-\ln y=\ln1.05\approx0.049 .$$
+<p>De \(y\) valt weg. Op \(\ln y\) zijn alle fouten dan even groot, en dat is precies wat kleinste kwadraten veronderstelt.</p></div>`,
     );
     add(
       root,
-      P(tex`<p>De log-fit minimaliseert ongeveer \(\sum_i\big(\tfrac{y_i-y(t_i)}{y_i}\big)^2\). De deling door \(y_i\) kan je ongedaan maken met gewichten \(w_i=y_i^2\), zoals bij gewogen kleinste kwadraten:</p>
-$$\min_{c,\lambda}\ \sum_i y_i^2\,\big(\ln y_i-(c-\lambda t_i)\big)^2$$
-<p>Dit blijft een lineair probleem. Voor het voorbeeld vind je \(\lambda\approx0.770\) en \(a\approx4.03\), met kwadratensom \(0.152\) op \(y\). Dat is bijna zo goed als het minimum \(0.130\), en veel beter dan de \(0.414\) van de gewone log-fit.</p>`, "Verdieping: de log-fit verbeteren met gewichten"),
+      P(tex`<p>Op \(\ln y\) wordt een fout ongeveer gedeeld door \(y_i\). Vermenigvuldig ze dus opnieuw met \(y_i\), dan krijg je ongeveer de fout op \(y\) terug. In het kwadraat wordt dat een gewicht \(y_i^2\):</p>
+$$\min_{c,m}\ \sum_i y_i^2\,\big(\ln y_i-(c+m\,t_i)\big)^2$$
+<p>Dat zijn gewogen kleinste kwadraten, nog altijd een lineair probleem. In het voorbeeld zijn de gewichten \(16\), \(4\) en \(0.25\). Het foute kleine punt telt dus bijna niet meer mee.</p>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">methode</th><th>\(\lambda\)</th><th>\(a\)</th><th>kwadratensom op \(y\)</th></tr></thead><tbody>
+<tr><td style="text-align:left">log-fit</td><td>\(1.040\)</td><td>\(4.49\)</td><td>\(0.414\)</td></tr>
+<tr><td style="text-align:left">log-fit met gewichten</td><td>\(0.770\)</td><td>\(4.03\)</td><td>\(0.152\)</td></tr>
+<tr><td style="text-align:left">kleinste kwadraten</td><td>\(0.831\)</td><td>\(4.05\)</td><td>\(0.130\)</td></tr></tbody></table></div>
+<p>Zonder iteratieve methode kom je zo al dicht bij het minimum.</p>`, "Verdieping: de log-fit verbeteren met gewichten"),
     );
     add(
       root,
