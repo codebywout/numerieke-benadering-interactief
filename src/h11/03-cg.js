@@ -14,6 +14,21 @@ lessons.push({
       X1 = [20 / 11, 20 / 11],
       CG = [[0, 0], X1, [10, 1]],
       eind = [{ at: [0, 0], color: "var(--warm)" }, { at: [10, 1], color: "var(--ok)" }];
+    /* rekenvoorbeeld, op ware grootte: 1 = eerste stap met r(1), 2 = r(1) + β p(0) = p(1) */
+    const vbFig = (nr) => {
+      const W = 460, H = 262, s = (W - 36) / 19, yc = -1.7, hoog = (H - 28) / s,
+        T = (x, y, t, kl, an = "middle") => `<text x="${(30 + (x + 1) * s).toFixed(1)}" y="${(6 + (yc + hoog / 2 - y) * s).toFixed(1)}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
+        R1 = [10, X1[1] - 90 / 11], P1 = [X1[0] + 1800 / 121, X1[1] - 180 / 121];
+      const labels = T(0, -0.95, "start", "var(--ink)") + T(1.8, 2.4, "x⁽¹⁾", "var(--ink)") + T(10, 1.6, "minimum x*", "var(--ok)")
+        + (nr === 1 ? T(6.9, -2.6, "residu r⁽¹⁾", "var(--hot)", "start") : T(5.2, -3.1, "r⁽¹⁾", "var(--hot)", "end") + T(13.9, -3.6, "β⁽¹⁾p⁽⁰⁾", "var(--warm)", "start") + T(14.9, 1.1, "p⁽¹⁾", "var(--accent)"));
+      return contourSVG({
+        f: kom, x: [-1, 18], yc, W, H, grid: 170, levels: [...niveaus, 110.01, 220.01],
+        paths: [{ pts: [[0, 0], X1], color: "var(--warm)", width: 2.6 }],
+        arrows: [{ from: X1, to: R1, color: "var(--hot)" }, ...(nr === 1 ? [] : [{ from: R1, to: P1, color: "var(--warm)" }, { from: X1, to: P1, color: "var(--accent)" }])],
+        points: [{ at: [0, 0], color: "var(--ink)" }, { at: X1, color: "var(--ink)" }, { at: [10, 1], color: "var(--ok)" }], xl: "x₁", yl: "x₂",
+        aria: nr === 1 ? "eerste stap van (0,0) naar x(1), daar wijst het residu schuin over het dal" : "r(1) plus β p(0) geeft p(1), dat recht door het minimum gaat",
+      }).replace("</svg>", labels + "</svg>");
+    };
     /* het laagste punt langs p, op de kaart (hoogtelijnen van u² + 2v², exacte stap) en in doorsnede */
     const laagste = () => {
       const T = (x, y, t, kl, an = "start") => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`,
@@ -93,35 +108,38 @@ $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
     add(
       root,
       tex`<div class="prose"><h2>Voorbeeld</h2></div><div class="voorbeeld vb">
-<p><b>Gegeven.</b> Het stelsel van de eerste figuur, met oplossing \(x^*=(10,1)^T\).</p>
-$$A=\begin{bmatrix}1&0\\0&10\end{bmatrix},\qquad b=\begin{bmatrix}10\\10\end{bmatrix}$$
-<h4>1. Eerste stap</h4>
-<p>Start met \(x^{(0)}=0\) en \(p^{(0)}=r^{(0)}=b\).</p>
+<p><b>Gegeven.</b> Het stelsel \(Ax=b\) van de eerste figuur, met</p>
+$$A=\begin{bmatrix}1&0\\0&10\end{bmatrix},\qquad b=\begin{bmatrix}10\\10\end{bmatrix},\qquad\text{oplossing }x^*=\begin{bmatrix}10\\1\end{bmatrix}.$$
+<h4>1. Eerste stap: gewoon steilste afdaling</h4>
+<p>Start in \(x^{(0)}=0\). De eerste richting is het residu: \(p^{(0)}=r^{(0)}=b\).</p>
+<p><b>Hoe ver?</b> Met \(Ap^{(0)}=(10,100)^T\) is</p>
 $$\alpha^{(1)}=\frac{p^{(0)T}r^{(0)}}{p^{(0)T}Ap^{(0)}}=\frac{100+100}{100+1000}=\frac2{11}$$
-$$x^{(1)}=\frac2{11}\begin{bmatrix}10\\10\end{bmatrix}=\frac{20}{11}\begin{bmatrix}1\\1\end{bmatrix}$$
-$$r^{(1)}=\begin{bmatrix}10\\10\end{bmatrix}-\frac2{11}\begin{bmatrix}10\\100\end{bmatrix}=\frac{90}{11}\begin{bmatrix}1\\-1\end{bmatrix}$$
-<h4>2. Nieuwe richting</h4>
-$$\beta^{(1)}=\frac{r^{(1)T}r^{(1)}}{r^{(0)T}r^{(0)}}=\frac{2\cdot(90/11)^2}{200}=\frac{81}{121}$$
-$$p^{(1)}=r^{(1)}+\beta^{(1)}p^{(0)}=\frac{90}{11}\begin{bmatrix}1\\-1\end{bmatrix}+\frac{81}{121}\begin{bmatrix}10\\10\end{bmatrix}=\frac{180}{121}\begin{bmatrix}10\\-1\end{bmatrix}$$
-<p>Het stukje vorige richting draait de pijl recht naar het minimum (alle pijlen op halve lengte):</p><figure class="fig-plot">${contourSVG({
-        f: kom, x: [-0.6, 11.4], yc: -0.1, W: 460, H: 236, grid: 130, levels: niveaus,
-        paths: [{ pts: [[0, 0], X1], color: "var(--muted)", width: 1.8 }],
-        arrows: [
-          { from: X1, to: [X1[0] + 45 / 11, X1[1] - 45 / 11], color: "var(--hot)" },
-          { from: [X1[0] + 45 / 11, X1[1] - 45 / 11], to: [X1[0] + 900 / 121, X1[1] - 90 / 121], color: "var(--warm)" },
-          { from: X1, to: [X1[0] + 900 / 121, X1[1] - 90 / 121], color: "var(--accent)" },
-        ],
-        points: [{ at: X1, color: "var(--ink)" }, { at: [10, 1], color: "var(--ok)" }], xl: "x₁", yl: "x₂", aria: "vanuit x(1): r(1) plus β p(0) geeft p(1), dat naar het minimum wijst",
-      })}${legende(["var(--hot)", "r⁽¹⁾"], ["var(--warm)", "β⁽¹⁾p⁽⁰⁾"], ["var(--accent)", "som p⁽¹⁾"], ["var(--ok)", "minimum x*"])}</figure>
-<h4>3. Tweede stap</h4>
-$$\alpha^{(2)}=\frac{p^{(1)T}r^{(1)}}{p^{(1)T}Ap^{(1)}}=\frac{11}{20}$$
-$$x^{(2)}=\frac{20}{11}\begin{bmatrix}1\\1\end{bmatrix}+\frac{11}{20}\cdot\frac{180}{121}\begin{bmatrix}10\\-1\end{bmatrix}=\begin{bmatrix}10\\1\end{bmatrix}=x^*$$
+<p><b>Waar kom je uit?</b></p>
+$$x^{(1)}=0+\frac2{11}\begin{bmatrix}10\\10\end{bmatrix}=\frac{20}{11}\begin{bmatrix}1\\1\end{bmatrix}\approx\begin{bmatrix}1.82\\1.82\end{bmatrix}$$
+<p><b>Wat is het nieuwe residu?</b></p>
+$$r^{(1)}=\begin{bmatrix}10\\10\end{bmatrix}-\frac2{11}\begin{bmatrix}10\\100\end{bmatrix}=\frac{90}{11}\begin{bmatrix}1\\-1\end{bmatrix}\approx\begin{bmatrix}8.18\\-8.18\end{bmatrix}$$
+<figure class="fig-plot">${vbFig(1)}</figure>
+<p>Het residu wijst schuin over het dal, naast het minimum. Steilste afdaling zou die pijl volgen.</p>
+<h4>2. Nieuwe richting: buig het residu bij</h4>
+<p><b>Hoeveel van de vorige richting neem je mee?</b></p>
+$$\beta^{(1)}=\frac{r^{(1)T}r^{(1)}}{r^{(0)T}r^{(0)}}=\frac{2\cdot(90/11)^2}{200}=\frac{81}{121}\approx0.67$$
+<p><b>Tel dat stuk erbij:</b></p>
+$$p^{(1)}=r^{(1)}+\beta^{(1)}p^{(0)}\approx\begin{bmatrix}8.18\\-8.18\end{bmatrix}+\begin{bmatrix}6.69\\6.69\end{bmatrix}\approx\begin{bmatrix}14.88\\-1.49\end{bmatrix}$$
+<figure class="fig-plot">${vbFig(2)}</figure>
+<p>De blauwe pijl gaat recht door het minimum. Exact is \(p^{(1)}=\frac{180}{121}(10,-1)^T\), en ook \(x^*-x^{(1)}=\frac{9}{11}(10,-1)^T\) is een veelvoud van \((10,-1)^T\).</p>
+<h4>3. Tweede stap: tot in het minimum</h4>
+<p>De pijl schiet voorbij het minimum. De stapgrootte zegt waar je moet stoppen:</p>
+$$\alpha^{(2)}=\frac{p^{(1)T}r^{(1)}}{p^{(1)T}Ap^{(1)}}=\frac{11}{20}=0.55$$
+<p>Je stopt dus op 55% van de blauwe pijl:</p>
+$$x^{(2)}=x^{(1)}+0.55\,p^{(1)}\approx\begin{bmatrix}1.82\\1.82\end{bmatrix}+\begin{bmatrix}8.18\\-0.82\end{bmatrix}=\begin{bmatrix}10\\1\end{bmatrix}=x^*$$
+<p>Daar is \(r^{(2)}=b-Ax^{(2)}=0\), dus je bent klaar.</p>
 <h4>4. Vergelijk met steilste afdaling</h4>
-<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">stap</th><th>steilste afdaling</th><th>toegevoegde gradiënten</th></tr></thead><tbody>
+<div class="scroll-x"><table class="data"><thead><tr><th style="text-align:left">na stap</th><th>steilste afdaling</th><th>toegevoegde gradiënten</th></tr></thead><tbody>
 <tr><td style="text-align:left">1</td><td>\((1.82,\ 1.82)\)</td><td>\((1.82,\ 1.82)\)</td></tr>
 <tr><td style="text-align:left">2</td><td>\((3.31,\ 0.33)\)</td><td style="color:var(--ok)">\((10,\ 1)\), klaar</td></tr>
-<tr><td style="text-align:left">3</td><td>\((4.52,\ 1.55)\)</td><td></td></tr></tbody></table></div>
-<p><b>Besluit.</b> De toegevoegde gradiënten zijn exact na twee stappen. Steilste afdaling blijft zigzaggen.</p></div><div class="prose"><h2>Waarom werkt het?</h2>
+<tr><td style="text-align:left">10</td><td>\((8.66,\ 0.87)\)</td><td>–</td></tr>
+<tr><td style="text-align:left">35</td><td>minder dan 0.01 van \(x^*\)</td><td>–</td></tr></tbody></table></div>
+<p><b>Besluit.</b> De eerste stap is dezelfde. Door \(\beta\) wijst de tweede richting recht naar het minimum, en ben je na twee stappen klaar. Steilste afdaling heeft er 35 nodig om tot op 0.01 te komen.</p></div><div class="prose"><h2>Waarom werkt het?</h2>
 <p>Rek de \(x_2\)-as uit met een factor \(\sqrt{10}\), dan worden de ellipsen cirkels:</p></div><figure class="fig-plot"><div class="split">${[
         ["gewoon", kom, 1.6, 1],
         ["uitgerekt", (x, y) => kom(x, y / Math.sqrt(10)), 3.2, Math.sqrt(10)],
