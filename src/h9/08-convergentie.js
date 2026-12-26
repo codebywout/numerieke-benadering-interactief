@@ -124,7 +124,7 @@ $$\min_{p\in\mathcal M_k}\|p(A)b\|_2, \tag{9.10}$$
 <p><b>Herformuleer als kleinste kwadraten.</b> Voor \(p\in\mathcal M_k\) is \(p(A)b=A^kb\) plus een combinatie van \(b,Ab,\ldots,A^{k-1}b\). Omdat \(\mathcal R(Q_k)=\langle b,Ab,\ldots,A^{k-1}b\rangle\), kan je die combinatie schrijven als \(Q_kz\). Noem nu \(y=-z\). Dan is \(p(A)b=A^kb+Q_kz=A^kb-Q_ky\), met \(y\in\mathbb C^k\) uniek bepaald door \(p\). Het minteken verandert dus niets, het geeft enkel de gewone vorm van kleinste kwadraten: doel min benadering. Dus wordt (9.10)</p>
 $$\min_{y\in\mathbb C^k}\|A^kb-Q_ky\|_2 .$$
 <p>\(Q_k\) heeft volle kolomrang, dus de oplossing is uniek.</p>
-<p><b>Neem de kandidaat.</b> Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en kies \(\hat y\) zodat \(\hat p(A)b=A^kb-Q_k\hat y\). Volgens Cayley-Hamilton is \(\hat p(H_k)=0\). Daaruit volgt</p>
+<p><b>Neem de kandidaat.</b> Noem \(\hat p\) de karakteristieke veelterm van \(H_k\), en kies \(\hat y\) zodat \(\hat p(A)b=A^kb-Q_k\hat y\). Volgens ${ui.term('cayley', 'Cayley-Hamilton')} is \(\hat p(H_k)=0\). Daaruit volgt</p>
 $$Q_k^*Q_m\,\hat p(H_m)\,Q_m^*b=0. \tag{9.11}$$
 <p>Waarom? Er geldt \(Q_k^*Q_m=[I_k\ \ 0]\), en \(Q_m^*b\) is een veelvoud van de eerste eenheidsvector. Het linkerlid geeft dus, op een constante na, de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_m)\). Die komen overeen met de eerste \(k\) elementen van de eerste kolom van \(\hat p(H_k)\), en die zijn nul.</p>
 <p><b>Het residu staat loodrecht.</b> Uit (9.11) volgt</p>
