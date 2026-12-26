@@ -25,23 +25,7 @@ const H10_EXP = (() => {
     for (let s = 0; s <= 2.5; s += 0.02) p.push([s, A * Math.exp(-L * s)]);
     return p;
   };
-  /* beide fits voor de punten (0,4), (1,2), (2,q) */
-  const logFit = (q) => {
-    const L = [Math.log(4), Math.log(2), Math.log(q)], m = (L[2] - L[0]) / 2;
-    return { l: -m, a: Math.exp((L[0] + L[1] + L[2]) / 3 - m) };
-  };
-  const kkFit = (q) => {
-    const Y = [4, 2, q];
-    let b = { F: Infinity };
-    for (let l = 0; l <= 2.0001; l += 0.002) {
-      const e = t.map((s) => Math.exp(-l * s));
-      const a = e.reduce((u, v, i) => u + v * Y[i], 0) / e.reduce((u, v) => u + v * v, 0);
-      const F = Y.reduce((u, v, i) => u + (v - a * e[i]) ** 2, 0);
-      if (F < b.F) b = { l, a, F };
-    }
-    return b;
-  };
-  return { t, y, curve, lLog, aLog, lKK, aKK, sse, kromme, logFit, kkFit };
+  return { t, y, curve, lLog, aLog, lKK, aKK, sse, kromme };
 })();
 
 lessons.push({
@@ -123,49 +107,7 @@ $$\min_{c,\lambda}\ \sum_i y_i^2\,\big(\ln y_i-(c-\lambda t_i)\big)^2$$
     );
     add(
       root,
-      tex`<div class="prose"><h2>Demo, één klein punt verschuiven</h2>
-<p><b>De vraag.</b> Hoeveel invloed heeft een fout op het kleinste punt op elke methode?</p>
-<p><b>Wat je ziet.</b> Boven de data met beide krommen. Onder de gevonden \(\lambda\) van elke methode, voor elke waarde van het laatste punt \(y_3\). De bolletjes horen bij de \(y_3\) die je nu kiest.</p>
-<p><b>Probeer dit.</b> Zet \(y_3\) op \(1\): dan liggen de punten precies op de exponentiële. Schuif daarna naar \(0.05\).</p></div>`,
-    );
-    {
-      const { c, out } = DEMO.fig(root);
-      const qs = Array.from({ length: 59 }, (_, i) => 0.05 + i * 0.025);
-      const lijnLog = qs.map((q) => [q, E.logFit(q).l]), lijnKK = qs.map((q) => [q, E.kkFit(q).l]);
-      const draw = (q) => {
-        const L = E.logFit(q), K = E.kkFit(q);
-        out.innerHTML =
-          ui.plot({
-            x: [0, 2.5], y: [0, 7], xlabel: "t", ylabel: "y", height: 220, aria: "data met de log-fit en de kleinste-kwadratenfit",
-            series: [
-              { pts: E.kromme(L.a, L.l), color: "var(--muted)", dash: "5 4", label: "log-fit" },
-              { pts: E.kromme(K.a, K.l), color: "var(--warm)", label: "kleinste kwadraten" },
-              { pts: [[0, 4], [1, 2], [2, q]], noLine: true, marker: true, r: 5, label: "data" },
-            ],
-          }) +
-          ui.plot({
-            x: [0, 1.5], y: [0, 2.5], xlabel: "y₃", ylabel: "gevonden λ", height: 190, aria: "de gevonden lambda van beide methodes als functie van het laatste punt",
-            series: [
-              { pts: lijnLog, color: "var(--muted)", dash: "5 4", label: "log-fit" },
-              { pts: lijnKK, color: "var(--warm)", label: "kleinste kwadraten" },
-              { pts: [[q, L.l]], color: "var(--muted)", marker: true, r: 5, noLine: true },
-              { pts: [[q, K.l]], color: "var(--warm)", marker: true, r: 5, noLine: true },
-            ],
-          }) +
-          DEMO.note(
-            Math.abs(q - 1) < 0.01
-              ? "y₃ = 1.00: geen fout. Beide methodes vinden λ = 0.69 en a = 4.00."
-              : `y₃ = ${q.toFixed(2)}: de log-fit vindt λ = ${L.l.toFixed(2)} en a = ${L.a.toFixed(2)}, kleinste kwadraten λ = ${K.l.toFixed(2)} en a = ${K.a.toFixed(2)}.`,
-            Math.abs(q - 1) < 0.01,
-          );
-      };
-      ui.slider(c, { label: "laatste punt y₃", min: 0.05, max: 1.5, step: 0.05, value: 0.5, fmt: (v) => v.toFixed(2) }, draw);
-      draw(0.5);
-    }
-    add(
-      root,
-      tex`<div class="prose"><p><b>Wat je leert.</b> Van \(y_3=1\) naar \(0.05\) gaat de \(\lambda\) van kleinste kwadraten van \(0.69\) naar \(0.95\). Die van de log-fit springt van \(0.69\) naar \(2.19\), want \(\ln y_3\) daalt steeds sneller als \(y_3\) naar nul gaat.</p>
-<h2>Opmerking 10.2, principal component analysis</h2>
+      tex`<div class="prose"><h2>Opmerking 10.2, principal component analysis</h2>
 <p>Principal component analysis (PCA) zit tussen lineair en niet-lineair in. Ze werkt in twee stappen.</p>
 <ol>
 <li><b>Lineair.</b> Zoek de beste benadering in een deelruimte met veel dimensies.</li>
