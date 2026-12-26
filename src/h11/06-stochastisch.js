@@ -79,6 +79,12 @@ lessons.push({
       const T = (x, y, t, kl, an) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:13px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
       return `<div style="text-align:center;font-size:14.5px;line-height:1.45"><b style="color:${kleur}">${titel}</b><svg viewBox="0 0 220 176" style="width:100%;max-width:260px;display:block;margin:4px auto" role="img" aria-label="${titel}: ${ts.map((t) => nl(t, 2)).join(", ")}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs><polyline points="${linspace(-4.55, 4.55, 61).map((t) => `${X(t).toFixed(1)},${Y(t).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>${sprong}${ts.slice(1).map((t) => `<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="4" style="fill:${kleur}"/>`).join("")}<circle cx="${X(0)}" cy="${Y(0)}" r="3.5" style="fill:var(--muted)"/><circle cx="${X(3)}" cy="${Y(3)}" r="5" style="fill:var(--ink)"/>${T(X(3) + 9, Y(3) + 6, "start", "var(--ink)", "start")}${T(X(0), 169, "minimum", "var(--muted)", "middle")}</svg>${onder}</div>`;
     };
+    /* drie gradiënten (1,4), (4,0), (1,−1) en hun gemiddelde (2,1), schaal 40 per eenheid */
+    const gemiddelde = () => {
+      const O = [90, 176], pijl = (g, kl, w) => `<line x1="${O[0]}" y1="${O[1]}" x2="${O[0] + 40 * g[0]}" y2="${O[1] - 40 * g[1]}" style="stroke:${kl};stroke-width:${w}" marker-end="url(#h11gm)"/>`,
+        T = (x, y, t, kl) => `<text x="${x}" y="${y}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
+      return `<svg viewBox="0 0 340 232" style="width:100%;max-width:360px;display:block;margin:0 auto" role="img" aria-label="de gradiënten van drie punten en hun gemiddelde"><defs><marker id="h11gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${[[1, 4], [4, 0], [1, -1]].map((g) => pijl(g, "var(--muted)", 2)).join("")}${pijl([2, 1], "var(--accent)", 4)}<circle cx="${O[0]}" cy="${O[1]}" r="4" style="fill:var(--ink)"/>${T(138, 26, "punt 1", "var(--muted)")}${T(258, 181, "punt 2", "var(--muted)")}${T(138, 224, "punt 3", "var(--muted)")}${T(178, 134, "gemiddelde", "var(--accent)")}</svg>`;
+    };
     /* C₁ = ½(c − 1)², C₂ = ½(c − 3)², η = ½: volledige gradiënt en om beurt één punt */
     const vol = [0], om = [0];
     for (let k = 0; k < 10; k++) {
@@ -106,11 +112,14 @@ $$t-\eta\cdot2t=(1-2\eta)\,t$$
 <p>Je komt enkel dichter bij \(0\) als die factor tussen \(-1\) en \(1\) ligt. Hier is dat voor \(0\lt\eta\lt1\).</p>
 <p><b>Bij een netwerk</b> ken je die grens niet, want ze hangt af van hoe steil het dal is. Daar probeer je \(\eta\) dus uit.</p>
 <h2>De gradiënt is een gemiddelde</h2>
-<p>Noem de fout op trainingspunt \(i\)</p>$$C_{x^{\{i\}}}=\big\|y(x^{\{i\}})-a^{[L]}(x^{\{i\}})\big\|_2^2 . \tag{11.23}$$
-<p>De gradiënt van de kost is dan het gemiddelde van de gradiënten per punt:</p>
-$$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c). \tag{11.24}$$
-<p><b>Dat is duur:</b> bij \(N=10^6\) punten bereken je een miljoen gradiënten voor één enkele stap.</p>
-<p style="color:var(--muted);font-size:14.5px">Detail: in (10.14) staat een factor \(\tfrac12\), in (11.23) niet. Strikt genomen hoort die \(\tfrac12\) ook in (11.24). Dat verandert enkel de schaal van \(\eta\). De cursus schrijft in (11.24) ook \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p>
+<p><b>Elk trainingspunt heeft een eigen fout.</b> Stel dat het netwerk \((0.9,\ 0.2)\) geeft, terwijl het \((1,\ 0)\) moest zijn. De fout is dan het kwadraat van de afstand: \(0.1^2+0.2^2=0.05\). Voor trainingspunt \(x^{\{i\}}\) schrijf je dat zo:</p>
+$$C_{x^{\{i\}}}=\big\|\underbrace{y(x^{\{i\}})}_{\text{wat het moest zijn}}-\underbrace{a^{[L]}(x^{\{i\}})}_{\text{wat het netwerk geeft}}\big\|_2^2 \tag{11.23}$$
+<p><b>Elk punt heeft dus ook een eigen gradiënt</b>, en de gradiënt van de kost is het gemiddelde ervan. Bijvoorbeeld met 3 punten en 2 parameters:</p><figure class="fig-plot">${gemiddelde()}</figure>
+$$\frac13\left(\begin{bmatrix}1\\4\end{bmatrix}+\begin{bmatrix}4\\0\end{bmatrix}+\begin{bmatrix}1\\-1\end{bmatrix}\right)=\begin{bmatrix}2\\1\end{bmatrix}$$
+<p>Met \(N\) punten wordt dat:</p>
+$$\nabla\mathrm{Kost}(c)=\frac1N\sum_{i=1}^N\nabla C_{x^{\{i\}}}(c) \tag{11.24}$$
+<p><b>Dat is duur.</b> Bij een miljoen punten bereken je een miljoen gradiënten voor één enkele stap.</p>
+<p style="color:var(--muted);font-size:14.5px">Detail: in de kost (10.14) staat nog een factor \(\tfrac12\), die de cursus hier weglaat. Dat verandert enkel de schaal van \(\eta\). In (11.24) schrijft de cursus \(\nabla\mathrm{Cost}(p)\) in plaats van \(\nabla\mathrm{Kost}(c)\).</p>
 <h2>De stochastische gradiëntmethode</h2>
 <p>Vervang het gemiddelde door <b>één willekeurig punt</b>:</p><ol><li>Kies een willekeurig geheel getal \(i\) uit \(\{1,2,3,\dots,N\}\).</li>
 <li>Werk \(c\) bij met
