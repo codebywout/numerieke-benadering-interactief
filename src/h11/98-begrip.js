@@ -2,6 +2,14 @@
    Hoofdstuk 11 · oefenles: begripsvragen over het hele hoofdstuk
    ===================================================================== */
 
+/* p(λ) = (1 − λ)(1 − λ/5.5)(1 − λ/10): graad 3, met een nulpunt in elk van de 3 groepjes */
+const groepjes = (() => {
+  const X = (l) => 40 + 44 * l, Y = (p) => 104 - 76 * p, p = (l) => (1 - l) * (1 - l / 5.5) * (1 - l / 10),
+    T = (x, y, t, kl, an) => `<text x="${x}" y="${y}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${kl};paint-order:stroke;stroke:var(--surface);stroke-width:4px">${t}</text>`;
+  return `<svg viewBox="0 0 560 172" role="img" aria-label="een veelterm van graad 3 die in 0 de waarde 1 heeft en een nulpunt in elk van de drie groepjes eigenwaarden" style="display:block;width:100%;max-width:560px;height:auto;margin:12px auto"><line x1="${X(0)}" x2="${X(10.7)}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--muted);stroke-width:1.2"/><polyline points="${linspace(0, 10.5, 106).map((l) => `${X(l).toFixed(1)},${Y(p(l)).toFixed(1)}`).join(" ")}" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>${[1, 5.5, 10].map((c) => [-0.2, -0.1, 0, 0.1, 0.2].map((d) => `<circle cx="${X(c + d).toFixed(1)}" cy="${Y(0)}" r="4" style="fill:var(--warm)"/>`).join("")).join("")}<circle cx="${X(0)}" cy="${Y(1)}" r="5" style="fill:var(--ink)"/>`
+    + T(X(0) + 12, Y(1) + 5, "p(0) = 1", "var(--ink)", "start") + T(X(8), Y(0.78), "veelterm van graad 3", "var(--accent)", "middle") + [1, 5.5, 10].map((c, i) => T(X(c) + [12, 22, 6][i], Y(0) + [-12, 24, -12][i], "groepje " + (i + 1), "var(--warm)", i === 1 ? "middle" : "start")).join("") + "</svg>";
+})();
+
 lessons.push({
   id: "h11-begrip",
   title: "Begrip toetsen",
@@ -21,7 +29,11 @@ lessons.push({
         why: String.raw`Een stap geeft \(t\leftarrow t-2\eta t=(1-2\eta)t\). Met \(\eta=0.75\) is de factor \(-0.5\). Het teken wisselt elke stap, maar de grootte halveert. Bij \(\eta=1\) is de factor \(-1\) en blijf je springen. Voor \(\eta\gt1\) loopt de methode weg.` },
       { h: "Toegevoegde gradiënten" },
       { q: String.raw`Waarom convergeren de toegevoegde gradiënten snel als de eigenwaarden van \(A\) in enkele kleine groepjes liggen?`,
-        a: String.raw`Na \(k\) stappen is de fout \(e^{(k)}=\hat p(A)e^{(0)}\) voor de veelterm \(\hat p\) van graad \(k\) met \(\hat p(0)=1\) die de \(A\)-norm van de fout het kleinst maakt. Hoe klein die fout is, hangt af van hoe klein \(\hat p\) kan zijn op alle eigenwaarden. Liggen die in een paar groepjes, dan zet je een nulpunt in elk groepje. Met een veelterm van lage graad is \(\hat p\) dan overal op het spectrum klein. Bij exact \(k\) verschillende eigenwaarden is de fout na \(k\) stappen zelfs nul.` },
+        a: String.raw`<b>Omdat één stap een heel groepje tegelijk kan aanpakken.</b> Dat zie je zo:
+<ol><li>Splits de startfout in stukken, één per eigenwaarde \(\lambda\) van \(A\).</li>
+<li>Na \(k\) stappen is elk stuk vermenigvuldigd met \(\hat p(\lambda)\). Daarbij is \(\hat p\) een veelterm van graad \(k\) met \(\hat p(0)=1\). De methode kiest zelf de beste.</li>
+<li>Een veelterm van graad \(k\) heeft \(k\) nulpunten. Ligt er een nulpunt in een groepje, dan is \(\hat p(\lambda)\) klein voor <b>alle</b> eigenwaarden van dat groepje.</li></ol>
+Bij 3 groepjes volstaan dus 3 nulpunten om alle stukken klein te maken, na 3 stappen:${groepjes}Zijn er maar \(k\) verschillende eigenwaarden, dan liggen de nulpunten er precies op. De fout is dan nul na \(k\) stappen.` },
       { q: String.raw`Wat probeert een preconditioner \(D\) te bereiken bij het stelsel \((D^{-1}AD^{-T})y=D^{-1}b\)?`,
         opts: [String.raw`Een kleiner stelsel`, String.raw`Eigenwaarden van \(D^{-1}AD^{-T}\) die beter geclusterd zijn dan die van \(A\)`, String.raw`Een matrix die niet meer symmetrisch is`, String.raw`Een andere oplossing \(x\)`],
         correct: 1,
