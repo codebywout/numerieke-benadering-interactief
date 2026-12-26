@@ -65,19 +65,15 @@ $$\text{nieuwe richting}=\underbrace{-\nabla f(x^{(k)})}_{\text{steilste afdalin
 <h2>Het algoritme voor stelsels</h2>
 <p>Het <b>residu</b> \(r^{(k)}=b-Ax^{(k)}\) zegt hoeveel er nog scheelt. Het is ook de steilste richting omlaag, want \(r^{(k)}=-\nabla f(x^{(k)})\). Vul dat in in Algoritme 10:</p>
 <p><b>De stapgrootte (lijn 3).</b> Je gaat vanuit \(x\) in de richting \(p\), tot het laagste punt. Daar daalt of stijgt \(f\) niet meer langs \(p\): de helling \(p^T\nabla f\) is nul. De gradiënt staat er dus loodrecht op \(p\):</p><figure class="fig-plot">${laagste()}</figure>
-<p>Zo vind je \(\alpha\) (met \(x\), \(p\) en \(r\) uit stap \(k-1\)):</p>
-<ol><li><b>Waar land je?</b> In \(x+\alpha p\).</li>
-<li><b>Wat is de gradiënt daar?</b> Vul dat punt in in \(\nabla f(x)=Ax-b\):
-$$A(x+\alpha p)-b=\underbrace{Ax-b}_{-r}+\alpha Ap=-r+\alpha Ap$$</li>
-<li><b>Loodrecht op \(p\)</b> betekent: het product met \(p\) is nul.
-$$p^T(-r+\alpha Ap)=0\quad\Rightarrow\quad\alpha\,p^TAp=p^Tr$$</li></ol>
-<p>Deel door \(p^TAp\). Dat mag, want \(A\gt0\) en \(p\ne0\). Met de indices erbij:</p>
+<p>Schrijf dat uit, met \(x\), \(p\) en \(r\) uit stap \(k-1\):</p>
+$$\begin{aligned}0&=p^T\,\nabla f(x+\alpha p)&&\text{helling nul in de landing}\\&=p^T\big(A(x+\alpha p)-b\big)&&\text{want }\nabla f(x)=Ax-b\\&=p^T(-r+\alpha Ap)&&\text{want }Ax-b=-r\end{aligned}$$
+<p>Los op naar \(\alpha\):</p>
 $$\alpha^{(k)}=\frac{p^{(k-1)T}r^{(k-1)}}{p^{(k-1)T}Ap^{(k-1)}} . \tag{11.5}$$
-<p><b>De stap (lijn 4).</b> Werk naast \(x\) ook het residu bij. Het product \(Ap^{(k-1)}\) heb je al van bij \(\alpha^{(k)}\):</p>
+<p><b>De stap (lijn 4).</b> Pas \(x\) aan, en ook \(r\). Het product \(Ap^{(k-1)}\) heb je al:</p>
 $$x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k-1)},\qquad r^{(k)}=r^{(k-1)}-\alpha^{(k)}Ap^{(k-1)}$$
-<p><b>De factor (lijn 5).</b> De gradiënten worden residu's:</p>
+<p><b>De factor (lijn 5).</b> Vervang \(\nabla f\) door \(-r\):</p>
 $$\beta^{(k)}=\frac{r^{(k)T}r^{(k)}}{r^{(k-1)T}r^{(k-1)}} .$$
-<p>Start je in \(x^{(0)}=0\), dan is \(r^{(0)}=b\). Dat geeft Algoritme 11:</p></div>`,
+<p>Met start \(x^{(0)}=0\) is \(r^{(0)}=b\), en krijg je Algoritme 11:</p></div>`,
     );
     root.appendChild(
       ui.algo("Algoritme 11 · toegevoegde gradiënten voor stelsels (basis)", [
