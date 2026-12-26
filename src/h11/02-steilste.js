@@ -8,15 +8,21 @@ lessons.push({
   lead: "Zo zoek je stap voor stap een minimum: kies een richting omlaag, en beslis dan hoe ver je gaat. Steilste afdaling neemt telkens de steilste richting. Een lijnzoekmethode kiest de afstand.",
   build(root) {
     const F = (a) => (3 - 6 * a) ** 2, Fkromme = linspace(0, 1.08, 109).map((a) => [a, F(a)]);
+    /* het recept in drie kaartjes: hoogtelijnen van u² + 2v² (in pixels, minimum in (85, 92)), start (80, 50), exacte stap langs −∇f */
+    const kaart = (nr, titel, tekening, uitleg) => {
+      const pijl = (a, b, kl, w = 2.8) => `<line x1="${85 + a[0]}" y1="${92 - a[1]}" x2="${85 + b[0]}" y2="${92 - b[1]}" style="stroke:${kl};stroke-width:${w}" marker-end="url(#h11r${nr})"/>`,
+        lijn = (a, b, kl) => `<line x1="${85 + a[0]}" y1="${92 - a[1]}" x2="${85 + b[0]}" y2="${92 - b[1]}" style="stroke:${kl};stroke-width:1.6;stroke-dasharray:5 4"/>`,
+        stip = (a, kl) => `<circle cx="${85 + a[0]}" cy="${92 - a[1]}" r="5.5" style="fill:${kl};stroke:var(--surface);stroke-width:1.5"/>`;
+      return `<div style="text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;font-size:14px;line-height:24px">${nr}</span><b>${titel}</b></div>
+<svg viewBox="0 0 220 185" style="width:100%;max-width:300px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:10px" role="img" aria-label="${titel}"><defs><marker id="h11r${nr}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:context-stroke"/></marker></defs>${[1211, 3500, 6800, 11400, 17500].map((f) => `<ellipse cx="85" cy="92" rx="${Math.sqrt(f).toFixed(1)}" ry="${Math.sqrt(f / 2).toFixed(1)}" style="fill:none;stroke:var(--muted);stroke-width:0.9;opacity:0.65"/>`).join("")}${tekening(pijl, lijn, stip)}</svg>
+<div style="font-size:14.5px;line-height:1.55;margin-top:8px">${uitleg}</div></div>`;
+    };
+    const R0 = [80, 50], R1 = [30.3, -12.1];
     add(
       root,
       tex`<div class="prose"><h2>Het recept</h2>
-<p>Je staat in \(x^{(k-1)}\) en wil lager. Elke stap gaat zo:</p>
-<ol><li><b>Kies een richting</b> \(p^{(k)}\) waarin \(f\) daalt. Dat is een <b>daalrichting</b>, met negatieve helling: \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\).</li>
-<li><b>Kies een stapgrootte</b> \(\alpha^{(k)}\gt0\) die \(f\) voldoende verlaagt.</li>
-<li><b>Zet de stap:</b> \(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\).</li>
-<li><b>Herhaal</b> tot de gradiënt klein genoeg is.</li></ol>
-<p>Zo'n methode heet een <b>afdalingsmethode</b>. De <b>steilste afdaling</b> kiest in punt 1 de richting met de kleinste helling, zie Eigenschap 11.1:</p>$$p^{(k)}=-\nabla f(x^{(k-1)})$$
+<p>Je staat in \(x^{(k-1)}\) en wil lager. Een <b>afdalingsmethode</b> herhaalt drie stappen, tot de gradiënt klein genoeg is:</p></div><figure class="fig-plot"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 14px">${kaart(1, "Kies een richting", (pijl, lijn, stip) => '<polygon points="465,282 -135,-198 -455,202 145,682" style="fill:var(--ok);opacity:0.16"/>' + pijl(R0, [50, 12.5], "var(--accent)") + stip(R0, "var(--ink)"), tex`\(p^{(k)}\) is een <b>daalrichting</b>:<br>ze wijst naar de groene kant`)}${kaart(2, "Kies hoe ver", (pijl, lijn, stip) => lijn(R0, [-27, -83.8], "var(--accent)") + stip(R0, "var(--ink)") + stip([68.8, 36], "var(--warm)") + stip(R1, "var(--ok)") + stip([-19.4, -74.2], "var(--hot)"), tex`stapgrootte \(\alpha^{(k)}\gt0\):<br><span style="color:var(--warm)">te klein</span>, <span style="color:var(--ok)">goed</span>, <span style="color:var(--hot)">te groot</span>`)}${kaart(3, "Zet de stap", (pijl, lijn, stip) => pijl(R0, [32.8, -9], "var(--accent)") + pijl(R1, [8.5, 5.3], "var(--muted)", 2) + stip(R0, "var(--ink)") + stip(R1, "var(--ok)"), tex`\(x^{(k)}=x^{(k-1)}+\alpha^{(k)}p^{(k)}\)<br>en begin opnieuw bij 1`)}</div></figure><div class="prose">
+<p>Aan de groene kant is de helling negatief: \(p^{(k)T}\nabla f(x^{(k-1)})\lt0\). Elke richting daar is goed. De <b>steilste afdaling</b> neemt de steilste (Eigenschap 11.1), zoals op de tekening:</p>$$p^{(k)}=-\nabla f(x^{(k-1)})$$
 <h2>Hoe ver ga je?</h2>
 <p>Langs de gekozen richting is \(f\) een functie van enkel \(\alpha\):</p>
 $$F(\alpha)=f\big(x^{(k-1)}+\alpha p^{(k)}\big)$$
