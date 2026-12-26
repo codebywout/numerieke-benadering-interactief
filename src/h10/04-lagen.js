@@ -38,6 +38,13 @@ lessons.push({
   title: "Lagen van neuronen",
   lead: "Een neuron maakt van enkele getallen één nieuw getal. Zet je neuronen naast elkaar, dan heb je een laag. Zet je lagen achter elkaar, dan heb je een netwerk.",
   build(root) {
+    /* zelfde punten, eenmaal met één laag (rechte grens) en eenmaal met het netwerk van Figuur 10.3 */
+    const Yt = NN_LAB.map((l) => (l === 0 ? [1, 0] : [0, 1]));
+    const recht = NN.train([2, 2], 3, NN_X, Yt, 3000, 3000).at(-1).p;
+    const getraind = NN.train([2, 2, 3, 2], 3, NN_X, Yt, 3000, 3000).at(-1).p;
+    const juist = (p, n) => { const F = NN.out(p, NN_X[n]); return (F[0] > F[1] ? 0 : 1) === NN_LAB[n]; };
+    const fout = (p) => NN_X.filter((_, n) => !juist(p, n)).length;
+    const gebied = (p) => NN_region(p, NN_X.map((x, n) => [x[0], x[1], NN_LAB[n], juist(p, n)]));
     add(
       root,
       tex`<div class="prose"><h2>Eén neuron</h2>
@@ -74,18 +81,15 @@ $$\sigma\Big(\sum_jw_{ij}x_j+b_i\Big).$$
 <p>Vul je die drie regels in elkaar in, dan krijg je het hele netwerk in één formule:</p>$$F(x)=\sigma\Big(W^{[4]}\,\sigma\big(W^{[3]}\,\sigma(W^{[2]}x+b^{[2]})+b^{[3]}\big)+b^{[4]}\Big)\in\mathbb R^2. \tag{10.11}$$
 <p>Lees ze van binnen naar buiten: eerst laag 2, dan 3, dan 4. \(F\) heeft \(6+9+8=23\) parameters. Hoe je die kiest, zie je in de volgende les.</p>
 <h2>Waarom \(\sigma\) nodig is</h2>
-<p>Laat \(\sigma\) weg, en neem twee lagen met elk één neuron: eerst \(2x+1\), daarna \(3(\cdot)-4\). Samen geeft dat</p>
-$$3(2x+1)-4=6x-1 .$$
-<p>Dat is gewoon weer één laag. Met matrices gebeurt hetzelfde:</p>
-$$\begin{aligned}&W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\\&\quad=\underbrace{(W^{[3]}W^{[2]})}_{\text{nieuwe }W}x+\underbrace{(W^{[3]}b^{[2]}+b^{[3]})}_{\text{nieuwe }b}.\end{aligned}$$
-<p>Zonder \(\sigma\) win je dus niets met extra lagen. De grens tussen A en B blijft dan een rechte, en die volstond niet.</p>
+<p>Zonder \(\sigma\) smelten twee lagen samen tot één. Neem eerst \(2x+1\), en daarna \(3\) keer dat, min \(4\):</p>
+$$3(2x+1)-4=6x-1$$
+<p>Met matrices gaat het net zo: \(W^{[3]}(W^{[2]}x+b^{[2]})+b^{[3]}\) is opnieuw van de vorm \(Wx+b\). Hoeveel lagen je ook neemt, de grens tussen A en B blijft een rechte. Met \(\sigma\) tussen de lagen kan ze krom worden.</p><figure class="fig-plot"><div class="split"><div>${gebied(recht)}</div><div>${gebied(getraind)}</div></div><figcaption>Links zonder \(\sigma\) tussen de lagen: een rechte grens, met ${fout(recht)} punten fout (rood). Rechts het netwerk van Figuur 10.3: een kromme grens, alles juist.</figcaption></figure>
 <h2>Een punt door het netwerk</h2>
 <p>Hier reken je \(F(x)\) laag per laag uit voor \(x=\begin{bmatrix}0.3\\0.4\end{bmatrix}\), een punt van categorie A. De gewichten zijn al getraind. In elk bolletje staat de uitvoer van dat neuron.</p></div>`,
     );
     /* speler: voorwaartse doorgang door het getrainde 2 → 2 → 3 → 2 netwerk */
     {
-      const Yt = NN_LAB.map((l) => (l === 0 ? [1, 0] : [0, 1]));
-      const P = NN.train([2, 2, 3, 2], 3, NN_X, Yt, 3000, 3000).at(-1).p;
+      const P = getraind;
       const x = [0.3, 0.4],
         a = NN.forward(P, x);
       const z = P.W.map((M, l) =>
