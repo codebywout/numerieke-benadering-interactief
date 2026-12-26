@@ -147,13 +147,6 @@ $$\mathrm{Kost}=\underbrace{\frac1N\sum_{i=1}^{N}\big\|y(x^{\{i\}})-a^{[L]}(x^{\
         );
       });
     }
-    add(
-      root,
-      P(tex`<p>De strafterm voegt aan de gradiënt één eenvoudige term toe:</p>$$\frac{\partial\,\mathrm{Kost}}{\partial W^{[l]}}=\frac{\partial\,\mathrm{Kost}_{\text{data}}}{\partial W^{[l]}}+\frac{2\lambda}{N}\,W^{[l]}$$
-<p>Een gradiëntstap met stapgrootte \(\alpha\) wordt dan</p>
-$$W\leftarrow\Big(1-\frac{2\alpha\lambda}{N}\Big)W-\alpha\,\nabla_{\!W}\mathrm{Kost}_{\text{data}} .$$
-<p>Met \(\alpha=0.1\), \(\lambda=0.5\) en \(N=10\) is de factor \(0.99\). Elke stap maakt alle gewichten dus eerst \(1\%\) kleiner, en doet daarna de gewone stap. Dat kost bijna niets extra.</p>`, "Wat verandert er aan een gradiëntstap?"),
-    );
     ui.quiz(root, {
       q: "Een convolutielaag past 16 filters van \\(5\\times5\\) toe op een grijswaardenbeeld met 1 kanaal. Hoeveel gewichten heeft die laag, zonder biases?",
       opts: ["\\(16\\)", "\\(400\\)", "\\(1200\\)"],
