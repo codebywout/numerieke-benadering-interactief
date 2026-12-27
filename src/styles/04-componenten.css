@@ -212,6 +212,36 @@ details[open] > summary > .chev, .foldable:not(.folded) > .fold-head .chev { tra
 .ex-step > p { margin: 0 0 .7em; } .ex-step > :last-child { margin-bottom: 0; }
 .ex-steps.enkel .ex-step { padding-left: 0; } .ex-steps.enkel .ex-nr { display: none; }
 
+/* voorbeeld in een les: één kaart met Gegeven als kop en Besluit als voet; alles lijnt links uit onder de titel van de stap */
+.vb.kaart { --rand: 24px; padding: 0; overflow: clip; }
+.vb.kaart > :not(.ex-gegeven, .ex-besluit) { margin-inline: var(--rand) !important; }
+.vb.kaart > :is(.ex-gegeven, .ex-besluit) { margin: 0; border-radius: 0; box-shadow: none; padding: 16px var(--rand) 18px; }
+.vb.kaart > .ex-gegeven { margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.vb.kaart > .ex-gegeven:last-child { margin-bottom: 0; border-bottom: 0; }
+.vb.kaart > .ex-besluit { margin-top: 20px; padding-left: calc(var(--rand) + 40px); border-top: 1px solid var(--line); background: none; }
+.vb.kaart > .ex-besluit:not(:last-child) { border-bottom: 1px solid var(--line); }
+.kaart > .ex-besluit::before { content: ""; position: absolute; left: var(--rand); top: 16px; width: 25px; height: 25px; border-radius: 50%; background: var(--resultaat); }
+.kaart > .ex-besluit::after { content: ""; position: absolute; left: calc(var(--rand) + 9px); top: 21px; width: 6px; height: 11px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.vb.kaart > :last-child:not(.ex-gegeven, .ex-besluit) { margin-bottom: 20px; }
+.kaart .ex-lbl { margin-bottom: 4px; font-size: 14px; }
+.kaart .ex-gegeven .ex-lbl { color: var(--ink); }
+.kaart .ex-besluit .ex-lbl { margin-bottom: 0; line-height: 25px; }
+.kaart .ex-step { padding-bottom: 22px; }
+.kaart .ex-step:last-child { padding-bottom: 0; }
+.kaart mjx-container[display="true"] { margin: .55em 0 .7em !important; text-align: left !important; }
+.kaart .ex-gegeven > mjx-container[display="true"] { margin-bottom: 0 !important; }
+.kaart .scroll-x:has(> table), .kaart table.data { width: max-content; min-width: 0; max-width: 100%; margin-left: 0; }
+.kaart .scroll-x > table.data { max-width: none; }
+.kaart > :is(.scroll-x:has(> table), table.data) { max-width: calc(100% - 2 * var(--rand)); }
+.kaart > svg { width: calc(100% - 2 * var(--rand)) !important; }
+.kaart table:not(.data) { margin-inline: 0 auto !important; }
+.kaart table.data :is(th, td) { padding-left: 0; padding-right: 36px; }
+.kaart table.data :is(th, td):last-child { padding-right: 16px; }
+.kaart :is(figure, .fig-plot) { margin-inline: 0 auto; text-align: left; }
+.kaart svg:not([data-table], mjx-container *, .pr-fig *) { margin-inline: 0 auto !important; }
+.kaart figure:not(.viz) > svg, .kaart .ex-step > svg, .kaart > svg { overflow: visible; }
+.kaart .fig-plot figcaption { text-align: left; }
+
 /* inklapbaar voorbeeld (ui.box 'voorbeeld') en demo-paneel (ui.demo) */
 .box.voorbeeld, .demo { padding: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); }
 .demo { margin: 24px 0; }
@@ -283,6 +313,14 @@ details[open] > summary > .chev, .foldable:not(.folded) > .fold-head .chev { tra
   .ex-step { padding-left: 34px; }
   .ex-step > mjx-container[display="true"], .ex-step > .scroll-x { margin-left: -34px !important; width: calc(100% + 34px); max-width: none; }
   .ex-gegeven, .ex-besluit { padding-inline: 14px; }
+  .vb.kaart { --rand: 16px; }
+  /* gsm: enkel de titel naast het nummer, de uitwerking over de volle breedte van de kaart */
+  .kaart .ex-step { padding-left: 0; } .kaart .ex-step::before { display: none; }
+  .kaart .ex-step > h4, .kaart .ex-besluit .ex-lbl { padding-left: 34px; }
+  .vb.kaart > .ex-besluit { padding-left: var(--rand); } .kaart .ex-besluit .ex-lbl { margin-bottom: 4px; }
+  .kaart .ex-step > :is(mjx-container[display="true"], .scroll-x) { margin-left: 0 !important; width: 100%; }
+  .kaart .ex-step > .scroll-x:has(> table) { width: max-content; max-width: 100%; }
+  .kaart table.data :is(th, td) { padding-right: 18px; }
   .exq-stem, .exq li.exq-part { padding-inline: 14px; } .exq > :not(.exq-stem):not(.exq-parts) { margin-inline: 14px; }
   .exq-q + .exq-a { margin-left: 0; } .exq-body.vb { padding: 12px; }
   .quiz button.opt { padding-left: 46px; padding-right: 10px; }

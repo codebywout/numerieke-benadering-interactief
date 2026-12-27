@@ -173,6 +173,8 @@ const ui = {
   /* Te brede displayformules (op gsm) kleiner zetten zodat ze passen; tot 60 %, daaronder scrollen.
      Een ResizeObserver herberekent dit zodra een ingeklapt blok zichtbaar wordt of de breedte wijzigt. */
   fitMath(node) {
+    // in een voorbeeldkaart staan ook genummerde formules links; MathJax centreert die in een eigen svg
+    $$('.kaart svg[data-table][preserveAspectRatio="xMidYMid"]', node).forEach(v => { v.setAttribute('preserveAspectRatio', 'xMinYMid'); v.setAttribute('viewBox', v.getAttribute('viewBox').replace(/^\S+/, '0')); });
     const fit = m => {
       const w = m.clientWidth; if (!w) return;
       const cur = parseFloat(m.style.fontSize) || 100;
@@ -646,6 +648,7 @@ const ui = {
   /* Uitgewerkt voorbeeld in drie delen: "Gegeven" als kaartje, de stappen (h4) als genummerde
      tijdlijn, en "Besluit" als afsluitend kader. Werkt op de ruwe HTML, vóór MathJax. */
   shapeExample(body) {
+    if (body.matches('.vb:not(.exq-body)')) body.classList.add('kaart');
     const isDisplay = n => n.nodeType === 3 ? /^\s*\$\$/.test(n.textContent) || !n.textContent.trim() : false;
     const lead = (p, word) => p && p.tagName === 'P' && p.firstElementChild && p.firstElementChild.tagName === 'B'
       && p.firstChild === p.firstElementChild && p.firstElementChild.textContent.trim() === word + '.';
