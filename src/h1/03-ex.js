@@ -7,7 +7,7 @@ const errFig = (root, rOf, aria) => {
   const fig = add(root, '<figure class="fig-plot" style="max-width:640px"><div class="controls"></div><div></div></figure>');
   const c = fig.children[0], out = fig.children[1], xs = linspace(-1, 1, 401), NMAX = 10;
   const supS = k => String(k).replace('-', '⁻').split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] || d).join('');
-  c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%"><span class="sl-t">graad</span><div role="group" aria-label="graad van de benadering" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-g="${k + 1}" style="min-width:28px;height:30px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:0 5px">${k + 1}</button>`).join('')}</div><span class="b-max" style="margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums"></span></div>`);
+  c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%"><span class="sl-t">graad</span><div role="group" aria-label="graad van de benadering" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" class="kz" data-g="${k + 1}">${k + 1}</button>`).join('')}</div><span class="b-max" style="margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums"></span></div>`);
   const bs = [...c.querySelectorAll('[data-g]')], mx = c.querySelector('.b-max');
   const draw = n => {
     const r = rOf(n), ys = xs.map(r), M = Math.max(...ys.map(Math.abs)) || 1;
@@ -17,7 +17,7 @@ const errFig = (root, rOf, aria) => {
       { pts: xs.map((x, i) => [x, ys[i] * sc]), color: 'var(--accent)', width: 2.2 }] });
     const [a, b] = M.toExponential(1).split('e');
     mx.textContent = `grootste |r(x)| ${M >= 0.01 ? M.toFixed(3) : `${a}·10${supS(+b)}`}`;
-    bs.forEach((x, i) => { const on = i + 1 === n; x.style.background = on ? 'var(--accent)' : 'var(--surface)'; x.style.color = on ? '#fff' : 'var(--ink)'; x.style.borderColor = on ? 'var(--accent)' : 'var(--line)'; x.setAttribute('aria-pressed', String(on)); });
+    bs.forEach((x, i) => { const on = i + 1 === n; x.setAttribute('aria-pressed', String(on)); });
   };
   c.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) draw(+b.dataset.g); });
   draw(4);
@@ -74,7 +74,7 @@ $$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
       const fe = v => v >= 10 ? v.toFixed(0) : v >= 0.01 ? v.toFixed(v >= 1 ? 1 : 3) : v.toPrecision(2);
       const sw = (col, dash) => `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:${col};stroke-width:2.6${dash ? ';stroke-dasharray:5 3' : ''}"/></svg>`;
       const card = (cls, col, dash, t) => `<div style="padding:10px 12px"><div style="font-size:13px;color:var(--muted);margin-bottom:6px">${sw(col, dash)}${t}</div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;font-size:13px"><span style="color:var(--muted)">grootste fout</span><b class="${cls}" style="font-variant-numeric:tabular-nums"></b></div></div>`;
-      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">N</span><div role="group" aria-label="aantal interpolatiepunten" style="display:flex;gap:3px;flex-wrap:wrap">${Array.from({ length: NMAX - NMIN + 1 }, (_, k) => `<button type="button" data-n="${k + NMIN}" style="min-width:28px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 4px;font-variant-numeric:tabular-nums">${k + NMIN}</button>`).join('')}</div></div>`);
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">N</span><div role="group" aria-label="aantal interpolatiepunten" style="display:flex;gap:3px;flex-wrap:wrap">${Array.from({ length: NMAX - NMIN + 1 }, (_, k) => `<button type="button" class="kz" data-n="${k + NMIN}">${k + NMIN}</button>`).join('')}</div></div>`);
       out.innerHTML = `<div class="r-plot"></div><div class="split" style="margin-top:10px">${card('r-e', 'var(--warm)', true, 'equidistante punten')}${card('r-c', 'var(--accent)', false, 'Chebyshevpunten')}</div>`;
       const plot = out.querySelector('.r-plot'), oE = out.querySelector('.r-e'), oC = out.querySelector('.r-c'), bs = [...c.querySelectorAll('[data-n]')];
       const draw = N => {
@@ -87,7 +87,7 @@ $$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
           { pts: nodes(N, true).map(x => [x, -0.66]), noLine: true, marker: true, r: 3, color: 'var(--accent)' }] });
         oE.textContent = fe(ee); oE.style.color = ee < 0.1 ? 'var(--ok)' : 'var(--warm)';
         oC.textContent = fe(ec); oC.style.color = ec < 0.1 ? 'var(--ok)' : 'var(--accent)';
-        bs.forEach(b => { const on = +b.dataset.n === N; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        bs.forEach(b => { const on = +b.dataset.n === N; b.setAttribute('aria-pressed', String(on)); });
       };
       c.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) draw(+b.dataset.n); });
       draw(7);
@@ -118,7 +118,7 @@ $$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
       const supS = k => String(k).replace('-', '⁻').split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d] || d).join('');
       const fe = v => { const [a, b] = v.toExponential(1).split('e'); return v >= 0.01 ? v.toFixed(3) : `${a}·10${supS(+b)}`; };
       const sw = col => `<svg width="18" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="17" y2="4" style="stroke:${col};stroke-width:2.8"/></svg>`;
-      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">graad</span><div role="group" aria-label="graad" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" data-g="${k + 1}" style="min-width:30px;height:30px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:14px;cursor:pointer;padding:0 6px">${k + 1}</button>`).join('')}</div></div>`);
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sl-t">graad</span><div role="group" aria-label="graad" style="display:flex;gap:4px;flex-wrap:wrap">${Array.from({ length: NMAX }, (_, k) => `<button type="button" class="kz" data-g="${k + 1}">${k + 1}</button>`).join('')}</div></div>`);
       out.innerHTML = `<div class="v-plot"></div><div style="font-size:12.5px;color:var(--muted);margin-top:10px">grootste fout op [−1, 1]</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:4px">${NAMES.map((t, i) => `<div style="padding:8px 10px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;white-space:nowrap">${sw(COLS[i])}${t}</div><b class="v-e" style="font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap"></b></div>`).join('')}</div>`;
       const plot = out.querySelector('.v-plot'), eo = [...out.querySelectorAll('.v-e')], bs = [...c.querySelectorAll('[data-g]')];
       const draw = n => {
@@ -127,7 +127,7 @@ $$\pi(x)=(x-x_1)\cdots(x-x_{N-1})(x-x_N). \tag{1.11}$$
         plot.innerHTML = ui.plot({ x: [-1, 1], y: [-E * sc, E * sc], xlabel: 'x', ylabel: sc === 1 ? 'fout' : `fout × 10${supS(p)}`, height: 250, aria: 'fout van vier benaderingen', series:
           rs.map((r, i) => ({ pts: fine.map(x => [x, Math.max(-3 * E, Math.min(3 * E, r(x))) * sc]), color: COLS[i], width: 2 })) });
         errs.forEach((v, i) => { eo[i].textContent = (v < 1e-3 ? '✓ ' : '') + fe(v); eo[i].style.color = v < 1e-3 ? 'var(--ink)' : 'var(--muted)'; });
-        bs.forEach((b, i) => { const on = i + 1 === n; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        bs.forEach((b, i) => { const on = i + 1 === n; b.setAttribute('aria-pressed', String(on)); });
       };
       c.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) draw(+b.dataset.g); });
       draw(4);

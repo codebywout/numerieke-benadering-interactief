@@ -1,0 +1,82 @@
+/* =====================================================================
+   6. Beginscherm en instellingen
+   ===================================================================== */
+.pg { max-width: 1000px; margin: 0 auto; }
+.pg-kop { margin-bottom: 20px; }
+.pg-kop .lead { font-size: 15px; }
+.groep { margin-top: 28px; }
+.groep > h2 { margin: 0 0 8px; font: 600 14px var(--font-body); }
+
+/* bovenaan: verder waar je was, en de stand van de hele cursus */
+.dash { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+.resume, .stand { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); box-shadow: var(--shadow-2); }
+.resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 2px 16px; color: var(--ink); text-decoration: none; transition: background var(--snel); }
+.resume:hover { background: var(--surface-hover); color: var(--ink); }
+.resume > span { grid-column: 1; }
+.resume-lbl { font-size: 12px; font-weight: 600; color: var(--accent); }
+.resume-ttl { font: 600 20px/1.35 var(--font-display); }
+.resume-sub { color: var(--muted); }
+.resume > .btn { grid-column: 2; grid-row: 1 / 4; }
+.stand { display: flex; align-items: center; gap: 20px; }
+.ring { flex: none; position: relative; width: 84px; height: 84px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; stroke: var(--line); }
+.ring circle + circle { stroke: var(--ok); stroke-linecap: round; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+.stand dl { flex: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; margin: 0; align-items: center; }
+.stand dt { display: contents; } .stand dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stand .ic { width: 16px; height: 16px; color: var(--muted); } .stand .ic.ok { color: var(--ok); } .stand .ic.warm { color: var(--warm); }
+
+/* lijst met hoofdstukken: één rij per hoofdstuk, open te klappen */
+.hlist, .redo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hc, .redo-list li { border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); }
+.hc-rij { display: flex; align-items: center; border-radius: calc(var(--rad-m) - 1px); transition: background var(--snel); }
+.hc-rij:hover { background: var(--surface-hover); }
+.hc-main { flex: 1; min-width: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr) 150px 92px; gap: 14px; align-items: center; min-height: 60px; padding: 8px 4px 8px 16px; color: var(--ink); text-decoration: none; border-radius: inherit; }
+.hc-main:hover { color: var(--ink); }
+.hc-num { display: grid; place-items: center; color: var(--accent); font: 600 18px var(--font-display); font-variant-numeric: tabular-nums; }
+.hc.all .hc-num { color: var(--ok); }
+.hc-txt { display: grid; min-width: 0; }
+.hc-ttl { font-weight: 600; line-height: 1.4; }
+.hc-meta { font-size: 12px; color: var(--muted); }
+.hc-redo { color: var(--warm); font-weight: 600; }
+.hc-bar { height: 4px; border-radius: var(--rad-rond); background: var(--line); overflow: hidden; }
+.hc-bar > div { height: 100%; border-radius: inherit; background: var(--ok); }
+.hc-go { justify-self: end; pointer-events: none; }
+.hc-tog { margin: 0 8px 0 4px; }
+.hc-tog .ic { width: 16px; height: 16px; transition: transform var(--gewoon) var(--ease); }
+.hc-tog[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.hc-panel { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); border-radius: 0 0 7px 7px; }
+.hc-steps { list-style: none; margin: 0; padding: 4px; }
+.hc-steps li { display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 3px 8px 3px 12px; border-radius: var(--rad-s); }
+.hc-steps li:hover { background: var(--subtle-hover); }
+.hc-steps .nr { flex: none; width: 28px; text-align: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hc-steps a { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; padding: 4px 0; }
+.hc-steps a:hover { text-decoration: underline; }
+.hc-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.hc-acts:empty { display: none; }
+.redo-list li { display: flex; align-items: center; gap: 12px; padding: 4px 12px 4px 16px; }
+.redo-list a { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 6px 0; color: var(--ink); text-decoration: none; }
+.redo-list a:hover .rl-t { text-decoration: underline; }
+.rl-ic { grid-row: 1 / 3; align-self: center; color: var(--warm); }
+.rl-t { font-weight: 600; }
+.rl-c { font-size: 12px; color: var(--muted); }
+
+/* instellingen: één kaart per instelling */
+.ik { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 12px 16px; margin-bottom: 4px; border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); }
+.ik > .ic { color: var(--ink); }
+.ik-t { flex: 1; min-width: 0; }
+.ik-t small { display: block; font-size: 12px; color: var(--muted); }
+.toetsen { margin: 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); }
+.toetsen div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
+.toetsen div + div { border-top: 1px solid var(--line); }
+.toetsen dd { margin: 0; display: flex; gap: 4px; }
+
+@media (max-width: 760px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .hc-main { grid-template-columns: 28px minmax(0, 1fr); padding-left: 12px; }
+  .hc-bar { grid-column: 2; margin-top: -8px; } .hc-bar.leeg, .hc-go { display: none; }
+  .hc-steps li { flex-wrap: wrap; gap: 4px 10px; padding: 6px 8px; } .hc-steps a { flex: 1 1 70%; } .hc-steps .seg { margin-left: 38px; }
+  .ik { flex-wrap: wrap; } .ik .seg { width: 100%; } .ik .seg button { flex: 1; justify-content: center; }
+}
+@media (max-width: 420px) { .resume > .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 10px; } }

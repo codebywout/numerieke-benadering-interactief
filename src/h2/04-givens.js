@@ -3,7 +3,7 @@
    ===================================================================== */
 /* Eén Givens-rotatie als de wijzer van een klok: x is de wijzer, Gᵀ draait hem naar 3 uur (positieve x₁-as) */
 const givensVlakFig = (fig) => {
-  fig.innerHTML = `<div class="controls"><button type="button" class="gv-play">▶ draai naar 3 uur</button><button type="button" class="gv-reset">beginstand</button></div>
+  fig.innerHTML = `<div class="controls"><button type="button" class="pbtn gv-play">▶ draai naar 3 uur</button><button type="button" class="pbtn gv-reset">beginstand</button></div>
 <svg viewBox="0 0 340 320" width="100%" style="display:block;max-height:380px;touch-action:none;user-select:none;overflow:hidden;cursor:grab" role="img" aria-label="klok met wijzer x die in wijzerzin naar 3 uur draait"></svg>
 <div class="gv-num" style="font-size:15px;font-variant-numeric:tabular-nums;text-align:center;margin-top:4px"></div>
 <style>.gv-grid{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;align-items:center;gap:6px 6px;margin:6px 0 8px}.gv-m{display:inline-grid;justify-self:stretch;grid-template-columns:repeat(var(--c,1),auto);gap:2px 10px;padding:3px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;text-align:right}.gv-m[data-c="2"]{--c:2}.gv-m>span{text-align:right}.gv-l{font-weight:600;text-align:right}.gv-eq{margin:0 2px}</style>`;
@@ -245,9 +245,8 @@ const givensDraaiFig = (fig, o) => {
   const { vecs, S, box, knoppen } = o; // box = [xmin, xmax, ymin, ymax] in wereldcoördinaten
   const W = (box[1] - box[0]) * S, H = (box[3] - box[2]) * S;
   const X = (u) => (u - box[0]) * S, Y = (v) => (box[3] - v) * S;
-  fig.innerHTML = `<div class="controls">${knoppen.map((k, i) => `<button type="button" data-i="${i}">▶ ${k.label}</button>`).join("")}</div>
+  fig.innerHTML = `<div class="controls">${knoppen.map((k, i) => `<button type="button" class="pbtn kies" data-i="${i}">▶ ${k.label}</button>`).join("")}</div>
 <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${Math.round(W * 1.15)}px;max-height:300px;margin:0 auto;overflow:hidden" role="img" aria-label="${o.aria}"></svg>`;
-  fig.querySelectorAll("button").forEach((b) => { b.style.cssText = "height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-right:6px"; });
   const svg = fig.querySelector("svg");
   const rot = (p, a) => [Math.cos(a) * p[0] + Math.sin(a) * p[1], -Math.sin(a) * p[0] + Math.cos(a) * p[1]]; // over a in wijzerzin
   const arrow = (p, col, w) => {
@@ -273,7 +272,7 @@ const givensDraaiFig = (fig, o) => {
       if (k) { const q = rot(v.p, a); g += arrow(q, done ? "var(--ok)" : "var(--warm)", 3.2); if (done) g += txt(q, k.res(v), "var(--ok)", ...(k.lab ? k.lab(v) : v.labNa)); }
     });
     svg.innerHTML = g;
-    fig.querySelectorAll("button").forEach((b, i) => { b.style.background = i === cur ? "var(--ink)" : "var(--surface)"; b.style.color = i === cur ? "var(--surface)" : "var(--ink)"; });
+    fig.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("aan", i === cur); });
   };
   const play = (i) => {
     if (anim) cancelAnimationFrame(anim);
@@ -315,7 +314,7 @@ const givensNulFig = (fig) => {
 <div class="gn-arr" style="text-align:center;font-size:15px;color:var(--warm);font-weight:600">G<sub>${i + 1},${j + 1}</sub>* <span class="gn-pijl"></span><div style="font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5"><span class="gn-cs"><span>c =</span>${gh(f(c))}<span>s =</span>${gh(f(s))}</span></div></div>
 <div>${mat(B, false)}<div class="gn-cap">G<sub>${i + 1},${j + 1}</sub>*A</div></div></div>
 `;
-    ctl.innerHTML = `<span style="font-size:14px">samen met rij i =</span>` + A.map((_, p) => p === j ? "" : `<button type="button" data-i="${p}" style="min-width:36px;height:30px;border-radius:7px;border:1px solid ${p === i ? "var(--ink)" : "var(--line)"};background:${p === i ? "var(--ink)" : "var(--surface)"};color:${p === i ? "var(--surface)" : "var(--ink)"};font:inherit;font-size:13px;cursor:pointer" aria-pressed="${p === i}">${p + 1}</button>`).join("");
+    ctl.innerHTML = `<span style="font-size:14px">samen met rij i =</span>` + A.map((_, p) => p === j ? "" : `<button type="button" class="kz" data-i="${p}" aria-pressed="${p === i}">${p + 1}</button>`).join("");
   };
   fig.addEventListener("click", (e) => {
     const c = e.target.closest("button[data-p]"), b = e.target.closest("button[data-i]");
@@ -349,10 +348,9 @@ const eigSchaalFig = (root) => {
     return { c: false, ls, vs: ls.map(vec), dub: Math.abs(s) < 1e-9 };
   };
 
-  const BTN = "height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 10px";
   const stat = (t, cls) => `<div style="padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
   root.insertAdjacentHTML("beforeend", `<figure class="fig-plot es-fig" style="margin-left:0">
-<div class="controls"><div role="group" aria-label="kies de matrix A" style="display:flex;gap:4px;flex-wrap:wrap">${PRE.map((p, i) => `<button type="button" data-i="${i}" style="${BTN}">${p.t}</button>`).join("")}</div></div>
+<div class="controls"><div role="group" aria-label="kies de matrix A" style="display:flex;gap:4px;flex-wrap:wrap">${PRE.map((p, i) => `<button type="button" class="kz" data-i="${i}">${p.t}</button>`).join("")}</div></div>
 <div class="es-top"></div>
 <div class="es-grid"><svg class="es-svg" viewBox="0 0 300 300" width="100%" style="touch-action:none;user-select:none" role="img" aria-label="sleepbare x, Ax en het beeld van de eenheidscirkel"></svg><div class="es-plots"></div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px">${stat("deze x: hoek, factor", "es-k1")}${stat("gemiddeld over 60 stappen", "es-k2")}${stat("uit λ: arg λ, |λ|", "es-k3")}${stat("schaal en hoek exact?", "es-k4")}</div>
@@ -446,7 +444,7 @@ const eigSchaalFig = (root) => {
     put("es-k2", `${f(avgA, 1)}°, ${f(avgF)}`, same(avgA, lamArg, 1.5) && same(avgF, lamAbs, 0.02) ? true : undefined);
     put("es-k3", E.c ? `${f(lamArg, 1)}°, ${f(lamAbs)}` : "geen hoek, λ reëel");
     put("es-k4", exact && E.c ? "ja, voor elke x" : E.c ? "nee, enkel gemiddeld" : P.k === "shf" ? "nee, A schuift" : "nee, geen draaiing", exact && E.c);
-    ctl.querySelectorAll("button[data-i]").forEach((b, i) => { const on = i === pi; b.style.background = on ? "var(--ink)" : "var(--surface)"; b.style.color = on ? "var(--surface)" : "var(--ink)"; b.style.borderColor = on ? "var(--ink)" : "var(--line)"; b.setAttribute("aria-pressed", String(on)); });
+    ctl.querySelectorAll("button[data-i]").forEach((b, i) => { const on = i === pi; b.setAttribute("aria-pressed", String(on)); });
   };
   ctl.addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { pi = +b.dataset.i; draw(); } });
   const toAng = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const r = pt.matrixTransform(svg.getScreenCTM().inverse()); return Math.round(((Math.atan2(150 - r.y, r.x - 150) * 180) / Math.PI + 360) % 360); };

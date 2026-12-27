@@ -386,7 +386,7 @@ ${AF.rooster()}
       };
       /* een kaartje per afstand: waarde, minimum, balk en een knop naar de beste c */
       box.insertAdjacentHTML('beforeend', '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">' + norms.map(([, col, lab]) =>
-        `<div data-kaart style="flex:1 1 170px;min-width:0;border-top:5px solid ${col};padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-min style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn" style="padding:3px 9px"></button></div>`).join('') + '</div>');
+        `<div data-kaart style="flex:1 1 170px;min-width:0;border-top:5px solid ${col};padding:8px 10px;font-size:14px"><b style="color:${col}">${lab}</b><div data-waarde style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums"></div><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div data-balk style="height:100%;background:${col}"></div></div><div data-min style="color:var(--muted);margin-bottom:6px"></div><button type="button" class="pbtn"></button></div>`).join('') + '</div>');
       const kaarten = [...box.lastElementChild.children];
       const draw = () => {
         const { f, curves, best, min } = info(fk), ds = norms.map(([p]) => distP(f, () => cc, 0, 1, p)), op = best.map(b => Math.abs(cc - b) < 0.0051);

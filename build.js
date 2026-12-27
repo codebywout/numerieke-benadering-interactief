@@ -76,6 +76,8 @@ const scripts = [
   '/* ---- verwijzingen (gegenereerd door build.js) ---- */\nconst REFS = ' + JSON.stringify(refIndex()) + ';',
   '/* ---- linalg.js ---- */\n' + read('linalg.js'),
   '/* ---- num.js ---- */\n' + read('num.js'),
+  '/* ---- iconen.js ---- */\n' + read('iconen.js'),
+  '/* ---- fluent.js ---- */\n' + read('fluent.js'),
   '/* ---- core.js ---- */\n' + read('core.js'),
   '/* ---- demo.js ---- */\n' + read('demo.js'),
   ...CHAPTERS.map(chapterScript),
@@ -83,7 +85,10 @@ const scripts = [
 ];
 
 let html = read('shell.html');
-const css = read('styles.css');
+// opmaak: src/styles/NN-….css in volgorde; de donkere tokens staan één keer in donker.txt
+const donker = read('styles/donker.txt').trim().replace(/\n/g, '\n    ');
+const css = fs.readdirSync(path.join(SRC, 'styles')).filter(f => f.endsWith('.css')).sort()
+  .map(f => read('styles/' + f)).join('\n').replaceAll('/*DONKER*/', () => donker);
 const js = scripts.join('\n\n');
 if (js.includes('</script')) throw new Error('Een bronbestand bevat "</script": dat breekt de pagina.');
 html = html.replace('/*STYLES*/', () => css).replace('/*SCRIPTS*/', () => js);

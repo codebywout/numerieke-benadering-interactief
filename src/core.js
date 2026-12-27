@@ -118,6 +118,8 @@ const chapLabel = n => n === 'E' ? 'Examenvragen' : n === 'O' ? 'Oefenzittingen'
    --------------------------------------------------------------------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+/* titel met een macht: e^x wordt eˣ in een kop of in het paneel */
+const titel = t => t.replace(/\^(\w)/g, '<sup>$1</sup>');
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 const tex = String.raw; // inhoud met LaTeX: backslashes blijven staan
 
@@ -226,17 +228,12 @@ const ui = {
       if (dup && head === names[type]) { head = names[type] + ' ' + dup[1]; sub = cap(dup[2]); }
     }
     const ttl = `<span class="lbl">${head}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`;
-    const ico = {
-      stelling: '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
-      definitie: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
-      opmerking: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/>',
-    };
-    const svg = t => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[t]}</svg>`;
-    if (type === 'eigenschap') return `<div class="box stelling th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg('stelling')}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
+    const th = t => `<span class="th-ico" aria-hidden="true">${icoon(t)}</span>`;
+    if (type === 'eigenschap') return `<div class="box stelling th"><div class="th-head">${th('stelling')}<span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
     if (type === 'stelling' || type === 'definitie') // kaart: kop met icoon, label en titel; een volgend bewijs schuift erin (ui.folding)
-      return `<div class="box ${type} th"><div class="th-head"><span class="th-ico" aria-hidden="true">${svg(type)}</span><span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
+      return `<div class="box ${type} th"><div class="th-head">${th(type)}<span class="th-ttl"><span class="th-eyebrow">${head}</span>${sub ? `<span class="th-sub">${cap(sub)}</span>` : ''}</span></div><div class="th-body">${body}</div></div>`;
     if (type === 'opmerking') // notitie: icoon links, label en tekst rechts
-      return `<div class="box ${type} nt"><span class="nt-ico" aria-hidden="true">${svg(type)}</span><div class="nt-main"><div class="nt-head"><span class="nt-eyebrow">${head}</span>${sub ? `<span class="nt-sub">${cap(sub)}</span>` : ''}</div>${body}</div></div>`;
+      return `<div class="box ${type} nt"><div class="nt-main"><div class="nt-head"><span class="nt-eyebrow">${head}</span>${sub ? `<span class="nt-sub">${cap(sub)}</span>` : ''}</div>${body}</div></div>`;
     if (type === 'voorbeeld') { // Ronde 10: een voorbeeld uit de cursus (met nummer) staat open, een extra voorbeeld is een compacte rij die je openklikt
       const vb = sub && /^Voorbeeld\s+([\dA-B]+\.\d+)[,:]?\s*(.*)$/i.exec(sub);
       if (vb) { head = 'Voorbeeld ' + vb[1]; sub = cap(vb[2]); }
@@ -457,7 +454,8 @@ const ui = {
     const X = x => ml + (x - x0) / (x1 - x0) * pw;
     const Y = y => mt + ph - (Math.min(Math.max(tr(y), y0 - 5), y1 + 5) - y0) / (y1 - y0) * ph;
     const clipId = 'c' + Math.random().toString(36).slice(2, 8);
-    let s = `<svg class="plot" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${o.aria || 'grafiek'}"><defs><clipPath id="${clipId}"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+    const geo = JSON.stringify({ W, ml, mt, pw, ph, x0, x1, y0, y1, log: ylog }); // voor Fluent.initAflezen
+    let s = `<svg class="plot" data-geo='${geo}' viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${o.aria || 'grafiek'}"><defs><clipPath id="${clipId}"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath></defs>`;
     // raster + ticks y
     const yt = o.yticks || (ylog ? niceLogTicks(y0, y1) : niceTicks(y0, y1, 5));
     yt.forEach(t => {
@@ -473,8 +471,8 @@ const ui = {
     });
     if (!ylog && y0 < 0 && y1 > 0) s += `<line class="axis" x1="${ml}" x2="${ml + pw}" y1="${Y(0)}" y2="${Y(0)}"/>`;
     s += `<line class="axis" x1="${ml}" x2="${ml}" y1="${mt}" y2="${mt + ph}"/><line class="axis" x1="${ml}" x2="${ml + pw}" y1="${mt + ph}" y2="${mt + ph}"/>`;
-    if (o.xlabel) s += `<text x="${ml + pw / 2}" y="${Hh - 4}" text-anchor="middle">${o.xlabel}</text>`;
-    if (o.ylabel) s += `<text x="14" y="${mt + ph / 2}" text-anchor="middle" transform="rotate(-90 14 ${mt + ph / 2})">${o.ylabel}</text>`;
+    if (o.xlabel) s += `<text class="as-naam" x="${ml + pw / 2}" y="${Hh - 4}" text-anchor="middle">${o.xlabel}</text>`;
+    if (o.ylabel) s += `<text class="as-naam" x="14" y="${mt + ph / 2}" text-anchor="middle" transform="rotate(-90 14 ${mt + ph / 2})">${o.ylabel}</text>`;
     s += `<g clip-path="url(#${clipId})">`;
     (o.series || []).forEach(se => {
       const pts = se.pts.filter(p => Number.isFinite(p[1]) && (!ylog || p[1] > 0));
@@ -702,14 +700,7 @@ const ui = {
     const id = 's' + Math.random().toString(36).slice(2, 8);
     /* Ronde 13: stappen zetten met pijltjes (chevrons), afspelen met een driehoek. Zo lijkt de
        afspeelknop niet langer op "volgende". Vorige en Afspelen dragen een woord (op gsm enkel het icoon). */
-    const sv = d => `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
-    const ico = {
-      first: sv('<path class="st" d="M3.5 3.5v9M12 3.5L7.5 8l4.5 4.5"/>'),
-      prev: sv('<path class="st" d="M10 3.5L5.5 8l4.5 4.5"/>'),
-      next: sv('<path class="st" d="M6 3.5L10.5 8 6 12.5"/>'),
-      play: sv('<path d="M4.5 2.8l8.6 5.2-8.6 5.2z"/>'),
-      pause: sv('<path d="M4 3h3v10H4zM9 3h3v10H9z"/>'),
-    };
+    const ico = { first: icoon('begin'), prev: icoon('links'), next: icoon('rechts'), play: icoon('speelVol'), pause: icoon('pauzeVol') };
     const node = el(`<div class="player" role="group" aria-label="Stappenspeler">
       <div class="player-btns">
         <button class="pbtn" type="button" data-a="first" aria-label="Naar het begin" title="Naar het begin (Home)">${ico.first}</button>
@@ -843,8 +834,8 @@ const ui = {
        een lijntje eronder verschijnt pas als ze echt vastzit */
     if ('IntersectionObserver' in window) {
       const io = ui._stickIO || (ui._stickIO = new IntersectionObserver(es => es.forEach(e =>
-        e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < 70 && e.boundingClientRect.bottom > 52)),
-        { rootMargin: '-52px 0px 0px 0px', threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] }));
+        e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < 110 && e.boundingClientRect.bottom > 92)),
+        { rootMargin: '-92px 0px 0px 0px', threshold: [0, 0.25, 0.5, 0.75, 0.98, 1] }));
       $$('.demo-body > .controls, .fig-plot > .controls:first-child', root).forEach(c => io.observe(c));
       /* Ronde 13: een stappenspeler die onderaan het scherm vastzit, krijgt een schaduw erboven */
       const iob = ui._dockIO || (ui._dockIO = new IntersectionObserver(es => es.forEach(e => {
@@ -959,21 +950,38 @@ const App = {
     this.done = {}; this.mark = {}; this.ans = {};
     ['done', 'mark', 'ans', 'last', 'pos'].forEach(k => { try { localStorage.removeItem('nb:' + k); } catch { /* geen opslag */ } });
   },
-  STATUS: [['todo', '○', 'Te doen'], ['done', '✓', 'Gedaan'], ['redo', '↻', 'Opnieuw doen']],
+  STATUS: [['todo', 'cirkel', 'Te doen'], ['done', 'gedaan', 'Gedaan'], ['redo', 'opnieuw', 'Opnieuw doen']],
   statusSeg(id, cls) {
     const s = this.status(id);
-    return `<span class="seg ${cls}" role="group" aria-label="Status">${this.STATUS.map(([k, ic, t]) => `<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${s === k}" title="${t}"><span aria-hidden="true">${ic}</span><span class="st-t">${t}</span></button>`).join('')}</span>`;
+    return `<span class="seg ${cls}" role="group" aria-label="Status">${this.STATUS.map(([k, ic, t]) => `<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${s === k}" title="${t}">${icoon(ic)}<span class="st-t">${t}</span></button>`).join('')}</span>`;
   },
 
-  /* Een knop die iets wist vraagt eerst bevestiging, naast de knop zelf (geen pop-up). */
-  confirmInline(btn, question, yes, action) {
-    if (btn.nextElementSibling?.classList.contains('cf')) return;
-    const box = el(`<span class="cf" role="group"><span class="cf-q">${question}</span><span class="cf-b"><button type="button" class="cf-yes">${yes}</button><button type="button" class="cf-no">Annuleer</button></span></span>`);
-    btn.hidden = true; btn.after(box); $('.cf-no', box).focus();
-    const close = () => { box.remove(); btn.hidden = false; btn.focus(); };
-    $('.cf-no', box).addEventListener('click', close);
-    $('.cf-yes', box).addEventListener('click', () => { box.remove(); btn.hidden = false; action(); });
-    box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  /* na een wijziging van de status buiten de les zelf (paneel, menu): alles wat hem toont bijwerken */
+  toonStatus() {
+    if ($('#content > .pg')) { if (!document.body.classList.contains('is-instel')) this.renderHome(); return; }
+    this.renderSidebar(this._cur); this.refreshStatus?.();
+  },
+  /* contextmenu van een stap: openen, status, link */
+  stapMenu(bij, id, metOpenen = true) {
+    const s = this.status(id), adres = location.href.split('#')[0] + '#' + id;
+    Fluent.menu(bij, [
+      ...(metOpenen ? [{ t: 'Openen', ic: 'pijl', doe: () => { location.hash = id; } }, { t: 'Openen in een nieuw tabblad', ic: 'open', doe: () => window.open(adres, '_blank', 'noopener') }, '-'] : []),
+      ...this.STATUS.map(([k, ic, t]) => ({ t, ic, aan: s === k, doe: () => { this.setStatus(id, k); this.toonStatus(); } })),
+      '-', { t: 'Link kopiëren', ic: 'link', doe: () => Fluent.kopieer(adres, 'Link gekopieerd') },
+    ], 'Stap');
+  },
+  hoofdstukMenu(bij, chId) {
+    const ls = this.allLessons(chId), ids = ls.map(l => l.id);
+    Fluent.menu(bij, [
+      { t: 'Openen', ic: 'pijl', doe: () => { location.hash = ids[0]; } }, '-',
+      { t: 'Alles gedaan', ic: 'gedaan', doe: () => { ids.forEach(id => this.setStatus(id, 'done')); this.toonStatus(); Fluent.melding('Hoofdstuk gemarkeerd als gedaan'); } },
+      { t: 'Hoofdstuk resetten', ic: 'reset', gevaar: true, doe: () => this.vraagReset(chId) },
+    ], 'Hoofdstuk');
+  },
+  vraagReset(chId, daarna) {
+    const ch = CHAPTERS[chId], ids = ch.lessons.map(l => l.id);
+    Fluent.dialoog({ titel: 'Hoofdstuk resetten?', tekst: `De status en je antwoorden van “${ch.title}” worden gewist.`, ja: 'Resetten',
+      doe: () => { this.resetLessons(ids); if (ids.includes(this._cur)) $$('.lesson .quiz[data-qi]').forEach(q => q._reset?.()); this.refreshAnswers?.(); this.toonStatus(); daarna?.(); Fluent.melding('Hoofdstuk gereset'); } });
   },
 
   _open: new Set(), // opengeklapte hoofdstukken op het beginscherm
@@ -990,34 +998,68 @@ const App = {
 
   markDone(id) { this.setStatus(id, 'done'); },
 
+  /* Navigatiepaneel: een boom met delen, hoofdstukken en stappen. Het hoofdstuk waarin je zit staat open. */
+  _nav: new Set(), // opengeklapte hoofdstukken in het paneel
   renderSidebar(currentId) {
-    const sb = $('#sidebar'); let h = '';
-    const found = currentId ? this.findLesson(currentId) : null;
-    if (found) {
-      const ch = found.ch, ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length;
-      h += `<div class="sb-chap"><div class="sb-eyebrow">${chapLabel(ch.num)}</div><div class="sb-title">${ch.title}</div><div class="sb-prog" role="progressbar" aria-label="voortgang in dit hoofdstuk" aria-valuemin="0" aria-valuemax="${ls.length}" aria-valuenow="${nd}"><div style="width:${(100 * nd) / ls.length}%"></div></div><div class="sb-meta">${nd} van ${ls.length} klaar</div></div>
-        <ol class="steps">${ls.map((l, i) => `<li><a href="#${l.id}" class="${l.id === currentId ? 'current' : ''} ${this.status(l.id)}" ${l.id === currentId ? 'aria-current="page"' : ''}><span class="stepnum">${l.id !== currentId && this.status(l.id) === 'done' ? '✓' : l.id !== currentId && this.status(l.id) === 'redo' ? '↻' : i + 1}</span><span class="steptitle">${l.title}${this.status(l.id) === 'redo' ? '<span class="sb-redo"> · opnieuw</span>' : ''}</span></a></li>`).join('')}</ol>`;
-    }
-    let all = '';
+    const sb = $('#sidebar'), found = currentId ? this.findLesson(currentId) : null, oud = $('.nv-lijst', sb);
+    const top = oud ? oud.scrollTop : 0, focus = sb.contains(document.activeElement) ? document.activeElement.dataset.nv : null;
+    if (found && this._navCh !== found.ch.id) { this._nav.delete(this._navCh); this._nav.add(found.ch.id); }
+    if (found) this._navCh = found.ch.id;
+    const pg = found ? '' : location.hash.slice(1) === 'instellingen' ? 'instellingen' : 'overzicht';
+    const vast = (id, href, ic, t) => `<div class="nv-rij${pg === id ? ' nu' : ''}"><a href="${href}" data-nv="${id}" title="${t}" ${pg === id ? 'aria-current="page"' : ''}>${icoon(ic)}<span class="nv-t">${t}</span></a></div>`;
+    let h = vast('overzicht', '#', 'thuis', 'Overzicht');
     COURSE.parts.forEach(p => {
-      all += `<div class="part-title">${p.title}</div>`;
+      h += `<div class="nv-deel">${p.title}</div>`;
       p.chapters.forEach(c => {
-        const ch = c.id && CHAPTERS[c.id];
-        if (!ch) { all += `<div class="chap soon" title="Nog niet beschikbaar"><span><span class="num">${c.num}</span>${c.title}</span></div>`; return; }
-        const nd = ch.lessons.filter(l => this.done[l.id]).length;
-        all += `<div class="chap ${found && found.ch === ch ? 'open' : ''}"><a href="#${ch.lessons[0].id}"><span class="num">${c.num}</span>${c.title}<span class="cnt">${nd}/${ch.lessons.length}</span></a></div>`;
+        const ch = c.id && CHAPTERS[c.id]; if (!ch) return;
+        const ls = ch.lessons, nd = ls.filter(l => this.done[l.id]).length, open = this._nav.has(c.id), hier = found && found.ch === ch;
+        h += `<div class="nv-ch${hier ? ' in' : ''}"><div class="nv-rij" data-ch="${c.id}"><a href="#${ls[0].id}" data-nv="${c.id}" title="${chapLabel(c.num)}: ${c.title}"><span class="nv-num">${c.num}</span><span class="nv-t">${c.title}</span>${nd ? `<span class="nv-tel" title="${nd} van ${ls.length} gedaan">${nd}/${ls.length}</span>` : ''}</a><button type="button" class="nv-klap" data-nv="k-${c.id}" aria-expanded="${open}" aria-label="Stappen van ${chapLabel(c.num)}">${icoon('neer')}</button></div>
+          <ul class="nv-stappen" ${open ? '' : 'hidden'}>${open ? ls.map((l, i) => { const st = this.status(l.id), nu = l.id === currentId; return `<li class="nv-rij${nu ? ' nu' : ''}" data-les="${l.id}"><a href="#${l.id}" data-nv="${l.id}" ${nu ? 'aria-current="page"' : ''}><span class="nv-t">${titel(l.title)}</span>${st === 'todo' ? '' : `<span class="nv-st ${st}" title="${st === 'done' ? 'Gedaan' : 'Opnieuw doen'}">${icoon(st === 'done' ? 'vink' : 'opnieuw')}</span>`}</a></li>`; }).join('') : ''}</ul></div>`;
       });
     });
-    h += found ? `<details class="sb-all"><summary>Alle hoofdstukken</summary>${all}</details>` : all;
-    sb.innerHTML = h;
-    $('.steps a.current', sb)?.scrollIntoView({ block: 'nearest' });
+    sb.innerHTML = `<div class="nv-lijst">${h}</div><div class="nv-voet">${vast('instellingen', '#instellingen', 'instel', 'Instellingen')}</div>`;
+    const lijst = $('.nv-lijst', sb); lijst.scrollTop = top;
+    if (focus) $(`[data-nv="${focus}"]`, sb)?.focus({ preventScroll: true });
+    const nu = $('.nv-stappen .nu', sb);
+    if (nu) { const a = nu.getBoundingClientRect(), b = lijst.getBoundingClientRect(); if (a.height && (a.top < b.top + 8 || a.bottom > b.bottom - 8)) lijst.scrollTop += a.top - b.top - b.height / 3; }
+  },
+  /* klappen, contextmenu en pijltjestoetsen in het paneel (één keer gezet) */
+  initNav() {
+    const sb = $('#sidebar');
+    const klap = (id, open) => { this._nav[open ? 'add' : 'delete'](id); this.renderSidebar(this._cur); };
+    sb.addEventListener('click', e => { const k = e.target.closest('.nv-klap'); if (k) { const id = k.closest('[data-ch]').dataset.ch; klap(id, !this._nav.has(id)); } });
+    sb.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const rijen = $$('.nv-rij > a', sb).filter(a => a.offsetParent), a = e.target.closest('.nv-rij')?.querySelector('a'), k = rijen.indexOf(a); if (k < 0) return;
+      const ch = a.closest('[data-ch]')?.dataset.ch;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') (rijen[k + (e.key === 'ArrowDown' ? 1 : -1)] || a).focus();
+      else if (e.key === 'Home' || e.key === 'End') rijen.at(e.key === 'Home' ? 0 : -1).focus();
+      else if (e.key === 'ArrowRight') { if (ch && !this._nav.has(ch)) klap(ch, true); }
+      else if (e.key === 'ArrowLeft') { if (ch && this._nav.has(ch)) klap(ch, false); else if (a.closest('.nv-stappen')) a.closest('.nv-ch').querySelector('a').focus(); }
+      else return;
+      e.preventDefault();
+    });
+    document.addEventListener('contextmenu', e => {
+      const r = e.target.closest('[data-les], .nv-rij[data-ch], .hc-rij[data-ch]'); if (!r) return;
+      e.preventDefault();
+      const b = r.getBoundingClientRect(), bij = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: b.left + 24, y: b.bottom };
+      if (r.dataset.les) this.stapMenu(bij, r.dataset.les); else this.hoofdstukMenu(bij, r.dataset.ch);
+    });
+    $('#statusBtn').addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-expanded') === 'true') Fluent.sluitMenu(); else this.stapMenu(e.currentTarget, this._cur, false); });
+  },
+
+  /* pagina zonder les (beginscherm, instellingen): geen opdrachtbalk */
+  _pagina(klasse) {
+    document.body.classList.toggle('is-home', klasse === 'is-home'); document.body.classList.toggle('is-instel', klasse === 'is-instel');
+    $('#cmdbar').hidden = true; $('#topnav').innerHTML = ''; window.removeEventListener('scroll', this._spy);
+    this.refreshStatus = this.refreshAnswers = null; if (this._doneIO) this._doneIO.disconnect();
   },
 
   renderHome() {
     const main = $('#content');
-    document.body.classList.add('is-home'); // de kaarten zijn de inhoudstafel: geen tweede lijst links
-    /* Ronde 14: per deel een lijst met hoofdstukken. Elke rij toont nummer, titel, aantal stappen en
-       voortgang, met één knop om te beginnen of verder te gaan. De stappen zelf klap je open. */
+    this._pagina('is-home');
+    /* per deel een lijst met hoofdstukken. Elke rij toont nummer, titel, voortgang en één knop om te
+       beginnen of verder te gaan. De stappen zelf klap je open. */
     let feat = '', total = 0, totalDone = 0, first = null; const redo = [];
     COURSE.parts.forEach(p => {
       let rows = '';
@@ -1029,38 +1071,36 @@ const App = {
         redo.push(...ls.filter(l => this.mark[l.id] === 'redo').map(l => ({ l, c })));
         total += ls.length; totalDone += nd; if (!first) first = ls[0];
         const all = nd === ls.length, sid = 'hs-' + c.id, open = this._open.has(sid);
-        const num = String(c.num).replace(/^Bijlage\s*/i, '');
         rows += `<li class="hc${all ? ' all' : ''}">
-          <a class="hc-main" href="#${nxt.id}">
-            <span class="hc-num" aria-hidden="true">${all ? '✓' : num}</span>
-            <span class="hc-txt"><span class="hc-lbl${/^\d+$/.test(c.num) ? ' vh' : ''}">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
-              ${nd || nr ? `<span class="hc-meta">${nd} van ${ls.length} gedaan${nr ? ` · <span class="hc-redo">${nr} opnieuw</span>` : ''}</span>` : ''}</span>
-            <span class="hc-go">${nr ? 'Herhaal' : all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}<span aria-hidden="true"> →</span></span>
+          <div class="hc-rij" data-ch="${c.id}"><a class="hc-main" href="#${nxt.id}">
+            <span class="hc-num" aria-hidden="true">${all ? icoon('gedaan') : c.num}</span>
+            <span class="hc-txt"><span class="vh">${chapLabel(c.num)}</span><span class="hc-ttl">${c.title}</span>
+              <span class="hc-meta">${nd ? `${nd} van ${ls.length} gedaan` : `${ls.length} stappen`}${nr ? ` · <span class="hc-redo">${nr} opnieuw</span>` : ''}</span></span>
+            <span class="hc-bar${nd ? '' : ' leeg'}" aria-hidden="true"><div style="width:${100 * nd / ls.length}%"></div></span>
+            <span class="hc-go btn">${nr ? 'Herhaal' : all ? 'Herbekijk' : nd ? 'Verder' : 'Begin'}</span>
           </a>
-          ${nd && !all ? `<div class="hc-bar" aria-hidden="true"><div style="width:${100 * nd / ls.length}%"></div></div>` : ''}
-          <button class="hc-tog" type="button" aria-expanded="${open}" aria-controls="${sid}">${open ? 'Verberg de stappen' : `Toon de ${ls.length} stappen`}</button>
+          <button class="hc-tog ibtn" type="button" aria-expanded="${open}" aria-controls="${sid}" aria-label="Stappen van ${chapLabel(c.num)}" title="${open ? 'Verberg de stappen' : 'Toon de stappen'}">${icoon('neer')}</button></div>
           <div class="hc-panel" id="${sid}" data-ch="${c.id}" ${open ? '' : 'hidden'}>
-            <ol class="hc-steps">${ls.map(l => `<li class="${this.status(l.id)}"><a href="#${l.id}">${l.title}</a>${this.statusSeg(l.id, 'st-mini')}</li>`).join('')}</ol>
-            <div class="hc-acts">${nd < ls.length || nr ? '<button type="button" class="lnk" data-act="ch-done">Alles gedaan</button>' : ''}${nd || nr || ls.some(l => this.ans[l.id]) ? '<button type="button" class="lnk warn" data-act="ch-reset">Hoofdstuk resetten</button>' : ''}</div>
+            <ol class="hc-steps">${ls.map((l, i) => `<li class="${this.status(l.id)}" data-les="${l.id}"><span class="nr" aria-hidden="true">${i + 1}</span><a href="#${l.id}">${titel(l.title)}</a>${this.statusSeg(l.id, 'st-mini')}</li>`).join('')}</ol>
+            <div class="hc-acts">${nd < ls.length || nr ? '<button type="button" class="btn" data-act="ch-done">Alles gedaan</button>' : ''}${nd || nr || ls.some(l => this.ans[l.id]) ? '<button type="button" class="btn gevaar" data-act="ch-reset">Hoofdstuk resetten</button>' : ''}</div>
           </div>
         </li>`;
       });
-      if (rows) feat += `<section class="hpart"><h2 class="home-part">${p.title}</h2><ul class="hlist">${rows}</ul></section>`;
+      if (rows) feat += `<section class="groep"><h2>${p.title}</h2><ul class="hlist">${rows}</ul></section>`;
     });
     // verder waar je was: de laatst geopende stap, en als het kan de sectie waar je zat
     const last = store.get('last', ''), pos = store.get('pos', null), rf = last && this.findLesson(last);
     const ps = rf && pos && pos.id === last ? pos : null;
-    const redoList = redo.length ? `<section class="hpart redo-part"><h2 class="home-part">Opnieuw doen</h2><ul class="redo-list">${redo.map(({ l, c }) => `<li><a href="#${l.id}"><span class="rl-ic" aria-hidden="true">↻</span><span class="rl-t">${l.title}</span><span class="rl-c">${chapLabel(c.num)}</span></a><button type="button" class="lnk" data-st="done" data-id="${l.id}" title="Markeer als gedaan">Gedaan</button></li>`).join('')}</ul></section>` : '';
-    const anyProg = Object.keys(this.done).length || Object.keys(this.mark).length || Object.keys(this.ans).length || last;
-    const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${rf.lesson.title}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '';
-    main.innerHTML = `<div class="hero"><div class="eyebrow">Interactieve cursus</div><h1>${COURSE.title}</h1>
-      <p class="lead">De cursustekst, stap voor stap uitgelegd, met demo's die je zelf bedient. De algoritmes rekenen live in je browser, op de voorbeelden uit de cursus.</p>${resume || (first ? `<a class="resume" href="#${first.id}"><span class="resume-lbl">${totalDone || redo.length ? 'Begin vooraan' : 'Nog niet begonnen'}</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${first.title}</span><span class="resume-go" aria-hidden="true">→</span></a>` : '')}
-      <p class="home-sum">${total} stappen in ${Object.keys(CHAPTERS).length} hoofdstukken en bijlagen${totalDone ? ` · ${totalDone} gedaan` : ''}${redo.length ? ` · ${redo.length} opnieuw` : ''}</p>${totalDone ? `<div class="home-prog" role="progressbar" aria-label="voortgang in de hele cursus" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${totalDone}"><div style="width:${100 * totalDone / total}%"></div></div>` : ''}</div>
-      ${redoList}${feat}
-      <div class="home-foot">${anyProg ? '<button type="button" class="btn warn-btn" data-act="all-reset">Alle voortgang wissen</button>' : ''}</div>`;
+    const redoList = redo.length ? `<section class="groep"><h2>Opnieuw doen</h2><ul class="redo-list">${redo.map(({ l, c }) => `<li data-les="${l.id}"><a href="#${l.id}">${icoon('opnieuw', 'rl-ic')}<span class="rl-t">${titel(l.title)}</span><span class="rl-c">${chapLabel(c.num)}</span></a><button type="button" class="btn" data-st="done" data-id="${l.id}" title="Markeer als gedaan">Gedaan</button></li>`).join('')}</ul></section>` : '';
+    const resume = rf ? `<a class="resume" href="#${last}${ps && ps.sec ? '/' + ps.sec : ''}"><span class="resume-lbl">Ga verder waar je was</span><span class="resume-ttl">${titel(rf.lesson.title)}</span><span class="resume-sub">${chapLabel(rf.ch.num)} · stap ${rf.index + 1} van ${rf.ch.lessons.length}${ps && ps.h ? ` · bij “${ps.h}”` : ''}</span><span class="btn primary">Verder</span></a>`
+      : `<a class="resume" href="#${first.id}"><span class="resume-lbl">${totalDone || redo.length ? 'Begin vooraan' : 'Nog niet begonnen'}</span><span class="resume-ttl">Begin bij hoofdstuk 1</span><span class="resume-sub">${titel(first.title)}</span><span class="btn primary">Begin</span></a>`;
+    const O = 2 * Math.PI * 38, deel = totalDone / total;
+    main.innerHTML = `<div class="pg"><header class="pg-kop"><h1>${COURSE.title}</h1></header>
+      <div class="dash">${resume}<section class="stand" aria-label="Voortgang in de hele cursus">
+        <div class="ring" role="progressbar" aria-label="voortgang in de hele cursus" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${totalDone}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38"/>${totalDone ? `<circle cx="42" cy="42" r="38" stroke-dasharray="${(O * deel).toFixed(1)} ${O.toFixed(1)}"/>` : ''}</svg><b>${totalDone && deel < 0.01 ? '<1' : Math.floor(100 * deel)}%</b></div>
+        <dl><dt>${icoon('gedaan', 'ok')}<span>Gedaan</span></dt><dd>${totalDone}</dd><dt>${icoon('opnieuw', 'warm')}<span>Opnieuw doen</span></dt><dd>${redo.length}</dd><dt>${icoon('cirkel')}<span>Te doen</span></dt><dd>${total - totalDone - redo.length}</dd></dl></section></div>
+      ${redoList}${feat}</div>`;
     this.renderSidebar(null);
-    $('#topnav').innerHTML = '';
-    window.removeEventListener('scroll', this._spy);
     document.title = COURSE.short;
     const rs = $('.resume', main); if (rs) ui.typeset(rs);
     if (!main._hcTog) main._hcTog = main.addEventListener('click', e => {
@@ -1069,34 +1109,62 @@ const App = {
       if (t) {
         const open = t.getAttribute('aria-expanded') !== 'true', pn = $('#' + t.getAttribute('aria-controls'));
         t.setAttribute('aria-expanded', open); pn.hidden = !open; this._open[open ? 'add' : 'delete'](pn.id);
-        t.textContent = open ? 'Verberg de stappen' : `Toon de ${$('.hc-steps', pn).children.length} stappen`;
+        t.title = open ? 'Verberg de stappen' : 'Toon de stappen';
         return;
       }
-      // status van één stap, of een actie voor een heel hoofdstuk of alles
+      // status van één stap, of een actie voor een heel hoofdstuk
       const again = sel => { this.renderHome(); const f = sel && $(sel, main); if (f) f.focus({ preventScroll: true }); };
       const sb = e.target.closest('[data-st]');
       if (sb) { this.setStatus(sb.dataset.id, sb.dataset.st); again(`.hc-steps [data-id="${sb.dataset.id}"][data-st="${sb.dataset.st}"]`); return; }
       const ab = e.target.closest('[data-act]'); if (!ab) return;
-      const pn = ab.closest('.hc-panel'), ids = pn ? CHAPTERS[pn.dataset.ch].lessons.map(l => l.id) : [];
-      if (ab.dataset.act === 'ch-done') { ids.forEach(id => this.setStatus(id, 'done')); again(`#${pn.id} .hc-acts button`); }
-      else if (ab.dataset.act === 'ch-reset') this.confirmInline(ab, 'Status en antwoorden van dit hoofdstuk wissen?', 'Ja, reset', () => { this.resetLessons(ids); again(`#${pn.id} .hc-acts button`); });
-      else if (ab.dataset.act === 'all-reset') this.confirmInline(ab, 'Alles wissen, in alle hoofdstukken?', 'Ja, wis alles', () => { this.resetAll(); this._open.clear(); again('.resume'); });
+      const pn = ab.closest('.hc-panel');
+      if (ab.dataset.act === 'ch-done') { this.allLessons(pn.dataset.ch).forEach(l => this.setStatus(l.id, 'done')); again(`#${pn.id} .hc-acts button`); }
+      else if (ab.dataset.act === 'ch-reset') this.vraagReset(pn.dataset.ch, () => $(`#${pn.id} .hc-acts button`)?.focus({ preventScroll: true }));
     }) || true;
+  },
+
+  /* Instellingen: weergave, voortgang en sneltoetsen */
+  renderInstellingen() {
+    const main = $('#content'), root = document.documentElement;
+    this._pagina('is-instel');
+    main.innerHTML = `<div class="pg"><header class="pg-kop"><h1 tabindex="-1">Instellingen</h1></header>
+      <section class="groep"><h2>Weergave</h2>
+        <div class="ik" data-i="thema">${icoon('thema')}<div class="ik-t" id="ik-thema">Thema</div></div>
+        <div class="ik" data-i="tekst">${icoon('tekst')}<div class="ik-t" id="ik-tekst">Tekstgrootte van de lessen</div></div>
+        <label class="ik">${icoon('beweeg')}<span class="ik-t">Animaties in het venster</span><input type="checkbox" role="switch" ${root.dataset.beweging === 'uit' ? '' : 'checked'}></label></section>
+      <section class="groep"><h2>Voortgang</h2>
+        <div class="ik">${icoon('verwijder')}<div class="ik-t">Alle voortgang wissen<small>Status en antwoorden in alle hoofdstukken</small></div><button type="button" class="btn gevaar" data-act="all-reset">Wissen</button></div></section>
+      <section class="groep"><h2>Sneltoetsen</h2><dl class="toetsen">${[['Zoeken', '/', 'Ctrl+K'], ['Vorige stap', '←'], ['Volgende stap', '→'], ['Menu van een stap of hoofdstuk', 'Shift+F10'], ['Sluiten', 'Esc']].map(([t, ...k]) => `<div><dt>${t}</dt><dd>${k.map(x => `<kbd>${x}</kbd>`).join('')}</dd></div>`).join('')}</dl></section></div>`;
+    const rij = (id, opties, nu, zet) => {
+      const seg = el(`<div class="seg" role="radiogroup" aria-labelledby="ik-${id}">${opties.map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === nu}" tabindex="${v === nu ? 0 : -1}">${t}</button>`).join('')}</div>`), bs = [...seg.children];
+      const kies = b => { bs.forEach(x => { x.setAttribute('aria-checked', x === b); x.tabIndex = x === b ? 0 : -1; }); b.focus(); zet(b.dataset.v); };
+      seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) kies(b); });
+      seg.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); kies(bs[(bs.indexOf(e.target) + d + bs.length) % bs.length]); } });
+      $(`[data-i="${id}"]`, main).appendChild(seg);
+    };
+    rij('thema', [['systeem', 'Systeem'], ['light', 'Licht'], ['dark', 'Donker']], root.dataset.theme || 'systeem', v => this.setTheme(v));
+    rij('tekst', [['klein', 'Klein'], ['normaal', 'Standaard'], ['groot', 'Groot']], root.dataset.tekst || 'normaal', v => { root.dataset.tekst = v; store.set('tekst', v); });
+    $('input', main).addEventListener('change', e => { const v = e.target.checked ? 'aan' : 'uit'; root.dataset.beweging = v; store.set('beweging', v); });
+    $('[data-act="all-reset"]', main).addEventListener('click', () => Fluent.dialoog({ titel: 'Alle voortgang wissen?', tekst: 'De status en je antwoorden in alle hoofdstukken worden gewist. Je kan dit niet ongedaan maken.', ja: 'Alles wissen',
+      doe: () => { this.resetAll(); this._open.clear(); this.renderSidebar(null); Fluent.melding('Alle voortgang gewist'); } }));
+    this.renderSidebar(null);
+    document.title = `Instellingen · ${COURSE.short}`;
+    $('h1', main).focus({ preventScroll: true });
   },
 
   renderLesson(found) {
     const { ch, lesson, index } = found, ls = ch.lessons, main = $('#content');
-    document.body.classList.remove('is-home');
+    document.body.classList.remove('is-home', 'is-instel'); Fluent.sluitMenu();
     main.innerHTML = '';
     const head = el(`<header class="lesson-head">
-      <h1>${lesson.title}</h1><span class="lh-redo"${this.status(lesson.id) === 'redo' ? '' : ' hidden'}>↻ Opnieuw doen</span>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
+      <h1>${titel(lesson.title)}</h1><span class="lh-redo"${this.status(lesson.id) === 'redo' ? '' : ' hidden'}>${icoon('opnieuw', 's')}Opnieuw doen</span>${lesson.lead ? `<p class="lead">${lesson.lead}</p>` : ''}</header>`);
     main.appendChild(head);
     const wrap = el('<div class="lesson-wrap"></div>');
     const body = el('<div class="lesson"></div>');
     wrap.appendChild(body); main.appendChild(wrap);
     ui._plotWatch();
     ui._qctx = { id: lesson.id, n: 0 };
-    try { lesson.build(body); ui.studyBottom(body, lesson); ui._qctx = null; ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); ui.steady(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
+    try { lesson.build(body); ui.studyBottom(body, lesson); ui._qctx = null; ui.promoteStatements(body); ui.labelSteps(body); ui.autoTerms(body); ui.folding(body); Fluent.werkvlakken(body); ui.steady(body); } catch (e) { body.appendChild(el(`<p class="box opmerking">Deze stap kon niet geladen worden: ${String(e.message || e)}</p>`)); console.error(e); }
     ui._qctx = null;
     // "Op deze pagina": inhoud van de stap, rechts op brede schermen.
     // Ronde 11: elke sectie heeft een eigen adres (#les/s2); het adres volgt mee terwijl je leest,
@@ -1118,7 +1186,7 @@ const App = {
       wrap.appendChild(toc);
       let last;
       const spy = () => {
-        let cur = null; h2s.forEach(x => { if (x.getBoundingClientRect().top < 140) cur = x; });
+        let cur = null; h2s.forEach(x => { if (x.getBoundingClientRect().top < 180) cur = x; });
         const nu = h2s.indexOf(cur || h2s[0]);
         $$('a', toc).forEach((a, i) => { a.classList.toggle('on', i === nu); a.classList.toggle('gelezen', i < nu); });
         if (cur === last) return; last = cur;
@@ -1131,8 +1199,10 @@ const App = {
     // vorige/volgende, ook over de grens van een hoofdstuk: na de laatste stap volgt het volgende hoofdstuk
     const { prev, next } = this.neighbours(ch, index);
     const pvT = prev && (prev.ch ? 'Vorig hoofdstuk' : 'Vorige stap'), nxT = next && (next.ch ? 'Volgend hoofdstuk' : 'Volgende stap');
-    const naam = x => x.ch ? `${chapLabel(x.ch.num)}: ${x.ch.title}` : x.l.title;
-    $('#topnav').innerHTML = `<a class="tnav ${prev ? '' : 'off'}" data-dir="prev" ${prev ? `href="#${prev.l.id}"` : 'aria-disabled="true"'} aria-label="${pvT || 'Vorige stap'}" title="${pvT || 'Vorige stap'} (←)">‹</a><span class="tcount">${index + 1} / ${ls.length}</span><a class="tnav ${next ? '' : 'off'}" data-dir="next" ${next ? `href="#${next.l.id}" data-done="${lesson.id}"` : 'aria-disabled="true"'} aria-label="${nxT || 'Volgende stap'}" title="${nxT || 'Volgende stap'} (→)">›</a>`;
+    const naam = x => x.ch ? `${chapLabel(x.ch.num)}: ${x.ch.title}` : titel(x.l.title);
+    $('#topnav').innerHTML = `<a class="tnav ${prev ? '' : 'off'}" data-dir="prev" ${prev ? `href="#${prev.l.id}"` : 'aria-disabled="true"'} aria-label="${pvT || 'Vorige stap'}" title="${pvT || 'Vorige stap'} (←)">${icoon('links')}</a><span class="tcount">${index + 1} / ${ls.length}</span><a class="tnav ${next ? '' : 'off'}" data-dir="next" ${next ? `href="#${next.l.id}" data-done="${lesson.id}"` : 'aria-disabled="true"'} aria-label="${nxT || 'Volgende stap'}" title="${nxT || 'Volgende stap'} (→)">${icoon('rechts')}</a>`;
+    $('#cmdbar').hidden = false;
+    $('#kruimels').innerHTML = [`<a href="#">Overzicht</a>`, `<a href="#${ls[0].id}" title="${ch.title}">${/^[EO]$/.test(ch.num) ? '' : chapLabel(ch.num) + ' · '}${ch.title}</a>`, `<span class="k" aria-current="page">${titel(lesson.title)}</span>`].map((k, i) => `<li>${i ? icoon('rechts') : ''}${k}</li>`).join('');
     const pager = el(`<nav class="pager">${prev ? `<a href="#${prev.l.id}"><small>← ${pvT}</small>${naam(prev)}</a>` : '<span></span>'}${next ? `<a class="next${next.ch ? ' chap-next' : ''}" href="#${next.l.id}" data-done="${lesson.id}"><small>${nxT} →</small>${naam(next)}</a>` : `<a class="next" href="#" data-done="${lesson.id}"><small>Einde van de cursus →</small>Terug naar het overzicht</a>`}</nav>`);
     pager.addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
     body.appendChild(this.statusPanel(lesson, body, head));
@@ -1160,6 +1230,7 @@ const App = {
     const paint = () => {
       $('.st-slot', p).innerHTML = this.statusSeg(id, 'st-seg');
       $('.lh-redo', head).hidden = this.status(id) !== 'redo';
+      const [, ic, t] = this.STATUS.find(x => x[0] === this.status(id)); $('#statusBtn').innerHTML = `${icoon(ic, 's')}<span>${t}</span>${icoon('neer', 's')}`;
     };
     const ansLine = () => {
       const qs = $$('.quiz[data-qi]', body), a = this.ans[id] || {}, n = Object.keys(a).length, ok = Object.values(a).filter(x => x[1]).length, box = $('.st-ans', p);
@@ -1174,10 +1245,10 @@ const App = {
       const b = e.target.closest('[data-st]');
       if (b) { this.setStatus(id, b.dataset.st); paint(); this.renderSidebar(id); $(`[data-st="${b.dataset.st}"]`, p).focus(); return; }
       const r = e.target.closest('[data-act="ans-reset"]');
-      if (r) this.confirmInline(r, 'Alle antwoorden van deze stap wissen?', 'Ja, wis', () => {
+      if (r) Fluent.dialoog({ titel: 'Antwoorden wissen?', tekst: 'Je antwoorden op de vragen van deze stap worden gewist.', ja: 'Wissen', doe: () => {
         this.resetLessons([id], true); $$('.quiz[data-qi]', body).forEach(q => q._reset?.()); ansLine();
         $('.quiz[data-qi]', body)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      });
+      } });
     });
     return p;
   },
@@ -1264,7 +1335,7 @@ const App = {
       const done = this.renderLesson(found);
       store.set('last', id);
       if (sec || this._hit) { if (!/^(eq|st)-/.test(sec || '')) this.goSection(id, sec); done.then(() => { if (!this.flashHit()) this.goSection(id, sec); }); }
-    } else this.renderHome();
+    } else if (id === 'instellingen') this.renderInstellingen(); else this.renderHome();
   },
 
   /* Eén zwevende uitlegballon voor alle begrippen (.term); blijft binnen het scherm */
@@ -1384,16 +1455,17 @@ const App = {
   /* licht of donker: volgt het toestel tot je zelf kiest; kies je weer hetzelfde als het toestel, dan volgt het opnieuw */
   initTheme() {
     const root = document.documentElement, btn = $('#themeBtn'), mq = matchMedia('(prefers-color-scheme: dark)');
-    const svg = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const SUN = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>');
-    const MOON = svg('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>');
     const dark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches);
-    const paint = () => { const d = dark(), t = d ? 'Licht thema' : 'Donker thema'; btn.innerHTML = d ? SUN : MOON; btn.title = t; btn.setAttribute('aria-label', t); };
+    const paint = () => { const d = dark(), t = d ? 'Licht thema' : 'Donker thema'; btn.innerHTML = icoon(d ? 'zon' : 'maan'); btn.title = t; btn.setAttribute('aria-label', t); };
     btn.addEventListener('click', () => {
       const nu = dark() ? 'light' : 'dark', same = (nu === 'dark') === mq.matches;
-      if (same) delete root.dataset.theme; else root.dataset.theme = nu;
-      store.set('theme', same ? null : nu); paint();
+      this.setTheme(same ? 'systeem' : nu);
     });
+    this.setTheme = v => { // 'systeem', 'light' of 'dark'
+      if (v === 'systeem') delete root.dataset.theme; else root.dataset.theme = v;
+      store.set('theme', v === 'systeem' ? null : v); paint();
+      if (document.body.classList.contains('is-instel')) $$('[data-i="thema"] [role="radio"]').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    };
     mq.addEventListener('change', paint); paint();
   },
 
@@ -1401,14 +1473,21 @@ const App = {
     this.initTheme();
     // geen gewone #-link: de hash is van de router
     $('#skipBtn').addEventListener('click', () => { const h = $('#content h1'); h.tabIndex = -1; h.focus(); });
+    this.initNav();
+    Fluent.initAflezen();
     this.initTooltips();
     this.initXref();
     window.addEventListener('hashchange', () => this.route());
     // gsm: inhoud schuift over de les; een donkere achtergrond erachter sluit hem bij een tik
     const scrim = el('<div class="scrim" hidden></div>'); document.body.appendChild(scrim);
-    const menu = open => { $('#sidebar').classList.toggle('open', open); scrim.hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); };
+    const menu = open => { $('#sidebar').classList.toggle('open', open); scrim.hidden = !open; if (!breed.matches) $('#menuBtn').setAttribute('aria-expanded', open); };
     this._menu = menu;
-    $('#menuBtn').addEventListener('click', () => menu(!$('#sidebar').classList.contains('open')));
+    // breed scherm: het paneel klapt in tot een smalle strook met de nummers (de keuze blijft bewaard)
+    const breed = matchMedia('(min-width: 901px)'), mb = $('#menuBtn'); mb.innerHTML = icoon('menu');
+    const smal = v => { document.body.classList.toggle('nav-smal', v); mknop(); };
+    const mknop = () => { const t = !breed.matches ? 'Inhoud tonen' : document.body.classList.contains('nav-smal') ? 'Navigatiepaneel openen' : 'Navigatiepaneel inklappen'; mb.title = t; mb.setAttribute('aria-label', t); mb.setAttribute('aria-expanded', breed.matches ? !document.body.classList.contains('nav-smal') : $('#sidebar').classList.contains('open')); };
+    smal(store.get('smal', false) === true); breed.addEventListener('change', () => { menu(false); mknop(); });
+    mb.addEventListener('click', () => { if (breed.matches) { const v = !document.body.classList.contains('nav-smal'); smal(v); store.set('smal', v); } else menu(!$('#sidebar').classList.contains('open')); });
     scrim.addEventListener('click', () => menu(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) menu(false); });
     $('#topnav').addEventListener('click', e => { const a = e.target.closest('[data-done]'); if (a) this.markDone(a.dataset.done); });
@@ -1421,7 +1500,7 @@ const App = {
       if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); Zoek.open(); return; }
       if (typing || Zoek.isOpen() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       // Ronde 13: staat de focus in een demo (knop, keuzerij, speler), dan horen de pijltjes bij die demo
-      if (e.target.closest && e.target.closest('.demo, .fig-plot, figure, .controls, .player')) return;
+      if (e.target.closest && e.target.closest('.demo, .fig-plot, figure, .controls, .player, .seg, .menu, dialog')) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const a = $(`#topnav a.tnav[data-dir="${e.key === 'ArrowLeft' ? 'prev' : 'next'}"]:not(.off)`);
         if (a) { e.preventDefault(); a.click(); }
@@ -1582,11 +1661,11 @@ const Zoek = {
   },
 
   init() {
-    const ico = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>';
-    this.btn = el(`<button class="btn search-btn" type="button" aria-label="Zoeken" title="Zoeken (/ of Ctrl+K)">${ico}<span class="search-txt">Zoeken</span><kbd>/</kbd></button>`);
-    $('#topnav').before(this.btn);
+    const ico = icoon('zoek', 's');
+    this.btn = el(`<button class="search-btn" type="button" aria-label="Zoeken" title="Zoeken (/ of Ctrl+K)">${ico}<span class="search-txt">Zoeken in de cursus</span><kbd>/</kbd></button>`);
+    $('#zoekVak').appendChild(this.btn);
     this.box = el(`<div class="sr" hidden><div class="sr-panel" role="dialog" aria-modal="true" aria-label="Zoeken in de cursus">
-      <div class="sr-field">${ico}<input type="search" placeholder="Zoek een begrip, stelling of voorbeeld" aria-label="Zoekterm" autocomplete="off" spellcheck="false"><button type="button" class="sr-close" aria-label="Sluiten">Esc</button></div>
+      <div class="sr-field">${ico}<input type="search" placeholder="Zoek een begrip, stelling of voorbeeld" aria-label="Zoekterm" autocomplete="off" spellcheck="false"><button type="button" class="ibtn sr-close" aria-label="Sluiten" title="Sluiten (Esc)">${icoon('sluit')}</button></div>
       <div class="sr-list" role="listbox"></div>
       <div class="sr-foot"><span><kbd>↑</kbd><kbd>↓</kbd> kiezen</span><span><kbd>Enter</kbd> openen</span><span><kbd>Esc</kbd> sluiten</span></div></div></div>`);
     document.body.appendChild(this.box);

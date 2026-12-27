@@ -451,7 +451,7 @@ $$P_{\mathcal D^\perp}=I-P_{\mathcal D}=I-A(A^*A)^{-1}A^*$$
         `<text x="${x}" y="${y}" text-anchor="${anchor || "middle"}" style="fill:${col};font-size:15px;${it ? "font-style:italic;" : ""}pointer-events:none">${t}</text>`;
       c.insertAdjacentHTML(
         "beforeend",
-        `<button type="button" class="p-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button>`,
+        `<button type="button" class="pbtn p-reset">beginstand</button>`,
       );
       out.innerHTML = `<svg class="p-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="een paal met top v, een sleepbare zon en de schaduw Pv op de grond"></svg>`;
       const svg = out.querySelector(".p-svg");

@@ -18,7 +18,7 @@ const DEMO = {
   },
   /* knop die het antwoord toont */
   answer(parent, label, fn) {
-    parent.insertAdjacentHTML('beforeend', `<button type="button" class="pbtn" style="padding:4px 10px">${label || 'toon het antwoord'}</button>`);
+    parent.insertAdjacentHTML('beforeend', `<button type="button" class="pbtn">${label || 'toon het antwoord'}</button>`);
     parent.lastElementChild.addEventListener('click', fn);
   },
   /* schuifregelaar op een waarde zetten en de figuur bijwerken */

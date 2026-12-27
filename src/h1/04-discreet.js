@@ -84,7 +84,7 @@ $$5a=15.3-10.1=5.2\quad\Longrightarrow\quad a=1.04$$
       };
       const errs = y => [Math.sqrt(xs.reduce((s, x, i) => s + (ys[i] - y(x)) ** 2, 0) / xs.length), Math.sqrt(fine.reduce((s, x) => s + (fTrue(x) - y(x)) ** 2, 0) / fine.length)];
       const LAMS = [[0, '0'], [1e-4, '10⁻⁴'], [1e-3, '10⁻³'], [1e-2, '10⁻²']];
-      const chip = (attr, v, t) => `<button type="button" ${attr}="${v}" style="min-width:${attr === 'data-d' ? 0 : 30}px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 ${attr === 'data-d' ? 0 : 6}px;font-variant-numeric:tabular-nums">${t}</button>`;
+      const chip = (attr, v, t) => `<button type="button" class="kz" ${attr}="${v}">${t}</button>`;
       const row = (lab, aria, html, grid) => `<div style="display:flex;align-items:center;gap:8px;width:100%"><span style="flex:0 0 40px;font-size:14px">${lab}</span><div role="group" aria-label="${aria}" style="display:${grid ? 'grid;flex:1;min-width:0;grid-template-columns:repeat(11,minmax(0,34px))' : 'flex;flex-wrap:wrap'};gap:3px">${html}</div></div>`;
       c.insertAdjacentHTML('beforeend', `<div style="display:grid;gap:8px">${row('graad', 'graad van de veelterm', Array.from({ length: 11 }, (_, d) => chip('data-d', d, d)).join(''), true)}${row('λ', 'strafterm lambda', LAMS.map(([v, t]) => chip('data-l', v, t)).join(''))}</div>`);
       const sw = (col, w, dot) => dot ? `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><circle cx="11" cy="4" r="3.5" style="fill:${col}"/></svg>` : `<svg width="22" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" y1="4" x2="21" y2="4" style="stroke:${col};stroke-width:${w}"/></svg>`;
@@ -100,7 +100,7 @@ $$5a=15.3-10.1=5.2\quad\Longrightarrow\quad a=1.04$$
           { pts: fine.map(x => [x, Math.max(-3, Math.min(3, y(x)))]), color: 'var(--warm)', width: 2.2 },
           { pts: xs.map((x, i) => [x, ys[i]]), noLine: true, marker: true, r: 3.5, color: 'var(--accent)' }] });
         oM.textContent = nl(train, 3); oF.textContent = nl(tru, 3); oF.style.color = deg === best ? 'var(--ok)' : 'var(--ink)';
-        bs.forEach(b => { const on = b.dataset.d != null ? +b.dataset.d === deg : +b.dataset.l === lam; b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        bs.forEach(b => { const on = b.dataset.d != null ? +b.dataset.d === deg : +b.dataset.l === lam; b.setAttribute('aria-pressed', String(on)); });
       };
       c.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d != null) deg = +b.dataset.d; else if (b.dataset.l != null) lam = +b.dataset.l; else return; draw(); });
       draw();

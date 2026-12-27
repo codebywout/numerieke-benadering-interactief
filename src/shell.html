@@ -3,12 +3,10 @@
 <title>Numerieke benadering interactief</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f7fe8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2323397f%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url(%23lg)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%223.600%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%2013C9.500%208.500%2013%208.500%2016%2011S22.500%2013.500%2025%209%22%20stroke%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2023C9.500%2018.500%2013%2018.500%2016%2021S22.500%2023.500%2025%2019%22%20stroke%3D%22%23ffb454%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <script>
-  // gekozen thema meteen zetten, vóór de eerste weergave (anders flitst de pagina)
-  try { const t = JSON.parse(localStorage.getItem('nb:theme')); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch { /* geen opslag */ }
+  // gekozen thema, tekstgrootte en beweging meteen zetten, vóór de eerste weergave (anders flitst de pagina)
+  try { const t = JSON.parse(localStorage.getItem('nb:theme')); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    for (const k of ['tekst', 'beweging']) { const v = JSON.parse(localStorage.getItem('nb:' + k)); if (typeof v === 'string') document.documentElement.dataset[k] = v; } } catch { /* geen opslag */ }
 </script>
 <style>
 /*STYLES*/
@@ -27,20 +25,29 @@
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
 
-<button class="skip" id="skipBtn" type="button">Naar de inhoud</button>
+<button class="skip btn primary" id="skipBtn" type="button">Naar de inhoud</button>
 <header class="topbar">
-  <button class="btn menu-btn" id="menuBtn" type="button" aria-label="Inhoud tonen" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span><span class="menu-txt"> Inhoud</span></button>
-  <a class="brand" href="#">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7fe8"/><stop offset="1" stop-color="#23397f"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><g fill="none" stroke-width="3.600" stroke-linecap="round"><path d="M7 13C9.500 8.500 13 8.500 16 11S22.500 13.500 25 9" stroke="#fff"/><path d="M7 23C9.500 18.500 13 18.500 16 21S22.500 23.500 25 19" stroke="#ffb454"/></g></svg>
-    <span>Numerieke benadering</span>
-  </a>
-  <span class="spacer"></span>
-  <button class="btn theme-btn" id="themeBtn" type="button"></button>
-  <nav id="topnav" class="topnav" aria-label="Stap navigatie"></nav>
+  <div class="tb-l">
+    <button class="ibtn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false"></button>
+    <a class="brand" href="#" aria-label="Numerieke benadering, naar het overzicht">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7fe8"/><stop offset="1" stop-color="#23397f"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><g fill="none" stroke-width="3.600" stroke-linecap="round"><path d="M7 13C9.500 8.500 13 8.500 16 11S22.500 13.500 25 9" stroke="#fff"/><path d="M7 23C9.500 18.500 13 18.500 16 21S22.500 23.500 25 19" stroke="#ffb454"/></g></svg>
+      <span>Numerieke benadering</span>
+    </a>
+  </div>
+  <div class="tb-m" id="zoekVak"></div>
+  <div class="tb-r"><button class="ibtn" id="themeBtn" type="button"></button></div>
 </header>
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="Hoofdstukken en stappen"></nav>
-  <main class="main"><div class="content" id="content"></div></main>
+  <main class="main">
+    <div class="cmdbar" id="cmdbar" hidden>
+      <nav aria-label="Kruimelpad" style="flex:1;min-width:0"><ol class="kruimels" id="kruimels"></ol></nav>
+      <button class="btn licht" id="statusBtn" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+      <span class="cb-scheiding" aria-hidden="true"></span>
+      <nav id="topnav" class="topnav" aria-label="Stap navigatie"></nav>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
 </div>
 
 <script>

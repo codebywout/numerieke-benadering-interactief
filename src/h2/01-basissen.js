@@ -117,8 +117,8 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
       };
       const stat = (t, cls) => `<div style="padding:8px 12px"><div style="font-size:12px;color:var(--muted)">${t}</div><b class="${cls}" style="font-size:17px;font-variant-numeric:tabular-nums"></b></div>`;
       const XS = [1, 2, 5, 10, 20];
-      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">fout x</span><div role="group" aria-label="fout op de coëfficiënten" style="display:flex;gap:3px;flex-wrap:wrap">${XS.map(x => `<button type="button" data-x="${x}" style="min-width:40px;height:28px;border-radius:7px;border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;font-variant-numeric:tabular-nums">${x}%</button>`).join('')}</div></div>`);
-      c.insertAdjacentHTML('beforeend', `<button type="button" class="d-reset" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px">beginstand</button><button type="button" class="d-worst" style="height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:0 10px;margin-left:6px">slechtste v</button>`);
+      c.insertAdjacentHTML('beforeend', `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px">fout x</span><div role="group" aria-label="fout op de coëfficiënten" style="display:flex;gap:3px;flex-wrap:wrap">${XS.map(x => `<button type="button" class="kz" data-x="${x}">${x}%</button>`).join('')}</div></div>`);
+      c.insertAdjacentHTML('beforeend', `<button type="button" class="pbtn d-reset">beginstand</button><button type="button" class="pbtn d-worst">slechtste v</button>`);
       out.innerHTML = `<svg class="d-svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:360px;touch-action:none;user-select:none;overflow:hidden" role="img" aria-label="sleepbare vectoren a1, a2 en v met het gebied waar v kan belanden bij een fout op de coëfficiënten"></svg>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px">${stat('hoek tussen a₁ en a₂', 'd-th')}${stat('c₁ en c₂', 'd-c')}${stat('grootste fout op deze v', 'd-e')}${stat('grootste fout, slechtste v', 'd-w')}</div>`;
       const svg = out.querySelector('.d-svg'), q = k => out.querySelector('.' + k);
@@ -161,7 +161,7 @@ ${t(0.5, -0.45, 'a₁', 'var(--accent)')}${t(1.15, 0.22, 'a₂', 'var(--accent)'
         });
         svg.innerHTML = s + top;
         const worst = ok ? Math.max(...[[1, 1], [1, -1]].map(([s1, s2]) => Math.hypot(s1 * c1 * a1[0] + s2 * c2 * a2[0], s1 * c1 * a1[1] + s2 * c2 * a2[1]))) * F / Math.hypot(...v) : NaN;
-        c.querySelectorAll('[data-x]').forEach(b => { const on = +b.dataset.x === Math.round(F * 100); b.style.background = on ? 'var(--ink)' : 'var(--surface)'; b.style.color = on ? 'var(--surface)' : 'var(--ink)'; b.style.borderColor = on ? 'var(--ink)' : 'var(--line)'; b.setAttribute('aria-pressed', String(on)); });
+        c.querySelectorAll('[data-x]').forEach(b => { const on = +b.dataset.x === Math.round(F * 100); b.setAttribute('aria-pressed', String(on)); });
         q('d-th').textContent = th.toFixed(0) + '°'; q('d-c').textContent = `${num(c1)} en ${num(c2)}`;
         const W = worstDir(a1, a2);
         q('d-w').textContent = isFinite(W.r) ? pct(W.r * F) : '—';

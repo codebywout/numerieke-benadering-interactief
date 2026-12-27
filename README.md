@@ -26,12 +26,26 @@ GitHub Actions bouwt de site dan automatisch (`node build.js --standalone`) en z
 |---|---|
 | `src/core.js` | navigatie, inhoudstafel van de cursus, woordenlijst, bouwstenen (kaders, demo's, grafieken, quiz) |
 | `src/linalg.js` | rekenkern: QR, Householder, Arnoldi, impliciet verschoven QR-algoritme |
-| `src/styles.css` | opmaak |
+| `src/styles/` | opmaak, in volgorde van de nummers: tokens, basis, venster, componenten, wiskunde, pagina's, druk. `donker.txt` bevat de waarden van het donkere thema |
+| `src/iconen.js` | Fluent-iconen, `icoon('naam')` |
+| `src/fluent.js` | contextmenu, dialoog, melding, kopieerknop en aflezing in grafieken |
 | `src/shell.html` | paginaschil |
 | `src/h9/` | hoofdstuk 9, één bestand per stap |
 | `src/hO/` | oefenzittingen 1 tot 8 met uitgewerkte oplossingen, één bestand per zitting |
 | `build.js` | voegt alles samen tot `dist/index.html` |
 | `serve.js` | lokale server |
+| `test/venster.js` | test van alle lessen, de bediening en de schermgroottes |
+
+Kleuren, maten en schaduwen staan enkel in `src/styles/01-tokens.css` en `donker.txt`. Gebruik in lessen altijd de variabelen (`var(--accent)`, `var(--warm)`, …), dan klopt een figuur in beide thema's.
+
+## Testen
+
+```
+node build.js --standalone
+node test/venster.js
+```
+
+De test gebruikt Playwright als dat geïnstalleerd is (`npm install -g playwright`); de site zelf heeft geen afhankelijkheden. Zonder internet geef je met `MATHJAX_DIR` een lokale kopie van het pakket `mathjax` op.
 
 ## Een hoofdstuk toevoegen
 

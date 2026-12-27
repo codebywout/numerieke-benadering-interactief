@@ -1,0 +1,100 @@
+/* =====================================================================
+   1. Design tokens
+   Eén bron voor kleur, typografie, ruimte, vorm, schaduw en beweging, naar
+   Fluent 2 en Windows 11. Licht en donker gebruiken dezelfde namen; enkel de
+   waarden verschillen. Nieuwe opmaak gebruikt altijd een token, nooit een losse
+   kleur. De lessen gebruiken de korte namen (--accent, --warm, --hot, --ok,
+   --ink, --muted, --line, --surface) in hun figuren.
+   ===================================================================== */
+:root {
+  color-scheme: light;
+  /* lagen, van achter naar voor: venster (mica), inhoud, kaart, inzet */
+  --mica: #f0f3f7;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f3f3f3;
+  --surface-hover: #f5f5f5;
+  --acrylic: rgba(252, 252, 252, .86);
+  --smoke: rgba(0, 0, 0, .32);
+  /* tekst en lijnen */
+  --ink: #242424;
+  --muted: #616161;
+  --line: #e0e0e0;
+  --line-strong: #c7c7c7;
+  --control: #ffffff;
+  --control-hover: #f5f5f5;
+  --control-press: #ebebeb;
+  --subtle-hover: rgba(0, 0, 0, .045);
+  --subtle-press: rgba(0, 0, 0, .075);
+  /* accent en de vier datakleuren van alle figuren (gecontroleerd op kleurenblindheid en contrast) */
+  --accent: #0f6cbd;
+  --accent-hover: #115ea3;
+  --accent-press: #0c3b5e;
+  --accent-soft: #ebf3fc;
+  --on-accent: #ffffff;
+  --warm: #b65206;
+  --warm-soft: #fdf1e7;
+  --hot: #8f080c;
+  --hot-soft: #fdf0f1;
+  --ok: #0f7c66;
+  --ok-soft: #e9f6f0;
+  --def: #6b3fa0;          /* definities: een eigen kleur, zodat groen altijd "resultaat" betekent */
+  --def-soft: #f5f0fb;
+  --marker: #ffe58a;       /* de lijn van een algoritme die nu wordt uitgevoerd */
+  --marker-edge: #c79100;
+  /* wiskundige inhoud: invoer, tussenresultaat, eindresultaat */
+  --invoer: var(--accent);
+  --tussen: var(--muted);
+  --resultaat: var(--ok);
+  /* schaduw */
+  --shadow-2: 0 0 2px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .08);
+  --shadow-8: 0 0 2px rgba(0, 0, 0, .12), 0 4px 8px rgba(0, 0, 0, .12);
+  --shadow-16: 0 0 2px rgba(0, 0, 0, .12), 0 8px 16px rgba(0, 0, 0, .14);
+  --shadow-28: 0 0 8px rgba(0, 0, 0, .12), 0 14px 28px rgba(0, 0, 0, .18);
+  /* focus: donkere rand met lichte binnenrand, zoals Windows 11 */
+  --focus: #1b1b1b;
+  --focus-in: #ffffff;
+
+  /* typografie: Segoe UI Variable staat op elke Windows 11; elders het systeemlettertype */
+  --font-body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --lees: 16px;            /* lestekst; Instellingen > Tekstgrootte past enkel dit aan */
+  --t-klein: 12px;
+  --t-body: 14px;
+  --t-sub: 16px;
+  --t-kop3: 18px;
+  --t-kop2: 22px;
+  --t-kop1: 30px;
+
+  /* ruimte: veelvouden van 4 */
+  --r-4: 4px; --r-8: 8px; --r-12: 12px; --r-16: 16px; --r-20: 20px; --r-24: 24px; --r-32: 32px; --r-40: 40px;
+  /* vorm */
+  --rad-s: 4px;            /* knoppen, velden, rijen */
+  --rad-m: 8px;            /* kaarten, menu's, dialogen */
+  --rad-rond: 999px;
+  --radius: var(--rad-m);
+  --h-knop: 32px;
+  /* beweging */
+  --snel: 100ms;
+  --gewoon: 180ms;
+  --ease: cubic-bezier(.33, 0, .1, 1);
+
+  /* maten van het venster */
+  --sidebar: 304px;
+  --titel-h: 48px;
+  --balk-h: 44px;
+  --veilig: env(safe-area-inset-top, 0px);
+  --kop: calc(var(--titel-h) + var(--balk-h) + var(--veilig));
+}
+/* donker: zelfde namen, eigen waarden. Het blok staat er twee keer: volgens het toestel en volgens de keuze. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /*DONKER*/
+  }
+}
+:root[data-theme="dark"] {
+  /*DONKER*/
+}
+:root[data-tekst="klein"] { --lees: 15px; }
+:root[data-tekst="groot"] { --lees: 18px; --t-kop2: 24px; --t-kop3: 20px; }

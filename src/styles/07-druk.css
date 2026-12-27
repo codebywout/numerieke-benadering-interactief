@@ -1,0 +1,21 @@
+/* =====================================================================
+   7. Afdrukken: enkel de leerstof, altijd in lichte kleuren
+   ===================================================================== */
+@media print {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    --mica: #fff; --bg: #fff; --surface: #fff; --surface-2: #f3f3f3; --control: #fff; --ink: #111; --muted: #4a4a4a; --line: #d0d0d0; --line-strong: #aaa;
+    --accent: #0f6cbd; --accent-soft: #ebf3fc; --warm: #b65206; --warm-soft: #fdf1e7; --hot: #8f080c; --hot-soft: #fdf0f1; --ok: #0f7c66; --ok-soft: #e9f6f0;
+    --def: #6b3fa0; --def-soft: #f5f0fb; --marker: #ffe58a; color-scheme: light;
+  }
+  .lesson { font-size: 11pt; }
+  .topbar, .sidebar, .scrim, .skip, .cmdbar, .toc, .toc-m, .pager, .st-panel, .player, .tooltip, .xpop, .sr, .menu, .meldingen, .copy-btn, .info-btn, .fold-btn { display: none !important; }
+  .layout, .lesson-wrap { display: block; }
+  .main { border: 0; }
+  .content { padding: 0; }
+  .content, .lesson, .prose, .lead, .lesson p, .lesson li { max-width: none; }
+  .viz, .box, .vb, .quiz { box-shadow: none; }
+  h1, h2, h3 { break-after: avoid; }
+  svg, .quiz, table.data tr, mjx-container[display="true"] { break-inside: avoid; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
