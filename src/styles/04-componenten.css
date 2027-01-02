@@ -285,6 +285,7 @@ details[open] > summary > .chev, .foldable:not(.folded) > .fold-head .chev { tra
 .exq { margin: 12px 0 32px; padding: 0; border: 1px solid var(--line); border-radius: var(--rad-m); background: var(--surface); min-width: 0; overflow: clip; }
 .exq-stem { padding: 14px 20px; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--invoer); }
 .exq-stem > :first-child { margin-top: 0; } .exq-stem > :last-child { margin-bottom: 0; }
+.exq-stem > .exq-eigen { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--warm); }
 .exq-parts { list-style: none; padding: 0; margin: 0; }
 .exq li.exq-part { max-width: none; padding: 14px 20px; border-top: 1px solid var(--line); min-width: 0; }
 .exq > .exq-parts:first-child > .exq-part:first-child { border-top: 0; }

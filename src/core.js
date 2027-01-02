@@ -33,7 +33,7 @@ const COURSE = {
       { id: 'hB', num: 'B', title: 'Conditie en stabiliteit' } ] },
     { title: 'Examenvoorbereiding', chapters: [
       { id: 'hO', num: 'O', title: 'Oefenzittingen, met oplossing' },
-      { id: 'hE', num: 'E', title: 'Vragen uit vorige examens, met oplossing' } ] },
+      { id: 'hE', num: 'E', title: 'Vragen uit vorige examens en oefenvragen, met oplossing' } ] },
   ],
 };
 

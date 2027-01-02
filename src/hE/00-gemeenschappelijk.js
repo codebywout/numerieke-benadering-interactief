@@ -21,13 +21,15 @@ function examVraag(root, v) {
   add(root, `<section class="exq"><div class="exq-stem">${mathSafe(v.stem)}</div><ol class="exq-parts">${delen}</ol>${les}</section>`);
 }
 
-/* Eén stap met alle examenvragen van een hoofdstuk */
+/* Eén stap met alle examenvragen van een hoofdstuk, gevolgd door de zelfgemaakte oefenvragen uit 01-oefenvragen.js */
 function examLes({ id, title, lead, intro, vragen }) {
+  const oefen = OEFEN[id] || [];
   lessons.push({
-    id, title, lead,
+    id, title, lead: lead + (oefen.length ? ` Daarna ${oefen.length === 1 ? 'volgt één zelfgemaakte oefenvraag' : `volgen ${['twee', 'drie', 'vier'][oefen.length - 2]} zelfgemaakte oefenvragen`}.` : ''),
     build(root) {
       if (intro) add(root, `<div class="prose">${intro}</div>`);
       vragen.forEach(v => examVraag(root, v));
+      oefen.forEach(v => examVraag(root, { ...v, stem: '<p class="exq-eigen">Zelfgemaakt in examenstijl, geen vraag uit een vorig examen</p>' + v.stem }));
     },
   });
 }
